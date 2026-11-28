@@ -24,8 +24,8 @@ export async function montar(main, { args = [] } = {}) {
   S.loteria = { nivel: 1, ganadas: 0, jugadas: 0, malas: 0, ...(S.loteria || {}) };
   const numero = Object.fromEntries(datos.cartas.map((c, i) => [c.id, i + 1]));
   /** Una carta de lotería: marco de papel picado, número arriba, figura al centro y nombre abajo. Si trae ilustración, ella va de fondo. */
-  const carta = (id, { nombre = '', mini = false, oculta = false } = {}) => {
-    const c = C[id], img = c.img && !oculta;
+  const carta = (id, { nombre = '', mini = false, oculta = false, sinImg = false } = {}) => {
+    const c = C[id], img = c.img && !oculta && !sinImg;
     // El nombre llena la franja: una línea hasta 12 letras; si es más largo, dos líneas cortadas en el espacio o el guion que más las equilibre.
     const nom = (txt, cls) => {
       const corto = txt.replace(/^.*\(([^)]+)\)\s*$/, '$1'), cortes = [];   // «comal (griddle)» → «griddle»
@@ -38,7 +38,7 @@ export async function montar(main, { args = [] } = {}) {
     const dentro = img
       ? (mini ? '<span class="carta-fig"></span>' : `${nom(c.es, 'carta-es')}<span class="carta-fig"></span>${nom(c.en, 'carta-en')}`)
       : `<span class="carta-num">${oculta ? '?' : numero[id]}</span><span class="carta-fig">${oculta ? '🔊' : c.emoji}</span><span class="carta-nombre">${esc(nombre)}</span>`;
-    return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async">` : ''}<div class="carta-in">${dentro}</div></div>`;
+    return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true" data-id="${id}">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async" loading="lazy">` : ''}<div class="carta-in">${dentro}</div></div>`;
   };
   let idioma = tgt(), reloj = 0, sondeo = 0, partida = null, familia = null;
   const otro = () => (idioma === 'es' ? 'en' : 'es');
@@ -232,7 +232,12 @@ export async function montar(main, { args = [] } = {}) {
   // Sola: si la app se va al fondo, el juego se pausa. En familia no: la hora es la misma para todos.
   const visible = () => { if (!partida || partida.fin || familia) return; if (document.hidden) partida.pausa = performance.now(); else if (partida.pausa) { partida.inicio += performance.now() - partida.pausa; partida.pausa = 0; } };
   document.addEventListener('visibilitychange', visible);
+  // Si una ilustración no carga (sin internet y sin haberla guardado), la carta se redibuja con CSS y su emoji: nunca queda en blanco.
+  const sinImagen = (e) => { const im = e.target; if (!im?.classList?.contains('carta-img')) return; const el = im.closest('.carta'), id = el?.dataset.id; if (id && C[id]) el.outerHTML = carta(id, { mini: el.classList.contains('mini'), sinImg: true, nombre: el.classList.contains('mini') ? '' : C[id][idioma] }); };
+  main.addEventListener('error', sinImagen, true);
   if (/^[A-Za-z0-9]{5}$/.test(args[0] || '')) pantallaFamilia(args[0].toUpperCase(), u('Te invitaron a una partida. Escribe tu apodo y toca «Entrar».', 'You were invited to a game. Write your nickname and tap «Join».'));
   else portada();
-  return () => { detener(); main.onclick = null; document.removeEventListener('visibilitychange', visible); };
+  // Las ilustraciones no vienen con la instalación (pesan varios MB): se guardan aquí, sin prisa y sin datos ahorrados activados.
+  try { if (!navigator.connection?.saveData && navigator.serviceWorker?.controller) setTimeout(() => navigator.serviceWorker.controller?.postMessage('precargar-loteria'), 3000); } catch { /* sin service worker */ }
+  return () => { detener(); main.onclick = null; main.removeEventListener('error', sinImagen, true); document.removeEventListener('visibilitychange', visible); };
 }

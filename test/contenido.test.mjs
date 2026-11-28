@@ -839,6 +839,19 @@ test('lotería de Granma: cartas propias, misma partida con la misma semilla, re
   for (let i = 0; i < 9; i++) r = siguienteNivel(r, true); assert.equal(r.nivel, NIVELES.length, 'no pasa del último nivel');
 });
 
+test('lotería: las ilustraciones NO van en el núcleo; tienen su caché propio con versión, se guardan al abrir la Lotería y sin ellas la carta se dibuja con CSS', () => {
+  const sw = leer('sw.js'), b = leer('scripts/build.mjs'), v = leer('js/vistas/loteria.js');
+  const nucleo = JSON.parse(sw.slice(sw.indexOf('const NUCLEO = ') + 15, sw.indexOf('];', sw.indexOf('const NUCLEO = ')) + 1));
+  assert.ok(!nucleo.some((f) => f.includes('assets/loteria/')), 'el núcleo (lo que se baja al instalar) no lleva las ilustraciones');
+  assert.ok(/const LOT_VERSION = '[0-9a-f]{10}'/.test(sw) && /const LOTERIA = \[/.test(sw) && /granma-loteria-/.test(sw), 'caché propio «granma-loteria-<versión de las imágenes>»');
+  assert.ok(/viejaLoteria/.test(sw) && /precargar-loteria/.test(sw), 'limpia sus cachés viejos y las precarga cuando se abre la Lotería');
+  assert.ok(/precargar-loteria/.test(v) && /saveData/.test(v), 'la Lotería pide guardarlas sin bloquear la pantalla y respeta «ahorrar datos»');
+  assert.ok(/loading="lazy"/.test(v) && /c\.img && !oculta/.test(v), 'la imagen carga perezosa y, si no hay imagen, la carta se dibuja con CSS');
+  assert.ok(/assets', 'loteria'/.test(b), 'el build lista las ilustraciones aparte');
+  assert.ok(/addEventListener\('error', sinImagen, true\)/.test(v) && /sinImg: true/.test(v), 'si una ilustración no carga, la carta se redibuja con CSS y su emoji (nunca queda rota)');
+  assert.ok(!/image\/webp.*corazon|corazon\.webp/.test(sw), 'sin la imagen del corazón (pendiente de otra sin llama)');
+});
+
 test('lotería: las cartas son de CSS, listas para ilustración, con movimiento permitido y sin delatar la carta oculta', () => {
   const v = leer('js/vistas/loteria.js'), c = leer('css/app.css');
   assert.ok(/oculta \? '\?' : numero\[id\]/.test(v), 'la carta boca abajo no enseña su número (se podría adivinar sin escuchar)');

@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '65a0fc761f';
+const VERSION = '1ab1333b36';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -103,7 +103,7 @@ const NUCLEO = [
  "js/voz.js",
  "manifest.webmanifest"
 ];
-const LOT_VERSION = '1f0ae8967d';
+const LOT_VERSION = 'bb1c4b098d';
 const LOTERIA = [
  "assets/loteria/abuela.webp",
  "assets/loteria/abuelo.webp",
@@ -113,6 +113,7 @@ const LOTERIA = [
  "assets/loteria/cafe.webp",
  "assets/loteria/campana.webp",
  "assets/loteria/canasta.webp",
+ "assets/loteria/casa.webp",
  "assets/loteria/cebolla.webp",
  "assets/loteria/chile.webp",
  "assets/loteria/chocolate.webp",
@@ -130,6 +131,7 @@ const LOTERIA = [
  "assets/loteria/jitomate.webp",
  "assets/loteria/leche.webp",
  "assets/loteria/limon.webp",
+ "assets/loteria/luna.webp",
  "assets/loteria/mango.webp",
  "assets/loteria/mariposa.webp",
  "assets/loteria/molcajete.webp",

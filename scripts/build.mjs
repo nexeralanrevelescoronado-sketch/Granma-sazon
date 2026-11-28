@@ -136,7 +136,6 @@ escribir(j('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 const nucleo = [
   'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/loteria.json',
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
-  ...(existsSync(j('assets', 'loteria')) ? listar(j('assets', 'loteria'), (f) => f.endsWith('.webp')).map(url) : []),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),
   ...listar(j('assets', 'iconos'), (f) => !/og-1200/.test(f)).map(url),
@@ -144,11 +143,18 @@ const nucleo = [
 const hash = createHash('sha1');
 for (const f of nucleo) hash.update(f).update(readFileSync(j(f)));
 const VERSION = hash.digest('hex').slice(0, 10);
+// Ilustraciones de la Lotería: NO van en el núcleo (pesan varios MB). Se guardan en su propio caché al abrir #/loteria;
+// su versión es la de las imágenes, así un cambio de código no las vuelve a bajar.
+const loteria = existsSync(j('assets', 'loteria')) ? listar(j('assets', 'loteria'), (f) => f.endsWith('.webp')).map(url).sort() : [];
+const hashLot = createHash('sha1');
+for (const f of loteria) hashLot.update(f).update(readFileSync(j(f)));
+const LOT_VERSION = hashLot.digest('hex').slice(0, 10);
 let sw = readFileSync(j('sw.js'), 'utf8');
-sw = sw.replace(/\/\*NUCLEO:INICIO\*\/[\s\S]*?\/\*NUCLEO:FIN\*\//, `/*NUCLEO:INICIO*/\nconst VERSION = '${VERSION}';\nconst NUCLEO = ${JSON.stringify(nucleo, null, 1)};\n/*NUCLEO:FIN*/`);
+sw = sw.replace(/\/\*NUCLEO:INICIO\*\/[\s\S]*?\/\*NUCLEO:FIN\*\//, `/*NUCLEO:INICIO*/\nconst VERSION = '${VERSION}';\nconst NUCLEO = ${JSON.stringify(nucleo, null, 1)};\nconst LOT_VERSION = '${LOT_VERSION}';\nconst LOTERIA = ${JSON.stringify(loteria, null, 1)};\n/*NUCLEO:FIN*/`);
 writeFileSync(j('sw.js'), sw);
 
 const total = paquetes.filter((p) => !p.opcional).reduce((s, p) => s + p.bytes, 0) + peso(nucleo);
 console.log(`nucleo ${nucleo.length} archivos (${(peso(nucleo) / 1024).toFixed(0)} KB) v${VERSION}`);
+console.log(`lotería: ${loteria.length} ilustraciones fuera del núcleo (${(peso(loteria) / 1024).toFixed(0)} KB, se guardan al abrir la Lotería) v${LOT_VERSION}`);
 for (const p of paquetes) console.log(`  ${p.id.padEnd(10)} ${(p.bytes / 1048576).toFixed(2)} MB  ${p.archivos.length} archivos`);
 console.log(`TOTAL ${(total / 1048576).toFixed(2)} MB (meta < 50 MB)`);

@@ -440,7 +440,7 @@ test('derechos: nada de terceros fuera del Oído, sin peticiones externas y con 
   const doc = leer('docs/DERECHOS-Y-LICENCIAS.md'); for (const t of ['Apache-2.0', 'Reina-Valera 1909', 'IMPI', 'No es asesoría legal']) assert.ok(doc.includes(t), t);
   const css = leer('css/app.css') + leer('assets/animaciones/animaciones.css'); assert.ok(!/@font-face|@import|url\(\s*["']?https?:/.test(css), 'sin tipografías ni hojas ajenas');
   const html = leer('index.html'); assert.ok(!/<script[^>]+src=["']https?:|<link[^>]+href=["']https?:\/\/(?!nexeralanrevelescoronado-sketch\.github\.io|granma-sazon\.pages\.dev|granmasazon\.app)/.test(html), 'index.html no carga nada de otros sitios');
-  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones)\//;
+  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria)\//;
   for (const f of readdirSync(join(RAIZ, 'assets'), { recursive: true }).map((x) => 'assets/' + String(x).split('\\').join('/'))) assert.ok(permitidos.test(f) || !f.includes('.'), `archivo fuera de inventario: ${f}`);
   const lic = leer('assets/oido/LICENCIAS.md'); assert.ok(/vosk-model-small-es-0\.42/.test(lic) && !/modelo-es\.tar\.gz` \| `vosk-model-small-es-0\.3/.test(lic), 'el español que se distribuye es el 0.42, con licencia publicada');
   for (const f of readdirSync(join(RAIZ, 'js'), { recursive: true }).filter((x) => String(x).endsWith('.js'))) { const t = leer('js/' + f); assert.ok(!/google-analytics|googletagmanager|facebook\.net|doubleclick|hotjar/.test(t), `${f}: sin rastreadores`); }
@@ -808,8 +808,8 @@ test('nada que suene a veneno, muerte o violencia en nombres, historias ni cuent
 
 test('lotería de Granma: cartas propias, misma partida con la misma semilla, retadora pero ganable', async () => {
   const L = JSON.parse(leer('data/loteria.json')), { NIVELES, GRACIA, armarPartida, cartaEn, yaSalio, llena, siguienteNivel } = await import('../js/loteria.js');
-  assert.equal(L.cartas.length, 42); const ids = L.cartas.map((c) => c.id);
-  assert.equal(new Set(ids).size, 42, 'sin cartas repetidas');
+  assert.equal(L.cartas.length, 54); const ids = L.cartas.map((c) => c.id);
+  assert.equal(new Set(ids).size, 54, 'sin cartas repetidas');
   for (const c of L.cartas) {
     assert.ok(c.emoji && c.es && c.en && c.verso.es && c.verso.en, `${c.id}: carta completa`);
     assert.ok(c.verso.es.toLowerCase().includes(c.es.toLowerCase()) || c.id === 'elote', `${c.id}: el verso dice la palabra`);
@@ -823,7 +823,7 @@ test('lotería de Granma: cartas propias, misma partida con la misma semilla, re
   // en familia: mismas cartas cantadas, cada quien su tabla, y toda carta de cualquier tabla sí se canta
   const a = armarPartida({ nivel: 3, semilla: 9, ids, jugador: 0 }), b = armarPartida({ nivel: 3, semilla: 9, ids, jugador: 1 });
   assert.deepEqual(a.llamadas, b.llamadas); assert.notDeepEqual(a.tabla, b.tabla); assert.ok(b.tabla.every((id) => b.llamadas.includes(id)));
-  const { IDS_CARTAS } = await import('../js/loteria.js'); assert.deepEqual(IDS_CARTAS, ids, 'el servidor conoce las mismas 42 cartas');
+  const { IDS_CARTAS } = await import('../js/loteria.js'); assert.deepEqual(IDS_CARTAS, ids, 'el servidor conoce las mismas 54 cartas');
   NIVELES.forEach((N, i) => {
     const p = armarPartida({ nivel: i + 1, semilla: 7, ids });
     assert.equal(p.tabla.length, N.lado * N.lado); assert.ok(p.tabla.every((id) => p.llamadas.includes(id)), 'toda carta de la tabla se canta');
@@ -839,9 +839,23 @@ test('lotería de Granma: cartas propias, misma partida con la misma semilla, re
   for (let i = 0; i < 9; i++) r = siguienteNivel(r, true); assert.equal(r.nivel, NIVELES.length, 'no pasa del último nivel');
 });
 
+test('lotería: las ilustraciones NO van en el núcleo; tienen su caché propio con versión, se guardan al abrir la Lotería y sin ellas la carta se dibuja con CSS', () => {
+  const sw = leer('sw.js'), b = leer('scripts/build.mjs'), v = leer('js/vistas/loteria.js');
+  const nucleo = JSON.parse(sw.slice(sw.indexOf('const NUCLEO = ') + 15, sw.indexOf('];', sw.indexOf('const NUCLEO = ')) + 1));
+  assert.ok(!nucleo.some((f) => f.includes('assets/loteria/')), 'el núcleo (lo que se baja al instalar) no lleva las ilustraciones');
+  assert.ok(/const LOT_VERSION = '[0-9a-f]{10}'/.test(sw) && /const LOTERIA = \[/.test(sw) && /granma-loteria-/.test(sw), 'caché propio «granma-loteria-<versión de las imágenes>»');
+  assert.ok(/viejaLoteria/.test(sw) && /precargar-loteria/.test(sw), 'limpia sus cachés viejos y las precarga cuando se abre la Lotería');
+  assert.ok(/precargar-loteria/.test(v) && /saveData/.test(v), 'la Lotería pide guardarlas sin bloquear la pantalla y respeta «ahorrar datos»');
+  assert.ok(/loading="lazy"/.test(v) && /c\.img && !oculta/.test(v), 'la imagen carga perezosa y, si no hay imagen, la carta se dibuja con CSS');
+  assert.ok(/assets', 'loteria'/.test(b), 'el build lista las ilustraciones aparte');
+  assert.ok(/addEventListener\('error', sinImagen, true\)/.test(v) && /sinImg: true/.test(v), 'si una ilustración no carga, la carta se redibuja con CSS y su emoji (nunca queda rota)');
+  assert.ok(!/image\/webp.*corazon|corazon\.webp/.test(sw), 'sin la imagen del corazón (pendiente de otra sin llama)');
+});
+
 test('lotería: las cartas son de CSS, listas para ilustración, con movimiento permitido y sin delatar la carta oculta', () => {
   const v = leer('js/vistas/loteria.js'), c = leer('css/app.css');
-  assert.ok(/oculta \? '\?' : numero\[id\]/.test(v), 'la carta boca abajo no enseña su número (se podría adivinar sin escuchar)');
+  assert.ok(/oculta \? `<span class="carta-num">\?<\/span>/.test(v) && !/numero\[id\]/.test(v), 'la carta boca abajo solo lleva «?» (no enseña su nombre ni su número: se podría adivinar sin escuchar)');
+  assert.ok(/carta-es/.test(v) && /carta-en/.test(v) && /: mini \? centro/.test(v), 'toda carta (con ilustración o de CSS) lleva arriba el nombre en español y abajo en inglés; la casilla del tablero no lleva ninguno');
   assert.ok(/c\.img && !oculta/.test(v) && /carta-img/.test(v), 'si la carta trae ilustración (img), la usa en lugar del dibujo');
   const bloque = c.slice(c.indexOf('/* Lotería de Granma: cartas de lotería'), c.indexOf('/* Lotería en familia: campos'));
   assert.ok(/prefers-reduced-motion:no-preference\)\{\s*\.cantada \.carta\{animation:carta-entra 240ms/.test(bloque), 'la entrada de la carta solo corre con movimiento permitido y dura ≤ 300 ms');

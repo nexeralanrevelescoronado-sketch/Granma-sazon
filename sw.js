@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '09020d50dd';
+const VERSION = '3aaea68314';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -103,9 +103,66 @@ const NUCLEO = [
  "js/voz.js",
  "manifest.webmanifest"
 ];
+const LOT_VERSION = '6b517b266b';
+const LOTERIA = [
+ "assets/loteria/abuela.webp",
+ "assets/loteria/abuelo.webp",
+ "assets/loteria/aguacate.webp",
+ "assets/loteria/arbol.webp",
+ "assets/loteria/balero.webp",
+ "assets/loteria/cafe.webp",
+ "assets/loteria/campana.webp",
+ "assets/loteria/canasta.webp",
+ "assets/loteria/casa.webp",
+ "assets/loteria/cebolla.webp",
+ "assets/loteria/chile.webp",
+ "assets/loteria/chocolate.webp",
+ "assets/loteria/comal.webp",
+ "assets/loteria/cuchara.webp",
+ "assets/loteria/elote.webp",
+ "assets/loteria/estrella.webp",
+ "assets/loteria/flor.webp",
+ "assets/loteria/fresa.webp",
+ "assets/loteria/gallo.webp",
+ "assets/loteria/gato.webp",
+ "assets/loteria/globo.webp",
+ "assets/loteria/guitarra.webp",
+ "assets/loteria/huevo.webp",
+ "assets/loteria/jarrito.webp",
+ "assets/loteria/jitomate.webp",
+ "assets/loteria/leche.webp",
+ "assets/loteria/limon.webp",
+ "assets/loteria/luna.webp",
+ "assets/loteria/mango.webp",
+ "assets/loteria/mariposa.webp",
+ "assets/loteria/miel.webp",
+ "assets/loteria/molcajete.webp",
+ "assets/loteria/nopal.webp",
+ "assets/loteria/olla.webp",
+ "assets/loteria/pajaro.webp",
+ "assets/loteria/pan.webp",
+ "assets/loteria/papel-picado.webp",
+ "assets/loteria/pastel.webp",
+ "assets/loteria/perro.webp",
+ "assets/loteria/pez.webp",
+ "assets/loteria/pina.webp",
+ "assets/loteria/pinata.webp",
+ "assets/loteria/platano.webp",
+ "assets/loteria/queso.webp",
+ "assets/loteria/rebozo.webp",
+ "assets/loteria/regalo.webp",
+ "assets/loteria/reloj.webp",
+ "assets/loteria/sol.webp",
+ "assets/loteria/sombrero.webp",
+ "assets/loteria/taco.webp",
+ "assets/loteria/tortillero.webp",
+ "assets/loteria/trompo.webp"
+];
 /*NUCLEO:FIN*/
 const FMT = 1; // sube este número solo si cambia el formato de los paquetes (borra los paquetes viejos)
 const CORE = `granma-core-${VERSION}`;
+const LOT_PREFIX = 'granma-loteria-';
+const LOT = `${LOT_PREFIX}${LOT_VERSION}`;   // ilustraciones de la Lotería: caché propio, con la versión de las imágenes
 const PKG = 'granma-pkg-';
 const ALCANCE = self.registration.scope;
 const aUrl = (ruta) => new URL(ruta, ALCANCE).href;
@@ -125,7 +182,8 @@ self.addEventListener('activate', (ev) => {
     for (const nombre of await caches.keys()) {
       const viejoNucleo = nombre.startsWith('granma-core-') && nombre !== CORE;
       const viejoPaquete = nombre.startsWith(PKG) && !nombre.endsWith(`-f${FMT}`);
-      if (viejoNucleo || viejoPaquete) await caches.delete(nombre);
+      const viejaLoteria = nombre.startsWith(LOT_PREFIX) && nombre !== LOT;
+      if (viejoNucleo || viejoPaquete || viejaLoteria) await caches.delete(nombre);
     }
     // Respuesta adelantada de navegación: la página empieza a bajar mientras el service worker despierta.
     try { if (self.registration.navigationPreload) await self.registration.navigationPreload.enable(); } catch { /* sin soporte */ }
@@ -181,10 +239,12 @@ self.addEventListener('fetch', (ev) => {
     // Los paquetes que la persona descargó son de una versión fija: se sirven tal cual, sin volver a bajarlos.
     // Código (js/css/html) y paquetes: se sirven tal cual; el código solo cambia con una versión nueva del service worker, para no mezclar archivos viejos con nuevos.
     // Solo los datos sueltos se refrescan en segundo plano.
-    if (encontrado) { if (!encontrado.nombre.startsWith(PKG) && !/\.(js|css|html)$/.test(url.pathname) && url.pathname !== new URL(ALCANCE).pathname) ev.waitUntil(revalidar(req, encontrado.cache)); return encontrado.hit; }
+    if (encontrado) { if (!encontrado.nombre.startsWith(PKG) && !encontrado.nombre.startsWith(LOT_PREFIX) && !/\.(js|css|html)$/.test(url.pathname) && url.pathname !== new URL(ALCANCE).pathname) ev.waitUntil(revalidar(req, encontrado.cache)); return encontrado.hit; }
     try {
       const res = await fetch(req);
       // Solo el núcleo se guarda al navegar; los paquetes se guardan únicamente al descargarlos.
+      // Excepción: las ilustraciones de la Lotería se guardan la primera vez que se ven (sin ellas la carta se dibuja con CSS).
+      if (res.ok && /\/assets\/loteria\/[^/]+\.webp$/.test(url.pathname)) { const copia = res.clone(); ev.waitUntil(caches.open(LOT).then((c) => c.put(req, copia)).catch(() => {})); }
       return res;
     } catch {
       if (url.pathname.endsWith('.json')) {
@@ -199,9 +259,20 @@ self.addEventListener('fetch', (ev) => {
 // también funciona sin internet sin que el service worker se meta a media carga.
 self.addEventListener('message', (ev) => {
   if (ev.data === 'tomar-control') ev.waitUntil(self.clients.claim());
+  else if (ev.data === 'precargar-loteria') ev.waitUntil(precargarLoteria());      // al abrir la Lotería: guarda las ilustraciones que falten, de una en una
   else if (ev.data === 'actualizar') ev.waitUntil(self.skipWaiting());            // botón «Actualizar»: la versión nueva entra ya
   else if (ev.data === 'version') ev.ports?.[0]?.postMessage(VERSION);            // para mostrar la versión en el perfil
 });
+
+// Guarda las ilustraciones de la Lotería que aún no están (una por una, sin prisa; si falla la red se detiene y la carta se dibuja con CSS).
+async function precargarLoteria() {
+  const cache = await caches.open(LOT);
+  for (const r of LOTERIA) {
+    const url = aUrl(r);
+    if (await cache.match(url)) continue;
+    try { const res = await fetch(url); if (!res.ok) continue; await cache.put(url, res); } catch { return; }
+  }
+}
 
 // Avisos de Granma (practicar y clase). El servidor solo «toca el timbre» (el aviso llega sin contenido); el texto se arma aquí, en el teléfono,
 // con lo que la app dejó anotado: idioma, si le dicen «mijo» o «mija» y si hoy ya practicó. Granma invita, nunca regaña.

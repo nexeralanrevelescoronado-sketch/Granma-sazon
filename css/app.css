@@ -374,10 +374,10 @@ a.modo{text-decoration:none;color:inherit}
 .carta-fig{font-size:44cqw;line-height:1;filter:drop-shadow(0 1px 0 rgba(74,46,27,.22))}
 .carta-nombre{font:800 9.5cqw/1.05 var(--serif);text-transform:uppercase;letter-spacing:.05em;color:var(--cafe);overflow-wrap:anywhere}
 .carta-nombre:empty{display:none}
-.carta.mini{aspect-ratio:1/1.12;--fl:13px;border-width:2px;border-radius:10px}
-.carta.mini .carta-in{padding:6cqw 4cqw 4cqw}
-.carta.mini .carta-num{font-size:13cqw}
-.carta.mini .carta-fig{font-size:48cqw}
+.carta.mini{--fl:13px;border-width:2px;border-radius:10px}
+.carta.mini .carta-in{padding:0}
+.carta.mini .carta-fig{font-size:46cqw}
+.carta:not(.oculta) .carta-in{grid-template-rows:1fr}
 .carta.oculta .carta-fig{font-size:34cqw;opacity:.8}
 /* con ilustración: ocupa toda la carta y el número y el nombre van en las franjas lisas de arriba y de abajo */
 .carta.con-img{background:none;border:0;box-shadow:none;border-radius:10px;aspect-ratio:2/3}

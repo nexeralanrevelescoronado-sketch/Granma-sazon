@@ -22,7 +22,6 @@ async function api(ruta, cuerpo) {
 export async function montar(main, { args = [] } = {}) {
   const S = estado(), datos = await loteria(), C = Object.fromEntries(datos.cartas.map((c) => [c.id, c]));
   S.loteria = { nivel: 1, ganadas: 0, jugadas: 0, malas: 0, ...(S.loteria || {}) };
-  const numero = Object.fromEntries(datos.cartas.map((c, i) => [c.id, i + 1]));
   /** Una carta de lotería: marco de papel picado, número arriba, figura al centro y nombre abajo. Si trae ilustración, ella va de fondo. */
   const carta = (id, { nombre = '', mini = false, oculta = false, sinImg = false } = {}) => {
     const c = C[id], img = c.img && !oculta && !sinImg;
@@ -34,10 +33,11 @@ export async function montar(main, { args = [] } = {}) {
       const ls = mejor || [corto];
       return `<span class="${cls}${mejor ? ' dos' : ''}" style="--n:${Math.max(...ls.map((l) => l.length), 5)}">${ls.map(esc).join('<br>')}</span>`;
     };
-    // con ilustración: arriba el nombre en español y abajo en inglés (siempre los dos; la casilla del tablero no los lleva, para no regalar la palabra)
-    const dentro = img
-      ? (mini ? '<span class="carta-fig"></span>' : `${nom(c.es, 'carta-es')}<span class="carta-fig"></span>${nom(c.en, 'carta-en')}`)
-      : `<span class="carta-num">${oculta ? '?' : numero[id]}</span><span class="carta-fig">${oculta ? '🔊' : c.emoji}</span><span class="carta-nombre">${esc(nombre)}</span>`;
+    // Todas las cartas (con ilustración o dibujadas con CSS) se ven igual: proporción 2:3, arriba el nombre en español y abajo en inglés,
+    // siempre los dos. La casilla del tablero no lleva nombre (no regala la palabra) y la carta boca abajo solo lleva «?».
+    const centro = `<span class="carta-fig">${img ? '' : oculta ? '🔊' : c.emoji}</span>`;
+    const dentro = oculta ? `<span class="carta-num">?</span>${centro}`
+      : mini ? centro : `${nom(c.es, 'carta-es')}${centro}${nom(c.en, 'carta-en')}`;
     return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true" data-id="${id}">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async" loading="lazy">` : ''}<div class="carta-in">${dentro}</div></div>`;
   };
   let idioma = tgt(), reloj = 0, sondeo = 0, partida = null, familia = null;

@@ -26,10 +26,17 @@ export async function montar(main, { args = [] } = {}) {
   /** Una carta de lotería: marco de papel picado, número arriba, figura al centro y nombre abajo. Si trae ilustración, ella va de fondo. */
   const carta = (id, { nombre = '', mini = false, oculta = false } = {}) => {
     const c = C[id], img = c.img && !oculta;
-    const nom = (txt) => `style="--n:${Math.max(txt.length, 6)}"`;
+    // El nombre llena la franja: una línea hasta 12 letras; si es más largo, dos líneas cortadas en el espacio o el guion que más las equilibre.
+    const nom = (txt, cls) => {
+      const corto = txt.replace(/^.*\(([^)]+)\)\s*$/, '$1'), cortes = [];   // «comal (griddle)» → «griddle»
+      for (let i = 0; i < corto.length; i++) if (corto[i] === ' ') cortes.push([corto.slice(0, i), corto.slice(i + 1)]); else if (corto[i] === '-') cortes.push([corto.slice(0, i + 1), corto.slice(i + 1)]);
+      const mejor = corto.length > 12 && cortes.sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0];
+      const ls = mejor || [corto];
+      return `<span class="${cls}${mejor ? ' dos' : ''}" style="--n:${Math.max(...ls.map((l) => l.length), 5)}">${ls.map(esc).join('<br>')}</span>`;
+    };
     // con ilustración: arriba el nombre en español y abajo en inglés (siempre los dos; la casilla del tablero no los lleva, para no regalar la palabra)
     const dentro = img
-      ? (mini ? '<span class="carta-fig"></span>' : `<span class="carta-es" lang="es" ${nom(c.es)}>${esc(c.es)}</span><span class="carta-fig"></span><span class="carta-en" lang="en" ${nom(c.en)}>${esc(c.en)}</span>`)
+      ? (mini ? '<span class="carta-fig"></span>' : `${nom(c.es, 'carta-es')}<span class="carta-fig"></span>${nom(c.en, 'carta-en')}`)
       : `<span class="carta-num">${oculta ? '?' : numero[id]}</span><span class="carta-fig">${oculta ? '🔊' : c.emoji}</span><span class="carta-nombre">${esc(nombre)}</span>`;
     return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async">` : ''}<div class="carta-in">${dentro}</div></div>`;
   };

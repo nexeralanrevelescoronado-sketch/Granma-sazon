@@ -432,7 +432,7 @@
    "id": "molcajete",
    "emoji": "🪨",
    "es": "molcajete",
-   "en": "stone mortar",
+   "en": "mortar",
    "verso": {
     "es": "Muele la salsa en el molcajete, mijo.",
     "en": "Mash the salsa in the stone mortar, dear."
@@ -442,10 +442,10 @@
    "id": "comal",
    "emoji": "🫓",
    "es": "comal",
-   "en": "comal (griddle)",
+   "en": "griddle",
    "verso": {
     "es": "Las tortillas se inflan en el comal.",
-    "en": "Tortillas puff up on the comal."
+    "en": "Tortillas puff up on the hot griddle."
    }
   },
   {
@@ -472,20 +472,20 @@
    "id": "papel-picado",
    "emoji": "🎏",
    "es": "papel picado",
-   "en": "cut-paper banners",
+   "en": "cut paper",
    "verso": {
-    "es": "Bailan al viento los papel picado de colores.",
-    "en": "Colorful cut-paper banners dance in the breeze."
+    "es": "Baila al viento el papel picado de colores.",
+    "en": "Colorful cut paper dances in the breeze."
    }
   },
   {
    "id": "rebozo",
    "emoji": "🧣",
    "es": "rebozo",
-   "en": "rebozo (shawl)",
+   "en": "shawl",
    "verso": {
     "es": "Un abrazo tibio de rebozo.",
-    "en": "A warm hug wrapped in a rebozo."
+    "en": "A warm hug wrapped in a shawl."
    }
   },
   {
@@ -532,20 +532,20 @@
    "id": "balero",
    "emoji": "🪃",
    "es": "balero",
-   "en": "cup-and-ball toy",
+   "en": "cup and ball",
    "verso": {
     "es": "Un, dos, tres: ¡el balero cae en la copa!",
-    "en": "One, two, three: the cup-and-ball lands in the cup!"
+    "en": "One, two, three: the cup and ball lands!"
    }
   },
   {
    "id": "tortillero",
    "emoji": "🫔",
    "es": "tortillero",
-   "en": "tortilla warmer",
+   "en": "tortilla basket",
    "verso": {
     "es": "Tortillas tibias en su tortillero.",
-    "en": "Warm tortillas in their tortilla warmer."
+    "en": "Warm tortillas in their tortilla basket."
    }
   }
  ]

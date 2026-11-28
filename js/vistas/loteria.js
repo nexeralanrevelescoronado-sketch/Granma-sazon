@@ -26,7 +26,12 @@ export async function montar(main, { args = [] } = {}) {
   /** Una carta de lotería: marco de papel picado, número arriba, figura al centro y nombre abajo. Si trae ilustración, ella va de fondo. */
   const carta = (id, { nombre = '', mini = false, oculta = false } = {}) => {
     const c = C[id], img = c.img && !oculta;
-    return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async">` : ''}<div class="carta-in"><span class="carta-num">${oculta ? '?' : numero[id]}</span><span class="carta-fig">${img ? '' : oculta ? '🔊' : c.emoji}</span><span class="carta-nombre">${esc(nombre)}</span></div></div>`;
+    const nom = (txt) => `style="--n:${Math.max(txt.length, 6)}"`;
+    // con ilustración: arriba el nombre en español y abajo en inglés (siempre los dos; la casilla del tablero no los lleva, para no regalar la palabra)
+    const dentro = img
+      ? (mini ? '<span class="carta-fig"></span>' : `<span class="carta-es" lang="es" ${nom(c.es)}>${esc(c.es)}</span><span class="carta-fig"></span><span class="carta-en" lang="en" ${nom(c.en)}>${esc(c.en)}</span>`)
+      : `<span class="carta-num">${oculta ? '?' : numero[id]}</span><span class="carta-fig">${oculta ? '🔊' : c.emoji}</span><span class="carta-nombre">${esc(nombre)}</span>`;
+    return `<div class="carta${mini ? ' mini' : ''}${img ? ' con-img' : ''}${oculta ? ' oculta' : ''}" aria-hidden="true">${img ? `<img class="carta-img" src="${esc(c.img)}" width="400" height="600" alt="" decoding="async">` : ''}<div class="carta-in">${dentro}</div></div>`;
   };
   let idioma = tgt(), reloj = 0, sondeo = 0, partida = null, familia = null;
   const otro = () => (idioma === 'es' ? 'en' : 'es');

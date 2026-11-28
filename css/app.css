@@ -383,9 +383,11 @@ a.modo{text-decoration:none;color:inherit}
 .carta.con-img{background:none;border:0;box-shadow:none;border-radius:10px;aspect-ratio:2/3}
 .carta.con-img::before,.carta.con-img::after{display:none}
 .carta-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.carta.con-img .carta-in{grid-template-rows:24.6cqw 1fr 19.5cqw;padding:0}
-.carta.con-img .carta-num{font-size:9cqw}.carta.con-img .carta-nombre{font-size:8cqw}
-.carta.con-img.mini .carta-in{grid-template-rows:24.6cqw 1fr 19.5cqw}.carta.con-img.mini .carta-num{font-size:10cqw}
+.carta.con-img .carta-in{grid-template-rows:1fr;padding:0}
+/* placa crema fija: el nombre se lee aunque la franja lisa de la ilustración quede en otro lugar */
+.carta-es,.carta-en{position:absolute;left:10cqw;right:10cqw;height:11cqw;display:grid;place-items:center;font:800 min(8cqw,calc(76cqw / var(--n) / .9))/1 var(--serif);text-transform:uppercase;letter-spacing:.03em;color:var(--cafe);text-align:center;white-space:nowrap;background:rgba(255,246,226,.94);border-radius:2cqw;box-shadow:0 0 0 .6cqw rgba(143,58,39,.4)}
+.carta-es{top:5.5cqw}.carta-en{bottom:5.5cqw}
+.carta.con-img.mini .carta-in{grid-template-rows:1fr;padding:0}
 
 .cantada{min-height:11.5rem;display:flex;align-items:center;gap:14px;text-align:left;padding:12px;border-radius:var(--r);background:var(--blanco);box-shadow:var(--sombra);margin-bottom:12px;position:relative}
 .cantada .carta{flex:0 0 7rem;width:7rem}

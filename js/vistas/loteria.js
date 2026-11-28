@@ -58,18 +58,19 @@ export async function montar(main, { args = [] } = {}) {
   function portada() {
     detener(); familia = null;
     const N = NIVELES[S.loteria.nivel - 1];
-    main.innerHTML = `<div class="dialogo">${pj('granma', 'contento', { ancho: 104 })}<div class="globo"><span class="quien">Granma</span>
+    main.innerHTML = `<div class="dialogo">${pj('granma', 'contento', { ancho: 96 })}<div class="globo"><span class="quien">Granma</span>
         <h1 style="font-size:1.3rem;margin:0">🎴 ${u('Lotería con Granma', 'Lotería with Granma')}</h1>
-        <p lang="${tgt()}">${esc(datos.historia[tgt()])}</p><p class="muted" lang="${nat()}">${esc(datos.historia[nat()])}</p></div></div>
-      <section class="tarjeta">
-        <h2 style="margin-top:0">${u('¿Cómo se juega?', 'How do you play?')}</h2>
-        <p>${u('Yo canto cada carta en el idioma que escojas. Búscala en tu tabla y tócala. Cuando la llenes, grita ¡Lotería!', 'I sing each card in the language you choose. Find it on your board and tap it. When it is full, shout Lotería!')}</p>
-        <p class="muted">${u(`Nivel ${S.loteria.nivel} de ${NIVELES.length}: tabla de ${N.lado}×${N.lado}, una carta cada ${(N.paso / 1000).toFixed(1)} segundos.`, `Level ${S.loteria.nivel} of ${NIVELES.length}: ${N.lado}×${N.lado} board, one card every ${(N.paso / 1000).toFixed(1)} seconds.`)}</p>
+        <p>${u('Yo canto las cartas y tú le pones su frijolito a cada una hasta llenar tu tabla. ¿Jugamos?', 'I sing the cards and you put a little bean on each one until your board is full. Shall we play?')}</p></div></div>
+      <button class="btn grande olla" data-jugar>▶ ${u('¡A jugar sola o solo!', 'Let\'s play on my own!')}</button>
+      <button class="btn grande verde bloque mt" data-familia>👨‍👩‍👧 ${u('Jugar en familia: crear partida o entrar con código', 'Play with family: create a game or join with a code')}</button>
+      <section class="tarjeta mt2">
+        <h2 style="margin-top:0">${u('Idioma en que canto', 'Language I sing in')}</h2>
         <div class="interruptor" role="group" aria-label="${u('Idioma en que canta Granma', 'Language Granma sings in')}"><button data-idioma="en" aria-pressed="${idioma === 'en'}">English</button><button data-idioma="es" aria-pressed="${idioma === 'es'}">Español</button></div>
+        <p class="muted">${u(`Nivel ${S.loteria.nivel} de ${NIVELES.length}: tabla de ${N.lado}×${N.lado}, una carta cada ${(N.paso / 1000).toFixed(1)} segundos. Si ganas, subo el nivel.`, `Level ${S.loteria.nivel} of ${NIVELES.length}: ${N.lado}×${N.lado} board, one card every ${(N.paso / 1000).toFixed(1)} seconds. If you win, I raise the level.`)}</p>
         ${conVoz() ? '' : `<p class="aviso-local">🔊 ${u('Prende la voz (arriba) para oír a Granma cantar. Sin voz, verás la palabra escrita.', 'Turn on the voice (top) to hear Granma sing. Without voice, you will see the word written.')}</p>`}
       </section>
-      <button class="btn grande olla" data-jugar>▶ ${u('¡A jugar!', 'Let\'s play!')}</button>
-      <button class="btn sec bloque mt" data-familia>👨‍👩‍👧 ${u('Jugar con familia y amigos', 'Play with family and friends')}</button>
+      <details class="tarjeta"><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer">📜 ${u('¿De dónde viene la lotería?', 'Where does lotería come from?')}</summary>
+        <p lang="${tgt()}">${esc(datos.historia[tgt()])}</p><p class="muted" lang="${nat()}">${esc(datos.historia[nat()])}</p></details>
       <p class="muted chico mt">${esc(datos.nota[nat()])}</p>`;
   }
 

@@ -17,10 +17,12 @@ for (const ancho of [390, 1280]) {
     Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ name: 'Samantha', lang: 'en-US' }, { name: 'Paulina', lang: 'es-MX' }], cancel() {}, speak(u) { window.__voz.push({ t: u.text, l: u.lang }); setTimeout(() => { u.onstart?.(); u.onend?.(); }, 5); } }, configurable: true }); });
   await pg.clock.install();
   await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado()); await pg.reload(); await pg.waitForSelector('.nav a');
-  const boton = pg.locator('a[href="#/loteria"]'); ok(await boton.isVisible() && (await boton.boundingBox()).height >= 44, 'inicio: botón «🎴 Lotería con Granma» de ≥ 44 px');
+  const boton = pg.locator('main a[href="#/loteria"]'); ok(await boton.isVisible() && (await boton.boundingBox()).height >= 44, 'inicio: botón «🎴 Lotería con Granma» de ≥ 44 px');
+  const pestana = pg.locator('.nav a[href="#/loteria"]'); ok(await pestana.isVisible() && (await pestana.boundingBox()).height >= 44 && /Lotería/.test(await pestana.textContent()), 'la barra de abajo trae la sección «Lotería», al lado de Cotorreo');
+  ok((await pg.locator('.nav a').evaluateAll((x) => x.map((y) => y.textContent.trim()))).join() === 'Inicio,Historia,Recetas,Abuelo,Cotorreo,Lotería,Hablar,Biblia', 'el orden de la barra: …Cotorreo, Lotería, Hablar…');
   await boton.click(); await pg.waitForSelector('[data-jugar]');
   const txt = await pg.locator('main').textContent();
-  ok(/Lotería came from Europe/.test(txt) && /inventamos para ti/.test(txt), 'portada: cuenta la historia de la lotería y aclara que las cartas son nuestras');
+  ok(/Lotería came from Europe/.test(await pg.locator('details').innerHTML()) && /inventamos para ti/.test(txt), 'portada: la historia de la lotería está en un apartado y se aclara que las cartas son nuestras');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'portada sin desborde');
   await pg.click('[data-jugar]'); await pg.waitForSelector('.tabla-loteria');
   ok((await pg.locator('.casilla').count()) === 9 && /3/.test(await pg.locator('.cuenta').textContent()), 'nivel 1: tabla de 3×3 y cuenta regresiva');

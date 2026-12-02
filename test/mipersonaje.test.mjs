@@ -137,3 +137,15 @@ test('Catrina: las flores de la cara llevan ramas, hojas y botones pintados (a l
   assert.ok(svg.includes('translate(200 0) scale(-1 1)'), 'el lado derecho es el espejo del izquierdo');
   assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('#3E9E5B'), 'solo la Catrina lleva ramas pintadas');
 });
+
+test('trenzas: nacen bajo el pelo, llevan mechones cruzados que se afinan y terminan en un moño, iguales a los dos lados', () => {
+  for (const ropa of ['blusa', 'mariachi', 'catrina', 'china']) {
+    const svg = svgPersonaje({ ropa, cuerpo: 'mujer', peinado: 'trenzas' });
+    assert.equal((svg.match(/rotate\(-?\d+\.\d\)"><ellipse rx="/g) || []).length, 18, `${ropa}: 9 mechones por trenza, 18 en total`);
+    assert.ok(svg.includes('translate(200 0) scale(-1 1)') && (svg.match(/fill="#D63F8C"/g) || []).length >= 2, `${ropa}: espejo y moños`);
+    assert.ok(!/NaN|undefined/.test(svg) && !/ d="[^"]*--/.test(svg));
+    const radios = [...svg.matchAll(/<ellipse rx="([\d.]+)" ry="[\d.]+" fill="#2B1A12"/g)].map((m) => +m[1]).slice(0, 9);
+    assert.ok(radios[0] > radios[8] && radios.every((r, i) => !i || r <= radios[i - 1]), `${ropa}: los mechones se afinan hacia la punta`);
+  }
+  assert.ok(!svgPersonaje({ ropa: 'blusa', peinado: 'corto' }).includes('rotate(-') || !/rotate\(-?\d+\.\d\)"><ellipse rx="/.test(svgPersonaje({ ropa: 'blusa', peinado: 'corto' })), 'solo el peinado de trenzas las lleva');
+});

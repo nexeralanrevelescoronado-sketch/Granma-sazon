@@ -199,6 +199,13 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   .mp-svg[data-traje="catrina"] [data-g="cabeza"] [data-g="brillo"]{animation-duration:2.2s;animation-delay:-.9s}
   @keyframes mp-brillo{from{opacity:1}to{opacity:.35}}
 
+  /* ---------- La feria: mientras suena la música la rueda de la fortuna gira muy despacio (una vuelta cada 64 tiempos de la tonada) y cada cabina gira lo mismo al revés, así se mantiene derecha.
+     Movimiento constante = linear. Solo transform; los foquitos reusan el parpadeo de la plaza (solo opacity). ---------- */
+  .fiesta.tocando .rueda{transform-box:fill-box;transform-origin:50% 50%;animation:mp-rueda calc(var(--t,.5s)*64) linear infinite}
+  .fiesta.tocando .cabina{transform-box:fill-box;transform-origin:50% 0;animation:mp-cabina calc(var(--t,.5s)*64) linear infinite}
+  @keyframes mp-rueda{to{transform:rotate(360deg)}}
+  @keyframes mp-cabina{to{transform:rotate(-360deg)}}
+
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}
   @keyframes glosa-entra{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

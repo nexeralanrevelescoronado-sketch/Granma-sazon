@@ -1,17 +1,17 @@
 # Graph Report - granma-sazon  (2026-12-02)
 
 ## Corpus Check
-- 157 files · ~281,976 words
+- 157 files · ~283,787 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .css 2, .webmanifest 1)
 
 ## Summary
-- 1541 nodes · 4008 edges · 74 communities (63 shown, 11 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 55 edges (avg confidence: 0.87)
+- 1543 nodes · 4013 edges · 81 communities (70 shown, 11 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 56 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `81996887`
+- Built from commit: `cdbce9b1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,11 +31,11 @@
 - qa-regiones.mjs
 - qa-animaciones.mjs
 - scripts
-- musica.js
+- ejercicios.js
 - qa-hablar-glosario.mjs
 - Cambios frente al SPEC original
 - qa-pruebas.mjs
-- loteria.test.mjs
+- estado
 - qa-offline.mjs
 - app.js
 - gen-logo.mjs
@@ -54,9 +54,9 @@
 - js/descargas.js
 - sw.js
 - Granma Sazón — instrucciones para Claude
-- ref_node_fs
+- qa-primera-vez.mjs
 - [archivo].js
-- u
+- guardar
 - qa-historia2.mjs
 - qa-cuenta.mjs
 - qa-app.mjs
@@ -73,14 +73,21 @@
 - j
 - vistas/fiesta.js
 - contenido.test.mjs
-- loteria/[[ruta]].js
+- esc
 - Lotería de Granma: prompts para las 54 cartas
+- state.js
 - montar
 - qa-personaje.mjs
+- datos.js
+- vistas/biblia.js
+- js/personajes.js
+- pruebas.js
 - audio.test.mjs
 - qa-fiesta.mjs
 - Granma Sazón
+- lento.js
 - qa-loteria-cache.mjs
+- escucha.js
 - Recordatorio diario con servidor propio (26 nov)
 - Cuentos de Granma (27 nov)
 - Voz de los abuelos
@@ -102,19 +109,19 @@
 ## Surprising Connections (you probably didn't know these)
 - `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
-- `Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»)` --references--> `analizarVoz()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido.js
-- `Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»)` --references--> `grabar()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido.js
-- `Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»)` --references--> `silabas()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido.js
-- `Historia 3 «Las fiestas de mi familia» y ocho recetas de fiesta (26 nov)` --references--> `historiaDe()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/datos.js
+- `La feria al atardecer: tercer lugar de la fiesta (dic 2026)` --references--> `fondoFeria()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/escenarios.js
+- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `conTrato()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/state.js
+- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `tratarComo()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/state.js
+- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `u()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/state.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (74 total, 11 thin omitted)
+## Communities (81 total, 11 thin omitted)
 
 ### Community 0 - "cuenta/[[ruta]].js"
 Cohesion: 0.20
@@ -125,8 +132,8 @@ Cohesion: 0.14
 Nodes (23): atender(), avisar(), b64u(), cuerpo(), DIAS_DE_FALLO, endpointValido(), firmaVapid(), huella() (+15 more)
 
 ### Community 2 - "habla.js"
-Cohesion: 0.09
-Nodes (35): COLORES, MAX_CONFETI, GOLPE, MAX_PEGADAS, MAX_TORTILLAS, PEGADA_MS, TRICOLOR, iniciarAnimaciones() (+27 more)
+Cohesion: 0.07
+Nodes (46): COLORES, MAX_CONFETI, GOLPE, MAX_PEGADAS, MAX_TORTILLAS, PEGADA_MS, TRICOLOR, iniciarAnimaciones() (+38 more)
 
 ### Community 3 - "build.mjs"
 Cohesion: 0.08
@@ -141,12 +148,12 @@ Cohesion: 0.08
 Nodes (30): auto, B, base, derivarEn(), derivarEs(), distancia(), ESCRIBIR, esNombre() (+22 more)
 
 ### Community 6 - "glosario.js"
-Cohesion: 0.24
-Nodes (14): anotar(), buscar(), cargar(), cargarBiblico(), cerrarGlosa(), iniciarGlosario(), mostrar(), palabraEn() (+6 more)
+Cohesion: 0.40
+Nodes (9): anotar(), buscar(), cargar(), cargarBiblico(), cerrarGlosa(), iniciarGlosario(), mostrar(), palabraEn() (+1 more)
 
 ### Community 7 - "datos.js"
-Cohesion: 0.07
-Nodes (41): Historia 3 «Las fiestas de mi familia» y ocho recetas de fiesta (26 nov), BibleProvider, FLAGS, PROXY_URL, VERSIONES, versionesDe(), versionPorId(), libros() (+33 more)
+Cohesion: 0.12
+Nodes (20): BibleProvider, FLAGS, PROXY_URL, VERSIONES, versionesDe(), versionPorId(), libros(), LocalPublicDomain (+12 more)
 
 ### Community 8 - "gen-personajes.mjs"
 Cohesion: 0.10
@@ -172,9 +179,9 @@ Nodes (14): ejs, errores, fallas, hist, malas, nom, pal, PERMITIDAS (+6 more)
 Cohesion: 0.11
 Nodes (17): description, engines, node, name, private, scripts, biblia, build (+9 more)
 
-### Community 15 - "musica.js"
+### Community 15 - "ejercicios.js"
 Cohesion: 0.08
-Nodes (41): Jarabe Tapatío y motor por secciones, cadenaUnica(), canalMusica(), ctxDe(), desbloquear(), fundido(), leerVolumenes(), limitar() (+33 more)
+Nodes (65): confetiMexicano(), tortillaPierde(), Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»), leerVolumenes(), limitar(), ponerVolumen(), sfx(), C (+57 more)
 
 ### Community 16 - "qa-hablar-glosario.mjs"
 Cohesion: 0.13
@@ -188,9 +195,9 @@ Nodes (35): Aprender hablando y escuchando, modo perezoso, porras y turnos de vo
 Cohesion: 0.14
 Nodes (11): cap1, dic, errores, fallas, hist, pal, pregunta(), RAIZ (+3 more)
 
-### Community 19 - "loteria.test.mjs"
-Cohesion: 0.17
-Nodes (15): ORIGEN, VIDA_MS, armarPartida(), azar(), barajar(), cartaEn(), casillasDe(), cumple() (+7 more)
+### Community 19 - "estado"
+Cohesion: 0.11
+Nodes (34): encabezado, icono(), ICONOS, main, nav, navegar(), pintarCromo(), promptInstalar (+26 more)
 
 ### Community 20 - "qa-offline.mjs"
 Cohesion: 0.14
@@ -209,8 +216,8 @@ Cohesion: 0.31
 Nodes (4): bajar(), desde_scrollmapper(), desde_web(), limpiar()
 
 ### Community 24 - "ref_node_path"
-Cohesion: 0.15
-Nodes (9): B, formas, G, RAIZ, {chromium}, DOCS, esc(), fmt() (+1 more)
+Cohesion: 0.13
+Nodes (11): B, formas, G, RAIZ, {chromium}, DOCS, esc(), fmt() (+3 more)
 
 ### Community 25 - "qa-escucha.mjs"
 Cohesion: 0.11
@@ -225,16 +232,16 @@ Cohesion: 0.12
 Nodes (16): 1. Lo que es propio (creación original del proyecto), 2. Lo que es de dominio público, 3. Lo que es de terceros (con licencia abierta), 4. Servicios que usa el teléfono (no son de la app), 5. Privacidad y voz, 6. Lo que le toca al dueño (no se puede resolver desde el código), 7. Regla para lo que venga, Derechos y licencias de Granma Sazón (+8 more)
 
 ### Community 28 - "ref_node_module"
-Cohesion: 0.11
-Nodes (11): errores, fallas, librosDistintos, RAIZ, srv, TIPOS, n(), R (+3 more)
+Cohesion: 0.09
+Nodes (16): errores, fallas, librosDistintos, RAIZ, srv, TIPOS, n(), R (+8 more)
 
 ### Community 29 - "Las 54 cartas"
 Cohesion: 0.04
 Nodes (55): 01. Elote · corn, 02. Chile · chili pepper, 03. Jitomate · tomato, 04. Aguacate · avocado, 05. Cebolla · onion, 06. Limón · lime, 07. Pan · bread, 08. Queso · cheese (+47 more)
 
 ### Community 30 - "ref_node_path"
-Cohesion: 0.12
-Nodes (13): huellas(), RAIZ, VERSIONES_PD, andar(), DIST, fuera, grandes, INCLUIR (+5 more)
+Cohesion: 0.18
+Nodes (10): andar(), DIST, fuera, grandes, INCLUIR, lista, MODELOS, PEDAZO (+2 more)
 
 ### Community 31 - "api/biblia.js"
 Cohesion: 0.43
@@ -264,17 +271,17 @@ Nodes (11): aUrl(), CLASE, LOTERIA, MATERIA, NUCLEO, precargarLoteria(), RECORDA
 Cohesion: 0.22
 Nodes (8): Contenido de la app: usa siempre la skill `contenido-granma`, Granma Sazón — instrucciones para Claude, Mapa de Graphify, Regla permanente: diseñar, animar y dibujar siempre con las skills de diseño, Regla permanente: empezar recomendando modelo y esfuerzo, Regla permanente: este repositorio es lo único que se toca, Regla permanente: todo va en granmasazon.app, Reglas del repo
 
-### Community 38 - "ref_node_fs"
-Cohesion: 0.09
-Nodes (14): recetas, { chromium }, ENTORNOS, fallas, R, srv, TIPOS, boton (+6 more)
+### Community 38 - "qa-primera-vez.mjs"
+Cohesion: 0.22
+Nodes (6): { chromium }, ENTORNOS, fallas, R, srv, TIPOS
 
 ### Community 39 - "[archivo].js"
 Cohesion: 0.67
 Nodes (3): onRequest(), pedirEstatico(), PERMITIDOS
 
-### Community 40 - "u"
-Cohesion: 0.05
-Nodes (184): confeti(), confetiMexicano(), lluviaTortillas(), encabezado, icono(), ICONOS, main, nav (+176 more)
+### Community 40 - "guardar"
+Cohesion: 0.17
+Nodes (36): lluviaTortillas(), notaColoquial(), platicas(), reglas(), otros(), hablar(), vibrar(), pj() (+28 more)
 
 ### Community 41 - "qa-historia2.mjs"
 Cohesion: 0.10
@@ -297,8 +304,8 @@ Cohesion: 0.22
 Nodes (4): RAIZ, SALIDA, consejos, lista
 
 ### Community 46 - "cuenta.js"
-Cohesion: 0.17
-Nodes (23): aleatorio(), bajarProgreso(), borrarCuenta(), configCuenta(), cuentaConectada(), desconectar(), entrarConGoogle(), paraLaCuenta() (+15 more)
+Cohesion: 0.21
+Nodes (19): aleatorio(), bajarProgreso(), borrarCuenta(), configCuenta(), cuentaConectada(), desconectar(), entrarConGoogle(), paraLaCuenta() (+11 more)
 
 ### Community 47 - "glosario-faltan.mjs"
 Cohesion: 0.32
@@ -309,16 +316,16 @@ Cohesion: 0.33
 Nodes (6): cotorreos, lista, P(), QQ, QR, T()
 
 ### Community 49 - "qa-loteria-familia.mjs"
-Cohesion: 0.09
-Nodes (19): CAPT, [cg, cb], { chromium }, codigo, db, env, errores, estado() (+11 more)
+Cohesion: 0.05
+Nodes (53): atender(), codigoValido(), ESPERA_INICIO, hex(), json(), jugadorDe(), leer(), limpiarApodo() (+45 more)
 
 ### Community 50 - "Recordatorio diario: cómo está armado"
 Cohesion: 0.33
 Nodes (5): Cómo saber si están llegando, Límites del plan gratis, Recordatorio diario: cómo está armado, Secretos (solo en Cloudflare, nunca en el repositorio), Volver a publicar el despertador
 
 ### Community 54 - "voz.js"
-Cohesion: 0.17
-Nodes (18): cancelarVoz(), cargarMapa(), claveAudio(), decir(), decirSintetica(), decirUna(), elegirVoz(), LANG (+10 more)
+Cohesion: 0.18
+Nodes (15): cancelarVoz(), cargarMapa(), claveAudio(), decirSintetica(), decirUna(), elegirVoz(), LANG, LENTA (+7 more)
 
 ### Community 56 - "qa-loteria.mjs"
 Cohesion: 0.14
@@ -329,24 +336,44 @@ Cohesion: 0.40
 Nodes (6): capas(), fuente(), glos(), j(), paquetes, peso()
 
 ### Community 58 - "vistas/fiesta.js"
-Cohesion: 0.07
-Nodes (60): darVida(), GESTOS, ANTIGUOS, CERRADOS, crearSvg(), ESTADOS, estadoValido(), programarParpadeo() (+52 more)
+Cohesion: 0.06
+Nodes (70): Jarabe Tapatío y motor por secciones, cadenaUnica(), canalMusica(), ctxDe(), desbloquear(), fundido(), soltar(), VOLUMEN_POR_DEFECTO (+62 more)
 
 ### Community 59 - "contenido.test.mjs"
-Cohesion: 0.06
-Nodes (39): CLAVE, COLOQUIAL, coloquialesEn(), TITULO, material(), MODOS, TXT, llena() (+31 more)
+Cohesion: 0.09
+Nodes (15): CLAVE, COLOQUIAL, coloquialesEn(), TITULO, huellas(), RAIZ, VERSIONES_PD, consejos (+7 more)
 
-### Community 60 - "loteria/[[ruta]].js"
-Cohesion: 0.18
-Nodes (19): atender(), codigoValido(), ESPERA_INICIO, hex(), json(), jugadorDe(), leer(), limpiarApodo() (+11 more)
+### Community 60 - "esc"
+Cohesion: 0.19
+Nodes (28): cotorreos(), recetas(), regiones(), ejerciciosDeCapitulo(), Ln(), Lt(), marcarRepetir(), misionesDeHoy() (+20 more)
+
+### Community 62 - "state.js"
+Cohesion: 0.14
+Nodes (28): confeti(), estrellasDe(), actividad(), alAviso(), avisar(), avisos, base(), bus (+20 more)
 
 ### Community 63 - "montar"
-Cohesion: 0.24
-Nodes (19): sonidoActivo(), siguienteNivel(), api(), montar(), celebrar(), crear(), detener(), empezarFamilia() (+11 more)
+Cohesion: 0.18
+Nodes (28): sonidoActivo(), loteria(), siguienteNivel(), u(), pintar(), cuando(), api(), montar() (+20 more)
 
 ### Community 64 - "qa-personaje.mjs"
 Cohesion: 0.12
 Nodes (13): ./assets/animaciones/index.js, { chromium }, errores, fallas, R, srv, T, estado (+5 more)
+
+### Community 65 - "datos.js"
+Cohesion: 0.14
+Nodes (25): Historia 3 «Las fiestas de mi familia» y ocho recetas de fiesta (26 nov), pantalla(), cargarJSON(), CARGAS, historia(), historia2(), historia3(), historiaDe() (+17 more)
+
+### Community 66 - "vistas/biblia.js"
+Cohesion: 0.19
+Nodes (21): alternar(), avisosDisponibles(), notificar(), nuevo(), pedirPermisoDeAviso(), reiniciar(), restante(), revisar() (+13 more)
+
+### Community 67 - "js/personajes.js"
+Cohesion: 0.33
+Nodes (5): ALT, ANTIGUOS, ESTADOS, estadoValido(), rutaPj()
+
+### Community 68 - "pruebas.js"
+Cohesion: 0.43
+Nodes (6): armarPrueba(), distintos(), NOTA_MINIMA, repartir(), tamanoPrueba(), TXT
 
 ### Community 69 - "audio.test.mjs"
 Cohesion: 0.18
@@ -360,33 +387,41 @@ Nodes (11): ./js/audio.js, ./js/musica.js, abrir(), { chromium }, errores, estad
 Cohesion: 0.17
 Nodes (12): Animaciones (`assets/animaciones/`), Calidad medida, Cómo funciona el modo sin internet, Derechos y licencias, Ejecutar, Estructura, Flujo de trabajo, Granma Sazón (+4 more)
 
+### Community 72 - "lento.js"
+Cohesion: 0.53
+Nodes (5): esBocina(), iniciarLento(), PEREZOSO, ponerLentos(), pedirLenta()
+
 ### Community 73 - "qa-loteria-cache.mjs"
-Cohesion: 0.22
-Nodes (7): { chromium }, errores, estado, fallas, R, srv, T
+Cohesion: 0.15
+Nodes (8): recetas, { chromium }, errores, estado, fallas, R, srv, T
+
+### Community 75 - "escucha.js"
+Cohesion: 0.50
+Nodes (4): armarEscucha(), material(), MODOS, TXT
 
 ### Community 81 - "cuentas.test.mjs"
 Cohesion: 0.20
 Nodes (5): ORIGEN, b64u(), google(), NONCE, RAIZ
 
 ## Knowledge Gaps
-- **2 isolated node(s):** `./js/oido-propio.js`, `./js/audio.js`
+- **2 isolated node(s):** `./js/audio.js`, `./js/oido-propio.js`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 718 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `datos.js`, `README.md`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `musica.js`, `Recetas por región, con su historia (fase 1, 27 nov)`?**
-  _High betweenness centrality (0.075) - this node is a cross-community bridge._
-- **What connects `./js/oido-propio.js`, `./js/audio.js` to the rest of the system?**
+- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `datos.js`, `README.md`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `ejercicios.js`, `Recetas por región, con su historia (fase 1, 27 nov)`, `vistas/fiesta.js`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **What connects `./js/audio.js`, `./js/oido-propio.js` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
-- **Why does `u()` connect `u` to `habla.js`, `js/descargas.js`, `glosario.js`, `datos.js`, `cuenta.js`, `musica.js`, `Cambios frente al SPEC original`, `loteria.test.mjs`, `app.js`, `vistas/fiesta.js`, `contenido.test.mjs`, `montar`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `u()` connect `montar` to `datos.js`, `vistas/biblia.js`, `habla.js`, `js/descargas.js`, `glosario.js`, `datos.js`, `guardar`, `lento.js`, `cuenta.js`, `ejercicios.js`, `Cambios frente al SPEC original`, `estado`, `app.js`, `vistas/fiesta.js`, `contenido.test.mjs`, `esc`, `state.js`?**
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `habla.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.09024390243902439 - nodes in this community are weakly interconnected._
-- **Why does `pj()` connect `u` to `js/descargas.js`, `datos.js`, `cuenta.js`, `musica.js`, `loteria.test.mjs`, `app.js`, `contenido.test.mjs`, `montar`?**
-  _High betweenness centrality (0.046) - this node is a cross-community bridge._
+  _Cohesion score 0.07127882599580712 - nodes in this community are weakly interconnected._
+- **Why does `pj()` connect `guardar` to `datos.js`, `vistas/biblia.js`, `js/personajes.js`, `js/descargas.js`, `datos.js`, `cuenta.js`, `ejercicios.js`, `estado`, `app.js`, `contenido.test.mjs`, `esc`, `state.js`, `montar`?**
+  _High betweenness centrality (0.036) - this node is a cross-community bridge._
 - **Should `build.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.08262108262108261 - nodes in this community are weakly interconnected._

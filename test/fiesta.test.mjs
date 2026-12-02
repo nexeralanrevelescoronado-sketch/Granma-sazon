@@ -109,7 +109,7 @@ test('Jarabe Tapatío: 6/8, dos secciones de 8 compases, enlazadas para repetirs
 // ── Lugares de la fiesta ──
 test('lugares: el salón ya viene y la plaza se gana con 3 loterías; lo ganado se queda; un estado dañado no rompe', async () => {
   const { ESCENARIOS, lugaresGanados, actualizarLugares, lugarValido, avanceEscenario, fondo } = await import('../js/escenarios.js');
-  assert.deepEqual(ESCENARIOS.map((e) => e.id), ['salon', 'plaza']); for (const e of ESCENARIOS) assert.ok(e.es && e.en && e.pide.es && e.pide.en);
+  assert.deepEqual(ESCENARIOS.map((e) => e.id), ['salon', 'plaza', 'feria']); for (const e of ESCENARIOS) assert.ok(e.es && e.en && e.pide.es && e.pide.en);
   assert.deepEqual(lugaresGanados({}), ['salon']); assert.deepEqual(lugaresGanados({ loteria: { ganadas: 2 } }), ['salon']); assert.deepEqual(avanceEscenario(ESCENARIOS[1], { loteria: { ganadas: 2 } }), [2, 3]);
   const S = { loteria: { ganadas: 3 }, fiesta: { baile: 'vals', escenario: 'plaza' } };
   assert.deepEqual(actualizarLugares(S), ['plaza']); assert.deepEqual(actualizarLugares(S), [], 'solo avisa una vez'); assert.equal(S.fiesta.baile, 'vals', 'no pisa lo demás'); assert.equal(lugarValido(S), 'plaza');
@@ -136,4 +136,16 @@ test('guitarrón: llega a la banda con la primera lotería ganada, se queda y se
   for (const raro of ['x', 3, null]) { const R = { fiesta: raro }; assert.deepEqual(actualizarMusicos(R), []); assert.deepEqual(R.fiesta.musicos, []); }
   const svg = svgPersonaje({ ropa: 'mariachi' }, { instrumento: 'guitarron' }); assert.ok(svg.includes('data-toca="guitarron"') && !/NaN|undefined/.test(svg));
   const vista = leer('js/vistas/fiesta.js'); assert.ok(vista.includes('data-falta-guitarron') && vista.includes("fiesta-banda${quinto ? ' cinco' : ''}"));
+});
+
+test('feria: se gana con 5 loterías, es dibujo propio y su rueda gira solo con música y movimiento permitido (las cabinas al revés para quedar derechas)', async () => {
+  const { ESCENARIOS, lugaresGanados, actualizarLugares, avanceEscenario, fondo } = await import('../js/escenarios.js'), e = ESCENARIOS.find((x) => x.id === 'feria');
+  assert.ok(e && e.logro.n === 5 && e.es && e.en && e.pide.es.includes('5') && e.pide.en.includes('5'));
+  assert.deepEqual(lugaresGanados({ loteria: { ganadas: 4 } }), ['salon', 'plaza']); assert.deepEqual(lugaresGanados({ loteria: { ganadas: 5 } }), ['salon', 'plaza', 'feria']); assert.deepEqual(avanceEscenario(e, { loteria: { ganadas: 2 } }), [2, 5]);
+  const S = { loteria: { ganadas: 5 } }; assert.deepEqual(actualizarLugares(S), ['plaza', 'feria']); assert.deepEqual(actualizarLugares(S), []);
+  const svg = fondo('feria'); assert.ok(svg.includes('fiesta-feria') && !/NaN|undefined|--\d/.test(svg) && !/<image|href=|url\(http/.test(svg), 'dibujo propio, sin números mal escritos');
+  assert.equal((svg.match(/class="cabina"/g) || []).length, 8, 'ocho cabinas'); assert.equal((svg.match(/class="rueda"/g) || []).length, 1); assert.ok((svg.match(/class="foco/g) || []).length >= 10, 'foquitos');
+  const css = leer('assets/animaciones/animaciones.css'), ini = css.indexOf('prefers-reduced-motion:no-preference'), fin = css.indexOf('@media (prefers-reduced-motion:reduce)');
+  const i = css.indexOf('.fiesta.tocando .rueda'); assert.ok(i > ini && i < fin, 'la rueda solo gira con movimiento permitido'); assert.ok(css.includes('@keyframes mp-rueda{to{transform:rotate(360deg)}}') && css.includes('@keyframes mp-cabina{to{transform:rotate(-360deg)}}'), 'cabina = rueda al revés');
+  assert.ok(/\.fiesta\.tocando \.rueda\{[^}]*linear infinite/.test(css), 'movimiento constante: linear'); assert.ok(!css.slice(fin).includes('.rueda'));
 });

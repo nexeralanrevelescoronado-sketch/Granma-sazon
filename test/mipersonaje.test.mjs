@@ -98,14 +98,24 @@ test('quien baila con traje de mariachi baila de verdad; manos en la cintura; la
   assert.ok(!css.includes('mp-faldeo-d') && !css.includes('mp-faldeo-i'), 'ya no quedan las manos en el aire');
 });
 
-test('Catrina de fiesta: bonita y alegre, sin nada que asuste; se gana con 5 recetas y dice de dónde viene la tradición', () => {
+test('Catrina de fiesta: pintura bonita de fiesta, sin nada que asuste; se gana con 5 recetas y dice de dónde viene la tradición', () => {
   const r = ROPAS.find((x) => x.id === 'catrina'); assert.ok(r && r.logro.tipo === 'recetas' && r.logro.n === 5 && r.de.es.includes('Posada') && r.de.es.includes('1913') && r.de.en.includes('Posada'));
   assert.ok(!/rivera|1947|garbancera/i.test(JSON.stringify(r)), 'no copia la versión protegida del mural');
   assert.ok(!/calavera|skull|muert|dead|terror|miedo|scary|esquelet|skeleton/i.test(JSON.stringify(r)), 'el texto no habla de nada que asuste');
   for (const cuerpo of ['mujer', 'hombre']) for (const p of PIELES) for (const peinado of PEINADOS) {
     const svg = svgPersonaje({ ropa: 'catrina', cuerpo, piel: p.id, peinado: peinado.id }); assert.ok(!/NaN|undefined/.test(svg), `${cuerpo}/${p.id}/${peinado.id}`);
     assert.equal((svg.match(/data-g="ojos"/g) || []).length, 1, 'parpadea');
-    assert.ok(!svg.includes('#FFF8EE') && !svg.includes('#2A2238"/><circle cx="112" cy="78"'), 'no hay cara blanca de calavera ni ojos negros hundidos: se ve su propia piel');
-    assert.ok(!/stroke-width="1.500" stroke-linecap="round"\/><path d="M96.500/.test(svg), 'sin dientes pintados');
+    assert.ok(!/stroke-width="1.500" stroke-linecap="round"\/><path d="M96.500/.test(svg) && !svg.includes('#FFF8EE'), 'sin dientes pintados ni cara blanca de calavera');
+    assert.ok((svg.match(/<ellipse cx="88" cy="78" rx="6" ry="7" fill="#2A2238"/g) || []).length === 1 && svg.includes('fill="#D6286F"') && svg.includes('#9A4DDB'), 'ojos grandes y brillantes, labios rosas y pintura de colores');
+  }
+  const tono = (id) => { const m = /<ellipse cx="100" cy="74" rx="[\d.]+" ry="33" fill="(#[0-9a-f]{6})"/i.exec(svgPersonaje({ ropa: 'catrina', piel: id }))[1]; return m; };
+  assert.notEqual(tono('p1'), tono('p6'), 'la base de la pintura deja ver el tono de piel de cada quien');
+});
+
+test('ningún dibujo trae números mal escritos en sus trazos (como «--1»), que el navegador rechaza', () => {
+  for (const r of ROPAS) for (const cuerpo of ['mujer', 'hombre']) for (const instr of ['', 'guitarra', 'trompeta', 'violin', 'bandolon', 'guitarron']) {
+    const svg = svgPersonaje({ ropa: r.id, cuerpo }, { instrumento: instr });
+    for (const d of svg.match(/ d="[^"]*"/g) || []) assert.ok(!/--|\.\d+\.\d|[a-zA-Z]{2,}\s*[-\d]/.test(d.replace(/e-?\d+/g, '')) || /^ d="[MmLlHhVvCcSsQqTtAaZz0-9\s.,-]*"$/.test(d), `${r.id}/${cuerpo}/${instr}: ${d.slice(0, 70)}`);
+    assert.ok(!/ d="[^"]*--/.test(svg), `${r.id}/${cuerpo}/${instr}: doble signo`);
   }
 });

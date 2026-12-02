@@ -118,7 +118,15 @@ La fiesta ofrece dos melodías antiguas además de las cuatro propias. Regla: en
 Límites que hay que decir con claridad:
 - Las notas se comprobaron contra **dos transcripciones públicas**, no contra la partitura original de la época (IMSLP exige aceptar un aviso en su sitio y no se evadió). Si alguien con oído nota una diferencia, se corrige.
 - Las fechas de muerte salen de varias fuentes de búsqueda (Wikipedia, IMSLP, INBA, Britannica); no se leyeron todas las páginas completas.
-- **Jarabe Tapatío no entra**: la única transcripción hallada era de una sola persona y tenía compases que no sumaban, y su autoría es discutida.
+- **Jarabe Tapatío**: la primera búsqueda solo halló una transcripción de una persona con compases que no sumaban, y no entró. Más tarde se halló otra fuente (ver abajo) y ahora entra **solo el primer tramo (A)**.
 
 ### Registro de créditos de la música
 El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las tonadas) y se muestra en el perfil, en «Créditos y derechos». Una prueba (`test/audio.test.mjs`) exige que cada tonada tenga origen, estatus legal y la nota de que el sonido se genera en el teléfono.
+
+### Jarabe Tapatío (tramo A, en 6/8)
+- **Atribución y estatus:** música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874, más de 100 años). La autoría de la forma actual del jarabe es discutida (varias fuentes lo describen como una mezcla de sones populares y su forma de «Mexican Hat Dance» se fijó en el siglo XX), así que **no se asegura un autor único ni una fecha de creación**; si alguna parte fuera una obra de autor muerto después de 1925, no podría usarse. Conviene que un abogado lo confirme.
+- **De dónde salen las notas:** una parte de trompeta en formato MusicXML (repositorio público `ytplayalong/ytpa`, `Mexican_Hat.musicxml`, compases 4 a 19, todos medidos en 6/8). Solo se tomaron las alturas y duraciones de la melodía, generadas con un script a nuestro formato; **el bajo y los acordes son arreglo propio**.
+- **Cruce con una segunda fuente independiente** (transcripción ABC hecha desde MIDI, repositorio `avalkon/music`): el tramo A coincide en un **89 %** de los grupos de 5 notas, y las diferencias son variantes (un «sol sol» donde la otra trae «sol fa♯ sol») que la propia partitura de trompeta trae en otro compás. El tramo B solo coincidió en un 54 % (cada fuente lo simplifica distinto), por eso **no se incluye**.
+- **Cambio que se hizo a la partitura:** el último compás del segundo tramo trae la anacrusa «do si» (como el compás 11), en vez de «sol sol» que enlaza con B, para que la repetición no tenga salto.
+- **Secciones y compases:** A1 (compases 4 a 11) y A2 (12 a 19), ambas en 6/8, unidad de corchea, tempo de 120 por punto de negra (0,5 s). La vuelta dura 16 s.
+- **Límites:** versión incompleta del jarabe (el medley completo cambia a 3/4 y 2/4 en otros tramos que no se incluyeron por falta de una fuente fiable); nadie la ha escuchado; el tempo y el timbre no están afinados de oído.

@@ -8,58 +8,89 @@ import { desbloquear, canalMusica, soltar, fundido, ctxDe } from './audio.js';
 /** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `voz` es el timbre de la melodía.
  *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
 export const TONADAS = [
-  { id: 'jarabe-granma', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
+  { id: 'jarabe-granma', compas: '6/8', unidadNota: '1/8', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
     melodia: 'D5:2 B4:1 D5:2 G5:1 | B5:2 A5:1 G5:3 | A5:2 F#5:1 A5:2 C6:1 | B5:2 A5:1 G5:3 | E5:2 G5:1 C6:2 B5:1 | D5:2 G5:1 B5:3 | A5:1 B5:1 C6:1 A5:1 F#5:1 D5:1 | G5:3 —:3',
     bajo: 'G2:3 D3:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 D3:3 | C3:3 G2:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 G2:3',
     acordes: 'G G D7 G C G D7 G', golpes: [1, 2, 4, 5] },
-  { id: 'polka-granma', baile: 'polka', es: 'Polka del comal', en: 'Comal polka', propia: true, pulso: 0.34, u: 2, voz: 'acordeon',
+  { id: 'polka-granma', compas: '2/4', unidadNota: '1/8', baile: 'polka', es: 'Polka del comal', en: 'Comal polka', propia: true, pulso: 0.34, u: 2, voz: 'acordeon',
     melodia: 'E5:1 G5:1 C6:1 G5:1 | E5:1 G5:1 C6:2 | D5:1 F5:1 B5:1 F5:1 | D5:1 F5:1 B5:2 | E5:1 G5:1 C6:1 E6:1 | D6:1 C6:1 A5:1 F5:1 | G5:1 B5:1 D6:1 B5:1 | C6:2 —:2',
     bajo: 'C3:2 G2:2 | C3:2 G2:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | C3:2 C3:2',
     acordes: 'C C G7 G7 C F G7 C', golpes: [1, 3] },
-  { id: 'vals-granma', baile: 'vals', es: 'Vals de la abuela', en: 'Grandma\'s waltz', propia: true, pulso: 0.5, u: 1, voz: 'violin',
+  { id: 'vals-granma', compas: '3/4', unidadNota: '1/4', baile: 'vals', es: 'Vals de la abuela', en: 'Grandma\'s waltz', propia: true, pulso: 0.5, u: 1, voz: 'violin',
     melodia: 'A4:2 C5:1 | F5:3 | E5:2 D5:1 | C5:3 | A#4:2 D5:1 | G5:3 | F5:1 E5:1 G5:1 | F5:3',
     bajo: 'F2:3 | F2:3 | C3:3 | C3:3 | A#2:3 | A#2:3 | C3:3 | F2:3',
     acordes: 'F F C7 C7 Bb Bb C7 F', golpes: [1, 2] },
-  { id: 'zapateado-granma', baile: 'zapateado', es: 'Son de la tarima', en: 'Tarima son', propia: true, pulso: 0.42, u: 3, voz: 'arpa',
+  { id: 'zapateado-granma', compas: '6/8', unidadNota: '1/8', baile: 'zapateado', es: 'Son de la tarima', en: 'Tarima son', propia: true, pulso: 0.42, u: 3, voz: 'arpa',
     melodia: 'C5:1 E5:1 G5:1 C6:1 G5:1 E5:1 | C5:1 F5:1 A5:1 C6:1 A5:1 F5:1 | B4:1 D5:1 G5:1 B5:1 G5:1 F5:1 | E5:1 G5:1 C6:1 E6:3 | E6:1 C6:1 G5:1 E5:1 G5:1 C6:1 | A5:1 F5:1 C5:1 F5:1 A5:1 C6:1 | B5:1 G5:1 D5:1 F5:1 G5:1 B5:1 | C6:3 —:3',
     bajo: 'C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 C3:3',
     acordes: 'C F G7 C C F G7 C', golpes: [2, 5] },
-  { id: 'olas-rosas', es: 'Sobre las Olas', en: 'Over the Waves', propia: false, pulso: 0.5, u: 2, voz: 'violin',
+  { id: 'olas-rosas', compas: '3/4', unidadNota: '1/8', es: 'Sobre las Olas', en: 'Over the Waves', propia: false, pulso: 0.5, u: 2, voz: 'violin',
     de: { es: 'Vals de Juventino Rosas (1888; murió en 1894).', en: 'Waltz by Juventino Rosas (1888; he died in 1894).' },
     melodia: 'B4:6 | A#4:2 B4:2 D5:2 | G5:6 | G5:2 F#5:2 G5:2 | A5:2 G5:2 F#5:2 | G5:2 B4:2 D5:2 | F#5:6 | F#5:6 | C5:6 | B4:2 C5:2 D5:2 | F#5:6 | F#5:2 F5:2 F#5:2 | G5:2 F#5:2 F5:2 | F#5:2 C5:2 F#5:2 | B4:6 | B4:6',
     bajo: 'G2:6 | G2:6 | G2:6 | G2:6 | G2:6 | G2:6 | D3:6 | D3:6 | A2:6 | A2:6 | D3:6 | D3:6 | D3:6 | D3:6 | G2:6 | G2:6',
     acordes: 'G G G G G G D7 D7 Am Am D7 D7 D7 D7 G G', golpes: [2, 4] },
-  { id: 'golondrina-serradell', es: 'La Golondrina', en: 'The Swallow', propia: false, pulso: 0.75, u: 4, voz: 'trompeta',
+  { id: 'golondrina-serradell', compas: '4/4', unidadNota: '1/16', es: 'La Golondrina', en: 'The Swallow', propia: false, pulso: 0.75, u: 4, voz: 'trompeta',
     de: { es: 'Canción de Narciso Serradell (1862; murió en 1910).', en: 'Song by Narciso Serradell (1862; he died in 1910).' },
     melodia: 'E5:6 D5:2 E5:3 F5:1 G5:3 A5:1 | A5:5 G5:1 F5:1 E5:1 D5:3 G4:1 C5:3 D5:1 | E5:6 G5:2 F#5:2 G5:2 A5:2 G5:2 | D5:6 F5:1 E5:1 D5:3 G4:1 C5:3 D5:1 | E5:6 D5:2 C5:2 C6:2 C6:2 B5:2 | C6:8 A5:2 A5:2 F5:2 D5:2 | E5:6 G5:2 F#5:2 G5:2 F5:3 D5:1 | C5:11 G4:1 C5:3 D5:1',
     bajo: 'C3:8 G2:8 | G2:8 D3:8 | C3:8 G2:8 | G2:8 D3:8 | C3:8 G2:8 | F2:8 C3:8 | C3:8 G2:8 | C3:8 C3:8',
     acordes: 'C G7 C G7 C F C C', golpes: [0, 8] },
+  // Jarabe Tapatío (versión popular, en 6/8). Solo se incluye el primer tramo (A), que se pudo comprobar con dos fuentes; ver docs/DERECHOS-Y-LICENCIAS.md.
+  // Las notas salen de una parte de trompeta en MusicXML con los compases ya medidos; el bajo y los acordes son arreglo propio. Cada compás se valida en `armar`.
+  { id: 'jarabe-tapatio', es: 'Jarabe Tapatío', en: 'Jarabe Tapatío', propia: false, pulso: 0.5, u: 3, voz: 'trompeta',
+    de: { es: 'Música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874); el arreglo es de Granma Sazón.', en: 'Traditional music from Jalisco, credited to Jesús González Rubio (he died in 1874); the arrangement is by Granma Sazón.' },
+    secciones: [
+      { id: 'A1', compas: '6/8', unidad: '1/8', melodia: 'C5:1 A4:1 G#4:1 A4:1 F4:1 E4:1 | F4:1 C4:1 —:2 A3:1 A#3:1 | C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 | A#4:1 G4:2 —:1 A#4:1 A4:1 | A#4:1 G4:1 F#4:1 G4:1 E4:1 D#4:1 | E4:1 C4:2 —:1 C5:1 B4:1 | C5:1 D5:1 C5:1 A#4:1 A4:1 G4:1 | F4:3 —:1 C5:1 B4:1',
+        bajo: 'F2:3 C3:3 | F2:3 C3:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3', acordes: 'F F F Gm C7 C7 C7 F', golpes: [1, 2, 4, 5] },
+      { id: 'A2', compas: '6/8', unidad: '1/8', melodia: 'C5:1 A4:1 G#4:1 A4:1 F4:1 E4:1 | F4:1 C4:1 —:2 A3:1 A#3:1 | C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 | A#4:1 G4:2 —:1 A#4:1 A4:1 | A#4:1 G4:1 F#4:1 G4:1 E4:1 D#4:1 | E4:1 C4:2 —:1 C5:1 C5:1 | C5:1 D5:1 C5:1 A#4:1 A4:1 G4:1 | F4:3 —:1 C5:1 B4:1',
+        bajo: 'F2:3 C3:3 | F2:3 C3:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3', acordes: 'F F F Gm C7 C7 C7 F', golpes: [1, 2, 4, 5] },
+    ] },
 ];
 
 const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 /** «A4» → 440 Hz. */
 export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };
-const ACORDES = { Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
+const ACORDES = { Gm: ['G3', 'A#3', 'D4'], Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
 const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));
 
-/** Convierte una tonada en la lista de sonidos de UNA vuelta: [{ t, d, f, voz }] (segundos) y cuánto dura la vuelta. No toca nada (se puede probar). */
+/** Unidades que caben en un compás: «6/8» con unidad de 1/8 = 6; «3/4» con unidad de 1/8 = 6; «2/4» con unidad de 1/8 = 4. Falla si no sale un entero. */
+export function unidadesPorCompas(compas, unidad = '1/8') {
+  const [n, d] = String(compas).split('/').map(Number), [, ud] = String(unidad).split('/').map(Number);
+  const u = n * (ud / d); if (!(n > 0 && d > 0 && ud > 0) || !Number.isInteger(u)) throw new Error(`compás «${compas}» con unidad «${unidad}» no da un número entero de unidades`);
+  return u;
+}
+/** Una tonada se escribe en una o varias SECCIONES; cada una trae su compás, su unidad, su tempo y sus tres voces. Una tonada sin `secciones` es una sola sección con los campos de arriba. */
+const seccionesDe = (t) => (t.secciones || [{ id: 'A', compas: t.compas || '6/8', unidad: t.unidadNota || '1/8', pulso: t.pulso, u: t.u, melodia: t.melodia, bajo: t.bajo, acordes: t.acordes, golpes: t.golpes, voz: t.voz }])
+  .map((x) => ({ voz: t.voz, golpes: t.golpes, pulso: t.pulso, u: t.u, ...x }));
+
+/** Convierte una tonada en la lista de sonidos de UNA vuelta: [{ t, d, f, voz }] (segundos), cuánto dura y dónde empieza cada sección. No toca nada (se puede probar).
+ *  Verifica sección por sección que CADA compás (melodía y bajo) sume exactamente lo que pide su indicador de compás, y que haya un acorde por compás:
+ *  un compás de menos o de más lanzaría un error aquí, antes de que suene, y no un desfase que se oiga al cambiar de sección. */
+export function armar(tonada) {
+  const sonidos = [], tramos = []; let t0 = 0, compases = 0;
+  for (const sec of seccionesDe(tonada)) {
+    const id = `${tonada.id}/${sec.id}`, porCompas = unidadesPorCompas(sec.compas, sec.unidad), u = sec.pulso / sec.u;
+    if (!(u > 0)) throw new Error(`${id}: tempo inválido`);
+    const mel = leer(sec.melodia), bajo = leer(sec.bajo), acordes = sec.acordes.split(/\s+/), largo = (c) => c.reduce((x, [, d]) => x + d, 0);
+    for (const [voz, lista] of [[sec.voz, mel], ['bajo', bajo]]) {
+      let t = 0;
+      lista.forEach((compas, i) => {
+        if (largo(compas) !== porCompas) throw new Error(`${id}: el compás ${i + 1} de ${voz} mide ${largo(compas)} y un ${sec.compas} mide ${porCompas}`);
+        for (const [n, d] of compas) { if (!(d > 0)) throw new Error(`${id}: duración inválida`); if (n !== '—') sonidos.push({ t: +(t0 + t * u).toFixed(4), d: +(d * u).toFixed(4), f: hz(n), voz }); t += d; }
+      });
+    }
+    if (bajo.length !== mel.length || acordes.length !== mel.length) throw new Error(`${id}: la melodía, el bajo y los acordes no tienen los mismos compases`);
+    acordes.forEach((a, i) => { if (!ACORDES[a]) throw new Error(`${id}: acorde desconocido «${a}»`); for (const g of sec.golpes) { if (g >= porCompas) throw new Error(`${id}: un golpe cae fuera del compás`); for (const n of ACORDES[a]) sonidos.push({ t: +(t0 + (i * porCompas + g) * u).toFixed(4), d: +(u * 0.9).toFixed(4), f: hz(n), voz: 'acorde' }); } });
+    const dur = +(mel.length * porCompas * u).toFixed(4); tramos.push({ id: sec.id, compas: sec.compas, compases: mel.length, inicio: +t0.toFixed(4), fin: +(t0 + dur).toFixed(4) });
+    t0 += dur; compases += mel.length;
+  }
+  return { sonidos: sonidos.sort((a, b) => a.t - b.t), vuelta: +t0.toFixed(4), compases, secciones: tramos };
+}
+
 /** El pico de la mezcla de una tonada (0 a 1, antes del volumen general), sumando los volúmenes de lo que suena a la vez. Para probar que no satura. */
 export function pico(tonada) {
   const { sonidos, vuelta } = armar(tonada); let max = 0;
   for (let t = 0; t < vuelta; t += 0.02) { let v = 0; for (const s of sonidos) { const [, vol, , pulsada] = VOCES[s.voz], d = pulsada ? Math.max(s.d, 0.28) : s.d; if (t >= s.t && t < s.t + d) v += pulsada ? vol * Math.max(0, 1 - (t - s.t) / d) : vol; } max = Math.max(max, v); }
   return +max.toFixed(3);
-}
-
-export function armar(tonada) {
-  const u = tonada.pulso / tonada.u, sonidos = [], mel = leer(tonada.melodia), bajo = leer(tonada.bajo), acordes = tonada.acordes.split(/\s+/);
-  const largo = (compas) => compas.reduce((s, [, d]) => s + d, 0), porCompas = largo(mel[0]);
-  for (const [voz, compases] of [[tonada.voz, mel], ['bajo', bajo]]) {
-    let t = 0;
-    for (const compas of compases) { if (largo(compas) !== porCompas) throw new Error(`${tonada.id}: un compás de ${voz} no mide ${porCompas}`); for (const [n, d] of compas) { if (n !== '—') sonidos.push({ t: +(t * u).toFixed(4), d: +(d * u).toFixed(4), f: hz(n), voz }); t += d; } }
-  }
-  if (bajo.length !== mel.length || acordes.length !== mel.length) throw new Error(`${tonada.id}: las voces no miden lo mismo`);
-  acordes.forEach((a, i) => { for (const g of tonada.golpes) for (const n of ACORDES[a]) sonidos.push({ t: +((i * porCompas + g) * u).toFixed(4), d: +(u * 0.9).toFixed(4), f: hz(n), voz: 'acorde' }); });
-  return { sonidos: sonidos.sort((a, b) => a.t - b.t), vuelta: +(mel.length * porCompas * u).toFixed(4), compases: mel.length };
 }
 
 // Timbres: forma de onda, volumen, cuánto tarda en sonar y si se apaga rápido (cuerda pulsada) o se sostiene (viento, arco).

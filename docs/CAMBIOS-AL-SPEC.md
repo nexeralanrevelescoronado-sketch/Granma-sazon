@@ -375,6 +375,8 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - Pruebas: `test/loteria.test.mjs` (patrones en 3×3 y 4×4) y la sección «Patrones» de `scripts/qa-loteria.mjs`.
 
 ## Catrina de fiesta (dic 2026)
-- Nuevo traje que se gana al **terminar 5 recetas**: una dama elegante y alegre, con su propia piel, flores de cempasúchil pintadas en la cara, sombrero ancho con flores y pluma, y vestido morado con flores y listones. **Nada de terror**: sin cara de calavera, sin dientes pintados, sin ojos oscuros hundidos (el dueño lo pidió expresamente; lo vigila una prueba).
-- La tradición se inspira en el grabado de José Guadalupe Posada (murió en 1913, dominio público en México). El diseño es de Granma Sazón; **no** se copia la versión del mural de Diego Rivera (1947), que sigue protegida. La ficha lo dice en pantalla sin hablar de calaveras.
+- Traje nuevo que se gana al **terminar 5 recetas**: una dama de fiesta con un **sombrero rosa de ala ancha cubierto de rosas y flores de colores** (moradas, amarillas, rojas y naranjas, con hojas turquesa), **vestido rosa** con hombros caídos, mangas abullonadas, moño amarillo y falda grande bordada de flores, y aretes amarillos.
+- **Pintura de fiesta en la cara**, delicada y bonita: base clara que mezcla su tono de piel (se ve el de cada persona, nunca gris), espirales de colores junto a los ojos, adornos en la frente, ojos grandes y brillantes con pestañas, lunares y labios rosas. **Nada de terror** (el dueño lo pidió expresamente): sin dientes pintados, sin ojos negros hundidos; lo vigila una prueba.
+- El dueño pasó una imagen de referencia («solo como base»): se usó únicamente como inspiración de estilo (flores enormes en el sombrero, vestido rosa bordado, pintura delicada). El dibujo es propio, hecho con código, y no la copia ni la calca.
+- La tradición se inspira en el grabado de José Guadalupe Posada (murió en 1913, dominio público en México); **no** se copia el mural de Diego Rivera (1947), que sigue protegido. La ficha lo dice en pantalla sin hablar de calaveras.
 - Parpadea y hace reverencia como los demás trajes.

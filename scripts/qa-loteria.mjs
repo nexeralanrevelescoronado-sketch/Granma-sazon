@@ -22,7 +22,7 @@ for (const ancho of [390, 1280]) {
   ok((await pg.locator('.nav a').evaluateAll((x) => x.map((y) => y.textContent.trim()))).join() === 'Inicio,Historia,Recetas,Abuelo,Cotorreo,Lotería,Hablar,Biblia', 'el orden de la barra: …Cotorreo, Lotería, Hablar…');
   await boton.click(); await pg.waitForSelector('[data-jugar]');
   const txt = await pg.locator('main').textContent();
-  ok(/Lotería came from Europe/.test(await pg.locator('details').innerHTML()) && /inventamos para ti/.test(txt), 'portada: la historia de la lotería está en un apartado y se aclara que las cartas son nuestras');
+  const dt = await pg.locator('details').evaluateAll((x) => x.map((y) => y.textContent)); ok(dt.length === 3 && /lotto/.test(dt[0]) && /tradici|tradition/i.test(dt[1]) && /frijoles|beans/.test(dt[2]) && /inventamos para ti/.test(txt), 'portada: historia, tradición mexicana y reglas en tres apartados, y se aclara que las cartas son nuestras');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'portada sin desborde');
   await pg.click('[data-jugar]'); await pg.waitForSelector('.tabla-loteria');
   ok((await pg.locator('.casilla').count()) === 9 && /3/.test(await pg.locator('.cuenta').textContent()), 'nivel 1: tabla de 3×3 y cuenta regresiva');

@@ -1,7 +1,7 @@
 {
  "historia": {
-  "es": "La lotería llegó de Europa hace mucho tiempo y en México se volvió juego de ferias, de kermeses y de familia. Alguien «canta» cada carta, a veces con un verso chistoso, y los demás la buscan en su tabla. Gana quien la llena primero y grita: ¡Lotería!",
-  "en": "Lotería came from Europe a long time ago, and in Mexico it became a game for fairs, church festivals and families. Someone «sings» each card, sometimes with a funny verse, and the others look for it on their board. Whoever fills the board first and shouts «Lotería!» wins."
+  "es": "La lotería viene de un juego italiano de números llamado «lotto», que existe desde hace siglos. De Italia pasó a España y, en el siglo XVIII, llegó a la Nueva España, lo que hoy es México. Las fuentes no se ponen de acuerdo en las fechas exactas.",
+  "en": "Lotería comes from an Italian number game called «lotto», which has existed for centuries. It went from Italy to Spain and, in the 1700s, reached New Spain, which is Mexico today. Sources do not agree on the exact dates."
  },
  "nota": {
   "es": "Estas cartas y versos son de Granma Sazón: los inventamos para ti. Ilustraciones generadas con IA.",
@@ -548,5 +548,45 @@
     "en": "Warm tortillas in their tortilla basket."
    }
   }
- ]
+ ],
+ "tradicion": {
+  "es": "En México los números se cambiaron por figuras con su nombre. Cuentan que al principio lo jugaban sobre todo las familias con más dinero; con el tiempo salió a las ferias, a las kermeses y a las plazas, donde alguien cantaba cada carta con un verso. Hoy es un juego de fiestas de pueblo, de reuniones de familia y de tardes de domingo, y se marca con frijoles. La baraja de 54 figuras que muchas familias conocen se popularizó impresa en el siglo XIX. Las cartas de Granma son otras: dibujos nuestros con versos inventados.",
+  "en": "In Mexico the numbers were replaced by pictures with their names. They say that at first it was played mostly by wealthier families; over time it moved to fairs, festivals and plazas, where someone sang each card with a verse. Today it is a game for town parties, family gatherings and Sunday afternoons, and it is marked with beans. The 54-picture deck that many families know became popular in print in the 1800s. Granma's cards are different: our own drawings with made-up verses."
+ },
+ "reglas": {
+  "titulo": {
+   "es": "Cómo se juega la lotería de siempre",
+   "en": "How traditional lotería is played"
+  },
+  "pasos": [
+   {
+    "es": "Cada jugador tiene una tabla de 16 figuras (4×4) y un puñado de frijoles.",
+    "en": "Each player has a board of 16 pictures (4×4) and a handful of beans."
+   },
+   {
+    "es": "Una persona, el cantor o el gritón, saca una carta del mazo de 54 y la canta, muchas veces con un verso.",
+    "en": "One person, the caller, draws a card from the deck of 54 and sings it, often with a verse."
+   },
+   {
+    "es": "Quien tenga esa figura en su tabla le pone un frijol.",
+    "en": "Whoever has that picture on their board puts a bean on it."
+   },
+   {
+    "es": "Antes de empezar se acuerda qué hay que completar: una línea, las cuatro esquinas, el centro o la tabla llena.",
+    "en": "Before starting, everyone agrees what to complete: a line, the four corners, the center, or the full board."
+   },
+   {
+    "es": "Quien lo logra primero grita «¡Lotería!» y se revisan sus frijoles contra las cartas cantadas.",
+    "en": "Whoever does it first shouts «Lotería!» and their beans are checked against the cards that were sung."
+   },
+   {
+    "es": "Si le falta algún frijol por una carta que no salió, queda fuera de esa ronda y el juego sigue.",
+    "en": "If a bean sits on a card that was not sung, that player is out of the round and the game goes on."
+   }
+  ],
+  "nota": {
+   "es": "No hay una sola regla oficial: lo que se gana se acuerda entre quienes juegan, antes de empezar.",
+   "en": "There is no single official rule: what wins is agreed by the players before they start."
+  }
+ }
 }

@@ -428,3 +428,4 @@ a.modo{text-decoration:none;color:inherit}
 .jugadores{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
 .jugadores li{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blanco);box-shadow:var(--sombra);font-weight:700}
 .jugadores.chico li{min-height:36px;font-size:.9rem}
+.reglas-loteria{padding-left:22px;margin:6px 0 10px}.reglas-loteria li{margin-bottom:10px}

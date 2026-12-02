@@ -71,6 +71,11 @@ export async function montar(main, { args = [] } = {}) {
       </section>
       <details class="tarjeta"><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer">📜 ${u('¿De dónde viene la lotería?', 'Where does lotería come from?')}</summary>
         <p lang="${tgt()}">${esc(datos.historia[tgt()])}</p><p class="muted" lang="${nat()}">${esc(datos.historia[nat()])}</p></details>
+      <details class="tarjeta"><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer">🇲🇽 ${u('Una tradición mexicana', 'A Mexican tradition')}</summary>
+        <p lang="${tgt()}">${esc(datos.tradicion[tgt()])}</p><p class="muted" lang="${nat()}">${esc(datos.tradicion[nat()])}</p></details>
+      <details class="tarjeta"><summary style="min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer">📋 ${esc(datos.reglas.titulo[nat()])}</summary>
+        <ol class="reglas-loteria">${datos.reglas.pasos.map((r) => `<li><span lang="${tgt()}">${esc(r[tgt()])}</span><br><span class="muted" lang="${nat()}">${esc(r[nat()])}</span></li>`).join('')}</ol>
+        <p class="muted chico">${esc(datos.reglas.nota[nat()])}</p></details>
       <p class="muted chico mt">${esc(datos.nota[nat()])}</p>`;
   }
 

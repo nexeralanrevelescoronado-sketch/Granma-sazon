@@ -318,3 +318,12 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - Los 18 trajes se rehicieron sobre ese cuerpo. El mariachi sostiene la guitarra de verdad: una mano en el diapasón y la otra rasguea sobre la boca.
 - Gestos con articulaciones: saludar doblando el codo, llevar la mano al ala del sombrero y levantarlo, reverencia doblando las rodillas, brazos arriba.
 - Partes con nombre (`data-g`): todo, atras, cadera-i/d, rodilla-i/d, falda, hombro-i/d, codo-i/d, mano, cabeza, ojos, tocado, nota.
+
+## Fiesta con mariachi (entrega 2 de 3: banda, bailes y música propia)
+- Nueva vista `#/fiesta` (botón en «Mi personaje» y en el perfil): una banda de cuatro músicos con traje de mariachi (**violín, trompeta, guitarra y bandolón**, dibujos propios) y tu personaje bailando al centro, bajo papel picado.
+- **Bailes** (populares de México, elegidos por el dueño): jarabe tapatío, polka norteña, vals y zapateado jarocho. Movimiento con las articulaciones: zapateo doblando rodillas, manos en la cintura, la falda que vuela y el marco de brazos del vals. No hay danzas ceremoniales de pueblos indígenas.
+- **Música propia de Granma** (`js/musica.js`): cuatro melodías originales, una por baile, que el teléfono toca con sonido generado (Web Audio): melodía, bajo y acordes. Sin grabaciones ni archivos de audio. El paso del baile va al tiempo de la tonada (`--t`).
+- Cada músico se dibuja con `svgPersonaje(..., { instrumento })`; las manos llegan solas al instrumento (`alcanza`, cinemática de dos tramos).
+- Se puede poner «Sin música», pausar, y al salir de la pantalla o de la app la música se calla. Con «reducir movimiento» la música suena pero nadie se mueve, y se explica.
+- Falta (entrega 3): las melodías antiguas de dominio público (Jarabe Tapatío, Sobre las Olas, La Golondrina), solo después de confirmar las fechas de sus autores y de tener la partitura comprobada.
+- Pruebas: `test/fiesta.test.mjs` (3) y `scripts/qa-fiesta.mjs` (390 y 1280 px, con «reducir movimiento»).

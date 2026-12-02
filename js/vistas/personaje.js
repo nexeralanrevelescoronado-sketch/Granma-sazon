@@ -36,6 +36,7 @@ export async function montar(main) {
         <h2>${u('Tono de piel', 'Skin tone')}</h2>${fila(PIELES, 'piel', (o) => `<i class="mues" style="background:${o.color}" aria-hidden="true"></i>`)}
         <h2>${u('Peinado', 'Hairstyle')}</h2>${fila(PEINADOS, 'peinado')}
         <div data-listas>${listas(true)}</div>
+        <p class="mt"><a class="btn olla" href="#/fiesta" style="min-height:48px">🎺 ${u('Fiesta con mariachi', 'Mariachi party')}</a></p>
         <p class="mt"><a class="btn sec" href="#/perfil">${u('Volver a mi perfil', 'Back to my profile')}</a></p>
       </div>
     </div>`;

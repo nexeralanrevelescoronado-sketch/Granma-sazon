@@ -1,0 +1,43 @@
+// QA en navegador de «Fiesta con mariachi»: banda de 4, tu personaje, los 4 bailes, música generada, «reducir movimiento» y salir de la pantalla.
+// Uso: node scripts/qa-fiesta.mjs [carpeta de capturas]
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
+import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
+const R = join(dirname(fileURLToPath(import.meta.url)), '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = createServer((q, s) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = join(R, p); if (!existsSync(f) || !statSync(f).isFile()) { s.statusCode = 404; return s.end(); } s.setHeader('Content-Type', T[extname(f)] || 'application/octet-stream'); s.end(readFileSync(f)); }).listen(0);
+const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
+const carpeta = process.argv[2]; if (carpeta) mkdirSync(carpeta, { recursive: true });
+const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: {}, ajustes: { sonido: true, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const errores = [];
+const abrir = async (ctx) => { const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errores.push(m.text()));
+  await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado()); await pg.reload(); await pg.waitForSelector('.nav a'); return pg; };
+const corriendo = (pg, sel) => pg.evaluate((s) => document.querySelector(s).getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length, sel);
+const sonando = (pg) => pg.evaluate(() => import('./js/musica.js').then((m) => m.sonando()));
+for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritorio']]) {
+  console.log(`— A ${ancho} px`);
+  const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' }), pg = await abrir(ctx);
+  await pg.goto(B + '#/personaje'); await pg.waitForSelector('a[href="#/fiesta"]'); ok((await pg.locator('a[href="#/fiesta"]').boundingBox()).height >= 44, '«Mi personaje» lleva a la fiesta (botón de ≥ 44 px)');
+  await pg.click('a[href="#/fiesta"]'); await pg.waitForSelector('.fiesta-yo svg');
+  ok((await pg.locator('.fiesta-banda svg').evaluateAll((x) => x.map((s) => s.dataset.toca))).join() === 'violin,trompeta,guitarra,bandolon', 'la banda: violín, trompeta, guitarra y bandolón');
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await pg.evaluate(() => { const e = document.querySelector('.fiesta-escena').getBoundingClientRect(); return [...document.querySelectorAll('.fiesta-banda svg,.fiesta-yo svg')].every((s) => { const r = s.getBoundingClientRect(); return r.left >= e.left - 1 && r.right <= e.right + 1 && r.bottom <= e.bottom + 1; }); }), 'sin desborde: todos caben en el escenario');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('.fiesta button,.fiesta a.btn')].every((x) => x.getBoundingClientRect().height >= 44)), 'botones de ≥ 44 px');
+  ok(!(await sonando(pg)) && await corriendo(pg, '.fiesta-yo svg') <= 1, 'antes de tocar: sin música y nadie baila (solo respiran)');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(700);
+  ok(await sonando(pg) && /Pausa/.test(await pg.locator('[data-tocar]').textContent()) && await pg.locator('.fiesta.tocando').count() === 1, 'al tocar: suena la música (generada en el teléfono) y el botón pasa a «Pausa»');
+  ok(await pg.locator('.fiesta-yo svg.b-jarabe').count() === 1 && await corriendo(pg, '.fiesta-yo svg') >= 6 && await corriendo(pg, '.fiesta-banda') >= 12, 'tu personaje baila el jarabe y la banda toca');
+  ok(/Jarabe de la cocina/.test(await pg.locator('.fiesta-rotulo').textContent()), 'dice qué tonada suena');
+  if (carpeta) await pg.screenshot({ path: join(carpeta, `fiesta-${nombre}.png`) });
+  for (const [id, tonada] of [['polka', 'Polka del comal'], ['vals', 'Vals de la abuela'], ['zapateado', 'Son de la tarima']]) { await pg.click(`[data-baile="${id}"]`); await pg.waitForTimeout(350);
+    ok(await pg.locator(`.fiesta-yo svg.b-${id}`).count() === 1 && await pg.locator('.fiesta-yo svg.b-jarabe').count() === 0 && (await pg.locator('.fiesta-rotulo').textContent()).includes(tonada) && await sonando(pg), `cambia a ${id}: otro paso y otra tonada (${tonada})`); }
+  await pg.click('[data-sonido]'); ok(!(await sonando(pg)) && await pg.locator('.fiesta-yo svg.b-zapateado').count() === 1, '«Sin música»: calla, pero se sigue bailando');
+  await pg.click('[data-sonido]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(200);
+  ok(!(await sonando(pg)) && await pg.locator('.fiesta.tocando').count() === 0 && await pg.locator('.fiesta-yo svg[class*="b-"]').count() === 0, 'pausa: se calla y todos se quedan quietos');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(200); await pg.goto(B + '#/perfil'); await pg.waitForSelector('a[href="#/fiesta"]'); ok(!(await sonando(pg)), 'al salir de la pantalla la música se calla; el perfil también lleva a la fiesta');
+  await pg.click('a[href="#/fiesta"]'); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-baile="zapateado"][aria-pressed="true"]').count() === 1, 'recuerda el último baile');
+  await ctx.close();
+}
+console.log('— Con «reducir movimiento»');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), pg = await abrir(ctx);
+  await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg'); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);
+  ok(await sonando(pg) && await corriendo(pg, '.fiesta-escena') === 0 && await pg.locator('[data-quieto]').isVisible(), 'la música suena, nadie se mueve y se explica por qué'); await ctx.close(); }
+ok(errores.length === 0, 'sin errores de JavaScript' + (errores.length ? ': ' + errores.join(' | ') : ''));
+await b.close(); srv.close(); console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ FIESTA OK'); process.exit(fallas.length ? 1 : 0);

@@ -1,0 +1,72 @@
+// Fiesta con mariachi: la banda toca (guitarra, trompeta, violín y bandolón) y tu personaje baila.
+// La música la genera el teléfono (js/musica.js) y el movimiento vive en assets/animaciones/animaciones.css.
+import { estado, u, nat, rachaVigente } from '../state.js';
+import { ROPAS, INSTRUMENTOS, limpiar, svgPersonaje } from '../mipersonaje.js';
+import { TONADAS, tocar, parar } from '../musica.js';
+import { darVida } from '../../assets/animaciones/mipersonaje.js';
+import { sinMovimiento } from '../../assets/animaciones/personajes.js';
+import { esc } from '../util.js';
+
+/** Los bailes: todos son bailes populares de México (ninguno es una danza ceremonial de un pueblo indígena). */
+export const BAILES = [
+  { id: 'jarabe', es: 'Jarabe tapatío', en: 'Jarabe tapatío', de: { es: 'De Jalisco. Zapateado, y la falda vuela de un lado a otro.', en: 'From Jalisco. Footwork, and the skirt swings from side to side.' } },
+  { id: 'polka', es: 'Polka norteña', en: 'Northern polka', de: { es: 'Del norte de México. Pasos rápidos de lado a lado, con brinquito.', en: 'From northern Mexico. Quick side-to-side steps, with a little hop.' } },
+  { id: 'vals', es: 'Vals', en: 'Waltz', de: { es: 'En tres tiempos: uno, dos, tres. Suave y con giros.', en: 'In three beats: one, two, three. Smooth, with turns.' } },
+  { id: 'zapateado', es: 'Zapateado jarocho', en: 'Jarocho footwork', de: { es: 'De Veracruz. Los pies suenan sobre la tarima y el cuerpo va quieto.', en: 'From Veracruz. The feet drum on the wooden platform while the body stays still.' } },
+];
+/** La banda: cuatro músicos distintos, siempre con traje de mariachi. */
+const BANDA = [['violin', 'mujer', 'p2', 'trenzas'], ['trompeta', 'hombre', 'p4', 'corto'], ['guitarra', 'hombre', 'p3', 'chino'], ['bandolon', 'mujer', 'p5', 'suelto']];
+const PICADO = ['#C8553D', '#F2A93B', '#2E8B83', '#D63F8C', '#7BB662', '#3F6FB5', '#C8553D', '#F2A93B', '#2E8B83'];
+
+export async function montar(main) {
+  const S = estado(), L = (o) => o[nat() === 'es' ? 'es' : 'en'], yo = limpiar(S.mipj, S, rachaVigente());
+  let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false;
+  const tonada = () => TONADAS.find((t) => t.baile === baile), elBaile = () => BAILES.find((b) => b.id === baile);
+  const musico = ([instr, cuerpo, piel, peinado]) => svgPersonaje({ ropa: 'mariachi', cuerpo, piel, peinado }, { ancho: 74, etiqueta: esc(L(INSTRUMENTOS.find((i) => i.id === instr))), instrumento: instr });
+  const picado = `<svg class="fiesta-picado" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4q180 12 360 0" stroke="#8C5A22" stroke-width="1.5" fill="none"/>${PICADO.map((c, i) => `<g transform="translate(${4 + i * 40} ${6 + Math.sin((i / 8) * Math.PI) * 5})"><path d="M0 0h32v24l-5.300 5-5.400-5-5.300 5-5.300-5-5.400 5L0 24z" fill="${c}"/><circle cx="16" cy="11" r="4" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/></g>`).join('')}</svg>`;
+
+  main.innerHTML = `<h1>${u('Fiesta con mariachi', 'Mariachi party')}</h1>
+    <div class="fiesta">
+      <div class="fiesta-escena">${picado}
+        <div class="fiesta-banda"><div>${musico(BANDA[0])}${musico(BANDA[1])}</div><div>${musico(BANDA[2])}${musico(BANDA[3])}</div></div>
+        <div class="fiesta-yo">${svgPersonaje(yo, { ancho: 132, etiqueta: esc(u('Tu personaje bailando', 'Your character dancing')) })}</div>
+      </div>
+      <p class="fiesta-rotulo" role="status"></p>
+      <div class="fila"><button class="btn grande olla" data-tocar></button><button class="btn sec" data-sonido aria-pressed="${sonido}"></button></div>
+      <p class="muted chico" data-quieto hidden>${u('Tu teléfono pide menos movimiento: la música suena, pero nadie baila.', 'Your phone asks for less motion: the music plays, but nobody dances.')}</p>
+      <h2>${u('¿Qué bailamos?', 'What shall we dance?')}</h2>
+      <div class="pj-ops" role="group">${BAILES.map((b) => `<button class="opc" data-baile="${b.id}" aria-pressed="${b.id === baile}"><span>${esc(L(b))}</span></button>`).join('')}</div>
+      <p data-de></p>
+      <p class="muted chico">${u('La música es de Granma Sazón: melodías propias que toca tu teléfono, sin grabaciones. Los bailes son bailes populares de México.', 'The music is by Granma Sazón: our own melodies played by your phone, with no recordings. The dances are popular dances of Mexico.')}</p>
+      <p class="fila mt"><a class="btn sec" href="#/personaje">${u('Cambiar mi ropa', 'Change my clothes')}</a></p>
+    </div>`;
+  const caja = main.querySelector('.fiesta'), bailarin = main.querySelector('.fiesta-yo svg');
+  for (const s of main.querySelectorAll('.fiesta-banda svg')) darVida(s, 'mariachi', 'canta');
+  darVida(bailarin, yo.ropa, ROPAS.find((r) => r.id === yo.ropa)?.gesto);
+
+  const pinta = () => {
+    const t = tonada();
+    caja.style.setProperty('--t', `${t.pulso}s`); caja.classList.toggle('tocando', toca);
+    for (const b of BAILES) bailarin.classList.toggle(`b-${b.id}`, toca && b.id === baile);
+    main.querySelector('[data-tocar]').textContent = toca ? `⏸ ${u('Pausa', 'Pause')}` : `▶ ${u('Que toque el mariachi', 'Let the mariachi play')}`;
+    const bs = main.querySelector('[data-sonido]'); bs.textContent = sonido ? `🔊 ${u('Con música', 'Music on')}` : `🔇 ${u('Sin música', 'Music off')}`; bs.setAttribute('aria-pressed', String(sonido));
+    main.querySelector('.fiesta-rotulo').textContent = toca ? `♪ ${L(t)} · ${L(elBaile())}` : L(elBaile());
+    main.querySelector('[data-de]').textContent = L(elBaile().de);
+    main.querySelector('[data-quieto]').hidden = !(toca && sinMovimiento());
+    for (const o of main.querySelectorAll('[data-baile]')) o.setAttribute('aria-pressed', String(o.dataset.baile === baile));
+  };
+  const suena = () => { if (toca && sonido) tocar(tonada()); else parar(); };
+  pinta();
+
+  main.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-tocar')) toca = !toca;
+    else if (b.hasAttribute('data-sonido')) sonido = !sonido;
+    else if (b.dataset.baile) { if (b.dataset.baile === baile) return; baile = b.dataset.baile; S.fiesta = { baile }; }
+    else return;
+    suena(); pinta();
+  };
+  const alOcultar = () => { if (document.hidden && toca) { toca = false; parar(); pinta(); } };      // si se va de la app, la música se calla
+  document.addEventListener('visibilitychange', alOcultar);
+  return () => { main.onclick = null; parar(); document.removeEventListener('visibilitychange', alOcultar); };
+}

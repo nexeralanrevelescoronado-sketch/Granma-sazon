@@ -1,0 +1,47 @@
+// Fiesta con mariachi: música propia generada (sin grabaciones), instrumentos, bailes populares y su movimiento.
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { TONADAS, armar, hz } from '../js/musica.js';
+import { INSTRUMENTOS, svgPersonaje } from '../js/mipersonaje.js';
+const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+
+test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin archivos de audio', () => {
+  assert.equal(hz('A4'), 440); assert.equal(hz('A3'), 220);
+  for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.ok(TONADAS.some((t) => t.baile === b), `falta música para ${b}`);
+  for (const t of TONADAS) {
+    const { sonidos, vuelta, compases } = armar(t);
+    assert.equal(compases, 8, t.id); assert.ok(vuelta > 4 && vuelta < 20, `${t.id}: vuelta de ${vuelta} s`);
+    for (const s of sonidos) { assert.ok(s.f >= 60 && s.f <= 2200 && s.d > 0 && s.t >= 0 && s.t < vuelta, `${t.id}: sonido raro ${JSON.stringify(s)}`); }
+    for (const voz of [t.voz, 'bajo', 'acorde']) assert.ok(sonidos.some((s) => s.voz === voz), `${t.id}: falta ${voz}`);
+    assert.ok(t.es && t.en && t.pulso > 0.2 && t.pulso < 0.8);
+    assert.ok(t.propia || (t.de && /\d{4}/.test(t.de.es)), `${t.id}: o es propia o dice de quién es y de cuándo`);
+  }
+  assert.throws(() => armar({ ...TONADAS[0], bajo: 'G2:3' }), /mide/);
+  const fuente = leer('js/musica.js');
+  assert.ok(!/\.mp3|\.ogg|\.wav|\.m4a|new Audio\(|<audio/.test(fuente), 'la música no usa grabaciones');
+  assert.ok(!/cielito lindo|mexico lindo|guadalajara|son de la negra|sinaloense|la bamba/i.test(fuente + leer('js/vistas/fiesta.js')), 'nada de canciones con derechos');
+});
+
+test('banda: guitarra, trompeta, violín y bandolón, cada uno con su postura y sus notas', () => {
+  assert.deepEqual(INSTRUMENTOS.map((i) => i.id), ['guitarra', 'trompeta', 'violin', 'bandolon']);
+  for (const cuerpo of ['mujer', 'hombre']) for (const i of INSTRUMENTOS) {
+    const svg = svgPersonaje({ ropa: 'mariachi', cuerpo }, { instrumento: i.id });
+    assert.ok(svg.includes(`data-toca="${i.id}"`) && !/NaN|undefined/.test(svg), `${i.id}/${cuerpo}`);
+    assert.equal((svg.match(/data-g="nota"/g) || []).length, 3, `${i.id}: notas`);
+  }
+  assert.ok(svgPersonaje({ ropa: 'mariachi' }).includes('data-toca="guitarra"'), 'el mariachi, sin más, toca la guitarra');
+  assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('data-toca'), 'los demás trajes no tocan');
+  assert.ok(svgPersonaje({ ropa: 'blusa', cuerpo: 'mujer' }).includes('data-abajo="falda"') && svgPersonaje({ ropa: 'blusa', cuerpo: 'hombre' }).includes('data-abajo="pantalon"'));
+});
+
+test('bailes: populares de México, cada uno con su movimiento; solo transform y opacity y nunca con «reducir movimiento»', () => {
+  const vista = leer('js/vistas/fiesta.js'), css = leer('assets/animaciones/animaciones.css'), mov = css.slice(css.indexOf('prefers-reduced-motion:no-preference'), css.indexOf('@media (prefers-reduced-motion:reduce)'));
+  const ids = [...vista.matchAll(/\{ id: '(\w+)', es: '[^']+', en: '[^']+', de:/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['jarabe', 'polka', 'vals', 'zapateado']);
+  for (const id of ids) assert.ok(mov.includes(`.mp-svg.b-${id}`), `falta el movimiento del baile ${id}`);
+  for (const i of INSTRUMENTOS) assert.ok(mov.includes(`[data-toca="${i.id}"]`), `falta cómo se toca ${i.id}`);
+  assert.ok(!/venado|viejitos|voladores|concheros|guelaguetza|flor de pi/i.test(vista), 'danzas de pueblos indígenas: no sin permiso de las comunidades');
+  assert.ok(css.indexOf('.b-jarabe') > css.indexOf('prefers-reduced-motion:no-preference') && !css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)')).includes('.b-'), 'los bailes solo con movimiento permitido');
+  assert.ok(/sinMovimiento\(\)/.test(vista) && /visibilitychange/.test(vista) && /parar\(\)/.test(vista), 'avisa si no hay movimiento y calla la música al salir');
+  assert.ok(leer('sw.js').includes('js/musica.js') && leer('sw.js').includes('js/vistas/fiesta.js'), 'la fiesta funciona sin internet');
+});

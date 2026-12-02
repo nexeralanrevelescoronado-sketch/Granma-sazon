@@ -1,0 +1,76 @@
+// Música de la fiesta: la toca el teléfono con sonido generado (Web Audio), sin grabaciones ni archivos de audio.
+// Las tonadas de aquí son composiciones propias de Granma Sazón (melodías originales al estilo de cada baile): no pagan regalías.
+// Cada tonada: `pulso` (segundos por tiempo de baile), `u` (cuántas unidades de la partitura caben en un pulso) y tres voces:
+// melodía, bajo y acordes, escritas como «NOTA:unidades» (— es silencio). Las tres voces miden lo mismo y se repiten en vuelta.
+
+/** Las tonadas. `baile` dice con qué baile va; `voz` es el timbre de la melodía. */
+export const TONADAS = [
+  { id: 'jarabe-granma', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
+    melodia: 'D5:2 B4:1 D5:2 G5:1 | B5:2 A5:1 G5:3 | A5:2 F#5:1 A5:2 C6:1 | B5:2 A5:1 G5:3 | E5:2 G5:1 C6:2 B5:1 | D5:2 G5:1 B5:3 | A5:1 B5:1 C6:1 A5:1 F#5:1 D5:1 | G5:3 —:3',
+    bajo: 'G2:3 D3:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 D3:3 | C3:3 G2:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 G2:3',
+    acordes: 'G G D7 G C G D7 G', golpes: [1, 2, 4, 5] },
+  { id: 'polka-granma', baile: 'polka', es: 'Polka del comal', en: 'Comal polka', propia: true, pulso: 0.34, u: 2, voz: 'acordeon',
+    melodia: 'E5:1 G5:1 C6:1 G5:1 | E5:1 G5:1 C6:2 | D5:1 F5:1 B5:1 F5:1 | D5:1 F5:1 B5:2 | E5:1 G5:1 C6:1 E6:1 | D6:1 C6:1 B5:1 A5:1 | G5:1 B5:1 D6:1 B5:1 | C6:2 —:2',
+    bajo: 'C3:2 G2:2 | C3:2 G2:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | C3:2 C3:2',
+    acordes: 'C C G7 G7 C F G7 C', golpes: [1, 3] },
+  { id: 'vals-granma', baile: 'vals', es: 'Vals de la abuela', en: 'Grandma\'s waltz', propia: true, pulso: 0.5, u: 1, voz: 'violin',
+    melodia: 'A4:2 C5:1 | F5:3 | E5:2 D5:1 | C5:3 | A#4:2 D5:1 | G5:3 | F5:1 E5:1 G5:1 | F5:3',
+    bajo: 'F2:3 | F2:3 | C3:3 | C3:3 | A#2:3 | A#2:3 | C3:3 | F2:3',
+    acordes: 'F F C7 C7 Bb Bb C7 F', golpes: [1, 2] },
+  { id: 'zapateado-granma', baile: 'zapateado', es: 'Son de la tarima', en: 'Tarima son', propia: true, pulso: 0.42, u: 3, voz: 'arpa',
+    melodia: 'C5:1 E5:1 G5:1 C6:1 G5:1 E5:1 | C5:1 F5:1 A5:1 C6:1 A5:1 F5:1 | B4:1 D5:1 G5:1 B5:1 G5:1 F5:1 | E5:1 G5:1 C6:1 E6:3 | E6:1 C6:1 G5:1 E5:1 G5:1 C6:1 | A5:1 F5:1 C5:1 F5:1 A5:1 C6:1 | B5:1 G5:1 D5:1 F5:1 G5:1 B5:1 | C6:3 —:3',
+    bajo: 'C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 C3:3',
+    acordes: 'C F G7 C C F G7 C', golpes: [2, 5] },
+];
+
+const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+/** «A4» → 440 Hz. */
+export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };
+const ACORDES = { G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
+const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));
+
+/** Convierte una tonada en la lista de sonidos de UNA vuelta: [{ t, d, f, voz }] (segundos) y cuánto dura la vuelta. No toca nada (se puede probar). */
+export function armar(tonada) {
+  const u = tonada.pulso / tonada.u, sonidos = [], mel = leer(tonada.melodia), bajo = leer(tonada.bajo), acordes = tonada.acordes.split(/\s+/);
+  const largo = (compas) => compas.reduce((s, [, d]) => s + d, 0), porCompas = largo(mel[0]);
+  for (const [voz, compases] of [[tonada.voz, mel], ['bajo', bajo]]) {
+    let t = 0;
+    for (const compas of compases) { if (largo(compas) !== porCompas) throw new Error(`${tonada.id}: un compás de ${voz} no mide ${porCompas}`); for (const [n, d] of compas) { if (n !== '—') sonidos.push({ t: +(t * u).toFixed(4), d: +(d * u).toFixed(4), f: hz(n), voz }); t += d; } }
+  }
+  if (bajo.length !== mel.length || acordes.length !== mel.length) throw new Error(`${tonada.id}: las voces no miden lo mismo`);
+  acordes.forEach((a, i) => { for (const g of tonada.golpes) for (const n of ACORDES[a]) sonidos.push({ t: +((i * porCompas + g) * u).toFixed(4), d: +(u * 0.9).toFixed(4), f: hz(n), voz: 'acorde' }); });
+  return { sonidos: sonidos.sort((a, b) => a.t - b.t), vuelta: +(mel.length * porCompas * u).toFixed(4), compases: mel.length };
+}
+
+// Timbres: forma de onda, volumen, cuánto tarda en sonar y si se apaga rápido (cuerda pulsada) o se sostiene (viento, arco).
+const VOCES = { trompeta: ['sawtooth', 0.085, 0.02, false, 2400], violin: ['sawtooth', 0.07, 0.06, false, 1800], acordeon: ['square', 0.05, 0.02, false, 2000], arpa: ['triangle', 0.16, 0.005, true, 5000], bajo: ['triangle', 0.2, 0.01, true, 900], acorde: ['triangle', 0.045, 0.005, true, 3000] };
+let ctx = null, salida = null, reloj = null;
+/** ¿Hay música sonando? */
+export const sonando = () => !!reloj;
+/** Empieza a tocar la tonada en vuelta. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso). Devuelve si pudo. */
+export function tocar(tonada) {
+  parar();
+  try {
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+    const { sonidos, vuelta } = armar(tonada), aqui = (salida = ctx.createGain()); aqui.gain.value = 0.9; aqui.connect(ctx.destination);
+    let inicio = ctx.currentTime + 0.08, i = 0;
+    const programar = () => {
+      while (true) {
+        if (i >= sonidos.length) { i = 0; inicio += vuelta; }
+        const s = sonidos[i], t = inicio + s.t; if (t > ctx.currentTime + 0.25) break;
+        const [tipo, vol, ataque, pulsada, corte] = VOCES[s.voz], o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), fin = t + (pulsada ? Math.max(s.d, 0.28) : s.d);
+        o.type = tipo; o.frequency.value = s.f; f.type = 'lowpass'; f.frequency.value = corte;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque);
+        if (pulsada) g.gain.exponentialRampToValueAtTime(0.0001, fin); else { g.gain.setValueAtTime(vol, Math.max(t + ataque, fin - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, fin); }
+        o.connect(f).connect(g).connect(aqui); o.start(t); o.stop(fin + 0.03); i++;
+      }
+    };
+    programar(); reloj = setInterval(programar, 60); return true;
+  } catch { parar(); return false; }
+}
+/** Deja de tocar (baja el volumen en un instante para que no truene). */
+export function parar() {
+  if (reloj) { clearInterval(reloj); reloj = null; }
+  if (salida && ctx) { const s = salida; try { s.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); setTimeout(() => s.disconnect(), 300); } catch { /* ya no está */ } }
+  salida = null;
+}

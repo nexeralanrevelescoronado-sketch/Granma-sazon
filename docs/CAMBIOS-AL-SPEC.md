@@ -350,3 +350,8 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - El perfil tiene controles de volumen (Música y Efectos) y lista los créditos de la música con su estatus de dominio público.
 - Al ganar una Lotería suena *Sobre las Olas* con fundido de entrada, y se apaga sola a los 10 s o al salir de la pantalla (solo si «Sonido» está encendido).
 - Pruebas: `test/audio.test.mjs` (5, con un `AudioContext` falso) y la sección «Volúmenes y créditos» de `scripts/qa-fiesta.mjs`.
+
+## Jarabe Tapatío y motor por secciones
+- `armar` (en `js/musica.js`) ahora trabaja por **secciones**, cada una con su compás (6/8, 3/4, 2/4, 4/4…), su unidad y su tempo. `unidadesPorCompas` calcula cuántas unidades caben en un compás y **falla antes de sonar** si un compás de melodía o de bajo suma de más o de menos, si falta un acorde, si el acorde no existe o si un golpe cae fuera del compás. Se declaró el compás de las seis tonadas que ya había; el validador encontró que ninguna lo traía.
+- Las secciones deben empezar justo donde acaba la anterior y la vuelta cierra donde empieza (prueba en `test/fiesta.test.mjs`).
+- Nueva melodía a escoger: **Jarabe Tapatío** (tramo A, 16 compases de 6/8). Detalle de fuentes y límites en `docs/DERECHOS-Y-LICENCIAS.md`.

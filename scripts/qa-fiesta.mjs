@@ -38,10 +38,12 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
 }
 console.log('— Melodías antiguas');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
-  ok(await pg.locator('[data-musica]').count() === 3 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y dos melodías antiguas para escoger');
+  ok(await pg.locator('[data-musica]').count() === 4 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y tres melodías antiguas para escoger');
   await pg.click('[data-musica="olas-rosas"]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);
   ok(await sonando(pg) && /Sobre las Olas|Over the Waves/.test(await pg.locator('.fiesta-rotulo').textContent()) && /Rosas/.test(await pg.locator('[data-credito]').textContent()) && /dominio público/.test(await pg.locator('[data-credito]').textContent()), 'suena Sobre las Olas con su crédito y dice que es de dominio público');
   await pg.click('[data-musica="golondrina-serradell"]'); await pg.waitForTimeout(300); ok(/Serradell/.test(await pg.locator('[data-credito]').textContent()) && await sonando(pg), 'cambia a La Golondrina sin parar el baile');
+  await pg.click('[data-musica="jarabe-tapatio"]'); await pg.click('[data-baile="jarabe"]'); await pg.waitForTimeout(300);
+  ok(await sonando(pg) && /Jarabe Tapatío/.test(await pg.locator('.fiesta-rotulo').textContent()) && /Jesús González Rubio/.test(await pg.locator('[data-credito]').textContent()) && await pg.locator('.fiesta-yo svg.b-jarabe').count() === 1, 'suena el Jarabe Tapatío con su crédito mientras se baila el jarabe');
   await pg.click('[data-musica=""]'); await pg.waitForTimeout(300); ok((await pg.locator('[data-credito]').textContent()) === '', 'al volver a la de Granma desaparece el crédito');
   await pg.click('[data-musica="olas-rosas"]'); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-musica="olas-rosas"][aria-pressed="true"]').count() === 1, 'recuerda la melodía elegida'); await ctx.close(); }
 console.log('— Volúmenes y créditos');

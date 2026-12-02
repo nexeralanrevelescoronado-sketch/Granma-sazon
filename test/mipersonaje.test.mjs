@@ -119,3 +119,13 @@ test('ningún dibujo trae números mal escritos en sus trazos (como «--1»), qu
     assert.ok(!/ d="[^"]*--/.test(svg), `${r.id}/${cuerpo}/${instr}: doble signo`);
   }
 });
+
+test('Catrina: rosas pintadas en la cara, destellos que titilan despacio solo con movimiento permitido y sin tocar nada fuera de opacity', () => {
+  const svg = svgPersonaje({ ropa: 'catrina', cuerpo: 'mujer' });
+  assert.ok((svg.match(/fill="#E8347F"/g) || []).length >= 2 && (svg.match(/fill="#D6286F"/g) || []).length >= 4, 'dos rosas grandes en las mejillas y dos chicas junto a los ojos');
+  assert.equal((svg.match(/data-g="brillo"/g) || []).length, 2, 'destellos en la cara y en el sombrero');
+  const css = readFileSync(new URL('../assets/animaciones/animaciones.css', import.meta.url), 'utf8'), i = css.indexOf('@keyframes mp-brillo');
+  assert.ok(i > css.indexOf('prefers-reduced-motion:no-preference') && i < css.indexOf('@media (prefers-reduced-motion:reduce)'), 'solo con movimiento permitido');
+  assert.match(css.slice(i, i + 60), /^@keyframes mp-brillo\{from\{opacity:1\}to\{opacity:\.35\}\}/, 'solo opacity, sin bajar a cero');
+  assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('data-g="brillo"'), 'solo la Catrina lleva destellos');
+});

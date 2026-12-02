@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-02)
 
 ## Corpus Check
-- 157 files · ~280,751 words
+- 157 files · ~280,851 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .css 2, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ad1b27b5`
+- Built from commit: `2529741e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -377,16 +377,16 @@ Nodes (5): ORIGEN, b64u(), google(), NONCE, RAIZ
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `datos.js`, `README.md`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `musica.js`, `Recetas por región, con su historia (fase 1, 27 nov)`?**
-  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+  _High betweenness centrality (0.075) - this node is a cross-community bridge._
 - **What connects `./js/oido-propio.js`, `./js/audio.js` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
 - **Why does `u()` connect `u` to `habla.js`, `js/descargas.js`, `glosario.js`, `datos.js`, `cuenta.js`, `musica.js`, `Cambios frente al SPEC original`, `loteria.test.mjs`, `app.js`, `vistas/fiesta.js`, `contenido.test.mjs`, `montar`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `habla.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09024390243902439 - nodes in this community are weakly interconnected._
-- **Why does `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` connect `Cambios frente al SPEC original` to `u`, `app.js`, `datos.js`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `pj()` connect `u` to `js/descargas.js`, `datos.js`, `cuenta.js`, `musica.js`, `loteria.test.mjs`, `app.js`, `contenido.test.mjs`, `montar`?**
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `build.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.08262108262108261 - nodes in this community are weakly interconnected._

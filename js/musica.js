@@ -111,14 +111,14 @@ let salida = null, reloj = null, fin = 0;
 /** ¿Hay música sonando? */
 export const sonando = () => !!reloj;
 /** Empieza a tocar la tonada en vuelta, con un fundido de entrada. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso).
- *  Usa el gestor único de audio (js/audio.js): su canal de música, sus volúmenes y su limitador. Devuelve si pudo. */
-export function tocar(tonada, { entrada = 0.25 } = {}) {
+ *  Usa el gestor único de audio (js/audio.js): su canal de música, sus volúmenes y su limitador. Devuelve si pudo. `volumen` la baja para dejarla de fondo. */
+export function tocar(tonada, { entrada = 0.25, volumen = 1 } = {}) {
   parar({ salida: 0.03 });
   try {
     if (!desbloquear()) return false;
     const c = ctxDe(), aqui = canalMusica(0); if (!c || !aqui) return false;
     const { sonidos, vuelta } = armar(tonada); if (!sonidos.length) { soltar(aqui); return false; }
-    salida = aqui; fundido(aqui, MAESTRO, entrada);
+    salida = aqui; fundido(aqui, MAESTRO * Math.min(1, Math.max(0.05, volumen)), entrada);      // `volumen` (0.05 a 1): para dejarla de fondo, bajito
     let inicio = c.currentTime + 0.08, i = 0;
     const programar = () => {
       while (true) {

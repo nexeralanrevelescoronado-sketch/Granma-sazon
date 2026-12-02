@@ -154,6 +154,23 @@ mark.clave{background:var(--olla);color:var(--cafe);border-radius:6px;padding:0 
 .cocina-txts{display:grid;padding:4px 14px 0}.cocina-txts>p{grid-area:1/1;margin:0;visibility:hidden}.cocina-txts>p.ve{visibility:visible}
 .cocina-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 14px}.cocina-botones .btn{min-height:44px;padding:0 16px;font-size:.95rem;flex:1 1 auto}
 .paso.viendo{border-color:var(--terra-ink);box-shadow:0 0 0 2px var(--terra-ink) inset}
+.cocina-peli{margin:0;padding:0 14px 12px}.cocina-peli a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+/* La película de Granma: la escena (o la tarjeta de título o de cierre) siempre con la misma proporción, la barra de avance por cuadros y los botones (44 px o más).
+   Los textos de la receta comparten celda (solo se ve el del cuadro): la tarjeta no cambia de alto dentro de una receta. La barra solo usa transform. */
+.peli{padding:0;overflow:hidden;max-width:min(640px,max(360px,calc((100dvh - 430px)*1.4)))}      /* en pantallas bajitas la escena se achica para que quepa junto con sus botones */
+.peli-escena{position:relative;aspect-ratio:500/358;background:#FBD9A6;overflow:hidden;line-height:0}
+.peli-capa{position:absolute;inset:0}.peli-capa .cocina{height:100%}.peli-capa .ck-svg{display:block;width:100%;height:100%}
+.peli-tarjeta{position:absolute;inset:0;display:flex;align-items:flex-end;gap:4%;padding:5% 5% 0;background:linear-gradient(#FFEBCB,#FBD9A6);line-height:1.3}
+.peli-tarjeta .pj{flex:none;width:42%;align-self:flex-end}.peli-tarjeta .pj img{display:block;width:100%;height:auto}
+.peli-tarjeta>div{flex:1;min-width:0;align-self:center;padding-bottom:5%}
+.peli-tarjeta h2{margin:.25em 0 0;font-size:clamp(1.15rem,5.2vw,1.9rem);line-height:1.15;overflow-wrap:anywhere}.peli-tarjeta p{margin:.3em 0 0}
+.peli-barra{display:flex;gap:3px;padding:10px 14px 0}.peli-barra i{flex:1;height:6px;border-radius:999px;background:var(--linea);overflow:hidden}
+.peli-barra b{display:block;height:100%;background:var(--terra-ink);transform:scaleX(0);transform-origin:0 50%}.peli-barra .hecho b{transform:none}.peli-barra .ahora{background:var(--olla)}
+.peli-pie{margin:0;padding:8px 14px 0;min-height:calc(3.2em + 8px)}
+.peli-txts{display:grid;padding:4px 14px 0}.peli-txts>p{grid-area:1/1;margin:0;visibility:hidden}.peli-txts>p.ve{visibility:visible}
+.peli-botones{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px 14px}.peli-botones .btn{flex:1;min-width:0;min-height:48px;padding:0 10px}.peli-botones .btn-icono{flex:none;font-size:1.05rem}
+.peli-botones [disabled]{opacity:.4;cursor:default}
+@media (max-width:520px){.peli-botones .btn{order:-1;flex-basis:100%}.peli-botones .btn-icono{flex:1}}      /* en el teléfono, «Ver la película» va en su propio renglón, grande */
 .paso .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--terra-ink);color:#fff;display:grid;place-items:center;font-weight:800}
 .paso.hecho .num{background:var(--ok)}
 .paso .txt{flex:1}

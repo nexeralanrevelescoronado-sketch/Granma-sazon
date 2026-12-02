@@ -366,3 +366,10 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - **Lotería: las 54 cartas ya están ilustradas.** El dueño mandó la imagen del corazón (con llama y flores) y decidió usarla; antes se había retirado por recomendación, por parecerse a un símbolo religioso. Recortada igual que las demás (400 × 600, WebP).
 - **Guitarrón:** quinto instrumento de la banda (dibujo propio). Llega cuando se gana la **primera lotería** y se queda; antes de eso la fiesta dice cómo conseguirlo. Con cinco músicos la banda se acomoda para caber a 390 px.
 - **Se quedan como están** por decisión del dueño: la luna y el sol con rostro en la lotería, y la plaza de noche (banda algo oscura y kiosko detrás del personaje).
+
+## Lotería: qué hay que llenar (dic 2026)
+- Jugando **sola o solo** se elige el patrón en la portada: **tabla llena**, **una línea** (fila, columna o diagonal), **las cuatro esquinas** o **el centro** (en la de 4×4, las cuatro casillas del centro). En el juego de siempre se acuerda esto antes de empezar; no hay una regla oficial única.
+- Con tabla llena se sube y baja de nivel como antes y se gana todo el XP. Con los otros patrones **cuenta como victoria** (cuenta para los premios, como las prendas y el guitarrón) y da menos XP (70 %, 60 % y 50 %), pero **el nivel no cambia**.
+- Las esquinas y el centro se resaltan con un aro (sin movimiento); en «línea» no, porque sirve cualquiera.
+- **En familia siempre es tabla llena**: el servidor solo revisa esa y no se cambió (cambiarlo pide una columna nueva en la base de datos de Cloudflare, que no se pudo tocar desde aquí).
+- Pruebas: `test/loteria.test.mjs` (patrones en 3×3 y 4×4) y la sección «Patrones» de `scripts/qa-loteria.mjs`.

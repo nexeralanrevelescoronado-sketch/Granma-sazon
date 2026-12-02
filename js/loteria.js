@@ -37,6 +37,26 @@ export function armarPartida({ nivel = 1, semilla = Date.now(), ids = IDS_CARTAS
 export const cartaEn = (p, ms) => (ms < 0 ? -1 : Math.min(p.llamadas.length - 1, Math.floor(ms / p.paso)));
 /** ¿Ya se cantó esa carta a los `ms`? */
 export const yaSalio = (p, id, ms) => { const i = p.llamadas.indexOf(id); return i >= 0 && i <= cartaEn(p, ms); };
+/** Qué hay que completar para gritar «¡Lotería!». En el juego tradicional se acuerda antes de empezar (no hay una regla oficial única).
+ *  `xp`: cuánto vale de lo normal (lo más difícil, la tabla llena, vale todo). */
+export const PATRONES = [
+  { id: 'llena', es: 'Tabla llena', en: 'Full board', des: { es: 'Llena todas las casillas.', en: 'Fill every square.' }, xp: 1 },
+  { id: 'linea', es: 'Una línea', en: 'A line', des: { es: 'Una fila, una columna o una diagonal completa.', en: 'A full row, column or diagonal.' }, xp: 0.7 },
+  { id: 'esquinas', es: 'Las cuatro esquinas', en: 'Four corners', des: { es: 'Las cuatro esquinas de la tabla.', en: 'The four corners of the board.' }, xp: 0.6 },
+  { id: 'centro', es: 'El centro', en: 'The center', des: { es: 'La casilla del centro (en la de 4×4, las cuatro del centro).', en: 'The center square (on the 4×4, the four center ones).' }, xp: 0.5 },
+];
+/** Los grupos de casillas (por posición en la tabla) que cumplen un patrón; con cumplir UNO basta. */
+export function gruposDe(patron, lado) {
+  const n = lado, i = (f, c) => f * n + c, rango = [...Array(n).keys()];
+  if (patron === 'linea') return [...rango.map((f) => rango.map((c) => i(f, c))), ...rango.map((c) => rango.map((f) => i(f, c))), rango.map((k) => i(k, k)), rango.map((k) => i(k, n - 1 - k))];
+  if (patron === 'esquinas') return [[i(0, 0), i(0, n - 1), i(n - 1, 0), i(n - 1, n - 1)]];
+  if (patron === 'centro') return [n % 2 ? [i((n - 1) / 2, (n - 1) / 2)] : [i(n / 2 - 1, n / 2 - 1), i(n / 2 - 1, n / 2), i(n / 2, n / 2 - 1), i(n / 2, n / 2)]];
+  return [rango.flatMap((f) => rango.map((c) => i(f, c)))];
+}
+/** Las posiciones que cuentan para el patrón (para resaltarlas en la tabla): todas las de todos los grupos. */
+export const casillasDe = (patron, lado) => [...new Set(gruposDe(patron, lado).flat())].sort((a, b) => a - b);
+/** ¿Ya se cumplió el patrón con lo marcado? */
+export const cumple = (p, marcadas, patron = 'llena') => gruposDe(PATRONES.some((x) => x.id === patron) ? patron : 'llena', p.lado).some((g) => g.every((k) => marcadas.has(p.tabla[k])));
 /** ¿La tabla está llena? */
 export const llena = (p, marcadas) => p.tabla.every((id) => marcadas.has(id));
 

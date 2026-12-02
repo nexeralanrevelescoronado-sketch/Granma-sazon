@@ -479,3 +479,5 @@ a.modo{text-decoration:none;color:inherit}
 .fiesta-banda.cinco svg{width:62px;margin:0 -6px}
 .fiesta-banda.cinco>div:first-child svg:first-child{margin-left:0}.fiesta-banda.cinco>div:last-child svg:last-child{margin-right:0}
 @media (min-width:720px){.fiesta-banda.cinco svg{width:96px;margin:0 -6px}}
+/* Lotería: las casillas que cuentan para el patrón elegido llevan un aro (sin movimiento). */
+.casilla.objetivo{outline:3px dashed var(--verde-ink);outline-offset:-3px;border-radius:8px}.casilla.objetivo.marcada{outline-style:solid}

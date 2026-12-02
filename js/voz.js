@@ -73,13 +73,16 @@ export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLent
   try {
     pararGrabacion();
     const ruta = typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
+    if (mio !== turno) return false;      // mientras se buscaba la grabación alguien la calló (pausa, otra pantalla): ya no se dice
     if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta)) return cerrar(true); }
   } catch { /* sin grabación: sigue la voz del dispositivo */ }
+  if (mio !== turno) return false;
   return cerrar(await decirSintetica(texto, idioma, quien, lenta));
 }
 /** De varias versiones de la misma frase ([texto, idioma]) dice la que tenga grabación; si ninguna, la primera. */
 export async function decirPreferido(versiones, quien, opciones) {
-  for (const [t, l] of versiones) if (await rutaGrabada(t, l, quien).catch(() => null)) return decir(t, l, quien, opciones);
+  const antes = turno;      // si mientras se buscan las grabaciones alguien calla la voz o empieza otra frase (otra pantalla, una pausa), esta ya no se dice
+  for (const [t, l] of versiones) { const hay = await rutaGrabada(t, l, quien).catch(() => null); if (antes !== turno) return false; if (hay) return decir(t, l, quien, opciones); }
   return decir(versiones[0][0], versiones[0][1], quien, opciones);
 }
 async function decirSintetica(texto, idioma, quien, lenta = false) {

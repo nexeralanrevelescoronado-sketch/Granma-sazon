@@ -29,6 +29,10 @@ Además:
 - Antes de lanzar más de 3 ayudantes o un trabajo largo, se dice cuánto va a costar en términos sencillos (cuántos ayudantes, de qué tamaño) y se espera el «sí».
 - Lo que se pueda hacer con un script sin IA (deducir, contar, validar, generar el mapa), se hace con script.
 
+## Regla permanente: diseñar y pulir siempre con las skills de diseño
+
+El dueño lo pidió (dic 2026): todo lo que se diseñe o se pula en la app (pantallas, componentes, movimiento) se hace con las skills `animate` y `emil-design-eng`, sin que lo recuerde. Se aplican dentro del piso de la app: solo `transform` y `opacity`, máximo 300 ms, nada en bucle y nada con «reducir movimiento». `animate-expo` no aplica (la app es web, no Expo). Si una skill o herramienta no está en la sesión, se avisa; nunca se simula.
+
 ## Mapa de Graphify
 
 El mapa del código está en `graphify-out/` (se guardan `GRAPH_REPORT.md` y `graph.json`). Sirve para no explorar a ciegas:

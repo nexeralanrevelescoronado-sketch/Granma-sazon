@@ -87,3 +87,16 @@ inventados por Granma (`scripts/datos/loteria.json`). Una prueba vigila que no s
 
 ## Mi personaje
 Dibujo, peinados y prendas tradicionales: creación original de Granma Sazón, hecha con código (SVG). No usa personajes, marcas ni imágenes de terceros.
+
+### Disfraces de cuento (dominio público)
+Regla que se sigue: en México el derecho de autor dura la vida del autor más 100 años (Ley Federal del Derecho de Autor, art. 29), así que solo entran personajes cuyo autor murió hace más de 100 años o que son folclor sin autor. Se usa el personaje y su ropa, **nunca** el diseño de una película o de una edición ilustrada; todos los dibujos son de Granma Sazón.
+
+| Disfraz | Origen | Autor |
+|---|---|---|
+| Caperucita Roja | cuento popular, 1697 | Charles Perrault (†1703) |
+| Hansel y Gretel | cuento popular, 1812 | hermanos Grimm (†1859 y †1863) |
+| Don Quijote | novela, 1605 | Miguel de Cervantes (†1616) |
+| Alicia | «Alicia en el país de las maravillas», 1865 | Lewis Carroll (†1898) |
+| Pinocho | «Las aventuras de Pinocho», 1883 | Carlo Collodi (†1890) |
+
+Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina queda pendiente de decisión del dueño. Esto no es asesoría legal: conviene que un abogado lo confirme.

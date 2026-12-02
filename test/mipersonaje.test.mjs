@@ -98,12 +98,14 @@ test('quien baila con traje de mariachi baila de verdad; manos en la cintura; la
   assert.ok(!css.includes('mp-faldeo-d') && !css.includes('mp-faldeo-i'), 'ya no quedan las manos en el aire');
 });
 
-test('Catrina de fiesta: se gana con 5 recetas, dice de dónde viene la tradición, y su cara pintada se ve bien en todas las pieles y cuerpos', () => {
+test('Catrina de fiesta: bonita y alegre, sin nada que asuste; se gana con 5 recetas y dice de dónde viene la tradición', () => {
   const r = ROPAS.find((x) => x.id === 'catrina'); assert.ok(r && r.logro.tipo === 'recetas' && r.logro.n === 5 && r.de.es.includes('Posada') && r.de.es.includes('1913') && r.de.en.includes('Posada'));
   assert.ok(!/rivera|1947|garbancera/i.test(JSON.stringify(r)), 'no copia la versión protegida del mural');
+  assert.ok(!/calavera|skull|muert|dead|terror|miedo|scary|esquelet|skeleton/i.test(JSON.stringify(r)), 'el texto no habla de nada que asuste');
   for (const cuerpo of ['mujer', 'hombre']) for (const p of PIELES) for (const peinado of PEINADOS) {
     const svg = svgPersonaje({ ropa: 'catrina', cuerpo, piel: p.id, peinado: peinado.id }); assert.ok(!/NaN|undefined/.test(svg), `${cuerpo}/${p.id}/${peinado.id}`);
-    assert.equal((svg.match(/data-g="ojos"/g) || []).length, 1, 'parpadea (los ojos pintados son un grupo con nombre)'); assert.ok(svg.includes('#FFF8EE'), 'cara pintada de calavera, clara en todas las pieles');
+    assert.equal((svg.match(/data-g="ojos"/g) || []).length, 1, 'parpadea');
+    assert.ok(!svg.includes('#FFF8EE') && !svg.includes('#2A2238"/><circle cx="112" cy="78"'), 'no hay cara blanca de calavera ni ojos negros hundidos: se ve su propia piel');
+    assert.ok(!/stroke-width="1.500" stroke-linecap="round"\/><path d="M96.500/.test(svg), 'sin dientes pintados');
   }
-  assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('#FFF8EE'), 'solo la Catrina lleva la cara pintada');
 });

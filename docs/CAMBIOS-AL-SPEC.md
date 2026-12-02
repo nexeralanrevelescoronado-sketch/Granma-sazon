@@ -375,6 +375,6 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - Pruebas: `test/loteria.test.mjs` (patrones en 3×3 y 4×4) y la sección «Patrones» de `scripts/qa-loteria.mjs`.
 
 ## Catrina de fiesta (dic 2026)
-- Nuevo traje que se gana al **terminar 5 recetas**: cara pintada de calavera, pero festiva (base clara, flores de cempasúchil alrededor de los ojos, corazoncito en la nariz, sonrisa con puntadas), sombrero ancho con flores y pluma, y vestido morado con flores y listones.
-- Tradición del Día de Muertos tomada del grabado de José Guadalupe Posada (murió en 1913, dominio público en México). El diseño, los colores y el vestido son de Granma Sazón; **no** se copia la versión de cuerpo entero del mural de Diego Rivera (1947), que sigue protegida. La ficha lo dice en pantalla.
-- Parpadea y reverencia como los demás trajes; los ojos pintados son el mismo grupo `ojos`.
+- Nuevo traje que se gana al **terminar 5 recetas**: una dama elegante y alegre, con su propia piel, flores de cempasúchil pintadas en la cara, sombrero ancho con flores y pluma, y vestido morado con flores y listones. **Nada de terror**: sin cara de calavera, sin dientes pintados, sin ojos oscuros hundidos (el dueño lo pidió expresamente; lo vigila una prueba).
+- La tradición se inspira en el grabado de José Guadalupe Posada (murió en 1913, dominio público en México). El diseño es de Granma Sazón; **no** se copia la versión del mural de Diego Rivera (1947), que sigue protegida. La ficha lo dice en pantalla sin hablar de calaveras.
+- Parpadea y hace reverencia como los demás trajes.

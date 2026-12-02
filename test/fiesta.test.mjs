@@ -25,7 +25,7 @@ test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin arc
 });
 
 test('banda: guitarra, trompeta, violín y bandolón, cada uno con su postura y sus notas', () => {
-  assert.deepEqual(INSTRUMENTOS.map((i) => i.id), ['guitarra', 'trompeta', 'violin', 'bandolon']);
+  assert.deepEqual(INSTRUMENTOS.map((i) => i.id), ['guitarra', 'trompeta', 'violin', 'bandolon', 'guitarron']);
   for (const cuerpo of ['mujer', 'hombre']) for (const i of INSTRUMENTOS) {
     const svg = svgPersonaje({ ropa: 'mariachi', cuerpo }, { instrumento: i.id });
     assert.ok(svg.includes(`data-toca="${i.id}"`) && !/NaN|undefined/.test(svg), `${i.id}/${cuerpo}`);
@@ -125,4 +125,15 @@ test('lugares: la pantalla los ofrece, guarda sin pisar baile ni música, y las 
   assert.ok(!/S\.fiesta = \{ baile/.test(vista), 'ningún guardado pisa los lugares ganados');
   assert.ok(mov.includes('.fiesta.tocando .foco') && /@keyframes mp-foco\{from\{opacity:1\}to\{opacity:\.45\}\}/.test(mov) && !css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)')).includes('.foco'));
   assert.ok(leer('sw.js').includes('js/escenarios.js'), 'los lugares funcionan sin internet');
+});
+
+test('guitarrón: llega a la banda con la primera lotería ganada, se queda y se avisa una sola vez', async () => {
+  const { GUITARRON, hayGuitarron, actualizarMusicos } = await import('../js/escenarios.js');
+  assert.equal(GUITARRON.logro.n, 1); assert.equal(hayGuitarron({}), false); assert.equal(hayGuitarron({ loteria: { ganadas: 1 } }), true);
+  const S = { loteria: { ganadas: 1 }, fiesta: { baile: 'polka', lugares: ['salon'] } };
+  assert.deepEqual(actualizarMusicos(S), ['guitarron']); assert.deepEqual(actualizarMusicos(S), []); assert.equal(S.fiesta.baile, 'polka'); assert.deepEqual(S.fiesta.lugares, ['salon']);
+  S.loteria.ganadas = 0; assert.equal(hayGuitarron(S), true, 'lo ganado se queda');
+  for (const raro of ['x', 3, null]) { const R = { fiesta: raro }; assert.deepEqual(actualizarMusicos(R), []); assert.deepEqual(R.fiesta.musicos, []); }
+  const svg = svgPersonaje({ ropa: 'mariachi' }, { instrumento: 'guitarron' }); assert.ok(svg.includes('data-toca="guitarron"') && !/NaN|undefined/.test(svg));
+  const vista = leer('js/vistas/fiesta.js'); assert.ok(vista.includes('data-falta-guitarron') && vista.includes("fiesta-banda${quinto ? ' cinco' : ''}"));
 });

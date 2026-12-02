@@ -849,7 +849,7 @@ test('lotería: las ilustraciones NO van en el núcleo; tienen su caché propio 
   assert.ok(/loading="lazy"/.test(v) && /c\.img && !oculta/.test(v), 'la imagen carga perezosa y, si no hay imagen, la carta se dibuja con CSS');
   assert.ok(/assets', 'loteria'/.test(b), 'el build lista las ilustraciones aparte');
   assert.ok(/addEventListener\('error', sinImagen, true\)/.test(v) && /sinImg: true/.test(v), 'si una ilustración no carga, la carta se redibuja con CSS y su emoji (nunca queda rota)');
-  assert.ok(!/image\/webp.*corazon|corazon\.webp/.test(sw), 'sin la imagen del corazón (pendiente de otra sin llama)');
+  assert.ok(/corazon\.webp/.test(sw) && existsSync(join(RAIZ, 'assets/loteria/corazon.webp')), 'el corazón ya tiene su ilustración (la mandó el dueño, dic 2026): las 54 cartas están ilustradas');
 });
 
 test('lotería: las cartas son de CSS, listas para ilustración, con movimiento permitido y sin delatar la carta oculta', () => {

@@ -361,3 +361,8 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - Dibujo propio por código (`js/escenarios.js`): cielo con estrellas y luna, torres y casas a contraluz, kiosko, faroles, guirnaldas de foquitos y empedrado. Sin fotos ni imágenes de fuera.
 - Diseñado con las skills `animate` y `emil-design-eng`: al cambiar de lugar el fondo aparece en 200 ms (solo opacity); los foquitos parpadean **solo mientras suena la música**, al tiempo de la tonada y por tercios (solo opacity); con «reducir movimiento» no parpadean. El lugar recién ganado se anuncia una sola vez (aviso para lectores de pantalla y confeti).
 - El guardado ya no pisa: baile, música, lugar y lugares ganados viven juntos en `fiesta`.
+
+## El corazón, el guitarrón y decisiones del dueño (dic 2026)
+- **Lotería: las 54 cartas ya están ilustradas.** El dueño mandó la imagen del corazón (con llama y flores) y decidió usarla; antes se había retirado por recomendación, por parecerse a un símbolo religioso. Recortada igual que las demás (400 × 600, WebP).
+- **Guitarrón:** quinto instrumento de la banda (dibujo propio). Llega cuando se gana la **primera lotería** y se queda; antes de eso la fiesta dice cómo conseguirlo. Con cinco músicos la banda se acomoda para caber a 390 px.
+- **Se quedan como están** por decisión del dueño: la luna y el sol con rostro en la lotería, y la plaza de noche (banda algo oscura y kiosko detrás del personaje).

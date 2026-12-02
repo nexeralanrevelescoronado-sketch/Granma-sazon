@@ -53,6 +53,7 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   .mp-svg{overflow:visible;transform-origin:50% 100%;animation:respira 4.2s ease-in-out infinite}
   /* el mariachi toca: rasguea con el antebrazo, cabecea al ritmo, se mece y le salen notas */
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="guitarra"] [data-g="codo-d"]{animation:mp-rasguea var(--t,.42s) var(--ease-in-out) infinite alternate}
+  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="guitarron"] [data-g="codo-d"]{animation:mp-rasguea calc(var(--t,.42s)*2) var(--ease-in-out) infinite alternate}      /* el bajo: un jalón por tiempo */
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="bandolon"] [data-g="codo-d"]{animation:mp-rasguea calc(var(--t,.42s)/2) var(--ease-in-out) infinite alternate}
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="violin"] [data-g="hombro-i"]{animation:mp-arco-h calc(var(--t,.42s)*2) var(--ease-in-out) infinite alternate}
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="violin"] [data-g="codo-i"]{animation:mp-arco-c calc(var(--t,.42s)*2) var(--ease-in-out) infinite alternate}

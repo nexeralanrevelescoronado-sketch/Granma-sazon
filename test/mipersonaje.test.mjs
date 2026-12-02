@@ -49,3 +49,20 @@ test('textos en español e inglés; el movimiento vive en el CSS: solo transform
   for (const d of mov.match(/[\d.]+s\b/g)) assert.ok(parseFloat(d) <= 0.3, `dura ${d}`);
   assert.ok(!/infinite|scale\(0\)|ease-in\b/.test(mov) && /@starting-style/.test(mov));
 });
+
+test('personajes vivos: cada traje tiene su gesto, el dibujo trae sus partes con nombre y el mariachi toca la guitarra', async () => {
+  const { GESTOS } = await import('../assets/animaciones/mipersonaje.js').catch(() => ({ GESTOS: null }));   // importa personajes.js, que no toca el DOM al cargarse
+  const css = readFileSync(new URL('../assets/animaciones/animaciones.css', import.meta.url), 'utf8'), mov = css.slice(css.indexOf('prefers-reduced-motion:no-preference'));
+  assert.ok(GESTOS, 'assets/animaciones/mipersonaje.js');
+  for (const r of ROPAS) { assert.ok(r.gesto in GESTOS, `${r.id}: gesto «${r.gesto}»`); if (GESTOS[r.gesto]) assert.ok(mov.includes(`.mp-svg.g-${r.gesto} `), `falta el movimiento de «${r.gesto}» en animaciones.css`); }
+  for (const [g, ms] of Object.entries(GESTOS)) assert.ok(ms <= 1300, `${g} dura ${ms} ms`);
+  const basico = svgPersonaje({ ropa: 'blusa' });
+  for (const g of ['todo', 'brazo-i', 'brazo-d', 'cabeza', 'ojos']) assert.ok(basico.includes(`data-g="${g}"`), `falta la parte «${g}»`);
+  assert.ok(!basico.includes('data-g="nota"'), 'solo el mariachi lleva notas');
+  const mariachi = svgPersonaje({ ropa: 'mariachi' });
+  assert.equal((mariachi.match(/data-g="nota"/g) || []).length, 3); assert.ok(/data-g="nota" class="n1" opacity="0"/.test(mariachi), 'las notas están escondidas si no hay movimiento');
+  assert.ok(mariachi.includes('rotate(38)') && mov.includes('mp-rasguea') && mov.includes('[data-traje="mariachi"] [data-g="brazo-d"]'), 'guitarra y rasgueo');
+  assert.equal((svgPersonaje({ ropa: 'luchador' }).match(/data-g="ojos"/g) || []).length, 1, 'con máscara, parpadean los ojos de la máscara');
+  assert.ok(css.indexOf('.mp-svg') > css.indexOf('prefers-reduced-motion:no-preference'), 'todo el movimiento del personaje va con movimiento permitido');
+  assert.ok(!/\.mp-svg[^{]*\{[^}]*(width|height|top|left|margin)\s*:/.test(css), 'solo transform y opacity');
+});

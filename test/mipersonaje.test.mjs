@@ -66,3 +66,34 @@ test('personajes vivos: cada traje tiene su gesto, el dibujo trae sus partes con
   assert.ok(css.indexOf('.mp-svg') > css.indexOf('prefers-reduced-motion:no-preference'), 'todo el movimiento del personaje va con movimiento permitido');
   assert.ok(!/\.mp-svg[^{]*\{[^}]*(width|height|top|left|margin)\s*:/.test(css), 'solo transform y opacity');
 });
+
+// ── Arreglos de la revisión (dic 2026): cada prueba falla con el código anterior ──
+test('un estado guardado dañado no rompe el personaje (tengo que no es lista, mipj que no es objeto)', () => {
+  assert.deepEqual(desbloqueadas({ xp: 0, mipj: { ropa: 'blusa', tengo: 5 } }, 0), ['blusa']);
+  for (const raro of ['hola', 7, ['x'], null]) { const S = { xp: 0, mipj: raro }; assert.deepEqual(actualizar(S, 0), []); assert.deepEqual(S.mipj.tengo, ['blusa']); assert.equal(S.mipj.ropa, 'blusa'); }
+  const S = { xp: 120, mipj: { ropa: 'blusa', tengo: 'todo' } }; assert.deepEqual(actualizar(S, 0), ['rebozo']);
+});
+test('la cara se lee en todas las pieles; con máscara no asoman las orejas; la trompeta lleva una sola mano encima', () => {
+  for (const piel of ['p5', 'p6']) { const s = svgPersonaje({ piel }); assert.ok(s.includes('stroke="#E9A58E" stroke-width="2.8"') && !s.includes('stroke="#7A2E1D" stroke-width="2.8"') && s.includes('#140A06'), `${piel}: boca y cejas con contraste`); }
+  for (const piel of ['p1', 'p2', 'p3', 'p4']) assert.ok(svgPersonaje({ piel }).includes('stroke="#7A2E1D" stroke-width="2.8"'), piel);
+  const orejas = (s) => (s.match(/cy="79" r="5"/g) || []).length;
+  assert.equal(orejas(svgPersonaje({ ropa: 'blusa' })), 2); assert.equal(orejas(svgPersonaje({ ropa: 'luchador' })), 0);
+  const trompeta = svgPersonaje({ ropa: 'mariachi' }, { instrumento: 'trompeta' });
+  assert.equal((trompeta.match(/<circle cx="30" cy="-11" r="5.500"/g) || []).length, 1); assert.ok(!trompeta.includes('<circle cx="22" cy="9" r="6.500"'));
+  assert.ok(!svgPersonaje({ peinado: 'suelto' }).includes('M58 66c-6 50'), 'pelo suelto sin esquinas cuadradas');
+});
+test('el parpadeo se detiene cuando el dibujo ya no está en la página (no deja temporizadores vivos)', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { programarParpadeo } = await import('../assets/animaciones/personajes.js');
+  let lecturas = 0; const svg = { get isConnected() { lecturas++; return false; }, querySelector: () => null, hasAttribute: () => false };
+  programarParpadeo(svg); for (let i = 0; i < 30; i++) t.mock.timers.tick(4000);      // dos minutos, por pasos (cada salto ejecuta lo que se programó en el anterior)
+  assert.ok(lecturas >= 1 && lecturas <= 2, `siguió preguntando ${lecturas} veces en 2 minutos`);
+});
+test('quien baila con traje de mariachi baila de verdad; manos en la cintura; la falda se abre y las manos la llevan', () => {
+  const css = readFileSync(new URL('../assets/animaciones/animaciones.css', import.meta.url), 'utf8');
+  for (const linea of css.split('\n').filter((l) => /\.mp-svg\[data-toca[^{]*\[data-g="(todo|cabeza)"\]\{/.test(l))) assert.ok(linea.includes(':not([class*="b-"])'), `la regla de instrumento le gana al baile: ${linea.trim().slice(0, 90)}`);
+  for (const linea of css.split('\n').filter((l) => /\.mp-svg(\.b-|\[class\*="b-"\]|:is\(\.b-)[^{]*\[data-g="(hombro|codo)-[di]"\]\{animation:/.test(l))) assert.ok(linea.includes(':not([data-toca])'), `quien toca soltaría el instrumento: ${linea.trim().slice(0, 90)}`);
+  assert.ok(css.includes('@keyframes mp-jarra-cd{from,to{transform:rotate(74deg)}}') && css.includes('@keyframes mp-jarra-ci{from,to{transform:rotate(-74deg)}}'), 'jarras: manos en la cintura, no en el pecho');
+  assert.ok(/@keyframes mp-faldon\{from\{transform:rotate\(-7deg\) scaleX\(1\.42\)\}/.test(css) && css.includes(':is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="codo-d"]'), 'la falda se abre y las manos la llevan');
+  assert.ok(!css.includes('mp-faldeo-d') && !css.includes('mp-faldeo-i'), 'ya no quedan las manos en el aire');
+});

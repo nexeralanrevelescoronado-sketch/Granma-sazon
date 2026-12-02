@@ -17,8 +17,7 @@ async function textoSvg(q, e) {
 /** Parpadeo ocasional: una animación corta (170 ms) cada 3–7 s en vez de un loop que gaste cuadros entre parpadeos. */
 export function programarParpadeo(svg) {
   const paso = () => {
-    if (svg.isConnected) svg._visto = true;
-    else if (svg._visto) return;                                                  // ya salió de la pantalla: se detiene
+    if (!svg.isConnected) return;                                                // ya no está en la página (se cambió o se salió): se detiene
     const ojos = svg.querySelector('[data-g="ojos"]');
     if (ojos && svg.isConnected && !svg.hasAttribute('data-cerrados') && !sinMovimiento()) ojos.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.08)', offset: .5 }, { transform: 'scaleY(1)' }], { duration: 170, easing: 'ease-out' });
     setTimeout(paso, 3200 + Math.random() * 3800);

@@ -17,6 +17,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde horizontal');
   ok(await pg.locator('.opc.bloq').count() === 17 && await pg.locator('[data-ropa]').count() === 1 && await pg.locator('.ropas svg').count() === 18, 'al empezar: 1 prenda lista y 17 por ganar, cada una con su miniatura y cómo se gana');
   ok(/Gana 5 loterías · 0 \/ 5/.test(await pg.locator('.ropas').first().textContent()) && /Charro|charro/.test(await pg.locator('.ropas').first().textContent()) && /mariachi/i.test(await pg.locator('.ropas').first().textContent()), 'charro y mariachi están, y lo bloqueado dice cuánto llevas');
+  ok(await pg.locator('[data-estreno]').isHidden() && await pg.locator('.pj-ops[role="group"]:not([aria-label])').count() === 0, 'sin ropa nueva no hay aviso, y cada grupo de opciones tiene nombre');
   const chicos = await pg.evaluate(() => [...document.querySelectorAll('.opc')].filter((x) => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length); ok(chicos === 0, 'todas las opciones miden ≥ 44 px');
   const antes = await pg.locator('.pj-dibujo').innerHTML();
   await pg.evaluate(() => { window.__marca = document.querySelector('.pj-vista'); });
@@ -31,7 +32,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   // Ganar: 1 lotería + 120 XP + una receta → salen prendas nuevas y se avisa
   await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ xp: 120, loteria: { nivel: 2, ganadas: 1, jugadas: 1, malas: 0 }, recetas: { pozole: { pasos: {}, hecha: true } }, mipj: { cuerpo: 'mujer', piel: 'p2', peinado: 'trenzas', ropa: 'blusa', tengo: ['blusa'] } }));
   await pg.reload(); await pg.waitForSelector('.pj-dibujo svg');
-  ok(await pg.locator('main [role="status"]').count() === 1 && await pg.locator('[data-ropa]').count() === 4 && await pg.locator('.opc.nueva').count() === 3, 'al ganar 100 XP, una receta y una lotería salen 3 prendas nuevas con aviso');
+  ok(await pg.locator('[data-estreno]:not([hidden])').count() === 1 && /Delantal/.test(await pg.locator('[data-estreno]').textContent()) && await pg.locator('[data-ropa]').count() === 4 && await pg.locator('.opc.nueva').count() === 3, 'al ganar 100 XP, una receta y una lotería salen 3 prendas nuevas con aviso');
   await pg.click('[data-ropa="sombrero"]'); ok(await pg.locator('[data-ropa="sombrero"][aria-pressed="true"]').count() === 1 && /Sombrero de palma/.test(await pg.locator('.pj-nombre').textContent()), 'se puede vestir una prenda ganada y el nombre cambia');
   ok(await pg.evaluate(() => document.activeElement?.dataset?.ropa === 'sombrero'), 'el foco se queda en la prenda elegida');
   // Todo ganado: los disfraces de cuento dicen de dónde vienen

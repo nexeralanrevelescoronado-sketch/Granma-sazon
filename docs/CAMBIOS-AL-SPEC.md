@@ -327,3 +327,15 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - Se puede poner «Sin música», pausar, y al salir de la pantalla o de la app la música se calla. Con «reducir movimiento» la música suena pero nadie se mueve, y se explica.
 - Falta (entrega 3): las melodías antiguas de dominio público (Jarabe Tapatío, Sobre las Olas, La Golondrina), solo después de confirmar las fechas de sus autores y de tener la partitura comprobada.
 - Pruebas: `test/fiesta.test.mjs` (3) y `scripts/qa-fiesta.mjs` (390 y 1280 px, con «reducir movimiento»).
+
+## Revisión de «Mi personaje» y «Fiesta con mariachi» (dic 2026)
+Ocho ayudantes revisaron lo publicado (código, movimiento, dibujo con capturas y música) y un segundo ayudante intentó refutar cada hallazgo: 17 confirmados, 8 descartados. Arreglos:
+- **Baile:** con traje de mariachi el personaje no bailaba (una regla del instrumento le ganaba al baile); ahora baila sin soltar la guitarra. Las manos en la cintura quedaban en el pecho (codo de 108° a 74°). Con falda, las manos quedaban en el aire: ahora la falda se abre como abanico y la mano del lado que sube dobla el codo y la lleva (jarabe, polka y zapateado).
+- **Dibujo:** en las pieles más oscuras la boca, las cejas, la nariz y el rubor llevan otro tono para que la cara se lea igual; el pelo suelto ya no deja esquinas cuadradas; al luchador ya no le asoman las orejas; la trompeta lleva una sola mano sobre los pistones.
+- **Música:** sonaba muy baja (volumen general de 0.9 a 2, con un limitador único de seguridad); el bajo era un triángulo grave que una bocina de teléfono casi no reproduce (ahora diente de sierra); en la polka, una nota chocaba con el acorde de Fa; en iPhone, tras una llamada, el audio no se reanudaba; tras un atasco ya no se tocan de golpe las notas vencidas.
+- **Pantalla:** el baile elegido se guarda; si el teléfono no puede sonar se dice (antes anunciaba música en silencio); el botón de música tiene nombre fijo; cada grupo de opciones tiene nombre para lectores de pantalla; el aviso de ropa nueva se escribe después de pintar.
+- **Solidez:** el parpadeo dejaba temporizadores vivos al cambiar rápido de ropa o salir de la pantalla; un estado guardado dañado ya no rompe la vista.
+- Descartados tras comprobar: el costo de repintar, el salto al pausar, la falta de sesquiáltera y el tempo de la polka, entre otros.
+
+## Melodías antiguas de dominio público: pendiente
+Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudantes. Los autores coinciden en varias fuentes (Rosas †1894, Serradell †1910, González Rubio †1874, este último con autoría discutida), pero la red de la sesión bloqueó todos los sitios de partituras, así que no se consiguió ninguna notación citada y **no se agregó ninguna**: no se escriben notas de memoria. Para retomarlo hay que permitir `thesession.org`, `abcnotation.com`, `en.wikipedia.org` e `imslp.org` en el entorno, o que el dueño autorice leer un repositorio público de partituras.

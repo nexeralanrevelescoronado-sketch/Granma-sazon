@@ -33,8 +33,22 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(!(await sonando(pg)) && await pg.locator('.fiesta.tocando').count() === 0 && await pg.locator('.fiesta-yo svg[class*="b-"]').count() === 0, 'pausa: se calla y todos se quedan quietos');
   await pg.click('[data-tocar]'); await pg.waitForTimeout(200); await pg.goto(B + '#/perfil'); await pg.waitForSelector('a[href="#/fiesta"]'); ok(!(await sonando(pg)), 'al salir de la pantalla la música se calla; el perfil también lleva a la fiesta');
   await pg.click('a[href="#/fiesta"]'); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-baile="zapateado"][aria-pressed="true"]').count() === 1, 'recuerda el último baile');
+  ok(JSON.parse(await pg.evaluate(() => localStorage.getItem('granma:v1'))).fiesta?.baile === 'zapateado', 'el baile elegido queda guardado en el teléfono');
   await ctx.close();
 }
+console.log('— Con traje de mariachi');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message));
+  await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), mipj: { cuerpo: 'hombre', piel: 'p3', peinado: 'corto', ropa: 'mariachi', tengo: ['blusa', 'mariachi'] } })); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg[data-toca="guitarra"]');
+  await pg.click('[data-baile="polka"]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(400);
+  const an = await pg.evaluate(() => Object.fromEntries(['todo', 'codo-d', 'hombro-d', 'cadera-d'].map((g) => [g, getComputedStyle(document.querySelector(`.fiesta-yo svg [data-g="${g}"]`)).animationName])));
+  ok(an.todo === 'mp-polka' && an['codo-d'] === 'mp-rasguea' && an['hombro-d'] === 'none' && an['cadera-d'] === 'mp-zap-cd', `con traje de mariachi baila la polka sin soltar la guitarra (${JSON.stringify(an)})`);
+  await pg.click('[data-baile="vals"]'); await pg.waitForTimeout(200); ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.fiesta-yo svg [data-g="todo"]')).animationName) === 'mp-vals', 'y el vals');
+  await ctx.close(); }
+console.log('— Sin Web Audio');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; window.AudioContext = undefined; window.webkitAudioContext = undefined; });
+  const pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg'); await pg.click('[data-tocar]'); await pg.waitForTimeout(300);
+  ok(await pg.locator('[data-sin-audio]').isVisible() && !/♪/.test(await pg.locator('.fiesta-rotulo').textContent()) && await pg.locator('.fiesta-yo svg.b-jarabe').count() === 1, 'si el teléfono no puede sonar se dice, no se anuncia música y el baile sigue');
+  await ctx.close(); }
 console.log('— Con «reducir movimiento»');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), pg = await abrir(ctx);
   await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg'); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);

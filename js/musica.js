@@ -3,6 +3,8 @@
 // Cada tonada: `pulso` (segundos por tiempo de baile), `u` (cuántas unidades de la partitura caben en un pulso) y tres voces:
 // melodía, bajo y acordes, escritas como «NOTA:unidades» (— es silencio). Las tres voces miden lo mismo y se repiten en vuelta.
 
+import { desbloquear, canalMusica, soltar, fundido, ctxDe } from './audio.js';
+
 /** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `voz` es el timbre de la melodía.
  *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
 export const TONADAS = [
@@ -64,37 +66,45 @@ export function armar(tonada) {
 // El bajo es diente de sierra: sus armónicos (170 a 900 Hz) sí se oyen en la bocina chica de un teléfono; un triángulo grave casi no.
 export const MAESTRO = 2;   // volumen general: el pico de la mezcla queda entre 0.45 y 0.75 (antes sonaba muy bajito); un limitador cuida lo demás
 const VOCES = { trompeta: ['sawtooth', 0.085, 0.02, false, 2400], violin: ['sawtooth', 0.07, 0.06, false, 1800], acordeon: ['square', 0.05, 0.02, false, 2000], arpa: ['triangle', 0.13, 0.005, true, 5000], bajo: ['sawtooth', 0.11, 0.01, true, 1200], acorde: ['triangle', 0.045, 0.005, true, 3000] };
-let ctx = null, salida = null, reloj = null, limitador = null;
+let salida = null, reloj = null, fin = 0;
 /** ¿Hay música sonando? */
 export const sonando = () => !!reloj;
-/** Empieza a tocar la tonada en vuelta. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso). Devuelve si pudo. */
-export function tocar(tonada) {
-  parar();
+/** Empieza a tocar la tonada en vuelta, con un fundido de entrada. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso).
+ *  Usa el gestor único de audio (js/audio.js): su canal de música, sus volúmenes y su limitador. Devuelve si pudo. */
+export function tocar(tonada, { entrada = 0.25 } = {}) {
+  parar({ salida: 0.03 });
   try {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state !== 'running') ctx.resume().catch(() => {});          // 'suspended' o, en iPhone tras una llamada, 'interrupted'
-    if (!limitador) { limitador = ctx.createDynamicsCompressor(); limitador.threshold.value = -10; limitador.knee.value = 6; limitador.ratio.value = 8; limitador.attack.value = 0.003; limitador.release.value = 0.15; limitador.connect(ctx.destination); }   // uno solo, para siempre
-    const { sonidos, vuelta } = armar(tonada), aqui = (salida = ctx.createGain()); aqui.gain.value = MAESTRO; aqui.connect(limitador);
-    if (!sonidos.length) return false;
-    let inicio = ctx.currentTime + 0.08, i = 0;
+    if (!desbloquear()) return false;
+    const c = ctxDe(), aqui = canalMusica(0); if (!c || !aqui) return false;
+    const { sonidos, vuelta } = armar(tonada); if (!sonidos.length) { soltar(aqui); return false; }
+    salida = aqui; fundido(aqui, MAESTRO, entrada);
+    let inicio = c.currentTime + 0.08, i = 0;
     const programar = () => {
       while (true) {
         if (i >= sonidos.length) { i = 0; inicio += vuelta; }
-        const s = sonidos[i], t = inicio + s.t; if (t > ctx.currentTime + 0.25) break;
-        if (t < ctx.currentTime - 0.02) { i++; continue; }                // el teléfono se atoró: lo que ya pasó no se toca de golpe
-        const [tipo, vol, ataque, pulsada, corte] = VOCES[s.voz], o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), fin = t + (pulsada ? Math.max(s.d, 0.28) : s.d);
+        const s = sonidos[i], t = inicio + s.t; if (t > c.currentTime + 0.25) break;
+        if (t < c.currentTime - 0.02) { i++; continue; }                // el teléfono se atoró: lo que ya pasó no se toca de golpe
+        const [tipo, vol, ataque, pulsada, corte] = VOCES[s.voz], o = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(), fn = t + (pulsada ? Math.max(s.d, 0.28) : s.d);
         o.type = tipo; o.frequency.value = s.f; f.type = 'lowpass'; f.frequency.value = corte;
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque);
-        if (pulsada) g.gain.exponentialRampToValueAtTime(0.0001, fin); else { g.gain.setValueAtTime(vol, Math.max(t + ataque, fin - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, fin); }
-        o.connect(f).connect(g).connect(aqui); o.start(t); o.stop(fin + 0.03); i++;
+        if (pulsada) g.gain.exponentialRampToValueAtTime(0.0001, fn); else { g.gain.setValueAtTime(vol, Math.max(t + ataque, fn - 0.05)); g.gain.exponentialRampToValueAtTime(0.0001, fn); }
+        o.connect(f).connect(g).connect(aqui); o.onended = () => { g.disconnect(); f.disconnect(); }; o.start(t); o.stop(fn + 0.03); i++;
       }
     };
     programar(); reloj = setInterval(programar, 60); return true;
-  } catch { parar(); return false; }
+  } catch { parar({ salida: 0.03 }); return false; }
 }
-/** Deja de tocar (baja el volumen en un instante para que no truene). */
-export function parar() {
+/** Deja de tocar con un fundido de salida (por defecto corto, para que no truene). Libera el canal y el reloj: sin instancias duplicadas. */
+export function parar({ salida: seg = 0.12 } = {}) {
   if (reloj) { clearInterval(reloj); reloj = null; }
-  if (salida && ctx) { const s = salida; try { s.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03); setTimeout(() => s.disconnect(), 300); } catch { /* ya no está */ } }
-  salida = null;
+  clearTimeout(fin);
+  if (salida) { const s = salida; salida = null; const ms = fundido(s, 0.0001, seg); fin = setTimeout(() => soltar(s), ms + 350); }
 }
+
+/** Registro de créditos de la música: de dónde sale cada tonada y su estatus legal. Lo muestra el perfil y lo vigila una prueba. */
+export const CREDITOS = TONADAS.map((t) => ({
+  id: t.id, titulo: { es: t.es, en: t.en },
+  origen: t.propia ? { es: 'Composición original de Granma Sazón.', en: 'Original composition by Granma Sazón.' } : t.de,
+  estatus: t.propia ? { es: 'Propia: no paga regalías.', en: 'Our own: no royalties.' } : { es: 'Dominio público (autor muerto antes de 1926).', en: 'Public domain (author died before 1926).' },
+  sonido: { es: 'Sonido generado en el teléfono; sin grabaciones.', en: 'Sound generated on the phone; no recordings.' },
+}));

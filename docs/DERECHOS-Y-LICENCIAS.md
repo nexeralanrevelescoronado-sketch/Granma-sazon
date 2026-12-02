@@ -119,3 +119,6 @@ Límites que hay que decir con claridad:
 - Las notas se comprobaron contra **dos transcripciones públicas**, no contra la partitura original de la época (IMSLP exige aceptar un aviso en su sitio y no se evadió). Si alguien con oído nota una diferencia, se corrige.
 - Las fechas de muerte salen de varias fuentes de búsqueda (Wikipedia, IMSLP, INBA, Britannica); no se leyeron todas las páginas completas.
 - **Jarabe Tapatío no entra**: la única transcripción hallada era de una sola persona y tenía compases que no sumaban, y su autoría es discutida.
+
+### Registro de créditos de la música
+El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las tonadas) y se muestra en el perfil, en «Créditos y derechos». Una prueba (`test/audio.test.mjs`) exige que cada tonada tenga origen, estatus legal y la nota de que el sonido se genera en el teléfono.

@@ -54,7 +54,8 @@ test('música: se oye (volumen y bajo para bocina de teléfono), no satura, la p
   for (const t of TONADAS) { const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `${t.id}: pico de ${p.toFixed(2)} (ni muy bajo ni saturado)`); }
   const polka = TONADAS.find((t) => t.id === 'polka-granma'); assert.equal(polka.melodia.split('|')[5].trim(), 'D6:1 C6:1 A5:1 F5:1', 'compás 6 de la polka: solo notas de Fa');
   assert.ok(/bajo: \['sawtooth'/.test(fuente), 'bajo con armónicos');
-  assert.ok(fuente.includes("ctx.state !== 'running'") && fuente.includes('if (!limitador)') && fuente.includes('t < ctx.currentTime - 0.02'), 'reanuda, un solo limitador y no toca lo vencido');
+  const gestor = leer('js/audio.js');
+  assert.ok(gestor.includes("c.ctx.state !== 'running'") && (gestor.match(/createDynamicsCompressor/g) || []).length === 1 && fuente.includes('t < c.currentTime - 0.02'), 'reanuda (también en iPhone interrumpido), un solo limitador en todo el gestor y no toca lo vencido');
 });
 test('fiesta: guarda el baile, dice la verdad si no hay sonido y sus grupos tienen nombre', () => {
   const vista = leer('js/vistas/fiesta.js'), personaje = leer('js/vistas/personaje.js');

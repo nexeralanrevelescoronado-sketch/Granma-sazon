@@ -1,17 +1,7 @@
 // Sonidos cortos sintetizados (sin archivos de audio: cero peso). Silenciables.
 import { estado, guardar } from './state.js';
-let ctx;
-function tono(freq, dur, inicio = 0, tipo = 'sine', vol = 0.12) {
-  if (!estado().ajustes.sonido) return;
-  try {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + inicio;
-    o.type = tipo; o.frequency.value = freq;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + 0.05);
-  } catch { /* sin audio: no pasa nada */ }
-}
+import { sfx, desbloquear } from './audio.js';
+const tono = sfx;      // un solo contexto de audio para toda la app: js/audio.js
 export const sonido = {
   ok() { tono(659, 0.12); tono(880, 0.18, 0.1); },
   racha(n) { const b = 659 * 2 ** (Math.min(n - 3, 7) / 12); tono(b, 0.1); tono(b * 1.26, 0.1, 0.08); tono(b * 1.5, 0.2, 0.16); },
@@ -22,5 +12,5 @@ export const sonido = {
   tic() { tono(1200, 0.04, 0, 'square', 0.05); },
   alarma() { [880, 0, 880, 0, 880].forEach((f, i) => f && tono(f, 0.15, i * 0.2, 'square', 0.08)); },
   activo: () => estado().ajustes.sonido,
-  alternar() { const a = estado().ajustes; a.sonido = !a.sonido; guardar(); if (a.sonido) this.ok(); return a.sonido; },
+  alternar() { const a = estado().ajustes; a.sonido = !a.sonido; guardar(); if (a.sonido) { desbloquear(); this.ok(); } return a.sonido; },
 };

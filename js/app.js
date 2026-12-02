@@ -43,6 +43,7 @@ const ICONOS = {
   recetas: '<path d="M5 10h14v2a7 7 0 0 1-14 0zM3 10h18M9 3c-1 2 1 2 0 4M13 3c-1 2 1 2 0 4"/>',
   consejos: '<path d="M2 14c0-2 3-3 6-3 0-4 2-7 4-7s4 3 4 7c3 0 6 1 6 3 0 1-2 2-10 2S2 15 2 14zM6 19h12"/>',
   cotorreo: '<path d="M4 5h16v11H9l-5 4zM8 10h8"/>',
+  loteria: '<rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="12" r="3.2"/><path d="M8.5 6h7M8.5 18h7"/>',
   hablar: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6"/>',
   biblia: '<path d="M6 3h12v18H6zM12 7v8M9 10h6"/>',
   descargas: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/>',
@@ -70,7 +71,7 @@ function pintarCromo() {
       <button class="chip" id="btn-sonido" aria-pressed="${S.ajustes.sonido}" aria-label="${u('Sonido', 'Sound')}">${S.ajustes.sonido ? '🔊' : '🔇'}</button>
       ${vozDisponible() ? `<button class="chip" id="btn-voz" aria-pressed="${!!S.ajustes.voz}" aria-label="${u('Voz de Granma y el Abuelo', 'Voice of Granma and Grandpa')}" title="${u('Voz de los abuelos', 'Grandparents\' voice')}">🗣${S.ajustes.voz ? '' : '<span aria-hidden="true" style="position:absolute;width:22px;border-top:3px solid #fff;transform:rotate(-40deg)"></span>'}</button>` : ''}
     </div>`;
-  const items = [['', 'inicio', u('Inicio', 'Home')], ['historia', 'historia', u('Historia', 'Story')], ['recetas', 'recetas', u('Recetas', 'Recipes')], ['consejos', 'consejos', u('Abuelo', 'Grandpa')], ['cotorreo', 'cotorreo', u('Cotorreo', 'Chat')], ['hablar', 'hablar', u('Hablar', 'Speak')], ['biblia', 'biblia', u('Biblia', 'Bible')]];
+  const items = [['', 'inicio', u('Inicio', 'Home')], ['historia', 'historia', u('Historia', 'Story')], ['recetas', 'recetas', u('Recetas', 'Recipes')], ['consejos', 'consejos', u('Abuelo', 'Grandpa')], ['cotorreo', 'cotorreo', u('Cotorreo', 'Chat')], ['loteria', 'loteria', u('Lotería', 'Lotería')], ['hablar', 'hablar', u('Hablar', 'Speak')], ['biblia', 'biblia', u('Biblia', 'Bible')]];
   const ruta = rutaActual().base;
   nav.innerHTML = items.map(([r, ic, tx]) => `<a href="#/${r}" ${(r === ruta || (r === 'consejos' && ruta === 'consejo') || (r === 'recetas' && (ruta === 'receta' || ruta === 'regiones')) || (r === 'historia' && (ruta === 'leccion' || ruta === 'prueba')) || (r === 'hablar' && ['platica', 'asi', 'reglas'].includes(ruta))) ? 'aria-current="page"' : ''}>${icono(ic)}<span>${tx}</span></a>`).join('');
 }

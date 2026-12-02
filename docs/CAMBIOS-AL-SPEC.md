@@ -282,4 +282,11 @@ Pedido del dueño: ilustraciones para las cartas de la Lotería, más cartas, no
 - **Pendiente de confirmar por el dueño:** «luna» y «sol» tienen rostro (motivo popular mexicano, pero también cartas clásicas de la lotería tradicional); se dejan hasta que el dueño decida.
 - **Pruebas:** `test/contenido.test.mjs` (54 cartas, versos que dicen la palabra, núcleo sin ilustraciones, respaldo, carta boca abajo, nombres ES/EN) y `scripts/qa-loteria-cache.mjs` (service worker real: no se baja nada al instalar, se guardan al abrir la Lotería, sin internet salen del caché, sin caché se dibujan con CSS).
 
+## Sección «Lotería» en la barra de abajo y portada más directa (28 nov)
+
+Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar la lotería y unirse a una partida con un código o un enlace, mientras Granma canta las cartas y cada quien le pone su frijol a cada una hasta ganar.
+- **Barra de abajo:** ahora son 8 secciones: Inicio, Historia, Recetas, Abuelo, Cotorreo, **Lotería**, Hablar y Biblia. Medidas a 360, 390 y 1280 px: ninguna se corta, nada desborda y todas miden ≥ 44 px. Se marca como activa en `#/loteria` y en el enlace con código.
+- **Portada de la lotería:** los botones para jugar quedan arriba («¡A jugar sola o solo!» y «Jugar en familia: crear partida o entrar con código»); el idioma y el nivel van debajo; y la historia de la lotería está en un apartado que se abre al tocarlo (antes ocupaba casi toda la pantalla y los botones quedaban muy abajo).
+- **Unirse:** con el código de 5 letras o con el enlace `granmasazon.app/#/loteria/CÓDIGO` (abre con el código escrito). El frijol (en la casilla) y todo lo demás ya funcionaban.
+- **Pruebas:** `scripts/qa-loteria.mjs` revisa la pestaña, su posición y que la historia esté en el apartado.
 - **Sandía (28 nov):** el dueño mandó su ilustración (generada en Figma con el mismo prompt) y se sumó: ya son **53 de 54 con ilustración**; solo el corazón sigue dibujado con CSS hasta que haya uno sin llama.

@@ -290,3 +290,9 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - **Unirse:** con el código de 5 letras o con el enlace `granmasazon.app/#/loteria/CÓDIGO` (abre con el código escrito). El frijol (en la casilla) y todo lo demás ya funcionaban.
 - **Pruebas:** `scripts/qa-loteria.mjs` revisa la pestaña, su posición y que la historia esté en el apartado.
 - **Sandía (28 nov):** el dueño mandó su ilustración (generada en Figma con el mismo prompt) y se sumó: ya son **53 de 54 con ilustración**; solo el corazón sigue dibujado con CSS hasta que haya uno sin llama.
+
+## Mi personaje (Fase B)
+- Nueva vista `#/personaje` (botón en el perfil): una persona joven (mujer u hombre) dibujada por código en `js/mipersonaje.js` (SVG propio, sin personajes ni marcas ajenas). Se elige cuerpo, 6 tonos de piel y 5 peinados.
+- La ropa tradicional (8 prendas de diseño propio) se **gana jugando**: blusa (de inicio), delantal (una receta), rebozo (100 XP), sombrero y camisa de manta (1 lotería), vestido de cintas (3 loterías), sarape con paliacate (3 días de racha), traje de fiesta (500 XP) y traje de campeón (10 loterías). Lo ganado se queda para siempre (`mipj.tengo`).
+- Se guarda en `localStorage` (`mipj`) y viaja con el avance de la cuenta; son solo elecciones de dibujo, no datos personales: sin cambios en el aviso de privacidad.
+- Sin movimiento propio (sin animaciones). Pruebas: `test/mipersonaje.test.mjs` y `scripts/qa-personaje.mjs` (390 y 1280 px).

@@ -35,6 +35,7 @@ const rutas = {
   reto: () => import('./vistas/reto.js'),
   repaso: () => import('./vistas/reto.js'),
   perfil: () => import('./vistas/perfil.js'),
+  personaje: () => import('./vistas/personaje.js'),
   onboarding: () => import('./vistas/onboarding.js'),
 };
 const ICONOS = {

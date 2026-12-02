@@ -64,121 +64,165 @@ export function limpiar(c, S, racha) {
   return x;
 }
 
-/* ───────── El dibujo (200 × 320). Capas: detrás · pelo de atrás · piernas · cuello y brazos · ropa · cabeza · pelo · tocado ───────── */
-const PELO = '#2B1A12', CREMA = '#FAF3E3', CAFE = '#4A2E1B', TERRA = '#C8553D', VERDE = '#2E8B83', OLLA = '#F2A93B', NOCHE = '#1F2A44', PLATA = '#D8DEE4', CUERO = '#3A2416';
+/* ───────── El dibujo (200 × 320), con volumen y articulaciones ─────────
+   Capas: detrás · pelo de atrás · piernas (cadera → rodilla → pie) · falda · torso · lo que va al frente (guitarra) ·
+   brazos (hombro → codo → mano) · cabeza (ojos, pelo, tocado). Cada articulación es un grupo `data-g` que gira sobre su propio
+   punto: el movimiento (assets/animaciones) solo le pone `transform`. El volumen son sombras y brillos encima del color (sin degradados con id). */
+const PELO = '#2B1A12', CREMA = '#FAF3E3', CAFE = '#4A2E1B', TERRA = '#C8553D', VERDE = '#2E8B83', OLLA = '#F2A93B', NOCHE = '#1F2A44', PLATA = '#D8DEE4', CUERO = '#3A2416', BLANCO = '#FFFDF7';
+/** Alturas del cuerpo: cabeza, cuello, hombro, codo, mano, cintura, cadera, rodilla, tobillo y piso. */
+const K = { cab: 74, cue: 114, hom: 127, cod: 166, man: 203, cin: 192, cad: 206, rod: 251, tob: 293, piso: 306 };
 const flor = (cx, cy, c, r = 3) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/><circle cx="${cx - r - 1}" cy="${cy}" r="${r - 1}" fill="#fff"/><circle cx="${cx + r + 1}" cy="${cy}" r="${r - 1}" fill="#fff"/>`;
 const puntos = (lista, r, c) => lista.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 const mono = (cx, cy, c, t = 15, nudo = c) => `<path d="M${cx} ${cy}l-${t}-${t * 0.55}v${t * 1.1}zM${cx} ${cy}l${t}-${t * 0.55}v${t * 1.1}z" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${t * 0.27}" fill="${nudo}"/>`;
-/** Grupo que puede girar sobre el punto (x, y): el movimiento (assets/animaciones) solo le pone `transform` al grupo `data-g`. */
-const pivote = (g, x, y, dentro, clase = '') => (dentro ? `<g transform="translate(${x} ${y})"><g data-g="${g}"${clase}><g transform="translate(${-x} ${-y})">${dentro}</g></g></g>` : '');
-/** Nota musical (escondida: solo se ve cuando el movimiento está permitido y el mariachi toca). */
+/** Grupo que puede girar sobre el punto (x, y): el movimiento solo le pone `transform` al grupo `data-g`. `giro` es su postura de descanso. */
+const pivote = (g, x, y, dentro, giro = 0) => (dentro ? `<g transform="translate(${x} ${y})"><g data-g="${g}"><g transform="${giro ? `rotate(${giro}) ` : ''}translate(${-x} ${-y})">${dentro}</g></g></g>` : '');
+/** Un tramo de brazo o pierna: un tubo redondeado con su sombra del lado derecho (la luz viene de la izquierda). */
+const tubo = (x, y1, y2, w, c, sombra = true) => `<path d="M${x} ${y1}V${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>${sombra ? `<path d="M${x + w * 0.25} ${y1}V${y2}" stroke="#000" stroke-opacity=".1" stroke-width="${w * 0.46}" stroke-linecap="round" fill="none"/>` : ''}`;
+/** Nota musical (escondida: solo se ve cuando el movimiento está permitido y alguien toca). */
 const nota = (x, y, c, n) => `<g transform="translate(${x} ${y})"><g data-g="nota" class="n${n}" opacity="0"><ellipse rx="5" ry="3.800" transform="rotate(-20)" fill="${c}"/><path d="M4.5-1v-17q7 2 6 9" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
 /** Guitarra (dibujo propio), acostada: la caja a la derecha y el brazo hacia arriba a la izquierda. */
-const guitarra = (x, y) => `<g transform="translate(${x} ${y}) rotate(38)"><rect x="-84" y="-6.500" width="14" height="13" rx="3" fill="#5A3A22"/><rect x="-72" y="-4" width="52" height="8" fill="#6B4423"/><ellipse cx="-12" cy="0" rx="17" ry="15" fill="#C98A3B"/><ellipse cx="11" cy="0" rx="23" ry="20" fill="#C98A3B"/><ellipse cx="11" cy="0" rx="23" ry="20" fill="none" stroke="#8C5A22" stroke-width="2.5"/><circle cx="-1" cy="0" r="7" fill="${CUERO}"/><circle cx="-1" cy="0" r="9" fill="none" stroke="${CREMA}" stroke-width="1.2"/><rect x="18" y="-7" width="4" height="14" rx="1" fill="#5A3A22"/><path d="M-72-2H19M-72 0H19M-72 2H19" stroke="${CREMA}" stroke-width=".7" opacity=".85"/></g>`;
+const guitarra = (x, y, giro = 38, esc = 1.15) => `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${esc})"><rect x="-80" y="-6.500" width="14" height="13" rx="3" fill="#5A3A22"/><rect x="-68" y="-4" width="50" height="8" fill="#6B4423"/><ellipse cx="-12" cy="0" rx="16" ry="14" fill="#C98A3B"/><ellipse cx="10" cy="0" rx="22" ry="19" fill="#C98A3B"/><path d="M-12 14a16 14 0 0 0 9-3a22 19 0 0 0 13 8a22 19 0 0 0 20-11a30 26 0 0 1-42 6z" fill="#000" opacity=".14"/><ellipse cx="10" cy="0" rx="22" ry="19" fill="none" stroke="#8C5A22" stroke-width="2.5"/><circle cx="-1" cy="0" r="6.500" fill="${CUERO}"/><circle cx="-1" cy="0" r="8.500" fill="none" stroke="${CREMA}" stroke-width="1.2"/><rect x="17" y="-7" width="4" height="14" rx="1" fill="#5A3A22"/><path d="M-68-2H18M-68 0H18M-68 2H18" stroke="${CREMA}" stroke-width=".7" opacity=".85"/></g>`;
 /** Sombrero de ala ancha (charro y mariachi): ala, copa, toquilla y ribete bordado. */
-const sombreroAncho = (base, ribete, toquilla) => `<ellipse cx="100" cy="60" rx="76" ry="14" fill="${base}"/><ellipse cx="100" cy="60" rx="70" ry="11" fill="none" stroke="${ribete}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`
-  + `<path d="M70 60c2-18 9-42 30-42s28 24 30 42c-18 6-42 6-60 0z" fill="${base}"/><path d="M71 54c18 6 40 6 58 0" stroke="${toquilla}" stroke-width="5" fill="none"/>${puntos([[86, 40], [100, 34], [114, 40]], 2.2, ribete)}`;
+const sombreroAncho = (base, ribete, toquilla) => `<ellipse cx="100" cy="46" rx="76" ry="14" fill="${base}"/><ellipse cx="100" cy="49" rx="62" ry="8" fill="#000" opacity=".16"/><ellipse cx="100" cy="46" rx="70" ry="11" fill="none" stroke="${ribete}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`
+  + `<path d="M70 46c2-18 9-40 30-40s28 22 30 40c-18 6-42 6-60 0z" fill="${base}"/><path d="M112 9c10 6 15 22 17 37c-6 2-12 3-18 4c0-16 0-30 1-41z" fill="#000" opacity=".14"/><path d="M71 40c18 6 40 6 58 0" stroke="${toquilla}" stroke-width="5" fill="none"/>${puntos([[86, 27], [100, 21], [114, 27]], 2.2, ribete)}`;
 
 function traje(id, m, piel) {
-  const W = m ? 66 : 58, x0 = 100 - W / 2, xr = 100 + W / 2, mitad = W / 2;
-  let pant = m;
-  const torso = (c, alto = 98) => `<path d="M${x0} 160c0-14 14-22 ${mitad}-22s${mitad} 8 ${mitad} 22v${alto}H${x0}z" fill="${c}"/>`;
-  const pantalon = (c) => `<path d="M${x0 + 1} 252h${W - 2}v54h-${mitad - 5}l-4-34-4 34h-${mitad - 5}z" fill="${c}"/>`;
-  const falda = (c) => `<path d="M${x0 - 2} 250h${W + 4}l12 46H${x0 - 14}z" fill="${c}"/>`;
-  /** Lo de abajo: falda para ella y pantalón para él; `siempre` obliga al pantalón (luchador, pirata…). */
-  const abajo = (cFalda, cPant = '#3B4A6B', siempre = false) => { pant = m || siempre; return pant ? pantalon(cPant) : falda(cFalda); };
-  const camisa = (c = CREMA) => `<path d="M92 140h16l-3 98h-10z" fill="${c}"/>`;           // la camisa que se asoma entre las solapas
-  const botones = (c, ys, dx = 13) => puntos(ys.flatMap((y) => [[100 - dx, y], [100 + dx, y]]), 2.4, c);
-  const lado = (c) => (pant ? puntos([264, 274, 284, 294].flatMap((y) => [[x0 + 5, y], [xr - 5, y]]), 2, c) : `<path d="M${x0 - 10} 288h${W + 20}" stroke="${c}" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>`);
-  const t = { atras: '', manga: [CREMA, 34], cuerpo: '', tocado: '', zap: CUERO, medias: null, sinPelo: false, mano: '', frente: '', notas: '', brazoI: '', giroD: -6, ojosEnTocado: false };
+  // medidas: medio hombro, media cintura, media cadera y dónde nace cada pierna
+  const sx = m ? 27 : 22, wa = m ? 20 : 15, hip = m ? 22 : 21, pi = m ? 12 : 11;
+  const anchoT = (y) => (y <= K.hom ? sx + 4 : sx + 4 + (wa - sx - 4) * ((y - K.hom) / (K.cin - K.hom)));      // medio ancho del torso a esa altura
+  const torso = (c) => `<path d="M92 ${K.cue}L${100 - sx} ${K.hom - 7}q-6 2-5 10L${100 - wa} ${K.cin}L${100 - hip} ${K.cad + 3}H${100 + hip}L${100 + wa} ${K.cin}L${100 + sx + 5} ${K.hom + 3}q1-8-5-10L108 ${K.cue}z" fill="${c}"/>`
+    + `<path d="M${100 + sx * 0.4} ${K.hom - 5}L${100 + sx} ${K.hom - 7}q6 2 5 10L${100 + wa} ${K.cin}L${100 + hip} ${K.cad + 3}H${100 + hip * 0.4}z" fill="#000" opacity=".08"/>`;
+  const raya = (y, c, w = 4) => `<path d="M${100 - anchoT(y) + 1} ${y}H${100 + anchoT(y) - 1}" stroke="${c}" stroke-width="${w}"/>`;
+  const faja = (c, alto = 9) => `<path d="M${100 - wa - 1} ${K.cin - alto + 2}h${2 * wa + 2}l1 ${alto}h-${2 * wa + 4}z" fill="${c}"/>`;
+  const solapas = (c) => `<path d="M94 ${K.cue}L${100 - sx} ${K.hom - 7}q-6 2-5 10L${100 - wa} ${K.cin}h${wa - 8}zM106 ${K.cue}L${100 + sx} ${K.hom - 7}q6 2 5 10L${100 + wa} ${K.cin}h-${wa - 8}z" fill="${c}"/>`;
+  const t = { atras: '', manga: ['corta', CREMA], torso: '', sobre: '', falda: '', pelvis: null, pierna: [piel, piel], adorno: '', bota: null, zap: CUERO, tocado: '', mano: '', frente: '', notas: '', pose: null, sinPelo: false, ojosEnTocado: false, pant: m };
+  /** Falda (para ella) o pantalón (para él; `siempre` lo obliga). La falda es un grupo aparte para que pueda volar al bailar. */
+  const abajo = (cFalda, cPant = '#3B4A6B', siempre = false, largo = 274, deco = () => '') => {
+    t.pant = m || siempre;
+    if (t.pant) { t.pelvis = cPant; t.pierna = [cPant, cPant]; return; }
+    const he = hip + (largo - K.cin) * 0.44, en = (y) => wa + 1 + (he - wa - 1) * ((y - K.cin) / (largo - K.cin));
+    const banda = (y, c, w = 5) => `<path d="M${100 - en(y) + 1} ${y}q${en(y) - 1} ${(y - K.cin) * 0.09} ${2 * en(y) - 2} 0" stroke="${c}" stroke-width="${w}" fill="none"/>`;
+    t.falda = `<path d="M${100 - wa - 1} ${K.cin - 2}L${100 - he} ${largo}q${he} 8 ${2 * he} 0L${100 + wa + 1} ${K.cin - 2}z" fill="${cFalda}"/>`
+      + `<path d="M${100 + wa * 0.3} ${K.cin}L${100 + he * 0.42} ${largo + 3}q${he * 0.3} -1 ${he * 0.58}-3L${100 + wa + 1} ${K.cin - 2}z" fill="#000" opacity=".1"/>`
+      + `<path d="M${100 - wa * 0.4} ${K.cin + 10}L${100 - he * 0.5} ${largo + 2}M${100 + wa * 0.1} ${K.cin + 14}L${100 + he * 0.08} ${largo + 4}" stroke="#000" stroke-opacity=".1" stroke-width="2.5" stroke-linecap="round"/>` + deco({ en, banda, he, largo });
+  };
   switch (id) {
-    case 'delantal': t.cuerpo = `${torso(CREMA)}${abajo('#2E6F6A')}<path d="M${x0 + 8} 170h${W - 16}l8 122H${x0}z" fill="${TERRA}"/><rect x="${x0 + 15}" y="204" width="${W - 30}" height="22" rx="5" fill="#FFD39A"/><path d="M${x0 + 12} 150l10 22M${xr - 12} 150l-10 22" stroke="${TERRA}" stroke-width="4" stroke-linecap="round"/>`; break;
-    case 'rebozo': t.cuerpo = `${torso(CREMA)}${abajo('#2E6F6A')}<path d="M${x0 - 6} 150l${mitad + 6} 70 ${mitad + 6}-70v26L100 262 ${x0 - 6} 176z" fill="#B3472F"/><path d="M${x0 - 4} 168l${mitad + 4} 62M${xr + 4} 168l-${mitad + 4} 62" stroke="${OLLA}" stroke-width="3"/>`; break;
-    case 'sombrero': t.manga = [CREMA, 72]; t.cuerpo = `${torso(CREMA)}${abajo('#7A5A36', '#7A5A36')}<path d="M100 142v60" stroke="#E4D7BC" stroke-width="2"/>${puntos([[100, 160], [100, 176], [100, 192]], 2, '#C9B48C')}`;
-      t.tocado = `<ellipse cx="100" cy="66" rx="64" ry="12" fill="#D9A441"/><path d="M64 64c4-30 68-30 72 0z" fill="#E5B85A"/><path d="M65 60c20 6 50 6 70 0" stroke="#B3472F" stroke-width="5" fill="none"/>`; break;
-    case 'cintas': t.manga = ['#2E6F6A', 34]; t.cuerpo = `${torso('#2E6F6A')}${abajo('#2E6F6A')}` + (pant
-      ? [TERRA, OLLA, '#7BB662', '#D63F8C'].map((c, i) => `<path d="M${x0 + 2} ${176 + i * 14}h${W - 4}" stroke="${c}" stroke-width="6"/>`).join('')
-      : [TERRA, OLLA, '#7BB662', '#D63F8C'].map((c, i) => `<path d="M${x0 - 4 - i * 2.6} ${258 + i * 10}h${W + 8 + i * 5.2}" stroke="${c}" stroke-width="6"/>`).join('')); break;
-    case 'sarape': t.manga = [CREMA, 72]; t.cuerpo = `${torso(CREMA)}${abajo('#3B4A6B')}<path d="M${x0 - 8} 158h${W + 16}v44H${x0 - 8}z" fill="#B3472F"/>${[OLLA, '#2E6F6A', CREMA].map((c, i) => `<path d="M${x0 - 8} ${167 + i * 13}h${W + 16}" stroke="${c}" stroke-width="5"/>`).join('')}<path d="M82 140l18 14 18-14-8 20H90z" fill="#D62828"/>`; break;
-    case 'china': t.manga = ['#FFFDF7', 30]; t.cuerpo = `${torso('#FFFDF7')}<path d="M${x0 + 6} 152c12 12 ${W - 24} 12 ${W - 12} 0" stroke="${VERDE}" stroke-width="5" fill="none" stroke-linecap="round"/>${puntos([[86, 163], [100, 166], [114, 163]], 2.6, TERRA)}${puntos([[93, 165], [107, 165]], 2.2, OLLA)}`
-      + (m ? `${abajo(TERRA, '#B3472F')}<rect x="${x0}" y="244" width="${W}" height="10" fill="${VERDE}"/>${lado(OLLA)}`
-        : `${abajo(TERRA)}<path d="M${x0 - 2} 250h${W + 4}l3 12H${x0 - 5}z" fill="${VERDE}"/>${puntos([[84, 272], [100, 276], [116, 272], [76, 286], [92, 288], [108, 288], [124, 286]], 2.4, OLLA)}<path d="M${x0 - 13} 293h${W + 26}" stroke="#FFFDF7" stroke-width="3" stroke-dasharray="5 4"/>`);
-      t.tocado = mono(68, 76, TERRA, 9, OLLA) + mono(132, 76, VERDE, 9, OLLA); break;
+    case 'delantal': t.torso = torso(CREMA); abajo('#2E6F6A');
+      t.sobre = `<path d="M90 ${K.hom + 2}h20v${K.cin - K.hom - 2}h-20z" fill="${TERRA}"/><path d="M${100 - wa - 2} ${K.cin - 2}h${2 * wa + 4}l5 50q-${wa + 7} 6-${2 * wa + 14} 0z" fill="${TERRA}"/><rect x="89" y="${K.cin + 12}" width="22" height="16" rx="4" fill="#FFD39A"/><path d="M91 ${K.hom + 3}L95 ${K.cue + 2}M109 ${K.hom + 3}L105 ${K.cue + 2}" stroke="${TERRA}" stroke-width="3.5" stroke-linecap="round"/>`; break;
+    case 'rebozo': t.torso = torso(CREMA); abajo('#2E6F6A');
+      t.sobre = `<path d="M${100 - sx - 6} ${K.hom - 8}L100 ${K.cin - 14}L${100 + sx + 6} ${K.hom - 8}l3 16L100 ${K.cin + 10}L${100 - sx - 9} ${K.hom + 8}z" fill="#B3472F"/><path d="M${100 - sx - 4} ${K.hom + 1}L100 ${K.cin - 3}L${100 + sx + 4} ${K.hom + 1}" stroke="${OLLA}" stroke-width="3" fill="none"/><path d="M92 ${K.cin + 6}v8M100 ${K.cin + 10}v8M108 ${K.cin + 6}v8" stroke="#B3472F" stroke-width="2" stroke-linecap="round"/>`; break;
+    case 'sombrero': t.manga = ['larga', CREMA]; t.torso = torso(CREMA) + `<path d="M100 ${K.cue + 2}v${K.cin - K.cue - 6}" stroke="#E4D7BC" stroke-width="2"/>${puntos([[100, 134], [100, 150], [100, 166]], 2, '#C9B48C')}` + faja('#B3472F', 7); abajo('#7A5A36', '#7A5A36'); t.zap = '#8C5A22';
+      t.tocado = `<ellipse cx="100" cy="52" rx="64" ry="12" fill="#D9A441"/><ellipse cx="100" cy="55" rx="50" ry="7" fill="#000" opacity=".14"/><path d="M64 50c4-30 68-30 72 0z" fill="#E5B85A"/><path d="M65 46c20 6 50 6 70 0" stroke="#B3472F" stroke-width="5" fill="none"/>`; break;
+    case 'cintas': { const C4 = [TERRA, OLLA, '#7BB662', '#D63F8C']; t.manga = ['corta', '#2E6F6A'];
+      abajo('#2E6F6A', '#3B4A6B', false, 274, ({ banda, largo }) => C4.map((c, i) => banda(largo - 34 + i * 9, c)).join(''));
+      t.torso = torso('#2E6F6A') + (t.pant ? C4.map((c, i) => raya(140 + i * 11, c, 5)).join('') : `<path d="M88 ${K.cue + 4}q12 12 24 0" stroke="${OLLA}" stroke-width="3.5" fill="none"/>`); break; }
+    case 'sarape': t.manga = ['larga', CREMA]; t.torso = torso(CREMA); abajo('#3B4A6B');
+      t.sobre = `<path d="M${100 - sx - 9} ${K.hom - 8}h${2 * sx + 18}l3 46h-${2 * sx + 24}z" fill="#B3472F"/>${[OLLA, '#2E6F6A', CREMA].map((c, i) => `<path d="M${100 - sx - 10} ${K.hom + 3 + i * 12}h${2 * sx + 20}" stroke="${c}" stroke-width="5"/>`).join('')}<path d="M${100 + sx * 0.4} ${K.hom - 8}h${sx * 0.6 + 9}l3 46h-${sx * 0.6 + 12}z" fill="#000" opacity=".1"/><path d="M84 ${K.cue}l16 13 16-13-7 19H91z" fill="#D62828"/>`; break;
+    case 'china': t.manga = ['globo', BLANCO];
+      t.torso = torso(BLANCO) + `<path d="M86 ${K.cue + 5}q14 14 28 0" stroke="${VERDE}" stroke-width="5" fill="none" stroke-linecap="round"/>${puntos([[88, 131], [100, 135], [112, 131]], 2.6, TERRA)}${puntos([[94, 134], [106, 134]], 2.2, OLLA)}` + faja(VERDE);
+      abajo(TERRA, '#B3472F', false, 278, ({ banda, en, largo }) => banda(K.cin + 9, VERDE, 9) + puntos([[86, 226], [100, 232], [114, 226], [78, 248], [93, 252], [107, 252], [122, 248]], 2.4, OLLA) + `<path d="M${100 - en(largo - 6) + 2} ${largo - 6}q${en(largo - 6) - 2} 8 ${2 * en(largo - 6) - 4} 0" stroke="${BLANCO}" stroke-width="3" stroke-dasharray="5 4" fill="none"/>`);
+      if (t.pant) t.adorno = OLLA;
+      t.tocado = mono(68, 62, TERRA, 9, OLLA) + mono(132, 62, VERDE, 9, OLLA); break;
     case 'charro': case 'mariachi': {
       const base = id === 'charro' ? CAFE : NOCHE, metal = id === 'charro' ? PLATA : OLLA;
-      t.manga = [base, 78]; t.cuerpo = `${torso(base)}${camisa()}${abajo(base, base)}${botones(metal, [172, 186, 200, 214, 228])}${lado(metal)}`
-        + (id === 'charro' ? mono(100, 152, TERRA, 14, '#8F3A27') : `<rect x="${x0}" y="240" width="${W}" height="10" fill="${TERRA}"/>${mono(100, 153, CREMA, 19, OLLA)}`);
+      t.manga = ['larga', base]; t.adorno = metal;
+      t.torso = torso(base) + `<path d="M94 ${K.cue}h12l-3 ${K.cin - K.cue - 4}h-6z" fill="${CREMA}"/>` + puntos([136, 148, 160, 172].flatMap((y) => [[88, y], [112, y]]), 2.3, metal)
+        + (id === 'charro' ? mono(100, K.cue + 9, TERRA, 12, '#8F3A27') : faja(TERRA) + mono(100, K.cue + 10, CREMA, 16, OLLA));
+      abajo(base, base, false, 280, ({ banda, largo }) => banda(largo - 9, metal, 2.5).replace('fill="none"', 'fill="none" stroke-dasharray="1 6" stroke-linecap="round"'));
       t.tocado = sombreroAncho(base, metal, id === 'charro' ? TERRA : OLLA);
       if (id === 'mariachi') {       // toca la guitarra: una mano en el brazo de la guitarra y la otra rasguea
-        t.frente = guitarra(104, 228); t.giroD = 26;
-        t.brazoI = `<path d="M${x0 + 4} 160Q${x0 - 13} 186 58 192" stroke="${base}" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="58" cy="192" r="8.5" fill="${piel}"/>`;
-        t.notas = nota(132, 196, OLLA, 1) + nota(146, 180, TERRA, 2) + nota(124, 176, VERDE, 3);
+        t.frente = guitarra(108, 186); t.pose = { i: [8, m ? 132 : 128], d: [m ? -22 : -28, m ? 80 : 83] };
+        t.notas = nota(146, 150, OLLA, 1) + nota(160, 130, TERRA, 2) + nota(140, 118, VERDE, 3);
       } break; }
-    case 'fiesta': t.manga = ['#8E3B8E', 34]; t.cuerpo = `${torso('#8E3B8E')}${abajo('#8E3B8E', '#5D2A5D')}${flor(x0 + 14, 190, OLLA)}${flor(xr - 14, 212, OLLA)}${pant ? '' : flor(100, 280, OLLA)}`;
-      t.tocado = puntos([[70, 56], [100, 48], [130, 56]], 7, '#D63F8C') + puntos([[85, 50], [115, 50]], 7, OLLA) + puntos([[70, 56], [85, 50], [100, 48], [115, 50], [130, 56]], 2.4, '#fff'); break;
-    case 'campeon': t.manga = ['#D62828', 34]; t.cuerpo = `${torso('#D62828')}${abajo('#D62828', '#8F1D1D')}<path d="M${x0 + 6} 162h${W - 12}" stroke="${OLLA}" stroke-width="6"/><rect x="85" y="186" width="30" height="40" rx="5" fill="${CREMA}" stroke="${OLLA}" stroke-width="3"/><circle cx="100" cy="206" r="8" fill="#2E6F6A"/>`; break;
+    case 'fiesta': t.manga = ['corta', '#8E3B8E']; t.torso = torso('#8E3B8E') + flor(89, 142, OLLA) + flor(111, 160, OLLA) + faja('#D63F8C', 7);
+      abajo('#8E3B8E', '#5D2A5D', false, 274, ({ banda, largo }) => banda(largo - 12, '#D63F8C', 4) + flor(100, 246, OLLA));
+      t.tocado = puntos([[70, 42], [100, 34], [130, 42]], 7, '#D63F8C') + puntos([[85, 36], [115, 36]], 7, OLLA) + puntos([[70, 42], [85, 36], [100, 34], [115, 36], [130, 42]], 2.4, '#fff'); break;
+    case 'campeon': t.manga = ['corta', '#D62828']; t.torso = torso('#D62828') + raya(K.hom + 2, OLLA, 5) + `<rect x="89" y="142" width="22" height="30" rx="4" fill="${CREMA}" stroke="${OLLA}" stroke-width="2.5"/><circle cx="100" cy="157" r="6" fill="#2E6F6A"/>` + faja(OLLA, 7); abajo('#D62828', '#8F1D1D'); break;
     case 'caperucita': { const R = '#D0382B', R2 = '#A82A20';
-      t.atras = `<path d="M${x0 - 6} 150L${x0 - 22} 286h${W + 44}L${xr + 6} 150z" fill="${R}"/><ellipse cx="100" cy="84" rx="47" ry="52" fill="${R}"/><ellipse cx="100" cy="88" rx="38" ry="43" fill="${R2}"/>`;
-      t.cuerpo = `${torso(CREMA)}${abajo('#5B7C99', '#5B7C99')}<path d="M${x0 - 6} 160c0-16 16-24 ${mitad + 6}-24s${mitad + 6} 8 ${mitad + 6} 24v24c-8-16-22-24-${mitad + 6}-24s-${mitad - 2} 8-${mitad + 6} 24z" fill="${R}"/>${mono(100, 150, CREMA, 11, R2)}`;
-      t.tocado = `<path d="M56 96c-6-44 16-68 44-68s50 24 44 68c-4-32-18-52-44-52S60 64 56 96z" fill="${R}"/>`;
-      t.mano = `<path d="M-13 6h26l-4 18h-18z" fill="#B98A55"/><path d="M-11 6c0-18 22-18 22 0" stroke="#8C6239" stroke-width="3" fill="none"/><path d="M-12 6h24l-2 6h-20z" fill="#FFFDF7"/>`; break; }
+      t.atras = `<path d="M${100 - sx - 6} ${K.hom - 10}L${100 - sx - 24} 282q${sx + 24} 8 ${2 * sx + 48} 0L${100 + sx + 6} ${K.hom - 10}z" fill="${R}"/><path d="M${100 + sx * 0.3} ${K.hom}L${100 + sx * 0.6} 286q${sx * 0.5} -1 ${sx * 0.4 + 24}-4L${100 + sx + 6} ${K.hom - 10}z" fill="#000" opacity=".12"/><ellipse cx="100" cy="70" rx="47" ry="52" fill="${R}"/><ellipse cx="100" cy="74" rx="38" ry="43" fill="${R2}"/>`;
+      t.torso = torso(CREMA); abajo('#5B7C99', '#5B7C99', false, 268);
+      t.sobre = `<path d="M${100 - sx - 7} ${K.hom + 4}c0-16 16-24 ${sx + 7}-24s${sx + 7} 8 ${sx + 7} 24v8c-8-12-18-16-${sx + 7}-16s-${sx - 1} 4-${sx + 7} 16z" fill="${R}"/>${mono(100, K.cue + 8, CREMA, 10, R2)}`;
+      t.tocado = `<path d="M56 82c-6-44 16-68 44-68s50 24 44 68c-4-32-18-52-44-52S60 50 56 82z" fill="${R}"/>`;
+      t.mano = `<path d="M-13 6h26l-4 18h-18z" fill="#B98A55"/><path d="M-11 6c0-18 22-18 22 0" stroke="#8C5A22" stroke-width="3" fill="none"/><path d="M-12 6h24l-2 6h-20z" fill="${BLANCO}"/>`; break; }
     case 'bosque': { const B = '#3F6B3A';
-      t.cuerpo = `${torso(CREMA)}${abajo('#7A4A2B', '#7A4A2B')}<path d="M${x0} 160c0-10 8-18 18-21l8 99H${x0}zM${xr} 160c0-10-8-18-18-21l-8 99H${xr}z" fill="${B}"/><path d="M92 176l16 12M108 176l-16 12M92 196l16 12M108 196l-16 12M92 216l16 12M108 216l-16 12" stroke="${CAFE}" stroke-width="2"/>${pant ? '' : `<path d="M${x0 + 10} 250h${W - 20}l6 40H${x0 + 4}z" fill="${CREMA}"/>`}`;
-      t.tocado = `<path d="M68 58c4-24 20-34 34-34s26 12 30 34z" fill="${B}"/><ellipse cx="100" cy="58" rx="42" ry="7" fill="#345A30"/><path d="M122 40c10-16 20-22 30-22-2 12-10 22-26 30z" fill="${OLLA}"/>`;
-      t.mano = `<path d="M0 22c-14-10-12-22-4-22 3 0 4 2 4 4 0-2 1-4 4-4 8 0 10 12-4 22z" fill="#B9733B"/><path d="M-5 8h10" stroke="#FFFDF7" stroke-width="2" stroke-linecap="round"/>`; break; }
-    case 'pirata': t.manga = [CREMA, 62]; t.cuerpo = `${torso(CREMA)}${[170, 182, 194, 206, 218, 230].map((y) => `<path d="M${x0 + 1} ${y}h${W - 2}" stroke="${NOCHE}" stroke-width="5"/>`).join('')}${abajo(NOCHE, NOCHE, true)}<path d="M${x0} 160c0-10 8-18 17-21l5 99H${x0}zM${xr} 160c0-10-8-18-17-21l-5 99H${xr}z" fill="#7A4A2B"/><rect x="${x0}" y="238" width="${W}" height="14" fill="${TERRA}"/><path d="M${x0 + 10} 252l-3 22 9-4 3-18z" fill="${TERRA}"/>`;
-      t.zap = '#5A3A22';
-      t.tocado = `<path d="M59 84c-2-34 18-50 41-50s43 16 41 50c-12-12-26-16-41-16s-29 4-41 16z" fill="${TERRA}"/>${puntos([[78, 52], [100, 46], [122, 52], [88, 62], [112, 62]], 3, CREMA)}<path d="M139 80l14 4-8 6 10 10-16-6z" fill="${TERRA}"/><circle cx="71" cy="100" r="4.5" fill="none" stroke="${OLLA}" stroke-width="2.5"/>`; break;
+      t.manga = ['globo', CREMA]; t.torso = torso(CREMA) + solapas(B) + `<path d="M94 140l12 9M106 140l-12 9M94 156l12 9M106 156l-12 9M94 172l12 9M106 172l-12 9" stroke="${CAFE}" stroke-width="1.8"/>`;
+      abajo('#7A4A2B', '#7A4A2B', false, 270, ({ largo }) => `<path d="M88 ${K.cin}h24l5 ${largo - K.cin - 14}q-17 4-34 0z" fill="${CREMA}"/>`);
+      t.tocado = `<path d="M68 44c4-24 20-34 34-34s26 12 30 34z" fill="${B}"/><ellipse cx="100" cy="44" rx="42" ry="7" fill="#345A30"/><path d="M122 26c10-16 20-22 30-22-2 12-10 22-26 30z" fill="${OLLA}"/>`;
+      t.mano = `<path d="M0 22c-14-10-12-22-4-22 3 0 4 2 4 4 0-2 1-4 4-4 8 0 10 12-4 22z" fill="#B9733B"/><path d="M-5 8h10" stroke="${BLANCO}" stroke-width="2" stroke-linecap="round"/>`; break; }
+    case 'pirata': t.manga = ['larga', CREMA]; t.torso = torso(CREMA) + [132, 143, 154, 165, 176].map((y) => raya(y, NOCHE, 4.5)).join('') + solapas('#7A4A2B') + faja(TERRA, 11) + `<path d="M${100 - wa + 6} ${K.cin + 1}l-3 20 8-4 3-16z" fill="${TERRA}"/>`;
+      abajo(NOCHE, NOCHE, true); t.bota = '#5A3A22'; t.zap = '#5A3A22';
+      t.tocado = `<path d="M59 70c-2-34 18-50 41-50s43 16 41 50c-12-12-26-16-41-16s-29 4-41 16z" fill="${TERRA}"/>${puntos([[78, 38], [100, 32], [122, 38], [88, 48], [112, 48]], 3, CREMA)}<path d="M139 66l14 4-8 6 10 10-16-6z" fill="${TERRA}"/><circle cx="71" cy="86" r="4.5" fill="none" stroke="${OLLA}" stroke-width="2.5"/>`; break;
     case 'luchador': { const V2 = '#256F69';
-      t.atras = `<path d="M${x0 - 2} 152L${x0 - 24} 292h${W + 48}L${xr + 2} 152z" fill="${TERRA}"/>`;
-      t.manga = null; t.sinPelo = true; t.zap = TERRA;
-      t.cuerpo = `${torso(VERDE)}${abajo(VERDE, VERDE, true)}<path d="M${x0 + 1} 246h${W - 2}v14l-${mitad - 1} 16-${mitad - 1}-16z" fill="${TERRA}"/><path d="M100 172l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="${OLLA}"/><rect x="${x0 - 1}" y="236" width="${W + 2}" height="13" rx="3" fill="${OLLA}"/><ellipse cx="100" cy="242.500" rx="11" ry="9" fill="#FFD98A" stroke="#C98A1E" stroke-width="2"/><rect x="${x0 + 3}" y="290" width="${mitad - 7}" height="16" fill="${TERRA}"/><rect x="${xr - mitad + 4}" y="290" width="${mitad - 7}" height="16" fill="${TERRA}"/>`;
-      t.tocado = `<ellipse cx="100" cy="86" rx="${m ? 33 : 31}" ry="37" fill="${VERDE}"/><path d="M100 50v20" stroke="${V2}" stroke-width="2"/><path d="M100 56l4 8h8l-6 6 2 9-8-5-8 5 2-9-6-6h8z" fill="${OLLA}"/>`
-        + `<ellipse cx="87" cy="91" rx="9.500" ry="7" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="113" cy="91" rx="9.500" ry="7" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="100" cy="110" rx="12" ry="6.500" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/>`
-        + pivote('ojos', 100, 91, `<circle cx="88" cy="91" r="3.2" fill="${PELO}"/><circle cx="112" cy="91" r="3.2" fill="${PELO}"/>`) + `<path d="M93 109q7 5 14 0" stroke="#7A2E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      t.atras = `<path d="M${100 - sx - 2} ${K.hom - 8}L${100 - sx - 26} 288q${sx + 26} 8 ${2 * sx + 52} 0L${100 + sx + 2} ${K.hom - 8}z" fill="${TERRA}"/><path d="M${100 + sx * 0.4} ${K.hom}L${100 + sx * 0.7} 292q${sx * 0.4} -1 ${sx * 0.3 + 26}-4L${100 + sx + 2} ${K.hom - 8}z" fill="#000" opacity=".12"/>`;
+      t.manga = ['sin']; t.sinPelo = true; t.zap = TERRA; t.bota = TERRA;
+      t.torso = torso(VERDE) + `<path d="M100 132l4.500 10 11 1-8 7 2.500 11-10-6-10 6 2.500-11-8-7 11-1z" fill="${OLLA}"/><path d="M${100 - wa - 2} ${K.cin - 9}h${2 * wa + 4}v11h-${2 * wa + 4}z" fill="${OLLA}"/><ellipse cx="100" cy="${K.cin - 3.5}" rx="10" ry="8" fill="#FFD98A" stroke="#C98A1E" stroke-width="2"/>`;
+      abajo(VERDE, VERDE, true); t.pelvis = TERRA;
+      t.tocado = `<ellipse cx="100" cy="72" rx="${m ? 33 : 31}" ry="37" fill="${VERDE}"/><path d="M100 35a${m ? 33 : 31} 37 0 0 1 0 74a${m ? 20 : 19} 37 0 0 0 0-74z" fill="#000" opacity=".1"/><path d="M100 36v20" stroke="${V2}" stroke-width="2"/><path d="M100 42l4 8h8l-6 6 2 9-8-5-8 5 2-9-6-6h8z" fill="${OLLA}"/>`
+        + `<ellipse cx="87" cy="78" rx="9.500" ry="7.500" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="113" cy="78" rx="9.500" ry="7.500" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="100" cy="96" rx="12" ry="6.500" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/>`
+        + pivote('ojos', 100, 78, `<ellipse cx="88" cy="78" rx="3.4" ry="4.2" fill="${PELO}"/><ellipse cx="112" cy="78" rx="3.4" ry="4.2" fill="${PELO}"/><circle cx="89.200" cy="76.500" r="1.200" fill="#fff"/><circle cx="113.200" cy="76.500" r="1.200" fill="#fff"/>`) + `<path d="M93 95q7 5 14 0" stroke="#7A2E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
       t.ojosEnTocado = true; break; }
     case 'quijote': { const G = '#AEB6BF', G2 = '#8B95A1', L = '#D9A441';
-      t.manga = [G2, 78]; t.zap = '#6B7480';
-      t.cuerpo = `${torso(G)}${abajo(G2, G2, true)}<path d="M100 150v88M${x0 + 6} 214h${W - 12}M${x0 + 8} 228h${W - 16}" stroke="${G2}" stroke-width="2.5" fill="none"/><ellipse cx="${x0 + 3}" cy="160" rx="13" ry="9" fill="${G2}"/><ellipse cx="${xr - 3}" cy="160" rx="13" ry="9" fill="${G2}"/>${puntos([[84, 146], [92, 149], [100, 150], [108, 149], [116, 146]], 5, '#FFFDF7')}<circle cx="${x0 + 1 + (mitad - 5) / 2}" cy="280" r="7" fill="${G}"/><circle cx="${xr - 1 - (mitad - 5) / 2}" cy="280" r="7" fill="${G}"/>`;
-      t.tocado = `<path d="M66 60c0-40 68-40 68 0z" fill="${L}"/><ellipse cx="100" cy="60" rx="52" ry="8" fill="#E8BC5E"/><path d="M78 46c8-10 20-14 30-12" stroke="#F6DFA0" stroke-width="3" fill="none" stroke-linecap="round"/>`; break; }
+      t.manga = ['larga', G2]; t.zap = '#6B7480';
+      t.torso = torso(G) + `<path d="M100 ${K.cue + 6}v${K.cin - K.cue - 10}M${100 - anchoT(168) + 4} 168h${2 * anchoT(168) - 8}M${100 - anchoT(180) + 4} 180h${2 * anchoT(180) - 8}" stroke="${G2}" stroke-width="2.2" fill="none"/><ellipse cx="${100 - sx - 1}" cy="${K.hom - 1}" rx="12" ry="8" fill="${G2}"/><ellipse cx="${100 + sx + 1}" cy="${K.hom - 1}" rx="12" ry="8" fill="${G2}"/>${puntos([[86, K.cue + 1], [93, K.cue + 4], [100, K.cue + 5], [107, K.cue + 4], [114, K.cue + 1]], 4.6, BLANCO)}`;
+      abajo(G2, G2, true); t.pelvis = G; t.rodillera = G;
+      t.tocado = `<path d="M66 46c0-40 68-40 68 0z" fill="${L}"/><path d="M100 16c22 0 34 12 34 30h-22c0-12-4-24-12-30z" fill="#000" opacity=".12"/><ellipse cx="100" cy="46" rx="52" ry="8" fill="#E8BC5E"/><path d="M78 32c8-10 20-14 30-12" stroke="#F6DFA0" stroke-width="3" fill="none" stroke-linecap="round"/>`; break; }
     case 'alicia': { const A = '#F4C95D', Z = '#3F6FB5';
-      t.manga = [A, 24]; t.medias = '#FFFDF7';
-      t.cuerpo = `${torso(A)}${abajo(A, Z)}<circle cx="${x0 + 1}" cy="162" r="11" fill="${A}"/><circle cx="${xr - 1}" cy="162" r="11" fill="${A}"/><path d="M88 150h24v44H88z" fill="#FFFDF7"/><path d="M${x0 + 5} 194h${W - 10}l${pant ? 0 : 7} ${pant ? 54 : 90}H${x0 + (pant ? 5 : -2)}z" fill="#FFFDF7"/><path d="M${x0 + (pant ? 5 : -1)} ${pant ? 242 : 277}h${W - (pant ? 10 : -2)}" stroke="${Z}" stroke-width="3"/><path d="M90 140l-2 12M110 140l2 12" stroke="#FFFDF7" stroke-width="5"/>`;
-      t.tocado = `<path d="M64 74c6-22 20-32 36-32s30 10 36 32" stroke="${Z}" stroke-width="5" fill="none"/>${mono(100, 40, Z, 15, '#2F568F')}`; break; }
-    case 'pinocho': { const P = '#FFF6E0';
-      t.manga = [P, 62]; t.zap = '#B98A55';
-      t.cuerpo = `${torso(P)}${abajo('#3F8F5F', '#3F8F5F', true)}${flor(x0 + 13, 184, TERRA, 2.6)}${flor(xr - 14, 196, '#3F6FB5', 2.6)}${flor(x0 + 16, 222, OLLA, 2.6)}${flor(xr - 12, 232, '#D63F8C', 2.6)}${flor(100, 208, VERDE, 2.6)}<path d="M100 146l-20-8v20zM100 146l20-8v20z" fill="#FFFDF7" stroke="#E4D7BC" stroke-width="1.5"/>${mono(100, 158, '#3F8F5F', 8, '#2F6E48')}`;
-      t.tocado = `<path d="M72 54L108 6l22 48z" fill="#E3B877"/><ellipse cx="101" cy="54" rx="31" ry="6.500" fill="#C99A58"/><circle cx="108" cy="8" r="5" fill="#C99A58"/>`; break; }
-    default: t.cuerpo = `${torso(CREMA)}${abajo('#2E6F6A')}<path d="M${x0 + 6} 154c12 12 ${W - 24} 12 ${W - 12} 0" stroke="${TERRA}" stroke-width="4" fill="none" stroke-linecap="round"/>${flor(86, 180, TERRA)}${flor(114, 180, '#D63F8C')}${flor(100, 198, OLLA)}`;
+      t.manga = ['globo', A]; t.torso = torso(A) + `<path d="M90 ${K.hom + 1}h20v${K.cin - K.hom - 1}h-20z" fill="${BLANCO}"/><path d="M91 ${K.hom + 2}L95 ${K.cue + 2}M109 ${K.hom + 2}L105 ${K.cue + 2}" stroke="${BLANCO}" stroke-width="4.5" stroke-linecap="round"/>` + faja(Z, 6);
+      abajo(A, Z, false, 258, ({ en, largo }) => `<path d="M${100 - wa} ${K.cin}h${2 * wa}l${en(largo - 10) * 0.62 - wa} ${largo - 10 - K.cin}q-${en(largo - 10) * 0.62} 5-${en(largo - 10) * 1.24} 0z" fill="${BLANCO}"/><path d="M${100 - en(largo - 16) * 0.6} ${largo - 16}q${en(largo - 16) * 0.6} 5 ${en(largo - 16) * 1.2} 0" stroke="${Z}" stroke-width="2.5" fill="none"/>`);
+      if (!t.pant) t.pierna = [BLANCO, BLANCO];
+      t.tocado = `<path d="M64 60c6-22 20-32 36-32s30 10 36 32" stroke="${Z}" stroke-width="5" fill="none"/>${mono(100, 26, Z, 14, '#2F568F')}`; break; }
+    case 'pinocho': { const P = '#FFF6E0', V = '#3F8F5F';
+      t.manga = ['larga', P]; t.zap = '#B98A55';
+      t.torso = torso(P) + flor(88, 146, TERRA, 2.4) + flor(112, 154, '#3F6FB5', 2.4) + flor(91, 172, OLLA, 2.4) + flor(110, 178, '#D63F8C', 2.4) + flor(100, 160, VERDE, 2.4) + `<path d="M100 ${K.cue + 4}l-18-7v17zM100 ${K.cue + 4}l18-7v17z" fill="${BLANCO}" stroke="#E4D7BC" stroke-width="1.5"/>${mono(100, K.cue + 13, V, 7, '#2F6E48')}`;
+      abajo(V, V, true); t.pierna = [V, piel];                                   // pantalón corto
+      t.tocado = `<path d="M74 42L106 10l24 32z" fill="#E3B877"/><path d="M106 10l24 32h-14z" fill="#000" opacity=".12"/><ellipse cx="101" cy="42" rx="31" ry="6.500" fill="#C99A58"/><circle cx="106" cy="11" r="4.500" fill="#C99A58"/>`; break; }
+    default: t.torso = torso(CREMA) + `<path d="M88 ${K.cue + 4}q12 13 24 0" stroke="${TERRA}" stroke-width="4" fill="none" stroke-linecap="round"/>${flor(88, 142, TERRA)}${flor(112, 142, '#D63F8C')}${flor(100, 158, OLLA)}` + faja(TERRA, 7); abajo('#2E6F6A');
   }
-  return { ...t, pant, W, x0, xr };
+  return { ...t, sx, wa, hip, pi };
 }
 function peloSvg(id, atras) {
   if (atras) {
-    if (id === 'suelto') return `<path d="M58 80c-6 50-2 100 14 130h56c16-30 20-80 14-130z" fill="${PELO}"/>`;
-    if (id === 'trenzas') return `<path d="M62 100c-14 30-10 60-6 90M138 100c14 30 10 60 6 90" stroke="${PELO}" stroke-width="16" fill="none" stroke-linecap="round"/><circle cx="56" cy="194" r="7" fill="#D63F8C"/><circle cx="144" cy="194" r="7" fill="#D63F8C"/>`;
-    if (id === 'chongo') return `<circle cx="100" cy="30" r="20" fill="${PELO}"/><circle cx="100" cy="34" r="8" fill="#D63F8C"/>`;
+    if (id === 'suelto') return `<path d="M58 66c-6 50-2 96 14 124h56c16-28 20-74 14-124z" fill="${PELO}"/>`;
+    if (id === 'trenzas') return `<path d="M62 86c-13 28-10 56-6 84M138 86c13 28 10 56 6 84" stroke="${PELO}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M56 110l8 6M54 128l9 6M54 146l8 6M144 110l-8 6M146 128l-9 6M146 146l-8 6" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="56" cy="174" r="6.500" fill="#D63F8C"/><circle cx="144" cy="174" r="6.500" fill="#D63F8C"/>`;
+    if (id === 'chongo') return `<circle cx="100" cy="33" r="18" fill="${PELO}"/><path d="M90 24q8-7 18-2" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="40" r="6" fill="#D63F8C"/>`;
     return '';
   }
-  if (id === 'chino') return `<g fill="${PELO}">${[[66, 62], [84, 48], [104, 46], [124, 52], [136, 68], [60, 82], [140, 86]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15"/>`).join('')}</g>`;
-  if (id === 'corto') return `<path d="M62 86c-2-34 18-50 38-50s40 16 38 50c-6-18-14-26-38-24-22-2-32 6-38 24z" fill="${PELO}"/>`;
-  return `<path d="M62 84c0-34 20-48 38-48s38 14 38 48c-8-14-20-22-38-22S70 70 62 84z" fill="${PELO}"/>`;
+  const brillo = `<path d="M80 34q18-10 36-2" stroke="#fff" stroke-opacity=".16" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if (id === 'chino') return `<g fill="${PELO}">${[[66, 48], [84, 34], [104, 32], [124, 38], [136, 54], [60, 68], [140, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15"/>`).join('')}</g>${puntos([[80, 28], [102, 25], [122, 31]], 3, 'rgba(255,255,255,.14)')}`;
+  if (id === 'corto') return `<path d="M62 72c-2-34 18-50 38-50s40 16 38 50c-6-18-14-26-38-24-22-2-32 6-38 24z" fill="${PELO}"/>${brillo}`;
+  return `<path d="M62 70c0-34 20-48 38-48s38 14 38 48c-8-14-20-22-38-22S70 56 62 70z" fill="${PELO}"/>${brillo}`;
 }
 /** El dibujo completo (SVG en texto). `ancho` en px (la altura sale sola, 200 × 320). Con `etiqueta` es una imagen con nombre; sin ella, es adorno. */
 export function svgPersonaje(cfg, { ancho = 200, etiqueta = '' } = {}) {
   const c = { ...POR_DEFECTO, ...cfg }, piel = (PIELES.find((p) => p.id === c.piel) || PIELES[1]).color, m = c.cuerpo === 'hombre';
-  const t = traje(ROPAS.some((r) => r.id === c.ropa) ? c.ropa : 'blusa', m, piel), { x0, xr, W } = t;
-  const brazo = (g, x, giro, cx, conMano) => pivote(g, cx, 158, `<g transform="rotate(${giro} ${cx} 160)"><rect x="${x}" y="156" width="14" height="84" rx="7" fill="${piel}"/>${t.manga ? `<rect x="${x - 1.5}" y="152" width="17" height="${t.manga[1]}" rx="8" fill="${t.manga[0]}"/>` : ''}<circle cx="${x + 7}" cy="242" r="8.5" fill="${piel}"/>${conMano && t.mano ? `<g transform="translate(${x + 7} 246)"><g data-g="mano">${t.mano}</g></g>` : ''}</g>`);
-  const brazos = (t.brazoI ? pivote('brazo-i', x0 + 4, 158, t.brazoI) : brazo('brazo-i', x0 - 3, 6, x0 + 4, false)) + brazo('brazo-d', xr - 11, t.giroD, xr - 4, true);
-  const pies = t.pant ? [x0 + 1 + (W / 2 - 5) / 2, xr - 1 - (W / 2 - 5) / 2] : [89, 111];
-  const piernas = (t.pant ? '' : `<rect x="84" y="290" width="10" height="18" fill="${t.medias || piel}"/><rect x="106" y="290" width="10" height="18" fill="${t.medias || piel}"/>`) + pies.map((x) => `<ellipse cx="${x}" cy="309" rx="11.5" ry="6" fill="${t.zap}"/>`).join('');
-  const cara = `<ellipse cx="100" cy="88" rx="${m ? 30 : 28}" ry="34" fill="${piel}"/><circle cx="${m ? 70 : 72}" cy="92" r="5" fill="${piel}"/><circle cx="${m ? 130 : 128}" cy="92" r="5" fill="${piel}"/>`
-    + `<path d="M83 82q5-3 10 0M107 82q5-3 10 0" stroke="${PELO}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>`
-    + pivote(t.ojosEnTocado ? 'ojos-tapados' : 'ojos', 100, 91, `<circle cx="88" cy="91" r="3.4" fill="${PELO}"/><circle cx="112" cy="91" r="3.4" fill="${PELO}"/><circle cx="89.200" cy="89.800" r="1" fill="#fff"/><circle cx="113.200" cy="89.800" r="1" fill="#fff"/>`)
-    + `<path d="${m ? 'M88 108q12 10 24 0' : 'M89 108q11 9 22 0'}" stroke="#7A2E1D" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="81" cy="103" r="5" fill="${TERRA}" opacity=".22"/><circle cx="119" cy="103" r="5" fill="${TERRA}" opacity=".22"/>`;
-  // Partes con nombre (data-g) para que assets/animaciones/mipersonaje.js les dé vida: todo, atras, brazo-i, brazo-d, mano, cabeza, ojos, tocado, nota.
+  const t = traje(ROPAS.some((r) => r.id === c.ropa) ? c.ropa : 'blusa', m, piel), { sx, pi } = t;
+  // Brazo: hombro → codo → mano. `pose` son los grados de descanso [hombro, codo] (el mariachi los trae doblados para tocar).
+  const brazo = (lado) => {
+    const s = lado === 'i' ? -1 : 1, x = 100 + s * (sx + 1), [tipo, cm] = t.manga, [gh, gc] = t.pose?.[lado] || [-6 * s, 7 * s];
+    const antebrazo = (tipo === 'larga' ? tubo(x, K.cod, K.man - 5, 14, cm) + `<path d="M${x - 7} ${K.man - 3}h14" stroke="#000" stroke-opacity=".18" stroke-width="2.5" stroke-linecap="round"/>` : tubo(x, K.cod, K.man, 12, piel))
+      + `<circle cx="${x}" cy="${K.man + 5}" r="7.500" fill="${piel}"/><circle cx="${x - s * 5.5}" cy="${K.man + 2}" r="3.200" fill="${piel}"/><path d="M${x + 2.5} ${K.man + 1}a7.500 7.500 0 0 1 0 9" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none" stroke-linecap="round"/>`
+      + (lado === 'd' && t.mano ? `<g transform="translate(${x} ${K.man + 8})"><g data-g="mano">${t.mano}</g></g>` : '');
+    const arriba = (tipo === 'larga' ? tubo(x, K.hom, K.cod, 15.5, cm) : tubo(x, K.hom, K.cod, 13.5, piel) + (tipo === 'corta' ? tubo(x, K.hom - 1, K.hom + 17, 16.5, cm) : tipo === 'globo' ? `<circle cx="${x}" cy="${K.hom + 5}" r="11.500" fill="${cm}"/><path d="M${x + 3} ${K.hom - 4}a11.500 11.500 0 0 1 0 18" stroke="#000" stroke-opacity=".1" stroke-width="5" fill="none"/>` : ''));
+    return pivote(`hombro-${lado}`, x, K.hom, arriba + pivote(`codo-${lado}`, x, K.cod, antebrazo, gc), gh);
+  };
+  // Pierna: cadera → rodilla → pie. Con falda se ve la piel (o las medias); con pantalón, la tela. El zapato apunta hacia afuera.
+  const pierna = (lado) => {
+    const s = lado === 'i' ? -1 : 1, x = 100 + s * pi, [cm, cp] = t.pierna, lateral = (y1, y2) => (t.adorno && t.pant ? puntos([0, 1, 2, 3].map((i) => [x + s * 6, y1 + ((y2 - y1) * (i + 0.5)) / 4]), 1.8, t.adorno) : '');
+    const pie = `<g transform="translate(${x} 0) scale(${s} 1)"><path d="M-7.500 ${K.tob}h9c9 0 14 4 14 9v3h-23.500z" fill="${t.zap}"/><path d="M3 ${K.tob + 3}c5 0 9 2 10 5" stroke="#fff" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+    const abajoR = tubo(x, K.rod, K.tob - 2, cp === piel ? 13 : 15.5, cp) + (t.bota ? tubo(x, K.rod + 14, K.tob - 1, 16.5, t.bota) : '') + (cp !== piel ? lateral(K.rod + 2, K.tob - 6) : '') + pie + (t.rodillera ? `<circle cx="${x}" cy="${K.rod}" r="7.500" fill="${t.rodillera}"/>` : '');
+    return pivote(`cadera-${lado}`, x, K.cad, tubo(x, K.cad, K.rod, cm === piel ? 15 : 18, cm) + (cm !== piel ? lateral(K.cad + 8, K.rod - 2) : '') + pivote(`rodilla-${lado}`, x, K.rod, abajoR));
+  };
+  const pelvis = t.pelvis ? `<path d="M${100 - t.wa} ${K.cin - 1}L${100 - t.hip - 1} ${K.cad + 2}v10q${t.hip + 1} 6 ${2 * t.hip + 2} 0v-10L${100 + t.wa} ${K.cin - 1}z" fill="${t.pelvis}"/><path d="M100 ${K.cin + 6}v${K.cad - K.cin + 8}" stroke="#000" stroke-opacity=".14" stroke-width="2"/>` : '';
+  const rx = m ? 30 : 28.5;
+  const cara = `<circle cx="${100 - rx}" cy="79" r="5" fill="${piel}"/><circle cx="${100 + rx}" cy="79" r="5" fill="${piel}"/><ellipse cx="100" cy="${K.cab}" rx="${rx}" ry="33" fill="${piel}"/><path d="M100 41a${rx} 33 0 0 1 0 66a${rx * 0.6} 33 0 0 0 0-66z" fill="#000" opacity=".07"/>`
+    + `<path d="M82 68q6-4 12-1M106 67q6-3 12 1" stroke="${PELO}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".8"/>`
+    + pivote(t.ojosEnTocado ? 'ojos-tapados' : 'ojos', 100, 78, `<ellipse cx="88" cy="78" rx="3.800" ry="4.800" fill="${PELO}"/><ellipse cx="112" cy="78" rx="3.800" ry="4.800" fill="${PELO}"/><circle cx="89.300" cy="76.200" r="1.400" fill="#fff"/><circle cx="113.300" cy="76.200" r="1.400" fill="#fff"/><circle cx="86.800" cy="80" r=".7" fill="#fff" opacity=".8"/><circle cx="110.800" cy="80" r=".7" fill="#fff" opacity=".8"/>${m ? '' : `<path d="M83.500 75l-3-2M116.500 75l3-2" stroke="${PELO}" stroke-width="1.6" stroke-linecap="round"/>`}`)
+    + `<path d="M98 86q2 2.200 4 0" stroke="#000" stroke-opacity=".28" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="${m ? 'M89 93q11 9 22 0' : 'M90 93q10 8.500 20 0'}" stroke="#7A2E1D" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="81" cy="90" r="5.500" fill="${TERRA}" opacity=".24"/><circle cx="119" cy="90" r="5.500" fill="${TERRA}" opacity=".24"/>`;
+  // Partes con nombre (data-g) para que assets/animaciones/mipersonaje.js les dé vida:
+  // todo · atras · cadera-i/d · rodilla-i/d · falda · hombro-i/d · codo-i/d · mano · cabeza · ojos · tocado · nota.
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="${ancho}" height="${Math.round(ancho * 1.6)}" ${etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"'}>`
-    + pivote('todo', 100, 314, pivote('atras', 100, 150, t.atras) + peloSvg(c.peinado, true) + piernas + `<rect x="92" y="116" width="16" height="30" fill="${piel}"/>`
-      + (t.frente ? '' : brazos) + t.cuerpo + t.frente + (t.frente ? brazos : '')
-      + pivote('cabeza', 100, 122, cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + pivote('tocado', 100, 62, t.tocado)) + t.notas) + `</svg>`;
+    + `<ellipse cx="100" cy="${K.piso + 2}" rx="46" ry="5.500" fill="#000" opacity=".1"/>`
+    + pivote('todo', 100, K.piso, pivote('atras', 100, K.hom - 6, t.atras) + peloSvg(c.peinado, true) + pierna('i') + pierna('d') + pelvis + pivote('falda', 100, K.cin, t.falda)
+      + `<path d="M93 100h14v${K.cue - 96}h-14z" fill="${piel}"/><ellipse cx="100" cy="107" rx="9" ry="4.500" fill="#000" opacity=".16"/>` + t.torso + t.sobre + t.frente + brazo('i') + brazo('d')
+      + pivote('cabeza', 100, 106, cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + pivote('tocado', 100, 48, t.tocado)) + t.notas) + `</svg>`;
 }

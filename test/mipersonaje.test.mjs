@@ -57,11 +57,11 @@ test('personajes vivos: cada traje tiene su gesto, el dibujo trae sus partes con
   for (const r of ROPAS) { assert.ok(r.gesto in GESTOS, `${r.id}: gesto «${r.gesto}»`); if (GESTOS[r.gesto]) assert.ok(mov.includes(`.mp-svg.g-${r.gesto} `), `falta el movimiento de «${r.gesto}» en animaciones.css`); }
   for (const [g, ms] of Object.entries(GESTOS)) assert.ok(ms <= 1300, `${g} dura ${ms} ms`);
   const basico = svgPersonaje({ ropa: 'blusa' });
-  for (const g of ['todo', 'brazo-i', 'brazo-d', 'cabeza', 'ojos']) assert.ok(basico.includes(`data-g="${g}"`), `falta la parte «${g}»`);
+  for (const g of ['todo', 'hombro-i', 'hombro-d', 'codo-i', 'codo-d', 'cadera-i', 'cadera-d', 'rodilla-i', 'rodilla-d', 'falda', 'cabeza', 'ojos']) assert.ok(basico.includes(`data-g="${g}"`), `falta la parte «${g}»`);
   assert.ok(!basico.includes('data-g="nota"'), 'solo el mariachi lleva notas');
   const mariachi = svgPersonaje({ ropa: 'mariachi' });
   assert.equal((mariachi.match(/data-g="nota"/g) || []).length, 3); assert.ok(/data-g="nota" class="n1" opacity="0"/.test(mariachi), 'las notas están escondidas si no hay movimiento');
-  assert.ok(mariachi.includes('rotate(38)') && mov.includes('mp-rasguea') && mov.includes('[data-traje="mariachi"] [data-g="brazo-d"]'), 'guitarra y rasgueo');
+  assert.ok(mariachi.includes('rotate(38)') && mov.includes('mp-rasguea') && mov.includes('[data-traje="mariachi"] [data-g="codo-d"]'), 'guitarra y rasgueo');
   assert.equal((svgPersonaje({ ropa: 'luchador' }).match(/data-g="ojos"/g) || []).length, 1, 'con máscara, parpadean los ojos de la máscara');
   assert.ok(css.indexOf('.mp-svg') > css.indexOf('prefers-reduced-motion:no-preference'), 'todo el movimiento del personaje va con movimiento permitido');
   assert.ok(!/\.mp-svg[^{]*\{[^}]*(width|height|top|left|margin)\s*:/.test(css), 'solo transform y opacity');

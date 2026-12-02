@@ -311,3 +311,10 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - Cómo está hecho: `js/mipersonaje.js` dibuja con partes con nombre (`data-g`: todo, atras, brazo-i, brazo-d, mano, cabeza, ojos, tocado, nota) que giran sobre su propio punto; el movimiento vive en `assets/animaciones/animaciones.css` y lo programa `assets/animaciones/mipersonaje.js` (reúsa la respiración y el parpadeo de Granma y el Abuelo).
 - Reglas: solo `transform` y `opacity`, sin librerías; las miniaturas no se mueven; con «reducir movimiento» todo queda quieto y completo (y sin notas); con la pestaña oculta se pausa. Gestos de hasta 1,3 s (es actuación del personaje, no un botón).
 - Pruebas: `test/mipersonaje.test.mjs` (7) y `scripts/qa-personaje.mjs` (con movimiento, con «reducir movimiento» y pestaña oculta).
+
+## Mi personaje, redibujado con volumen (entrega 1 de 3: banda, bailes y música vienen después)
+- El dueño pidió que los personajes se vieran mucho mejor y eligió **ilustración con volumen** (el 3D de Blender es un video fijo: no cambia con la piel, el peinado ni la ropa).
+- Dibujo nuevo: mejores proporciones, brazos con **hombro y codo**, piernas con **cadera y rodilla**, manos con pulgar, zapatos, faldas con pliegues que pueden volar (grupo `falda`), sombras y brillos (la luz viene de la izquierda) y sombra en el piso. Sin degradados con id ni librerías.
+- Los 18 trajes se rehicieron sobre ese cuerpo. El mariachi sostiene la guitarra de verdad: una mano en el diapasón y la otra rasguea sobre la boca.
+- Gestos con articulaciones: saludar doblando el codo, llevar la mano al ala del sombrero y levantarlo, reverencia doblando las rodillas, brazos arriba.
+- Partes con nombre (`data-g`): todo, atras, cadera-i/d, rodilla-i/d, falda, hombro-i/d, codo-i/d, mano, cabeza, ojos, tocado, nota.

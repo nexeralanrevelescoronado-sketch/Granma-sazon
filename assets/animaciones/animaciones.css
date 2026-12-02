@@ -194,6 +194,11 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   .fiesta.tocando .foco.f1{animation-delay:calc(var(--t,.5s)*-0.66)}.fiesta.tocando .foco.f2{animation-delay:calc(var(--t,.5s)*-1.33)}
   @keyframes mp-foco{from{opacity:1}to{opacity:.45}}
 
+  /* ---------- Catrina: los destellos de la cara y del sombrero titilan despacio (reposo; solo opacity; el 2.º grupo con otro ritmo para que no latan juntos) ---------- */
+  .mp-svg[data-traje="catrina"] [data-g="brillo"]{animation:mp-brillo 2.8s ease-in-out infinite alternate}
+  .mp-svg[data-traje="catrina"] [data-g="cabeza"] [data-g="brillo"]{animation-duration:2.2s;animation-delay:-.9s}
+  @keyframes mp-brillo{from{opacity:1}to{opacity:.35}}
+
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}
   @keyframes glosa-entra{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

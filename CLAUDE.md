@@ -29,9 +29,17 @@ Además:
 - Antes de lanzar más de 3 ayudantes o un trabajo largo, se dice cuánto va a costar en términos sencillos (cuántos ayudantes, de qué tamaño) y se espera el «sí».
 - Lo que se pueda hacer con un script sin IA (deducir, contar, validar, generar el mapa), se hace con script.
 
-## Regla permanente: diseñar y pulir siempre con las skills de diseño
+## Regla permanente: diseñar, animar y dibujar siempre con las skills de diseño
 
-El dueño lo pidió (dic 2026): todo lo que se diseñe o se pula en la app (pantallas, componentes, movimiento) se hace con las skills `animate` y `emil-design-eng`, sin que lo recuerde. Se aplican dentro del piso de la app: solo `transform` y `opacity`, máximo 300 ms, nada en bucle y nada con «reducir movimiento». `animate-expo` no aplica (la app es web, no Expo). Si una skill o herramienta no está en la sesión, se avisa; nunca se simula.
+El dueño lo pidió (dic 2026) y lo repitió: **todo lo visual que se cree o se agregue, en todas las secciones de la app** (pantallas, componentes, movimiento, personajes, escenarios, ilustraciones y cualquier cosa en 3D), se hace con las skills de diseño y animación, sin que lo recuerde.
+
+- **Siempre:** `animate` (para construir el movimiento) y `emil-design-eng` (para el pulido y los detalles). Se cargan al empezar la tarea, antes de escribir código.
+- **Al revisar movimiento ya hecho:** `review-animations`.
+- **Si la tarea es 3D:** `sitios-3d-vivos` y `videos-3d-realistas`. Antes de empezar se dice con claridad qué se puede: el 3D de Blender es un video fijo (no cambia con lo que elige cada persona) y la app no usa librerías, así que lo personalizable se hace como ilustración con volumen.
+- `animate-expo` no aplica: la app es web, no Expo.
+- Si una skill o herramienta no está en la sesión, se avisa; nunca se simula su uso ni se inventan sus resultados.
+
+El piso de la app manda sobre las skills (ver `assets/animaciones/animaciones.css`): solo `transform` y `opacity`; sin librerías; con «reducir movimiento» nada se mueve y todo se ve completo; con la pestaña oculta se pausa. Los botones y la interfaz responden en 300 ms o menos. Los personajes sí pueden tener movimiento de reposo en bucle lento (respirar, parpadear, tocar, bailar mientras suena la música) y gestos de hasta 1,3 s, porque son actuación y no interfaz. Todo se comprueba con capturas en navegador real a 390 y 1280 px antes de unirlo.
 
 ## Mapa de Graphify
 

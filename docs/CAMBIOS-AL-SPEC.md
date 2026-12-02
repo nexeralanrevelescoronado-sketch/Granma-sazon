@@ -344,3 +344,9 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - Con el permiso del dueño se leyeron repositorios públicos de GitHub (solo lectura) para conseguir transcripciones. Entran **Sobre las Olas** (Rosas, †1894) y **La Golondrina** (Serradell, †1910); el **Jarabe Tapatío** no, por falta de una fuente fiable.
 - En la fiesta hay un selector «¿Qué música?»: la de Granma (según el baile) o una de las dos antiguas, con su crédito y la nota de que son de dominio público. Se guarda la elección.
 - Detalle y límites en `docs/DERECHOS-Y-LICENCIAS.md`.
+
+## Gestor de audio único (`js/audio.js`)
+- Antes había dos contextos de audio (`sound.js` y `musica.js`) sin volúmenes por canal. Ahora hay **uno solo**, con canales de música y efectos → general → limitador, volúmenes guardados en `ajustes.volumen`, desbloqueo tras un toque, fundidos de entrada y salida, pausa y reanudación, y un diagnóstico para probar que no quedan fugas.
+- El perfil tiene controles de volumen (Música y Efectos) y lista los créditos de la música con su estatus de dominio público.
+- Al ganar una Lotería suena *Sobre las Olas* con fundido de entrada, y se apaga sola a los 10 s o al salir de la pantalla (solo si «Sonido» está encendido).
+- Pruebas: `test/audio.test.mjs` (5, con un `AudioContext` falso) y la sección «Volúmenes y créditos» de `scripts/qa-fiesta.mjs`.

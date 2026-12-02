@@ -44,6 +44,15 @@ console.log('— Melodías antiguas');
   await pg.click('[data-musica="golondrina-serradell"]'); await pg.waitForTimeout(300); ok(/Serradell/.test(await pg.locator('[data-credito]').textContent()) && await sonando(pg), 'cambia a La Golondrina sin parar el baile');
   await pg.click('[data-musica=""]'); await pg.waitForTimeout(300); ok((await pg.locator('[data-credito]').textContent()) === '', 'al volver a la de Granma desaparece el crédito');
   await pg.click('[data-musica="olas-rosas"]'); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-musica="olas-rosas"][aria-pressed="true"]').count() === 1, 'recuerda la melodía elegida'); await ctx.close(); }
+console.log('— Volúmenes y créditos');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/perfil'); await pg.waitForSelector('[data-volumen="musica"]');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('[data-volumen]')].every((r) => r.getBoundingClientRect().height >= 44)), 'los controles de volumen miden ≥ 44 px');
+  await pg.locator('[data-volumen="musica"]').fill('40'); await pg.locator('[data-volumen="efectos"]').fill('0');
+  ok(JSON.stringify(await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).ajustes.volumen)) === '{"musica":0.4,"efectos":0}', 'los volúmenes se guardan');
+  await pg.reload(); await pg.waitForSelector('[data-volumen="musica"]'); ok(await pg.locator('[data-volumen="musica"]').inputValue() === '40', 'y se recuerdan al volver');
+  ok((await pg.locator('.atrib').allTextContents()).join(' ').includes('Dominio público') && /Sobre las Olas/.test(await pg.locator('main').textContent()), 'los créditos de la música dicen cuáles son de dominio público');
+  await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg'); await pg.click('[data-tocar]'); await pg.waitForTimeout(400);
+  const d = await pg.evaluate(() => import('./js/audio.js').then((m) => m.diagnostico())); ok(d.contexto && d.estado === 'running', 'la fiesta usa el gestor único de audio (' + JSON.stringify(d) + ')'); await ctx.close(); }
 console.log('— Con traje de mariachi');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message));
   await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), mipj: { cuerpo: 'hombre', piel: 'p3', peinado: 'corto', ropa: 'mariachi', tengo: ['blusa', 'mariachi'] } })); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg[data-toca="guitarra"]');

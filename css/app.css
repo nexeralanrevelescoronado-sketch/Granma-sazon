@@ -468,3 +468,5 @@ a.modo{text-decoration:none;color:inherit}
 .fiesta-rotulo{text-align:center;font-weight:800;min-height:1.5em;margin:0 0 10px}
 .fiesta .fila{justify-content:center}
 @media (min-width:720px){.fiesta-escena{height:420px}.fiesta-banda{left:8%;right:8%;bottom:104px}.fiesta-banda svg{width:104px}.fiesta-yo{width:176px;margin-left:-88px}.fiesta-yo svg{width:176px}}
+
+.volumenes{margin:10px 0 4px}.volumen{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700}.volumen span{flex:0 0 5.5rem}.volumen input{flex:1;min-height:44px;accent-color:var(--verde-ink)}

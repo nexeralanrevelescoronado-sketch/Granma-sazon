@@ -9,6 +9,8 @@ import { esc, mmss } from '../util.js';
 import { sonido } from '../sound.js';
 import { confeti, vibrar } from '../fx.js';
 import { decir, callar } from '../voz.js';
+import { TONADAS, tocar as tocarMusica, parar as pararMusica } from '../musica.js';
+import { sonidoActivo } from '../audio.js';
 import { NIVELES, armarPartida, cartaEn, yaSalio, llena, siguienteNivel } from '../loteria.js';
 
 const API = '/api/loteria', SITIO = 'https://granmasazon.app/';
@@ -203,12 +205,19 @@ export async function montar(main, { args = [] } = {}) {
     boton.disabled = false; main.querySelector('[data-pista]').textContent = r.error === 'red' ? error('red') : u('Todavía no está completa. Revisa tu tabla.', 'It is not complete yet. Check your board.');
   }
 
+  // Música de victoria: Sobre las Olas (dominio público) con fundido de entrada y de salida; se calla sola a los 10 s o al salir de la pantalla.
+  let finMusica = 0;
+  function celebrar() {
+    if (!sonidoActivo()) return;
+    const t = TONADAS.find((x) => x.id === 'olas-rosas'); if (!t || !tocarMusica(t, { entrada: 1 })) return;
+    finMusica = setTimeout(() => pararMusica({ salida: 1.5 }), 10000);
+  }
   function terminar(gano, ganador = null) {
     if (!partida || partida.fin) return; partida.fin = true; clearInterval(reloj); clearInterval(sondeo); callar();
     let xp = 0, sube = false, baja = false;
     if (familia) { xp = gano ? 20 : 5; ganarXP(xp); }                                  // en familia no cambia el nivel propio
     else { const antes = S.loteria.nivel; S.loteria = siguienteNivel(S.loteria, gano); guardar(); xp = gano ? 10 + 5 * partida.nivel : 0; if (xp) ganarXP(xp); sube = S.loteria.nivel > antes; baja = S.loteria.nivel < antes; }
-    if (gano) { sonido.logro(); confeti(140); if (conVoz()) decir('¡Lotería!', 'es', 'granma'); } else sonido.mal();
+    if (gano) { sonido.logro(); celebrar(); confeti(140); if (conVoz()) decir('¡Lotería!', 'es', 'granma'); } else sonido.mal();
     const titulo = gano ? '🎉 ¡Lotería!' : ganador ? u(`¡Lotería de ${ganador}!`, `Lotería for ${ganador}!`) : u('¡Casi, mijo!', 'So close, mijo!');
     main.innerHTML = `<div class="centro">${pj('granma', gano ? 'aplaudiendo' : 'carinosa', { ancho: 150, clase: gano ? 'anim-aplaude' : '' })}
       <h1 data-final>${esc(titulo)}</h1>
@@ -245,5 +254,5 @@ export async function montar(main, { args = [] } = {}) {
   else portada();
   // Las ilustraciones no vienen con la instalación (pesan varios MB): se guardan aquí, sin prisa y sin datos ahorrados activados.
   try { if (!navigator.connection?.saveData && navigator.serviceWorker?.controller) setTimeout(() => navigator.serviceWorker.controller?.postMessage('precargar-loteria'), 3000); } catch { /* sin service worker */ }
-  return () => { detener(); main.onclick = null; main.removeEventListener('error', sinImagen, true); document.removeEventListener('visibilitychange', visible); };
+  return () => { detener(); clearTimeout(finMusica); pararMusica({ salida: 0.2 }); main.onclick = null; main.removeEventListener('error', sinImagen, true); document.removeEventListener('visibilitychange', visible); };
 }

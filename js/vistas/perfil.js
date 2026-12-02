@@ -10,6 +10,8 @@ import { esc } from '../util.js';
 import { VERSIONES } from '../biblia/config.js';
 import { confeti } from '../fx.js';
 import { alternarVoz, vozDisponible } from '../habla.js';
+import { leerVolumenes, ponerVolumen, sfx } from '../audio.js';
+import { CREDITOS } from '../musica.js';
 
 export async function montar(main) {
   const S = estado(), listaIns = INSIGNIAS;
@@ -33,6 +35,7 @@ export async function montar(main) {
     <div class="tarjeta"><div class="fila"><button class="btn sec" data-sonido>${S.ajustes.sonido ? '🔊 ' + u('Sonido: sí', 'Sound: on') : '🔇 ' + u('Sonido: no', 'Sound: off')}</button>
       ${vozDisponible() ? `<button class="btn sec" data-voz aria-pressed="${!!S.ajustes.voz}">🗣 ${S.ajustes.voz ? u('Voz: sí', 'Voice: on') : u('Voz: no', 'Voice: off')}</button>` : ''}
       <a class="btn sec" href="#/onboarding?cambiar">${u('Cambiar interés, cocina o cómo me dice Granma', 'Change interest, cuisine or what Granma calls me')}</a></div>
+      <div class="volumenes">${[['musica', u('Música', 'Music')], ['efectos', u('Efectos', 'Effects')]].map(([k, t]) => `<label class="volumen"><span>${t}</span><input type="range" min="0" max="100" step="5" value="${Math.round(leerVolumenes()[k] * 100)}" data-volumen="${k}" aria-label="${u('Volumen de', 'Volume of')} ${t}"></label>`).join('')}</div>
       <p class="muted mt">${u('Granma te dice', 'Granma calls you')}: <strong>${S.perfil.trato === 'mija' ? '«mija»' : S.perfil.trato === 'mijo' ? '«mijo»' : u('de las dos formas', 'either way')}</strong></p>
       <p class="muted mt">${u('La voz de Granma y el Abuelo se apaga con 🗣. Usa las voces instaladas en tu dispositivo (es-MX y en-US).', 'Turn the voice of Granma and Grandpa off with 🗣. It uses the voices installed on your device (es-MX and en-US).')}</p>
       <p class="muted">${u('Idioma que aprendes', 'Language you are learning')}: <strong>${S.perfil.aprende === 'es' ? 'Español' : 'English'}</strong> · ${u('Interés', 'Interest')}: <strong>${esc(S.perfil.interes)}</strong></p>
@@ -52,10 +55,13 @@ export async function montar(main) {
       <li>${u('«Borrar mi progreso» elimina todo lo guardado en este teléfono y quita los avisos.', '"Delete my progress" removes everything stored on this phone and turns off the notifications.')}</li></ul></div>
     <h2 class="mt2">${u('Créditos y derechos', 'Credits and rights')}</h2>
     <div class="tarjeta"><p class="atrib">${u('Personajes, logo, textos, chistes y consejos: creación original de Granma Sazón.', 'Characters, logo, texts, jokes and advice: original creations of Granma Sazón.')}</p>
+      <p class="atrib"><strong>${u('Música de la fiesta', 'Party music')}</strong> — ${u('el teléfono la toca con sonido generado, sin grabaciones.', 'your phone plays it with generated sound, no recordings.')}</p><ul class="atrib">${CREDITOS.map((c) => `<li>${esc(c.titulo[nat()])}: ${esc(c.origen[nat()])} ${esc(c.estatus[nat()])}</li>`).join('')}</ul>
       <p class="atrib"><strong>${u('Oído de Granma', 'Granma\'s ear')}</strong> — ${u('usa Vosk y sus modelos de voz (Alpha Cephei Inc.), con licencia Apache 2.0.', 'uses Vosk and its speech models (Alpha Cephei Inc.), under the Apache 2.0 license.')}</p>
       ${VERSIONES.map((v) => `<p class="atrib"><strong>${esc(v.corto)}</strong> — ${esc(v.attribution[nat()])}${v.activa ? '' : ' (' + u('apagada', 'switched off') + ')'}</p>`).join('')}</div>`;
   conectarPermisos(main.querySelector('[data-permisos]'));
   conectarCuenta(main.querySelector('[data-cuenta]'));
+  main.oninput = (e) => { const r = e.target.closest('[data-volumen]'); if (!r) return; ponerVolumen(r.dataset.volumen, r.value / 100); };
+  main.onchange = (e) => { const r = e.target.closest('[data-volumen]'); if (r) sfx(784, 0.12); };      // un tono de muestra al soltar
   main.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-sonido')) { sonido.alternar(); montar(main); }
@@ -85,5 +91,5 @@ export async function montar(main) {
       main.querySelector('#const-out').innerHTML = `<img class="constancia-vista" src="${urlPrevia}" alt="${u('Constancia Granma de', 'Granma Certificate for')} ${esc(nombre)}" width="1600" height="1130"><p class="mt"><a class="btn verde" href="${urlPrevia}" download="${archivo}">⬇ ${u('Descargar constancia (PNG)', 'Download certificate (PNG)')}</a></p>`;
     }
   };
-  return () => { main.onclick = null; if (urlPrevia) URL.revokeObjectURL(urlPrevia); };
+  return () => { main.onclick = null; main.oninput = null; main.onchange = null; if (urlPrevia) URL.revokeObjectURL(urlPrevia); };
 }

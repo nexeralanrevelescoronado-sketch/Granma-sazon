@@ -429,3 +429,10 @@ a.modo{text-decoration:none;color:inherit}
 .jugadores li{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blanco);box-shadow:var(--sombra);font-weight:700}
 .jugadores.chico li{min-height:36px;font-size:.9rem}
 .reglas-loteria{padding-left:22px;margin:6px 0 10px}.reglas-loteria li{margin-bottom:10px}
+.pj-vista{display:flex;flex-direction:column;align-items:center}.pj-dibujo svg{max-width:100%;height:auto}
+.opciones{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.opc{min-height:44px;min-width:44px;padding:8px 14px;border-radius:var(--r);border:2px solid var(--borde,#d9c9b0);background:var(--blanco);font:inherit;display:flex;align-items:center;gap:8px;cursor:pointer;color:inherit}
+.opc.on{border-color:var(--verde,#2E6F6A);box-shadow:inset 0 0 0 2px var(--verde,#2E6F6A);font-weight:800}
+.opc.bloq{opacity:.7;cursor:default;flex-wrap:wrap}.opc small{flex-basis:100%}
+.opc .mues{width:24px;height:24px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:inline-block}
+.ropas .opc{flex:1 1 150px}

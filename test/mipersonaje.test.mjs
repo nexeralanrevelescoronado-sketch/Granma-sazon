@@ -1,14 +1,25 @@
 // Mi personaje: prendas que se ganan, configuración válida y dibujo propio (sin personajes ni marcas ajenas).
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { ROPAS, PIELES, PEINADOS, CUERPOS, POR_DEFECTO, ganada, desbloqueadas, actualizar, limpiar, svgPersonaje } from '../js/mipersonaje.js';
+import { ROPAS, PIELES, PEINADOS, CUERPOS, POR_DEFECTO, avance, ganada, desbloqueadas, actualizar, limpiar, svgPersonaje } from '../js/mipersonaje.js';
 import { readFileSync } from 'node:fs';
 
-test('al empezar solo está la blusa; cada prenda se gana con su logro', () => {
+test('al empezar solo está la blusa; cada prenda se gana con su logro y dice cuánto lleva', () => {
   assert.deepEqual(desbloqueadas({ xp: 0, racha: {}, loteria: {}, recetas: {} }, 0), ['blusa']);
-  const S = { xp: 500, racha: { n: 3 }, loteria: { ganadas: 10 }, recetas: { pozole: { hecha: true } } };
-  assert.equal(desbloqueadas(S, 3).length, ROPAS.length);
-  assert.equal(ganada(ROPAS.find((r) => r.id === 'cintas'), { loteria: { ganadas: 2 } }, 0), false);
-  assert.equal(ganada(ROPAS.find((r) => r.id === 'cintas'), { loteria: { ganadas: 3 } }, 0), true);
+  const hechos = (n, k) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['x' + i, { [k]: true }])), diez = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['c' + i, 1]));
+  const S = { xp: 1000, racha: { n: 7 }, loteria: { ganadas: 10 }, recetas: hechos(3, 'hecha'), caps: hechos(6, 'hecho'), consejos: diez, cotorreos: diez };
+  assert.equal(desbloqueadas(S, 7).length, ROPAS.length);
+  const cintas = ROPAS.find((r) => r.id === 'cintas');
+  assert.equal(ganada(cintas, { loteria: { ganadas: 2 } }, 0), false); assert.deepEqual(avance(cintas, { loteria: { ganadas: 2 } }, 0), [2, 3]);
+  assert.equal(ganada(cintas, { loteria: { ganadas: 3 } }, 0), true); assert.deepEqual(avance(cintas, { loteria: { ganadas: 9 } }, 0), [3, 3]);
+  assert.equal(ganada(ROPAS.find((r) => r.id === 'charro'), { loteria: { ganadas: 5 } }, 0), true);
+  assert.equal(ganada(ROPAS.find((r) => r.id === 'mariachi'), { cotorreos: diez }, 0), true);
+});
+test('disfraces: charro, mariachi y cuentos de dominio público con su origen; nada de personajes o marcas con dueño', () => {
+  for (const id of ['charro', 'mariachi', 'china', 'caperucita', 'bosque', 'pirata', 'luchador', 'quijote', 'alicia', 'pinocho']) assert.ok(ROPAS.some((r) => r.id === id), id);
+  for (const id of ['caperucita', 'bosque', 'quijote', 'alicia', 'pinocho']) { const r = ROPAS.find((x) => x.id === id); assert.ok(r.de?.es && r.de?.en && /\d{4}/.test(r.de.es), `${id}: falta de qué cuento viene`); }
+  for (const r of ROPAS) assert.ok(['ropa', 'disfraz'].includes(r.grupo), r.id);
+  const todo = JSON.stringify(ROPAS) + readFileSync(new URL('../js/vistas/personaje.js', import.meta.url), 'utf8');
+  assert.ok(!/disney|mickey|zorro|sherlock|peter pan|chavo|chespirito|santo|marvel|pixar|catrina/i.test(todo), 'nombre con dueño (o la Catrina, que el dueño no ha aprobado)');
 });
 test('lo ganado se queda aunque se pierda la racha, y actualizar avisa solo lo nuevo', () => {
   const S = { xp: 0, racha: { n: 3 }, loteria: {}, recetas: {} };
@@ -26,9 +37,15 @@ test('el dibujo sale para todas las combinaciones, con etiqueta, sin desborde ni
     assert.match(svg, /^<svg[^>]*viewBox="0 0 200 320"[\s\S]*<\/svg>$/); assert.ok(!/NaN|undefined/.test(svg), `${cuerpo.id}/${p.id}/${peinado.id}/${r.id}`);
   }
 });
-test('contraste de nombres y textos: todo en español e inglés, sin movimiento propio', () => {
+test('textos en español e inglés; el movimiento vive en el CSS: solo transform y opacity, ≤ 300 ms, una vez y nunca con «reducir movimiento»', () => {
   for (const o of [...ROPAS, ...PIELES, ...PEINADOS, ...CUERPOS]) assert.ok(o.es && o.en);
   for (const r of ROPAS) assert.ok(r.pide.es && r.pide.en);
   const fuente = readFileSync(new URL('../js/mipersonaje.js', import.meta.url), 'utf8') + readFileSync(new URL('../js/vistas/personaje.js', import.meta.url), 'utf8');
-  assert.ok(!/animate|@keyframes|transition|requestAnimationFrame/.test(fuente));
+  assert.ok(!/animate\(|@keyframes|transition|requestAnimationFrame|setInterval/.test(fuente), 'el JS del personaje no mueve nada por su cuenta');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8'), pj = css.slice(css.indexOf('/* ── Mi personaje'));
+  const [fijo, mov] = [pj.slice(0, pj.indexOf('@media (prefers-reduced-motion:no-preference)')), pj.slice(pj.indexOf('@media (prefers-reduced-motion:no-preference)'))];
+  assert.ok(!/transition|animation/.test(fijo), 'todo el movimiento va dentro de prefers-reduced-motion:no-preference');
+  for (const t of mov.match(/transition:[^;}]+/g)) assert.ok(/^transition:(opacity|transform) [\d.]+s var\(--ease-out\)(,(opacity|transform) [\d.]+s var\(--ease-out\))*$/.test(t), t);
+  for (const d of mov.match(/[\d.]+s\b/g)) assert.ok(parseFloat(d) <= 0.3, `dura ${d}`);
+  assert.ok(!/infinite|scale\(0\)|ease-in\b/.test(mov) && /@starting-style/.test(mov));
 });

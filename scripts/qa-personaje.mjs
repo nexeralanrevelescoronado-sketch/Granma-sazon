@@ -11,23 +11,37 @@ const b = await chromium.launch(); const errores = [];
 for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritorio']]) {
   console.log(`— A ${ancho} px`);
   const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' }), pg = await ctx.newPage(); pg.on('response', (r) => r.status() === 404 && console.log('404', r.url())); pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errores.push(m.text()));
-  await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado()); await pg.goto(B + '#/perfil'); await pg.reload(); await pg.waitForSelector('a[href="#/personaje"]');
+  await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado()); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/perfil'); await pg.waitForSelector('a[href="#/personaje"]');
   const enlace = pg.locator('a[href="#/personaje"]').first(); ok((await enlace.boundingBox()).height >= 44, 'perfil: botón «Mi personaje» de ≥ 44 px');
   await enlace.click(); await pg.waitForSelector('.pj-dibujo svg');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde horizontal');
-  ok(await pg.locator('.opc.bloq').count() === 7 && await pg.locator('[data-ropa]').count() === 1, 'al empezar: 1 prenda lista y 7 bloqueadas, cada una dice cómo ganarla');
+  ok(await pg.locator('.opc.bloq').count() === 17 && await pg.locator('[data-ropa]').count() === 1 && await pg.locator('.ropas svg').count() === 18, 'al empezar: 1 prenda lista y 17 por ganar, cada una con su miniatura y cómo se gana');
+  ok(/Gana 5 loterías · 0 \/ 5/.test(await pg.locator('.ropas').first().textContent()) && /Charro|charro/.test(await pg.locator('.ropas').first().textContent()) && /mariachi/i.test(await pg.locator('.ropas').first().textContent()), 'charro y mariachi están, y lo bloqueado dice cuánto llevas');
   const chicos = await pg.evaluate(() => [...document.querySelectorAll('.opc')].filter((x) => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length); ok(chicos === 0, 'todas las opciones miden ≥ 44 px');
   const antes = await pg.locator('.pj-dibujo').innerHTML();
+  await pg.evaluate(() => { window.__marca = document.querySelector('.pj-vista'); });
   await pg.click('[data-cuerpo="hombre"]'); await pg.click('[data-piel="p5"]'); await pg.click('[data-peinado="chino"]');
-  ok(await pg.locator('.pj-dibujo').innerHTML() !== antes, 'al elegir cuerpo, piel y peinado cambia el dibujo');
-  if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-${nombre}.png`), fullPage: true });
+  ok(await pg.locator('.pj-dibujo').innerHTML() !== antes && await pg.evaluate(() => window.__marca === document.querySelector('.pj-vista')), 'al elegir cambia el dibujo sin volver a pintar la pantalla');
+  ok(await pg.locator('.ropas svg').first().evaluate((x) => x.innerHTML.includes('#7B4A2D')), 'las miniaturas toman la piel elegida');
+  await pg.locator('.ropas').last().scrollIntoViewIfNeeded(); await pg.waitForTimeout(150);
+  ok(await pg.evaluate(() => { const r = document.querySelector('.pj-dibujo svg').getBoundingClientRect(), e = document.querySelector('.encabezado').getBoundingClientRect(); return r.top >= e.bottom - 1 && r.bottom <= innerHeight; }), 'al bajar a los disfraces el personaje sigue a la vista, debajo del encabezado');
+  ok(await pg.evaluate(() => { const v = document.querySelector('.pj-vista').getBoundingClientRect(); return innerWidth >= 720 || v.height <= innerHeight * 0.3; }), 'en el teléfono el personaje pegado no tapa más del 30 % de la pantalla');
+  if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-${nombre}.png`) });
   await pg.reload(); await pg.waitForSelector('.pj-dibujo svg'); ok(await pg.locator('[data-piel="p5"][aria-pressed="true"]').count() === 1 && await pg.locator('[data-cuerpo="hombre"][aria-pressed="true"]').count() === 1, 'lo elegido se guarda al recargar');
-  // Ganar: 1 lotería + 100 XP + una receta + 3 de racha → salen prendas nuevas y se avisa
+  // Ganar: 1 lotería + 120 XP + una receta → salen prendas nuevas y se avisa
   await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ xp: 120, loteria: { nivel: 2, ganadas: 1, jugadas: 1, malas: 0 }, recetas: { pozole: { pasos: {}, hecha: true } }, mipj: { cuerpo: 'mujer', piel: 'p2', peinado: 'trenzas', ropa: 'blusa', tengo: ['blusa'] } }));
   await pg.reload(); await pg.waitForSelector('.pj-dibujo svg');
-  console.log(await pg.locator('[role="status"]').count(), await pg.locator('[data-ropa]').count()); ok(await pg.locator('main [role="status"]').count() === 1 && await pg.locator('[data-ropa]').count() === 4, 'al ganar 100 XP, una receta y una lotería salen 3 prendas nuevas con aviso');
-  await pg.click('[data-ropa="sombrero"]'); ok(await pg.locator('[data-ropa="sombrero"][aria-pressed="true"]').count() === 1, 'se puede vestir una prenda ganada');
-  if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-sombrero-${nombre}.png`), fullPage: true });
+  ok(await pg.locator('main [role="status"]').count() === 1 && await pg.locator('[data-ropa]').count() === 4 && await pg.locator('.opc.nueva').count() === 3, 'al ganar 100 XP, una receta y una lotería salen 3 prendas nuevas con aviso');
+  await pg.click('[data-ropa="sombrero"]'); ok(await pg.locator('[data-ropa="sombrero"][aria-pressed="true"]').count() === 1 && /Sombrero de palma/.test(await pg.locator('.pj-nombre').textContent()), 'se puede vestir una prenda ganada y el nombre cambia');
+  ok(await pg.evaluate(() => document.activeElement?.dataset?.ropa === 'sombrero'), 'el foco se queda en la prenda elegida');
+  // Todo ganado: los disfraces de cuento dicen de dónde vienen
+  await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ xp: 1000, racha: { n: 7, ultimo: new Date().toLocaleDateString('sv') }, loteria: { nivel: 5, ganadas: 10, jugadas: 10, malas: 0 }, recetas: { a: { hecha: true }, b: { hecha: true }, c: { hecha: true } }, caps: { a: { hecho: true }, b: { hecho: true }, c: { hecho: true }, d: { hecho: true }, e: { hecho: true }, f: { hecho: true } }, consejos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])) }));
+  await pg.reload(); await pg.waitForSelector('.pj-dibujo svg');
+  ok(await pg.locator('[data-ropa]').count() >= 17, 'con todo ganado se pueden vestir los trajes');
+  await pg.click('[data-ropa="charro"]'); if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-charro-${nombre}.png`) });
+  await pg.click('[data-ropa="quijote"]'); ok(/dominio público.*Cervantes/.test(await pg.locator('.pj-nombre').textContent()), 'Don Quijote dice que es de dominio público y de quién es la novela');
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde con todo ganado');
+  if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-todo-${nombre}.png`), fullPage: true });
   await ctx.close();
 }
 ok(errores.length === 0, 'sin errores de JavaScript' + (errores.length ? ': ' + errores.join(' | ') : ''));

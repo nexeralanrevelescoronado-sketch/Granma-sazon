@@ -296,3 +296,10 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - La ropa tradicional (8 prendas de diseño propio) se **gana jugando**: blusa (de inicio), delantal (una receta), rebozo (100 XP), sombrero y camisa de manta (1 lotería), vestido de cintas (3 loterías), sarape con paliacate (3 días de racha), traje de fiesta (500 XP) y traje de campeón (10 loterías). Lo ganado se queda para siempre (`mipj.tengo`).
 - Se guarda en `localStorage` (`mipj`) y viaja con el avance de la cuenta; son solo elecciones de dibujo, no datos personales: sin cambios en el aviso de privacidad.
 - Sin movimiento propio (sin animaciones). Pruebas: `test/mipersonaje.test.mjs` y `scripts/qa-personaje.mjs` (390 y 1280 px).
+
+## Mi personaje: disfraces y pantalla pulida
+- 10 trajes nuevos (18 en total), todos con dibujo propio: **charro**, **mariachi** y **china poblana** (ropa tradicional), y los disfraces **Caperucita Roja**, **Hansel y Gretel**, **pirata de cuento**, **luchador de máscara** (máscara inventada), **Don Quijote**, **Alicia** y **Pinocho**. Se ganan con loterías, recetas, cotorreos, consejos, capítulos, racha y XP.
+- Los de cuento son personajes de dominio público (autores muertos hace más de 100 años, la regla de México) y lo dicen en pantalla. La Catrina no entra hasta que el dueño lo decida.
+- Pantalla rehecha con las skills `animate` y `emil-design-eng`: el personaje se queda a la vista mientras se elige (pegado arriba en el teléfono, a un lado en pantalla grande), cada traje tiene su miniatura con la piel y el peinado elegidos, y lo bloqueado dice cuánto llevas («2 / 5»).
+- Movimiento (solo `transform` y `opacity`, ≤ 300 ms, ease-out fuerte, una vez, nada con «reducir movimiento»): la opción responde al dedo (160 ms), el dibujo nuevo se acomoda al cambiar (200 ms) y la prenda recién ganada entra una vez (300 ms, escalonada 50 ms).
+- Arreglo: el estilo del personaje pisaba `.opciones` de los ejercicios; ahora usa `.pj-ops`.

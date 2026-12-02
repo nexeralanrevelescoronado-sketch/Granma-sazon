@@ -7,6 +7,11 @@ import { sonido } from '../sound.js';
 import { confeti } from '../fx.js';
 import { porraHTML, fiesta } from '../porras.js';
 import { timers, nuevo, restante, alternar, reiniciar, pedirPermisoDeAviso, avisosDisponibles } from '../cronometros.js';
+import { ACCIONES, accionDePaso, svgCocina } from '../cocina.js';
+import { sinMovimiento } from '../../assets/animaciones/personajes.js';
+
+/** Cuánto dura cada paso cuando se ve toda la receta seguida (ms). */
+export const MS_POR_PASO = 4500;
 
 const cant = (i) => `${Number.isInteger(i.cant) ? i.cant : i.cant === 0.5 ? '½' : String(i.cant).replace('.', ',')} ${i.un}`;
 
@@ -37,6 +42,30 @@ export async function montar(main, { args }) {
   jsonld(r); document.title = `${r.nombre.es} — Granma Sazón`;
   let bloqueo = null; try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* sin bloqueo de pantalla */ }
   let tic;
+  // Granma cocinando: la escena del paso que se está viendo. Empieza en el primer paso sin marcar.
+  let viendo = Math.max(0, r.pasos.findIndex((_, k) => !reg.pasos[k])), quieta = !!S.ajustes.cocinaQuieta, peli = null, aLaVista = true, ojo = null;
+  const accionDe = (i) => ACCIONES.find((a) => a.id === accionDePaso(r.pasos[i].es));
+  const viva = () => !quieta && aLaVista && !sinMovimiento();
+  function pintaEscena() {
+    const caja = main.querySelector('[data-escena]'); if (!caja) return;
+    const a = accionDe(viendo), nombre = a[nat() === 'es' ? 'es' : 'en'];
+    caja.innerHTML = `<div class="cocina${viva() ? ' viva' : ''}">${svgCocina(a.id, { etiqueta: esc(nombre) })}</div>
+      <p class="cocina-pie" role="status"><strong>${u('Paso', 'Step')} ${viendo + 1} ${u('de', 'of')} ${r.pasos.length}</strong> · ${esc(nombre)}</p><p class="cocina-txt" lang="${idioma}">${esc(r.pasos[viendo][idioma])}</p>`;
+    main.querySelectorAll('.paso').forEach((li) => li.classList.toggle('viendo', +li.dataset.i === viendo));
+    const bp = main.querySelector('[data-cocina-peli]'); if (bp) { bp.textContent = peli ? `⏹ ${u('Detener', 'Stop')}` : `🎬 ${u('Ver toda la receta', 'Watch the whole recipe')}`; bp.setAttribute('aria-pressed', String(!!peli)); }
+    const bq = main.querySelector('[data-cocina-quieta]'); if (bq) { bq.hidden = sinMovimiento(); bq.textContent = quieta ? `▶ ${u('Activar movimiento', 'Play motion')}` : `⏸ ${u('Pausar movimiento', 'Pause motion')}`; bq.setAttribute('aria-pressed', String(quieta)); }
+    main.querySelector('[data-cocina-ir="-1"]')?.toggleAttribute('disabled', viendo === 0); main.querySelector('[data-cocina-ir="1"]')?.toggleAttribute('disabled', viendo === r.pasos.length - 1);
+  }
+  const detener = () => { if (peli) { clearInterval(peli); peli = null; } };
+  const irA = (i) => { viendo = Math.min(r.pasos.length - 1, Math.max(0, i)); pintaEscena(); };
+  function verTodo() {
+    if (peli) { detener(); pintaEscena(); return; }
+    if (viendo >= r.pasos.length - 1) viendo = 0;
+    peli = setInterval(() => { if (viendo >= r.pasos.length - 1) { detener(); pintaEscena(); } else irA(viendo + 1); }, MS_POR_PASO);
+    pintaEscena();
+  }
+  const vigila = () => { ojo?.disconnect(); const caja = main.querySelector('.cocina-caja'); if (!caja || !('IntersectionObserver' in window)) return;
+    ojo = new IntersectionObserver(([e]) => { aLaVista = e.isIntersecting; main.querySelector('.cocina')?.classList.toggle('viva', viva()); }); ojo.observe(caja); };
 
   function pintar() {
     const L = idioma, otro = L === 'es' ? 'en' : 'es';
@@ -52,11 +81,14 @@ export async function montar(main, { args }) {
       <ul class="ing">${r.ingredientes.map((i) => `<li><span class="cant">${esc(cant(i))}</span><span lang="${L}">${esc(i[L])}</span></li>`).join('')}</ul>
       <h2 class="mt2" lang="${L}">${L === 'es' ? 'Preparación' : 'Method'}</h2>
       <p class="muted">${avisosDisponibles() ? u('Los cronómetros siguen corriendo aunque cambies de sección. Si das permiso, te aviso con una notificación.', 'Timers keep running even if you switch sections. If you allow it, I will notify you.') : u('Los cronómetros siguen corriendo aunque cambies de sección.', 'Timers keep running even if you switch sections.')}</p>
+      <section class="tarjeta cocina-caja" aria-label="${u('Granma cocinando', 'Granma cooking')}"><div data-escena></div>
+        <div class="cocina-botones"><button class="btn-icono" data-cocina-ir="-1" aria-label="${u('Paso anterior', 'Previous step')}">◀</button><button class="btn sec" data-cocina-peli aria-pressed="false"></button><button class="btn-icono" data-cocina-ir="1" aria-label="${u('Paso siguiente', 'Next step')}">▶</button><button class="btn sec" data-cocina-quieta aria-pressed="false"></button></div></section>
       <ol class="pasos">${r.pasos.map((p, i) => `<li class="paso ${reg.pasos[i] ? 'hecho' : ''}" data-i="${i}"><span class="num" aria-hidden="true">${i + 1}</span><div class="txt"><p lang="${L}" style="margin:0">${esc(p[L])}</p>
         ${p.min ? `<div class="cron" data-cron="${i}"></div>` : ''}<label class="fila" style="margin-top:8px;min-height:44px"><input type="checkbox" data-paso="${i}" ${reg.pasos[i] ? 'checked' : ''} style="width:24px;height:24px"> ${u('Paso listo', 'Step done')}</label></div></li>`).join('')}</ol>
       ${reg.hecha ? `<div class="tarjeta verde"><h2>✓ ${u('¡Receta cocinada!', 'Recipe cooked!')}</h2></div>` : `<button class="btn grande verde" data-terminar>${u('¡Terminé de cocinar!', 'I finished cooking!')}</button>`}
       <p class="muted mt"><a href="recetas/${r.id}.html">${u('Versión de página web de la receta', 'Web-page version of this recipe')}</a></p>`;
     r.pasos.forEach((p, i) => { if (p.min) cron(i); });
+    pintaEscena(); vigila();
   }
   function cron(i) {
     const caja = main.querySelector(`[data-cron="${i}"]`); if (!caja) return;
@@ -81,6 +113,9 @@ export async function montar(main, { args }) {
   main.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.l) { idioma = b.dataset.l; pintar(); main.querySelector(`[data-l="${idioma}"]`).focus(); }
+    else if (b.dataset.cocinaIr) { detener(); irA(viendo + +b.dataset.cocinaIr); }
+    else if (b.hasAttribute('data-cocina-peli')) verTodo();
+    else if (b.hasAttribute('data-cocina-quieta')) { quieta = !quieta; S.ajustes = { ...S.ajustes, cocinaQuieta: quieta }; guardar(); pintaEscena(); }
     else if (b.dataset.play !== undefined) {
       const i = +b.dataset.play;
       const t = alternar(`${r.id}:${i}`, r.pasos[i].min * 60, `${r.nombre[idioma]} · ${u('paso', 'step')} ${i + 1}`);
@@ -94,11 +129,14 @@ export async function montar(main, { args }) {
     const i = +c.dataset.paso, antes = !!reg.pasos[i]; reg.pasos[i] = c.checked; guardar();
     c.closest('.paso').classList.toggle('hecho', c.checked);
     if (c.checked && !antes) { ganarXP(2); evento('pasos'); sonido.tic(); }
+    if (c.checked && i === viendo && !peli) { const sig = r.pasos.findIndex((_, k) => k > i && !reg.pasos[k]); if (sig > 0) irA(sig); }      // al marcar el paso que se ve, Granma pasa al siguiente
     if (r.pasos.every((_, k) => reg.pasos[k]) && !reg.hecha) terminar();
   };
   // cuando un cronómetro termina (lo vigila cronometros.js, también fuera de esta pantalla) se repinta su paso
   const alTerminar = (e) => { const [id, i] = e.detail.k.split(':'); if (id === r.id) cron(+i); };
   addEventListener('cronometro-fin', alTerminar);
+  const alOcultar = () => { if (document.hidden && peli) { detener(); pintaEscena(); } };      // si se va de la app, la receta seguida se detiene
+  document.addEventListener('visibilitychange', alOcultar);
   pintar(); tic = setInterval(tick, 500);
-  return () => { clearInterval(tic); removeEventListener('cronometro-fin', alTerminar); main.onclick = main.onchange = null; bloqueo?.release?.().catch(() => {}); document.getElementById('ld-receta')?.remove(); };
+  return () => { clearInterval(tic); detener(); ojo?.disconnect(); document.removeEventListener('visibilitychange', alOcultar); removeEventListener('cronometro-fin', alTerminar); main.onclick = main.onchange = null; bloqueo?.release?.().catch(() => {}); document.getElementById('ld-receta')?.remove(); };
 }

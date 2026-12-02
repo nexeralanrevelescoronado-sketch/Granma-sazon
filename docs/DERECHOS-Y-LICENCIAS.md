@@ -131,6 +131,9 @@ El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las to
 - **Secciones y compases:** A1 (compases 4 a 11) y A2 (12 a 19), ambas en 6/8, unidad de corchea, tempo de 120 por punto de negra (0,5 s). La vuelta dura 16 s.
 - **Límites:** versión incompleta del jarabe (el medley completo cambia a 3/4 y 2/4 en otros tramos que no se incluyeron por falta de una fuente fiable); nadie la ha escuchado; el tempo y el timbre no están afinados de oído.
 
+### Granma y su cocina
+Granma (rediseñada en dic 2026, `js/granma.js`) y las 16 escenas de Granma cocinando (`js/cocina.js`) son dibujos originales de Granma Sazón hechos con código (SVG). No copian a ningún personaje, ilustración, marca ni cocina real; los utensilios son objetos comunes (olla de barro, comal, molcajete, anafre, licuadora sin marca).
+
 ### Lugares de la fiesta
 El salón y la plaza de noche son dibujos originales de Granma Sazón hechos con código (SVG). No representan un lugar real ni usan fotos.
 - **El patio de Granma (dic 2026):** también es dibujo original hecho con código (`fondoPatio` en `js/escenarios.js`): una barda con tejas, un limonero, ropa tendida, un gato, macetas, una bugambilia, una ventana y un anafre con comal. No copia una foto, una ilustración ni una casa real, no lleva letreros ni marcas, y los objetos son cosas comunes de una casa (no son artesanías con denominación ni diseños de un autor).

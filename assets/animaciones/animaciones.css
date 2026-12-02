@@ -219,6 +219,50 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   @keyframes mp-copa{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
   @keyframes mp-humo{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-8px)}}
 
+  /* ---------- Granma cocinando (js/cocina.js): es actuación, no interfaz. Solo se mueve cuando la escena está «viva» (.cocina.viva: a la vista y sin pausa).
+     Cada brazo gira sobre su hombro (el punto va en el propio grupo), así la mano trabaja sin despegarse del cuerpo. Vaivén = ease-in-out alternado, arrancando en el centro;
+     lo que sube o cae parejo (vapor, gotas, lo que se agrega) = linear. Solo transform y opacity. Con «reducir movimiento» queda la pose quieta, completa. ---------- */
+  .cocina.viva .ck-cabeza{animation:ck-cabeza 3.4s ease-in-out -1.7s infinite alternate}
+  .cocina.viva .ck-menea{animation:ck-gira-a 1.2s ease-in-out -.6s infinite alternate}
+  .cocina.viva .ck-sirve{animation:ck-gira-a 1.5s ease-in-out -.75s infinite alternate}
+  .cocina.viva .ck-muele{animation:ck-gira-b .7s ease-in-out -.35s infinite alternate}
+  .cocina.viva .ck-bate{animation:ck-gira-b .26s ease-in-out -.13s infinite alternate}
+  .cocina.viva .ck-sacude{animation:ck-gira-b .34s ease-in-out -.17s infinite alternate}
+  .cocina.viva .ck-frie{animation:ck-gira-c .5s ease-in-out -.25s infinite alternate}
+  .cocina.viva .ck-prueba{animation:ck-gira-c 1.6s ease-in-out -.8s infinite alternate}
+  .cocina.viva .ck-pica{animation:ck-pica .4s ease-in-out infinite alternate}
+  .cocina.viva .ck-amasa{animation:ck-amasa .7s ease-in-out -.35s infinite alternate}.cocina.viva .ck-amasa.b{animation-delay:-1.05s}
+  .cocina.viva .ck-masa{transform-box:fill-box;transform-origin:50% 100%;animation:ck-masa .7s ease-in-out infinite alternate}
+  .cocina.viva .ck-charola{animation:ck-amasa 1.6s ease-in-out -.8s infinite alternate}
+  .cocina.viva .ck-sopla{animation:ck-sopla .45s ease-in-out -.225s infinite alternate}
+  .cocina.viva .ck-vibra{animation:ck-vibra .09s linear infinite alternate}
+  .cocina.viva .ck-remolino{animation:ck-brasa .3s ease-in-out infinite alternate}
+  .cocina.viva .ck-brasa{animation:ck-brasa .9s ease-in-out infinite alternate}
+  .cocina.viva .ck-vapor{animation:ck-vapor 3s linear -.9s infinite}.cocina.viva .ck-vapor.v1{animation-delay:-1.9s}.cocina.viva .ck-vapor.v2{animation-delay:-2.9s}
+  .cocina.viva .ck-burbuja{transform-box:fill-box;transform-origin:50% 50%;animation:ck-burbuja 1.2s ease-out infinite}.cocina.viva .ck-burbuja.b1{animation-delay:-.4s}.cocina.viva .ck-burbuja.b2{animation-delay:-.8s}
+  .cocina.viva .ck-voltea{transform-box:fill-box;transform-origin:50% 50%;animation:ck-voltea 2.6s ease-in-out infinite}
+  .cocina.viva .ck-gota{animation:ck-gota 1s linear infinite}.cocina.viva .ck-gota.g1{animation-delay:-.33s}.cocina.viva .ck-gota.g2{animation-delay:-.66s}
+  .cocina.viva .ck-cae{animation:ck-cae .9s linear infinite}.cocina.viva .ck-cae.c1{animation-delay:-.3s}.cocina.viva .ck-cae.c2{animation-delay:-.6s}
+  .cocina.viva .ck-corazon{animation:ck-corazon 2.4s ease-out infinite}.cocina.viva .ck-corazon.k1{animation-delay:-1.2s}
+  .cocina.viva [data-reloj] .ck-reloj{animation:ck-reloj 6s linear infinite}
+  @keyframes ck-cabeza{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+  @keyframes ck-gira-a{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes ck-gira-b{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @keyframes ck-gira-c{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+  @keyframes ck-pica{from{transform:rotate(-5deg)}to{transform:rotate(0deg)}}
+  @keyframes ck-amasa{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+  @keyframes ck-masa{from{transform:scaleY(1)}to{transform:scaleY(.88)}}
+  @keyframes ck-sopla{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+  @keyframes ck-vibra{from{transform:translateX(-1px)}to{transform:translateX(1px)}}
+  @keyframes ck-brasa{from{opacity:1}to{opacity:.5}}
+  @keyframes ck-vapor{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-10px)}}
+  @keyframes ck-burbuja{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.3)}}
+  @keyframes ck-voltea{0%,55%,100%{transform:translateY(0) scaleY(1)}78%{transform:translateY(-12px) scaleY(.2)}}
+  @keyframes ck-gota{0%{opacity:0;transform:translateY(-4px)}25%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+  @keyframes ck-cae{0%{opacity:0;transform:translateY(-4px)}20%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+  @keyframes ck-corazon{0%{opacity:0;transform:translateY(6px)}25%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+  @keyframes ck-reloj{to{transform:rotate(360deg)}}
+
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}
   @keyframes glosa-entra{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

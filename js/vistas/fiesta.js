@@ -2,7 +2,7 @@
 // La música la genera el teléfono (js/musica.js) y el movimiento vive en assets/animaciones/animaciones.css.
 import { estado, guardar, u, nat, rachaVigente } from '../state.js';
 import { ROPAS, INSTRUMENTOS, limpiar, svgPersonaje } from '../mipersonaje.js';
-import { TONADAS, tocar, parar } from '../musica.js';
+import { TONADAS, tonadasAparte, musicaValida, tocar, parar } from '../musica.js';
 import { darVida } from '../../assets/animaciones/mipersonaje.js';
 import { sinMovimiento } from '../../assets/animaciones/personajes.js';
 import { esc } from '../util.js';
@@ -26,8 +26,8 @@ export async function montar(main) {
   const nuevos = actualizarLugares(S), llego = actualizarMusicos(S).length > 0; if (nuevos.length || llego) guardar();
   const quinto = hayGuitarron(S);                                          // con el guitarrón la banda es de cinco
   let escenario = lugarValido(S); const ganados = new Set(lugaresGanados(S));
-  const aparte = TONADAS.filter((t) => t.de || (t.lugar && ganados.has(t.lugar)));      // la música que se escoge aparte: las melodías antiguas y la canción de cada lugar ganado
-  let musica = aparte.some((t) => t.id === S.fiesta?.musica) ? S.fiesta.musica : '';
+  const aparte = tonadasAparte([...ganados]);                              // la música que se escoge aparte: las melodías antiguas y la canción de cada lugar ganado
+  let musica = musicaValida(S.fiesta?.musica, [...ganados]);
   const recuerda = () => { S.fiesta = { ...S.fiesta, baile, musica, escenario }; guardar(); };
   const tonada = () => (musica ? TONADAS.find((t) => t.id === musica) : TONADAS.find((t) => t.baile === baile)), elBaile = () => BAILES.find((b) => b.id === baile);
   const musico = ([instr, cuerpo, piel, peinado]) => svgPersonaje({ ropa: 'mariachi', cuerpo, piel, peinado }, { ancho: 74, etiqueta: esc(L(INSTRUMENTOS.find((i) => i.id === instr))), instrumento: instr });

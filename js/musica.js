@@ -51,6 +51,11 @@ export const TONADAS = [
     ] },
 ];
 
+/** La música que se escoge aparte de la del baile: las melodías antiguas (siempre) y la canción de cada lugar que ya se ganó. `ganados` es la lista de lugares ganados. */
+export const tonadasAparte = (ganados) => { const g = Array.isArray(ganados) ? ganados : []; return TONADAS.filter((t) => t.de || (t.lugar && g.includes(t.lugar))); };
+/** La música guardada, si todavía se puede escoger; si no, '' (la de Granma, según el baile). */
+export const musicaValida = (id, ganados) => (tonadasAparte(ganados).some((t) => t.id === id) ? id : '');
+
 const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 /** «A4» → 440 Hz. */
 export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };

@@ -166,17 +166,23 @@ test('patio de Granma: se gana con 2 recetas terminadas, se queda, es dibujo pro
   assert.equal((svg.match(/<svg/g) || []).length, 1); assert.equal((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, 'los grupos abren y cierran parejo');
   for (const id of ['pt-cielo', 'pt-barda', 'pt-piso']) assert.ok(svg.includes(`id="${id}"`) && svg.includes(`url(#${id})`), `degradado ${id} propio (no choca con los de la plaza ni la feria)`);
   for (const [, o] of svg.matchAll(/class="humo h\d"[^>]*opacity="([^"]+)"/g)) assert.ok(+o >= 0.4, 'quieto, el humo se ve');
-  // lo de enfrente no se encima con la banda: las macetas quedan de y = 278 para abajo (el dibujo mide 330)
-  assert.ok(svg.includes('translate(34 328)') && svg.includes('translate(326 328)'));
+  // lo de enfrente no se encima con la banda: las macetas y el anafre se apoyan en y = 328 (el dibujo mide 330) y el humo sale del comal del frente, de y = 262 para abajo
+  for (const x of [34, 68, 292, 336]) assert.ok(svg.includes(`<g class="maceta" transform="translate(${x} 328)">`), `algo del frente en x = ${x}`);
+  for (const [, x, y] of svg.matchAll(/class="humo h\d" d="M(\d+) (\d+)q/g)) assert.ok(+x >= 325 && +x <= 350 && +y - 14 >= 262 && +y <= 292, `voluta en (${x}, ${y}): sobre el comal del frente`);
+  // la ropa del centro del tendedero es la corta (calcetines y paliacate), para no encimarse con los sombreros grandes
+  const orden = [...svg.matchAll(/<g class="prenda p\d">(.{0,240})/g)].map(([, d]) => (d.startsWith('<g><rect') ? 'sarape' : d.includes('M-11 0h22') ? 'blusa' : d.includes('translate(-6 0)') ? 'calcetines' : d.includes('width="19" height="18"') ? 'paliacate' : d.includes('M-6 0h12l1 8h6') ? 'delantal' : '?'));
+  assert.deepEqual(orden, ['blusa', 'sarape', 'calcetines', 'paliacate', 'delantal']);
   const css = leer('assets/animaciones/animaciones.css'), ini = css.indexOf('prefers-reduced-motion:no-preference'), fin = css.indexOf('@media (prefers-reduced-motion:reduce)'), mov = css.slice(ini, fin);
   for (const sel of ['.prenda', '.copa', '.humo']) {
     const usos = [...css.matchAll(new RegExp(`\\${sel}(?![a-z-])`, 'g'))]; assert.ok(usos.length >= 1, `${sel} tiene su movimiento`);
     for (const u of usos) { assert.ok(u.index > ini && u.index < fin, `${sel}: solo dentro de «movimiento permitido»`); assert.equal(css.slice(u.index - 16, u.index), '.fiesta.tocando ', `${sel}: solo se mueve mientras suena la música`); }
   }
   assert.ok(css.includes('@keyframes mp-prenda{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}') && css.includes('@keyframes mp-copa{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}'), 'vaivén corto y parejo');
-  const humo = /@keyframes mp-humo\{(.*?\})\}/.exec(css)[1]; assert.ok(/opacity:0;transform:translateY\(8px\)/.test(humo) && /100%\{opacity:0;transform:translateY\(-12px\)\}/.test(humo), 'el humo sube y se deshace');
+  const humo = /@keyframes mp-humo\{(.*?\})\}/.exec(css)[1]; assert.ok(/0%\{opacity:0;transform:translateY\(6px\)\}/.test(humo) && /100%\{opacity:0;transform:translateY\(-8px\)\}/.test(humo), 'el humo sube y se deshace');
+  const patio = css.slice(css.indexOf('El patio de Granma'), css.indexOf('@keyframes mp-humo')); assert.ok(!patio.includes('var(--t'), 'el aire del patio no depende del tempo: cambiar de tonada no hace brincar nada');
+  assert.ok(/\.prenda\{[^}]*animation:mp-prenda 2s ease-in-out -1s infinite alternate/.test(css) && /\.copa\{[^}]*animation:mp-copa 4\.2s ease-in-out -2\.1s infinite alternate/.test(css), 'el vaivén arranca en el centro (retraso de media vuelta)');
   for (const k of ['mp-prenda', 'mp-copa', 'mp-humo']) { const cuerpo = new RegExp(`@keyframes ${k}\\{(.*?\\})\\}`).exec(css)[1]; for (const [, prop] of cuerpo.matchAll(/([a-z-]+):/g)) assert.ok(['transform', 'opacity'].includes(prop), `${k}: solo transform y opacity (no ${prop})`); }
-  assert.ok(/\.fiesta\.tocando \.humo\{[^}]*linear infinite/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*ease-in-out infinite alternate/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*transform-origin:50% 0/.test(css), 'la ropa cuelga de su pinza; el humo sube parejo');
+  assert.ok(/\.fiesta\.tocando \.humo\{[^}]*mp-humo 3\.6s linear [^};]*infinite\}/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*ease-in-out [^};]*infinite alternate\}/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*transform-origin:50% 0/.test(css), 'la ropa cuelga de su pinza; el humo sube parejo');
   const app = leer('css/app.css'); assert.ok(app.includes('.fiesta-patio') && app.includes('[data-escenario="patio"]'), 'el dibujo cubre el escenario');
 });
 
@@ -188,6 +194,11 @@ test('canción del patio: propia, bien medida, llega con el patio y solo se ofre
   const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `pico de ${p.toFixed(2)}`);
   for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.equal(TONADAS.filter((x) => x.baile === b).length, 1, `la música de ${b} sigue siendo una sola`);
   const c = CREDITOS.find((x) => x.id === 'patio-granma'); assert.ok(/original/i.test(c.origen.es) && /no paga regalías/.test(c.estatus.es), 'su crédito dice que es propia');
-  const vista = leer('js/vistas/fiesta.js'); assert.ok(vista.includes('t.de || (t.lugar && ganados.has(t.lugar))') && vista.includes("aparte.some((t) => t.id === S.fiesta?.musica)"), 'solo se ofrece (y solo se recuerda) si el lugar ya se ganó');
-  assert.ok(!/TONADAS\.filter\(\(t\) => t\.de\)\.map/.test(vista), 'la lista de música sale de «aparte»');
+  const { tonadasAparte, musicaValida } = await import('../js/musica.js'), antiguas = ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio'];
+  assert.deepEqual(tonadasAparte(['salon']).map((x) => x.id), antiguas, 'sin el patio no se ofrece su canción'); assert.deepEqual(tonadasAparte(['salon', 'plaza', 'feria']).map((x) => x.id), antiguas);
+  assert.deepEqual(tonadasAparte(['salon', 'patio']).map((x) => x.id), ['patio-granma', ...antiguas], 'con el patio ganado, sí');
+  for (const raro of [undefined, null, 'patio', 7, {}]) assert.deepEqual(tonadasAparte(raro).map((x) => x.id), antiguas, 'una lista dañada no la regala ni rompe');
+  assert.equal(musicaValida('patio-granma', ['salon']), '', 'guardada sin haberlo ganado: vuelve a la de Granma'); assert.equal(musicaValida('patio-granma', ['salon', 'patio']), 'patio-granma'); assert.equal(musicaValida('olas-rosas', []), 'olas-rosas');
+  for (const raro of [undefined, null, '', 'jarabe-granma', 'no-existe', 5]) assert.equal(musicaValida(raro, ['salon', 'patio']), '', 'solo vale lo que se escoge aparte');
+  const vista = leer('js/vistas/fiesta.js'); assert.ok(vista.includes('tonadasAparte([...ganados])') && vista.includes('musicaValida(S.fiesta?.musica, [...ganados])') && vista.includes('${aparte.map((t) =>'), 'la pantalla usa esas dos funciones');
 });

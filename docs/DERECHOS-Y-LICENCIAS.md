@@ -99,7 +99,7 @@ Regla que se sigue: en México el derecho de autor dura la vida del autor más 1
 | Alicia | «Alicia en el país de las maravillas», 1865 | Lewis Carroll (†1898) |
 | Pinocho | «Las aventuras de Pinocho», 1883 | Carlo Collodi (†1890) |
 
-Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina queda pendiente de decisión del dueño. Esto no es asesoría legal: conviene que un abogado lo confirme.
+Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina entró en dic 2026 por decisión del dueño, con estilo festivo: la tradición viene del grabado de José Guadalupe Posada (†1913); el dibujo es propio y no copia el mural de Rivera. Esto no es asesoría legal: conviene que un abogado lo confirme.
 
 ## Fiesta con mariachi: música, instrumentos y bailes
 - **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías.

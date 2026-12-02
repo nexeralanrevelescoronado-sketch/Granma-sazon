@@ -15,7 +15,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   const enlace = pg.locator('a[href="#/personaje"]').first(); ok((await enlace.boundingBox()).height >= 44, 'perfil: botón «Mi personaje» de ≥ 44 px');
   await enlace.click(); await pg.waitForSelector('.pj-dibujo svg');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde horizontal');
-  ok(await pg.locator('.opc.bloq').count() === 17 && await pg.locator('[data-ropa]').count() === 1 && await pg.locator('.ropas svg').count() === 18, 'al empezar: 1 prenda lista y 17 por ganar, cada una con su miniatura y cómo se gana');
+  ok(await pg.locator('.opc.bloq').count() === 18 && await pg.locator('[data-ropa]').count() === 1 && await pg.locator('.ropas svg').count() === 19, 'al empezar: 1 prenda lista y 18 por ganar, cada una con su miniatura y cómo se gana');
   ok(/Gana 5 loterías · 0 \/ 5/.test(await pg.locator('.ropas').first().textContent()) && /Charro|charro/.test(await pg.locator('.ropas').first().textContent()) && /mariachi/i.test(await pg.locator('.ropas').first().textContent()), 'charro y mariachi están, y lo bloqueado dice cuánto llevas');
   ok(await pg.locator('[data-estreno]').isHidden() && await pg.locator('.pj-ops[role="group"]:not([aria-label])').count() === 0, 'sin ropa nueva no hay aviso, y cada grupo de opciones tiene nombre');
   const chicos = await pg.evaluate(() => [...document.querySelectorAll('.opc')].filter((x) => { const r = x.getBoundingClientRect(); return r.height < 44 || r.width < 44; }).length); ok(chicos === 0, 'todas las opciones miden ≥ 44 px');
@@ -36,9 +36,9 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   await pg.click('[data-ropa="sombrero"]'); ok(await pg.locator('[data-ropa="sombrero"][aria-pressed="true"]').count() === 1 && /Sombrero de palma/.test(await pg.locator('.pj-nombre').textContent()), 'se puede vestir una prenda ganada y el nombre cambia');
   ok(await pg.evaluate(() => document.activeElement?.dataset?.ropa === 'sombrero'), 'el foco se queda en la prenda elegida');
   // Todo ganado: los disfraces de cuento dicen de dónde vienen
-  await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ xp: 1000, racha: { n: 7, ultimo: new Date().toLocaleDateString('sv') }, loteria: { nivel: 5, ganadas: 10, jugadas: 10, malas: 0 }, recetas: { a: { hecha: true }, b: { hecha: true }, c: { hecha: true } }, caps: { a: { hecho: true }, b: { hecho: true }, c: { hecho: true }, d: { hecho: true }, e: { hecho: true }, f: { hecho: true } }, consejos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])) }));
+  await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ xp: 1000, racha: { n: 7, ultimo: new Date().toLocaleDateString('sv') }, loteria: { nivel: 5, ganadas: 10, jugadas: 10, malas: 0 }, recetas: { a: { hecha: true }, b: { hecha: true }, c: { hecha: true }, d: { hecha: true }, e: { hecha: true } }, caps: { a: { hecho: true }, b: { hecho: true }, c: { hecho: true }, d: { hecho: true }, e: { hecho: true }, f: { hecho: true } }, consejos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])) }));
   await pg.reload(); await pg.waitForSelector('.pj-dibujo svg');
-  ok(await pg.locator('[data-ropa]').count() >= 17, 'con todo ganado se pueden vestir los trajes');
+  ok(await pg.locator('[data-ropa]').count() >= 18, 'con todo ganado se pueden vestir los trajes');
   await pg.click('[data-ropa="charro"]'); if (carpeta) await pg.screenshot({ path: join(carpeta, `personaje-charro-${nombre}.png`) });
   await pg.click('[data-ropa="quijote"]'); ok(/dominio público.*Cervantes/.test(await pg.locator('.pj-nombre').textContent()), 'Don Quijote dice que es de dominio público y de quién es la novela');
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'sin desborde con todo ganado');

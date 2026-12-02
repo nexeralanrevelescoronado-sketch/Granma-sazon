@@ -7,6 +7,7 @@
 import { writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ESTADOS_GRANMA, CARAS, POSES, EXTRAS, cuerpoBase, cabeza as granmaCabeza, lentes as granmaLentes } from '../js/granma.js';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'personajes');
 mkdirSync(OUT, { recursive: true });
 for (const f of readdirSync(OUT)) if (f.endsWith('.svg')) unlinkSync(join(OUT, f));
@@ -15,58 +16,13 @@ const C = { terracota:'#C8553D', olla:'#F2A93B', crema:'#FFF1DC', verde:'#2E8B83
 const svg = (vb, body, titulo, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" role="img" aria-label="${titulo}"><title>${titulo}</title>${extra}${body}</svg>\n`;
 const brazo = (d, col, w = 24) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const mano = (x, y, col, r = 11) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}"/>`;
-const corazon = (x, y, s, col = '#E0568C') => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 5 C-10 -3 -9 -11 -4 -11 C-1.5 -11 0 -9 0 -8 C0 -9 1.5 -11 4 -11 C9 -11 10 -3 0 5Z" fill="${col}"/>`;
 // Animación de hablar: dos bocas que se alternan. Dentro del propio SVG: no requiere JS ni audio.
 const ESTILO_HABLA = `<style>.ma{animation:ma .46s steps(1,end) infinite}.mb{animation:mb .46s steps(1,end) infinite}@keyframes ma{0%{opacity:1}45%{opacity:0}100%{opacity:0}}@keyframes mb{0%{opacity:0}45%{opacity:1}100%{opacity:1}}@media (prefers-reduced-motion:reduce){.ma{animation:none;opacity:1}.mb{display:none}}</style>`;
 
 /* ================= GRANMA ================= */
-const G = { piel:'#B97A56', pielSombra:'#A06644', pelo:'#F1EEE9', peloSombra:'#D8D3CB', vestido:C.verde, rebozo:'#B8322A', dalia:'#E0568C', armazon:'#8A6A55' };
-const cuchara = (x, y, largo = 60, ang = 0) => `<g transform="rotate(${ang} ${x} ${y})"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + largo}" stroke="#A9743F" stroke-width="6" stroke-linecap="round"/><ellipse cx="${x}" cy="${y - 4}" rx="9" ry="14" fill="#B9834B" stroke="#8D5F31" stroke-width="2"/></g>`;
-const granmaCuerpo = (pose) => {
-  const base = `
-  <path d="M58 320 L70 176 Q120 152 170 176 L182 320 Z" fill="${G.vestido}"/>
-  <path d="M88 192 L152 192 L162 320 L78 320 Z" fill="#FBE3BE" stroke="#D9B98A" stroke-width="3"/>
-  <path d="M88 192 H152" stroke="#E5D2B3" stroke-width="3"/>
-  <g transform="translate(120 250)"><circle r="3" fill="${C.olla}"/>${[0,72,144,216,288].map(a=>`<ellipse cx="0" cy="-7" rx="3.4" ry="5.2" fill="#E0568C" transform="rotate(${a})"/>`).join('')}<path d="M0 8 q-9 8 -16 4 q6 -8 16 -4z" fill="#2E8B83"/></g>
-  <path d="M60 180 Q120 150 180 180 L190 240 Q152 222 120 258 Q88 222 50 240 Z" fill="${G.rebozo}"/>
-  <path d="M52 236 Q88 220 120 256 Q152 220 188 236" fill="none" stroke="${C.olla}" stroke-width="6" stroke-linecap="round"/>
-  <path d="M58 204 Q120 176 182 204" fill="none" stroke="${C.olla}" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/>`;
-  const poses = {
-    contenta: brazo('M68 186 Q52 234 60 266', G.vestido) + mano(60, 272, G.piel) + brazo('M172 186 Q188 234 180 266', G.vestido) + mano(180, 272, G.piel) + cuchara(180, 266, 44, 0),
-    hablando: brazo('M68 186 Q52 234 60 266', G.vestido) + mano(60, 272, G.piel) + brazo('M172 186 Q208 176 200 134', G.vestido) + mano(200, 126, G.piel, 12) + cuchara(200, 90, 36, 0),
-    carinosa: brazo('M68 188 Q70 228 106 220', G.vestido) + brazo('M172 188 Q170 228 134 220', G.vestido) + mano(108, 216, G.piel) + mano(132, 216, G.piel) + corazon(120, 204, 1.2),
-    pensando: brazo('M172 188 Q188 234 180 266', G.vestido) + mano(180, 272, G.piel) + cuchara(180, 266, 44, 0) + brazo('M68 188 Q40 218 76 194 Q100 176 112 160', G.vestido, 22) + mano(112, 154, G.piel, 12),
-    aplaudiendo: `<g id="chispas"><line x1="58" y1="156" x2="48" y2="146" stroke="${C.olla}" stroke-width="4" stroke-linecap="round"/><line x1="182" y1="156" x2="192" y2="146" stroke="${C.olla}" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="172" x2="120" y2="160" stroke="${C.olla}" stroke-width="4" stroke-linecap="round"/></g>`
-      + cuchara(150, 218, 50, -8) + `<g id="aplauso">` + brazo('M68 188 Q70 228 108 218', G.vestido) + brazo('M172 188 Q170 228 132 218', G.vestido) + mano(110, 216, G.piel) + mano(130, 216, G.piel) + `</g>`,
-  };
-  return base + poses[pose];
-};
-const gOjo = (cx, dx = 0, dy = 0) => `<ellipse cx="${cx + dx}" cy="${108 + dy}" rx="8.5" ry="10.5" fill="#3A2417"/><circle cx="${cx + dx + 3}" cy="${103 + dy}" r="3.4" fill="#fff"/><circle cx="${cx + dx - 3}" cy="${113 + dy}" r="1.6" fill="#fff"/>`;
-const gCerrado = (cx) => `<path d="M${cx - 10} 110 Q${cx} 98 ${cx + 10} 110" fill="none" stroke="${C.cafe}" stroke-width="3.6" stroke-linecap="round"/><path d="M${cx - 10} 110 l-3 3 M${cx + 10} 110 l3 3" stroke="${C.cafe}" stroke-width="2.4" stroke-linecap="round"/>`;
-const gCejaArq = (cx, dy = 0) => `<path d="M${cx - 11} ${86 + dy} Q${cx} ${80 + dy} ${cx + 11} ${86 + dy}" fill="none" stroke="${G.peloSombra}" stroke-width="3" stroke-linecap="round"/>`;
-const gBocaCerrada = `<path d="M106 137 Q120 151 134 137" fill="none" stroke="#7A2E2E" stroke-width="3.6" stroke-linecap="round"/>`;
-const gBocaAbierta = `<path d="M106 135 Q120 160 134 135 Z" fill="#7A2A2A"/><path d="M112 148 Q120 155 128 148 Q120 144 112 148Z" fill="#E88A8A"/>`;
-const par = (cerrada, abierta) => `<g class="ma">${cerrada}</g><g class="mb" opacity="0">${abierta}</g>`;
-const GRANMA_ESTADOS = {
-  contenta: { pose: 'contenta', ojos: gOjo(98) + gOjo(142), boca: par(gBocaCerrada, gBocaAbierta) },
-  hablando: { pose: 'hablando', ojos: gOjo(98) + gOjo(142) + gCejaArq(98, -2) + gCejaArq(142, -2), boca: par(gBocaCerrada, gBocaAbierta), estilo: ESTILO_HABLA },
-  carinosa: { pose: 'carinosa', ojos: gCerrado(98) + gCerrado(142), boca: par(gBocaCerrada, gBocaAbierta), extra: corazon(56, 66, 1.3) + corazon(186, 50, 1.6) + corazon(196, 84, 1) },
-  pensando: { pose: 'pensando', ojos: gOjo(98, 3, -4) + gOjo(142, 3, -4) + `<path d="M86 84 Q98 74 110 80" fill="none" stroke="${G.peloSombra}" stroke-width="3" stroke-linecap="round"/><path d="M132 86 Q144 84 154 88" fill="none" stroke="${G.peloSombra}" stroke-width="3" stroke-linecap="round"/>`, boca: par(`<path d="M110 140 Q122 135 132 142" fill="none" stroke="#7A2E2E" stroke-width="3.6" stroke-linecap="round"/>`, gBocaAbierta), extra: `<circle cx="190" cy="56" r="4" fill="#C9B9A4"/><circle cx="200" cy="42" r="6" fill="#C9B9A4"/><circle cx="214" cy="24" r="9" fill="#C9B9A4"/>` },
-  aplaudiendo: { pose: 'aplaudiendo', ojos: gCerrado(98) + gCerrado(142), boca: par(gBocaAbierta, gBocaAbierta) },
-};
-const granmaCabeza = () => `
-  <rect x="104" y="150" width="32" height="30" rx="9" fill="${G.pielSombra}"/>
-  <circle cx="120" cy="30" r="23" fill="${G.pelo}" stroke="${G.peloSombra}" stroke-width="2"/>
-  <ellipse cx="120" cy="92" rx="68" ry="62" fill="${G.pelo}"/>
-  <circle cx="62" cy="110" r="10" fill="${G.piel}"/><circle cx="178" cy="110" r="10" fill="${G.piel}"/>
-  <circle cx="61" cy="121" r="3.2" fill="${C.olla}"/><circle cx="179" cy="121" r="3.2" fill="${C.olla}"/>
-  <ellipse cx="120" cy="104" rx="58" ry="54" fill="${G.piel}"/>
-  <path d="M62 98 Q62 50 120 48 Q178 50 178 98 Q152 70 120 70 Q88 70 62 98 Z" fill="${G.pelo}"/>
-  <path d="M86 70 Q120 58 154 70" fill="none" stroke="${G.peloSombra}" stroke-width="2.5" stroke-linecap="round"/>
-  <circle cx="84" cy="128" r="10" fill="#E88A8A" opacity=".55"/><circle cx="156" cy="128" r="10" fill="#E88A8A" opacity=".55"/>
-  <path d="M117 118 Q119 126 125 126" fill="none" stroke="${G.pielSombra}" stroke-width="2.6" stroke-linecap="round"/>
-  <g transform="translate(150 30)">${[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-11" rx="6.5" ry="11" fill="${G.dalia}" stroke="#C03F74" stroke-width="1.2" transform="rotate(${a})"/>`).join('')}<circle r="6" fill="${C.olla}"/></g>`;
-const granmaLentes = `<circle cx="98" cy="108" r="21" fill="#fff" fill-opacity=".14" stroke="${G.armazon}" stroke-width="2.6"/><circle cx="142" cy="108" r="21" fill="#fff" fill-opacity=".14" stroke="${G.armazon}" stroke-width="2.6"/><path d="M118 106 Q120 102 122 106" fill="none" stroke="${G.armazon}" stroke-width="2.6"/>`;
+// El dibujo de Granma vive en js/granma.js (lo comparte con la Granma que cocina): aquí solo se arma cada estado.
+const GRANMA_ESTADOS = Object.fromEntries(ESTADOS_GRANMA.map((e) => [e, { pose: e, ojos: CARAS[e].ojos, boca: CARAS[e].boca, extra: EXTRAS[e] || '', estilo: e === 'hablando' ? ESTILO_HABLA : '' }]));
+const granmaCuerpo = (pose) => cuerpoBase() + POSES[pose]();
 
 /* ================= ABUELO ================= */
 const A = { piel:'#8E5A3C', pielSombra:'#774A31', blanco:'#F4F1EC', chaleco:'#5F7C8C', camisa:'#F3EAD8', sarape:C.terracota, baston:'#8B5A2B', paja:'#E3C07A', pajaSombra:'#C9A25C', banda:'#6B3F22' };
@@ -98,6 +54,7 @@ const aCerrado = (cx) => `<path d="M${cx - 9} 101 Q${cx} 94 ${cx + 9} 101" fill=
 const aCejas = (dyL = 0, dyR = 0) => `<path d="M86 ${88 + dyL} Q100 ${82 + dyL} 114 ${88 + dyL}" fill="none" stroke="${A.blanco}" stroke-width="10" stroke-linecap="round"/><path d="M126 ${88 + dyR} Q140 ${82 + dyR} 154 ${88 + dyR}" fill="none" stroke="${A.blanco}" stroke-width="10" stroke-linecap="round"/>`;
 const aBocaSeria = `<path d="M109 139 H131" stroke="#3D2412" stroke-width="3.6" stroke-linecap="round"/>`;
 const aBocaAbierta = `<ellipse cx="120" cy="141" rx="8" ry="5.5" fill="#3D1F10"/>`;
+const par = (cerrada, abierta) => `<g class="ma">${cerrada}</g><g class="mb" opacity="0">${abierta}</g>`;
 const ABUELO_ESTADOS = {
   serio: { pose: 'serio', ojos: aPunto(100) + aPunto(140) + aCejas(), boca: par(aBocaSeria, aBocaAbierta) },
   hablando: { pose: 'hablando', ojos: aPunto(100) + aPunto(140) + aCejas(-2, -2), boca: par(aBocaSeria, aBocaAbierta), estilo: ESTILO_HABLA },

@@ -861,3 +861,19 @@ test('lotería: las cartas son de CSS, listas para ilustración, con movimiento 
   assert.ok(/prefers-reduced-motion:no-preference\)\{\s*\.cantada \.carta\{animation:carta-entra 240ms/.test(bloque), 'la entrada de la carta solo corre con movimiento permitido y dura ≤ 300 ms');
   assert.ok(!/infinite|transition:\s*all|box-shadow [0-9.]+m?s|scale\(0\)/.test(bloque), 'nada en bucle, sin «transition: all», sin animar sombras ni escalar desde 0');
 });
+
+test('Granma nueva (dic 2026): más llenita y tierna, una sola para toda la app; los SVG salen de js/granma.js', async () => {
+  const g = await import('../js/granma.js');
+  assert.deepEqual(g.ESTADOS_GRANMA, ['contenta', 'hablando', 'carinosa', 'pensando', 'aplaudiendo']);
+  for (const e of g.ESTADOS_GRANMA) {
+    const t = leer(`assets/personajes/granma-${e}.svg`);
+    assert.ok(t.includes(g.cuerpoBase()) && t.includes(g.cabeza()) && t.includes(g.POSES[e]()) && t.includes(g.CARAS[e].ojos), `granma-${e}.svg está al día con js/granma.js (corre «npm run personajes»)`);
+    assert.ok(!/NaN|undefined/.test(t), e);
+  }
+  // llenita: el vestido ocupa casi todo el ancho del lienzo (antes medía 124 de 240) y los brazos son gruesos
+  const [, x1, x2] = /<path d="M(\d+) 320 C[^Z]*? (\d+) 320 Z" fill="#2E8B83"/.exec(g.cuerpoBase()); assert.ok(+x2 - +x1 >= 180, `cuerpo ancho (${+x2 - +x1})`);
+  assert.ok(g.brazo('M0 0').includes('stroke-width="30"'), 'brazos llenitos');
+  // tierna: cachetes grandes, hoyuelos, patitas de gallo y papada suave
+  assert.ok((g.cabeza().match(/r="13" fill="#E88A8A"/g) || []).length === 2, 'cachetes'); assert.ok(g.CARAS.contenta.boca.includes('M100 136 q-3 3 -1 7'), 'hoyuelos'); assert.ok(g.CARAS.contenta.ojos.includes('M73 105 l-5 -2'), 'patitas de gallo'); assert.ok(g.cabeza().includes('M101 157 Q120 165 139 157'), 'papada');
+  assert.ok(leer('scripts/gen-personajes.mjs').includes("from '../js/granma.js'") && !/const granmaCabeza = \(\) =>/.test(leer('scripts/gen-personajes.mjs')), 'el generador no trae otra Granma aparte');
+});

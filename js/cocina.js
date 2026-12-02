@@ -25,38 +25,51 @@ export const ACCIONES = [
 // Las palabras de cada acción (sin acentos; se busca el inicio de la palabra). Gana la que aparece primero en el paso.
 // Se cuidan las que engañan: «la cocina» y «papel de cocina» no son cocinar, «pasas» no es pasar, «picante» no es picar y «ponche» no es poner.
 const PALABRAS = {
-  picar: ['pica ', 'pical', 'picar ', 'rebana', 'corta', 'trocea', 'desvena', 'pela', 'deshebra', 'desmenuza', 'ralla', 'abre'],
+  picar: ['pica ', 'pical', 'picar ', 'rebana', 'corta', 'trocea', 'desvena', 'pela', 'deshebra', 'desmenuza', 'ralla ', 'rallar', 'abre', 'quita la cascara'],
   lavar: ['lava', 'enjuaga', 'escurr', 'cuela', 'desinfecta', 'colador', 'coladera'],
   licuar: ['licua'],
   moler: ['muel', 'machaca', 'martaja', 'tritura', 'aplasta'],
   batir: ['bate'],
   amasar: ['amasa', 'forma ', 'tortea', 'extiende', 'palmea', 'aplana', 'divide', 'estira'],
-  armar: ['arma', 'rellena', 'unta', 'enrolla', 'dobla', 'envuelve', 'acomoda', 'cubre', 'bana', 'reparte'],
+  armar: ['arma', 'rellena', 'unta', 'enrolla', 'dobla', 'envuelve', 'acomoda', 'bana', 'reparte'],
   freir: ['frie', 'dora', 'sofrie', 'acitrona', 'saltea', 'capea'],
-  tostar: ['tuesta', 'asa'],
-  hornear: ['hornea', 'engrasa'],
+  tostar: ['tuesta', 'asa', 'flama'],
+  hornear: ['hornea'],
   menear: ['mezcla', 'mueve', 'revuelve', 'menea', 'incorpora', 'sazona', 'disuelve'],
   agregar: ['agrega', 'anade', 'suma', 'echa', 'vierte', 'pon ', 'ponl', 'espolvorea', 'regresa', 'mete', 'integra'],
   calentar: ['calienta', 'hierv', 'cuece', 'cocina', 'baja', 'sube', 'prende'],
-  esperar: ['deja', 'tapa', 'reposa', 'remoja', 'espera', 'enfria', 'refrigera', 'apaga', 'retira', 'saca', 'quita'],
+  esperar: ['deja', 'reposa', 'remoja', 'espera', 'enfria', 'refrigera'],
   servir: ['sirve', 'acompana', 'decora', 'adorna', 'disfruta'],
   probar: ['prueba', 'rectifica'],
 };
-const limpio = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+// Palabras flojas: solo deciden (Granma espera) si el paso no trae ninguna de las de arriba. «Quita la canela y bate» es batir; «tapa y hornea» es hornear.
+const FLOJAS = ['tapa', 'apaga', 'retira', 'saca', 'quita', 'cubre'];
+// Y hay verbos que mandan aunque lleguen después de calentar o de agregar: «calienta el aceite y fríe» es freír; «sube el horno y hornea» es hornear; «ponles agua y déjalas remojar» es esperar.
+const MANDAN = [[' frie', 'freir'], [' sofrie', 'freir'], [' hornea', 'hornear'], [' remojar', 'esperar'], [' remojal', 'esperar']];
+const limpio = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 /** La acción de un paso (por su texto en español). Si ninguna palabra aparece, Granma menea la olla. */
 export function accionDePaso(texto) {
-  const t = (' ' + limpio(texto).replace(/[^a-z0-9ñ ]+/g, ' ') + ' ').replace(/\s+/g, ' ').replace(/ (la|de|su|tu|mi|esta) cocina /g, ' '); let mejor = 'menear', donde = Infinity;
+  const t = (' ' + limpio(texto).replace(/[^a-z0-9ñ ]+/g, ' ') + ' ').replace(/\s+/g, ' ').replace(/ (la|de|su|tu|mi|esta) cocina /g, ' '); let mejor = '', donde = Infinity;
   for (const [id, lista] of Object.entries(PALABRAS)) for (const p of lista) { const i = t.indexOf(' ' + p); if (i >= 0 && i < donde) { donde = i; mejor = id; } }
+  if (mejor === 'calentar' || mejor === 'agregar' || !mejor) for (const [p, id] of MANDAN) if (t.includes(p)) return id;
+  if (!mejor) return FLOJAS.some((p) => t.includes(' ' + p)) ? 'esperar' : 'menear';
   return mejor;
 }
 
 const f = (n) => +n.toFixed(1);
 const MADERA = '#D9A45B', BARRO = '#A5522E', BARRO2 = '#8B4A2B', CREMA = '#FFF8EA', AZUL = '#3F6FB5', ROJO = '#D6453D', VERDE = '#4FA35A', AMA = '#FFC933';
 // Brazos: giran sobre su hombro (transform-origin en el propio grupo), así la mano se mueve sin despegarse del cuerpo.
-const brazoD = (d, [x, y], lleva = '', anim = '') => `<g class="ck-brazo${anim ? ' ' + anim : ''}" style="transform-origin:188px 204px">${brazo(d)}${lleva}${mano(x, y)}</g>`;
-const brazoI = (d, [x, y], lleva = '', anim = '') => `<g class="ck-brazo${anim ? ' ' + anim : ''}" style="transform-origin:52px 204px">${brazo(d)}${lleva}${mano(x, y)}</g>`;
-const reposoI = brazoI('M52 204 Q24 244 58 258', [64, 262]), reposoD = brazoD('M188 204 Q216 244 182 258', [176, 262]);
+// La mano se dibuja al final, encima de lo que lleva: `m` es [x, y, giro, tipo] ('abierta' o 'agarra').
+const manoDe = ([x, y, ang = 0, tipo = 'abierta'], lado) => mano(x, y, { ang, tipo, lado });
+const brazoD = (d, m, lleva = '', anim = '') => `<g class="ck-brazo${anim ? ' ' + anim : ''}" style="transform-origin:188px 204px">${brazo(d)}${lleva}${manoDe(m, -1)}</g>`;
+const brazoI = (d, m, lleva = '', anim = '') => `<g class="ck-brazo${anim ? ' ' + anim : ''}" style="transform-origin:52px 204px">${brazo(d)}${lleva}${manoDe(m, 1)}</g>`;
+const reposoI = brazoI('M52 204 Q24 244 58 258', [66, 263, 100]), reposoD = brazoD('M188 204 Q216 244 182 258', [174, 263, -100]);
 const palo = (x1, y1, x2, y2, w = 6, c = '#A9743F') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+/** Hacia dónde apunta lo que se agarra en (x, y) y llega a (tx, ty): el giro que necesita el puño para abrazar ese mango. */
+export const giroDe = (x, y, tx, ty) => f(Math.atan2(tx - x, -(ty - y)) * 180 / Math.PI);
+/** Un mango bien agarrado: va de (x, y), donde lo aprieta la mano, a (tx, ty), y sobresale `cola` por detrás del puño (así se ve que lo abraza y no que lo trae pegado). */
+export function mango(x, y, tx, ty, w = 6, c = '#A9743F', cola = 14) { const L = Math.hypot(tx - x, ty - y) || 1; return palo(f(x - (tx - x) / L * cola), f(y - (ty - y) / L * cola), tx, ty, w, c); }
+const puño = (x, y, tx, ty) => [x, y, giroDe(x, y, tx, ty), 'agarra'];
 const vapor = (x, y, n = 3) => Array.from({ length: n }, (_, i) => `<path class="ck-vapor v${i}" d="M${x + (i - 1) * 13} ${y - (i % 2) * 8}q-5 -6 0 -12t0 -12" stroke="#fff" stroke-width="${f(4 - i * 0.5)}" fill="none" stroke-linecap="round" opacity="${f(0.8 - i * 0.15)}"/>`).join('');
 
 // ---- La cocina: pared, ventana al patio (se ve el limonero), repisa con ollas, reloj, azulejos y la mesa ----
@@ -91,33 +104,33 @@ const cuenco = (x, y, w, c1, c2) => `<path d="M${x - w} ${y - 22}q0 28 ${w} 28t$
 
 /** Lo que cambia en cada acción: qué hay sobre la lumbre, qué hay en la mesa y qué hacen los brazos. */
 const ESCENAS = {
-  picar: () => ({ fuego: olla(), mesa: tabla + `<circle cx="96" cy="258" r="11" fill="${ROJO}"/><path d="M92 249q4 -5 8 0" stroke="${VERDE}" stroke-width="2.600" fill="none" stroke-linecap="round"/>${[[128, 266], [138, 262], [148, 267], [158, 263]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="7" height="6" rx="1.500" fill="${i % 2 ? '#E0685A' : ROJO}"/>`).join('')}`,
-    i: brazoI('M52 204 Q28 246 86 250', [92, 253]), d: brazoD('M188 204 Q218 244 172 246', [166, 248], `<path d="M164 246L120 258l2 7L160 256z" fill="#DDE3E6"/><path d="M122 265L160 256" stroke="#AEB8BD" stroke-width="1.400"/>${palo(160, 250, 176, 246, 7, '#6B4A3A')}`, 'ck-pica') }),
+  picar: () => ({ fuego: olla(), mesa: tabla + `<circle cx="108" cy="257" r="11.500" fill="${ROJO}"/><circle cx="104" cy="253" r="3" fill="#fff" opacity=".3"/><path d="M104 247q4 -5 8 0" stroke="${VERDE}" stroke-width="2.600" fill="none" stroke-linecap="round"/>${[[128, 266], [138, 262], [148, 267], [158, 263]].map(([x, y], i) => `<rect x="${x}" y="${y}" width="7" height="6" rx="1.500" fill="${i % 2 ? '#E0685A' : ROJO}"/>`).join('')}`,
+    i: brazoI('M52 204 Q28 246 80 250', [90, 254, 100]), d: brazoD('M188 204 Q218 240 178 244', puño(170, 246, 122, 261), `<path d="M158 246L120 257l2 8L158 255z" fill="#C6D0D6" stroke="#8E9AA0" stroke-width="1"/><path d="M122 265L158 255" stroke="#F4F7F8" stroke-width="1.600"/>${mango(170, 246, 156, 250.400, 7.500, '#6B4A3A', 13)}`, 'ck-pica') }),
   lavar: () => ({ fuego: olla(true), mesa: `<path d="M70 246h100l-9 32h-82z" fill="#9FB3BD"/><rect x="66" y="242" width="108" height="7" rx="3" fill="#C9D7DE"/><ellipse cx="120" cy="250" rx="46" ry="5" fill="#BFE3F2"/><circle cx="104" cy="249" r="6" fill="${ROJO}"/><circle cx="136" cy="250" r="5.500" fill="${ROJO}"/><path d="M116 250q4 -9 10 -3" stroke="${VERDE}" stroke-width="3" fill="none" stroke-linecap="round"/>${[0, 1, 2].map((i) => `<path class="ck-gota g${i}" d="M${100 + i * 20} 232q-3 5 0 7q3 -2 0 -7z" fill="#7CC4E8"/>`).join('')}`,
-    i: brazoI('M52 204 Q30 240 92 238', [98, 240], '', 'ck-amasa'), d: brazoD('M188 204 Q210 240 148 238', [142, 240], '', 'ck-amasa b') }),
+    i: brazoI('M52 204 Q30 236 90 232', [97, 236, 160], '', 'ck-amasa'), d: brazoD('M188 204 Q210 236 150 232', [143, 236, -160], '', 'ck-amasa b') }),
   licuar: () => ({ fuego: olla(), mesa: `<rect x="74" y="250" width="44" height="24" rx="5" fill="#2E9E8F"/><circle cx="96" cy="262" r="4.500" fill="${CREMA}"/><g class="ck-vibra"><path d="M72 196h48l-5 54h-38z" fill="#E6F4F8" opacity=".85" stroke="#B5CBD3" stroke-width="2"/><path d="M75 222h42l-2.500 28h-37z" fill="#C8372E"/><path class="ck-remolino" d="M82 232q14 -8 28 0" stroke="#F0988A" stroke-width="2.400" fill="none" stroke-linecap="round"/><rect x="68" y="188" width="56" height="9" rx="4" fill="#3A2C26"/></g>`,
-    i: brazoI('M52 204 Q34 176 84 180', [92, 182]), d: brazoD('M188 204 Q206 256 132 260', [126, 262]) }),
+    i: brazoI('M52 204 Q34 172 82 178', [93, 181, 96]), d: brazoD('M188 204 Q206 256 134 260', [125, 262, -98]) }),
   moler: () => ({ fuego: olla(true), mesa: `<path d="M88 276l4 8M152 276l-4 8M120 280v6" stroke="#4A4541" stroke-width="5" stroke-linecap="round"/><path d="M84 246q0 34 36 34t36 -34z" fill="#5E5853"/><ellipse cx="120" cy="246" rx="36" ry="8" fill="#77706A"/><ellipse cx="120" cy="247" rx="29" ry="5.400" fill="#5C8F3A"/><circle cx="110" cy="246" r="2" fill="${ROJO}"/><circle cx="130" cy="248" r="2" fill="${ROJO}"/>`,
-    i: brazoI('M52 204 Q28 244 80 250', [86, 252]), d: brazoD('M188 204 Q214 232 150 226', [144, 226], `<path d="M146 222L126 246" stroke="#6E6660" stroke-width="12" stroke-linecap="round"/>`, 'ck-muele') }),
+    i: brazoI('M52 204 Q28 244 78 250', [87, 254, 100]), d: brazoD('M188 204 Q214 228 154 220', puño(146, 222, 126, 246), mango(146, 222, 126, 246, 12, '#6E6660', 14), 'ck-muele') }),
   batir: () => ({ fuego: olla(true), mesa: cuenco(120, 276, 38, CREMA, '#FFE27A'),
-    i: brazoI('M52 204 Q28 246 78 256', [84, 258]), d: brazoD('M188 204 Q214 228 152 220', [146, 220], `${palo(146, 220, 128, 244, 4, '#9AA5AB')}<ellipse cx="124" cy="249" rx="6" ry="9" fill="none" stroke="#9AA5AB" stroke-width="2" transform="rotate(36 124 249)"/>`, 'ck-bate') }),
+    i: brazoI('M52 204 Q28 246 76 254', [84, 258, 100]), d: brazoD('M188 204 Q214 226 156 216', puño(148, 218, 128, 244), `${mango(148, 218, 128, 244, 4.500, '#9AA5AB', 13)}<ellipse cx="124" cy="249" rx="6" ry="9" fill="none" stroke="#9AA5AB" stroke-width="2" transform="rotate(36 124 249)"/>`, 'ck-bate') }),
   amasar: () => ({ fuego: comal, mesa: tabla + `<g class="ck-masa"><ellipse cx="120" cy="258" rx="30" ry="13" fill="#F3DFAE"/><ellipse cx="112" cy="254" rx="10" ry="3.600" fill="#fff" opacity=".4"/></g>${[0, 1, 2].map((i) => `<ellipse cx="30" cy="${272 - i * 4}" rx="17" ry="4" fill="${i % 2 ? '#EED39A' : '#F3DFAE'}" stroke="#D9BC7C" stroke-width=".8"/>`).join('')}`,
-    i: brazoI('M52 204 Q34 248 98 246', [104, 249], '', 'ck-amasa'), d: brazoD('M188 204 Q206 248 142 246', [136, 249], '', 'ck-amasa b') }),
+    i: brazoI('M52 204 Q34 244 96 240', [104, 246, 150], '', 'ck-amasa'), d: brazoD('M188 204 Q206 244 144 240', [136, 246, -150], '', 'ck-amasa b') }),
   armar: () => ({ fuego: olla(true), mesa: plato(118, 268, 46) + `<ellipse cx="118" cy="265" rx="31" ry="7" fill="#F3DFAE"/><ellipse cx="114" cy="264" rx="15" ry="3.600" fill="#B8322A"/><circle cx="108" cy="263" r="2" fill="${VERDE}"/><circle cx="120" cy="265" r="2" fill="${CREMA}"/>`,
-    i: brazoI('M52 204 Q26 246 66 262', [72, 266]), d: brazoD('M188 204 Q214 240 164 244', [158, 246], `${palo(158, 246, 134, 258)}<ellipse cx="130" cy="260" rx="8" ry="4.500" fill="#B9834B" stroke="#8D5F31" stroke-width="1.600"/>`, 'ck-menea') }),
+    i: brazoI('M52 204 Q26 246 64 260', [73, 265, 100]), d: brazoD('M188 204 Q214 238 168 240', puño(160, 243, 134, 258), `${mango(160, 243, 134, 258)}<ellipse cx="130" cy="260" rx="8" ry="4.500" fill="#B9834B" stroke="#8D5F31" stroke-width="1.600"/>`, 'ck-menea') }),
   freir: () => ({ fuego: '', mesa: '', i: reposoI,
-    d: brazoD('M188 204 Q214 230 240 230', [244, 231], `${palo(244, 231, 266, 233, 7, '#3A2C26')}${sarten}`, 'ck-frie'), frente: vapor(304, 214, 2) }),
+    d: brazoD('M188 204 Q212 228 238 229', puño(246, 231, 266, 233), `${mango(246, 231, 266, 233, 7.500, '#3A2C26', 14)}${sarten}`, 'ck-frie'), frente: vapor(304, 214, 2) }),
   tostar: () => ({ fuego: comal, mesa: plato(96, 270, 34) + `<ellipse cx="96" cy="266" rx="22" ry="5" fill="#F3DFAE"/><ellipse cx="96" cy="262" rx="22" ry="5" fill="#EED39A"/>`, i: reposoI,
-    d: brazoD('M188 204 Q230 208 264 222', [270, 224], '', 'ck-menea'), frente: vapor(304, 222, 2) }),
-  hornear: () => ({ fuego: olla(true), mesa: '', junto: `<g class="ck-charola">${brazo('M52 204 Q30 244 72 244')}${brazo('M188 204 Q210 244 168 244')}<rect x="60" y="240" width="120" height="9" rx="3" fill="#8D9AA1"/><rect x="60" y="246" width="120" height="3" fill="#000" opacity=".15"/>${[80, 106, 132, 158].map((x) => `<ellipse cx="${x}" cy="236" rx="11" ry="7" fill="#E0A458"/><ellipse cx="${x - 3}" cy="233" rx="4" ry="1.800" fill="#F4C987"/>`).join('')}<circle cx="66" cy="246" r="15" fill="${ROJO}"/><circle cx="174" cy="246" r="15" fill="${ROJO}"/><path d="M58 240q8 -5 16 0M166 240q8 -5 16 0" stroke="${CREMA}" stroke-width="2" fill="none"/></g>`, frente: vapor(120, 222, 3) }),
-  menear: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q232 208 258 184', [262, 178], palo(262, 178, 298, 208), 'ck-menea'), frente: vapor(304, 188) }),
-  agregar: () => ({ fuego: olla(), mesa: cuenco(96, 276, 26, '#F7E3B5', '#8FBF5A'), i: brazoI('M52 204 Q26 246 62 258', [68, 262]),
-    d: brazoD('M188 204 Q236 206 272 178', [278, 172], `${[0, 1, 2].map((i) => `<circle class="ck-cae c${i}" cx="${284 + i * 7}" cy="${182 + (i % 2) * 4}" r="2.600" fill="${[VERDE, CREMA, VERDE][i]}"/>`).join('')}`, 'ck-sacude'), frente: vapor(318, 190, 2) }),
-  calentar: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q220 250 238 262', [242, 266], `<g class="ck-sopla" style="transform-origin:244px 266px">${palo(244, 266, 254, 254, 4, '#B98A5A')}<path d="M254 256q-12 -16 4 -28q18 6 14 26q-8 8 -18 2z" fill="#E3C07A" stroke="#C9A25C" stroke-width="1.600"/><path d="M256 252l6 -20M260 254l10 -14" stroke="#C9A25C" stroke-width="1.200"/></g>`), frente: vapor(304, 188) }),
-  esperar: () => ({ fuego: olla(true), mesa: '', i: brazoI('M52 206 Q54 250 102 238', [106, 234]), d: brazoD('M188 206 Q186 250 138 238', [134, 234]), frente: vapor(304, 182, 2), reloj: true }),
-  servir: () => ({ fuego: olla(), mesa: plato(112, 270, 44) + `<ellipse cx="112" cy="268" rx="27" ry="5.600" fill="#B8322A"/><circle cx="104" cy="267" r="2.400" fill="${CREMA}"/><circle cx="120" cy="269" r="2.400" fill="${VERDE}"/>`, i: brazoI('M52 204 Q26 246 60 262', [66, 266]),
-    d: brazoD('M188 204 Q216 226 166 222', [160, 222], `${palo(160, 222, 138, 244, 5, '#8D9AA1')}<path d="M126 242q0 12 12 12t12 -12z" fill="#8D9AA1"/><ellipse cx="138" cy="242" rx="12" ry="3.400" fill="#B8322A"/><circle class="ck-cae c0" cx="130" cy="256" r="2.400" fill="#B8322A"/>`, 'ck-sirve'), frente: vapor(304, 188, 2) }),
-  probar: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q230 222 180 172', [174, 166], `${palo(174, 166, 150, 152)}<ellipse cx="145" cy="150" rx="9" ry="6" fill="#B9834B" stroke="#8D5F31" stroke-width="1.600" transform="rotate(28 145 150)"/>`, 'ck-prueba'),
+    d: brazoD('M188 204 Q228 206 262 220', [272, 225, 104], '', 'ck-menea'), frente: vapor(304, 222, 2) }),
+  hornear: () => ({ fuego: olla(true), mesa: '', junto: `<g>${brazo('M52 204 Q30 244 72 244')}${brazo('M188 204 Q210 244 168 244')}<rect x="60" y="240" width="120" height="9" rx="3" fill="#8D9AA1"/><rect x="60" y="246" width="120" height="3" fill="#000" opacity=".15"/>${[80, 106, 132, 158].map((x) => `<ellipse cx="${x}" cy="236" rx="11" ry="7" fill="#E0A458"/><ellipse cx="${x - 3}" cy="233" rx="4" ry="1.800" fill="#F4C987"/>`).join('')}<circle cx="66" cy="246" r="15" fill="${ROJO}"/><circle cx="78" cy="236" r="6.500" fill="${ROJO}"/><circle cx="174" cy="246" r="15" fill="${ROJO}"/><circle cx="162" cy="236" r="6.500" fill="${ROJO}"/><path d="M57 254q9 5 18 0M165 254q9 5 18 0" stroke="${CREMA}" stroke-width="2.400" fill="none" stroke-linecap="round"/></g>`, frente: vapor(120, 222, 3) }),
+  menear: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q230 206 254 182', puño(262, 178, 298, 208), mango(262, 178, 298, 208), 'ck-menea'), frente: vapor(304, 188) }),
+  agregar: () => ({ fuego: olla(), mesa: cuenco(96, 276, 26, '#F7E3B5', '#8FBF5A'), i: brazoI('M52 204 Q26 246 60 256', [69, 261, 100]),
+    d: brazoD('M188 204 Q234 204 268 178', [279, 174, 156], `${[0, 1, 2].map((i) => `<circle class="ck-cae c${i}" cx="${286 + i * 7}" cy="${188 + (i % 2) * 4}" r="2.600" fill="${[VERDE, CREMA, VERDE][i]}"/>`).join('')}`, 'ck-sacude'), frente: vapor(318, 190, 2) }),
+  calentar: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q220 246 236 258', puño(244, 264, 254, 252), `<g class="ck-sopla" style="transform-origin:244px 264px">${mango(244, 264, 254, 252, 4.500, '#B98A5A', 13)}<path d="M254 254q-12 -16 4 -28q18 6 14 26q-8 8 -18 2z" fill="#E3C07A" stroke="#C9A25C" stroke-width="1.600"/><path d="M256 250l6 -20M260 252l10 -14" stroke="#C9A25C" stroke-width="1.200"/></g>`), frente: vapor(304, 188) }),
+  esperar: () => ({ fuego: olla(true), mesa: '', i: brazoI('M52 206 Q54 250 100 240', [108, 237, 72]), d: brazoD('M188 206 Q186 250 140 240', [132, 237, -72]), frente: vapor(304, 182, 2), reloj: true }),
+  servir: () => ({ fuego: olla(), mesa: plato(112, 270, 44) + `<ellipse cx="112" cy="268" rx="27" ry="5.600" fill="#B8322A"/><circle cx="104" cy="267" r="2.400" fill="${CREMA}"/><circle cx="120" cy="269" r="2.400" fill="${VERDE}"/>`, i: brazoI('M52 204 Q26 246 58 260', [67, 265, 100]),
+    d: brazoD('M188 204 Q216 224 170 218', puño(162, 220, 138, 244), `${mango(162, 220, 138, 244, 5, '#8D9AA1', 13)}<path d="M126 242q0 12 12 12t12 -12z" fill="#8D9AA1"/><ellipse cx="138" cy="242" rx="12" ry="3.400" fill="#B8322A"/><circle class="ck-cae c0" cx="130" cy="256" r="2.400" fill="#B8322A"/>`, 'ck-sirve'), frente: vapor(304, 188, 2) }),
+  probar: () => ({ fuego: olla(), mesa: '', i: reposoI, d: brazoD('M188 204 Q230 222 184 174', puño(176, 167, 150, 152), `${mango(176, 167, 150, 152)}<ellipse cx="145" cy="150" rx="9" ry="6" fill="#B9834B" stroke="#8D5F31" stroke-width="1.600" transform="rotate(28 145 150)"/>`, 'ck-prueba'),
     frente: vapor(304, 188) + `<g transform="translate(196 96) scale(1.300)"><path class="ck-corazon k0" d="M0 5 C-10 -3 -9 -11 -4 -11 C-1.5 -11 0 -9 0 -8 C0 -9 1.5 -11 4 -11 C9 -11 10 -3 0 5Z" fill="${G.dalia}"/></g><g transform="translate(216 70) scale(.9)"><path class="ck-corazon k1" d="M0 5 C-10 -3 -9 -11 -4 -11 C-1.5 -11 0 -9 0 -8 C0 -9 1.5 -11 4 -11 C9 -11 10 -3 0 5Z" fill="${G.dalia}"/></g>` }),
 };
 

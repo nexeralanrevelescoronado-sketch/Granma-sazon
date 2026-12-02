@@ -146,13 +146,14 @@ mark.clave{background:var(--olla);color:var(--cafe);border-radius:6px;padding:0 
 .pasos{list-style:none;padding:0;margin:0;counter-reset:p}
 .paso{display:flex;gap:12px;padding:12px;margin:0 0 10px;border-radius:14px;background:var(--blanco);border:2px solid var(--linea);counter-increment:p}
 .paso.hecho{background:var(--ok-bg);border-color:var(--ok)}
-/* Granma cocinando: la escena del paso que se está viendo, con sus botones (todos de 44 px o más) */
+/* Granma cocinando: la escena del paso que se está viendo, con sus botones (todos de 44 px o más).
+   Los textos de todos los pasos ocupan la misma celda (solo se ve uno): así la tarjeta mide siempre lo del paso más largo y los botones no brincan bajo el dedo. */
 .cocina-caja{padding:0;overflow:hidden;max-width:560px}
 .cocina{line-height:0;background:#FBD9A6}.cocina .ck-svg{display:block;width:100%;height:auto;aspect-ratio:500/358}
-.cocina-pie{margin:0;padding:10px 14px 0}.cocina-txt{margin:0;padding:4px 14px 0;min-height:4.4em}
+.cocina-pie{margin:0;padding:10px 14px 0;min-height:calc(3.2em + 10px)}
+.cocina-txts{display:grid;padding:4px 14px 0}.cocina-txts>p{grid-area:1/1;margin:0;visibility:hidden}.cocina-txts>p.ve{visibility:visible}
 .cocina-botones{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 14px}.cocina-botones .btn{min-height:44px;padding:0 16px;font-size:.95rem;flex:1 1 auto}
 .paso.viendo{border-color:var(--terra-ink);box-shadow:0 0 0 2px var(--terra-ink) inset}
-@media (prefers-reduced-motion:no-preference){.cocina .ck-svg{transition:opacity .18s var(--ease-out)}@starting-style{.cocina .ck-svg{opacity:0}}}
 .paso .num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--terra-ink);color:#fff;display:grid;place-items:center;font-weight:800}
 .paso.hecho .num{background:var(--ok)}
 .paso .txt{flex:1}

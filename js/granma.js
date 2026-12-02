@@ -8,7 +8,18 @@ export const HOMBRO = { i: [52, 204], d: [188, 204] };
 
 /** Un brazo llenito: un trazo grueso con la punta redonda. `d` es el camino del hombro a la muñeca. */
 export const brazo = (d, w = 30) => `<path d="${d}" fill="none" stroke="${G.vestido}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-export const mano = (x, y, r = 13) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${G.piel}"/>`;
+/** Una mano con sus dedos (llenita, de abuelita). (x, y) es el centro de la palma y `ang` la gira (0 = dedos hacia arriba, en grados).
+ *  `tipo`: 'abierta' (palma, cuatro dedos y pulgar) o 'agarra' (puño cerrado sobre un mango que pasa por (x, y) a lo largo de la mano: los cuatro dedos lo abrazan y el pulgar lo aprieta).
+ *  `lado`: 1 o -1, de qué lado queda el pulgar. Lo que se agarra se dibuja ANTES que la mano, para que los dedos queden encima. */
+export function mano(x, y, { ang = 0, tipo = 'abierta', lado = 1 } = {}) {
+  const raya = (d) => `<path d="${d}" fill="none" stroke="${G.pielSombra}" stroke-width="1.1" stroke-linecap="round" opacity=".8"/>`;
+  const dibujo = tipo === 'agarra'
+    // puño: el dorso, cuatro dedos que abrazan el mango (uno sobre otro) y el pulgar acostado encima, apretándolo
+    ? `<rect x="-10.5" y="-12" width="21" height="24" rx="9" fill="${G.piel}"/>${[0, 1, 2, 3].map((i) => `<rect x="-11.5" y="${(-11.6 + i * 5.8).toFixed(1)}" width="23" height="6" rx="3" fill="${G.piel}"/>`).join('')}${raya('M-8 -5.8h16.500M-8 0h16.500M-8 5.8h16.500')}<rect x="-13" y="-17.5" width="8.5" height="18" rx="4.250" fill="${G.piel}" transform="rotate(-68 -8.750 -8.500)"/>${raya('M-12 -9.500q8 4.500 16 -1')}`
+    // mano abierta: palma redonda, cuatro dedos cortos y llenitos, y el pulgar a un lado
+    : `<rect x="-11" y="-8" width="22" height="20" rx="9.500" fill="${G.piel}"/>${[[-11, 7.5], [-5.5, 10.5], [0, 10], [5.5, 7]].map(([fx, h]) => `<rect x="${fx}" y="${-6 - h}" width="5.500" height="${h + 7}" rx="2.750" fill="${G.piel}"/>`).join('')}<rect x="-17.500" y="-6" width="8" height="14.500" rx="4" fill="${G.piel}" transform="rotate(-30 -13.500 3)"/>${raya('M-5.500 -7v-8M0 -7v-9M5.500 -7v-7.500')}`;
+  return `<g transform="translate(${x} ${y}) rotate(${ang}) scale(${lado} 1)">${dibujo}</g>`;
+}
 export const corazon = (x, y, s, col = G.dalia) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 5 C-10 -3 -9 -11 -4 -11 C-1.5 -11 0 -9 0 -8 C0 -9 1.5 -11 4 -11 C9 -11 10 -3 0 5Z" fill="${col}"/>`;
 /** La cuchara de palo: (x, y) es donde la agarra la mano; la pala queda arriba. */
 export const cuchara = (x, y, largo = 60, ang = 0) => `<g transform="rotate(${ang} ${x} ${y})"><line x1="${x}" y1="${y}" x2="${x}" y2="${y + largo}" stroke="#A9743F" stroke-width="6" stroke-linecap="round"/><ellipse cx="${x}" cy="${y - 4}" rx="9" ry="14" fill="#B9834B" stroke="#8D5F31" stroke-width="2"/></g>`;
@@ -67,12 +78,12 @@ export const cara = (estado, attr = 'id') => { const c = CARAS[estado] || CARAS.
 
 /** Los brazos (y lo que traen en las manos) de cada pose de busto. */
 export const POSES = {
-  contenta: () => brazo('M52 204 Q26 252 62 276') + mano(67, 279) + brazo('M188 204 Q214 252 184 272') + cuchara(181, 238, 46, 6) + mano(180, 276),
-  hablando: () => brazo('M52 204 Q32 246 44 278') + mano(45, 286) + brazo('M188 204 Q220 196 212 152') + mano(211, 143) + cuchara(211, 106, 34, 0),
-  carinosa: () => brazo('M52 206 Q54 250 102 236') + brazo('M188 206 Q186 250 138 236') + mano(105, 232) + mano(135, 232) + corazon(120, 216, 1.5),
-  pensando: () => brazo('M188 204 Q208 246 196 278') + mano(195, 286) + cuchara(195, 280, 36, 0) + brazo('M52 206 Q26 240 68 218 Q96 200 106 176', 28) + mano(107, 169),
+  contenta: () => brazo('M52 204 Q26 252 62 276') + mano(68, 281, { ang: 140 }) + brazo('M188 204 Q214 252 182 268') + cuchara(181, 234, 50, 6) + mano(178, 266, { ang: 6, tipo: 'agarra', lado: -1 }),
+  hablando: () => brazo('M52 204 Q32 246 44 276') + mano(45, 286, { ang: 180, lado: -1 }) + brazo('M188 204 Q220 196 212 152') + cuchara(211, 104, 52, 0) + mano(211, 140, { tipo: 'agarra', lado: -1 }),
+  carinosa: () => brazo('M52 206 Q54 250 100 238') + brazo('M188 206 Q186 250 140 238') + mano(104, 234, { ang: 58 }) + mano(136, 234, { ang: -58, lado: -1 }) + corazon(120, 218, 1.5),
+  pensando: () => brazo('M188 204 Q208 246 196 276') + cuchara(195, 248, 52, 0) + mano(195, 284, { tipo: 'agarra', lado: -1 }) + brazo('M52 206 Q26 240 68 218 Q96 200 104 180', 28) + mano(108, 171, { ang: 22 }),
   aplaudiendo: () => `<g id="chispas"><line x1="48" y1="170" x2="38" y2="160" stroke="${G.olla}" stroke-width="4" stroke-linecap="round"/><line x1="192" y1="170" x2="202" y2="160" stroke="${G.olla}" stroke-width="4" stroke-linecap="round"/><line x1="120" y1="190" x2="120" y2="178" stroke="${G.olla}" stroke-width="4" stroke-linecap="round"/></g>`
-    + cuchara(158, 232, 50, -8) + `<g id="aplauso">` + brazo('M52 206 Q54 250 106 234') + brazo('M188 206 Q186 250 134 234') + mano(109, 231) + mano(131, 231) + `</g>`,
+    + cuchara(158, 232, 50, -8) + `<g id="aplauso">` + brazo('M52 206 Q54 250 102 238') + brazo('M188 206 Q186 250 138 238') + mano(110, 229, { ang: 24 }) + mano(130, 229, { ang: -24, lado: -1 }) + `</g>`,
 };
 /** Lo que flota alrededor en algunos estados (corazones, burbujas de pensar). */
 export const EXTRAS = {

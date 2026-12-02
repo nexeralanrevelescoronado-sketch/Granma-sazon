@@ -4,7 +4,7 @@
 import { sinMovimiento, programarParpadeo } from './personajes.js';
 
 /** Cuánto dura cada gesto (ms), igual que en animaciones.css. «canta» no es un gesto: es el mariachi tocando sin parar. */
-export const GESTOS = { saluda: 1200, sombrero: 900, victoria: 1300, ofrece: 1100, adelante: 1300, reverencia: 1000, salta: 800, canta: 0 };
+export const GESTOS = { saluda: 1200, sombrero: 1100, victoria: 1300, ofrece: 1100, adelante: 1300, reverencia: 1000, salta: 800, canta: 0 };
 
 /** Le da vida al dibujo que ya está en la página. `gesto` es el de la prenda (ROPAS[i].gesto). Se detiene solo cuando el dibujo sale de la página. */
 export function darVida(svg, ropa, gesto) {

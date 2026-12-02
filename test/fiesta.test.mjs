@@ -45,3 +45,20 @@ test('bailes: populares de México, cada uno con su movimiento; solo transform y
   assert.ok(/sinMovimiento\(\)/.test(vista) && /visibilitychange/.test(vista) && /parar\(\)/.test(vista), 'avisa si no hay movimiento y calla la música al salir');
   assert.ok(leer('sw.js').includes('js/musica.js') && leer('sw.js').includes('js/vistas/fiesta.js'), 'la fiesta funciona sin internet');
 });
+
+// ── Arreglos de la revisión (dic 2026) ──
+test('música: se oye (volumen y bajo para bocina de teléfono), no satura, la polka no choca y aguanta iPhone interrumpido', async () => {
+  const { pico, MAESTRO } = await import('../js/musica.js'), fuente = leer('js/musica.js');
+  for (const t of TONADAS) { const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `${t.id}: pico de ${p.toFixed(2)} (ni muy bajo ni saturado)`); }
+  const polka = TONADAS.find((t) => t.id === 'polka-granma'); assert.equal(polka.melodia.split('|')[5].trim(), 'D6:1 C6:1 A5:1 F5:1', 'compás 6 de la polka: solo notas de Fa');
+  assert.ok(/bajo: \['sawtooth'/.test(fuente), 'bajo con armónicos');
+  assert.ok(fuente.includes("ctx.state !== 'running'") && fuente.includes('if (!limitador)') && fuente.includes('t < ctx.currentTime - 0.02'), 'reanuda, un solo limitador y no toca lo vencido');
+});
+test('fiesta: guarda el baile, dice la verdad si no hay sonido y sus grupos tienen nombre', () => {
+  const vista = leer('js/vistas/fiesta.js'), personaje = leer('js/vistas/personaje.js');
+  assert.ok(/S\.fiesta = \{ baile \}; guardar\(\);/.test(vista), 'el baile elegido se guarda');
+  assert.ok(vista.includes('sinAudio = !tocar(tonada())') && vista.includes('data-sin-audio') && vista.includes('toca && sonido && !sinAudio'), 'sin Web Audio no se anuncia música');
+  assert.ok(/role="group" aria-label=/.test(vista) && !/role="group">/.test(vista + personaje), 'todos los grupos de opciones tienen nombre');
+  assert.ok(!/Con música|Sin música/.test(vista), 'el botón de música tiene un nombre fijo y aria-pressed');
+  assert.ok(personaje.includes('data-estreno hidden'), 'el aviso de ropa nueva se escribe después de pintar');
+});

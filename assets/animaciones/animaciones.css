@@ -56,9 +56,9 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="bandolon"] [data-g="codo-d"]{animation:mp-rasguea calc(var(--t,.42s)/2) var(--ease-in-out) infinite alternate}
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="violin"] [data-g="hombro-i"]{animation:mp-arco-h calc(var(--t,.42s)*2) var(--ease-in-out) infinite alternate}
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="violin"] [data-g="codo-i"]{animation:mp-arco-c calc(var(--t,.42s)*2) var(--ease-in-out) infinite alternate}
-  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="trompeta"] [data-g="cabeza"]{animation:mp-sopla calc(var(--t,.42s)*2) ease-in-out infinite alternate}
-  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca]:not([data-toca="trompeta"]) [data-g="cabeza"]{animation:mp-cabecea calc(var(--t,.42s)*2) ease-in-out infinite alternate}
-  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca] [data-g="todo"]{animation:mp-baila calc(var(--t,.42s)*4) ease-in-out infinite alternate}
+  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca="trompeta"]:not([class*="b-"]) [data-g="cabeza"]{animation:mp-sopla calc(var(--t,.42s)*2) ease-in-out infinite alternate}
+  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca]:not([data-toca="trompeta"]):not([class*="b-"]) [data-g="cabeza"]{animation:mp-cabecea calc(var(--t,.42s)*2) ease-in-out infinite alternate}
+  :is(.pj-dibujo,.fiesta.tocando) .mp-svg[data-toca]:not([class*="b-"]) [data-g="todo"]{animation:mp-baila calc(var(--t,.42s)*4) ease-in-out infinite alternate}
   :is(.pj-dibujo,.fiesta.tocando) .mp-svg [data-g="nota"]{animation:mp-nota calc(var(--t,.42s)*6) ease-out infinite}
   .mp-svg [data-g="nota"].n2{animation-delay:calc(var(--t,.42s)*2)}.mp-svg [data-g="nota"].n3{animation-delay:calc(var(--t,.42s)*4)}
   @keyframes mp-arco-h{from{transform:rotate(-5deg)}to{transform:rotate(7deg)}}
@@ -141,40 +141,44 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   @keyframes mp-zap-rd{0%,50%,100%{transform:none}25%{transform:rotate(48deg)}}
   @keyframes mp-zap-ci{0%,50%,100%{transform:none}75%{transform:rotate(23deg)}}
   @keyframes mp-zap-ri{0%,50%,100%{transform:none}75%{transform:rotate(-48deg)}}
-  .mp-svg[class*="b-"][data-abajo="pantalon"] [data-g="hombro-d"]{animation:mp-jarra-hd var(--t) linear infinite}
-  .mp-svg[class*="b-"][data-abajo="pantalon"] [data-g="codo-d"]{animation:mp-jarra-cd var(--t) linear infinite}
-  .mp-svg[class*="b-"][data-abajo="pantalon"] [data-g="hombro-i"]{animation:mp-jarra-hi var(--t) linear infinite}
-  .mp-svg[class*="b-"][data-abajo="pantalon"] [data-g="codo-i"]{animation:mp-jarra-ci var(--t) linear infinite}
+  .mp-svg[class*="b-"][data-abajo="pantalon"]:not([data-toca]) [data-g="hombro-d"]{animation:mp-jarra-hd var(--t) linear infinite}
+  .mp-svg[class*="b-"][data-abajo="pantalon"]:not([data-toca]) [data-g="codo-d"]{animation:mp-jarra-cd var(--t) linear infinite}
+  .mp-svg[class*="b-"][data-abajo="pantalon"]:not([data-toca]) [data-g="hombro-i"]{animation:mp-jarra-hi var(--t) linear infinite}
+  .mp-svg[class*="b-"][data-abajo="pantalon"]:not([data-toca]) [data-g="codo-i"]{animation:mp-jarra-ci var(--t) linear infinite}
   @keyframes mp-jarra-hd{from,to{transform:rotate(-34deg)}}
-  @keyframes mp-jarra-cd{from,to{transform:rotate(108deg)}}
+  @keyframes mp-jarra-cd{from,to{transform:rotate(74deg)}}
   @keyframes mp-jarra-hi{from,to{transform:rotate(34deg)}}
-  @keyframes mp-jarra-ci{from,to{transform:rotate(-108deg)}}
+  @keyframes mp-jarra-ci{from,to{transform:rotate(-74deg)}}
   /* Jarabe tapatío: zapateo con botecito; con falda, las manos la llevan de un lado a otro */
   .mp-svg.b-jarabe [data-g="todo"]{animation:mp-bote var(--t) ease-in-out infinite}
   .mp-svg.b-jarabe [data-g="cabeza"]{animation:mp-cabecea calc(var(--t)*2) ease-in-out infinite alternate}
-  .mp-svg.b-jarabe[data-abajo="falda"] [data-g="falda"]{animation:mp-faldeo calc(var(--t)*2) ease-in-out infinite alternate}
-  .mp-svg.b-jarabe[data-abajo="falda"] [data-g="hombro-d"]{animation:mp-faldeo-d calc(var(--t)*2) ease-in-out infinite alternate}
-  .mp-svg.b-jarabe[data-abajo="falda"] [data-g="hombro-i"]{animation:mp-faldeo-i calc(var(--t)*2) ease-in-out infinite alternate}
+  .mp-svg:is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="falda"]{animation:mp-faldon calc(var(--t)*2) ease-in-out infinite alternate}
+  .mp-svg[class*="b-"][data-toca] [data-g="falda"]{animation:mp-vuelo calc(var(--t)*2) ease-in-out infinite alternate}      /* quien toca no puede llevar la falda: solo se le mece */
+  .mp-svg:is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="hombro-d"]{animation:mp-falda-hd calc(var(--t)*2) ease-in-out infinite alternate}
+  .mp-svg:is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="codo-d"]{animation:mp-falda-cd calc(var(--t)*2) ease-in-out infinite alternate}
+  .mp-svg:is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="hombro-i"]{animation:mp-falda-hi calc(var(--t)*2) ease-in-out infinite alternate}
+  .mp-svg:is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="codo-i"]{animation:mp-falda-ci calc(var(--t)*2) ease-in-out infinite alternate}
   @keyframes mp-bote{0%,100%{transform:none}50%{transform:translateY(-3px)}}
   @keyframes mp-faldeo{from{transform:rotate(-8deg)}to{transform:rotate(8deg)}}
-  @keyframes mp-faldeo-d{from{transform:rotate(-46deg)}to{transform:rotate(-22deg)}}
-  @keyframes mp-faldeo-i{from{transform:rotate(22deg)}to{transform:rotate(46deg)}}
+  /* la falda se abre (más ancha) y se mece; del lado que sube, esa mano dobla el codo y la lleva; del otro, el brazo baja estirado */
+  @keyframes mp-faldon{from{transform:rotate(-7deg) scaleX(1.42)}to{transform:rotate(7deg) scaleX(1.42)}}
+  @keyframes mp-falda-hd{from{transform:rotate(-19deg)}to{transform:rotate(-1deg)}}
+  @keyframes mp-falda-cd{from{transform:rotate(23deg)}to{transform:rotate(-7deg)}}
+  @keyframes mp-falda-hi{from{transform:rotate(1deg)}to{transform:rotate(19deg)}}
+  @keyframes mp-falda-ci{from{transform:rotate(7deg)}to{transform:rotate(-23deg)}}
   /* Polka norteña: de lado a lado con brinquito, pies rápidos */
   .mp-svg.b-polka [data-g="todo"]{animation:mp-polka calc(var(--t)*4) ease-in-out infinite}
   .mp-svg.b-polka [data-g="cadera-d"],.mp-svg.b-polka [data-g="rodilla-d"],.mp-svg.b-polka [data-g="cadera-i"],.mp-svg.b-polka [data-g="rodilla-i"]{animation-duration:var(--t)}
-  .mp-svg.b-polka[data-abajo="falda"] [data-g="falda"]{animation:mp-vuelo calc(var(--t)*2) ease-in-out infinite alternate}
-  .mp-svg.b-polka[data-abajo="falda"] [data-g="hombro-d"]{animation:mp-faldeo-d calc(var(--t)*4) ease-in-out infinite alternate}
-  .mp-svg.b-polka[data-abajo="falda"] [data-g="hombro-i"]{animation:mp-faldeo-i calc(var(--t)*4) ease-in-out infinite alternate}
   @keyframes mp-polka{0%,100%{transform:translate(-9px,0) rotate(-2deg)}25%{transform:translate(0,-5px)}50%{transform:translate(9px,0) rotate(2deg)}75%{transform:translate(0,-5px)}}
   /* Vals: uno, dos, tres; el cuerpo se mece y sube un poco, un brazo abierto y el otro al frente, pasos chicos */
   .mp-svg.b-vals [data-g="todo"]{animation:mp-vals calc(var(--t)*6) ease-in-out infinite}
   .mp-svg.b-vals [data-g="cabeza"]{animation:mp-cabecea calc(var(--t)*3) ease-in-out infinite alternate-reverse}
   .mp-svg.b-vals [data-g="falda"]{animation:mp-faldeo calc(var(--t)*3) ease-in-out infinite alternate-reverse}
   .mp-svg.b-vals [data-g="cadera-d"],.mp-svg.b-vals [data-g="rodilla-d"],.mp-svg.b-vals [data-g="cadera-i"],.mp-svg.b-vals [data-g="rodilla-i"]{animation-duration:calc(var(--t)*6)}
-  .mp-svg.b-vals[data-abajo] [data-g="hombro-d"]{animation:mp-marco-hd calc(var(--t)*3) ease-in-out infinite alternate}
-  .mp-svg.b-vals[data-abajo] [data-g="codo-d"]{animation:mp-marco-cd calc(var(--t)*3) ease-in-out infinite alternate}
-  .mp-svg.b-vals[data-abajo] [data-g="hombro-i"]{animation:mp-marco-hi calc(var(--t)*3) ease-in-out infinite alternate}
-  .mp-svg.b-vals[data-abajo] [data-g="codo-i"]{animation:mp-marco-ci calc(var(--t)*3) ease-in-out infinite alternate}
+  .mp-svg.b-vals[data-abajo]:not([data-toca]) [data-g="hombro-d"]{animation:mp-marco-hd calc(var(--t)*3) ease-in-out infinite alternate}
+  .mp-svg.b-vals[data-abajo]:not([data-toca]) [data-g="codo-d"]{animation:mp-marco-cd calc(var(--t)*3) ease-in-out infinite alternate}
+  .mp-svg.b-vals[data-abajo]:not([data-toca]) [data-g="hombro-i"]{animation:mp-marco-hi calc(var(--t)*3) ease-in-out infinite alternate}
+  .mp-svg.b-vals[data-abajo]:not([data-toca]) [data-g="codo-i"]{animation:mp-marco-ci calc(var(--t)*3) ease-in-out infinite alternate}
   @keyframes mp-vals{0%,100%{transform:translate(-8px,0) rotate(-2.5deg)}25%{transform:translate(0,-3px)}50%{transform:translate(8px,0) rotate(2.5deg)}75%{transform:translate(0,-3px)}}
   @keyframes mp-marco-hd{from{transform:rotate(-70deg)}to{transform:rotate(-78deg)}}
   @keyframes mp-marco-cd{from{transform:rotate(-30deg)}to{transform:rotate(-38deg)}}
@@ -183,8 +187,6 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   /* Zapateado jarocho: los pies van al doble y el cuerpo casi quieto; con falda, una mano la sostiene */
   .mp-svg.b-zapateado [data-g="todo"]{animation:mp-bote calc(var(--t)/2) ease-in-out infinite}
   .mp-svg.b-zapateado [data-g="cadera-d"],.mp-svg.b-zapateado [data-g="rodilla-d"],.mp-svg.b-zapateado [data-g="cadera-i"],.mp-svg.b-zapateado [data-g="rodilla-i"]{animation-duration:var(--t)}
-  .mp-svg.b-zapateado[data-abajo="falda"] [data-g="falda"]{animation:mp-vuelo var(--t) ease-in-out infinite alternate}
-  .mp-svg.b-zapateado[data-abajo="falda"] [data-g="hombro-i"]{animation:mp-faldeo-i calc(var(--t)*2) ease-in-out infinite alternate}
 
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}

@@ -10,7 +10,7 @@ export const TONADAS = [
     bajo: 'G2:3 D3:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 D3:3 | C3:3 G2:3 | G2:3 D3:3 | D3:3 A2:3 | G2:3 G2:3',
     acordes: 'G G D7 G C G D7 G', golpes: [1, 2, 4, 5] },
   { id: 'polka-granma', baile: 'polka', es: 'Polka del comal', en: 'Comal polka', propia: true, pulso: 0.34, u: 2, voz: 'acordeon',
-    melodia: 'E5:1 G5:1 C6:1 G5:1 | E5:1 G5:1 C6:2 | D5:1 F5:1 B5:1 F5:1 | D5:1 F5:1 B5:2 | E5:1 G5:1 C6:1 E6:1 | D6:1 C6:1 B5:1 A5:1 | G5:1 B5:1 D6:1 B5:1 | C6:2 —:2',
+    melodia: 'E5:1 G5:1 C6:1 G5:1 | E5:1 G5:1 C6:2 | D5:1 F5:1 B5:1 F5:1 | D5:1 F5:1 B5:2 | E5:1 G5:1 C6:1 E6:1 | D6:1 C6:1 A5:1 F5:1 | G5:1 B5:1 D6:1 B5:1 | C6:2 —:2',
     bajo: 'C3:2 G2:2 | C3:2 G2:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | C3:2 C3:2',
     acordes: 'C C G7 G7 C F G7 C', golpes: [1, 3] },
   { id: 'vals-granma', baile: 'vals', es: 'Vals de la abuela', en: 'Grandma\'s waltz', propia: true, pulso: 0.5, u: 1, voz: 'violin',
@@ -30,6 +30,13 @@ const ACORDES = { G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4'
 const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));
 
 /** Convierte una tonada en la lista de sonidos de UNA vuelta: [{ t, d, f, voz }] (segundos) y cuánto dura la vuelta. No toca nada (se puede probar). */
+/** El pico de la mezcla de una tonada (0 a 1, antes del volumen general), sumando los volúmenes de lo que suena a la vez. Para probar que no satura. */
+export function pico(tonada) {
+  const { sonidos, vuelta } = armar(tonada); let max = 0;
+  for (let t = 0; t < vuelta; t += 0.02) { let v = 0; for (const s of sonidos) { const [, vol, , pulsada] = VOCES[s.voz], d = pulsada ? Math.max(s.d, 0.28) : s.d; if (t >= s.t && t < s.t + d) v += pulsada ? vol * Math.max(0, 1 - (t - s.t) / d) : vol; } max = Math.max(max, v); }
+  return +max.toFixed(3);
+}
+
 export function armar(tonada) {
   const u = tonada.pulso / tonada.u, sonidos = [], mel = leer(tonada.melodia), bajo = leer(tonada.bajo), acordes = tonada.acordes.split(/\s+/);
   const largo = (compas) => compas.reduce((s, [, d]) => s + d, 0), porCompas = largo(mel[0]);
@@ -43,21 +50,27 @@ export function armar(tonada) {
 }
 
 // Timbres: forma de onda, volumen, cuánto tarda en sonar y si se apaga rápido (cuerda pulsada) o se sostiene (viento, arco).
-const VOCES = { trompeta: ['sawtooth', 0.085, 0.02, false, 2400], violin: ['sawtooth', 0.07, 0.06, false, 1800], acordeon: ['square', 0.05, 0.02, false, 2000], arpa: ['triangle', 0.16, 0.005, true, 5000], bajo: ['triangle', 0.2, 0.01, true, 900], acorde: ['triangle', 0.045, 0.005, true, 3000] };
-let ctx = null, salida = null, reloj = null;
+// El bajo es diente de sierra: sus armónicos (170 a 900 Hz) sí se oyen en la bocina chica de un teléfono; un triángulo grave casi no.
+export const MAESTRO = 2;   // volumen general: el pico de la mezcla queda entre 0.45 y 0.75 (antes sonaba muy bajito); un limitador cuida lo demás
+const VOCES = { trompeta: ['sawtooth', 0.085, 0.02, false, 2400], violin: ['sawtooth', 0.07, 0.06, false, 1800], acordeon: ['square', 0.05, 0.02, false, 2000], arpa: ['triangle', 0.13, 0.005, true, 5000], bajo: ['sawtooth', 0.11, 0.01, true, 1200], acorde: ['triangle', 0.045, 0.005, true, 3000] };
+let ctx = null, salida = null, reloj = null, limitador = null;
 /** ¿Hay música sonando? */
 export const sonando = () => !!reloj;
 /** Empieza a tocar la tonada en vuelta. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso). Devuelve si pudo. */
 export function tocar(tonada) {
   parar();
   try {
-    ctx ||= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
-    const { sonidos, vuelta } = armar(tonada), aqui = (salida = ctx.createGain()); aqui.gain.value = 0.9; aqui.connect(ctx.destination);
+    ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});          // 'suspended' o, en iPhone tras una llamada, 'interrupted'
+    if (!limitador) { limitador = ctx.createDynamicsCompressor(); limitador.threshold.value = -10; limitador.knee.value = 6; limitador.ratio.value = 8; limitador.attack.value = 0.003; limitador.release.value = 0.15; limitador.connect(ctx.destination); }   // uno solo, para siempre
+    const { sonidos, vuelta } = armar(tonada), aqui = (salida = ctx.createGain()); aqui.gain.value = MAESTRO; aqui.connect(limitador);
+    if (!sonidos.length) return false;
     let inicio = ctx.currentTime + 0.08, i = 0;
     const programar = () => {
       while (true) {
         if (i >= sonidos.length) { i = 0; inicio += vuelta; }
         const s = sonidos[i], t = inicio + s.t; if (t > ctx.currentTime + 0.25) break;
+        if (t < ctx.currentTime - 0.02) { i++; continue; }                // el teléfono se atoró: lo que ya pasó no se toca de golpe
         const [tipo, vol, ataque, pulsada, corte] = VOCES[s.voz], o = ctx.createOscillator(), g = ctx.createGain(), f = ctx.createBiquadFilter(), fin = t + (pulsada ? Math.max(s.d, 0.28) : s.d);
         o.type = tipo; o.frequency.value = s.f; f.type = 'lowpass'; f.frequency.value = corte;
         g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + ataque);

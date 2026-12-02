@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { historia } from './datos/historia.mjs';
 import { recetas } from './datos/recetas.mjs';
+import { accionDePaso } from '../js/cocina.js';
 import { consejos } from './datos/consejos.mjs';
 import { cotorreos } from './datos/cotorreo.mjs';
 import { rutaBiblia } from './datos/biblia.mjs';
@@ -74,7 +75,8 @@ for (const r of recetas) {
 <meta property="og:image" content="${SITIO}assets/iconos/og-1200.png"><meta property="og:url" content="${SITIO}recetas/${r.id}.html"><meta property="og:locale" content="es_MX"><meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<style>body{font:18px/1.6 system-ui,sans-serif;margin:0;background:#FFF1DC;color:#4A2E1B}main{max-width:44rem;margin:0 auto;padding:1rem 16px 3rem}h1,h2{font-family:Georgia,serif;color:#8F3A27}a.b{display:inline-flex;min-height:44px;align-items:center;padding:0 1.2rem;background:#9C3F29;color:#fff;border-radius:999px;text-decoration:none;font-weight:700}li{margin:.3rem 0}</style>
+<script>document.documentElement.className+=' js'</script>
+<style>.ck{display:none}html.js .ck{display:block;aspect-ratio:500/358;max-width:30rem;margin:.6rem 0 .4rem;border-radius:14px;overflow:hidden;background:#FBD9A6}.ck .cocina{line-height:0}.ck .ck-svg{display:block;width:100%;height:auto}.ck-pausa{min-height:44px;padding:0 1rem;margin:0 0 .6rem;border-radius:999px;border:2px solid #E4CFA6;background:#fff;color:#8F3A27;font:inherit;font-weight:700;cursor:pointer}body{font:18px/1.6 system-ui,sans-serif;margin:0;background:#FFF1DC;color:#4A2E1B}main{max-width:44rem;margin:0 auto;padding:1rem 16px 3rem}h1,h2{font-family:Georgia,serif;color:#8F3A27}a.b{display:inline-flex;min-height:44px;align-items:center;padding:0 1.2rem;background:#9C3F29;color:#fff;border-radius:999px;text-decoration:none;font-weight:700}li{margin:.3rem 0}</style>
 </head>
 <body><main>
 <p><a href="../#/receta/${r.id}" class="b">Abrir en la app · Open in the app</a></p>
@@ -84,9 +86,10 @@ for (const r of recetas) {
 ${historiaHTML(r, 'es')}
 ${r.cuento ? `<h2>Cuento de Granma <small>(inventado para ti)</small></h2><h3>${esc(r.cuento.titulo.es)}</h3><p>${esc(r.cuento.texto.es)}</p>` : ''}
 <h2>Ingredientes</h2><ul>${r.ingredientes.map((i) => `<li>${esc(ing(i))}</li>`).join('')}</ul>
-<h2>Preparación</h2><ol>${r.pasos.map((p) => `<li>${esc(p.es)}${p.min ? ` <em>(${p.min} min)</em>` : ''}</li>`).join('')}</ol>
+<h2>Preparación</h2><ol>${r.pasos.map((p) => `<li>${esc(p.es)}${p.min ? ` <em>(${p.min} min)</em>` : ''}<div class="ck" data-a="${accionDePaso(p.es)}" aria-hidden="true"></div></li>`).join('')}</ol>
 <section lang="en">${historiaHTML(r, 'en')}${r.cuento ? `<h2>Granma's tale <small>(made up for you)</small></h2><h3>${esc(r.cuento.titulo.en)}</h3><p>${esc(r.cuento.texto.en)}</p>` : ''}<h2>Ingredients</h2><ul>${r.ingredientes.map((i) => `<li>${esc(ingEn(i))}</li>`).join('')}</ul>
-<h2>Method</h2><ol>${r.pasos.map((p) => `<li>${esc(p.en)}${p.min ? ` <em>(${p.min} min)</em>` : ''}</li>`).join('')}</ol></section>
+<h2>Method</h2><ol>${r.pasos.map((p) => `<li>${esc(p.en)}${p.min ? ` <em>(${p.min} min)</em>` : ''}<div class="ck" data-a="${accionDePaso(p.es)}" aria-hidden="true"></div></li>`).join('')}</ol></section>
+<script type="module" src="../js/cocina-pagina.js"></script>
 </main></body></html>
 `;
   escribir(j('recetas', `${r.id}.html`), html);

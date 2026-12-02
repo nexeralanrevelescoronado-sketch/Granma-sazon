@@ -104,3 +104,17 @@ test('manos de Granma: tienen dedos (palma, cuatro dedos y pulgar) y agarran bie
   for (const e of ['contenta', 'hablando', 'pensando']) { const p = g.POSES[e](); assert.ok(p.includes('<rect x="-10.5" y="-12"') && p.indexOf('stroke="#A9743F"') < p.indexOf('<rect x="-10.5" y="-12"'), `${e}: la mano agarra la pala y queda encima del mango`); }
   for (const e of g.ESTADOS_GRANMA) assert.ok(leer(`assets/personajes/granma-${e}.svg`).includes(g.POSES[e]()), `granma-${e}.svg trae las manos nuevas`);
 });
+
+test('cocina en las páginas web de las recetas: cada paso trae su acción deducida, sin cambiar el texto ni el JSON-LD; todo se dibuja solo con JavaScript', async () => {
+  const { accionDePaso } = await import('../js/cocina.js');
+  for (const r of recetas) {
+    const h = leer(`recetas/${r.id}.html`), cajas = [...h.matchAll(/<div class="ck" data-a="([a-z]+)" aria-hidden="true"><\/div>/g)].map((m) => m[1]);
+    assert.deepEqual(cajas, [...r.pasos.map((p) => accionDePaso(p.es)), ...r.pasos.map((p) => accionDePaso(p.es))], `${r.id}: una escena por paso, en español y en inglés`);
+    assert.ok(h.includes('<script type="module" src="../js/cocina-pagina.js"></script>') && h.includes("document.documentElement.className+=' js'"), `${r.id}: el script y la marca «js»`);
+    assert.ok(h.includes('.ck{display:none}html.js .ck{display:block;aspect-ratio:500/358'), `${r.id}: sin JavaScript no hay huecos; con él, el lugar ya mide lo suyo (sin saltos)`);
+    const ld = JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/.exec(h)[1]); assert.equal(ld.recipeInstructions.length, r.pasos.length); assert.ok(!JSON.stringify(ld).includes('class="ck"'), 'los datos estructurados no llevan las escenas');
+  }
+  const p = leer('js/cocina-pagina.js'); assert.ok(p.includes("import { svgCocina } from './cocina.js'") && p.includes('IntersectionObserver') && p.includes("rootMargin: '400px 0px'") && p.includes('document.hidden'), 'se dibuja al acercarse y se mueve solo a la vista');
+  assert.ok(p.includes('ck-pausa') && p.includes("aria-pressed") && p.includes("'granma:cocina-quieta'"), 'botón de pausa que se recuerda'); assert.ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(p), 'sin llamadas ni datos hacia fuera');
+  assert.ok(leer('sw.js').includes('js/cocina-pagina.js'), 'funciona sin internet');
+});

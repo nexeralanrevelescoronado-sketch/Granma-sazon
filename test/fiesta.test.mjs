@@ -7,13 +7,15 @@ const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin archivos de audio', () => {
   assert.equal(hz('A4'), 440); assert.equal(hz('A3'), 220);
-  for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.ok(TONADAS.some((t) => t.baile === b), `falta música para ${b}`);
+  for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.ok(TONADAS.some((t) => t.baile === b && t.propia), `falta música propia para ${b}`);
+  const antiguas = TONADAS.filter((t) => t.de); assert.deepEqual(antiguas.map((t) => t.id), ['olas-rosas', 'golondrina-serradell']);
+  assert.ok(antiguas.every((t) => !t.propia && !t.baile && /murió en (18|19)\d\d/.test(t.de.es) && /died in (18|19)\d\d/.test(t.de.en) && +/murió en (\d{4})/.exec(t.de.es)[1] < 1926), 'solo autores muertos antes de 1926, con su año a la vista');
   for (const t of TONADAS) {
     const { sonidos, vuelta, compases } = armar(t);
-    assert.equal(compases, 8, t.id); assert.ok(vuelta > 4 && vuelta < 20, `${t.id}: vuelta de ${vuelta} s`);
+    assert.ok(compases === 8 || compases === 16, t.id); assert.ok(vuelta > 4 && vuelta < 30, `${t.id}: vuelta de ${vuelta} s`);
     for (const s of sonidos) { assert.ok(s.f >= 60 && s.f <= 2200 && s.d > 0 && s.t >= 0 && s.t < vuelta, `${t.id}: sonido raro ${JSON.stringify(s)}`); }
     for (const voz of [t.voz, 'bajo', 'acorde']) assert.ok(sonidos.some((s) => s.voz === voz), `${t.id}: falta ${voz}`);
-    assert.ok(t.es && t.en && t.pulso > 0.2 && t.pulso < 0.8);
+    assert.ok(t.es && t.en && t.pulso > 0.2 && t.pulso <= 0.8);
     assert.ok(t.propia || (t.de && /\d{4}/.test(t.de.es)), `${t.id}: o es propia o dice de quién es y de cuándo`);
   }
   assert.throws(() => armar({ ...TONADAS[0], bajo: 'G2:3' }), /mide/);
@@ -56,9 +58,18 @@ test('música: se oye (volumen y bajo para bocina de teléfono), no satura, la p
 });
 test('fiesta: guarda el baile, dice la verdad si no hay sonido y sus grupos tienen nombre', () => {
   const vista = leer('js/vistas/fiesta.js'), personaje = leer('js/vistas/personaje.js');
-  assert.ok(/S\.fiesta = \{ baile \}; guardar\(\);/.test(vista), 'el baile elegido se guarda');
+  assert.ok(/S\.fiesta = \{ baile, musica \}; guardar\(\);/.test(vista), 'el baile elegido se guarda');
   assert.ok(vista.includes('sinAudio = !tocar(tonada())') && vista.includes('data-sin-audio') && vista.includes('toca && sonido && !sinAudio'), 'sin Web Audio no se anuncia música');
   assert.ok(/role="group" aria-label=/.test(vista) && !/role="group">/.test(vista + personaje), 'todos los grupos de opciones tienen nombre');
   assert.ok(!/Con música|Sin música/.test(vista), 'el botón de música tiene un nombre fijo y aria-pressed');
   assert.ok(personaje.includes('data-estreno hidden'), 'el aviso de ropa nueva se escribe después de pintar');
+});
+
+test('melodías antiguas: se pueden escoger aparte del baile, con su crédito, y se guarda la elección', () => {
+  const vista = leer('js/vistas/fiesta.js');
+  assert.ok(vista.includes('data-musica') && vista.includes('data-credito') && /S\.fiesta = \{ baile, musica \}; guardar\(\)/.test(vista), 'selector de música, crédito y guardado');
+  assert.ok(vista.includes('Melodía de dominio público'), 'se dice que es de dominio público');
+  const olas = TONADAS.find((t) => t.id === 'olas-rosas'), g = TONADAS.find((t) => t.id === 'golondrina-serradell');
+  assert.equal(armar(olas).compases, 16); assert.equal(armar(g).compases, 8);
+  assert.ok(armar(g).sonidos.some((s) => s.f > 1000), 'la melodía sube hasta el Do agudo');
 });

@@ -20,8 +20,8 @@ const PICADO = ['#C8553D', '#F2A93B', '#2E8B83', '#D63F8C', '#7BB662', '#3F6FB5'
 
 export async function montar(main) {
   const S = estado(), L = (o) => o[nat() === 'es' ? 'es' : 'en'], yo = limpiar(S.mipj, S, rachaVigente());
-  let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false, sinAudio = false;
-  const tonada = () => TONADAS.find((t) => t.baile === baile), elBaile = () => BAILES.find((b) => b.id === baile);
+  let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false, sinAudio = false, musica = TONADAS.some((t) => t.id === S.fiesta?.musica && t.de) ? S.fiesta.musica : '';
+  const tonada = () => (musica ? TONADAS.find((t) => t.id === musica) : TONADAS.find((t) => t.baile === baile)), elBaile = () => BAILES.find((b) => b.id === baile);
   const musico = ([instr, cuerpo, piel, peinado]) => svgPersonaje({ ropa: 'mariachi', cuerpo, piel, peinado }, { ancho: 74, etiqueta: esc(L(INSTRUMENTOS.find((i) => i.id === instr))), instrumento: instr });
   const picado = `<svg class="fiesta-picado" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4q180 12 360 0" stroke="#8C5A22" stroke-width="1.5" fill="none"/>${PICADO.map((c, i) => `<g transform="translate(${4 + i * 40} ${6 + Math.sin((i / 8) * Math.PI) * 5})"><path d="M0 0h32v24l-5.300 5-5.400-5-5.300 5-5.300-5-5.400 5L0 24z" fill="${c}"/><circle cx="16" cy="11" r="4" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/></g>`).join('')}</svg>`;
 
@@ -38,6 +38,9 @@ export async function montar(main) {
       <h2>${u('¿Qué bailamos?', 'What shall we dance?')}</h2>
       <div class="pj-ops" role="group" aria-label="${u('¿Qué bailamos?', 'What shall we dance?')}">${BAILES.map((b) => `<button class="opc" data-baile="${b.id}" aria-pressed="${b.id === baile}"><span>${esc(L(b))}</span></button>`).join('')}</div>
       <p data-de></p>
+      <h2>${u('¿Qué música?', 'Which music?')}</h2>
+      <div class="pj-ops" role="group" aria-label="${u('¿Qué música?', 'Which music?')}"><button class="opc" data-musica="" aria-pressed="${!musica}"><span>${u('De Granma', 'By Granma')}</span></button>${TONADAS.filter((t) => t.de).map((t) => `<button class="opc" data-musica="${t.id}" aria-pressed="${musica === t.id}"><span>${esc(L(t))}</span></button>`).join('')}</div>
+      <p class="muted chico" data-credito></p>
       <p class="muted chico">${u('La música es de Granma Sazón: melodías propias que toca tu teléfono, sin grabaciones. Los bailes son bailes populares de México.', 'The music is by Granma Sazón: our own melodies played by your phone, with no recordings. The dances are popular dances of Mexico.')}</p>
       <p class="fila mt"><a class="btn sec" href="#/personaje">${u('Cambiar mi ropa', 'Change my clothes')}</a></p>
     </div>`;
@@ -54,6 +57,8 @@ export async function montar(main) {
     main.querySelector('.fiesta-rotulo').textContent = toca && sonido && !sinAudio ? `♪ ${L(t)} · ${L(elBaile())}` : L(elBaile());
     main.querySelector('[data-sin-audio]').hidden = !sinAudio;
     main.querySelector('[data-de]').textContent = L(elBaile().de);
+    main.querySelector('[data-credito]').textContent = t.de ? `${L(t.de)} ${u('Melodía de dominio público; tu teléfono la toca con sonido generado.', 'Public-domain melody; your phone plays it with generated sound.')}` : '';
+    for (const o of main.querySelectorAll('[data-musica]')) o.setAttribute('aria-pressed', String(o.dataset.musica === musica));
     main.querySelector('[data-quieto]').hidden = !(toca && sinMovimiento());
     for (const o of main.querySelectorAll('[data-baile]')) o.setAttribute('aria-pressed', String(o.dataset.baile === baile));
   };
@@ -64,7 +69,8 @@ export async function montar(main) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-tocar')) toca = !toca;
     else if (b.hasAttribute('data-sonido')) sonido = !sonido;
-    else if (b.dataset.baile) { if (b.dataset.baile === baile) return; baile = b.dataset.baile; S.fiesta = { baile }; guardar(); }
+    else if (b.dataset.baile !== undefined && b.hasAttribute('data-baile')) { if (b.dataset.baile === baile) return; baile = b.dataset.baile; S.fiesta = { baile, musica }; guardar(); }
+    else if (b.hasAttribute('data-musica')) { if (b.dataset.musica === musica) return; musica = b.dataset.musica; S.fiesta = { baile, musica }; guardar(); }
     else return;
     suena(); pinta();
   };

@@ -339,3 +339,8 @@ Ocho ayudantes revisaron lo publicado (código, movimiento, dibujo con capturas 
 
 ## Melodías antiguas de dominio público: pendiente
 Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudantes. Los autores coinciden en varias fuentes (Rosas †1894, Serradell †1910, González Rubio †1874, este último con autoría discutida), pero la red de la sesión bloqueó todos los sitios de partituras, así que no se consiguió ninguna notación citada y **no se agregó ninguna**: no se escriben notas de memoria. Para retomarlo hay que permitir `thesession.org`, `abcnotation.com`, `en.wikipedia.org` e `imslp.org` en el entorno, o que el dueño autorice leer un repositorio público de partituras.
+
+## Melodías antiguas en la fiesta (entrega 3)
+- Con el permiso del dueño se leyeron repositorios públicos de GitHub (solo lectura) para conseguir transcripciones. Entran **Sobre las Olas** (Rosas, †1894) y **La Golondrina** (Serradell, †1910); el **Jarabe Tapatío** no, por falta de una fuente fiable.
+- En la fiesta hay un selector «¿Qué música?»: la de Granma (según el baile) o una de las dos antiguas, con su crédito y la nota de que son de dominio público. Se guarda la elección.
+- Detalle y límites en `docs/DERECHOS-Y-LICENCIAS.md`.

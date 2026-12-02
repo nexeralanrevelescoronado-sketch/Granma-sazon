@@ -106,3 +106,16 @@ Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obra
 - **Canciones que NO se usan** por tener derechos vigentes en México (vida del autor más 100 años): «Cielito Lindo» (su autor murió en 1957), y en general cualquier canción de autor muerto después de 1925. Las melodías antiguas (Jarabe Tapatío, Sobre las Olas, La Golondrina) solo entran con la fecha de muerte del autor comprobada y anotada aquí.
 - **Instrumentos y músicos:** dibujos propios. El traje de mariachi es ropa tradicional, no una obra de nadie.
 - **Bailes:** jarabe tapatío, polka norteña, vals y zapateado jarocho son bailes populares; los pasos se dibujaron aquí, sin copiar una coreografía de autor. No se usan danzas ceremoniales de pueblos indígenas o afromexicanos (Venado, Viejitos, Voladores…): la Ley Federal de Protección del Patrimonio Cultural de los Pueblos y Comunidades Indígenas y Afromexicanas (2022) pide el consentimiento de las comunidades. El zapateado jarocho, de raíz afromexicana, lo aprobó el dueño de forma expresa (dic 2026). Esto no es asesoría legal.
+
+### Melodías antiguas de la fiesta (dominio público)
+La fiesta ofrece dos melodías antiguas además de las cuatro propias. Regla: en México los derechos duran la vida del autor más 100 años, así que solo entran si el autor murió antes de 1926. Las notas las toca el teléfono con sonido generado (no hay grabación).
+
+| Melodía | Autor | Fecha de muerte | De dónde salen las notas |
+|---|---|---|---|
+| Sobre las Olas (vals, 1888) | Juventino Rosas | 1894 | Dos transcripciones públicas que coinciden: la colección «Waltz Jam» (X:27/28, en el repositorio syntithenai/abc2book) y la del repositorio baobach/abc_search. Primeros 16 compases, subidos una octava. |
+| La Golondrina (1862) | Narciso Serradell | 1910 | Dos transcripciones públicas que coinciden en las notas: la hoja de OpenEWLD (repositorio adamborecki/duets, melodía de dominio público) y la del repositorio techneissa/etude (verificada nota por nota contra la edición de Carl Fischer de 1914). Ritmo de la primera; 8 compases, subidos una octava. |
+
+Límites que hay que decir con claridad:
+- Las notas se comprobaron contra **dos transcripciones públicas**, no contra la partitura original de la época (IMSLP exige aceptar un aviso en su sitio y no se evadió). Si alguien con oído nota una diferencia, se corrige.
+- Las fechas de muerte salen de varias fuentes de búsqueda (Wikipedia, IMSLP, INBA, Britannica); no se leyeron todas las páginas completas.
+- **Jarabe Tapatío no entra**: la única transcripción hallada era de una sola persona y tenía compases que no sumaban, y su autoría es discutida.

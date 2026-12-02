@@ -233,7 +233,13 @@ function traje(id, m, piel, instr) {
 function peloSvg(id, atras) {
   if (atras) {
     if (id === 'suelto') return `<path d="M60 74c0-28 18-46 40-46s40 18 40 46c6 50 2 80-14 116H74C58 154 54 124 60 74z" fill="${PELO}"/>`;
-    if (id === 'trenzas') return `<path d="M62 86c-13 28-10 56-6 84M138 86c13 28 10 56 6 84" stroke="${PELO}" stroke-width="15" fill="none" stroke-linecap="round"/><path d="M56 110l8 6M54 128l9 6M54 146l8 6M144 110l-8 6M146 128l-9 6M146 146l-8 6" stroke="#000" stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/><circle cx="56" cy="174" r="6.500" fill="#D63F8C"/><circle cx="144" cy="174" r="6.500" fill="#D63F8C"/>`;
+    if (id === 'trenzas') {     // trenza de verdad: nace bajo el pelo, sale sobre el hombro y baja con mechones cruzados que se van afinando; termina en un moño
+      const q = (t) => { const u = 1 - t, P = [[66, 76], [44, 98], [46, 152], [60, 192]]; return [0, 1].map((k) => +(u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k]).toFixed(1)); };
+      const N = 9, lado = Array.from({ length: N }, (_, i) => { const t = (i + 0.5) / N, [x, y] = q(t), [x2, y2] = q(Math.min(1, t + 0.04)), [x1, y1] = q(Math.max(0, t - 0.04)), ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI - 90, r = +(9.600 - 3.800 * t).toFixed(1), giro = ang + (i % 2 ? 28 : -28);
+        return `<g transform="translate(${x} ${y}) rotate(${giro.toFixed(1)})"><ellipse rx="${r}" ry="${(r * 0.86).toFixed(1)}" fill="${PELO}"/><ellipse rx="${r}" ry="${(r * 0.86).toFixed(1)}" fill="none" stroke="#1E110B" stroke-width="1" opacity=".55"/><path d="M${-r * 0.55} ${-r * 0.5}q${r * 0.55} ${r * 0.7} ${r * 1.1} 0" stroke="#7A5240" stroke-width="1.700" fill="none" stroke-linecap="round" opacity=".85"/></g>`; }).join('');
+      const [fx, fy] = q(1);
+      return `<g>${[0, 1].map((k) => `<g${k ? ' transform="translate(200 0) scale(-1 1)"' : ''}>${lado}<path d="M${fx - 3} ${fy + 4}q3 10 6 0z" fill="${PELO}"/><path d="M${fx} ${fy - 1}l-8-5v10zM${fx} ${fy - 1}l8-5v10z" fill="#D63F8C"/><circle cx="${fx}" cy="${fy - 1}" r="2.600" fill="#F2A93B"/></g>`).join('')}</g>`;
+    }
     if (id === 'chongo') return `<circle cx="100" cy="33" r="18" fill="${PELO}"/><path d="M90 24q8-7 18-2" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="100" cy="40" r="6" fill="#D63F8C"/>`;
     return '';
   }

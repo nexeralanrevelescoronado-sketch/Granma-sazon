@@ -3,7 +3,8 @@
 // Cada tonada: `pulso` (segundos por tiempo de baile), `u` (cuántas unidades de la partitura caben en un pulso) y tres voces:
 // melodía, bajo y acordes, escritas como «NOTA:unidades» (— es silencio). Las tres voces miden lo mismo y se repiten en vuelta.
 
-/** Las tonadas. `baile` dice con qué baile va; `voz` es el timbre de la melodía. */
+/** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `voz` es el timbre de la melodía.
+ *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
 export const TONADAS = [
   { id: 'jarabe-granma', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
     melodia: 'D5:2 B4:1 D5:2 G5:1 | B5:2 A5:1 G5:3 | A5:2 F#5:1 A5:2 C6:1 | B5:2 A5:1 G5:3 | E5:2 G5:1 C6:2 B5:1 | D5:2 G5:1 B5:3 | A5:1 B5:1 C6:1 A5:1 F#5:1 D5:1 | G5:3 —:3',
@@ -21,12 +22,22 @@ export const TONADAS = [
     melodia: 'C5:1 E5:1 G5:1 C6:1 G5:1 E5:1 | C5:1 F5:1 A5:1 C6:1 A5:1 F5:1 | B4:1 D5:1 G5:1 B5:1 G5:1 F5:1 | E5:1 G5:1 C6:1 E6:3 | E6:1 C6:1 G5:1 E5:1 G5:1 C6:1 | A5:1 F5:1 C5:1 F5:1 A5:1 C6:1 | B5:1 G5:1 D5:1 F5:1 G5:1 B5:1 | C6:3 —:3',
     bajo: 'C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 C3:3',
     acordes: 'C F G7 C C F G7 C', golpes: [2, 5] },
+  { id: 'olas-rosas', es: 'Sobre las Olas', en: 'Over the Waves', propia: false, pulso: 0.5, u: 2, voz: 'violin',
+    de: { es: 'Vals de Juventino Rosas (1888; murió en 1894).', en: 'Waltz by Juventino Rosas (1888; he died in 1894).' },
+    melodia: 'B4:6 | A#4:2 B4:2 D5:2 | G5:6 | G5:2 F#5:2 G5:2 | A5:2 G5:2 F#5:2 | G5:2 B4:2 D5:2 | F#5:6 | F#5:6 | C5:6 | B4:2 C5:2 D5:2 | F#5:6 | F#5:2 F5:2 F#5:2 | G5:2 F#5:2 F5:2 | F#5:2 C5:2 F#5:2 | B4:6 | B4:6',
+    bajo: 'G2:6 | G2:6 | G2:6 | G2:6 | G2:6 | G2:6 | D3:6 | D3:6 | A2:6 | A2:6 | D3:6 | D3:6 | D3:6 | D3:6 | G2:6 | G2:6',
+    acordes: 'G G G G G G D7 D7 Am Am D7 D7 D7 D7 G G', golpes: [2, 4] },
+  { id: 'golondrina-serradell', es: 'La Golondrina', en: 'The Swallow', propia: false, pulso: 0.75, u: 4, voz: 'trompeta',
+    de: { es: 'Canción de Narciso Serradell (1862; murió en 1910).', en: 'Song by Narciso Serradell (1862; he died in 1910).' },
+    melodia: 'E5:6 D5:2 E5:3 F5:1 G5:3 A5:1 | A5:5 G5:1 F5:1 E5:1 D5:3 G4:1 C5:3 D5:1 | E5:6 G5:2 F#5:2 G5:2 A5:2 G5:2 | D5:6 F5:1 E5:1 D5:3 G4:1 C5:3 D5:1 | E5:6 D5:2 C5:2 C6:2 C6:2 B5:2 | C6:8 A5:2 A5:2 F5:2 D5:2 | E5:6 G5:2 F#5:2 G5:2 F5:3 D5:1 | C5:11 G4:1 C5:3 D5:1',
+    bajo: 'C3:8 G2:8 | G2:8 D3:8 | C3:8 G2:8 | G2:8 D3:8 | C3:8 G2:8 | F2:8 C3:8 | C3:8 G2:8 | C3:8 C3:8',
+    acordes: 'C G7 C G7 C F C C', golpes: [0, 8] },
 ];
 
 const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 /** «A4» → 440 Hz. */
 export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };
-const ACORDES = { G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
+const ACORDES = { Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
 const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));
 
 /** Convierte una tonada en la lista de sonidos de UNA vuelta: [{ t, d, f, voz }] (segundos) y cuánto dura la vuelta. No toca nada (se puede probar). */

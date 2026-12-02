@@ -36,6 +36,14 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(JSON.parse(await pg.evaluate(() => localStorage.getItem('granma:v1'))).fiesta?.baile === 'zapateado', 'el baile elegido queda guardado en el teléfono');
   await ctx.close();
 }
+console.log('— Melodías antiguas');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
+  ok(await pg.locator('[data-musica]').count() === 3 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y dos melodías antiguas para escoger');
+  await pg.click('[data-musica="olas-rosas"]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);
+  ok(await sonando(pg) && /Sobre las Olas|Over the Waves/.test(await pg.locator('.fiesta-rotulo').textContent()) && /Rosas/.test(await pg.locator('[data-credito]').textContent()) && /dominio público/.test(await pg.locator('[data-credito]').textContent()), 'suena Sobre las Olas con su crédito y dice que es de dominio público');
+  await pg.click('[data-musica="golondrina-serradell"]'); await pg.waitForTimeout(300); ok(/Serradell/.test(await pg.locator('[data-credito]').textContent()) && await sonando(pg), 'cambia a La Golondrina sin parar el baile');
+  await pg.click('[data-musica=""]'); await pg.waitForTimeout(300); ok((await pg.locator('[data-credito]').textContent()) === '', 'al volver a la de Granma desaparece el crédito');
+  await pg.click('[data-musica="olas-rosas"]'); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-musica="olas-rosas"][aria-pressed="true"]').count() === 1, 'recuerda la melodía elegida'); await ctx.close(); }
 console.log('— Con traje de mariachi');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message));
   await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ cotorreos: Object.fromEntries([...Array(10)].map((_, i) => ['c' + i, 1])), mipj: { cuerpo: 'hombre', piel: 'p3', peinado: 'corto', ropa: 'mariachi', tengo: ['blusa', 'mariachi'] } })); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg[data-toca="guitarra"]');

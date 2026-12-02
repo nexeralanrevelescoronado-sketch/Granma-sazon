@@ -475,3 +475,7 @@ a.modo{text-decoration:none;color:inherit}
 .fiesta-escena[data-escenario="plaza"]{background:#141A3C}.fiesta-escena[data-escenario="plaza"]::after{display:none}
 .fiesta-banda,.fiesta-yo{z-index:1}
 @media (prefers-reduced-motion:no-preference){.fiesta-fondo>svg{transition:opacity .2s var(--ease-out)}@starting-style{.fiesta-fondo>svg{opacity:0}}}
+/* Con el guitarrón la banda es de cinco: los músicos se hacen un poco más chicos y se juntan para caber a 390 px. */
+.fiesta-banda.cinco svg{width:62px;margin:0 -6px}
+.fiesta-banda.cinco>div:first-child svg:first-child{margin-left:0}.fiesta-banda.cinco>div:last-child svg:last-child{margin-right:0}
+@media (min-width:720px){.fiesta-banda.cinco svg{width:96px;margin:0 -6px}}

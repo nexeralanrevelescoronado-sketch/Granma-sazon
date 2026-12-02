@@ -36,11 +36,20 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(JSON.parse(await pg.evaluate(() => localStorage.getItem('granma:v1'))).fiesta?.baile === 'zapateado', 'el baile elegido queda guardado en el teléfono');
   await ctx.close();
 }
+console.log('— El guitarrón');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
+  ok(await pg.locator('.fiesta-banda svg').count() === 4 && /0 \/ 1/.test(await pg.locator('[data-falta-guitarron]').textContent()), 'sin loterías ganadas la banda es de cuatro y se dice cómo llega el guitarrón');
+  await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ loteria: { nivel: 2, ganadas: 1, jugadas: 1, malas: 0 } })); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg');
+  ok(await pg.locator('.fiesta-banda.cinco svg').count() === 5 && await pg.locator('.fiesta-banda svg[data-toca="guitarron"]').count() === 1 && /guitarrón/i.test(await pg.locator('[data-lugar-nuevo]').textContent()) && await pg.locator('[data-falta-guitarron]').count() === 0, 'con una lotería ganada llega el guitarrón: banda de cinco y aviso');
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && await pg.evaluate(() => { const e = document.querySelector('.fiesta-escena').getBoundingClientRect(); return [...document.querySelectorAll('.fiesta-banda svg')].every((s) => { const r = s.getBoundingClientRect(); return r.left >= e.left - 1 && r.right <= e.right + 1; }); }), 'los cinco caben en el escenario a 390 px');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(400); ok(await pg.evaluate(() => getComputedStyle(document.querySelector('.fiesta-banda svg[data-toca="guitarron"] [data-g="codo-d"]')).animationName) === 'mp-rasguea', 'el guitarrón toca con la música');
+  if (carpeta) await pg.locator('.fiesta-escena').screenshot({ path: join(carpeta, 'fiesta-cinco.png') });
+  await pg.reload(); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('[data-lugar-nuevo]').isHidden() && await pg.locator('.fiesta-banda svg').count() === 5, 'al volver sigue en la banda y no repite el aviso'); await ctx.close(); }
 console.log('— Lugares de la fiesta');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
   ok(await pg.locator('button[data-escenario]').count() === 1 && /Gana 3 loterías · 0 \/ 3/.test(await pg.locator('.pj-ops .opc.bloq').textContent()) && await pg.locator('[data-lugar-nuevo]').isHidden(), 'al empezar solo está el salón; la plaza dice cómo se gana y cuánto llevas');
   await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ loteria: { nivel: 2, ganadas: 3, jugadas: 3, malas: 0 }, fiesta: { baile: 'vals', musica: 'olas-rosas' } })); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg');
-  ok(await pg.locator('[data-lugar-nuevo]').isVisible() && /plaza/i.test(await pg.locator('[data-lugar-nuevo]').textContent()) && await pg.locator('button[data-escenario="plaza"].nueva').count() === 1, 'con 3 loterías ganadas se avisa del lugar nuevo');
+  ok(await pg.locator('[data-lugar-nuevo]').isVisible() && /plaza/i.test(await pg.locator('[data-lugar-nuevo]').textContent()) && /guitarrón/i.test(await pg.locator('[data-lugar-nuevo]').textContent()) && await pg.locator('button[data-escenario="plaza"].nueva').count() === 1, 'con 3 loterías ganadas se avisa del lugar nuevo');
   ok((await pg.locator('button[data-escenario="plaza"]').boundingBox()).height >= 44, 'botón del lugar de ≥ 44 px');
   await pg.click('button[data-escenario="plaza"]'); await pg.waitForTimeout(350);
   ok(await pg.locator('.fiesta-escena[data-escenario="plaza"] svg.fiesta-plaza').count() === 1 && await pg.locator('.fiesta-picado').count() === 0 && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la fiesta pasa a la plaza de noche, sin desborde');

@@ -20,6 +20,17 @@ export function actualizarLugares(S) {
 /** El lugar elegido, si es válido y ya se ganó; si no, el salón. */
 export const lugarValido = (S) => (lugaresGanados(S).includes(S.fiesta?.escenario) ? S.fiesta.escenario : 'salon');
 
+/** El quinto músico: el guitarrón llega a la banda cuando ganas tu primera lotería (y se queda). */
+export const GUITARRON = { id: 'guitarron', es: 'El guitarrón', en: 'The guitarrón', logro: { tipo: 'loteria', n: 1 }, pide: { es: 'Gana 1 lotería', en: 'Win 1 lotería' } };
+/** ¿Ya está el guitarrón en la banda? */
+export const hayGuitarron = (S) => (S.loteria?.ganadas || 0) >= GUITARRON.logro.n || !!(S.fiesta && typeof S.fiesta === 'object' && Array.isArray(S.fiesta.musicos) && S.fiesta.musicos.includes('guitarron'));
+/** Guarda en el estado si acaba de llegar y lo dice (para avisar una sola vez). No guarda en disco. */
+export function actualizarMusicos(S) {
+  if (!S.fiesta || typeof S.fiesta !== 'object' || Array.isArray(S.fiesta)) S.fiesta = {};
+  const antes = Array.isArray(S.fiesta.musicos) && S.fiesta.musicos.includes('guitarron'), ya = hayGuitarron(S);
+  S.fiesta.musicos = ya ? ['guitarron'] : []; return ya && !antes ? ['guitarron'] : [];
+}
+
 const PICADO = ['#C8553D', '#F2A93B', '#2E8B83', '#D63F8C', '#7BB662', '#3F6FB5', '#C8553D', '#F2A93B', '#2E8B83'];
 const FOCOS = ['#F2A93B', '#D63F8C', '#7BB662', '#3F9FD6', '#F26B4E'];
 /** Una guirnalda de foquitos de (x1,y1) a (x2,y2) con panza hacia abajo. Cada foco lleva su halo. */

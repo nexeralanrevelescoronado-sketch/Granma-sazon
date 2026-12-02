@@ -5,7 +5,7 @@
 
 import { desbloquear, canalMusica, soltar, fundido, ctxDe } from './audio.js';
 
-/** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `voz` es el timbre de la melodía.
+/** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `lugar` dice con qué lugar de la fiesta se gana (también se escoge aparte); `voz` es el timbre de la melodía.
  *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
 export const TONADAS = [
   { id: 'jarabe-granma', compas: '6/8', unidadNota: '1/8', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
@@ -24,6 +24,11 @@ export const TONADAS = [
     melodia: 'C5:1 E5:1 G5:1 C6:1 G5:1 E5:1 | C5:1 F5:1 A5:1 C6:1 A5:1 F5:1 | B4:1 D5:1 G5:1 B5:1 G5:1 F5:1 | E5:1 G5:1 C6:1 E6:3 | E6:1 C6:1 G5:1 E5:1 G5:1 C6:1 | A5:1 F5:1 C5:1 F5:1 A5:1 C6:1 | B5:1 G5:1 D5:1 F5:1 G5:1 B5:1 | C6:3 —:3',
     bajo: 'C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 C3:3',
     acordes: 'C F G7 C C F G7 C', golpes: [2, 5] },
+  // La canción del patio: llega cuando se gana el patio de Granma (`lugar`). Tranquila, en cuatro tiempos, con el arpa punteada como guitarra de casa.
+  { id: 'patio-granma', compas: '4/4', unidadNota: '1/8', lugar: 'patio', es: 'Canción del patio', en: 'Patio song', propia: true, pulso: 0.5, u: 2, voz: 'arpa',
+    melodia: 'D5:1 G5:1 B5:2 A5:1 G5:1 B5:2 | C6:3 B5:1 A5:2 G5:2 | B5:1 A5:1 G5:2 D5:2 G5:2 | A5:4 F#5:2 —:2 | D5:1 G5:1 B5:2 D6:2 B5:2 | C6:1 B5:1 C6:1 E6:1 D6:2 C6:2 | B5:1 A5:1 F#5:2 A5:1 C6:1 A5:2 | G5:6 —:2',
+    bajo: 'G2:4 D3:4 | C3:4 G2:4 | G2:4 D3:4 | D3:4 A2:4 | G2:4 D3:4 | C3:4 G2:4 | D3:4 A2:4 | G2:4 G2:4',
+    acordes: 'G C G D7 G C D7 G', golpes: [2, 3, 6] },
   { id: 'olas-rosas', compas: '3/4', unidadNota: '1/8', es: 'Sobre las Olas', en: 'Over the Waves', propia: false, pulso: 0.5, u: 2, voz: 'violin',
     de: { es: 'Vals de Juventino Rosas (1888; murió en 1894).', en: 'Waltz by Juventino Rosas (1888; he died in 1894).' },
     melodia: 'B4:6 | A#4:2 B4:2 D5:2 | G5:6 | G5:2 F#5:2 G5:2 | A5:2 G5:2 F#5:2 | G5:2 B4:2 D5:2 | F#5:6 | F#5:6 | C5:6 | B4:2 C5:2 D5:2 | F#5:6 | F#5:2 F5:2 F#5:2 | G5:2 F#5:2 F5:2 | F#5:2 C5:2 F#5:2 | B4:6 | B4:6',
@@ -45,6 +50,11 @@ export const TONADAS = [
         bajo: 'F2:3 C3:3 | F2:3 C3:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3', acordes: 'F F F Gm C7 C7 C7 F', golpes: [1, 2, 4, 5] },
     ] },
 ];
+
+/** La música que se escoge aparte de la del baile: las melodías antiguas (siempre) y la canción de cada lugar que ya se ganó. `ganados` es la lista de lugares ganados. */
+export const tonadasAparte = (ganados) => { const g = Array.isArray(ganados) ? ganados : []; return TONADAS.filter((t) => t.de || (t.lugar && g.includes(t.lugar))); };
+/** La música guardada, si todavía se puede escoger; si no, '' (la de Granma, según el baile). */
+export const musicaValida = (id, ganados) => (tonadasAparte(ganados).some((t) => t.id === id) ? id : '');
 
 const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 /** «A4» → 440 Hz. */

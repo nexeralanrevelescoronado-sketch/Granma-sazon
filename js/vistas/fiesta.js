@@ -2,7 +2,7 @@
 // La música la genera el teléfono (js/musica.js) y el movimiento vive en assets/animaciones/animaciones.css.
 import { estado, guardar, u, nat, rachaVigente } from '../state.js';
 import { ROPAS, INSTRUMENTOS, limpiar, svgPersonaje } from '../mipersonaje.js';
-import { TONADAS, tocar, parar } from '../musica.js';
+import { TONADAS, tonadasAparte, musicaValida, tocar, parar } from '../musica.js';
 import { darVida } from '../../assets/animaciones/mipersonaje.js';
 import { sinMovimiento } from '../../assets/animaciones/personajes.js';
 import { esc } from '../util.js';
@@ -22,10 +22,12 @@ const BANDA = [['violin', 'mujer', 'p2', 'trenzas'], ['trompeta', 'hombre', 'p4'
 
 export async function montar(main) {
   const S = estado(), L = (o) => o[nat() === 'es' ? 'es' : 'en'], yo = limpiar(S.mipj, S, rachaVigente());
-  let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false, sinAudio = false, musica = TONADAS.some((t) => t.id === S.fiesta?.musica && t.de) ? S.fiesta.musica : '';
+  let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false, sinAudio = false;
   const nuevos = actualizarLugares(S), llego = actualizarMusicos(S).length > 0; if (nuevos.length || llego) guardar();
   const quinto = hayGuitarron(S);                                          // con el guitarrón la banda es de cinco
   let escenario = lugarValido(S); const ganados = new Set(lugaresGanados(S));
+  const aparte = tonadasAparte([...ganados]);                              // la música que se escoge aparte: las melodías antiguas y la canción de cada lugar ganado
+  let musica = musicaValida(S.fiesta?.musica, [...ganados]);
   const recuerda = () => { S.fiesta = { ...S.fiesta, baile, musica, escenario }; guardar(); };
   const tonada = () => (musica ? TONADAS.find((t) => t.id === musica) : TONADAS.find((t) => t.baile === baile)), elBaile = () => BAILES.find((b) => b.id === baile);
   const musico = ([instr, cuerpo, piel, peinado]) => svgPersonaje({ ropa: 'mariachi', cuerpo, piel, peinado }, { ancho: 74, etiqueta: esc(L(INSTRUMENTOS.find((i) => i.id === instr))), instrumento: instr });
@@ -49,7 +51,7 @@ export async function montar(main) {
       <div class="pj-ops" role="group" aria-label="${u('¿Dónde es la fiesta?', 'Where is the party?')}">${ESCENARIOS.map((e) => { if (ganados.has(e.id)) return `<button class="opc${nuevos.includes(e.id) ? ' nueva' : ''}" data-escenario="${e.id}" aria-pressed="${e.id === escenario}"><span>${esc(L(e))}</span></button>`;
         const [v, n] = avanceEscenario(e, S); return `<div class="opc bloq"><span>${esc(L(e))}<small> · 🔒 ${esc(L(e.pide))}${n > 1 ? ` · <b>${v} / ${n}</b>` : ''}</small></span></div>`; }).join('')}</div>
       <h2>${u('¿Qué música?', 'Which music?')}</h2>
-      <div class="pj-ops" role="group" aria-label="${u('¿Qué música?', 'Which music?')}"><button class="opc" data-musica="" aria-pressed="${!musica}"><span>${u('De Granma', 'By Granma')}</span></button>${TONADAS.filter((t) => t.de).map((t) => `<button class="opc" data-musica="${t.id}" aria-pressed="${musica === t.id}"><span>${esc(L(t))}</span></button>`).join('')}</div>
+      <div class="pj-ops" role="group" aria-label="${u('¿Qué música?', 'Which music?')}"><button class="opc" data-musica="" aria-pressed="${!musica}"><span>${u('De Granma', 'By Granma')}</span></button>${aparte.map((t) => `<button class="opc" data-musica="${t.id}" aria-pressed="${musica === t.id}"><span>${esc(L(t))}</span></button>`).join('')}</div>
       <p class="muted chico" data-credito></p>
       <p class="muted chico">${u('La música es de Granma Sazón: melodías propias que toca tu teléfono, sin grabaciones. Los bailes son bailes populares de México.', 'The music is by Granma Sazón: our own melodies played by your phone, with no recordings. The dances are popular dances of Mexico.')}</p>
       <p class="fila mt"><a class="btn sec" href="#/personaje">${u('Cambiar mi ropa', 'Change my clothes')}</a></p>
@@ -67,7 +69,8 @@ export async function montar(main) {
     main.querySelector('.fiesta-rotulo').textContent = toca && sonido && !sinAudio ? `♪ ${L(t)} · ${L(elBaile())}` : L(elBaile());
     main.querySelector('[data-sin-audio]').hidden = !sinAudio;
     main.querySelector('[data-de]').textContent = L(elBaile().de);
-    main.querySelector('[data-credito]').textContent = t.de ? `${L(t.de)} ${u('Melodía de dominio público; tu teléfono la toca con sonido generado.', 'Public-domain melody; your phone plays it with generated sound.')}` : '';
+    main.querySelector('[data-credito]').textContent = t.de ? `${L(t.de)} ${u('Melodía de dominio público; tu teléfono la toca con sonido generado.', 'Public-domain melody; your phone plays it with generated sound.')}`
+      : t.lugar ? `${u('Canción propia de Granma Sazón. Llegó con:', 'An original Granma Sazón song. It came with:')} ${L(ESCENARIOS.find((e) => e.id === t.lugar))}.` : '';
     for (const o of main.querySelectorAll('[data-musica]')) o.setAttribute('aria-pressed', String(o.dataset.musica === musica));
     main.querySelector('[data-quieto]').hidden = !(toca && sinMovimiento());
     for (const o of main.querySelectorAll('[data-baile]')) o.setAttribute('aria-pressed', String(o.dataset.baile === baile));
@@ -77,7 +80,8 @@ export async function montar(main) {
   pinta();
   if (nuevos.length || llego) {                                                     // lugar recién ganado: se dice después de pintar (lo leen los lectores de pantalla) y se festeja una vez
     const aviso = main.querySelector('[data-lugar-nuevo]'); aviso.hidden = false;
-    aviso.innerHTML = [llego ? `🎉 <strong>${u('¡El guitarrón ya toca en tu banda!', 'The guitarrón now plays in your band!')}</strong>` : '', nuevos.length ? `🎉 <strong>${u('¡Ganaste un lugar nuevo para la fiesta!', 'You won a new place for the party!')}</strong> ${nuevos.map((id) => esc(L(ESCENARIOS.find((e) => e.id === id)))).join(', ')}` : ''].filter(Boolean).join('<br>');
+    aviso.innerHTML = [llego ? `🎉 <strong>${u('¡El guitarrón ya toca en tu banda!', 'The guitarrón now plays in your band!')}</strong>` : '', nuevos.length ? `🎉 <strong>${u('¡Ganaste un lugar nuevo para la fiesta!', 'You won a new place for the party!')}</strong> ${nuevos.map((id) => esc(L(ESCENARIOS.find((e) => e.id === id)))).join(', ')}` : '',
+      ...TONADAS.filter((t) => t.lugar && nuevos.includes(t.lugar)).map((t) => `🎵 ${u('Trae su música:', 'It brings its own music:')} <strong>${esc(L(t))}</strong>`)].filter(Boolean).join('<br>');
     confeti(60); efectos.logro();
   }
 

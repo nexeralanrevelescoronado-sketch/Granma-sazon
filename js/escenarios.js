@@ -1,14 +1,18 @@
-// Los lugares de la fiesta: el salón (ya viene) y la plaza del pueblo de noche (se gana jugando). Dibujos propios, hechos con código (SVG).
-// El movimiento de las luces vive en assets/animaciones/animaciones.css (solo opacity, y solo mientras suena la música).
+// Los lugares de la fiesta: el salón (ya viene), la plaza de noche y la feria (se ganan con loterías) y el patio de Granma (se gana cocinando). Dibujos propios, hechos con código (SVG).
+// El movimiento de cada lugar vive en assets/animaciones/animaciones.css (solo transform y opacity, y solo mientras suena la música).
 
 /** `logro` dice cómo se gana; el salón ya viene listo. */
 export const ESCENARIOS = [
   { id: 'salon', es: 'El salón', en: 'The hall', logro: { tipo: 'inicio' }, pide: { es: 'Ya es tuyo', en: 'Already yours' } },
   { id: 'plaza', es: 'La plaza, de noche', en: 'The town square at night', logro: { tipo: 'loteria', n: 3 }, pide: { es: 'Gana 3 loterías', en: 'Win 3 loterías' } },
   { id: 'feria', es: 'La feria, al atardecer', en: 'The fair at sunset', logro: { tipo: 'loteria', n: 5 }, pide: { es: 'Gana 5 loterías', en: 'Win 5 loterías' } },
+  { id: 'patio', es: 'El patio de Granma', en: 'Granma\'s patio', logro: { tipo: 'recetas', n: 2 }, pide: { es: 'Termina 2 recetas', en: 'Finish 2 recipes' } },
 ];
 /** Cuánto lleva de un lugar: [lo que lleva, lo que pide]. */
-export function avanceEscenario(e, S) { const n = e.logro.n || 1, v = e.logro.tipo === 'inicio' ? 1 : e.logro.tipo === 'loteria' ? S.loteria?.ganadas || 0 : 0; return [Math.min(v, n), n]; }
+export function avanceEscenario(e, S) {
+  const n = e.logro.n || 1, t = e.logro.tipo, hechas = Object.values(S.recetas && typeof S.recetas === 'object' ? S.recetas : {}).filter((x) => x && x.hecha).length;
+  const v = t === 'inicio' ? 1 : t === 'loteria' ? S.loteria?.ganadas || 0 : t === 'recetas' ? hechas : 0; return [Math.min(v, n), n];
+}
 const guardados = (S) => (S.fiesta && typeof S.fiesta === 'object' && Array.isArray(S.fiesta.lugares) ? S.fiesta.lugares : []);
 /** Lugares ganados: lo ganado se queda para siempre. */
 export const lugaresGanados = (S) => ESCENARIOS.filter((e) => { const [v, n] = avanceEscenario(e, S); return v >= n || guardados(S).includes(e.id); }).map((e) => e.id);
@@ -44,6 +48,7 @@ function guirnalda(x1, y1, x2, y2, panza, n, desde = 0) {
 /** El fondo del lugar (SVG en texto, 360 × 330; el piso empieza en y = 211, donde se paran la banda y tu personaje). */
 export function fondo(id) {
   if (id === 'feria') return fondoFeria();
+  if (id === 'patio') return fondoPatio();
   if (id !== 'plaza') return `<svg class="fiesta-picado" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4q180 12 360 0" stroke="#8C5A22" stroke-width="1.5" fill="none"/>${PICADO.map((c, i) => `<g transform="translate(${4 + i * 40} ${6 + Math.sin((i / 8) * Math.PI) * 5})"><path d="M0 0h32v24l-5.300 5-5.400-5-5.300 5-5.300-5-5.400 5L0 24z" fill="${c}"/><circle cx="16" cy="11" r="4" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/></g>`).join('')}</svg>`;
   const estrellas = [[22, 20], [58, 44], [96, 14], [130, 52], [228, 18], [262, 48], [300, 24], [338, 56], [44, 86], [318, 96], [200, 40], [160, 22]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.5}" fill="#FFF6DA" opacity="${i % 2 ? 0.7 : 0.95}"/>`).join('');
   const ventana = (x, y) => `<path d="M${x} ${y + 12}v-8a4 4 0 0 1 8 0v8z" fill="#F2C46B"/>`;
@@ -107,5 +112,84 @@ function fondoFeria() {
     <rect y="211" width="360" height="119" fill="url(#fr-piso)"/><path d="M0 211h360" stroke="#7A4E34" stroke-width="2"/>
     ${Array.from({ length: 34 }, (_, i) => `<path d="M${(i * 37) % 350 + 6} ${222 + ((i * 17) % 96)}l5 -1.500M${(i * 53) % 340 + 8} ${228 + ((i * 29) % 90)}l-4 1.500" stroke="#E8C58F" stroke-opacity=".5" stroke-width="1.400" stroke-linecap="round"/>`).join('')}
     <ellipse cx="180" cy="236" rx="120" ry="14" fill="#FFE2A8" opacity=".14"/>
+  </svg>`;
+}
+
+/** El patio de Granma, de mañana (360 × 330; el piso empieza en y = 211): barda amarilla con tejas (y el gato dormido encima), un limonero, el tendedero con ropa, la bugambilia,
+ *  la ventana de la cocina, la repisa de los jarritos y, al frente, las macetas y el anafre con su comal. Todo dibujo propio.
+ *  Lo que se mueve con la música lleva clase: `prenda` (la ropa se mece), `copa` (el limonero) y `humo` (sube del comal).
+ *  En el teléfono la banda y tu personaje tapan el fondo de y = 137 a y = 252: lo importante va arriba (y la ropa del centro es la más corta, para no encimarse con los sombreros grandes)
+ *  o al frente, de y = 278 para abajo, en las esquinas. */
+function fondoPatio() {
+  const ROJO = '#D6453D', CREMA = '#FFF8EA', VERDE = '#2E9E8F', AMA = '#FFC933', ROSA = '#E8669A', AZUL = '#3F6FB5', BARRO = '#B5613A', HOJA = '#3F8F4F', HOJA2 = '#5CAE5A', BUGA = ['#D63F8C', '#E85FA6', '#B62D78', '#F07DB8'];
+  const f = (n) => +n.toFixed(1);
+  const nube = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#fff" opacity=".92"><ellipse cx="0" cy="0" rx="16" ry="6"/><ellipse cx="-7" cy="-4" rx="8" ry="6"/><ellipse cx="5" cy="-6" rx="9" ry="7"/></g>`;
+  // tejas: la hilera de arriba de la barda (medias lunas de barro, una clara y una oscura)
+  const tejas = `<rect y="62" width="360" height="11" fill="#B3472F"/>` + Array.from({ length: 31 }, (_, i) => `<path d="M${i * 12 - 6} 72a6 5 0 0 0 12 0z" fill="${i % 2 ? '#C8553D' : '#D9694B'}"/><path d="M${i * 12} 62v9" stroke="#8F3622" stroke-width=".8" opacity=".5"/>`).join('') + `<path d="M0 62h360" stroke="#E08A6B" stroke-width="1.500"/><rect y="77" width="360" height="5" fill="#000" opacity=".1"/>`;
+  // el gato dormido sobre la barda
+  const gato = `<g transform="translate(166 56)"><path d="M12 4q10 2 8 -6" stroke="#D9822B" stroke-width="3.200" fill="none" stroke-linecap="round"/><ellipse cx="2" cy="1" rx="13" ry="6.500" fill="#E8963C"/><path d="M-2 -5l1 5M4 -5.500l.5 5M9 -4l-.5 4" stroke="#C06F1E" stroke-width="1.400" stroke-linecap="round"/><circle cx="-11" cy="-1" r="6" fill="#E8963C"/><path d="M-16 -4l1 -6l4 4zM-10 -6.500l4 -4l.5 6z" fill="#E8963C"/><path d="M-14.500 -1q1.500 1.500 3 0M-9.500 -1q1.500 1.500 3 0" stroke="#5A3418" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M-11.500 1.500l.8 .8l.8 -.8z" fill="#E77C8C"/><ellipse cx="-7" cy="5.500" rx="4" ry="1.800" fill="#F4B266"/></g>`;
+  // el tendedero: un lazo del limonero a la pared, con cinco prendas; cada una cuelga de su punto del lazo y se mece desde arriba
+  const A = [76, 92], B = [256, 82], C = [166, 90], lazo = (t) => [(1 - t) ** 2 * A[0] + 2 * t * (1 - t) * C[0] + t * t * B[0], (1 - t) ** 2 * A[1] + 2 * t * (1 - t) * C[1] + t * t * B[1]];
+  const pinza = (x) => `<rect x="${x - 1.200}" y="-3" width="2.400" height="6" rx=".8" fill="#B98A5A"/>`;
+  const rayas = [ROJO, AMA, VERDE, ROSA, AZUL, '#F7871F', ROJO, AMA, VERDE, ROSA];
+  const PRENDAS = [
+    // la blusa bordada
+    `${pinza(-9)}${pinza(9)}<path d="M-11 0h22l7 7l-5 4.500l-3 -3v17h-20v-17l-3 3l-5 -4.500z" fill="${CREMA}" stroke="#E2D2B8" stroke-width=".7"/><path d="M-5 0q5 6 10 0" fill="#F1E3CC"/><path d="M-9 4q9 7 18 0" stroke="${ROSA}" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-dasharray=".1 3.600"/><path d="M-8 7.500q8 6 16 0" stroke="${VERDE}" stroke-width="1.600" fill="none" stroke-linecap="round" stroke-dasharray=".1 3.200"/><path d="M-10 23h20" stroke="${AMA}" stroke-width="1.400"/>`,
+    // el sarape de rayas, doblado sobre el lazo
+    `<g>${rayas.map((c, i) => `<rect x="${-15 + i * 3}" y="0" width="3" height="21" fill="${c}"/>`).join('')}<rect x="-15" y="0" width="30" height="3" fill="#000" opacity=".12"/><path d="${Array.from({ length: 10 }, (_, i) => `M${-13.500 + i * 3} 21v3.500`).join('')}" stroke="${CREMA}" stroke-width="1.200" stroke-linecap="round"/></g>`,
+    // calcetines de rayas
+    `${pinza(-6)}${pinza(6)}${[-6, 6].map((x) => `<g transform="translate(${x} 0)"><path d="M-3 0h6v11q0 4 -4 4h-4q-3 0 -3 -3t3 -3h2z" fill="${CREMA}"/><path d="M-3 3h6M-3 6.500h6" stroke="${ROJO}" stroke-width="1.500"/><path d="M-8 12q0 3 3 3h1" stroke="${ROJO}" stroke-width="1.500" fill="none"/></g>`).join('')}`,
+    // el paliacate rojo
+    `${pinza(-8)}${pinza(8)}<rect x="-9.500" y="0" width="19" height="18" fill="${ROJO}"/><rect x="-7" y="2.500" width="14" height="13" fill="none" stroke="${CREMA}" stroke-width="1" stroke-dasharray="1.400 1.400"/><path d="M0 5.500l3.200 3.500l-3.200 3.500l-3.200 -3.500z" fill="${CREMA}"/>`,
+    // el delantal de Granma
+    `${pinza(-5)}${pinza(5)}<path d="M-6 0h12l1 8h6v15q-13 4 -26 0v-15h6z" fill="${VERDE}"/><path d="M-13 23q13 4 26 0" stroke="${CREMA}" stroke-width="2" fill="none"/><rect x="-5" y="12" width="10" height="7" rx="2" fill="${CREMA}"/><path d="M-5 14.500h10" stroke="${VERDE}" stroke-width=".8"/><circle cx="-9" cy="12" r="1" fill="${CREMA}"/><circle cx="9" cy="12" r="1" fill="${CREMA}"/><circle cx="-9" cy="18" r="1" fill="${CREMA}"/><circle cx="9" cy="18" r="1" fill="${CREMA}"/><circle cx="0" cy="4" r="1" fill="${CREMA}"/>`,
+  ];
+  const tendedero = `<path d="M${A[0]} ${A[1]}Q${C[0]} ${C[1]} ${B[0]} ${B[1]}" stroke="#8A6A4A" stroke-width="1.200" fill="none"/><circle cx="${B[0]}" cy="${B[1]}" r="1.800" fill="#3A2C26"/>`
+    + PRENDAS.map((d, i) => { const [x, y] = lazo(0.18 + i * 0.17); return `<g transform="translate(${f(x)} ${f(y)})"><g class="prenda p${i % 3}">${d}</g></g>`; }).join('');
+  // el limonero: tronco y rama quietos (de la rama sale el lazo); la copa se mece apenas
+  const limones = [[16, 82], [33, 98], [53, 72], [67, 100], [76, 66], [27, 57], [47, 41], [8, 62]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4.200" ry="5" fill="#FFD43B"/><ellipse cx="${x - 1.300}" cy="${y - 1.600}" rx="1.200" ry="1.700" fill="#fff" opacity=".55"/><path d="M${x} ${y - 5}v-2" stroke="#2F6F3E" stroke-width="1"/>`).join('');
+  const hojitas = Array.from({ length: 26 }, (_, i) => { const x = 2 + (i * 29) % 88, y = 30 + (i * 17) % 86, g = (i * 47) % 180; return `<ellipse cx="${x}" cy="${y}" rx="5" ry="2.200" fill="${i % 3 ? '#79C267' : '#2F7A42'}" opacity=".75" transform="rotate(${g} ${x} ${y})"/>`; }).join('');
+  const azahar = [[40, 62], [62, 90], [20, 100], [70, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.400" fill="#fff"/><circle cx="${x}" cy="${y}" r=".9" fill="#FFD43B"/>`).join('');
+  const limonero = `<path d="M30 214Q35 166 37 120h8Q46 166 49 214z" fill="#7A4E34"/><path d="M37 214Q40 170 40 124" stroke="#000" stroke-opacity=".15" stroke-width="2" fill="none"/><path d="M42 126Q60 112 77 92" stroke="#7A4E34" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g class="copa"><circle cx="40" cy="76" r="36" fill="${HOJA}"/><circle cx="12" cy="90" r="25" fill="${HOJA}"/><circle cx="68" cy="88" r="27" fill="${HOJA}"/><circle cx="28" cy="48" r="25" fill="${HOJA}"/><circle cx="60" cy="50" r="25" fill="${HOJA}"/><circle cx="84" cy="72" r="15" fill="${HOJA}"/>
+    <circle cx="30" cy="66" r="24" fill="${HOJA2}" opacity=".55"/><circle cx="58" cy="46" r="17" fill="${HOJA2}" opacity=".55"/><circle cx="10" cy="84" r="14" fill="${HOJA2}" opacity=".5"/>${hojitas}${limones}${azahar}</g>`;
+  // la bugambilia: se asoma por encima de la barda, a la derecha
+  const buga = Array.from({ length: 12 }, (_, i) => { const x = 266 + (i * 41) % 88, y = 55 + (i * 19) % 18; return `<ellipse cx="${x}" cy="${y}" rx="7" ry="3.400" fill="${i % 2 ? HOJA : HOJA2}" transform="rotate(${(i * 53) % 180} ${x} ${y})"/>`; }).join('')
+    + Array.from({ length: 64 }, (_, i) => { const x = 258 + (i * 37) % 104, orilla = Math.max(0, x - 322) / 40, y = 49 + (i * 23) % 26 + (i % 5) * orilla * 6.500; return `<circle cx="${x}" cy="${f(y)}" r="${f(3.600 + (i % 3) * 1.100)}" fill="${BUGA[i % 4]}"/>`; }).join('')
+    + Array.from({ length: 14 }, (_, i) => { const x = 262 + (i * 59) % 94, y = 52 + (i * 31) % 22; return `<circle cx="${x}" cy="${y}" r="1" fill="#FFF3C4"/>`; }).join('');
+  // la repisa de los jarritos
+  const jarrito = (x, c) => `<path d="M${x} 127.500v3" stroke="#3A2C26" stroke-width=".9"/><path d="M${x - 4} 131h8l-1 8q-3 1.500 -6 0z" fill="${BARRO}"/><path d="M${x - 4} 131h8" stroke="#D08A5C" stroke-width="1.400"/><path d="M${x + 4} 132.500q4 2 .5 5" stroke="${BARRO}" stroke-width="1.300" fill="none"/><circle cx="${x}" cy="135.500" r="1.300" fill="${c}"/>`;
+  const repisa = `<circle cx="330" cy="116" r="6.500" fill="${CREMA}"/><circle cx="330" cy="116" r="4.300" fill="none" stroke="${AZUL}" stroke-width="1.400"/><circle cx="330" cy="116" r="1.400" fill="${AZUL}"/><circle cx="346" cy="116.500" r="6" fill="${CREMA}"/><circle cx="346" cy="116.500" r="3.800" fill="none" stroke="${ROJO}" stroke-width="1.300"/><circle cx="346" cy="116.500" r="1.300" fill="${AMA}"/>
+    <rect x="319" y="122.500" width="38" height="3.600" rx="1" fill="#8B5A3C"/><rect x="319" y="122.500" width="38" height="1.200" fill="#B97D54"/><path d="M322 126l3 5M354 126l-3 5" stroke="#6B4A3A" stroke-width="1.400"/>${jarrito(327, AMA)}${jarrito(338, CREMA)}${jarrito(349, ROSA)}`;
+  // la ventana de la cocina: arco con marco turquesa, cortinas de encaje y su jardinera de geranios
+  const ventana = `<path d="M270 162v-36a18 18 0 0 1 36 0v36z" fill="#6B4A3A"/><path d="M272 162v-36a16 16 0 0 1 14 -15.800q-2 20 -14 28zM304 162v-36a16 16 0 0 0 -14 -15.800q2 20 14 28z" fill="${CREMA}" opacity=".92"/><path d="M288 108v54M270 136h36" stroke="${VERDE}" stroke-width="1.600"/><path d="M270 162v-36a18 18 0 0 1 36 0v36" stroke="${VERDE}" stroke-width="3" fill="none"/>
+    <rect x="265" y="160" width="46" height="5" rx="1.500" fill="${CREMA}"/><rect x="268" y="151" width="40" height="10" rx="2" fill="${BARRO}"/><path d="M276 151q-2 -7 -6 -8M288 151q0 -8 -3 -11M299 151q2 -7 6 -8" stroke="${HOJA}" stroke-width="1.600" fill="none" stroke-linecap="round"/>
+    ${[[272, 143, ROJO], [280, 146, ROSA], [287, 140, ROJO], [296, 145, ROSA], [304, 142, ROJO]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="3.400" fill="${c}"/><circle cx="${x}" cy="${y}" r="1" fill="#FFE27A"/>`).join('')}`;
+  // el anafre al frente: brasero de barro con su comal y tortillas. El humo sube de aquí (tres volutas), delante de todos y sin encimarse con nadie
+  const humo = [[333, 290, 0.8], [342, 284, 0.65], [336, 279, 0.5]].map(([x, y, o], i) => `<path class="humo h${i}" d="M${x} ${y}q-4.500 -3.500 0 -7t0 -7" stroke="#fff" stroke-width="${f(3.400 - i * 0.500)}" fill="none" stroke-linecap="round" opacity="${o}"/>`).join('');
+  const anafre = `<g class="maceta" transform="translate(336 328)"><path d="M-12 0l2 -7M12 0l-2 -7M0 0v-6" stroke="#3A2C26" stroke-width="2.200" stroke-linecap="round"/><path d="M-16 -25h32l-4 20h-24z" fill="#8B4A2B"/><path d="M-6 -7a6 5.500 0 0 1 12 0z" fill="#2A1A16"/><ellipse cx="0" cy="-8.500" rx="3.600" ry="1.600" fill="#F7871F"/><ellipse cx="0" cy="-8.300" rx="1.800" ry=".9" fill="${AMA}"/>
+      <rect x="-18" y="-28" width="36" height="4.500" rx="2" fill="#A85C36"/><path d="M-13 -17h26" stroke="#C97447" stroke-width="1.400" stroke-dasharray="2 2.600"/>
+      <ellipse cx="0" cy="-30" rx="21" ry="4.600" fill="#2E2A2A"/><ellipse cx="0" cy="-31" rx="18" ry="3.400" fill="#45403E"/><ellipse cx="-7" cy="-31.300" rx="6.500" ry="2.100" fill="#F3DFAE"/><ellipse cx="6" cy="-30.500" rx="6.500" ry="2.100" fill="#EED39A"/><ellipse cx="11.500" cy="-32" rx="4.500" ry="1.600" fill="#F3DFAE"/></g>${humo}`;
+  // el piso: losetas claras en perspectiva, con olambrillas azules en los cruces
+  const fuga = (xb, y) => 180 + (xb - 180) * (y - 120) / 210, filas = [222, 238, 259, 285, 316], bases = Array.from({ length: 13 }, (_, i) => -180 + i * 60);
+  const piso = `<rect y="211" width="360" height="119" fill="url(#pt-piso)"/><path d="${bases.map((xb) => `M${f(fuga(xb, 211))} 211L${xb} 330`).join('')}${filas.map((y) => `M0 ${y}h360`).join('')}" stroke="#B08A5E" stroke-width="1" opacity=".5" fill="none"/>`
+    + filas.map((y, j) => bases.map((xb) => { const x = fuga(xb, y), r = 1.600 + j * 0.700; return x < -6 || x > 366 ? '' : `<path d="M${f(x)} ${f(y - r * 0.600)}l${f(r)} ${f(r * 0.600)}l${f(-r)} ${f(r * 0.600)}l${f(-r)} ${f(-r * 0.600)}z" fill="${AZUL}" opacity=".7"/>`; }).join('')).join('')
+    + `<path d="M0 211h360" stroke="#A9825A" stroke-width="2"/><rect y="212" width="360" height="5" fill="#000" opacity=".07"/><ellipse cx="180" cy="236" rx="118" ry="14" fill="#FFF6DA" opacity=".3"/>`;
+  // macetas del frente (de y = 278 para abajo, para que queden delante de la banda sin encimarse): la de talavera con geranios, el nopalito y la sábila
+  const macetas = `<g class="maceta" transform="translate(34 328)"><path d="M-17 -26h34l-4 26h-26z" fill="${CREMA}"/><rect x="-19" y="-29" width="38" height="5" rx="2" fill="#F1E3CC"/><path d="M-14 -17q7 6 14 0t14 0" stroke="${AZUL}" stroke-width="1.800" fill="none"/><path d="M-12 -8q6 5 12 0t12 0" stroke="${AZUL}" stroke-width="1.400" fill="none"/><circle cx="0" cy="-12.500" r="1.600" fill="${AMA}"/>
+      <path d="M-8 -29q-8 -8 -14 -6M8 -29q9 -9 15 -6M-2 -29q-3 -12 -9 -16M3 -29q4 -12 10 -15" stroke="${HOJA}" stroke-width="2.200" fill="none" stroke-linecap="round"/><ellipse cx="-18" cy="-36" rx="6" ry="4" fill="${HOJA2}"/><ellipse cx="20" cy="-36" rx="6" ry="4" fill="${HOJA2}"/>
+      <circle cx="-11" cy="-45" r="5" fill="${ROJO}"/><circle cx="1" cy="-48" r="5.500" fill="${ROJO}"/><circle cx="13" cy="-44" r="5" fill="${ROJO}"/><circle cx="-11" cy="-45" r="1.500" fill="#FFE27A"/><circle cx="1" cy="-48" r="1.600" fill="#FFE27A"/><circle cx="13" cy="-44" r="1.500" fill="#FFE27A"/></g>
+    <g class="maceta" transform="translate(68 328)"><path d="M-10 -15h20l-3 15h-14z" fill="${BARRO}"/><rect x="-11" y="-17" width="22" height="4" rx="1.500" fill="#C97447"/><ellipse cx="0" cy="-27" rx="7" ry="10" fill="#4FA35A"/><ellipse cx="8" cy="-36" rx="4.500" ry="6" fill="#5CAE5A" transform="rotate(24 8 -36)"/><ellipse cx="-7" cy="-37" rx="4" ry="5.500" fill="#5CAE5A" transform="rotate(-20 -7 -37)"/><circle cx="-8.500" cy="-43" r="2" fill="${ROSA}"/><circle cx="10" cy="-42" r="2" fill="${ROSA}"/><path d="M-3 -30l.1 .1M2 -25l.1 .1M-1 -22l.1 .1M3 -32l.1 .1M7 -37l.1 .1M-7 -36l.1 .1" stroke="#FFF8EA" stroke-width="1.300" stroke-linecap="round"/></g>
+    <g class="maceta" transform="translate(292 328)"><path d="M-14 -20h28l-4 20h-20z" fill="${BARRO}"/><rect x="-16" y="-23" width="32" height="5" rx="2" fill="#C97447"/><path d="M-10 -11h20" stroke="${AMA}" stroke-width="1.600" stroke-dasharray="2 2.400"/>
+      ${[-58, -34, -12, 12, 34, 58].map((g) => `<path d="M0 -23q-3 -16 0 -27q3 11 0 27z" fill="${g % 4 ? '#4FA35A' : '#3F8F4F'}" transform="rotate(${g} 0 -23)"/>`).join('')}</g>`;
+  return `<svg class="fiesta-patio" viewBox="0 0 360 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="pt-cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6FBDEA"/><stop offset="1" stop-color="#D3EDF8"/></linearGradient><linearGradient id="pt-barda" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CF6E"/><stop offset="1" stop-color="#EFB750"/></linearGradient><linearGradient id="pt-piso" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBD3B0"/><stop offset="1" stop-color="#D9B98F"/></linearGradient></defs>
+    <rect width="360" height="80" fill="url(#pt-cielo)"/><circle cx="226" cy="26" r="24" fill="#FFF6C9" opacity=".2"/><circle cx="226" cy="26" r="16" fill="#FFF3B8" opacity=".3"/><circle cx="226" cy="26" r="10.500" fill="#FFE27A"/>${nube(126, 32, 1)}${nube(296, 24, 0.800)}
+    <rect y="72" width="360" height="142" fill="url(#pt-barda)"/>
+    <rect y="178" width="360" height="36" fill="#C8553D"/><path d="M0 178h360" stroke="#A94430" stroke-width="2"/>
+    ${tejas}${gato}${ventana}${repisa}
+    ${limonero.split('<g class="copa">')[0]}${tendedero}<g class="copa">${limonero.split('<g class="copa">')[1]}
+    ${buga}
+    ${piso}${macetas}${anafre}
   </svg>`;
 }

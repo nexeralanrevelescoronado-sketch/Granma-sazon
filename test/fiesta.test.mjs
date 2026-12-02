@@ -59,7 +59,7 @@ test('música: se oye (volumen y bajo para bocina de teléfono), no satura, la p
 });
 test('fiesta: guarda el baile, dice la verdad si no hay sonido y sus grupos tienen nombre', () => {
   const vista = leer('js/vistas/fiesta.js'), personaje = leer('js/vistas/personaje.js');
-  assert.ok(/S\.fiesta = \{ baile, musica \}; guardar\(\);/.test(vista), 'el baile elegido se guarda');
+  assert.ok(/baile = b\.dataset\.baile; recuerda\(\);/.test(vista) && /const recuerda = \(\) => \{ S\.fiesta = [^;]+; guardar\(\); \};/.test(vista), 'el baile elegido se guarda');
   assert.ok(vista.includes('sinAudio = !tocar(tonada())') && vista.includes('data-sin-audio') && vista.includes('toca && sonido && !sinAudio'), 'sin Web Audio no se anuncia música');
   assert.ok(/role="group" aria-label=/.test(vista) && !/role="group">/.test(vista + personaje), 'todos los grupos de opciones tienen nombre');
   assert.ok(!/Con música|Sin música/.test(vista), 'el botón de música tiene un nombre fijo y aria-pressed');
@@ -68,7 +68,7 @@ test('fiesta: guarda el baile, dice la verdad si no hay sonido y sus grupos tien
 
 test('melodías antiguas: se pueden escoger aparte del baile, con su crédito, y se guarda la elección', () => {
   const vista = leer('js/vistas/fiesta.js');
-  assert.ok(vista.includes('data-musica') && vista.includes('data-credito') && /S\.fiesta = \{ baile, musica \}; guardar\(\)/.test(vista), 'selector de música, crédito y guardado');
+  assert.ok(vista.includes('data-musica') && vista.includes('data-credito') && /musica = b\.dataset\.musica; recuerda\(\);/.test(vista), 'selector de música, crédito y guardado');
   assert.ok(vista.includes('Melodía de dominio público'), 'se dice que es de dominio público');
   const olas = TONADAS.find((t) => t.id === 'olas-rosas'), g = TONADAS.find((t) => t.id === 'golondrina-serradell');
   assert.equal(armar(olas).compases, 16); assert.equal(armar(g).compases, 8);
@@ -104,4 +104,25 @@ test('Jarabe Tapatío: 6/8, dos secciones de 8 compases, enlazadas para repetirs
   for (const sec of t.secciones) { const ult = sec.melodia.split('|').at(-1).trim(); assert.ok(/C5:1 B4:1$/.test(ult), `${sec.id}: termina con la anacrusa C5 B4 que enlaza con el principio (${ult})`); }
   assert.ok(/1874/.test(t.de.es) && !t.propia && !t.baile);
   const notas = armar(t).sonidos.filter((s) => s.voz === 'trompeta'); assert.ok(notas.length >= 40 && notas.every((s) => s.f >= 180 && s.f <= 600), 'melodía entre Sol3 y Do5');
+});
+
+// ── Lugares de la fiesta ──
+test('lugares: el salón ya viene y la plaza se gana con 3 loterías; lo ganado se queda; un estado dañado no rompe', async () => {
+  const { ESCENARIOS, lugaresGanados, actualizarLugares, lugarValido, avanceEscenario, fondo } = await import('../js/escenarios.js');
+  assert.deepEqual(ESCENARIOS.map((e) => e.id), ['salon', 'plaza']); for (const e of ESCENARIOS) assert.ok(e.es && e.en && e.pide.es && e.pide.en);
+  assert.deepEqual(lugaresGanados({}), ['salon']); assert.deepEqual(lugaresGanados({ loteria: { ganadas: 2 } }), ['salon']); assert.deepEqual(avanceEscenario(ESCENARIOS[1], { loteria: { ganadas: 2 } }), [2, 3]);
+  const S = { loteria: { ganadas: 3 }, fiesta: { baile: 'vals', escenario: 'plaza' } };
+  assert.deepEqual(actualizarLugares(S), ['plaza']); assert.deepEqual(actualizarLugares(S), [], 'solo avisa una vez'); assert.equal(S.fiesta.baile, 'vals', 'no pisa lo demás'); assert.equal(lugarValido(S), 'plaza');
+  S.loteria.ganadas = 0; assert.ok(lugaresGanados(S).includes('plaza'), 'lo ganado se queda');
+  assert.equal(lugarValido({ fiesta: { escenario: 'plaza' } }), 'salon', 'sin ganarla no se puede poner'); assert.equal(lugarValido({ fiesta: { escenario: 'luna' } }), 'salon');
+  for (const raro of ['x', 5, ['a'], null]) { const R = { fiesta: raro }; assert.deepEqual(actualizarLugares(R), []); assert.deepEqual(R.fiesta.lugares, ['salon']); }
+  const plaza = fondo('plaza'); assert.ok(plaza.includes('fiesta-plaza') && !/NaN|undefined/.test(plaza) && (plaza.match(/class="foco/g) || []).length >= 20 && fondo('salon').includes('fiesta-picado'));
+  assert.ok(!/<image|href=|url\(http/.test(plaza), 'dibujo propio, sin imágenes de fuera');
+});
+test('lugares: la pantalla los ofrece, guarda sin pisar baile ni música, y las luces solo parpadean con música y movimiento permitido', () => {
+  const vista = leer('js/vistas/fiesta.js'), css = leer('assets/animaciones/animaciones.css'), mov = css.slice(css.indexOf('prefers-reduced-motion:no-preference'), css.indexOf('@media (prefers-reduced-motion:reduce)'));
+  assert.ok(vista.includes('data-escenario') && vista.includes('data-lugar-nuevo') && /S\.fiesta = \{ \.\.\.S\.fiesta, baile, musica, escenario \}/.test(vista));
+  assert.ok(!/S\.fiesta = \{ baile/.test(vista), 'ningún guardado pisa los lugares ganados');
+  assert.ok(mov.includes('.fiesta.tocando .foco') && /@keyframes mp-foco\{from\{opacity:1\}to\{opacity:\.45\}\}/.test(mov) && !css.slice(css.indexOf('@media (prefers-reduced-motion:reduce)')).includes('.foco'));
+  assert.ok(leer('sw.js').includes('js/escenarios.js'), 'los lugares funcionan sin internet');
 });

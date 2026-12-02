@@ -355,3 +355,9 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - `armar` (en `js/musica.js`) ahora trabaja por **secciones**, cada una con su compás (6/8, 3/4, 2/4, 4/4…), su unidad y su tempo. `unidadesPorCompas` calcula cuántas unidades caben en un compás y **falla antes de sonar** si un compás de melodía o de bajo suma de más o de menos, si falta un acorde, si el acorde no existe o si un golpe cae fuera del compás. Se declaró el compás de las seis tonadas que ya había; el validador encontró que ninguna lo traía.
 - Las secciones deben empezar justo donde acaba la anterior y la vuelta cierra donde empieza (prueba en `test/fiesta.test.mjs`).
 - Nueva melodía a escoger: **Jarabe Tapatío** (tramo A, 16 compases de 6/8). Detalle de fuentes y límites en `docs/DERECHOS-Y-LICENCIAS.md`.
+
+## Segundo lugar de la fiesta: la plaza del pueblo, de noche
+- En la fiesta hay un selector «¿Dónde es la fiesta?». El **salón** ya viene; **la plaza de noche** se gana con **3 loterías ganadas** (lo ganado se queda). Mientras está bloqueada dice cómo se gana y cuánto llevas.
+- Dibujo propio por código (`js/escenarios.js`): cielo con estrellas y luna, torres y casas a contraluz, kiosko, faroles, guirnaldas de foquitos y empedrado. Sin fotos ni imágenes de fuera.
+- Diseñado con las skills `animate` y `emil-design-eng`: al cambiar de lugar el fondo aparece en 200 ms (solo opacity); los foquitos parpadean **solo mientras suena la música**, al tiempo de la tonada y por tercios (solo opacity); con «reducir movimiento» no parpadean. El lugar recién ganado se anuncia una sola vez (aviso para lectores de pantalla y confeti).
+- El guardado ya no pisa: baile, música, lugar y lugares ganados viven juntos en `fiesta`.

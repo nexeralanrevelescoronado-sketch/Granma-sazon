@@ -6,6 +6,9 @@ import { TONADAS, tocar, parar } from '../musica.js';
 import { darVida } from '../../assets/animaciones/mipersonaje.js';
 import { sinMovimiento } from '../../assets/animaciones/personajes.js';
 import { esc } from '../util.js';
+import { ESCENARIOS, actualizarLugares, avanceEscenario, lugaresGanados, lugarValido, fondo } from '../escenarios.js';
+import { confeti } from '../fx.js';
+import { sonido as efectos } from '../sound.js';
 
 /** Los bailes: todos son bailes populares de México (ninguno es una danza ceremonial de un pueblo indígena). */
 export const BAILES = [
@@ -16,18 +19,20 @@ export const BAILES = [
 ];
 /** La banda: cuatro músicos distintos, siempre con traje de mariachi. */
 const BANDA = [['violin', 'mujer', 'p2', 'trenzas'], ['trompeta', 'hombre', 'p4', 'corto'], ['guitarra', 'hombre', 'p3', 'chino'], ['bandolon', 'mujer', 'p5', 'suelto']];
-const PICADO = ['#C8553D', '#F2A93B', '#2E8B83', '#D63F8C', '#7BB662', '#3F6FB5', '#C8553D', '#F2A93B', '#2E8B83'];
 
 export async function montar(main) {
   const S = estado(), L = (o) => o[nat() === 'es' ? 'es' : 'en'], yo = limpiar(S.mipj, S, rachaVigente());
   let baile = BAILES.some((b) => b.id === S.fiesta?.baile) ? S.fiesta.baile : 'jarabe', sonido = S.ajustes.sonido !== false, toca = false, sinAudio = false, musica = TONADAS.some((t) => t.id === S.fiesta?.musica && t.de) ? S.fiesta.musica : '';
+  const nuevos = actualizarLugares(S); if (nuevos.length) guardar();
+  let escenario = lugarValido(S); const ganados = new Set(lugaresGanados(S));
+  const recuerda = () => { S.fiesta = { ...S.fiesta, baile, musica, escenario }; guardar(); };
   const tonada = () => (musica ? TONADAS.find((t) => t.id === musica) : TONADAS.find((t) => t.baile === baile)), elBaile = () => BAILES.find((b) => b.id === baile);
   const musico = ([instr, cuerpo, piel, peinado]) => svgPersonaje({ ropa: 'mariachi', cuerpo, piel, peinado }, { ancho: 74, etiqueta: esc(L(INSTRUMENTOS.find((i) => i.id === instr))), instrumento: instr });
-  const picado = `<svg class="fiesta-picado" viewBox="0 0 360 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4q180 12 360 0" stroke="#8C5A22" stroke-width="1.5" fill="none"/>${PICADO.map((c, i) => `<g transform="translate(${4 + i * 40} ${6 + Math.sin((i / 8) * Math.PI) * 5})"><path d="M0 0h32v24l-5.300 5-5.400-5-5.300 5-5.300-5-5.400 5L0 24z" fill="${c}"/><circle cx="16" cy="11" r="4" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="8" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="7" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/><circle cx="25" cy="17" r="1.800" fill="#FFF1DC" opacity=".85"/></g>`).join('')}</svg>`;
 
   main.innerHTML = `<h1>${u('Fiesta con mariachi', 'Mariachi party')}</h1>
     <div class="fiesta">
-      <div class="fiesta-escena">${picado}
+      <div class="tarjeta" role="status" data-lugar-nuevo hidden></div>
+      <div class="fiesta-escena" data-escenario="${escenario}"><div class="fiesta-fondo">${fondo(escenario)}</div>
         <div class="fiesta-banda"><div>${musico(BANDA[0])}${musico(BANDA[1])}</div><div>${musico(BANDA[2])}${musico(BANDA[3])}</div></div>
         <div class="fiesta-yo">${svgPersonaje(yo, { ancho: 132, etiqueta: esc(u('Tu personaje bailando', 'Your character dancing')) })}</div>
       </div>
@@ -38,6 +43,9 @@ export async function montar(main) {
       <h2>${u('¿Qué bailamos?', 'What shall we dance?')}</h2>
       <div class="pj-ops" role="group" aria-label="${u('¿Qué bailamos?', 'What shall we dance?')}">${BAILES.map((b) => `<button class="opc" data-baile="${b.id}" aria-pressed="${b.id === baile}"><span>${esc(L(b))}</span></button>`).join('')}</div>
       <p data-de></p>
+      <h2>${u('¿Dónde es la fiesta?', 'Where is the party?')}</h2>
+      <div class="pj-ops" role="group" aria-label="${u('¿Dónde es la fiesta?', 'Where is the party?')}">${ESCENARIOS.map((e) => { if (ganados.has(e.id)) return `<button class="opc${nuevos.includes(e.id) ? ' nueva' : ''}" data-escenario="${e.id}" aria-pressed="${e.id === escenario}"><span>${esc(L(e))}</span></button>`;
+        const [v, n] = avanceEscenario(e, S); return `<div class="opc bloq"><span>${esc(L(e))}<small> · 🔒 ${esc(L(e.pide))}${n > 1 ? ` · <b>${v} / ${n}</b>` : ''}</small></span></div>`; }).join('')}</div>
       <h2>${u('¿Qué música?', 'Which music?')}</h2>
       <div class="pj-ops" role="group" aria-label="${u('¿Qué música?', 'Which music?')}"><button class="opc" data-musica="" aria-pressed="${!musica}"><span>${u('De Granma', 'By Granma')}</span></button>${TONADAS.filter((t) => t.de).map((t) => `<button class="opc" data-musica="${t.id}" aria-pressed="${musica === t.id}"><span>${esc(L(t))}</span></button>`).join('')}</div>
       <p class="muted chico" data-credito></p>
@@ -61,16 +69,24 @@ export async function montar(main) {
     for (const o of main.querySelectorAll('[data-musica]')) o.setAttribute('aria-pressed', String(o.dataset.musica === musica));
     main.querySelector('[data-quieto]').hidden = !(toca && sinMovimiento());
     for (const o of main.querySelectorAll('[data-baile]')) o.setAttribute('aria-pressed', String(o.dataset.baile === baile));
+    for (const o of main.querySelectorAll('button[data-escenario]')) o.setAttribute('aria-pressed', String(o.dataset.escenario === escenario));
   };
   const suena = () => { if (toca && sonido) sinAudio = !tocar(tonada()); else { parar(); sinAudio = false; } };      // si el teléfono no puede sonar, se dice (no se finge)
   pinta();
+  if (nuevos.length) {                                                     // lugar recién ganado: se dice después de pintar (lo leen los lectores de pantalla) y se festeja una vez
+    const aviso = main.querySelector('[data-lugar-nuevo]'); aviso.hidden = false;
+    aviso.innerHTML = `🎉 <strong>${u('¡Ganaste un lugar nuevo para la fiesta!', 'You won a new place for the party!')}</strong> ${nuevos.map((id) => esc(L(ESCENARIOS.find((e) => e.id === id)))).join(', ')}`;
+    confeti(60); efectos.logro();
+  }
 
   main.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-tocar')) toca = !toca;
     else if (b.hasAttribute('data-sonido')) sonido = !sonido;
-    else if (b.dataset.baile !== undefined && b.hasAttribute('data-baile')) { if (b.dataset.baile === baile) return; baile = b.dataset.baile; S.fiesta = { baile, musica }; guardar(); }
-    else if (b.hasAttribute('data-musica')) { if (b.dataset.musica === musica) return; musica = b.dataset.musica; S.fiesta = { baile, musica }; guardar(); }
+    else if (b.dataset.baile !== undefined && b.hasAttribute('data-baile')) { if (b.dataset.baile === baile) return; baile = b.dataset.baile; recuerda(); }
+    else if (b.hasAttribute('data-musica')) { if (b.dataset.musica === musica) return; musica = b.dataset.musica; recuerda(); }
+    else if (b.dataset.escenario) { if (b.dataset.escenario === escenario) return; escenario = b.dataset.escenario; recuerda();      // cambia el lugar: el fondo nuevo aparece suave (CSS)
+      const esc2 = main.querySelector('.fiesta-escena'); esc2.dataset.escenario = escenario; esc2.querySelector('.fiesta-fondo').innerHTML = fondo(escenario); pinta(); return; }
     else return;
     suena(); pinta();
   };

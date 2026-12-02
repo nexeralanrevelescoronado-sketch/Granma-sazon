@@ -129,3 +129,11 @@ test('Catrina: rosas pintadas en la cara, destellos que titilan despacio solo co
   assert.match(css.slice(i, i + 60), /^@keyframes mp-brillo\{from\{opacity:1\}to\{opacity:\.35\}\}/, 'solo opacity, sin bajar a cero');
   assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('data-g="brillo"'), 'solo la Catrina lleva destellos');
 });
+
+test('Catrina: las flores de la cara llevan ramas, hojas y botones pintados (a los dos lados)', () => {
+  const svg = svgPersonaje({ ropa: 'catrina', cuerpo: 'hombre' });
+  assert.equal((svg.match(/stroke="#3E9E5B"/g) || []).length, 2, 'una rama a cada lado');
+  assert.equal((svg.match(/fill="#4BAF5E"/g) || []).length >= 12, true, 'hojas en las ramas');
+  assert.ok(svg.includes('translate(200 0) scale(-1 1)'), 'el lado derecho es el espejo del izquierdo');
+  assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('#3E9E5B'), 'solo la Catrina lleva ramas pintadas');
+});

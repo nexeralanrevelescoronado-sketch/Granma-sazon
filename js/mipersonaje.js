@@ -246,7 +246,8 @@ function peloSvg(id, atras) {
   const brillo = `<path d="M80 34q18-10 36-2" stroke="#fff" stroke-opacity=".16" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   if (id === 'chino') return `<g fill="${PELO}">${[[66, 48], [84, 34], [104, 32], [124, 38], [136, 54], [60, 68], [140, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="15"/>`).join('')}</g>${puntos([[80, 28], [102, 25], [122, 31]], 3, 'rgba(255,255,255,.14)')}`;
   if (id === 'corto') return `<path d="M62 72c-2-34 18-50 38-50s40 16 38 50c-6-18-14-26-38-24-22-2-32 6-38 24z" fill="${PELO}"/>${brillo}`;
-  return `<path d="M62 70c0-34 20-48 38-48s38 14 38 48c-8-14-20-22-38-22S70 56 62 70z" fill="${PELO}"/>${brillo}`;
+  // Pelo con flequillo (trenzas, suelto y chongo): tapa la frente con dos mechones que se juntan en la raya y baja a los lados, sobre las sienes, hasta unirse con el nacimiento de las trenzas o del pelo largo.
+  return `<path d="M60 84C54 46 74 22 100 22C126 22 146 46 140 84L131 83C131 70 124 62 118 60Q109 72 100 58Q91 72 82 60C76 62 69 70 69 83Z" fill="${PELO}"/><path d="M82 60Q91 72 100 58M118 60Q109 72 100 58" stroke="#000" stroke-opacity=".28" stroke-width="1.600" fill="none" stroke-linecap="round"/>${brillo}`;
 }
 /** El dibujo completo (SVG en texto). `ancho` en px (la altura sale sola, 200 × 320). Con `etiqueta` es una imagen con nombre; sin ella, es adorno. */
 export function svgPersonaje(cfg, { ancho = 200, etiqueta = '', instrumento = '' } = {}) {

@@ -149,3 +149,10 @@ test('trenzas: nacen bajo el pelo, llevan mechones cruzados que se afinan y term
   }
   assert.ok(!svgPersonaje({ ropa: 'blusa', peinado: 'corto' }).includes('rotate(-') || !/rotate\(-?\d+\.\d\)"><ellipse rx="/.test(svgPersonaje({ ropa: 'blusa', peinado: 'corto' })), 'solo el peinado de trenzas las lleva');
 });
+
+test('flequillo: trenzas, suelto y chongo llevan pelo que tapa la frente y baja a las sienes; corto y chino no; sin números rotos', () => {
+  const con = (p) => svgPersonaje({ ropa: 'blusa', cuerpo: 'mujer', peinado: p });
+  for (const p of ['trenzas', 'suelto', 'chongo']) assert.ok(con(p).includes('Q109 72 100 58Q91 72 82 60'), `${p} lleva flequillo`);
+  for (const p of ['corto', 'chino']) assert.ok(!con(p).includes('Q109 72 100 58Q91 72 82 60'), `${p} no lo lleva`);
+  for (const p of ['trenzas', 'suelto', 'chongo']) assert.ok(!/NaN|undefined|--\d/.test(con(p)), `${p} sin números rotos`);
+});

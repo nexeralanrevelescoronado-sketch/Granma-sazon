@@ -388,3 +388,6 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 
 ## Trenzas rehechas (dic 2026)
 - Las trenzas eran dos tubos lisos que arrancaban de golpe junto a la oreja. Ahora son trenzas de verdad: nacen bajo el pelo, salen sobre el hombro y bajan con **9 mechones cruzados** (alternan la inclinación) que se van afinando, con un brillo en cada uno, y terminan en un **moño rosa** con una puntita de pelo. El lado derecho es el espejo del izquierdo. Se ven igual con todos los trajes y pieles.
+
+## Flequillo que tapa la frente (dic 2026)
+- El pelo de arriba dejaba la frente descubierta. Ahora los peinados de **trenzas, suelto y chongo** llevan flequillo con raya al centro: dos mechones que se juntan, tapan la frente y bajan por las sienes hasta unirse con el nacimiento de las trenzas (o del pelo largo). El corto y el chino conservan su forma. Es solo dibujo (sin movimiento nuevo); el sombrero y las rosas de la Catrina siguen encima.

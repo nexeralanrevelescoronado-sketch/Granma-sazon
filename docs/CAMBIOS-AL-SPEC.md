@@ -380,3 +380,8 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - El dueño pasó una imagen de referencia («solo como base»): se usó únicamente como inspiración de estilo (flores enormes en el sombrero, vestido rosa bordado, pintura delicada). El dibujo es propio, hecho con código, y no la copia ni la calca.
 - La tradición se inspira en el grabado de José Guadalupe Posada (murió en 1913, dominio público en México); **no** se copia el mural de Diego Rivera (1947), que sigue protegido. La ficha lo dice en pantalla sin hablar de calaveras.
 - Parpadea y hace reverencia como los demás trajes.
+
+## La feria al atardecer: tercer lugar de la fiesta (dic 2026)
+- Se gana con **5 loterías ganadas** (el salón ya viene; la plaza, con 3). Mientras está bloqueada dice cuánto llevas («3 / 5»); al ganarla se avisa una sola vez, con confeti.
+- Dibujo propio por código (`fondoFeria` en `js/escenarios.js`): cielo de atardecer, luna, cerros, una **rueda de la fortuna grande** detrás de tu personaje (aro doble, rayos, ocho cabinas de colores y focos), dos puestos con toldos de rayas (uno con cartitas de lotería, otro con globos), banderines, foquitos y piso de tierra. Sin fotos ni imágenes de fuera, y nada que dé miedo.
+- Movimiento (skills `animate` y `emil-design-eng`; solo `transform` y `opacity`): **solo mientras suena la música** la rueda gira muy despacio (una vuelta cada 64 tiempos de la tonada, `linear` porque es movimiento constante) y **cada cabina gira lo mismo al revés** para mantenerse derecha (una prueba en navegador lo mide). Los foquitos reusan el parpadeo de la plaza. Con «reducir movimiento» nada se mueve; se pausa con la pestaña oculta.

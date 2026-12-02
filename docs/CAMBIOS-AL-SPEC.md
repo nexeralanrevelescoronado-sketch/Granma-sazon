@@ -373,3 +373,8 @@ Se investigaron Jarabe Tapatío, Sobre las Olas y La Golondrina con seis ayudant
 - Las esquinas y el centro se resaltan con un aro (sin movimiento); en «línea» no, porque sirve cualquiera.
 - **En familia siempre es tabla llena**: el servidor solo revisa esa y no se cambió (cambiarlo pide una columna nueva en la base de datos de Cloudflare, que no se pudo tocar desde aquí).
 - Pruebas: `test/loteria.test.mjs` (patrones en 3×3 y 4×4) y la sección «Patrones» de `scripts/qa-loteria.mjs`.
+
+## Catrina de fiesta (dic 2026)
+- Nuevo traje que se gana al **terminar 5 recetas**: cara pintada de calavera, pero festiva (base clara, flores de cempasúchil alrededor de los ojos, corazoncito en la nariz, sonrisa con puntadas), sombrero ancho con flores y pluma, y vestido morado con flores y listones.
+- Tradición del Día de Muertos tomada del grabado de José Guadalupe Posada (murió en 1913, dominio público en México). El diseño, los colores y el vestido son de Granma Sazón; **no** se copia la versión de cuerpo entero del mural de Diego Rivera (1947), que sigue protegida. La ficha lo dice en pantalla.
+- Parpadea y reverencia como los demás trajes; los ojos pintados son el mismo grupo `ojos`.

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 test('al empezar solo está la blusa; cada prenda se gana con su logro y dice cuánto lleva', () => {
   assert.deepEqual(desbloqueadas({ xp: 0, racha: {}, loteria: {}, recetas: {} }, 0), ['blusa']);
   const hechos = (n, k) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['x' + i, { [k]: true }])), diez = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['c' + i, 1]));
-  const S = { xp: 1000, racha: { n: 7 }, loteria: { ganadas: 10 }, recetas: hechos(3, 'hecha'), caps: hechos(6, 'hecho'), consejos: diez, cotorreos: diez };
+  const S = { xp: 1000, racha: { n: 7 }, loteria: { ganadas: 10 }, recetas: hechos(5, 'hecha'), caps: hechos(6, 'hecho'), consejos: diez, cotorreos: diez };
   assert.equal(desbloqueadas(S, 7).length, ROPAS.length);
   const cintas = ROPAS.find((r) => r.id === 'cintas');
   assert.equal(ganada(cintas, { loteria: { ganadas: 2 } }, 0), false); assert.deepEqual(avance(cintas, { loteria: { ganadas: 2 } }, 0), [2, 3]);
@@ -19,7 +19,7 @@ test('disfraces: charro, mariachi y cuentos de dominio público con su origen; n
   for (const id of ['caperucita', 'bosque', 'quijote', 'alicia', 'pinocho']) { const r = ROPAS.find((x) => x.id === id); assert.ok(r.de?.es && r.de?.en && /\d{4}/.test(r.de.es), `${id}: falta de qué cuento viene`); }
   for (const r of ROPAS) assert.ok(['ropa', 'disfraz'].includes(r.grupo), r.id);
   const todo = JSON.stringify(ROPAS) + readFileSync(new URL('../js/vistas/personaje.js', import.meta.url), 'utf8');
-  assert.ok(!/disney|mickey|zorro|sherlock|peter pan|chavo|chespirito|santo|marvel|pixar|catrina/i.test(todo), 'nombre con dueño (o la Catrina, que el dueño no ha aprobado)');
+  assert.ok(!/disney|mickey|zorro|sherlock|peter pan|chavo|chespirito|santo|marvel|pixar/i.test(todo), 'nombre con dueño');
 });
 test('lo ganado se queda aunque se pierda la racha, y actualizar avisa solo lo nuevo', () => {
   const S = { xp: 0, racha: { n: 3 }, loteria: {}, recetas: {} };
@@ -96,4 +96,14 @@ test('quien baila con traje de mariachi baila de verdad; manos en la cintura; la
   assert.ok(css.includes('@keyframes mp-jarra-cd{from,to{transform:rotate(74deg)}}') && css.includes('@keyframes mp-jarra-ci{from,to{transform:rotate(-74deg)}}'), 'jarras: manos en la cintura, no en el pecho');
   assert.ok(/@keyframes mp-faldon\{from\{transform:rotate\(-7deg\) scaleX\(1\.42\)\}/.test(css) && css.includes(':is(.b-jarabe,.b-polka,.b-zapateado)[data-abajo="falda"]:not([data-toca]) [data-g="codo-d"]'), 'la falda se abre y las manos la llevan');
   assert.ok(!css.includes('mp-faldeo-d') && !css.includes('mp-faldeo-i'), 'ya no quedan las manos en el aire');
+});
+
+test('Catrina de fiesta: se gana con 5 recetas, dice de dónde viene la tradición, y su cara pintada se ve bien en todas las pieles y cuerpos', () => {
+  const r = ROPAS.find((x) => x.id === 'catrina'); assert.ok(r && r.logro.tipo === 'recetas' && r.logro.n === 5 && r.de.es.includes('Posada') && r.de.es.includes('1913') && r.de.en.includes('Posada'));
+  assert.ok(!/rivera|1947|garbancera/i.test(JSON.stringify(r)), 'no copia la versión protegida del mural');
+  for (const cuerpo of ['mujer', 'hombre']) for (const p of PIELES) for (const peinado of PEINADOS) {
+    const svg = svgPersonaje({ ropa: 'catrina', cuerpo, piel: p.id, peinado: peinado.id }); assert.ok(!/NaN|undefined/.test(svg), `${cuerpo}/${p.id}/${peinado.id}`);
+    assert.equal((svg.match(/data-g="ojos"/g) || []).length, 1, 'parpadea (los ojos pintados son un grupo con nombre)'); assert.ok(svg.includes('#FFF8EE'), 'cara pintada de calavera, clara en todas las pieles');
+  }
+  assert.ok(!svgPersonaje({ ropa: 'blusa' }).includes('#FFF8EE'), 'solo la Catrina lleva la cara pintada');
 });

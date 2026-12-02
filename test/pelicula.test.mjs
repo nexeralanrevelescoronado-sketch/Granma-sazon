@@ -50,10 +50,23 @@ test('película: la pantalla empieza en pausa, tiene sus botones con nombre, lee
   assert.ok(/tocar\(tonada, \{ entrada = 0\.25, volumen = 1 \} = \{\}\)/.test(leer('js/musica.js')) && leer('js/musica.js').includes('MAESTRO * Math.min(1, Math.max(0.05, volumen))'), 'la música acepta volumen sin cambiar lo de siempre');
   assert.ok(/return \(\) => \{ tocando = false; para\(\); parar\(\); suelta\(\); ojo\?\.disconnect\(\);/.test(v), 'al salir se apagan el reloj, la voz, la música, el bloqueo de pantalla y el vigía');
   assert.ok(/if \(document\.hidden\) pausar\(\)/.test(v), 'si se va de la app, la película se pausa');
-  assert.ok(v.includes("pie.setAttribute('aria-live', tocando ? 'off' : 'polite')"), 'mientras corre sola el lector de pantalla no anuncia cada cuadro');
+  assert.ok(v.includes("$('[data-pie]').setAttribute('aria-live', tocando ? 'off' : 'polite')"), 'mientras corre sola el lector de pantalla no anuncia cada cuadro');
+  // arreglos de la revisión: los botones van pegados a la escena (el texto, abajo), la voz y el sonido obedecen al encabezado, y la pausa no pierde el avance
+  assert.ok(v.indexOf('class="peli-botones"') < v.indexOf('class="peli-pie"') && v.indexOf('class="peli-barra"') < v.indexOf('class="peli-botones"'), 'escena, barra y botones juntos; el renglón y el texto van debajo (los botones nunca se mueven)');
+  assert.ok(v.includes('leyendo = vozActiva()') && v.includes("String(vozActiva())") && !/let [^;]*\bvoz = vozActiva\(\)/.test(v), 'la voz se consulta en vivo (no se guarda una copia que se desfase del 🗣 del encabezado)');
+  assert.ok(v.includes('tocando && musica && sonidoActivo()') && v.includes('data-sin-sonido'), 'la música respeta el 🔇 de la app y lo dice');
+  assert.ok(v.includes("closest?.('#btn-voz, #btn-sonido')") && v.includes("document.removeEventListener('click', alCromo)"), 'escucha el 🗣 y el 🔇 del encabezado, y deja de escuchar al salir');
+  assert.ok(v.includes('S.peli = { id: lista[0].id, c: 0 }'), 'al terminar, la próxima vez empieza desde el principio');
+  assert.ok(v.includes('anim?.pause()') && v.includes('resta = Math.max(0, resta - (performance.now() - t0))') && v.includes('anim?.play()'), 'sin voz, la pausa conserva el avance del cuadro y de su barra');
+  assert.ok(/if \(!tocando \|\| bloqueo\) \{ b\.release/.test(v) && v.includes('if (bloqueo || pidiendo) return'), 'el bloqueo de pantalla no se queda vivo si se pausa antes de que llegue');
+  assert.ok(v.includes("main.querySelectorAll('.peli .cocina').forEach"), 'durante el fundido se ajustan las dos capas');
+  const voz = leer('js/voz.js'); assert.ok((voz.match(/if \(mio !== turno\) return false;/g) || []).length === 2, 'si callan a Granma mientras se busca su grabación, ya no habla');
+  assert.ok(/const antes = turno;[^\n]*\n\s*for \(const \[t, l\] of versiones\) \{[^\n]*if \(antes !== turno\) return false;/.test(voz), 'un globo de la pantalla anterior tampoco habla tarde (decirPreferido)');
   assert.ok(v.includes("matchMedia('(prefers-reduced-motion: reduce)')") && /if \(!suave \|\| !viejas\.length \|\| pideCalma\.matches\)/.test(v) && /if \(barra && !pideCalma\.matches\)/.test(v), 'con «reducir movimiento» no hay fundido ni barra animada');
   assert.ok(/animate\(\[\{ opacity: 0 \}, \{ opacity: 1 \}\], \{ duration: MS\.fundido, easing: 'cubic-bezier\(\.23,1,\.32,1\)' \}\)/.test(v) && /animate\(\[\{ transform: 'scaleX\(0\)' \}, \{ transform: 'scaleX\(1\)' \}\]/.test(v), 'solo opacity (fundido, ease-out) y transform (barra, linear)');
   for (const m of v.matchAll(/\$\{(r\.nombre|r\.resumen|r\.pasos|L\(sig|L\(r\.nombre|L\(accionDe|DESPEDIDA)[^}]*\}/g)) { if (m[0].includes('.length')) continue; const antes = v.slice(Math.max(0, m.index - 6), m.index + m[0].length); assert.ok(/esc\(/.test(antes) || m[0].includes('esc('), `texto escapado: ${m[0]}`); }
   assert.ok(css.includes('.peli-escena{position:relative;aspect-ratio:500/358') && css.includes('.peli-botones .btn{flex:1;min-width:0;min-height:48px') && css.includes('.peli-txts>p{grid-area:1/1'), 'la escena no cambia de tamaño, botones grandes y textos que no hacen brincar la tarjeta');
+  assert.ok(css.includes('.peli{padding:0;overflow:hidden;max-width:min(640px,max(240px,calc((100dvh - 330px)*1.4)))}') && /@media \(orientation:landscape\) and \(max-height:500px\)\{\.peli\{max-width:none;display:grid/.test(css), 'la escena se achica en pantallas bajitas y, acostado, va a un lado');
+  assert.ok(css.includes('-webkit-line-clamp:3') && css.includes('container-type:inline-size') && css.includes('.peli-barra i{flex:1;height:6px;border-radius:999px;background:#A98E66'), 'títulos largos que no se cortan por arriba y barra con contraste suficiente (3:1)');
   const sw = leer('sw.js'); assert.ok(sw.includes('js/pelicula.js') && sw.includes('js/vistas/pelicula.js'), 'funciona sin internet');
 });

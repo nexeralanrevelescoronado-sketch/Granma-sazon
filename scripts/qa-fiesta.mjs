@@ -36,6 +36,21 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(JSON.parse(await pg.evaluate(() => localStorage.getItem('granma:v1'))).fiesta?.baile === 'zapateado', 'el baile elegido queda guardado en el teléfono');
   await ctx.close();
 }
+console.log('— Lugares de la fiesta');
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
+  ok(await pg.locator('button[data-escenario]').count() === 1 && /Gana 3 loterías · 0 \/ 3/.test(await pg.locator('.pj-ops .opc.bloq').textContent()) && await pg.locator('[data-lugar-nuevo]').isHidden(), 'al empezar solo está el salón; la plaza dice cómo se gana y cuánto llevas');
+  await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ loteria: { nivel: 2, ganadas: 3, jugadas: 3, malas: 0 }, fiesta: { baile: 'vals', musica: 'olas-rosas' } })); await pg.reload(); await pg.waitForSelector('.fiesta-yo svg');
+  ok(await pg.locator('[data-lugar-nuevo]').isVisible() && /plaza/i.test(await pg.locator('[data-lugar-nuevo]').textContent()) && await pg.locator('button[data-escenario="plaza"].nueva').count() === 1, 'con 3 loterías ganadas se avisa del lugar nuevo');
+  ok((await pg.locator('button[data-escenario="plaza"]').boundingBox()).height >= 44, 'botón del lugar de ≥ 44 px');
+  await pg.click('button[data-escenario="plaza"]'); await pg.waitForTimeout(350);
+  ok(await pg.locator('.fiesta-escena[data-escenario="plaza"] svg.fiesta-plaza').count() === 1 && await pg.locator('.fiesta-picado').count() === 0 && await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'la fiesta pasa a la plaza de noche, sin desborde');
+  ok(await pg.evaluate(() => { const e = document.querySelector('.fiesta-escena').getBoundingClientRect(), f = document.querySelector('.fiesta-plaza').getBoundingClientRect(); return Math.abs(f.width - e.width) < 2 && Math.abs(f.height - e.height) < 2; }), 'el dibujo cubre todo el escenario');
+  const g = JSON.parse(await pg.evaluate(() => localStorage.getItem('granma:v1'))).fiesta; ok(g.escenario === 'plaza' && g.baile === 'vals' && g.musica === 'olas-rosas' && g.lugares.includes('plaza'), 'se guarda el lugar sin perder el baile ni la música');
+  ok(await corriendo(pg, '.fiesta-fondo') === 0, 'sin música, los foquitos están quietos'); await pg.click('[data-tocar]'); await pg.waitForTimeout(400); ok(await corriendo(pg, '.fiesta-fondo') >= 20, 'con música, los foquitos parpadean');
+  if (carpeta) await pg.screenshot({ path: join(carpeta, 'fiesta-plaza.png') });
+  await pg.reload(); await pg.waitForSelector('.fiesta-yo svg'); ok(await pg.locator('.fiesta-escena[data-escenario="plaza"]').count() === 1 && await pg.locator('[data-lugar-nuevo]').isHidden(), 'al volver sigue en la plaza y ya no repite el aviso'); await ctx.close(); }
+{ const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), pg = await ctx.newPage(); await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado({ loteria: { nivel: 2, ganadas: 3, jugadas: 3, malas: 0 }, fiesta: { escenario: 'plaza', lugares: ['salon', 'plaza'] } })); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-plaza'); await pg.click('[data-tocar]'); await pg.waitForTimeout(300);
+  ok(await corriendo(pg, '.fiesta-escena') === 0, 'con «reducir movimiento» las luces de la plaza no parpadean'); await ctx.close(); }
 console.log('— Melodías antiguas');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
   ok(await pg.locator('[data-musica]').count() === 4 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y tres melodías antiguas para escoger');

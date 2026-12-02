@@ -188,6 +188,11 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   .mp-svg.b-zapateado [data-g="todo"]{animation:mp-bote calc(var(--t)/2) ease-in-out infinite}
   .mp-svg.b-zapateado [data-g="cadera-d"],.mp-svg.b-zapateado [data-g="rodilla-d"],.mp-svg.b-zapateado [data-g="cadera-i"],.mp-svg.b-zapateado [data-g="rodilla-i"]{animation-duration:var(--t)}
 
+  /* ---------- La plaza de noche: mientras suena la música, los foquitos parpadean al tiempo de la tonada (solo opacity, por tercios) ---------- */
+  .fiesta.tocando .foco{animation:mp-foco calc(var(--t,.5s)*2) ease-in-out infinite alternate}
+  .fiesta.tocando .foco.f1{animation-delay:calc(var(--t,.5s)*-0.66)}.fiesta.tocando .foco.f2{animation-delay:calc(var(--t,.5s)*-1.33)}
+  @keyframes mp-foco{from{opacity:1}to{opacity:.45}}
+
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}
   @keyframes glosa-entra{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

@@ -130,3 +130,6 @@ El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las to
 - **Cambio que se hizo a la partitura:** el último compás del segundo tramo trae la anacrusa «do si» (como el compás 11), en vez de «sol sol» que enlaza con B, para que la repetición no tenga salto.
 - **Secciones y compases:** A1 (compases 4 a 11) y A2 (12 a 19), ambas en 6/8, unidad de corchea, tempo de 120 por punto de negra (0,5 s). La vuelta dura 16 s.
 - **Límites:** versión incompleta del jarabe (el medley completo cambia a 3/4 y 2/4 en otros tramos que no se incluyeron por falta de una fuente fiable); nadie la ha escuchado; el tempo y el timbre no están afinados de oído.
+
+### Lugares de la fiesta
+El salón y la plaza de noche son dibujos originales de Granma Sazón hechos con código (SVG). No representan un lugar real ni usan fotos.

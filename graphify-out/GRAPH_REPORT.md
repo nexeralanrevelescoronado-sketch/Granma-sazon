@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-02)
 
 ## Corpus Check
-- 157 files · ~278,221 words
+- 157 files · ~278,403 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 7 file(s) not represented in the graph (top: (none) 3, .css 2, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `65b0b305`
+- Built from commit: `e2d94abd`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -109,16 +109,16 @@
 10. `$$` - 47 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»)` --references--> `grabar()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido.js
-- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `conTrato()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/state.js
 - `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `tratarComo()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/state.js
-- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `u()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/state.js
 - `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
+- `Premium de $50 MXN` --references--> `descargar()`  [INFERRED]
+  docs/EXTENDER.md → js/descargas.js
+- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `conTrato()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/state.js
+- `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` --references--> `u()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/state.js
 
 ## Import Cycles
 - None detected.
@@ -271,7 +271,7 @@ Nodes (11): aUrl(), CLASE, LOTERIA, MATERIA, NUCLEO, precargarLoteria(), RECORDA
 
 ### Community 37 - "Granma Sazón — instrucciones para Claude"
 Cohesion: 0.22
-Nodes (8): Contenido de la app: usa siempre la skill `contenido-granma`, Granma Sazón — instrucciones para Claude, Mapa de Graphify, Regla permanente: diseñar y pulir siempre con las skills de diseño, Regla permanente: empezar recomendando modelo y esfuerzo, Regla permanente: este repositorio es lo único que se toca, Regla permanente: todo va en granmasazon.app, Reglas del repo
+Nodes (8): Contenido de la app: usa siempre la skill `contenido-granma`, Granma Sazón — instrucciones para Claude, Mapa de Graphify, Regla permanente: diseñar, animar y dibujar siempre con las skills de diseño, Regla permanente: empezar recomendando modelo y esfuerzo, Regla permanente: este repositorio es lo único que se toca, Regla permanente: todo va en granmasazon.app, Reglas del repo
 
 ### Community 38 - "ref_node_fs"
 Cohesion: 0.09
@@ -414,24 +414,24 @@ Cohesion: 0.43
 Nodes (6): armarPrueba(), distintos(), NOTA_MINIMA, repartir(), tamanoPrueba(), TXT
 
 ## Knowledge Gaps
-- **2 isolated node(s):** `./js/audio.js`, `./js/oido-propio.js`
+- **2 isolated node(s):** `./js/oido-propio.js`, `./js/audio.js`
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 717 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `u()` connect `u` to `glosario.js`, `habla.js`, `js/descargas.js`, `coloquial.js`, `perfil.js`, `vistas/biblia.js`, `personaje.js`, `cuenta.js`, `vistas/fiesta.js`, `Cambios frente al SPEC original`, `app.js`, `micro`, `montar`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
-- **What connects `./js/audio.js`, `./js/oido-propio.js` to the rest of the system?**
+- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `u`, `README.md`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `musica.js`, `Recetas por región, con su historia (fase 1, 27 nov)`, `micro`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._
+- **What connects `./js/oido-propio.js`, `./js/audio.js` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `habla.js` be split into smaller, more focused modules?**
   _Cohesion score 0.08902439024390243 - nodes in this community are weakly interconnected._
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `u`, `README.md`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `musica.js`, `Recetas por región, con su historia (fase 1, 27 nov)`, `micro`?**
-  _High betweenness centrality (0.048) - this node is a cross-community bridge._
+- **Why does `u()` connect `u` to `glosario.js`, `habla.js`, `js/descargas.js`, `coloquial.js`, `perfil.js`, `vistas/biblia.js`, `personaje.js`, `cuenta.js`, `vistas/fiesta.js`, `Cambios frente al SPEC original`, `app.js`, `micro`, `montar`?**
+  _High betweenness centrality (0.054) - this node is a cross-community bridge._
 - **Should `build.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.08262108262108261 - nodes in this community are weakly interconnected._
-- **Why does `pj()` connect `u` to `js/descargas.js`, `perfil.js`, `vistas/biblia.js`, `cuenta.js`, `app.js`, `contenido.test.mjs`, `montar`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` connect `Cambios frente al SPEC original` to `u`, `app.js`?**
+  _High betweenness centrality (0.038) - this node is a cross-community bridge._
 - **Should `validar.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._

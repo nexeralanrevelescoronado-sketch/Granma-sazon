@@ -59,6 +59,25 @@ for (const ancho of [390, 1280]) {
   const es = await pg.evaluate(() => window.__voz.at(-1)); ok(es.l.startsWith('es') && datos.some((c) => c.es === es.t), `también canta en español: «${es.t}»`);
   await ctx.close();
 }
+console.log('— Patrones: qué hay que llenar');
+for (const [patron, objetivo, minimo] of [['linea', 'linea', 3], ['esquinas', 'esquinas', 4], ['centro', 'centro', 1]]) {
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message));
+  await ctx.addInitScript(() => { window.__voz = []; class U { constructor(t) { this.text = t; } } window.SpeechSynthesisUtterance = U; Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ name: 'Samantha', lang: 'en-US' }], cancel() {}, speak(u) { window.__voz.push({ t: u.text, l: u.lang }); setTimeout(() => { u.onstart?.(); u.onend?.(); }, 5); } }, configurable: true }); });
+  await pg.clock.install(); await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado()); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + '#/loteria'); await pg.waitForSelector('[data-patron]');
+  if (patron === 'linea') ok(await pg.locator('[data-patron]').count() === 4 && await pg.locator('[data-patron="llena"][aria-pressed="true"]').count() === 1 && (await pg.locator('[data-patron]').evaluateAll((x) => x.every((y) => y.getBoundingClientRect().height >= 44))), 'la portada ofrece cuatro patrones (tabla llena por defecto) con botones de ≥ 44 px');
+  await pg.click(`[data-patron="${patron}"]`); ok((await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).loteria.patron)) === patron, `se guarda el patrón «${patron}»`);
+  await pg.click('[data-jugar]'); await pg.waitForSelector('.tabla-loteria'); await pg.clock.runFor(3100);
+  const datos = JSON.parse(readFileSync(join(R, 'data/loteria.json'), 'utf8')).cartas, porPalabra = Object.fromEntries(datos.map((c) => [c.en, c.id])), tabla = await pg.locator('.casilla').evaluateAll((x) => x.map((y) => y.dataset.c));
+  const marcadas = await pg.locator('.casilla.objetivo').evaluateAll((x) => x.map((y) => y.dataset.c));
+  ok(patron === 'linea' ? marcadas.length === 0 : marcadas.length === minimo, patron === 'linea' ? 'en «línea» no se resalta ninguna casilla (sirve cualquiera)' : `la tabla resalta las ${marcadas.length} casillas que cuentan`);
+  ok(/🎯/.test(await pg.locator('[data-patron-hoy]').textContent()), 'dice qué hay que completar');
+  // marca lo que Granma va cantando, solo lo del patrón (o, en «línea», todo lo que salga) hasta que se prenda «¡Lotería!»
+  const vistas = new Set(); for (let k = 0; k < 30 && await pg.locator('[data-loteria]').isDisabled(); k++) { const id = porPalabra[await pg.evaluate(() => window.__voz.at(-1)?.t)]; if (id && tabla.includes(id) && !vistas.has(id) && (patron === 'linea' || marcadas.includes(id))) { vistas.add(id); await pg.click(`.casilla[data-c="${id}"]`); } await pg.clock.runFor(4000); }
+  ok(!(await pg.locator('[data-loteria]').isDisabled()) && (await pg.locator('.casilla.marcada').count()) < 9, `con solo el patrón «${patron}» se prende «¡Lotería!» (sin llenar toda la tabla; ${vistas.size} marcadas)`);
+  await pg.click('[data-loteria]'); await pg.waitForSelector('[data-jugar]'); const reg = await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1'))); 
+  ok(/¡Lotería!/.test(await pg.locator('main h1').textContent()) && reg.loteria.nivel === 1 && reg.loteria.ganadas === 1 && reg.loteria.jugadas === 1 && reg.xp > 0 && reg.xp < 15, `gana: cuenta como victoria, da menos XP (${reg.xp}) y el nivel no sube`);
+  await ctx.close();
+}
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript' + (errores.length ? ': ' + errores.join(' | ') : ''));
 console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ LOTERÍA OK'); process.exit(fallas.length ? 1 : 0);

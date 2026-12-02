@@ -2,7 +2,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { atender, limpiarApodo, ORIGEN, VIDA_MS } from '../functions/api/loteria/[[ruta]].js';
-import { armarPartida } from '../js/loteria.js';
+import { armarPartida, PATRONES, gruposDe, casillasDe, cumple } from '../js/loteria.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..');
 let sqlite = null; try { sqlite = await import('node:sqlite'); } catch { /* sin SQLite */ }
 function base() {
@@ -64,4 +64,25 @@ test('lotería en familia: máximo 12 por partida y respuestas sin caché', { sk
   for (let i = 1; i < 12; i++) assert.ok((await J(await atender(pedir('/api/loteria/unirse', { cuerpo: { codigo: h.codigo, apodo: `Primo ${i}` } }), env, t))).ok);
   assert.equal((await J(await atender(pedir('/api/loteria/unirse', { cuerpo: { codigo: h.codigo, apodo: 'Uno más' } }), env, t))).error, 'llena');
   const res = await atender(pedir(`/api/loteria/estado?codigo=${h.codigo}`), env, t); assert.equal(res.headers.get('Cache-Control'), 'no-store');
+});
+
+test('patrones: tabla llena, línea, cuatro esquinas y centro en 3×3 y 4×4; con cumplir uno basta', () => {
+  assert.deepEqual(PATRONES.map((x) => x.id), ['llena', 'linea', 'esquinas', 'centro']); assert.equal(PATRONES[0].xp, 1); assert.ok(PATRONES.slice(1).every((x) => x.xp > 0 && x.xp < 1 && x.es && x.en && x.des.es && x.des.en));
+  for (const lado of [3, 4]) {
+    const tabla = [...Array(lado * lado).keys()].map((k) => 'c' + k), p = { lado, tabla }, con = (ks) => new Set(ks.map((k) => tabla[k]));
+    assert.equal(gruposDe('llena', lado)[0].length, lado * lado); assert.equal(gruposDe('linea', lado).length, 2 * lado + 2, 'filas, columnas y las dos diagonales'); assert.equal(gruposDe('esquinas', lado)[0].length, 4);
+    assert.ok(cumple(p, con([...Array(lado).keys()]), 'linea') && cumple(p, con([...Array(lado).keys()].map((f) => f * lado)), 'linea') && cumple(p, con([...Array(lado).keys()].map((k) => k * lado + k)), 'linea') && cumple(p, con([...Array(lado).keys()].map((k) => k * lado + lado - 1 - k)), 'linea'));
+    assert.ok(!cumple(p, con([0, 1, lado + 2 > lado * lado - 1 ? 3 : lado + 2]), 'linea') || lado === 3 && false, 'tres sueltas no son línea');
+    assert.ok(cumple(p, con([0, lado - 1, lado * (lado - 1), lado * lado - 1]), 'esquinas') && !cumple(p, con([0, lado - 1, lado * (lado - 1)]), 'esquinas'));
+    assert.ok(cumple(p, con(casillasDe('centro', lado)), 'centro') && casillasDe('centro', lado).length === (lado % 2 ? 1 : 4));
+    assert.ok(cumple(p, con(tabla.map((_, k) => k)), 'llena') && !cumple(p, con(tabla.map((_, k) => k).slice(1)), 'llena'));
+    assert.ok(cumple(p, con(tabla.map((_, k) => k)), 'patron-raro'), 'un patrón desconocido se trata como tabla llena');
+  }
+  assert.ok(!cumple({ lado: 3, tabla: 'abcdefghi'.split('') }, new Set(['a', 'b', 'd']), 'linea'));
+});
+test('en familia solo cuenta la tabla llena: el servidor no acepta otro patrón', () => {
+  const srv = readFileSync(join(R, 'functions/api/loteria/[[ruta]].js'), 'utf8'), vista = readFileSync(join(R, 'js/vistas/loteria.js'), 'utf8');
+  assert.ok(/const llena = buenas\.length === partida\.tabla\.length/.test(srv) && !/patron/i.test(srv), 'el servidor revisa solo la tabla llena');
+  assert.ok(/familia \? 'llena' : patronElegido\(\)/.test(vista), 'jugando en familia el patrón es siempre tabla llena');
+  assert.ok(/partida\.patron !== 'llena'/.test(vista) && /el nivel no cambia/.test(vista), 'sin tabla llena no se sube ni baja de nivel');
 });

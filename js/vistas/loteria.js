@@ -11,7 +11,7 @@ import { confeti, vibrar } from '../fx.js';
 import { decir, callar } from '../voz.js';
 import { TONADAS, tocar as tocarMusica, parar as pararMusica } from '../musica.js';
 import { sonidoActivo } from '../audio.js';
-import { NIVELES, armarPartida, cartaEn, yaSalio, llena, siguienteNivel } from '../loteria.js';
+import { NIVELES, PATRONES, casillasDe, cumple, armarPartida, cartaEn, yaSalio, siguienteNivel } from '../loteria.js';
 
 const API = '/api/loteria', SITIO = 'https://granmasazon.app/';
 async function api(ruta, cuerpo) {
@@ -24,6 +24,7 @@ async function api(ruta, cuerpo) {
 export async function montar(main, { args = [] } = {}) {
   const S = estado(), datos = await loteria(), C = Object.fromEntries(datos.cartas.map((c) => [c.id, c]));
   S.loteria = { nivel: 1, ganadas: 0, jugadas: 0, malas: 0, ...(S.loteria || {}) };
+  const patronElegido = () => (PATRONES.some((x) => x.id === S.loteria.patron) ? S.loteria.patron : 'llena');     // en familia siempre es «tabla llena» (el servidor solo revisa esa)
   /** Una carta de lotería: marco de papel picado, número arriba, figura al centro y nombre abajo. Si trae ilustración, ella va de fondo. */
   const carta = (id, { nombre = '', mini = false, oculta = false, sinImg = false } = {}) => {
     const c = C[id], img = c.img && !oculta && !sinImg;
@@ -66,7 +67,11 @@ export async function montar(main, { args = [] } = {}) {
       <button class="btn grande olla" data-jugar>▶ ${u('¡A jugar sola o solo!', 'Let\'s play on my own!')}</button>
       <button class="btn grande verde bloque mt" data-familia>👨‍👩‍👧 ${u('Jugar en familia: crear partida o entrar con código', 'Play with family: create a game or join with a code')}</button>
       <section class="tarjeta mt2">
-        <h2 style="margin-top:0">${u('Idioma en que canto', 'Language I sing in')}</h2>
+        <h2 style="margin-top:0">${u('¿Qué hay que llenar?', 'What do you need to fill?')}</h2>
+        <div class="pj-ops" role="group" aria-label="${u('¿Qué hay que llenar?', 'What do you need to fill?')}">${PATRONES.map((x) => `<button class="opc" data-patron="${x.id}" aria-pressed="${x.id === patronElegido()}"><span>${esc(x[nat() === 'es' ? 'es' : 'en'])}</span></button>`).join('')}</div>
+        <p class="muted" data-patron-des>${esc(PATRONES.find((x) => x.id === patronElegido()).des[nat() === 'es' ? 'es' : 'en'])}</p>
+        <p class="muted chico">${u('En la lotería de siempre se acuerda esto antes de empezar. Con tabla llena subes de nivel; con las demás ganas menos XP y no cambias de nivel. Jugando en familia siempre es tabla llena.', 'In traditional lotería you agree on this before starting. With a full board you level up; with the others you earn less XP and your level does not change. Playing with family is always a full board.')}</p>
+        <h2>${u('Idioma en que canto', 'Language I sing in')}</h2>
         <div class="interruptor" role="group" aria-label="${u('Idioma en que canta Granma', 'Language Granma sings in')}"><button data-idioma="en" aria-pressed="${idioma === 'en'}">English</button><button data-idioma="es" aria-pressed="${idioma === 'es'}">Español</button></div>
         <p class="muted">${u(`Nivel ${S.loteria.nivel} de ${NIVELES.length}: tabla de ${N.lado}×${N.lado}, una carta cada ${(N.paso / 1000).toFixed(1)} segundos. Si ganas, subo el nivel.`, `Level ${S.loteria.nivel} of ${NIVELES.length}: ${N.lado}×${N.lado} board, one card every ${(N.paso / 1000).toFixed(1)} seconds. If you win, I raise the level.`)}</p>
         ${conVoz() ? '' : `<p class="aviso-local">🔊 ${u('Prende la voz (arriba) para oír a Granma cantar. Sin voz, verás la palabra escrita.', 'Turn on the voice (top) to hear Granma sing. Without voice, you will see the word written.')}</p>`}
@@ -150,13 +155,15 @@ export async function montar(main, { args = [] } = {}) {
   /* ---------------- el juego (sola o en familia) ---------------- */
   function jugar({ p, nivel, inicio }) {
     callar(); clearInterval(reloj);
-    partida = { p, marcadas: new Set(), inicio, pausa: 0, ultima: -1, fin: false, nivel };
+    const patron = familia ? 'llena' : patronElegido(), objetivo = new Set(patron === 'esquinas' || patron === 'centro' ? casillasDe(patron, p.lado) : []);      // en «línea» sirve cualquiera, así que no se resalta ninguna
+    partida = { p, marcadas: new Set(), inicio, pausa: 0, ultima: -1, fin: false, nivel, patron };
     const tam = p.lado === 3 ? 'tres' : 'cuatro';
     main.innerHTML = `<div class="loteria">
       <div class="fila" style="justify-content:space-between"><span class="reto-tiempo" data-tiempo role="timer">${mmss(p.duracion / 1000)}</span><span class="muted">${familia ? `👨‍👩‍👧 ${esc(familia.codigo)} · ` : ''}${u('Nivel', 'Level')} ${nivel}</span></div>
       <div class="reto-barra"><i data-barra></i></div>
       <div class="cantada" data-cantada aria-live="polite"><span class="cuenta">${Math.max(1, Math.ceil((inicio - performance.now()) / 1000))}</span></div>
-      <div class="tabla-loteria ${tam}" style="--lado:${p.lado}">${p.tabla.map((id) => `<button class="casilla" data-c="${id}" aria-label="${esc(C[id][idioma])}">${carta(id, { mini: true })}</button>`).join('')}</div>
+      <div class="tabla-loteria ${tam}" style="--lado:${p.lado}">${p.tabla.map((id, k) => `<button class="casilla${objetivo.has(k) ? ' objetivo' : ''}" data-c="${id}" aria-label="${esc(C[id][idioma])}">${carta(id, { mini: true })}</button>`).join('')}</div>
+      ${patron === 'llena' ? '' : `<p class="muted centro chico" data-patron-hoy>🎯 ${esc(PATRONES.find((x) => x.id === patron)[nat() === 'es' ? 'es' : 'en'])}: ${esc(PATRONES.find((x) => x.id === patron).des[nat() === 'es' ? 'es' : 'en'])}</p>`}
       <button class="btn grande verde" data-loteria disabled>🎉 ¡Lotería!</button>
       <p class="muted centro chico" data-pista></p>
       ${familia ? '<ul class="jugadores chico" data-jugadores></ul>' : ''}</div>`;
@@ -193,7 +200,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!yaSalio(partida.p, id, ms)) { pista.textContent = u('Esa todavía no la canto. ¡Paciencia!', 'I have not sung that one yet. Patience!'); boton.classList.remove('nop'); void boton.offsetWidth; boton.classList.add('nop'); vibrar(20); return; }
     partida.marcadas.add(id); boton.classList.add('marcada'); boton.setAttribute('aria-pressed', 'true'); sonido.ok(); pista.textContent = '';
     if (familia) api('/marcar', { codigo: familia.codigo, token: familia.token, marcadas: [...partida.marcadas] });
-    if (llena(partida.p, partida.marcadas)) { const l = main.querySelector('[data-loteria]'); l.disabled = false; l.classList.add('lista'); pista.textContent = u('¡Ya llenaste tu tabla! Grita ¡Lotería!', 'Your board is full! Shout Lotería!'); }
+    if (cumple(partida.p, partida.marcadas, partida.patron)) { const l = main.querySelector('[data-loteria]'); l.disabled = false; l.classList.add('lista'); pista.textContent = partida.patron === 'llena' ? u('¡Ya llenaste tu tabla! Grita ¡Lotería!', 'Your board is full! Shout Lotería!') : u('¡Ya lo completaste! Grita ¡Lotería!', 'You completed it! Shout Lotería!'); }
   }
 
   async function gritarLoteria(boton) {
@@ -216,6 +223,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!partida || partida.fin) return; partida.fin = true; clearInterval(reloj); clearInterval(sondeo); callar();
     let xp = 0, sube = false, baja = false;
     if (familia) { xp = gano ? 20 : 5; ganarXP(xp); }                                  // en familia no cambia el nivel propio
+    else if (partida.patron !== 'llena') { S.loteria = { ...S.loteria, jugadas: (S.loteria.jugadas || 0) + 1, ganadas: (S.loteria.ganadas || 0) + (gano ? 1 : 0) }; guardar(); xp = gano ? Math.round((10 + 5 * partida.nivel) * PATRONES.find((x) => x.id === partida.patron).xp) : 0; if (xp) ganarXP(xp); }   // sin tabla llena: cuenta como victoria y da menos XP, pero el nivel no cambia
     else { const antes = S.loteria.nivel; S.loteria = siguienteNivel(S.loteria, gano); guardar(); xp = gano ? 10 + 5 * partida.nivel : 0; if (xp) ganarXP(xp); sube = S.loteria.nivel > antes; baja = S.loteria.nivel < antes; }
     if (gano) { sonido.logro(); celebrar(); confeti(140); if (conVoz()) decir('¡Lotería!', 'es', 'granma'); } else sonido.mal();
     const titulo = gano ? '🎉 ¡Lotería!' : ganador ? u(`¡Lotería de ${ganador}!`, `Lotería for ${ganador}!`) : u('¡Casi, mijo!', 'So close, mijo!');
@@ -233,6 +241,7 @@ export async function montar(main, { args = [] } = {}) {
   main.onclick = (e) => {
     const b = e.target.closest('button, a'); if (!b) return;
     if (b.dataset.idioma) { idioma = b.dataset.idioma; portada(); }
+    else if (b.dataset.patron) { S.loteria.patron = b.dataset.patron; guardar(); for (const o of main.querySelectorAll('[data-patron]')) o.setAttribute('aria-pressed', String(o.dataset.patron === b.dataset.patron)); main.querySelector('[data-patron-des]').textContent = PATRONES.find((x) => x.id === b.dataset.patron).des[nat() === 'es' ? 'es' : 'en']; }
     else if (b.hasAttribute('data-jugar')) { detener(); jugar({ p: armarPartida({ nivel: S.loteria.nivel, semilla: Date.now(), ids: datos.cartas.map((c) => c.id) }), nivel: S.loteria.nivel, inicio: performance.now() + 3000 }); }
     else if (b.hasAttribute('data-familia')) { familia = null; pantallaFamilia(); }
     else if (b.hasAttribute('data-crear')) crear(b);
@@ -241,7 +250,7 @@ export async function montar(main, { args = [] } = {}) {
     else if (b.dataset.copiar) { navigator.clipboard?.writeText(b.dataset.copiar).then(() => { b.textContent = u('¡Copiado!', 'Copied!'); }, () => {}); }
     else if (b.hasAttribute('data-portada')) { e.preventDefault(); portada(); }
     else if (b.dataset.c && partida && !partida.fin) marcar(b.dataset.c, b);
-    else if (b.hasAttribute('data-loteria') && partida && !partida.fin && llena(partida.p, partida.marcadas)) gritarLoteria(b);
+    else if (b.hasAttribute('data-loteria') && partida && !partida.fin && cumple(partida.p, partida.marcadas, partida.patron)) gritarLoteria(b);
     else if (b.hasAttribute('data-otra-vez') && partida && partida.ultima >= 0) decir(C[partida.p.llamadas[partida.ultima]][idioma], idioma, 'granma');
   };
   // Sola: si la app se va al fondo, el juego se pausa. En familia no: la hora es la misma para todos.

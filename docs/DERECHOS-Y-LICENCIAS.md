@@ -133,3 +133,5 @@ El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las to
 
 ### Lugares de la fiesta
 El salón y la plaza de noche son dibujos originales de Granma Sazón hechos con código (SVG). No representan un lugar real ni usan fotos.
+- **El patio de Granma (dic 2026):** también es dibujo original hecho con código (`fondoPatio` en `js/escenarios.js`): una barda con tejas, un limonero, ropa tendida, un gato, macetas, una bugambilia y un fogón con comal. No copia una foto, una ilustración ni una casa real, no lleva letreros ni marcas, y los objetos son cosas comunes de una casa (no son artesanías con denominación ni diseños de un autor).
+- **«Canción del patio»:** composición original de Granma Sazón (melodía, bajo y acordes escritos para la app, en `js/musica.js`), sin citar ninguna canción. No paga regalías. Igual que las demás: nadie la ha escuchado todavía y no está afinada de oído.

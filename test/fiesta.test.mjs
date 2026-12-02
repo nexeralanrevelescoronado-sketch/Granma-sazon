@@ -109,7 +109,7 @@ test('Jarabe Tapatío: 6/8, dos secciones de 8 compases, enlazadas para repetirs
 // ── Lugares de la fiesta ──
 test('lugares: el salón ya viene y la plaza se gana con 3 loterías; lo ganado se queda; un estado dañado no rompe', async () => {
   const { ESCENARIOS, lugaresGanados, actualizarLugares, lugarValido, avanceEscenario, fondo } = await import('../js/escenarios.js');
-  assert.deepEqual(ESCENARIOS.map((e) => e.id), ['salon', 'plaza', 'feria']); for (const e of ESCENARIOS) assert.ok(e.es && e.en && e.pide.es && e.pide.en);
+  assert.deepEqual(ESCENARIOS.map((e) => e.id), ['salon', 'plaza', 'feria', 'patio']); for (const e of ESCENARIOS) assert.ok(e.es && e.en && e.pide.es && e.pide.en);
   assert.deepEqual(lugaresGanados({}), ['salon']); assert.deepEqual(lugaresGanados({ loteria: { ganadas: 2 } }), ['salon']); assert.deepEqual(avanceEscenario(ESCENARIOS[1], { loteria: { ganadas: 2 } }), [2, 3]);
   const S = { loteria: { ganadas: 3 }, fiesta: { baile: 'vals', escenario: 'plaza' } };
   assert.deepEqual(actualizarLugares(S), ['plaza']); assert.deepEqual(actualizarLugares(S), [], 'solo avisa una vez'); assert.equal(S.fiesta.baile, 'vals', 'no pisa lo demás'); assert.equal(lugarValido(S), 'plaza');
@@ -148,4 +148,46 @@ test('feria: se gana con 5 loterías, es dibujo propio y su rueda gira solo con 
   const css = leer('assets/animaciones/animaciones.css'), ini = css.indexOf('prefers-reduced-motion:no-preference'), fin = css.indexOf('@media (prefers-reduced-motion:reduce)');
   const i = css.indexOf('.fiesta.tocando .rueda'); assert.ok(i > ini && i < fin, 'la rueda solo gira con movimiento permitido'); assert.ok(css.includes('@keyframes mp-rueda{to{transform:rotate(360deg)}}') && css.includes('@keyframes mp-cabina{to{transform:rotate(-360deg)}}'), 'cabina = rueda al revés');
   assert.ok(/\.fiesta\.tocando \.rueda\{[^}]*linear infinite/.test(css), 'movimiento constante: linear'); assert.ok(!css.slice(fin).includes('.rueda'));
+});
+
+test('patio de Granma: se gana con 2 recetas terminadas, se queda, es dibujo propio y solo se mueve con música y movimiento permitido', async () => {
+  const { ESCENARIOS, lugaresGanados, actualizarLugares, avanceEscenario, lugarValido, fondo } = await import('../js/escenarios.js'), e = ESCENARIOS.find((x) => x.id === 'patio');
+  assert.ok(e && e.logro.tipo === 'recetas' && e.logro.n === 2 && e.es && e.en && e.pide.es.includes('2') && e.pide.en.includes('2'));
+  const hechas = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['r' + i, { hecha: true }]));
+  assert.deepEqual(avanceEscenario(e, {}), [0, 2]); assert.deepEqual(avanceEscenario(e, { recetas: { ...hechas(1), x: { vista: true }, y: null } }), [1, 2], 'solo cuentan las terminadas'); assert.deepEqual(avanceEscenario(e, { recetas: hechas(7) }), [2, 2]);
+  assert.deepEqual(lugaresGanados({ recetas: hechas(1) }), ['salon']); assert.deepEqual(lugaresGanados({ recetas: hechas(2) }), ['salon', 'patio']);
+  assert.deepEqual(lugaresGanados({ recetas: hechas(2), loteria: { ganadas: 5 } }), ['salon', 'plaza', 'feria', 'patio'], 'no depende de las loterías ni las estorba');
+  for (const raro of ['x', 5, null, ['a'], true]) assert.deepEqual(avanceEscenario(e, { recetas: raro }), [0, 2], 'un estado dañado no rompe');
+  const S = { recetas: hechas(2), fiesta: { baile: 'polka', musica: 'olas-rosas', escenario: 'patio' } };
+  assert.deepEqual(actualizarLugares(S), ['patio']); assert.deepEqual(actualizarLugares(S), [], 'solo avisa una vez'); assert.equal(S.fiesta.baile, 'polka'); assert.equal(S.fiesta.musica, 'olas-rosas'); assert.equal(lugarValido(S), 'patio');
+  S.recetas = {}; assert.ok(lugaresGanados(S).includes('patio'), 'lo ganado se queda'); assert.equal(lugarValido({ fiesta: { escenario: 'patio' } }), 'salon', 'sin ganarlo no se puede poner');
+  const svg = fondo('patio'); assert.ok(svg.includes('class="fiesta-patio"') && svg.includes('viewBox="0 0 360 330"') && !/NaN|undefined|Infinity|--\d/.test(svg) && !/<image|href=|url\(http|<text/.test(svg), 'dibujo propio, sin imágenes de fuera, sin letreros y sin números mal escritos');
+  assert.equal((svg.match(/class="prenda p\d"/g) || []).length, 5, 'cinco prendas en el tendedero'); assert.equal((svg.match(/class="copa"/g) || []).length, 1, 'una copa de limonero'); assert.equal((svg.match(/class="humo h\d"/g) || []).length, 3, 'tres volutas de humo'); assert.equal((svg.match(/class="maceta"/g) || []).length, 4);
+  assert.equal((svg.match(/<svg/g) || []).length, 1); assert.equal((svg.match(/<g[ >]/g) || []).length, (svg.match(/<\/g>/g) || []).length, 'los grupos abren y cierran parejo');
+  for (const id of ['pt-cielo', 'pt-barda', 'pt-piso']) assert.ok(svg.includes(`id="${id}"`) && svg.includes(`url(#${id})`), `degradado ${id} propio (no choca con los de la plaza ni la feria)`);
+  for (const [, o] of svg.matchAll(/class="humo h\d"[^>]*opacity="([^"]+)"/g)) assert.ok(+o >= 0.4, 'quieto, el humo se ve');
+  // lo de enfrente no se encima con la banda: las macetas quedan de y = 278 para abajo (el dibujo mide 330)
+  assert.ok(svg.includes('translate(34 328)') && svg.includes('translate(326 328)'));
+  const css = leer('assets/animaciones/animaciones.css'), ini = css.indexOf('prefers-reduced-motion:no-preference'), fin = css.indexOf('@media (prefers-reduced-motion:reduce)'), mov = css.slice(ini, fin);
+  for (const sel of ['.prenda', '.copa', '.humo']) {
+    const usos = [...css.matchAll(new RegExp(`\\${sel}(?![a-z-])`, 'g'))]; assert.ok(usos.length >= 1, `${sel} tiene su movimiento`);
+    for (const u of usos) { assert.ok(u.index > ini && u.index < fin, `${sel}: solo dentro de «movimiento permitido»`); assert.equal(css.slice(u.index - 16, u.index), '.fiesta.tocando ', `${sel}: solo se mueve mientras suena la música`); }
+  }
+  assert.ok(css.includes('@keyframes mp-prenda{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}') && css.includes('@keyframes mp-copa{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}'), 'vaivén corto y parejo');
+  const humo = /@keyframes mp-humo\{(.*?\})\}/.exec(css)[1]; assert.ok(/opacity:0;transform:translateY\(8px\)/.test(humo) && /100%\{opacity:0;transform:translateY\(-12px\)\}/.test(humo), 'el humo sube y se deshace');
+  for (const k of ['mp-prenda', 'mp-copa', 'mp-humo']) { const cuerpo = new RegExp(`@keyframes ${k}\\{(.*?\\})\\}`).exec(css)[1]; for (const [, prop] of cuerpo.matchAll(/([a-z-]+):/g)) assert.ok(['transform', 'opacity'].includes(prop), `${k}: solo transform y opacity (no ${prop})`); }
+  assert.ok(/\.fiesta\.tocando \.humo\{[^}]*linear infinite/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*ease-in-out infinite alternate/.test(css) && /\.fiesta\.tocando \.prenda\{[^}]*transform-origin:50% 0/.test(css), 'la ropa cuelga de su pinza; el humo sube parejo');
+  const app = leer('css/app.css'); assert.ok(app.includes('.fiesta-patio') && app.includes('[data-escenario="patio"]'), 'el dibujo cubre el escenario');
+});
+
+test('canción del patio: propia, bien medida, llega con el patio y solo se ofrece cuando ya se ganó', async () => {
+  const { pico, MAESTRO, CREDITOS } = await import('../js/musica.js'), { ESCENARIOS } = await import('../js/escenarios.js'), t = TONADAS.find((x) => x.id === 'patio-granma');
+  assert.ok(t && t.propia && t.lugar === 'patio' && !t.de && !t.baile && t.es && t.en && t.compas === '4/4');
+  assert.ok(ESCENARIOS.some((e) => e.id === t.lugar), 'su lugar existe'); for (const x of TONADAS.filter((y) => y.lugar)) assert.ok(x.propia && ESCENARIOS.some((e) => e.id === x.lugar && e.logro.tipo !== 'inicio'), `${x.id}: toda canción de lugar es propia y de un lugar que se gana`);
+  const { compases, vuelta, sonidos } = armar(t); assert.equal(compases, 8); assert.equal(vuelta, 16); assert.ok(sonidos.some((s) => s.voz === 'arpa') && sonidos.some((s) => s.voz === 'bajo') && sonidos.some((s) => s.voz === 'acorde'));
+  const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `pico de ${p.toFixed(2)}`);
+  for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.equal(TONADAS.filter((x) => x.baile === b).length, 1, `la música de ${b} sigue siendo una sola`);
+  const c = CREDITOS.find((x) => x.id === 'patio-granma'); assert.ok(/original/i.test(c.origen.es) && /no paga regalías/.test(c.estatus.es), 'su crédito dice que es propia');
+  const vista = leer('js/vistas/fiesta.js'); assert.ok(vista.includes('t.de || (t.lugar && ganados.has(t.lugar))') && vista.includes("aparte.some((t) => t.id === S.fiesta?.musica)"), 'solo se ofrece (y solo se recuerda) si el lugar ya se ganó');
+  assert.ok(!/TONADAS\.filter\(\(t\) => t\.de\)\.map/.test(vista), 'la lista de música sale de «aparte»');
 });

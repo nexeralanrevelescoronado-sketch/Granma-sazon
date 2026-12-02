@@ -206,6 +206,18 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   @keyframes mp-rueda{to{transform:rotate(360deg)}}
   @keyframes mp-cabina{to{transform:rotate(-360deg)}}
 
+  /* ---------- El patio de Granma: mientras suena la música corre un airecito. La ropa del tendedero se mece desde su pinza, la copa del limonero se mueve apenas
+     y el humo del comal sube y se deshace. Vaivén = ease-in-out alternado (arranca en el centro: retraso de media vuelta, así no brinca al empezar); el humo sube parejo = linear.
+     Solo transform y opacity. Sin música, o con «reducir movimiento», todo se queda quieto y a la vista. ---------- */
+  .fiesta.tocando .prenda{transform-box:fill-box;transform-origin:50% 0;animation:mp-prenda calc(var(--t,.5s)*4) ease-in-out infinite alternate;animation-delay:calc(var(--t,.5s)*-2)}
+  .fiesta.tocando .prenda.p1{animation-duration:calc(var(--t,.5s)*5);animation-delay:calc(var(--t,.5s)*-2.5)}.fiesta.tocando .prenda.p2{animation-duration:calc(var(--t,.5s)*6);animation-delay:calc(var(--t,.5s)*-3)}
+  .fiesta.tocando .copa{transform-box:fill-box;transform-origin:50% 100%;animation:mp-copa calc(var(--t,.5s)*8) ease-in-out infinite alternate;animation-delay:calc(var(--t,.5s)*-4)}
+  .fiesta.tocando .humo{animation:mp-humo calc(var(--t,.5s)*8) linear infinite;animation-delay:calc(var(--t,.5s)*-2.4)}
+  .fiesta.tocando .humo.h1{animation-delay:calc(var(--t,.5s)*-4.4)}.fiesta.tocando .humo.h2{animation-delay:calc(var(--t,.5s)*-6.4)}
+  @keyframes mp-prenda{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+  @keyframes mp-copa{from{transform:rotate(-1.2deg)}to{transform:rotate(1.2deg)}}
+  @keyframes mp-humo{0%{opacity:0;transform:translateY(8px)}30%{opacity:.7}100%{opacity:0;transform:translateY(-12px)}}
+
   /* Glosario, racha y micrófono: entradas cortas, una vez; el micrófono late solo mientras escucha (lo detiene la persona o el tiempo) */
   .glosa{animation:glosa-entra .16s ease-out}
   @keyframes glosa-entra{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}

@@ -471,8 +471,8 @@ a.modo{text-decoration:none;color:inherit}
 
 .volumenes{margin:10px 0 4px}.volumen{display:flex;align-items:center;gap:12px;min-height:44px;font-weight:700}.volumen span{flex:0 0 5.5rem}.volumen input{flex:1;min-height:44px;accent-color:var(--verde-ink)}
 /* Lugares de la fiesta: el fondo es un dibujo que cubre el escenario; en la plaza (de noche) se quitan la pared y las tablas del salón. */
-.fiesta-fondo{position:absolute;inset:0;line-height:0}.fiesta-fondo .fiesta-plaza,.fiesta-fondo .fiesta-feria{position:absolute;inset:0;width:100%;height:100%;max-width:none}
-.fiesta-escena[data-escenario="plaza"]{background:#141A3C}.fiesta-escena[data-escenario="plaza"]::after,.fiesta-escena[data-escenario="feria"]::after{display:none}.fiesta-escena[data-escenario="feria"]{background:#B5497D}
+.fiesta-fondo{position:absolute;inset:0;line-height:0}.fiesta-fondo :is(.fiesta-plaza,.fiesta-feria,.fiesta-patio){position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.fiesta-escena[data-escenario="plaza"]{background:#141A3C}.fiesta-escena:is([data-escenario="plaza"],[data-escenario="feria"],[data-escenario="patio"])::after{display:none}.fiesta-escena[data-escenario="feria"]{background:#B5497D}.fiesta-escena[data-escenario="patio"]{background:#F3C25C}
 .fiesta-banda,.fiesta-yo{z-index:1}
 @media (prefers-reduced-motion:no-preference){.fiesta-fondo>svg{transition:opacity .2s var(--ease-out)}@starting-style{.fiesta-fondo>svg{opacity:0}}}
 /* Con el guitarrón la banda es de cinco: los músicos se hacen un poco más chicos y se juntan para caber a 390 px. */

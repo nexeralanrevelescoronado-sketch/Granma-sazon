@@ -3,6 +3,7 @@
 import { estado, guardar, u, nat, rachaVigente } from '../state.js';
 import { CUERPOS, PIELES, PEINADOS, ROPAS, actualizar, avance, desbloqueadas, limpiar, svgPersonaje } from '../mipersonaje.js';
 import { confeti } from '../fx.js';
+import { darVida } from '../../assets/animaciones/mipersonaje.js';
 import { sonido } from '../sound.js';
 import { esc } from '../util.js';
 
@@ -40,13 +41,15 @@ export async function montar(main) {
     </div>`;
   // el dibujo se pega justo debajo del encabezado de la app (mide distinto según el teléfono)
   const tope = document.querySelector('.encabezado'); main.querySelector('.pj-pantalla').style.setProperty('--pj-tope', `${tope ? tope.offsetHeight : 0}px`);
+  const vive = () => darVida(main.querySelector('.pj-dibujo svg'), c.ropa, ropa().gesto);     // respira, parpadea y hace su gesto
+  vive();
   if (nuevas.size) { confeti(60); sonido.logro(); }
 
   main.onclick = (e) => {
     const b = e.target.closest('button.opc'); if (!b) return;
     const clave = ['cuerpo', 'piel', 'peinado', 'ropa'].find((k) => b.dataset[k]); if (!clave || c[clave] === b.dataset[clave]) return;
     c[clave] = b.dataset[clave]; guardar();
-    main.querySelector('.pj-dibujo').innerHTML = dibujo(); main.querySelector('.pj-nombre').innerHTML = nombre();   // el dibujo nuevo entra con el CSS (@starting-style)
+    main.querySelector('.pj-dibujo').innerHTML = dibujo(); main.querySelector('.pj-nombre').innerHTML = nombre(); vive();   // el dibujo nuevo aparece suave (CSS) y hace su saludo
     main.querySelector('[data-listas]').innerHTML = listas(false);                                                   // las miniaturas llevan la piel y el peinado nuevos
     for (const o of main.querySelectorAll(`button.opc[data-${clave}]`)) o.setAttribute('aria-pressed', String(o.dataset[clave] === c[clave]));
     if (clave === 'ropa') main.querySelector(`button.opc[data-ropa="${c.ropa}"]`)?.focus({ preventScroll: true });

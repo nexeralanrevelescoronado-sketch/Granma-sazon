@@ -303,3 +303,11 @@ Pedido del dueño: una sección propia, al lado de Cotorreo, para entrar a jugar
 - Pantalla rehecha con las skills `animate` y `emil-design-eng`: el personaje se queda a la vista mientras se elige (pegado arriba en el teléfono, a un lado en pantalla grande), cada traje tiene su miniatura con la piel y el peinado elegidos, y lo bloqueado dice cuánto llevas («2 / 5»).
 - Movimiento (solo `transform` y `opacity`, ≤ 300 ms, ease-out fuerte, una vez, nada con «reducir movimiento»): la opción responde al dedo (160 ms), el dibujo nuevo se acomoda al cambiar (200 ms) y la prenda recién ganada entra una vez (300 ms, escalonada 50 ms).
 - Arreglo: el estilo del personaje pisaba `.opciones` de los ejercicios; ahora usa `.pj-ops`.
+
+## Mi personaje, vivo
+- El personaje ya no es un dibujo quieto: **respira**, **parpadea** cada 3 a 7 segundos y hace **su gesto** al ponerse un traje y luego de vez en cuando (cada 6 a 11 segundos).
+- **El mariachi toca la guitarra** (dibujo propio): una mano en el brazo de la guitarra, la otra rasguea, cabecea al ritmo, se mece y le salen notas.
+- Gestos por traje: saludar con la mano (blusa, delantal, cintas, sarape, china poblana, fiesta, pirata), quitarse el sombrero (charro y sombrero de palma), brazos arriba con brinco (luchador y campeón de lotería), ofrecer la galleta (Hansel y Gretel), alzar el brazo (Don Quijote), reverencia (rebozo, Caperucita, Alicia) y brincos (Pinocho). Los trajes de baile se mecen, las capas ondean y la canasta se columpia.
+- Cómo está hecho: `js/mipersonaje.js` dibuja con partes con nombre (`data-g`: todo, atras, brazo-i, brazo-d, mano, cabeza, ojos, tocado, nota) que giran sobre su propio punto; el movimiento vive en `assets/animaciones/animaciones.css` y lo programa `assets/animaciones/mipersonaje.js` (reúsa la respiración y el parpadeo de Granma y el Abuelo).
+- Reglas: solo `transform` y `opacity`, sin librerías; las miniaturas no se mueven; con «reducir movimiento» todo queda quieto y completo (y sin notas); con la pestaña oculta se pausa. Gestos de hasta 1,3 s (es actuación del personaje, no un botón).
+- Pruebas: `test/mipersonaje.test.mjs` (7) y `scripts/qa-personaje.mjs` (con movimiento, con «reducir movimiento» y pestaña oculta).

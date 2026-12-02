@@ -431,9 +431,8 @@ a.modo{text-decoration:none;color:inherit}
 .reglas-loteria{padding-left:22px;margin:6px 0 10px}.reglas-loteria li{margin-bottom:10px}
 /* ── Mi personaje. El dibujo se queda a la vista mientras se elige: arriba (pegado bajo el encabezado) en el teléfono y a un lado en pantalla grande.
    Movimiento: solo transform y opacity, ≤ 300 ms con ease-out, una vez; con «reducir movimiento» no hay (regla general de arriba). */
-.pj-pantalla{--ease-out:cubic-bezier(.23,1,.32,1)}
 .pj-vista{position:sticky;top:var(--pj-tope,0px);z-index:5;display:flex;align-items:center;gap:14px;background:var(--blanco);border-radius:0 0 var(--r) var(--r);box-shadow:var(--sombra);padding:8px 16px;margin:0 -16px 14px}
-.pj-dibujo{flex:0 0 auto;line-height:0}.pj-dibujo svg{width:92px;height:auto;transform-origin:50% 100%}
+.pj-dibujo{flex:0 0 auto;line-height:0}.pj-dibujo svg{width:92px;height:auto}
 .pj-nombre{margin:0;display:flex;flex-direction:column;gap:4px;font-size:1.05rem;line-height:1.25}.pj-nombre small{color:var(--muted);font-size:.8rem;font-weight:400}
 .pj-ops{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .opc{min-height:44px;min-width:44px;padding:8px 14px;border-radius:14px;border:2px solid var(--linea);border-bottom-width:4px;background:var(--blanco);font:inherit;font-weight:700;color:inherit;display:flex;align-items:center;gap:8px;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -452,9 +451,9 @@ a.modo{text-decoration:none;color:inherit}
 @media (prefers-reduced-motion:no-preference){
   /* apretar: la opción responde al dedo */
   button.opc{transition:transform .16s var(--ease-out)}button.opc:active{transform:scale(.97)}
-  /* cambiar de ropa, piel o peinado: el dibujo nuevo se acomoda, no parpadea */
-  .pj-dibujo svg{transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
-  @starting-style{.pj-dibujo svg{opacity:.4;transform:scale(.97)}}
+  /* cambiar de ropa, piel o peinado: el dibujo nuevo aparece suave (su saludo y su respiración van en animaciones.css) */
+  .pj-dibujo svg{transition:opacity .2s var(--ease-out)}
+  @starting-style{.pj-dibujo svg{opacity:.4}}
   /* prenda recién ganada: entra una vez, una tras otra */
   .opc.nueva{animation:pj-nueva .3s var(--ease-out) both}
 }

@@ -15,7 +15,7 @@ async function textoSvg(q, e) {
   textos.set(k, p); p.catch(() => textos.delete(k)); return p;
 }
 /** Parpadeo ocasional: una animación corta (170 ms) cada 3–7 s en vez de un loop que gaste cuadros entre parpadeos. */
-function programarParpadeo(svg) {
+export function programarParpadeo(svg) {
   const paso = () => {
     if (svg.isConnected) svg._visto = true;
     else if (svg._visto) return;                                                  // ya salió de la pantalla: se detiene

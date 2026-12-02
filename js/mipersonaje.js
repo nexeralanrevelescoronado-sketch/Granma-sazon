@@ -14,26 +14,27 @@ export const PEINADOS = [
 ];
 
 /** Prendas y disfraces (diseño de Granma Sazón). `logro` dice cómo se gana; la primera ya viene lista.
- *  `grupo`: 'ropa' (tradicional mexicana) o 'disfraz'. `de`: de qué cuento de dominio público viene el personaje. */
+ *  `grupo`: 'ropa' (tradicional mexicana) o 'disfraz'. `de`: de qué cuento de dominio público viene el personaje.
+ *  `gesto`: lo que hace de vez en cuando (lo mueve assets/animaciones/mipersonaje.js; el mariachi además toca la guitarra sin parar). */
 export const ROPAS = [
-  { id: 'blusa', grupo: 'ropa', es: 'Blusa bordada de flores', en: 'Flower-embroidered blouse', logro: { tipo: 'inicio' }, pide: { es: 'Ya es tuya', en: 'Already yours' } },
-  { id: 'delantal', grupo: 'ropa', es: 'Delantal de cocina', en: 'Kitchen apron', logro: { tipo: 'recetas', n: 1 }, pide: { es: 'Termina una receta', en: 'Finish a recipe' } },
-  { id: 'rebozo', grupo: 'ropa', es: 'Rebozo de rayas', en: 'Striped rebozo shawl', logro: { tipo: 'xp', n: 100 }, pide: { es: 'Junta 100 XP', en: 'Earn 100 XP' } },
-  { id: 'sombrero', grupo: 'ropa', es: 'Sombrero de palma y camisa de manta', en: 'Palm hat and cotton shirt', logro: { tipo: 'loteria', n: 1 }, pide: { es: 'Gana 1 lotería', en: 'Win 1 lotería' } },
-  { id: 'cintas', grupo: 'ropa', es: 'Vestido de cintas de colores', en: 'Ribbon dress', logro: { tipo: 'loteria', n: 3 }, pide: { es: 'Gana 3 loterías', en: 'Win 3 loterías' } },
-  { id: 'sarape', grupo: 'ropa', es: 'Sarape con paliacate', en: 'Serape with bandana', logro: { tipo: 'racha', n: 3 }, pide: { es: 'Practica 3 días seguidos', en: 'Practice 3 days in a row' } },
-  { id: 'china', grupo: 'ropa', es: 'Traje de china poblana', en: 'China poblana dress', logro: { tipo: 'recetas', n: 3 }, pide: { es: 'Termina 3 recetas', en: 'Finish 3 recipes' } },
-  { id: 'charro', grupo: 'ropa', es: 'Traje de charro', en: 'Charro suit', logro: { tipo: 'loteria', n: 5 }, pide: { es: 'Gana 5 loterías', en: 'Win 5 loterías' } },
-  { id: 'mariachi', grupo: 'ropa', es: 'Traje de mariachi', en: 'Mariachi suit', logro: { tipo: 'cotorreos', n: 10 }, pide: { es: 'Acierta 10 cotorreos', en: 'Get 10 chats right' } },
-  { id: 'fiesta', grupo: 'ropa', es: 'Traje de fiesta con corona de flores', en: 'Party outfit with flower crown', logro: { tipo: 'xp', n: 500 }, pide: { es: 'Junta 500 XP', en: 'Earn 500 XP' } },
-  { id: 'campeon', grupo: 'ropa', es: 'Traje de campeón de lotería', en: 'Lotería champion outfit', logro: { tipo: 'loteria', n: 10 }, pide: { es: 'Gana 10 loterías', en: 'Win 10 loterías' } },
-  { id: 'caperucita', grupo: 'disfraz', es: 'Caperucita Roja', en: 'Little Red Riding Hood', de: { es: 'cuento popular que escribió Charles Perrault (1697)', en: 'folk tale written down by Charles Perrault (1697)' }, logro: { tipo: 'caps', n: 1 }, pide: { es: 'Termina un capítulo de la historia', en: 'Finish one story chapter' } },
-  { id: 'bosque', grupo: 'disfraz', es: 'Hansel y Gretel', en: 'Hansel and Gretel', de: { es: 'cuento popular que recogieron los hermanos Grimm (1812)', en: 'folk tale collected by the Brothers Grimm (1812)' }, logro: { tipo: 'caps', n: 3 }, pide: { es: 'Termina 3 capítulos de la historia', en: 'Finish 3 story chapters' } },
-  { id: 'pirata', grupo: 'disfraz', es: 'Pirata de cuento', en: 'Storybook pirate', logro: { tipo: 'xp', n: 250 }, pide: { es: 'Junta 250 XP', en: 'Earn 250 XP' } },
-  { id: 'luchador', grupo: 'disfraz', es: 'Luchador de máscara', en: 'Masked wrestler', logro: { tipo: 'racha', n: 7 }, pide: { es: 'Practica 7 días seguidos', en: 'Practice 7 days in a row' } },
-  { id: 'quijote', grupo: 'disfraz', es: 'Don Quijote', en: 'Don Quixote', de: { es: 'novela de Miguel de Cervantes (1605)', en: 'novel by Miguel de Cervantes (1605)' }, logro: { tipo: 'consejos', n: 10 }, pide: { es: 'Entiende 10 consejos del Abuelo', en: 'Understand 10 pieces of Grandpa\'s advice' } },
-  { id: 'alicia', grupo: 'disfraz', es: 'Alicia', en: 'Alice', de: { es: '«Alicia en el país de las maravillas», de Lewis Carroll (1865)', en: '"Alice in Wonderland", by Lewis Carroll (1865)' }, logro: { tipo: 'caps', n: 6 }, pide: { es: 'Termina 6 capítulos de la historia', en: 'Finish 6 story chapters' } },
-  { id: 'pinocho', grupo: 'disfraz', es: 'Pinocho', en: 'Pinocchio', de: { es: '«Las aventuras de Pinocho», de Carlo Collodi (1883)', en: '"The Adventures of Pinocchio", by Carlo Collodi (1883)' }, logro: { tipo: 'xp', n: 1000 }, pide: { es: 'Junta 1000 XP', en: 'Earn 1000 XP' } },
+  { id: 'blusa', gesto: 'saluda', grupo: 'ropa', es: 'Blusa bordada de flores', en: 'Flower-embroidered blouse', logro: { tipo: 'inicio' }, pide: { es: 'Ya es tuya', en: 'Already yours' } },
+  { id: 'delantal', gesto: 'saluda', grupo: 'ropa', es: 'Delantal de cocina', en: 'Kitchen apron', logro: { tipo: 'recetas', n: 1 }, pide: { es: 'Termina una receta', en: 'Finish a recipe' } },
+  { id: 'rebozo', gesto: 'reverencia', grupo: 'ropa', es: 'Rebozo de rayas', en: 'Striped rebozo shawl', logro: { tipo: 'xp', n: 100 }, pide: { es: 'Junta 100 XP', en: 'Earn 100 XP' } },
+  { id: 'sombrero', gesto: 'sombrero', grupo: 'ropa', es: 'Sombrero de palma y camisa de manta', en: 'Palm hat and cotton shirt', logro: { tipo: 'loteria', n: 1 }, pide: { es: 'Gana 1 lotería', en: 'Win 1 lotería' } },
+  { id: 'cintas', gesto: 'saluda', grupo: 'ropa', es: 'Vestido de cintas de colores', en: 'Ribbon dress', logro: { tipo: 'loteria', n: 3 }, pide: { es: 'Gana 3 loterías', en: 'Win 3 loterías' } },
+  { id: 'sarape', gesto: 'saluda', grupo: 'ropa', es: 'Sarape con paliacate', en: 'Serape with bandana', logro: { tipo: 'racha', n: 3 }, pide: { es: 'Practica 3 días seguidos', en: 'Practice 3 days in a row' } },
+  { id: 'china', gesto: 'saluda', grupo: 'ropa', es: 'Traje de china poblana', en: 'China poblana dress', logro: { tipo: 'recetas', n: 3 }, pide: { es: 'Termina 3 recetas', en: 'Finish 3 recipes' } },
+  { id: 'charro', gesto: 'sombrero', grupo: 'ropa', es: 'Traje de charro', en: 'Charro suit', logro: { tipo: 'loteria', n: 5 }, pide: { es: 'Gana 5 loterías', en: 'Win 5 loterías' } },
+  { id: 'mariachi', gesto: 'canta', grupo: 'ropa', es: 'Traje de mariachi', en: 'Mariachi suit', logro: { tipo: 'cotorreos', n: 10 }, pide: { es: 'Acierta 10 cotorreos', en: 'Get 10 chats right' } },
+  { id: 'fiesta', gesto: 'saluda', grupo: 'ropa', es: 'Traje de fiesta con corona de flores', en: 'Party outfit with flower crown', logro: { tipo: 'xp', n: 500 }, pide: { es: 'Junta 500 XP', en: 'Earn 500 XP' } },
+  { id: 'campeon', gesto: 'victoria', grupo: 'ropa', es: 'Traje de campeón de lotería', en: 'Lotería champion outfit', logro: { tipo: 'loteria', n: 10 }, pide: { es: 'Gana 10 loterías', en: 'Win 10 loterías' } },
+  { id: 'caperucita', gesto: 'reverencia', grupo: 'disfraz', es: 'Caperucita Roja', en: 'Little Red Riding Hood', de: { es: 'cuento popular que escribió Charles Perrault (1697)', en: 'folk tale written down by Charles Perrault (1697)' }, logro: { tipo: 'caps', n: 1 }, pide: { es: 'Termina un capítulo de la historia', en: 'Finish one story chapter' } },
+  { id: 'bosque', gesto: 'ofrece', grupo: 'disfraz', es: 'Hansel y Gretel', en: 'Hansel and Gretel', de: { es: 'cuento popular que recogieron los hermanos Grimm (1812)', en: 'folk tale collected by the Brothers Grimm (1812)' }, logro: { tipo: 'caps', n: 3 }, pide: { es: 'Termina 3 capítulos de la historia', en: 'Finish 3 story chapters' } },
+  { id: 'pirata', gesto: 'saluda', grupo: 'disfraz', es: 'Pirata de cuento', en: 'Storybook pirate', logro: { tipo: 'xp', n: 250 }, pide: { es: 'Junta 250 XP', en: 'Earn 250 XP' } },
+  { id: 'luchador', gesto: 'victoria', grupo: 'disfraz', es: 'Luchador de máscara', en: 'Masked wrestler', logro: { tipo: 'racha', n: 7 }, pide: { es: 'Practica 7 días seguidos', en: 'Practice 7 days in a row' } },
+  { id: 'quijote', gesto: 'adelante', grupo: 'disfraz', es: 'Don Quijote', en: 'Don Quixote', de: { es: 'novela de Miguel de Cervantes (1605)', en: 'novel by Miguel de Cervantes (1605)' }, logro: { tipo: 'consejos', n: 10 }, pide: { es: 'Entiende 10 consejos del Abuelo', en: 'Understand 10 pieces of Grandpa\'s advice' } },
+  { id: 'alicia', gesto: 'reverencia', grupo: 'disfraz', es: 'Alicia', en: 'Alice', de: { es: '«Alicia en el país de las maravillas», de Lewis Carroll (1865)', en: '"Alice in Wonderland", by Lewis Carroll (1865)' }, logro: { tipo: 'caps', n: 6 }, pide: { es: 'Termina 6 capítulos de la historia', en: 'Finish 6 story chapters' } },
+  { id: 'pinocho', gesto: 'salta', grupo: 'disfraz', es: 'Pinocho', en: 'Pinocchio', de: { es: '«Las aventuras de Pinocho», de Carlo Collodi (1883)', en: '"The Adventures of Pinocchio", by Carlo Collodi (1883)' }, logro: { tipo: 'xp', n: 1000 }, pide: { es: 'Junta 1000 XP', en: 'Earn 1000 XP' } },
 ];
 export const POR_DEFECTO = { cuerpo: 'mujer', piel: 'p2', peinado: 'trenzas', ropa: 'blusa' };
 
@@ -68,6 +69,12 @@ const PELO = '#2B1A12', CREMA = '#FAF3E3', CAFE = '#4A2E1B', TERRA = '#C8553D', 
 const flor = (cx, cy, c, r = 3) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${c}"/><circle cx="${cx - r - 1}" cy="${cy}" r="${r - 1}" fill="#fff"/><circle cx="${cx + r + 1}" cy="${cy}" r="${r - 1}" fill="#fff"/>`;
 const puntos = (lista, r, c) => lista.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('');
 const mono = (cx, cy, c, t = 15, nudo = c) => `<path d="M${cx} ${cy}l-${t}-${t * 0.55}v${t * 1.1}zM${cx} ${cy}l${t}-${t * 0.55}v${t * 1.1}z" fill="${c}"/><circle cx="${cx}" cy="${cy}" r="${t * 0.27}" fill="${nudo}"/>`;
+/** Grupo que puede girar sobre el punto (x, y): el movimiento (assets/animaciones) solo le pone `transform` al grupo `data-g`. */
+const pivote = (g, x, y, dentro, clase = '') => (dentro ? `<g transform="translate(${x} ${y})"><g data-g="${g}"${clase}><g transform="translate(${-x} ${-y})">${dentro}</g></g></g>` : '');
+/** Nota musical (escondida: solo se ve cuando el movimiento está permitido y el mariachi toca). */
+const nota = (x, y, c, n) => `<g transform="translate(${x} ${y})"><g data-g="nota" class="n${n}" opacity="0"><ellipse rx="5" ry="3.800" transform="rotate(-20)" fill="${c}"/><path d="M4.5-1v-17q7 2 6 9" stroke="${c}" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>`;
+/** Guitarra (dibujo propio), acostada: la caja a la derecha y el brazo hacia arriba a la izquierda. */
+const guitarra = (x, y) => `<g transform="translate(${x} ${y}) rotate(38)"><rect x="-84" y="-6.500" width="14" height="13" rx="3" fill="#5A3A22"/><rect x="-72" y="-4" width="52" height="8" fill="#6B4423"/><ellipse cx="-12" cy="0" rx="17" ry="15" fill="#C98A3B"/><ellipse cx="11" cy="0" rx="23" ry="20" fill="#C98A3B"/><ellipse cx="11" cy="0" rx="23" ry="20" fill="none" stroke="#8C5A22" stroke-width="2.5"/><circle cx="-1" cy="0" r="7" fill="${CUERO}"/><circle cx="-1" cy="0" r="9" fill="none" stroke="${CREMA}" stroke-width="1.2"/><rect x="18" y="-7" width="4" height="14" rx="1" fill="#5A3A22"/><path d="M-72-2H19M-72 0H19M-72 2H19" stroke="${CREMA}" stroke-width=".7" opacity=".85"/></g>`;
 /** Sombrero de ala ancha (charro y mariachi): ala, copa, toquilla y ribete bordado. */
 const sombreroAncho = (base, ribete, toquilla) => `<ellipse cx="100" cy="60" rx="76" ry="14" fill="${base}"/><ellipse cx="100" cy="60" rx="70" ry="11" fill="none" stroke="${ribete}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`
   + `<path d="M70 60c2-18 9-42 30-42s28 24 30 42c-18 6-42 6-60 0z" fill="${base}"/><path d="M71 54c18 6 40 6 58 0" stroke="${toquilla}" stroke-width="5" fill="none"/>${puntos([[86, 40], [100, 34], [114, 40]], 2.2, ribete)}`;
@@ -83,7 +90,7 @@ function traje(id, m, piel) {
   const camisa = (c = CREMA) => `<path d="M92 140h16l-3 98h-10z" fill="${c}"/>`;           // la camisa que se asoma entre las solapas
   const botones = (c, ys, dx = 13) => puntos(ys.flatMap((y) => [[100 - dx, y], [100 + dx, y]]), 2.4, c);
   const lado = (c) => (pant ? puntos([264, 274, 284, 294].flatMap((y) => [[x0 + 5, y], [xr - 5, y]]), 2, c) : `<path d="M${x0 - 10} 288h${W + 20}" stroke="${c}" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>`);
-  const t = { atras: '', manga: [CREMA, 34], cuerpo: '', tocado: '', zap: CUERO, medias: null, sinPelo: false, mano: '' };
+  const t = { atras: '', manga: [CREMA, 34], cuerpo: '', tocado: '', zap: CUERO, medias: null, sinPelo: false, mano: '', frente: '', notas: '', brazoI: '', giroD: -6, ojosEnTocado: false };
   switch (id) {
     case 'delantal': t.cuerpo = `${torso(CREMA)}${abajo('#2E6F6A')}<path d="M${x0 + 8} 170h${W - 16}l8 122H${x0}z" fill="${TERRA}"/><rect x="${x0 + 15}" y="204" width="${W - 30}" height="22" rx="5" fill="#FFD39A"/><path d="M${x0 + 12} 150l10 22M${xr - 12} 150l-10 22" stroke="${TERRA}" stroke-width="4" stroke-linecap="round"/>`; break;
     case 'rebozo': t.cuerpo = `${torso(CREMA)}${abajo('#2E6F6A')}<path d="M${x0 - 6} 150l${mitad + 6} 70 ${mitad + 6}-70v26L100 262 ${x0 - 6} 176z" fill="#B3472F"/><path d="M${x0 - 4} 168l${mitad + 4} 62M${xr + 4} 168l-${mitad + 4} 62" stroke="${OLLA}" stroke-width="3"/>`; break;
@@ -101,7 +108,12 @@ function traje(id, m, piel) {
       const base = id === 'charro' ? CAFE : NOCHE, metal = id === 'charro' ? PLATA : OLLA;
       t.manga = [base, 78]; t.cuerpo = `${torso(base)}${camisa()}${abajo(base, base)}${botones(metal, [172, 186, 200, 214, 228])}${lado(metal)}`
         + (id === 'charro' ? mono(100, 152, TERRA, 14, '#8F3A27') : `<rect x="${x0}" y="240" width="${W}" height="10" fill="${TERRA}"/>${mono(100, 153, CREMA, 19, OLLA)}`);
-      t.tocado = sombreroAncho(base, metal, id === 'charro' ? TERRA : OLLA); break; }
+      t.tocado = sombreroAncho(base, metal, id === 'charro' ? TERRA : OLLA);
+      if (id === 'mariachi') {       // toca la guitarra: una mano en el brazo de la guitarra y la otra rasguea
+        t.frente = guitarra(104, 228); t.giroD = 26;
+        t.brazoI = `<path d="M${x0 + 4} 160Q${x0 - 13} 186 58 192" stroke="${base}" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="58" cy="192" r="8.5" fill="${piel}"/>`;
+        t.notas = nota(132, 196, OLLA, 1) + nota(146, 180, TERRA, 2) + nota(124, 176, VERDE, 3);
+      } break; }
     case 'fiesta': t.manga = ['#8E3B8E', 34]; t.cuerpo = `${torso('#8E3B8E')}${abajo('#8E3B8E', '#5D2A5D')}${flor(x0 + 14, 190, OLLA)}${flor(xr - 14, 212, OLLA)}${pant ? '' : flor(100, 280, OLLA)}`;
       t.tocado = puntos([[70, 56], [100, 48], [130, 56]], 7, '#D63F8C') + puntos([[85, 50], [115, 50]], 7, OLLA) + puntos([[70, 56], [85, 50], [100, 48], [115, 50], [130, 56]], 2.4, '#fff'); break;
     case 'campeon': t.manga = ['#D62828', 34]; t.cuerpo = `${torso('#D62828')}${abajo('#D62828', '#8F1D1D')}<path d="M${x0 + 6} 162h${W - 12}" stroke="${OLLA}" stroke-width="6"/><rect x="85" y="186" width="30" height="40" rx="5" fill="${CREMA}" stroke="${OLLA}" stroke-width="3"/><circle cx="100" cy="206" r="8" fill="#2E6F6A"/>`; break;
@@ -123,7 +135,8 @@ function traje(id, m, piel) {
       t.cuerpo = `${torso(VERDE)}${abajo(VERDE, VERDE, true)}<path d="M${x0 + 1} 246h${W - 2}v14l-${mitad - 1} 16-${mitad - 1}-16z" fill="${TERRA}"/><path d="M100 172l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z" fill="${OLLA}"/><rect x="${x0 - 1}" y="236" width="${W + 2}" height="13" rx="3" fill="${OLLA}"/><ellipse cx="100" cy="242.500" rx="11" ry="9" fill="#FFD98A" stroke="#C98A1E" stroke-width="2"/><rect x="${x0 + 3}" y="290" width="${mitad - 7}" height="16" fill="${TERRA}"/><rect x="${xr - mitad + 4}" y="290" width="${mitad - 7}" height="16" fill="${TERRA}"/>`;
       t.tocado = `<ellipse cx="100" cy="86" rx="${m ? 33 : 31}" ry="37" fill="${VERDE}"/><path d="M100 50v20" stroke="${V2}" stroke-width="2"/><path d="M100 56l4 8h8l-6 6 2 9-8-5-8 5 2-9-6-6h8z" fill="${OLLA}"/>`
         + `<ellipse cx="87" cy="91" rx="9.500" ry="7" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="113" cy="91" rx="9.500" ry="7" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/><ellipse cx="100" cy="110" rx="12" ry="6.500" fill="${piel}" stroke="${OLLA}" stroke-width="2.5"/>`
-        + `<circle cx="88" cy="91" r="3.2" fill="${PELO}"/><circle cx="112" cy="91" r="3.2" fill="${PELO}"/><path d="M93 109q7 5 14 0" stroke="#7A2E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`; break; }
+        + pivote('ojos', 100, 91, `<circle cx="88" cy="91" r="3.2" fill="${PELO}"/><circle cx="112" cy="91" r="3.2" fill="${PELO}"/>`) + `<path d="M93 109q7 5 14 0" stroke="#7A2E1D" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      t.ojosEnTocado = true; break; }
     case 'quijote': { const G = '#AEB6BF', G2 = '#8B95A1', L = '#D9A441';
       t.manga = [G2, 78]; t.zap = '#6B7480';
       t.cuerpo = `${torso(G)}${abajo(G2, G2, true)}<path d="M100 150v88M${x0 + 6} 214h${W - 12}M${x0 + 8} 228h${W - 16}" stroke="${G2}" stroke-width="2.5" fill="none"/><ellipse cx="${x0 + 3}" cy="160" rx="13" ry="9" fill="${G2}"/><ellipse cx="${xr - 3}" cy="160" rx="13" ry="9" fill="${G2}"/>${puntos([[84, 146], [92, 149], [100, 150], [108, 149], [116, 146]], 5, '#FFFDF7')}<circle cx="${x0 + 1 + (mitad - 5) / 2}" cy="280" r="7" fill="${G}"/><circle cx="${xr - 1 - (mitad - 5) / 2}" cy="280" r="7" fill="${G}"/>`;
@@ -155,14 +168,17 @@ function peloSvg(id, atras) {
 export function svgPersonaje(cfg, { ancho = 200, etiqueta = '' } = {}) {
   const c = { ...POR_DEFECTO, ...cfg }, piel = (PIELES.find((p) => p.id === c.piel) || PIELES[1]).color, m = c.cuerpo === 'hombre';
   const t = traje(ROPAS.some((r) => r.id === c.ropa) ? c.ropa : 'blusa', m, piel), { x0, xr, W } = t;
-  const brazo = (x, giro, cx, conMano) => `<g transform="rotate(${giro} ${cx} 160)"><rect x="${x}" y="156" width="14" height="84" rx="7" fill="${piel}"/>${t.manga ? `<rect x="${x - 1.5}" y="152" width="17" height="${t.manga[1]}" rx="8" fill="${t.manga[0]}"/>` : ''}<circle cx="${x + 7}" cy="242" r="8.5" fill="${piel}"/>${conMano && t.mano ? `<g transform="translate(${x + 7} 246)">${t.mano}</g>` : ''}</g>`;
+  const brazo = (g, x, giro, cx, conMano) => pivote(g, cx, 158, `<g transform="rotate(${giro} ${cx} 160)"><rect x="${x}" y="156" width="14" height="84" rx="7" fill="${piel}"/>${t.manga ? `<rect x="${x - 1.5}" y="152" width="17" height="${t.manga[1]}" rx="8" fill="${t.manga[0]}"/>` : ''}<circle cx="${x + 7}" cy="242" r="8.5" fill="${piel}"/>${conMano && t.mano ? `<g transform="translate(${x + 7} 246)"><g data-g="mano">${t.mano}</g></g>` : ''}</g>`);
+  const brazos = (t.brazoI ? pivote('brazo-i', x0 + 4, 158, t.brazoI) : brazo('brazo-i', x0 - 3, 6, x0 + 4, false)) + brazo('brazo-d', xr - 11, t.giroD, xr - 4, true);
   const pies = t.pant ? [x0 + 1 + (W / 2 - 5) / 2, xr - 1 - (W / 2 - 5) / 2] : [89, 111];
   const piernas = (t.pant ? '' : `<rect x="84" y="290" width="10" height="18" fill="${t.medias || piel}"/><rect x="106" y="290" width="10" height="18" fill="${t.medias || piel}"/>`) + pies.map((x) => `<ellipse cx="${x}" cy="309" rx="11.5" ry="6" fill="${t.zap}"/>`).join('');
   const cara = `<ellipse cx="100" cy="88" rx="${m ? 30 : 28}" ry="34" fill="${piel}"/><circle cx="${m ? 70 : 72}" cy="92" r="5" fill="${piel}"/><circle cx="${m ? 130 : 128}" cy="92" r="5" fill="${piel}"/>`
     + `<path d="M83 82q5-3 10 0M107 82q5-3 10 0" stroke="${PELO}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".75"/>`
-    + `<circle cx="88" cy="91" r="3.4" fill="${PELO}"/><circle cx="112" cy="91" r="3.4" fill="${PELO}"/><circle cx="89.200" cy="89.800" r="1" fill="#fff"/><circle cx="113.200" cy="89.800" r="1" fill="#fff"/>`
+    + pivote(t.ojosEnTocado ? 'ojos-tapados' : 'ojos', 100, 91, `<circle cx="88" cy="91" r="3.4" fill="${PELO}"/><circle cx="112" cy="91" r="3.4" fill="${PELO}"/><circle cx="89.200" cy="89.800" r="1" fill="#fff"/><circle cx="113.200" cy="89.800" r="1" fill="#fff"/>`)
     + `<path d="${m ? 'M88 108q12 10 24 0' : 'M89 108q11 9 22 0'}" stroke="#7A2E1D" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="81" cy="103" r="5" fill="${TERRA}" opacity=".22"/><circle cx="119" cy="103" r="5" fill="${TERRA}" opacity=".22"/>`;
+  // Partes con nombre (data-g) para que assets/animaciones/mipersonaje.js les dé vida: todo, atras, brazo-i, brazo-d, mano, cabeza, ojos, tocado, nota.
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="${ancho}" height="${Math.round(ancho * 1.6)}" ${etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"'}>`
-    + t.atras + peloSvg(c.peinado, true) + piernas + `<rect x="92" y="116" width="16" height="30" fill="${piel}"/>`
-    + brazo(x0 - 3, 6, x0 + 4, false) + brazo(xr - 11, -6, xr - 4, true) + t.cuerpo + cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + t.tocado + `</svg>`;
+    + pivote('todo', 100, 314, pivote('atras', 100, 150, t.atras) + peloSvg(c.peinado, true) + piernas + `<rect x="92" y="116" width="16" height="30" fill="${piel}"/>`
+      + (t.frente ? '' : brazos) + t.cuerpo + t.frente + (t.frente ? brazos : '')
+      + pivote('cabeza', 100, 122, cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + pivote('tocado', 100, 62, t.tocado)) + t.notas) + `</svg>`;
 }

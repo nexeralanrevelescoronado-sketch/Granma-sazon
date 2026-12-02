@@ -100,3 +100,9 @@ Regla que se sigue: en México el derecho de autor dura la vida del autor más 1
 | Pinocho | «Las aventuras de Pinocho», 1883 | Carlo Collodi (†1890) |
 
 Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina queda pendiente de decisión del dueño. Esto no es asesoría legal: conviene que un abogado lo confirme.
+
+## Fiesta con mariachi: música, instrumentos y bailes
+- **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías.
+- **Canciones que NO se usan** por tener derechos vigentes en México (vida del autor más 100 años): «Cielito Lindo» (su autor murió en 1957), y en general cualquier canción de autor muerto después de 1925. Las melodías antiguas (Jarabe Tapatío, Sobre las Olas, La Golondrina) solo entran con la fecha de muerte del autor comprobada y anotada aquí.
+- **Instrumentos y músicos:** dibujos propios. El traje de mariachi es ropa tradicional, no una obra de nadie.
+- **Bailes:** jarabe tapatío, polka norteña, vals y zapateado jarocho son bailes populares; los pasos se dibujaron aquí, sin copiar una coreografía de autor. No se usan danzas ceremoniales de pueblos indígenas o afromexicanos (Venado, Viejitos, Voladores…): la Ley Federal de Protección del Patrimonio Cultural de los Pueblos y Comunidades Indígenas y Afromexicanas (2022) pide el consentimiento de las comunidades. El zapateado jarocho, de raíz afromexicana, lo aprobó el dueño de forma expresa (dic 2026). Esto no es asesoría legal.

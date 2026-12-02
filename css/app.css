@@ -458,3 +458,13 @@ a.modo{text-decoration:none;color:inherit}
   .opc.nueva{animation:pj-nueva .3s var(--ease-out) both}
 }
 @keyframes pj-nueva{from{opacity:0;transform:translateY(8px)}}
+/* ── Fiesta con mariachi: el escenario (pared, papel picado y tarima), la banda a los lados y tu personaje al centro. El movimiento va en animaciones.css. */
+.fiesta-escena{position:relative;height:330px;border-radius:var(--r);overflow:hidden;box-shadow:var(--sombra);background:linear-gradient(#FFE7BF 0 64%,#B9774A 64% 67%,#D79A62 67% 100%);margin:0 0 12px}
+.fiesta-escena::after{content:'';position:absolute;left:0;right:0;bottom:0;height:33%;background:repeating-linear-gradient(90deg,transparent 0 58px,rgba(74,46,27,.16) 58px 60px);pointer-events:none}
+.fiesta-picado{position:absolute;left:0;top:0;width:100%;height:44px}
+.fiesta-banda{position:absolute;left:4px;right:4px;bottom:78px;display:flex;justify-content:space-between;align-items:flex-end}
+.fiesta-banda>div{display:flex}.fiesta-banda svg{width:74px;height:auto;margin:0 -3px}
+.fiesta-yo{position:absolute;left:50%;bottom:8px;width:132px;margin-left:-66px;z-index:1;line-height:0}.fiesta-yo svg{width:132px;height:auto}
+.fiesta-rotulo{text-align:center;font-weight:800;min-height:1.5em;margin:0 0 10px}
+.fiesta .fila{justify-content:center}
+@media (min-width:720px){.fiesta-escena{height:420px}.fiesta-banda{left:8%;right:8%;bottom:104px}.fiesta-banda svg{width:104px}.fiesta-yo{width:176px;margin-left:-88px}.fiesta-yo svg{width:176px}}

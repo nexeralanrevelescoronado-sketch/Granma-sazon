@@ -86,7 +86,35 @@ const guitarra = (x, y, giro = 38, esc = 1.15) => `<g transform="translate(${x} 
 const sombreroAncho = (base, ribete, toquilla) => `<ellipse cx="100" cy="46" rx="76" ry="14" fill="${base}"/><ellipse cx="100" cy="49" rx="62" ry="8" fill="#000" opacity=".16"/><ellipse cx="100" cy="46" rx="70" ry="11" fill="none" stroke="${ribete}" stroke-width="2.5" stroke-dasharray="2 5" stroke-linecap="round"/>`
   + `<path d="M70 46c2-18 9-40 30-40s28 22 30 40c-18 6-42 6-60 0z" fill="${base}"/><path d="M112 9c10 6 15 22 17 37c-6 2-12 3-18 4c0-16 0-30 1-41z" fill="#000" opacity=".14"/><path d="M71 40c18 6 40 6 58 0" stroke="${toquilla}" stroke-width="5" fill="none"/>${puntos([[86, 27], [100, 21], [114, 27]], 2.2, ribete)}`;
 
-function traje(id, m, piel) {
+/** Instrumentos de la banda (dibujos propios). Cada uno: cómo se dibuja, dónde van las manos y de dónde salen las notas. */
+export const INSTRUMENTOS = [
+  { id: 'guitarra', es: 'Guitarra', en: 'Guitar' }, { id: 'trompeta', es: 'Trompeta', en: 'Trumpet' },
+  { id: 'violin', es: 'Violín', en: 'Violin' }, { id: 'bandolon', es: 'Bandolón', en: 'Bandolón' },
+];
+const bandolon = (x, y, giro = 38, esc = 1.1) => `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${esc})"><rect x="-78" y="-7.500" width="16" height="15" rx="3" fill="#3A2416"/>${puntos([[-74, -4], [-74, 4], [-67, -4], [-67, 4]], 1.5, PLATA)}<rect x="-64" y="-5" width="46" height="10" fill="#5A3A22"/><path d="M-22 0c0-13 12-21 26-21s26 9 26 21-12 21-26 21S-22 13-22 0z" fill="#9C4A2F"/><path d="M-10 18a30 21 0 0 0 14 3c14 0 26-9 26-21 0-4-1-8-4-11 0 16-14 28-36 29z" fill="#000" opacity=".16"/><path d="M-22 0c0-13 12-21 26-21s26 9 26 21-12 21-26 21S-22 13-22 0z" fill="none" stroke="#5A2418" stroke-width="2.5"/><ellipse cx="2" cy="0" rx="7" ry="5.500" fill="${CUERO}"/><ellipse cx="2" cy="0" rx="9" ry="7.500" fill="none" stroke="${OLLA}" stroke-width="1.2"/><rect x="19" y="-8" width="4" height="16" rx="1" fill="#3A2416"/><path d="M-64-3H20M-64-1H20M-64 1H20M-64 3H20" stroke="${CREMA}" stroke-width=".6" opacity=".9"/></g>`;
+const trompeta = (x, y, giro, piel) => `<g transform="translate(${x} ${y}) rotate(${giro})"><path d="M2 0H50" stroke="#B8860B" stroke-width="5.500" stroke-linecap="round"/><path d="M2-1H50" stroke="#F0C850" stroke-width="2.500" stroke-linecap="round"/><path d="M48-3.500c8 0 12-4 18-10v27c-6-6-10-10-18-10z" fill="#E0B040"/><path d="M66-13.500v27" stroke="#B8860B" stroke-width="3" stroke-linecap="round"/><path d="M52-2c6-1 9-4 12-7" stroke="#FFF2B8" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="14" y="3" width="26" height="9" rx="4.500" fill="none" stroke="#B8860B" stroke-width="3"/>${[19, 26, 33].map((v) => `<rect x="${v - 2.5}" y="-11" width="5" height="13" rx="2" fill="#E0B040"/><circle cx="${v}" cy="-12" r="3" fill="#F6E3A1"/>`).join('')}<rect x="-4" y="-3.500" width="7" height="7" rx="2" fill="#F0C850"/><circle cx="24" cy="-13" r="6.500" fill="${piel}"/><circle cx="31" cy="-12" r="5" fill="${piel}"/><circle cx="22" cy="9" r="6.500" fill="${piel}"/></g>`;
+const violin = (x, y, giro, esc = 1.1) => `<g transform="translate(${x} ${y}) rotate(${giro}) scale(${esc})"><rect x="30" y="-2.500" width="26" height="5" fill="#3A2416"/><circle cx="58" cy="0" r="4.500" fill="#7A3E1B"/><circle cx="58" cy="0" r="1.800" fill="#3A2416"/><ellipse cx="9" cy="0" rx="10" ry="10.500" fill="#B5622E"/><ellipse cx="25" cy="0" rx="9" ry="9" fill="#B5622E"/><rect x="12" y="-7" width="10" height="14" fill="#B5622E"/><path d="M0 6a10 10.500 0 0 0 16 3a9 9 0 0 0 17-6c-3 8-20 12-33 3z" fill="#000" opacity=".18"/><path d="M11-4q3 4 0 8M23-4q-3 4 0 8" stroke="#3A2416" stroke-width="1.2" fill="none"/><rect x="-3" y="-4" width="6" height="8" rx="2" fill="#3A2416"/><path d="M2-1H56M2 1H56" stroke="${CREMA}" stroke-width=".6" opacity=".9"/></g>`;
+const arco = (giro) => `<g transform="rotate(${giro})"><path d="M-8 0H64" stroke="#5A3A22" stroke-width="2.500" stroke-linecap="round"/><path d="M-4 3.500H62" stroke="${BLANCO}" stroke-width="1.500"/><rect x="-8" y="-1" width="7" height="6" rx="1.500" fill="#3A2416"/></g>`;
+/** Qué giro de hombro y de codo llevan la mano al punto (tx, ty). Giros en grados, positivos en el sentido de las manecillas.
+ *  `lado`: +1 dobla el codo hacia un lado y −1 hacia el otro (se elige a ojo para que el codo quede natural). */
+function alcanza(hx, tx, ty, lado = 1) {
+  const L1 = K.cod - K.hom, L2 = K.man + 5 - K.cod, d = Math.min(L1 + L2 - 0.5, Math.max(Math.abs(L1 - L2) + 0.5, Math.hypot(tx - hx, ty - K.hom)));
+  const dir = Math.atan2(-(tx - hx), ty - K.hom), h = dir + lado * Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d));
+  const ex = hx - L1 * Math.sin(h), ey = K.hom + L1 * Math.cos(h), f = Math.atan2(-(tx - ex), ty - ey), g = (r) => Math.round(((((r * 180) / Math.PI + 180) % 360) + 360) % 360 - 180);
+  return [g(h), g(f - h)];
+}
+/** Postura y dibujo para tocar un instrumento. `xi` y `xd` son los hombros (izquierdo y derecho de la pantalla). */
+function tocar(instr, m, xi, xd, piel) {
+  const punto = (x, y, giro, esc, l, dy = 0) => { const r = (giro * Math.PI) / 180; return [x + (l * Math.cos(r) - dy * Math.sin(r)) * esc, y + (l * Math.sin(r) + dy * Math.cos(r)) * esc]; };
+  if (instr === 'trompeta') { const [x, y, g] = [104, 95, 12], d = punto(x, y, g, 1, 26, -6), i = punto(x, y, g, 1, 22, 9);
+    return { encima: trompeta(x, y, g, piel), pose: { i: alcanza(xi, i[0], i[1], 1), d: alcanza(xd, d[0], d[1], 1) }, notas: nota(176, 96, OLLA, 1) + nota(184, 74, TERRA, 2) + nota(170, 60, VERDE, 3) }; }
+  if (instr === 'violin') { const [x, y, g, e] = [107, 112, 16, 1.1], d = punto(x, y, g, e, 47), i = [84, 136], pi = alcanza(xi, i[0], i[1], 1);
+    return { frente: violin(x, y, g, e), pose: { i: pi, d: alcanza(xd, d[0], d[1], 1) }, manoI: arco(-22 - pi[0] - pi[1]), notas: nota(160, 100, OLLA, 1) + nota(172, 80, TERRA, 2) + nota(150, 70, VERDE, 3) }; }
+  const [x, y, g, e] = instr === 'bandolon' ? [108, 186, 38, 1.1] : [108, 186, 38, 1.15], i = punto(x, y, g, e, instr === 'bandolon' ? -66 : -74), d = punto(x, y, g, e, -1);
+  return { frente: instr === 'bandolon' ? bandolon(x, y, g, e) : guitarra(x, y, g, e), pose: { i: alcanza(xi, i[0], i[1], -1), d: alcanza(xd, d[0], d[1], -1) }, notas: nota(146, 150, OLLA, 1) + nota(160, 130, TERRA, 2) + nota(140, 118, VERDE, 3) };
+}
+
+function traje(id, m, piel, instr) {
   // medidas: medio hombro, media cintura, media cadera y dónde nace cada pierna
   const sx = m ? 27 : 22, wa = m ? 20 : 15, hip = m ? 22 : 21, pi = m ? 12 : 11;
   const anchoT = (y) => (y <= K.hom ? sx + 4 : sx + 4 + (wa - sx - 4) * ((y - K.hom) / (K.cin - K.hom)));      // medio ancho del torso a esa altura
@@ -95,7 +123,7 @@ function traje(id, m, piel) {
   const raya = (y, c, w = 4) => `<path d="M${100 - anchoT(y) + 1} ${y}H${100 + anchoT(y) - 1}" stroke="${c}" stroke-width="${w}"/>`;
   const faja = (c, alto = 9) => `<path d="M${100 - wa - 1} ${K.cin - alto + 2}h${2 * wa + 2}l1 ${alto}h-${2 * wa + 4}z" fill="${c}"/>`;
   const solapas = (c) => `<path d="M94 ${K.cue}L${100 - sx} ${K.hom - 7}q-6 2-5 10L${100 - wa} ${K.cin}h${wa - 8}zM106 ${K.cue}L${100 + sx} ${K.hom - 7}q6 2 5 10L${100 + wa} ${K.cin}h-${wa - 8}z" fill="${c}"/>`;
-  const t = { atras: '', manga: ['corta', CREMA], torso: '', sobre: '', falda: '', pelvis: null, pierna: [piel, piel], adorno: '', bota: null, zap: CUERO, tocado: '', mano: '', frente: '', notas: '', pose: null, sinPelo: false, ojosEnTocado: false, pant: m };
+  const t = { atras: '', manga: ['corta', CREMA], torso: '', sobre: '', falda: '', pelvis: null, pierna: [piel, piel], adorno: '', bota: null, zap: CUERO, tocado: '', mano: '', manoI: '', frente: '', encima: '', notas: '', pose: null, sinPelo: false, ojosEnTocado: false, pant: m };
   /** Falda (para ella) o pantalón (para él; `siempre` lo obliga). La falda es un grupo aparte para que pueda volar al bailar. */
   const abajo = (cFalda, cPant = '#3B4A6B', siempre = false, largo = 274, deco = () => '') => {
     t.pant = m || siempre;
@@ -130,10 +158,8 @@ function traje(id, m, piel) {
         + (id === 'charro' ? mono(100, K.cue + 9, TERRA, 12, '#8F3A27') : faja(TERRA) + mono(100, K.cue + 10, CREMA, 16, OLLA));
       abajo(base, base, false, 280, ({ banda, largo }) => banda(largo - 9, metal, 2.5).replace('fill="none"', 'fill="none" stroke-dasharray="1 6" stroke-linecap="round"'));
       t.tocado = sombreroAncho(base, metal, id === 'charro' ? TERRA : OLLA);
-      if (id === 'mariachi') {       // toca la guitarra: una mano en el brazo de la guitarra y la otra rasguea
-        t.frente = guitarra(108, 186); t.pose = { i: [8, m ? 132 : 128], d: [m ? -22 : -28, m ? 80 : 83] };
-        t.notas = nota(146, 150, OLLA, 1) + nota(160, 130, TERRA, 2) + nota(140, 118, VERDE, 3);
-      } break; }
+      if (id === 'mariachi' && !instr) instr = 'guitarra';       // el mariachi toca: la guitarra, si no se dice otro instrumento
+      break; }
     case 'fiesta': t.manga = ['corta', '#8E3B8E']; t.torso = torso('#8E3B8E') + flor(89, 142, OLLA) + flor(111, 160, OLLA) + faja('#D63F8C', 7);
       abajo('#8E3B8E', '#5D2A5D', false, 274, ({ banda, largo }) => banda(largo - 12, '#D63F8C', 4) + flor(100, 246, OLLA));
       t.tocado = puntos([[70, 42], [100, 34], [130, 42]], 7, '#D63F8C') + puntos([[85, 36], [115, 36]], 7, OLLA) + puntos([[70, 42], [85, 36], [100, 34], [115, 36], [130, 42]], 2.4, '#fff'); break;
@@ -178,7 +204,8 @@ function traje(id, m, piel) {
       t.tocado = `<path d="M74 42L106 10l24 32z" fill="#E3B877"/><path d="M106 10l24 32h-14z" fill="#000" opacity=".12"/><ellipse cx="101" cy="42" rx="31" ry="6.500" fill="#C99A58"/><circle cx="106" cy="11" r="4.500" fill="#C99A58"/>`; break; }
     default: t.torso = torso(CREMA) + `<path d="M88 ${K.cue + 4}q12 13 24 0" stroke="${TERRA}" stroke-width="4" fill="none" stroke-linecap="round"/>${flor(88, 142, TERRA)}${flor(112, 142, '#D63F8C')}${flor(100, 158, OLLA)}` + faja(TERRA, 7); abajo('#2E6F6A');
   }
-  return { ...t, sx, wa, hip, pi };
+  if (instr) Object.assign(t, tocar(instr, m, 100 - sx - 1, 100 + sx + 1, piel));
+  return { ...t, sx, wa, hip, pi, instr: instr || '' };
 }
 function peloSvg(id, atras) {
   if (atras) {
@@ -193,15 +220,15 @@ function peloSvg(id, atras) {
   return `<path d="M62 70c0-34 20-48 38-48s38 14 38 48c-8-14-20-22-38-22S70 56 62 70z" fill="${PELO}"/>${brillo}`;
 }
 /** El dibujo completo (SVG en texto). `ancho` en px (la altura sale sola, 200 × 320). Con `etiqueta` es una imagen con nombre; sin ella, es adorno. */
-export function svgPersonaje(cfg, { ancho = 200, etiqueta = '' } = {}) {
+export function svgPersonaje(cfg, { ancho = 200, etiqueta = '', instrumento = '' } = {}) {
   const c = { ...POR_DEFECTO, ...cfg }, piel = (PIELES.find((p) => p.id === c.piel) || PIELES[1]).color, m = c.cuerpo === 'hombre';
-  const t = traje(ROPAS.some((r) => r.id === c.ropa) ? c.ropa : 'blusa', m, piel), { sx, pi } = t;
+  const t = traje(ROPAS.some((r) => r.id === c.ropa) ? c.ropa : 'blusa', m, piel, INSTRUMENTOS.some((i) => i.id === instrumento) ? instrumento : ''), { sx, pi } = t;
   // Brazo: hombro → codo → mano. `pose` son los grados de descanso [hombro, codo] (el mariachi los trae doblados para tocar).
   const brazo = (lado) => {
     const s = lado === 'i' ? -1 : 1, x = 100 + s * (sx + 1), [tipo, cm] = t.manga, [gh, gc] = t.pose?.[lado] || [-6 * s, 7 * s];
     const antebrazo = (tipo === 'larga' ? tubo(x, K.cod, K.man - 5, 14, cm) + `<path d="M${x - 7} ${K.man - 3}h14" stroke="#000" stroke-opacity=".18" stroke-width="2.5" stroke-linecap="round"/>` : tubo(x, K.cod, K.man, 12, piel))
       + `<circle cx="${x}" cy="${K.man + 5}" r="7.500" fill="${piel}"/><circle cx="${x - s * 5.5}" cy="${K.man + 2}" r="3.200" fill="${piel}"/><path d="M${x + 2.5} ${K.man + 1}a7.500 7.500 0 0 1 0 9" stroke="#000" stroke-opacity=".12" stroke-width="3" fill="none" stroke-linecap="round"/>`
-      + (lado === 'd' && t.mano ? `<g transform="translate(${x} ${K.man + 8})"><g data-g="mano">${t.mano}</g></g>` : '');
+      + (lado === 'd' && t.mano ? `<g transform="translate(${x} ${K.man + 8})"><g data-g="mano">${t.mano}</g></g>` : '') + (lado === 'i' && t.manoI ? `<g transform="translate(${x} ${K.man + 5})">${t.manoI}</g>` : '');
     const arriba = (tipo === 'larga' ? tubo(x, K.hom, K.cod, 15.5, cm) : tubo(x, K.hom, K.cod, 13.5, piel) + (tipo === 'corta' ? tubo(x, K.hom - 1, K.hom + 17, 16.5, cm) : tipo === 'globo' ? `<circle cx="${x}" cy="${K.hom + 5}" r="11.500" fill="${cm}"/><path d="M${x + 3} ${K.hom - 4}a11.500 11.500 0 0 1 0 18" stroke="#000" stroke-opacity=".1" stroke-width="5" fill="none"/>` : ''));
     return pivote(`hombro-${lado}`, x, K.hom, arriba + pivote(`codo-${lado}`, x, K.cod, antebrazo, gc), gh);
   };
@@ -220,9 +247,9 @@ export function svgPersonaje(cfg, { ancho = 200, etiqueta = '' } = {}) {
     + `<path d="M98 86q2 2.200 4 0" stroke="#000" stroke-opacity=".28" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="${m ? 'M89 93q11 9 22 0' : 'M90 93q10 8.500 20 0'}" stroke="#7A2E1D" stroke-width="2.8" fill="none" stroke-linecap="round"/><circle cx="81" cy="90" r="5.500" fill="${TERRA}" opacity=".24"/><circle cx="119" cy="90" r="5.500" fill="${TERRA}" opacity=".24"/>`;
   // Partes con nombre (data-g) para que assets/animaciones/mipersonaje.js les dé vida:
   // todo · atras · cadera-i/d · rodilla-i/d · falda · hombro-i/d · codo-i/d · mano · cabeza · ojos · tocado · nota.
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="${ancho}" height="${Math.round(ancho * 1.6)}" ${etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"'}>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" width="${ancho}" height="${Math.round(ancho * 1.6)}" ${etiqueta ? `role="img" aria-label="${etiqueta}"` : 'aria-hidden="true"'}${t.instr ? ` data-toca="${t.instr}"` : ''} data-abajo="${t.pant ? 'pantalon' : 'falda'}">`
     + `<ellipse cx="100" cy="${K.piso + 2}" rx="46" ry="5.500" fill="#000" opacity=".1"/>`
     + pivote('todo', 100, K.piso, pivote('atras', 100, K.hom - 6, t.atras) + peloSvg(c.peinado, true) + pierna('i') + pierna('d') + pelvis + pivote('falda', 100, K.cin, t.falda)
       + `<path d="M93 100h14v${K.cue - 96}h-14z" fill="${piel}"/><ellipse cx="100" cy="107" rx="9" ry="4.500" fill="#000" opacity=".16"/>` + t.torso + t.sobre + t.frente + brazo('i') + brazo('d')
-      + pivote('cabeza', 100, 106, cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + pivote('tocado', 100, 48, t.tocado)) + t.notas) + `</svg>`;
+      + pivote('cabeza', 100, 106, cara + (t.sinPelo ? '' : peloSvg(c.peinado, false)) + pivote('tocado', 100, 48, t.tocado) + t.encima) + t.notas) + `</svg>`;
 }

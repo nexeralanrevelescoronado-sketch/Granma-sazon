@@ -12,7 +12,10 @@
     "comer": [
       {
         "id": "corundas-tlalpujahua",
-        "nombre": { "es": "Corundas", "en": "Corundas" },
+        "nombre": {
+          "es": "Corundas",
+          "en": "Corundas"
+        },
         "receta": null,
         "que": {
           "es": "Tamales de masa de maíz en forma de triángulo, envueltos en hoja, que se comen con crema y salsa.",
@@ -22,7 +25,10 @@
       },
       {
         "id": "pan-de-pucha-tlalpujahua",
-        "nombre": { "es": "Pan de pucha", "en": "Pan de pucha" },
+        "nombre": {
+          "es": "Pan de pucha",
+          "en": "Pan de pucha"
+        },
         "receta": null,
         "que": {
           "es": "Pan dulce seco y esponjoso, tradicional del pueblo.",
@@ -32,7 +38,10 @@
       },
       {
         "id": "sopa-de-hongos-tlalpujahua",
-        "nombre": { "es": "Sopa de hongos", "en": "Mushroom soup" },
+        "nombre": {
+          "es": "Sopa de hongos",
+          "en": "Mushroom soup"
+        },
         "receta": null,
         "que": {
           "es": "Sopa calientita hecha con hongos del bosque de la región.",
@@ -94,7 +103,10 @@
     "visitar": [
       {
         "id": "presa-brockman",
-        "nombre": { "es": "Presa Brockman", "en": "Brockman Dam" },
+        "nombre": {
+          "es": "Presa Brockman",
+          "en": "Brockman Dam"
+        },
         "tipo": "presa",
         "desc": {
           "es": "Una presa a unos minutos del pueblo, entre cerros, buena para pasear, acampar y remar en canoa.",
@@ -104,7 +116,10 @@
       },
       {
         "id": "santuario-sierra-chincua",
-        "nombre": { "es": "Santuario Sierra Chincua", "en": "Sierra Chincua Sanctuary" },
+        "nombre": {
+          "es": "Santuario Sierra Chincua",
+          "en": "Sierra Chincua Sanctuary"
+        },
         "tipo": "reserva",
         "desc": {
           "es": "Bosque de la Reserva de la Biosfera Mariposa Monarca; de noviembre a marzo se visita con guías para ver las mariposas.",
@@ -114,7 +129,10 @@
       },
       {
         "id": "santuario-el-rosario",
-        "nombre": { "es": "Santuario El Rosario", "en": "El Rosario Sanctuary" },
+        "nombre": {
+          "es": "Santuario El Rosario",
+          "en": "El Rosario Sanctuary"
+        },
         "tipo": "reserva",
         "desc": {
           "es": "Otro santuario de la mariposa monarca, en Ocampo, Michoacán, que se visita con guías en la temporada de invierno.",
@@ -137,7 +155,10 @@
     "comer": [
       {
         "id": "enchiladas-mineras-guanajuato",
-        "nombre": { "es": "Enchiladas mineras", "en": "Enchiladas mineras" },
+        "nombre": {
+          "es": "Enchiladas mineras",
+          "en": "Enchiladas mineras"
+        },
         "receta": null,
         "que": {
           "es": "Tortillas pasadas por salsa de chile guajillo, con papa y zanahoria fritas, lechuga y chiles en vinagre.",
@@ -147,7 +168,10 @@
       },
       {
         "id": "guacamaya-guanajuato",
-        "nombre": { "es": "Guacamaya", "en": "Guacamaya sandwich" },
+        "nombre": {
+          "es": "Guacamaya",
+          "en": "Guacamaya sandwich"
+        },
         "receta": null,
         "que": {
           "es": "Torta de bolillo con chicharrón, aguacate y salsa picosa, muy típica del estado de Guanajuato.",
@@ -157,7 +181,10 @@
       },
       {
         "id": "charamuscas-guanajuato",
-        "nombre": { "es": "Charamuscas", "en": "Charamuscas" },
+        "nombre": {
+          "es": "Charamuscas",
+          "en": "Charamuscas"
+        },
         "receta": null,
         "que": {
           "es": "Dulces tradicionales de piloncillo y mantequilla, a veces en figuras como un charro.",
@@ -219,7 +246,10 @@
     "visitar": [
       {
         "id": "presa-de-la-olla",
-        "nombre": { "es": "Presa de la Olla", "en": "Presa de la Olla" },
+        "nombre": {
+          "es": "Presa de la Olla",
+          "en": "Presa de la Olla"
+        },
         "tipo": "presa",
         "desc": {
           "es": "Presa antigua dentro de la ciudad, con un parque de árboles grandes para pasear.",
@@ -229,7 +259,10 @@
       },
       {
         "id": "cerro-del-cubilete",
-        "nombre": { "es": "Cerro del Cubilete", "en": "Cerro del Cubilete" },
+        "nombre": {
+          "es": "Cerro del Cubilete",
+          "en": "Cerro del Cubilete"
+        },
         "tipo": "cerro",
         "desc": {
           "es": "Cerro entre Guanajuato y Silao, área natural protegida del estado, con vistas amplias.",
@@ -239,7 +272,10 @@
       },
       {
         "id": "la-alberca-valle-de-santiago",
-        "nombre": { "es": "La Alberca de Valle de Santiago", "en": "La Alberca, Valle de Santiago" },
+        "nombre": {
+          "es": "La Alberca de Valle de Santiago",
+          "en": "La Alberca, Valle de Santiago"
+        },
         "tipo": "formacion",
         "desc": {
           "es": "Cráter de un volcán apagado, una de las siete luminarias de Valle de Santiago; antes tenía una laguna y hoy el agua depende de las lluvias.",
@@ -262,7 +298,10 @@
     "comer": [
       {
         "id": "gorditas-catorcenas",
-        "nombre": { "es": "Gorditas catorceñas", "en": "Catorce-style gorditas" },
+        "nombre": {
+          "es": "Gorditas catorceñas",
+          "en": "Catorce-style gorditas"
+        },
         "receta": null,
         "que": {
           "es": "Gorditas de maíz rellenas de chicharrón, de papa con chorizo o de barbacoa.",
@@ -272,7 +311,10 @@
       },
       {
         "id": "enchiladas-potosinas-real",
-        "nombre": { "es": "Enchiladas potosinas", "en": "Potosí-style enchiladas" },
+        "nombre": {
+          "es": "Enchiladas potosinas",
+          "en": "Potosí-style enchiladas"
+        },
         "receta": null,
         "que": {
           "es": "Enchiladas típicas de San Luis Potosí, hechas con masa de maíz mezclada con chile y rellenas de queso.",
@@ -282,7 +324,10 @@
       },
       {
         "id": "queso-de-tuna-real",
-        "nombre": { "es": "Queso de tuna", "en": "Prickly pear paste" },
+        "nombre": {
+          "es": "Queso de tuna",
+          "en": "Prickly pear paste"
+        },
         "receta": null,
         "que": {
           "es": "Dulce artesanal hecho con tuna del altiplano potosino, de textura parecida al ate.",
@@ -344,7 +389,10 @@
     "visitar": [
       {
         "id": "wirikuta-sitio-natural-sagrado",
-        "nombre": { "es": "Wirikuta", "en": "Wirikuta" },
+        "nombre": {
+          "es": "Wirikuta",
+          "en": "Wirikuta"
+        },
         "tipo": "reserva",
         "desc": {
           "es": "Desierto del altiplano potosino, zona natural protegida y lugar sagrado del pueblo wixárika; se visita con mucho respeto.",
@@ -354,7 +402,10 @@
       },
       {
         "id": "cerro-quemado",
-        "nombre": { "es": "Cerro Quemado", "en": "Cerro Quemado" },
+        "nombre": {
+          "es": "Cerro Quemado",
+          "en": "Cerro Quemado"
+        },
         "tipo": "cerro",
         "desc": {
           "es": "Cerro de la Sierra de Catorce, sitio ceremonial muy importante para el pueblo wixárika.",
@@ -363,14 +414,17 @@
         "emoji": "⛰️"
       },
       {
-        "id": "sotano-de-las-golondrinas",
-        "nombre": { "es": "Sótano de las Golondrinas", "en": "Sótano de las Golondrinas" },
-        "tipo": "cueva",
-        "desc": {
-          "es": "Pozo natural en Aquismón, en la Huasteca potosina, lejos del altiplano; al amanecer, si el clima ayuda, salen bandadas de vencejos y loros.",
-          "en": "A natural shaft in Aquismón, in the Huasteca of San Luis Potosí, far from the plateau; at dawn, if weather helps, swifts and parrots fly out."
+        "id": "sierra-de-catorce",
+        "nombre": {
+          "es": "Sierra de Catorce",
+          "en": "Sierra de Catorce"
         },
-        "emoji": "🐦"
+        "tipo": "sierra",
+        "desc": {
+          "es": "Cadena de montañas del altiplano potosino, en el desierto chihuahuense, con cumbres que pasan los 3,000 metros.",
+          "en": "A mountain range on the Potosí plateau, in the Chihuahuan Desert, with peaks rising above 3,000 meters."
+        },
+        "emoji": "🏔️"
       }
     ]
   },
@@ -387,7 +441,10 @@
     "comer": [
       {
         "id": "tumbagones-san-miguel",
-        "nombre": { "es": "Tumbagones", "en": "Tumbagones" },
+        "nombre": {
+          "es": "Tumbagones",
+          "en": "Tumbagones"
+        },
         "receta": null,
         "que": {
           "es": "Dulce típico de San Miguel de Allende, con azúcar glass y canela.",
@@ -397,7 +454,10 @@
       },
       {
         "id": "enchiladas-mineras-san-miguel",
-        "nombre": { "es": "Enchiladas mineras", "en": "Enchiladas mineras" },
+        "nombre": {
+          "es": "Enchiladas mineras",
+          "en": "Enchiladas mineras"
+        },
         "receta": null,
         "que": {
           "es": "Enchiladas con salsa de chile guajillo, papa y zanahoria fritas y lechuga, muy comunes en el estado de Guanajuato.",
@@ -407,7 +467,10 @@
       },
       {
         "id": "charamuscas-san-miguel",
-        "nombre": { "es": "Charamuscas", "en": "Charamuscas" },
+        "nombre": {
+          "es": "Charamuscas",
+          "en": "Charamuscas"
+        },
         "receta": null,
         "que": {
           "es": "Dulces tradicionales de piloncillo y mantequilla, muy comunes en el estado de Guanajuato.",
@@ -469,7 +532,10 @@
     "visitar": [
       {
         "id": "charco-del-ingenio",
-        "nombre": { "es": "El Charco del Ingenio", "en": "El Charco del Ingenio" },
+        "nombre": {
+          "es": "El Charco del Ingenio",
+          "en": "El Charco del Ingenio"
+        },
         "tipo": "reserva",
         "desc": {
           "es": "Jardín botánico y reserva natural con cactus y plantas del lugar, un cañón y un manantial.",
@@ -479,7 +545,10 @@
       },
       {
         "id": "presa-ignacio-allende",
-        "nombre": { "es": "Presa Ignacio Allende", "en": "Ignacio Allende Dam" },
+        "nombre": {
+          "es": "Presa Ignacio Allende",
+          "en": "Ignacio Allende Dam"
+        },
         "tipo": "presa",
         "desc": {
           "es": "La presa más importante del municipio, con agua tranquila y aves, buena para mirar el atardecer.",
@@ -488,14 +557,17 @@
         "emoji": "🌅"
       },
       {
-        "id": "pena-de-bernal",
-        "nombre": { "es": "Peña de Bernal", "en": "Peña de Bernal" },
-        "tipo": "formacion",
-        "desc": {
-          "es": "Enorme roca de unos 433 metros de alto, en Querétaro, resto de un antiguo volcán.",
-          "en": "A huge rock about 433 meters tall, in Querétaro, what is left of an ancient volcano."
+        "id": "canon-del-coyote",
+        "nombre": {
+          "es": "Cañón del Coyote",
+          "en": "Coyote Canyon"
         },
-        "emoji": "🪨"
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón al oeste del pueblo, en la zona de la Cañada de la Virgen; se recorre a pie con guía entre matorral y paredes de roca.",
+          "en": "A canyon west of town, in the Cañada de la Virgen area; walked with a guide among scrub and rock walls."
+        },
+        "emoji": "🥾"
       }
     ]
   },
@@ -512,7 +584,10 @@
     "comer": [
       {
         "id": "trucha-valle-de-bravo",
-        "nombre": { "es": "Trucha", "en": "Trout" },
+        "nombre": {
+          "es": "Trucha",
+          "en": "Trout"
+        },
         "receta": null,
         "que": {
           "es": "Pescado de agua fría que se prepara al mojo de ajo, frito o a la parrilla.",
@@ -522,7 +597,10 @@
       },
       {
         "id": "barbacoa-de-borrego-valle",
-        "nombre": { "es": "Barbacoa de borrego", "en": "Lamb barbacoa" },
+        "nombre": {
+          "es": "Barbacoa de borrego",
+          "en": "Lamb barbacoa"
+        },
         "receta": null,
         "que": {
           "es": "Carne de borrego cocida lentamente, que se come en tacos con su consomé.",
@@ -532,7 +610,10 @@
       },
       {
         "id": "pambazos-valle-de-bravo",
-        "nombre": { "es": "Pambazos", "en": "Pambazos" },
+        "nombre": {
+          "es": "Pambazos",
+          "en": "Pambazos"
+        },
         "receta": null,
         "que": {
           "es": "Pan bañado en salsa de chile, relleno y dorado, que se vende en el jardín.",
@@ -594,7 +675,10 @@
     "visitar": [
       {
         "id": "presa-miguel-aleman",
-        "nombre": { "es": "Presa Miguel Alemán", "en": "Miguel Alemán Dam" },
+        "nombre": {
+          "es": "Presa Miguel Alemán",
+          "en": "Miguel Alemán Dam"
+        },
         "tipo": "presa",
         "desc": {
           "es": "El gran lago de Valle de Bravo, hecho con una presa, rodeado de cerros y bosque.",
@@ -604,7 +688,10 @@
       },
       {
         "id": "cascada-velo-de-novia",
-        "nombre": { "es": "Cascada Velo de Novia", "en": "Velo de Novia Waterfall" },
+        "nombre": {
+          "es": "Cascada Velo de Novia",
+          "en": "Velo de Novia Waterfall"
+        },
         "tipo": "cascada",
         "desc": {
           "es": "Cascada de unos 35 metros en Avándaro, con un sendero entre el bosque; ojo con las piedras resbalosas.",
@@ -614,7 +701,10 @@
       },
       {
         "id": "santuario-piedra-herrada",
-        "nombre": { "es": "Santuario Piedra Herrada", "en": "Piedra Herrada Sanctuary" },
+        "nombre": {
+          "es": "Santuario Piedra Herrada",
+          "en": "Piedra Herrada Sanctuary"
+        },
         "tipo": "reserva",
         "desc": {
           "es": "Reserva de la mariposa monarca a unos 25 kilómetros del pueblo, con paseos a caballo y guías en temporada.",

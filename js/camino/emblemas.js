@@ -312,8 +312,8 @@ export const EMBLEMAS = {
     piezas.push(pon(caja(1.22, 0.1, 0.26, cant2), 0, 0.8, 0), pon(caja(1.28, 0.05, 0.3, '#c8553d'), 0, 0.9, 0), pon(caja(0.4, 0.2, 0.22, cant), 0, 0.95, 0), pon(pir(0.46, 0.28, 0.14, '#c8553d'), 0, 1.15, 0));
     piezas.push(pon(caja(0.025, 0.4, 0.025, '#5a4a3a'), 0, 1.29, 0));
     for (const x of [-0.6, 0.6]) piezas.push(pon(caja(0.08, 0.3, 0.08, '#6a5a48'), x, 0.12, 0.28), pon(esfera(0.07, 3, 5, '#ffd978'), x, 0.5, 0.28));
-    const bandera = unir([prisma([[0, 0], [0.24, 0.05], [0.24, -0.1], [0, -0.14]], 0.012, '#d63f5a')]);
-    return emblema([base, ...piezas], [movil(pon(bandera, 0, 0, 0, { rx: -PI / 2 }), (t, p) => { p.x = 0.0125; p.y = 1.62; p.ry = 0.25 * s(t * 2.4); })]);
+    const gallardete = unir([prisma([[0, 0], [0.24, 0.05], [0.24, -0.1], [0, -0.14]], 0.012, '#d63f5a')]);
+    return emblema([base, ...piezas], [movil(pon(gallardete, 0, 0, 0, { rx: -PI / 2 }), (t, p) => { p.x = 0.0125; p.y = 1.62; p.ry = 0.25 * s(t * 2.4); })]);
   },
 
   /** Pátzcuaro: un oyamel lleno de mariposas monarca que aletean. */

@@ -308,7 +308,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
     aria.push(u('caminar hasta aquí', 'walk here'));
     const a = aria.join(', ');
     if (e.aria !== a) { e.aria = a; e.el.setAttribute('aria-label', a); }
-    e.clase = ''; e.banderas = -1;
+    e.clase = ''; e.marcas = -1;
     const dot = puntos[i];
     if (dot) dot.setAttribute('class', `cmp-punto ${p.nivel === 'destino' ? 'cmp-p-destino' : 'cmp-p-ruta'}${sello ? ' cmp-p-sello' : ''}${v ? ' cmp-p-viaje' : ''}${resalte && !resalte.has(p.id) ? ' cmp-p-dim' : ''}`);
     forzar = true;
@@ -320,7 +320,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
     const pin = doc.createElement('span'); pin.className = 'cmp-pin'; pin.setAttribute('aria-hidden', 'true');
     const nom = doc.createElement('span'); nom.className = 'cmp-nom'; nom.setAttribute('aria-hidden', 'true');
     cj.append(pin, nom); el.appendChild(cj); caja.appendChild(el);
-    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, banderas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0 };
+    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, marcas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0 };
   }
   function actualizarViaje() {
     const ids = typeof (juego.viaje && juego.viaje.activo) === 'function' ? juego.viaje.activo() : null;
@@ -482,10 +482,10 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
       const dentro = tmp.x > -60 && tmp.x < W + 60 && tmp.y > -20 && tmp.y < H + 90;
       if (!dentro || (mapaLejos && !importante)) { ponerModo(e, 0); continue; }
       e.sx = tmp.x; e.sy = tmp.y;
-      const banderas = (resO ? 1 : 0) | (resalte && !resO ? 2 : 0) | (p.id === cercaId ? 4 : 0) | (p.id === seleccion ? 8 : 0);
-      if (banderas !== e.banderas || e.clase === '') {
-        e.banderas = banderas;
-        e.clase = `${e.clBase}${banderas & 1 ? ' cmp-res' : ''}${banderas & 2 ? ' cmp-dim' : ''}${banderas & 4 ? ' cmp-cerca' : ''}${banderas & 8 ? ' cmp-sel' : ''}`;
+      const marcas = (resO ? 1 : 0) | (resalte && !resO ? 2 : 0) | (p.id === cercaId ? 4 : 0) | (p.id === seleccion ? 8 : 0);
+      if (marcas !== e.marcas || e.clase === '') {
+        e.marcas = marcas;
+        e.clase = `${e.clBase}${marcas & 1 ? ' cmp-res' : ''}${marcas & 2 ? ' cmp-dim' : ''}${marcas & 4 ? ' cmp-cerca' : ''}${marcas & 8 ? ' cmp-sel' : ''}`;
         e.el.className = e.clase;
       }
       const dd = Math.hypot(p.x - jx, p.z - jz);

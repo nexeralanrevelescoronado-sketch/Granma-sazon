@@ -284,7 +284,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     const nom = doc.createElement('span'); nom.className = 'cm3d-nom'; nom.setAttribute('aria-hidden', 'true');
     cj.append(pin, nom); el.appendChild(cj); caja.appendChild(el);
     el.style.visibility = 'hidden'; el.dataset.m = '2';
-    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, banderas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0, ancla: fin(p.y, 0) + fin(p.emblema && p.emblema.altura, 2) + 0.25 };
+    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, marcas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0, ancla: fin(p.y, 0) + fin(p.emblema && p.emblema.altura, 2) + 0.25 };
   }
   function actualizarViaje() {
     const ids = typeof juego.viaje?.activo === 'function' ? juego.viaje.activo() : null;
@@ -584,10 +584,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       if (!ok) { ponerModo(e, 0); continue; }
       e.sx = tmpP.x; e.sy = tmpP.y;
       // clases: solo se arma el texto cuando cambia algo (nada de cadenas nuevas por cuadro)
-      const banderas = (res ? 1 : 0) | (resalte && !res ? 2 : 0) | (p.id === cercaId ? 4 : 0) | (p.id === seleccion ? 8 : 0);
-      if (banderas !== e.banderas || e.clase === '') {
-        e.banderas = banderas;
-        e.clase = `${e.clBase}${banderas & 1 ? ' cm3d-res' : ''}${banderas & 2 ? ' cm3d-dim' : ''}${banderas & 4 ? ' cm3d-cerca' : ''}${banderas & 8 ? ' cm3d-sel' : ''}`;
+      const marcas = (res ? 1 : 0) | (resalte && !res ? 2 : 0) | (p.id === cercaId ? 4 : 0) | (p.id === seleccion ? 8 : 0);
+      if (marcas !== e.marcas || e.clase === '') {
+        e.marcas = marcas;
+        e.clase = `${e.clBase}${marcas & 1 ? ' cm3d-res' : ''}${marcas & 2 ? ' cm3d-dim' : ''}${marcas & 4 ? ' cm3d-cerca' : ''}${marcas & 8 ? ' cm3d-sel' : ''}`;
         e.el.className = e.clase;
       }
       const dd = Math.hypot(p.x - jx, p.z - jz);

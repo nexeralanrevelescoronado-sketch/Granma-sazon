@@ -8,6 +8,8 @@
 //     { fecha, estrellas, misiones:{comer,palabras,visitar}, perfectas:{comer,palabras,visitar} }
 //   El SELLO de pasaporte existe cuando las tres misiones están completas (ahí `fecha` deja de ser null); juego.sellos() devuelve solo esos.
 import { armarViaje, distanciaKm } from './destinos.js';
+import { MISIONES, limpiarSello, limpiarViaje } from './mezcla.js'; // el guardado se limpia y se mezcla en mezcla.js (lo comparten state.js y cuenta.js)
+export { MISIONES };
 
 export const VEL = 8.0;          // u/s a pie (el país mide 160 unidades de ancho)
 export const VEL_PRISA = 14.0;   // u/s al «caminar solo»
@@ -19,7 +21,6 @@ export const ACCESORIOS_SELLOS = Object.freeze({ sombrero: 3, mochila: 7, baston
 /** Sellos que piden las insignias «viajero» (de cualquier lugar) y «explorador» (solo de destinos); «pasaporte» pide todos los de la ruta. */
 export const INSIGNIAS_SELLOS = Object.freeze({ viajero: 5, explorador: 10 });
 export const XP_ACIERTO = 3, XP_SELLO = 15;
-export const MISIONES = ['comer', 'palabras', 'visitar'];
 
 const SUBPASO = 0.2;         // un paso largo se parte en pedazos de esto, así nunca atraviesa un angosto de mar
 const DT_MAX = 1;            // un cuadro más largo (pestaña dormida) se recorta
@@ -44,29 +45,6 @@ const fechaDe = (ms) => { const d = new Date(fin(ms) ? ms : Date.now()); const d
 const completo = (s) => !!s && MISIONES.every((m) => s.misiones?.[m] === true);
 /** El sello de un id, mirando solo lo propio (un id como «constructor» no debe encontrar nada en Object.prototype). */
 const deId = (sellos, id) => (Object.hasOwn(sellos, id) ? sellos[id] : undefined);
-
-/** Un sello de lo guardado, limpio; null si no se puede entender. Tolera la forma vieja { fecha, estrellas } (sin misiones: se toma como completo). */
-function limpiarSello(v, hoy) {
-  if (!esObj(v)) return null;
-  const mis = esObj(v.misiones) ? v.misiones : null, per = esObj(v.perfectas) ? v.perfectas : null;
-  const viejoCompleto = !mis && typeof v.fecha === 'string' && v.fecha !== '';
-  let porRepartir = Math.max(0, Math.min(3, Math.floor(num(v.estrellas))));
-  const misiones = {}, perfectas = {};
-  for (const m of MISIONES) {
-    misiones[m] = mis ? mis[m] === true : viejoCompleto;
-    if (per) perfectas[m] = misiones[m] && per[m] === true;
-    else { perfectas[m] = misiones[m] && porRepartir > 0; if (perfectas[m]) porRepartir--; }
-  }
-  const fecha = typeof v.fecha === 'string' && v.fecha ? v.fecha.slice(0, 32) : null;
-  const listo = MISIONES.every((m) => misiones[m]);
-  return { fecha: listo ? fecha || hoy : fecha, estrellas: MISIONES.filter((m) => perfectas[m]).length, misiones, perfectas };
-}
-
-function limpiarViaje(v, conocidas) {
-  if (!esObj(v) || !Array.isArray(v.ids)) return null;
-  const ids = [...new Set(v.ids.filter((i) => typeof i === 'string' && (!conocidas.size || conocidas.has(i))))].slice(0, 12);
-  return ids.length ? { ids, intereses: textos(v.intereses), zona: typeof v.zona === 'string' && v.zona ? v.zona : null } : null;
-}
 
 /** Deja S.camino con su forma completa conservando lo que sirva. Devuelve true si tuvo que arreglar algo (para guardar). */
 function normalizar(S, conocidas, hoy) {

@@ -6,8 +6,8 @@
       "en": "Dear, Tlalpujahua is a little mountain town, more than two thousand five hundred meters up, where the air comes in cool among the forests. Glass is blown there to make Christmas ornaments, and the workshops feel like a party all year. Put on your sweater and walk slowly."
     },
     "dato": {
-      "es": "Las esferas de vidrio de Tlalpujahua se empezaron a fabricar a fines de los años sesenta y hoy dan trabajo a miles de personas.",
-      "en": "Tlalpujahua's glass ornaments started to be made in the late 1960s, and today they give work to thousands of people."
+      "es": "Las esferas de vidrio de Tlalpujahua se empezaron a fabricar en los años sesenta y hoy dan trabajo a miles de personas.",
+      "en": "Tlalpujahua's glass ornaments started to be made in the 1960s, and today they give work to thousands of people."
     },
     "comer": [
       {
@@ -24,17 +24,17 @@
         "emoji": "🌽"
       },
       {
-        "id": "pan-de-pucha-tlalpujahua",
+        "id": "uchepos-tlalpujahua",
         "nombre": {
-          "es": "Pan de pucha",
-          "en": "Pan de pucha"
+          "es": "Uchepos",
+          "en": "Uchepos"
         },
         "receta": null,
         "que": {
-          "es": "Pan dulce seco y esponjoso, tradicional del pueblo.",
-          "en": "A dry, spongy sweet bread, traditional in the town."
+          "es": "Tamales suaves de elote tierno, típicos de Michoacán; se comen con crema o con salsa.",
+          "en": "Soft tamales made with tender corn, typical of Michoacán; eaten with cream or with salsa."
         },
-        "emoji": "🍞"
+        "emoji": "🌽"
       },
       {
         "id": "sopa-de-hongos-tlalpujahua",
@@ -84,20 +84,20 @@
         "alcance": "regional"
       },
       {
-        "frase": "pan de pucha",
+        "frase": "uchepo",
         "sig": {
-          "es": "Pan dulce esponjoso y seco, típico de Tlalpujahua.",
-          "en": "A spongy, dry sweet bread, typical of Tlalpujahua."
+          "es": "Tamal suave de elote tierno, típico de Michoacán.",
+          "en": "A soft tamale of tender corn, typical of Michoacán."
         },
         "uso": {
-          "es": "Así se le llama al pan en el pueblo y en sus alrededores.",
-          "en": "That is what the bread is called in the town and nearby."
+          "es": "Se dice en Michoacán; se come con crema, salsa o queso fresco.",
+          "en": "It is said in Michoacán; it is eaten with cream, salsa or fresh cheese."
         },
         "ejemplo": {
-          "es": "Compré pan de pucha para acompañar el café.",
-          "en": "I bought pan de pucha to go with my coffee."
+          "es": "Me comí un uchepo con crema y salsa.",
+          "en": "I ate an uchepo with cream and salsa."
         },
-        "alcance": "local"
+        "alcance": "regional"
       }
     ],
     "visitar": [
@@ -149,8 +149,8 @@
       "en": "Dear, Guanajuato is a city of winding little streets and colorful houses climbing the hills. Some streets run under the ground, and at night you can hear the music of the callejoneadas. Walk slowly, there is a lot to see."
     },
     "dato": {
-      "es": "Una de sus calles principales, Belaunzarán, corre unos tres kilómetros bajo tierra, por antiguos túneles.",
-      "en": "One of its main streets, Belaunzarán, runs about three kilometers underground, through old tunnels."
+      "es": "Bajo Guanajuato hay unos 9 kilómetros de túneles y calles subterráneas; la más conocida es la calle subterránea Miguel Hidalgo.",
+      "en": "Under Guanajuato there are about 9 kilometers of tunnels and underground streets; the best known is Miguel Hidalgo underground street."
     },
     "comer": [
       {
@@ -557,17 +557,17 @@
         "emoji": "🌅"
       },
       {
-        "id": "canon-del-coyote",
+        "id": "termales-atotonilco-san-miguel",
         "nombre": {
-          "es": "Cañón del Coyote",
-          "en": "Coyote Canyon"
+          "es": "Aguas termales de Atotonilco",
+          "en": "Atotonilco hot springs"
         },
-        "tipo": "canon",
+        "tipo": "termales",
         "desc": {
-          "es": "Cañón al oeste del pueblo, en la zona de la Cañada de la Virgen; se recorre a pie con guía entre matorral y paredes de roca.",
-          "en": "A canyon west of town, in the Cañada de la Virgen area; walked with a guide among scrub and rock walls."
+          "es": "Aguas tibias que brotan cerca de Atotonilco, a unos 14 km del centro; se disfrutan en balnearios con entrada.",
+          "en": "Hot spring water that wells up near Atotonilco, about 14 km from downtown; enjoyed at spas with an entrance fee."
         },
-        "emoji": "🥾"
+        "emoji": "♨️"
       }
     ]
   },

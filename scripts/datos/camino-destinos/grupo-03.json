@@ -6,8 +6,8 @@
       "en": "Dear, Saltillo was founded in 1577 and is now the capital of Coahuila, with mountains all around. Here people weave many-colored sarapes and houses show off their clay tile. Stroll through downtown and then tell me what you liked."
     },
     "dato": {
-      "es": "A Saltillo se le conoce como «la Atenas de México» por la cantidad de gente estudiosa que ha dado.",
-      "en": "Saltillo is known as «the Athens of Mexico» because of the many scholars and thinkers it has produced."
+      "es": "A Saltillo se le conoce como «la Atenas del Norte» por su tradición de estudio y de cultura.",
+      "en": "Saltillo is known as «the Athens of the North» for its tradition of study and culture."
     },
     "comer": [
       {
@@ -71,10 +71,16 @@
         "emoji": "⛰️"
       },
       {
-        "id": "parque-nacional-cumbres-de-monterrey",
-        "nombre": { "es": "Parque Nacional Cumbres de Monterrey", "en": "Cumbres de Monterrey National Park" },
-        "tipo": "reserva",
-        "desc": { "es": "Parque de la Sierra Madre Oriental que se extiende entre Nuevo León y Coahuila.", "en": "A Sierra Madre Oriental park that stretches across Nuevo León and Coahuila." },
+        "id": "sierra-de-arteaga",
+        "nombre": {
+          "es": "Sierra de Arteaga",
+          "en": "Arteaga Mountains"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Montañas de la Sierra Madre Oriental alrededor de Arteaga, a unos 14 km de Saltillo, con bosque de pino; allí queda el cerro El Coahuilón.",
+          "en": "Sierra Madre Oriental mountains around Arteaga, about 14 km from Saltillo, with pine forest; Cerro El Coahuilón rises there."
+        },
         "emoji": "🌲"
       }
     ]
@@ -147,14 +153,14 @@
         "id": "canon-ojo-de-agua-bustamante",
         "nombre": { "es": "Cañón Ojo de Agua", "en": "Ojo de Agua Canyon" },
         "tipo": "canon",
-        "desc": { "es": "Cañón con agua clara cerca del pueblo, para caminar y disfrutar la naturaleza.", "en": "A canyon with clear water near the town, for walking and enjoying nature." },
+        "desc": { "es": "Cañón con agua clara cerca del pueblo, para caminar; el parque cobra una pequeña entrada.", "en": "A canyon with clear water near the town, for walking; the park charges a small entrance fee." },
         "emoji": "🏞️"
       },
       {
         "id": "sierra-de-gomas",
         "nombre": { "es": "Sierra de Gomas", "en": "Sierra de Gomas" },
         "tipo": "sierra",
-        "desc": { "es": "Sierra al oeste del pueblo; su pico Cabeza de León llega a 1,704 metros de altura.", "en": "A mountain range west of town; its Cabeza de León peak reaches 1,704 meters high." },
+        "desc": { "es": "Sierra al oeste del pueblo, con un pico llamado Cabeza de León que se ve desde el valle.", "en": "A mountain range west of town, with a peak called Cabeza de León that can be seen from the valley." },
         "emoji": "⛰️"
       }
     ]

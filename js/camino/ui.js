@@ -222,12 +222,19 @@ export function proponerConRespaldo(armarFn, intereses, zona, max = 5) {
   if (z) intentos.push([ints, null, 'zona']);
   if (ints.length) intentos.push([[], z, 'intereses']);
   if (z && ints.length) intentos.push([[], null, 'todo']);
+  // Una propuesta lleva al menos 3 lugares (o `max`, si es menor): si lo pedido da menos, se COMPLETA con lo de la zona ensanchada y luego con
+  // lo de los intereses ensanchados, sin repetir, y se dice qué se ensanchó (la última que aportó).
+  const minimo = Math.max(1, Math.min(3, Math.floor(max) || 3)), tope = Math.max(minimo, Math.floor(max) || 5);
+  let ids = [], ampliado = null;
   for (const [i, zz, amp] of intentos) {
-    let ids = [];
-    try { ids = lista(armarFn({ intereses: i, zona: zz, max })).filter((x) => typeof x === 'string'); } catch { ids = []; }
-    if (ids.length) return { ids: [...new Set(ids)], ampliado: amp };
+    let nuevos = [];
+    try { nuevos = lista(armarFn({ intereses: i, zona: zz, max })).filter((x) => typeof x === 'string'); } catch { nuevos = []; }
+    const antes = ids.length;
+    for (const id of nuevos) if (ids.length < tope && !ids.includes(id)) ids.push(id);
+    if (ids.length > antes) ampliado = amp;
+    if (ids.length >= minimo) break;
   }
-  return { ids: [], ampliado: null };
+  return { ids, ampliado: ids.length ? ampliado : null };
 }
 /** Cambia UN lugar de la propuesta por otro (sin repetir ninguno); si no hay reemplazo, la deja igual. */
 export function reemplazarEn(propuesta, indice, nuevoId) {
@@ -340,7 +347,25 @@ const bilHTML = (o, cls = '') => {
   if (!a && !b) return '';
   return `<span class="cm-l1 ${cls}" lang="${tgt()}">${esc(a || b)}</span>${a && b && a !== b ? `<span class="cm-l2" lang="${nat()}">${esc(b)}</span>` : ''}`;
 };
+/** Cómo se llama cada tipo de lugar natural en la postal (la clave es la del dato; sin acento, como viene). */
+export const TIPO_LUGAR = {
+  barranca: { es: 'Barranca', en: 'Ravine' }, cascada: { es: 'Cascada', en: 'Waterfall' }, playa: { es: 'Playa', en: 'Beach' }, bosque: { es: 'Bosque', en: 'Forest' },
+  desierto: { es: 'Desierto', en: 'Desert' }, laguna: { es: 'Laguna', en: 'Lagoon' }, volcan: { es: 'Volcán', en: 'Volcano' }, cueva: { es: 'Cueva', en: 'Cave' },
+  isla: { es: 'Isla', en: 'Island' }, rio: { es: 'Río', en: 'River' }, canon: { es: 'Cañón', en: 'Canyon' }, reserva: { es: 'Reserva natural', en: 'Nature reserve' },
+  mirador: { es: 'Mirador', en: 'Viewpoint' }, formacion: { es: 'Formación de roca', en: 'Rock formation' }, manantial: { es: 'Manantial', en: 'Natural spring' },
+  duna: { es: 'Duna', en: 'Sand dune' }, arrecife: { es: 'Arrecife', en: 'Reef' }, selva: { es: 'Selva', en: 'Jungle' }, sierra: { es: 'Sierra', en: 'Mountain range' },
+  cenote: { es: 'Cenote', en: 'Cenote' }, termales: { es: 'Aguas termales', en: 'Hot springs' }, presa: { es: 'Presa', en: 'Dam and reservoir' }, lago: { es: 'Lago', en: 'Lake' },
+  cerro: { es: 'Cerro', en: 'Hill' }, bahia: { es: 'Bahía', en: 'Bay' }, humedal: { es: 'Humedal', en: 'Wetland' },
+};
+/** El tipo de lugar en los dos idiomas (si no se conoce, el dato tal cual con la primera letra grande). */
+export function nombreTipo(tipo) {
+  const t = TIPO_LUGAR[tipo];
+  if (t) return t;
+  const b = bonito(tipo);
+  return { es: b, en: b };
+}
 const ahoraMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+const AVISO_MS = 6000, AVISO_EXTRA_ACCION_MS = 4000, AVISO_REANUDA_MS = 3000;   // un aviso dura 6 s; con botón, 10 s; si se pausa, al soltar quedan 3 s
 const FOCO = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /**
@@ -370,7 +395,7 @@ export function montarUI(contenedor, o = {}) {
   const kmU = num(juego.kmPorUnidad, 19.8);
   const totalRuta = lista(camino && camino.ruta).length || 20;
 
-  let destruido = false, hoja = null, opener = null, ultCerca = null, suprimido = null, ultHud = -Infinity, mapaActivo = false, semillaN = (Date.now() / 1000) | 0;
+  let destruido = false, hoja = null, opener = null, ultCerca = null, suprimido = null, ultHud = -Infinity, mapaActivo = false, sin3d = false, semillaN = (Date.now() / 1000) | 0;
   const temporizadores = new Set();
   const despues = (fn, ms) => { const t = setTimeout(() => { temporizadores.delete(t); if (!destruido) fn(); }, ms); temporizadores.add(t); return t; };
   const escuchas = [];
@@ -383,7 +408,7 @@ export function montarUI(contenedor, o = {}) {
     <div class="cm-top">
       <a class="cm-btn cm-icono cm-salir" href="#/regiones" aria-label="${esc(u('Salir del mapa', 'Leave the map'))}"><span aria-hidden="true">✕</span></a>
       <div class="cm-estado" role="group" aria-label="${esc(u('Tu avance', 'Your progress'))}">
-        <span class="cm-cifras"><span class="cm-sellos"><span aria-hidden="true">🛂</span> <b data-r="sellos">0 / 0</b></span><span class="cm-estr-n"><span aria-hidden="true">⭐</span> <b data-r="estrellas">0</b></span></span>
+        <span class="cm-cifras"><span class="cm-sellos" role="img"><span aria-hidden="true">🛂</span> <b data-r="sellos">0 / 0</b></span><span class="cm-estr-n"><span aria-hidden="true">⭐</span> <b data-r="estrellas">0</b></span></span>
         <span class="cm-lugar"><span aria-hidden="true">📍</span> <span data-r="lugar"></span></span>
       </div>
       <div class="cm-herr">
@@ -426,16 +451,20 @@ export function montarUI(contenedor, o = {}) {
     viva.textContent = '';
     despues(() => { viva.textContent = String(texto); }, 40);
   }
-  let tAviso = 0;
-  /** Un globito amable arriba (no bloquea nada); `accion` = un botón opcional. */
-  function avisoAmable(texto, accion = null, ms = 4200) {
-    clearTimeout(tAviso);
+  let tAviso = 0, avisoPausado = false;
+  const programarAviso = (ms) => { clearTimeout(tAviso); tAviso = despues(() => { R.aviso.hidden = true; R.aviso._accion = null; }, ms); };
+  /** Un globito amable arriba (no bloquea nada); `accion` = un botón opcional (con botón dura más: da tiempo de leer y de decidir). */
+  function avisoAmable(texto, accion = null, ms = AVISO_MS) {
     R.aviso.innerHTML = `<span>${esc(texto)}</span>${accion ? `<button type="button" class="cm-btn cm-chico cm-sec" data-a="aviso-accion">${esc(accion.texto)}</button>` : ''}`;
+    avisoPausado = false;
     R.aviso.hidden = false;
     R.aviso._accion = accion && accion.fn;
-    tAviso = despues(() => { R.aviso.hidden = true; R.aviso._accion = null; }, accion ? ms + 3000 : ms);
+    programarAviso(accion ? ms + AVISO_EXTRA_ACCION_MS : ms);
     anunciar(texto);
   }
+  // con el foco dentro o un dedo/ratón encima, el contador se detiene; al soltar vuelven unos segundos más
+  const pausarAviso = () => { if (R.aviso.hidden) return; avisoPausado = true; clearTimeout(tAviso); };
+  const reanudarAviso = () => { if (!avisoPausado || R.aviso.hidden || R.aviso.contains(doc.activeElement)) return; avisoPausado = false; programarAviso(AVISO_REANUDA_MS); };
 
   /* ---------------------------------------------------------------- joystick (solo en pantallas táctiles) y teclas */
   const abajo = new Set();
@@ -530,6 +559,14 @@ export function montarUI(contenedor, o = {}) {
     const t = el.querySelector(`#${id}`);
     despues(() => { if (hoja && hoja.el === el) enfocarEl(t); }, 0);
     return el;
+  }
+  /** Desplaza el cuerpo de la hoja lo justo para que se vea el final de `el` (como `scrollIntoView({block:'nearest'})`, pero solo dentro de la hoja). */
+  function verEnHoja(cuerpo, el) {
+    if (!cuerpo || !el) return;
+    const c = cuerpo.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (!c.height || !r.height) return;
+    if (r.bottom > c.bottom - 12) cuerpo.scrollTop += r.bottom - c.bottom + 12;
+    else if (r.top < c.top) cuerpo.scrollTop -= c.top - r.top + 4;
   }
   function enfocarEl(el) { try { el && el.focus({ preventScroll: true }); } catch { /* sin foco */ } }
   /** El foco no se escapa de la hoja: Tab y Mayús+Tab dan la vuelta. */
@@ -649,7 +686,7 @@ export function montarUI(contenedor, o = {}) {
     return lista(p.visitar).map((l) => `<li class="cm-ficha">
       <span class="cm-ficha-e" aria-hidden="true">${esc(l.emoji || '🏞️')}</span>
       <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(Lt(l.nombre))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(Lt(l.nombre))}">${bilHTML(l.nombre, 'cm-grande')}<span class="cm-oir" aria-hidden="true">🔊</span></button>
-        ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(l.tipo)}</span>` : ''}
+        ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(u(nombreTipo(l.tipo).es, nombreTipo(l.tipo).en))}</span>` : ''}
         <p>${bilHTML(l.desc)}</p></div></li>`).join('');
   }
   function htmlConocer(p, m) {
@@ -672,7 +709,8 @@ export function montarUI(contenedor, o = {}) {
       return `<li><button type="button" class="cm-opcion ${mal ? 'cm-mal' : ''}" data-a="opcion" data-id="${esc(op.id)}" ${mal ? 'disabled aria-disabled="true"' : ''}>${op.emoji ? `<span class="cm-op-e" aria-hidden="true">${esc(op.emoji)}</span>` : ''}<span lang="${tgt()}">${esc(Lt(op.texto))}</span>${mal ? `<span class="solo-lector"> — ${esc(u('no es', 'not it'))}</span>` : ''}</button></li>`;
     }).join('');
     const voz = hablaVisibleAntes(q) ? botonVoz(q.habla.texto, q.habla.idioma || 'es', q.habla.texto) : '';
-    return `<p class="cm-prog" aria-label="${esc(u(`Pregunta ${k} de ${n}`, `Question ${k} of ${n}`))}"><span aria-hidden="true">${i.emoji} ${k} / ${n}</span> <span class="cm-estr-n"><span aria-hidden="true">⭐</span> ${S0.aciertosALaPrimera}</span></p>
+    const est = S0.aciertosALaPrimera;
+    return `<p class="cm-prog" role="img" aria-label="${esc(u(`Pregunta ${k} de ${n}, ${est} ${est === 1 ? 'estrella' : 'estrellas'}`, `Question ${k} of ${n}, ${est} ${est === 1 ? 'star' : 'stars'}`))}"><span aria-hidden="true">${i.emoji} ${k} / ${n}</span> <span class="cm-estr-n" aria-hidden="true"><span>⭐</span> ${est}</span></p>
       <div class="cm-pregunta"><p class="cm-enun">${bilHTML(q.enunciado)}</p>${voz}</div>
       <ul class="cm-opciones">${opciones}</ul>
       <div class="cm-retro" data-r="retro" role="status" aria-live="polite">${P.retro || ''}</div>`;
@@ -778,12 +816,20 @@ export function montarUI(contenedor, o = {}) {
       retro.innerHTML = `${P.retro}<button type="button" class="cm-btn cm-principal cm-ancho" data-a="siguiente-pregunta">${esc(res.termino ? u('Terminar la misión', 'Finish the mission') : u('Siguiente pregunta', 'Next question'))}</button>`;
       if (q.habla && q.habla.texto) decir(q.habla.texto, q.habla.idioma || 'es');
       enfocarEl(retro.querySelector('[data-a="siguiente-pregunta"]'));
+      verEnHoja(cuerpo, retro);   // la retroalimentación y «Siguiente pregunta» quedan a la vista sin buscarlos
       P.terminoPendiente = res.termino;
     } else {
       const b = hoja.el.querySelector(`.cm-opcion[data-id="${CSS.escape ? CSS.escape(opcionId) : opcionId}"]`);
-      if (b) { b.classList.add('cm-mal'); b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
+      if (b) {
+        b.classList.add('cm-mal'); b.disabled = true; b.setAttribute('aria-disabled', 'true');
+        if (!b.querySelector('.solo-lector')) b.insertAdjacentHTML('beforeend', `<span class="solo-lector"> — ${esc(u('no es', 'not it'))}</span>`);
+      }
       const retro = hoja.el.querySelector('[data-r="retro"]');
       if (retro) retro.innerHTML = retroError();
+      // el botón fallado ya no se puede enfocar: el foco pasa a la siguiente opción que sigue libre (no se pierde en el aire)
+      const libres = [...hoja.el.querySelectorAll('.cm-opcion:not([disabled])')];
+      enfocarEl((b && libres.find((x) => b.compareDocumentPosition(x) & 4)) || libres[0]);
+      verEnHoja(hoja.el.querySelector('.cm-hoja-cuerpo'), retro);
       if (typeof sonido.mal === 'function') { try { sonido.mal(); } catch { /* sin sonido */ } }
     }
   }
@@ -913,7 +959,8 @@ export function montarUI(contenedor, o = {}) {
     if (e) { if (typeof e.salir === 'function') e.salir(); if (limpiarResalte && typeof e.resaltar === 'function') e.resaltar(null); }
     enfocarEl(R.sig);
   }
-  const cerrarTodo = () => { ocultarVistaPrevia(); if (hoja) cerrarHoja({ devolverFoco: false }); const e = escena(); if (e && typeof e.resaltar === 'function') e.resaltar(null); };
+  // al irse a un destino la hoja se cierra sin devolver el foco al botón de antes (ya no tiene sentido): queda en «Siguiente parada», nunca en el aire
+  const cerrarTodo = () => { ocultarVistaPrevia(); if (hoja) cerrarHoja({ devolverFoco: false }); const e = escena(); if (e && typeof e.resaltar === 'function') e.resaltar(null); despues(() => enfocarEl(R.sig), 0); };
 
   /* ================================================================= ARMAR MI VIAJE */
   let V = null; // { paso:1|2|3, intereses, zona, propuesta:[ids], ampliado, sinMas }
@@ -991,10 +1038,11 @@ export function montarUI(contenedor, o = {}) {
       ['🧭', u('Elige tu destino', 'Choose your destination'), u('«Destinos» te deja elegir cualquier ciudad o pueblo, como Mazamitla, según lo que te gusta (playa, pueblos con encanto, comida, aventura…) y tu zona. Ve caminando o en camión.', '"Destinations" lets you pick any city or town, like Mazamitla, by what you like (beach, charming towns, food, adventure…) and your zone. Go on foot or by bus.')],
       ['🛂', u('Un sello por lugar', 'One stamp per place'), u('En cada lugar hay 3 misiones: platillos, palabras y lugares para visitar. Con las tres, ¡sello en tu pasaporte! Equivocarse no quita nada.', 'Each place has 3 missions: dishes, words and places to visit. Finish all three and get a passport stamp! Mistakes never take anything away.')],
     ];
-    const cuerpo = `<div class="cm-granma"><span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span><div class="cm-globo"><span class="cm-quien">Granma</span><p>${esc(u('¡Bienvenido al camino, mijo! Vamos a conocer México caminando.', 'Welcome to the road, mijo! We are going to get to know Mexico on foot.'))}</p></div></div>
+    if (!cam().visto) { cam().visto = true; guardar(); }   // la ayuda de la primera vez cuenta como vista en cuanto se abre
+    const cuerpo = `<div class="cm-granma"><span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span><div class="cm-globo"><span class="cm-quien">Granma</span><p>${esc(u('¡Qué bueno verte por el camino, mijo! Vamos a conocer México caminando.', 'So good to see you on the road, mijo! We are going to get to know Mexico on foot.'))}</p></div></div>
       <ol class="cm-ayuda">${pasos.map(([e, t, d]) => `<li><span class="cm-ayuda-e" aria-hidden="true">${e}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('')}</ol>
       <button type="button" class="cm-btn cm-principal cm-ancho" data-a="cerrar">${esc(u('¡A caminar!', 'Let\'s walk!'))}</button>`;
-    abrirHoja({ tipo: 'ayuda', titulo: esc(u('Cómo se juega', 'How to play')), cuerpo, clase: 'cm-ayuda-hoja', alCerrar: (reemplazada) => { if (!reemplazada && !cam().visto) { cam().visto = true; guardar(); } } });
+    abrirHoja({ tipo: 'ayuda', titulo: esc(u('Cómo se juega', 'How to play')), cuerpo, clase: 'cm-ayuda-hoja' });
   }
 
   /* ================================================================= EVENTOS DE CLIC */
@@ -1056,12 +1104,22 @@ export function montarUI(contenedor, o = {}) {
       case 'entrar': { const id = juego.avisar(); if (id) { const rt = juego.ruta(); if (rt && rt.id === id) juego.cancelar(); abrirPostal(id); } break; }
       case 'cancelar': juego.cancelar(); actualizarHud(true); anunciar(u('Rumbo cancelado', 'Route cancelled')); break;
       case 'mapa': alternarMapa(); break;
-      case 'ligero': alternarLigero(); break;
+      case 'ligero':
+        if (sin3d) avisoAmable(u('Tu teléfono no puede dibujar el mapa en 3D, así que usa el mapa plano. Todo funciona igual.', 'Your phone cannot draw the 3D map, so it uses the flat map. Everything works the same.'));
+        else alternarLigero();
+        break;
       case 'ayuda': abrirAyuda(); break;
       case 'aviso-accion': { const f = R.aviso._accion; R.aviso.hidden = true; R.aviso._accion = null; if (f) f(); break; }
       default: clicEn(ev);
     }
   });
+  escuchar(R.aviso, 'focusin', pausarAviso);
+  escuchar(R.aviso, 'focusout', () => despues(reanudarAviso, 0));
+  escuchar(R.aviso, 'pointerdown', pausarAviso);
+  escuchar(R.aviso, 'pointerup', reanudarAviso);
+  escuchar(R.aviso, 'pointercancel', reanudarAviso);
+  escuchar(R.aviso, 'pointerenter', (ev) => { if (ev.pointerType === 'mouse') pausarAviso(); });
+  escuchar(R.aviso, 'pointerleave', (ev) => { if (ev.pointerType === 'mouse') reanudarAviso(); });
   escuchar(R.aviso, 'click', (ev) => { if (ev.target.closest('[data-a="aviso-accion"]')) { const f = R.aviso._accion; R.aviso.hidden = true; R.aviso._accion = null; if (f) f(); } });
 
   function irASiguiente() {
@@ -1122,7 +1180,7 @@ export function montarUI(contenedor, o = {}) {
     const sig = juego.siguiente();
     ponerTexto('sigT', R.sigT, sig ? u('Siguiente parada', 'Next stop') : u('¡Todo sellado!', 'All stamped!'));
     ponerTexto('sigN', R.sigN, sig ? ciudadDe(sig) : '');
-    R.sig.disabled = !sig; R.sig.setAttribute('aria-disabled', String(!sig));
+    R.sig.classList.toggle('cm-completo', !sig); R.sig.classList.toggle('cm-principal', !!sig);   // «completado» tiene su propio estilo (legible); tocarlo explica que ya no falta nada
     R.sig.setAttribute('aria-label', sig ? u(`Siguiente parada: ${ciudadDe(sig)}`, `Next stop: ${ciudadDe(sig)}`) : u('Todo sellado', 'All stamped'));
     // la cinta de navegar
     if (ruta) {
@@ -1165,8 +1223,10 @@ export function montarUI(contenedor, o = {}) {
 
   function fijarEscena(tipo, hay3d = true) {
     const bloqueado = !hay3d;
-    R.ligero.disabled = bloqueado; R.ligero.setAttribute('aria-disabled', String(bloqueado));
+    sin3d = bloqueado;   // el botón sigue tocable (no «disabled»): al tocarlo explica por qué
+    R.ligero.setAttribute('aria-disabled', String(bloqueado));
     R.ligero.setAttribute('aria-pressed', String(!hay3d || !!cam().ligero));
+    R.ligero.setAttribute('aria-label', bloqueado ? u('Modo ligero: no se puede cambiar, tu teléfono usa el mapa plano', 'Light mode: it cannot be changed, your phone uses the flat map') : u('Modo ligero', 'Light mode'));
     R.ligero.title = bloqueado ? u('Tu teléfono usa el mapa plano', 'Your phone uses the flat map') : u('Modo ligero (mapa plano, gasta menos batería)', 'Light mode (flat map, uses less battery)');
     hud.dataset.escena = tipo;
     const e = escena();

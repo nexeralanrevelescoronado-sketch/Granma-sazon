@@ -1,5 +1,6 @@
 // Estado del juego: todo vive en el dispositivo (localStorage). Funciona 100% sin internet.
 import { fechaLocal, ayer, numeroDeDia } from './util.js';
+import { mezclarCamino, traeMas, esObj } from './camino/mezcla.js';
 const KEY = 'granma:v1';
 export const MAX_VIDAS = 10;   // energía del día: 10 tortillitas = 10 errores permitidos
 const bus = new EventTarget();
@@ -23,9 +24,40 @@ cargar();
 if (S.ajustes.vozV !== 2) { S.ajustes = { ...S.ajustes, voz: true, vozV: 2 }; }
 export const estado = () => S;
 export function guardar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* sin espacio o modo privado: el juego sigue en memoria */ } bus.dispatchEvent(new Event('cambio')); }
-export function reiniciar() { S = base(); guardar(); }
-/** Pone en este teléfono el avance que llegó de la cuenta (conserva lo que es solo de este teléfono: avisos, cuenta y nombre). */
-export function adoptar(datos) { const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }; S = { ...base(), ...datos, v: 1 }; S.ajustes = { ...S.ajustes, avisos: propio.avisos }; if (!S.ajustes.avisos) delete S.ajustes.avisos; S.cuenta = propio.cuenta; S.perfil = { ...S.perfil, nombre: propio.nombre || '' }; guardar(); }
+/** Cambia TODO el contenido del estado SIN cambiar el objeto: las pantallas abiertas (que guardaron `estado()` al montar) siguen viendo lo vigente. */
+function reemplazar(nuevo) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, nuevo); }
+export function reiniciar() { reemplazar(base()); guardar(); }
+/**
+ * Pone en este teléfono el avance que llegó de la cuenta (conserva lo que es solo de este teléfono: avisos, cuenta y nombre).
+ * El camino por México se MEZCLA (nunca se pierde un sello): gana la cuenta en lo demás y se suman los sellos de este teléfono.
+ * Devuelve true si aquí había algo de más que la cuenta no tiene (para que el que llama lo suba).
+ */
+export function adoptar(datos) {
+  const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }, caminoAqui = S.camino;
+  const nuevo = { ...base(), ...datos, v: 1 };
+  nuevo.ajustes = { ...nuevo.ajustes, avisos: propio.avisos }; if (!nuevo.ajustes.avisos) delete nuevo.ajustes.avisos;
+  nuevo.cuenta = propio.cuenta; nuevo.perfil = { ...nuevo.perfil, nombre: propio.nombre || '' };
+  let mezclo = false;
+  if (esObj(caminoAqui) || esObj(nuevo.camino)) { nuevo.camino = mezclarCamino(nuevo.camino, caminoAqui); mezclo = traeMas(nuevo.camino, datos?.camino); }
+  reemplazar(nuevo); guardar();
+  return mezclo;
+}
+/** Suma a este estado los sellos de otra copia del camino (de la cuenta o de otra pestaña) sin tocar lo demás. true si había algo nuevo. */
+export function sumarSellos(camino) {
+  if (!esObj(camino) || !traeMas(camino, S.camino)) return false;
+  const m = mezclarCamino(S.camino, camino);
+  if (esObj(S.camino)) { for (const k of Object.keys(S.camino)) delete S.camino[k]; Object.assign(S.camino, m); } else S.camino = m;
+  return true;
+}
+/** Otra pestaña guardó: se suman sus sellos (y el XP que ganó con ellos) a esta pestaña; así la que guarde después no pisa a la otra. No se guarda aquí: no hay bucle. */
+export function alGuardarOtraPestana(e) {
+  if (!e || e.key !== KEY || typeof e.newValue !== 'string') return false;
+  let r; try { r = JSON.parse(e.newValue); } catch { return false; }
+  if (!esObj(r) || r.v !== 1 || !sumarSellos(r.camino)) return false;
+  if (typeof r.xp === 'number' && Number.isFinite(r.xp) && r.xp > S.xp) S.xp = r.xp;
+  return true;
+}
+if (typeof addEventListener === 'function') addEventListener('storage', alGuardarOtraPestana);
 
 /* Idiomas: el usuario aprende `tgt`; la interfaz va en su idioma `nat`. */
 export const tgt = () => S.perfil.aprende || 'en';

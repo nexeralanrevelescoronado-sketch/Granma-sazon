@@ -26,7 +26,7 @@
         "receta": null,
         "que": {
           "es": "Almeja grande de concha café; la bahía de La Paz es donde más se pesca. Se come asada en su concha o gratinada.",
-          "en": "A large brown-shelled clam; La Paz Bay is where most of it is fished. It is eaten grilled in its shell or baked with a gratin."
+          "en": "A large brown-shelled clam, mostly fished in La Paz Bay. It is eaten grilled in its shell or baked with a cheese topping."
         },
         "emoji": "🦪"
       },
@@ -200,20 +200,20 @@
         "alcance": "local"
       },
       {
-        "frase": "cachanilla",
+        "frase": "cirio",
         "sig": {
-          "es": "Persona de Mexicali; el nombre viene de una planta del valle.",
-          "en": "A person from Mexicali; the name comes from a plant of the valley."
+          "es": "Árbol alto y delgado del desierto de Baja California, con muchas ramitas finas.",
+          "en": "A tall, thin tree of the Baja California desert, with many thin little branches."
         },
         "uso": {
-          "es": "Es la forma popular de llamar a la gente de Mexicali, la capital del estado; la oficial es «mexicalense».",
-          "en": "It is the popular way to call the people of Mexicali, the state capital; the official one is «mexicalense»."
+          "es": "Se dice en Baja California al hablar del desierto y del Valle de los Cirios.",
+          "en": "It is said in Baja California when talking about the desert and the Valle de los Cirios."
         },
         "ejemplo": {
-          "es": "Mi prima es cachanilla y nos lleva a conocer su ciudad.",
-          "en": "My cousin is from Mexicali and takes us to see her city."
+          "es": "Vimos un cirio altísimo en el desierto.",
+          "en": "We saw a very tall cirio in the desert."
         },
-        "alcance": "local"
+        "alcance": "regional"
       }
     ],
     "visitar": [
@@ -447,7 +447,7 @@
           "es": "Mi vecino chihuahuense nos regaló queso menonita.",
           "en": "My neighbor from Chihuahua gave us Mennonite cheese."
         },
-        "alcance": "local"
+        "alcance": "regional"
       },
       {
         "frase": "pinole",

@@ -2,8 +2,8 @@
   {
     "id": "campeche",
     "intro": {
-      "es": "Mijo, Campeche es una ciudad amurallada junto al Golfo de México, con casitas de colores y calles que invitan a caminar despacito. Sus murallas se hicieron para cuidarla de los piratas. Hoy se pasea sin prisa y se come muy rico.",
-      "en": "Dear, Campeche is a walled city beside the Gulf of Mexico, with colorful little houses and streets that invite you to stroll slowly. Its walls were built to protect it from pirates. Today you walk without hurry and eat very well."
+      "es": "Mijo, Campeche es una ciudad amurallada junto al Golfo de México, con casitas de colores y calles que invitan a caminar despacito. Sus murallas de piedra se recorren a pie. Hoy se pasea sin prisa y se come muy rico.",
+      "en": "Dear, Campeche is a walled city beside the Gulf of Mexico, with colorful little houses and streets that invite you to stroll slowly. Its stone walls can be walked on foot. Today you walk without hurry and eat very well."
     },
     "dato": {
       "es": "Las murallas de Campeche se construyeron entre 1686 y 1704, y la Unesco la declaró Patrimonio Mundial en 1999.",
@@ -551,23 +551,23 @@
         },
         "tipo": "cenote",
         "desc": {
-          "es": "Cenote abierto al cielo, a unos 40 km de Valladolid, cerca de Chichén Itzá; mide unos 60 m y tiene escalera hasta una plataforma para nadar.",
-          "en": "A cenote open to the sky, about 40 km from Valladolid near Chichén Itzá; it is about 60 m wide, with stairs down to a swimming platform."
+          "es": "Cenote abierto al cielo, a unos 40 km de Valladolid; mide unos 60 m de ancho, el agua queda a 26 m bajo el suelo y se visita con entrada.",
+          "en": "A cenote open to the sky, about 40 km from Valladolid; it is about 60 m wide, the water lies 26 m below ground, and you pay to enter."
         },
         "emoji": "🌿"
       },
       {
-        "id": "lagunas-rosas-las-coloradas",
+        "id": "cenote-xkeken-dzitnup",
         "nombre": {
-          "es": "Lagunas rosas de Las Coloradas",
-          "en": "Las Coloradas pink lagoons"
+          "es": "Cenote Xkeken (Dzitnup)",
+          "en": "Xkeken Cenote (Dzitnup)"
         },
-        "tipo": "laguna",
+        "tipo": "cenote",
         "desc": {
-          "es": "Salinas rosadas por microorganismos, junto a Ría Lagartos; el color cambia y a veces solo se mira de lejos.",
-          "en": "Salt ponds tinted pink by microorganisms, near Ría Lagartos; the color changes and sometimes you can only look from afar."
+          "es": "Cenote de cueva con estalactitas y agua clarita, a unos 7 km de Valladolid; se visita con entrada.",
+          "en": "A cave cenote with stalactites and clear water, about 7 km from Valladolid; you pay to enter."
         },
-        "emoji": "🌸"
+        "emoji": "💧"
       }
     ]
   },

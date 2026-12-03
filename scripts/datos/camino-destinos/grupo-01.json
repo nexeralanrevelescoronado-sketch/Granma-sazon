@@ -345,10 +345,16 @@
         "emoji": "🥩"
       },
       {
-        "id": "pozole-alamos",
-        "nombre": { "es": "Pozole de pobre", "en": "Pozole de pobre (bean and hominy soup)" },
+        "id": "gallina-pinta-alamos",
+        "nombre": {
+          "es": "Gallina pinta",
+          "en": "Gallina pinta (corn and bean stew)"
+        },
         "receta": null,
-        "que": { "es": "Pozole sonorense de la zona, hecho con maíz nixtamalizado y frijol pinto, que se sirve con limón.", "en": "A Sonoran pozole of the area, made with nixtamalized corn and pinto beans, served with lime." },
+        "que": {
+          "es": "Caldo sonorense de maíz nixtamalizado y frijol pinto con carne de res, que se sirve con limón.",
+          "en": "A Sonoran stew of nixtamalized corn and pinto beans with beef, served with lime."
+        },
         "emoji": "🍲"
       }
     ],

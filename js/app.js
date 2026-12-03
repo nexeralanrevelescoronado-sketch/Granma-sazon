@@ -92,7 +92,9 @@ function rutaActual() {
   return { base: p[0] || '', args: p.slice(1) };
 }
 
+let navegacion = 0; // cuenta de navegaciones: si llega otra mientras una se carga o se monta, la vieja se descarta (y se limpia lo que montó)
 async function navegar() {
+  const mi = ++navegacion;
   const { base, args } = rutaActual();
   const S = estado();
   const libre = base === 'onboarding' || base === 'privacidad' || base === 'terminos';      // se pueden leer antes de aceptar
@@ -109,8 +111,12 @@ async function navegar() {
   main.innerHTML = '';
   try {
     const mod = await carga();
-    limpiar = (await mod.montar(main, { ruta: base, args })) || null;
+    if (mi !== navegacion) return;                       // ya se fue a otra pantalla: no se monta esta
+    const alSalir = (await mod.montar(main, { ruta: base, args })) || null;
+    if (mi !== navegacion) { if (typeof alSalir === 'function') { try { alSalir(); } catch { /* ya no existe */ } } return; } // se montó tarde: se deshace y no pisa la limpieza de la vigente
+    limpiar = alSalir;
   } catch (e) {
+    if (mi !== navegacion) return;
     if (e instanceof SinDescargar) main.innerHTML = vistaSinDescargar(e.paquete);
     else { console.error(e); main.innerHTML = `<div class="vacio">${pj('granma', 'pensando')}<h1>${u('Ay, mijo…', 'Oh dear…')}</h1><p>${u('Algo no salió bien. Intenta de nuevo.', 'Something went wrong. Please try again.')}</p><a class="btn" href="#/">${u('Ir al inicio', 'Go home')}</a></div>`; }
   }

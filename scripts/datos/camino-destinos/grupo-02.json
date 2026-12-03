@@ -123,9 +123,9 @@
       {
         "frase": "chihuahuense",
         "sig": { "es": "Persona de Chihuahua.", "en": "A person from Chihuahua." },
-        "uso": { "es": "Se entiende en todo México; sirve para hombre o mujer: «el chihuahuense», «la chihuahuense».", "en": "Understood all over Mexico; works for a man or a woman: «el chihuahuense», «la chihuahuense»." },
+        "uso": { "es": "Se usa en Chihuahua y se entiende en todo México; sirve para hombre o mujer: «el chihuahuense».", "en": "Used in Chihuahua and understood all over Mexico; works for a man or a woman: «el chihuahuense»." },
         "ejemplo": { "es": "Mi amiga chihuahuense hace unas tortillas riquísimas.", "en": "My friend from Chihuahua makes delicious tortillas." },
-        "alcance": "nacional"
+        "alcance": "regional"
       },
       {
         "frase": "cuajada",
@@ -242,12 +242,12 @@
   {
     "id": "sombrerete",
     "intro": {
-      "es": "Mijo, Sombrerete se llama así por un cerro que, de lado, parecía un sombrerito de los de antes. Es un pueblo de plata y de conventos viejos, rodeado de sierritas. Y tienes que probar las brujitas, unas empanadas fritas que dicen que salen volando de las canastas.",
-      "en": "Dear, Sombrerete got its name from a hill that, seen from the side, looked like a little hat of long ago. It is a town of silver and old convents, ringed by small mountains. And you must try the brujitas, fried turnovers that people say fly out of the baskets."
+      "es": "Mijo, Sombrerete se llama así por un cerro que, de lado, parecía un sombrerito de los de antes. Es un pueblo de plata y de conventos viejos, rodeado de sierritas. Y tienes que probar las brujitas, unas empanadas fritas rellenas de frijol o carne.",
+      "en": "Dear, Sombrerete got its name from a hill that, seen from the side, looked like a little hat of long ago. It is a town of silver and old convents, ringed by small mountains. And you must try the brujitas, fried turnovers filled with beans or meat."
     },
     "dato": {
-      "es": "El nombre viene del cerro Sombreretillo, que de lado le pareció un sombrero de época a un fraile.",
-      "en": "The name comes from Cerro Sombreretillo, which a friar thought looked like a hat of the time when seen from the side."
+      "es": "El nombre viene del cerro Sombreretillo, que visto de lado parece un sombrero.",
+      "en": "The name comes from Cerro Sombreretillo, which looks like a hat when seen from the side."
     },
     "comer": [
       {
@@ -276,7 +276,7 @@
       {
         "frase": "brujitas",
         "sig": { "es": "Empanadas fritas de masa de maíz rellenas de frijol o carne.", "en": "Fried corn-dough turnovers filled with beans or meat." },
-        "uso": { "es": "Así les dicen en Sombrerete, porque cuentan que salen volando de las canastas del mercado.", "en": "That is what they are called in Sombrerete, because people say they fly out of the market baskets." },
+        "uso": { "es": "Así les dicen en Sombrerete; es el nombre propio de este platillo del pueblo.", "en": "That is what they are called in Sombrerete; it is the proper name of this dish of the town." },
         "ejemplo": { "es": "En el mercado compramos brujitas calientes.", "en": "At the market we bought hot brujitas." },
         "alcance": "local"
       },

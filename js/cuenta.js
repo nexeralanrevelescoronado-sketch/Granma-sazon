@@ -2,7 +2,7 @@
 // Se entra con el flujo estándar de Google (OpenID Connect): la app manda a la persona a la página de Google y Google la regresa a
 // /cuenta.html con un token que revisa el servidor (functions/api/cuenta/). Solo se pide el permiso «openid»: ni correo ni nombre.
 // No se carga ningún programa de Google en la app.
-import { estado, guardar, alCambiar, adoptar } from './state.js';
+import { estado, guardar, alCambiar, adoptar, sumarSellos } from './state.js';
 
 const API = '/api/cuenta', GUARDA = 'granma:google';
 let clientId = null;
@@ -71,7 +71,13 @@ export async function sincronizar() {
   const c = estado().cuenta;
   if (d.progreso && d.actualizado > (c.sincronizado || 0)) {
     // otro teléfono guardó después: si aquí también hubo cambios, se queda el avance más grande
-    if (!c.pendiente || peso(d.progreso) >= peso(paraLaCuenta())) { quieto = true; adoptar(d.progreso); estado().cuenta = { ...c, sincronizado: d.actualizado, pendiente: false }; guardar(); quieto = false; return 'bajo'; }
+    if (!c.pendiente || peso(d.progreso) >= peso(paraLaCuenta())) {
+      quieto = true; const mezclo = adoptar(d.progreso); estado().cuenta = { ...c, sincronizado: d.actualizado, pendiente: mezclo }; guardar(); quieto = false;
+      if (mezclo) await subirProgreso(); // aquí había sellos que la cuenta no tenía: se mezclaron y lo mezclado se sube
+      return 'bajo';
+    }
+    // gana el avance de este teléfono, pero los sellos que la cuenta tenga de más se suman antes de subir (que subir no los borre)
+    quieto = true; sumarSellos(d.progreso.camino); quieto = false;
   }
   if (c.pendiente || !d.progreso) return (await subirProgreso()) ? 'subio' : 'sin-red';
   return 'igual';

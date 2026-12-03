@@ -6,8 +6,8 @@
       "en": "Dear, Mexcaltitán is an almost round island in the middle of the water, so small you can cross it on foot in a few minutes. You get there by boat, and when it rains a lot the streets fill with water and people get around in boats. That is why they call it the Mexican Venice."
     },
     "dato": {
-      "es": "Mexcaltitán es una isla casi redonda de unos 340 metros de ancho.",
-      "en": "Mexcaltitán is an almost round island about 340 meters across."
+      "es": "Mexcaltitán es una isla casi redonda de unos 350 metros de ancho.",
+      "en": "Mexcaltitán is an almost round island about 350 meters across."
     },
     "comer": [
       {
@@ -395,8 +395,8 @@
         },
         "tipo": "volcan",
         "desc": {
-          "es": "Volcán muy activo, también llamado Volcán de Fuego; se ve desde el pueblo y es parque nacional.",
-          "en": "A very active volcano, also called Volcán de Fuego; seen from town and part of a national park."
+          "es": "Volcán muy activo, también llamado Volcán de Fuego; se mira desde lejos, no se sube, y es parque nacional.",
+          "en": "A very active volcano, also called Volcán de Fuego; it is watched from afar, not climbed, and is a national park."
         },
         "emoji": "🌋"
       },
@@ -578,8 +578,8 @@
       "en": "Dear, the name Aguascalientes comes from the hot springs that were once all around here. Today it is a city of plazas and museums, with a big fair every spring. And nearby there is a chilly mountain range with pine and oak forest."
     },
     "dato": {
-      "es": "Calvillo, en el estado de Aguascalientes, es el mayor productor de guayaba del país.",
-      "en": "Calvillo, in the state of Aguascalientes, is the country's top guava producer."
+      "es": "Calvillo, en el estado de Aguascalientes, es conocida como la capital de la guayaba.",
+      "en": "Calvillo, in the state of Aguascalientes, is known as the guava capital."
     },
     "comer": [
       {
@@ -707,8 +707,8 @@
         },
         "tipo": "sierra",
         "desc": {
-          "es": "Sierra protegida del estado, con rincones de bosque y huellas de pueblos antiguos, como pinturas en roca.",
-          "en": "A protected mountain range in the state, with forest corners and traces of ancient peoples, like rock paintings."
+          "es": "Sierra protegida del estado, con rincones de bosque y mucha calma para caminar.",
+          "en": "A protected mountain range in the state, with forest corners and plenty of calm for walking."
         },
         "emoji": "⛰️"
       }

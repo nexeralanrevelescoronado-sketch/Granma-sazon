@@ -119,6 +119,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   if (!juego || !juego.jugador || typeof juego.ruta !== 'function') throw new TypeError('montarEscena: falta el juego');
   const op = opciones && typeof opciones === 'object' ? opciones : {};
   const doc = contenedor.ownerDocument || document;
+  // Si algo lanza a medio armar, se deshace lo que ya existía (renderer y contexto WebGL, oyentes, <style>, nodos) y se relanza: no queda nada colgado.
+  const sobras = [];
+  try {
 
   // ---------------------------------------------------------------- nodos
   const lienzo = doc.createElement('canvas');
@@ -145,11 +148,13 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     if (estiloMio && estilo.parentNode) estilo.remove();
     if (posCambiada) contenedor.style.position = posPrevia;
   };
+  sobras.push(limpiarNodos);
 
   // ---------------------------------------------------------------- renderer
   const ligero = !!op.ligero;
   const r = crearRenderer(lienzo, { dpiMax: ligero ? 1.25 : 2, pixelesMax: ligero ? 1.1e6 : 2.2e6, antialias: !ligero });
   if (!r) { limpiarNodos(); return null; }
+  sobras.push(() => r.destruir());
 
   let destruido = false, pausado = false, enPantalla = true, raf = 0, ultTs = 0, tTotal = 0, tPose = 0;
   let reducirOp = !!op.reducir, reducir = reducirOp;
@@ -159,6 +164,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
   const escuchas = [];     // [{ destino, tipo, fn, opc }] para quitarlos todos al destruir
   const escuchar = (destino, tipo, fn, opc) => { if (!destino) return; destino.addEventListener(tipo, fn, opc); escuchas.push({ destino, tipo, fn, opc }); };
+  sobras.push(() => { for (const { destino, tipo, fn, opc } of escuchas) { try { destino.removeEventListener(tipo, fn, opc); } catch { /* ya no está */ } } escuchas.length = 0; });
   const oyentesCuadro = [], oyentesFallo = [];
   const avisarFallo = (motivo) => { for (const f of oyentesFallo.slice()) { try { f(motivo); } catch { /* un oyente que falla no tumba a los demás */ } } if (typeof op.alFallar === 'function') { try { op.alFallar(motivo); } catch { /* idem */ } } };
 
@@ -168,6 +174,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const J = juego.jugador;
   let rumboS = fin(J.rumbo, 0), yS = alturaEn(fin(J.x, 0), fin(J.z, 0));
   const camara = crearCamara({ canvas: lienzo, mundo: { ancho: fin(mundo.ancho, 160), fondo: fin(mundo.fondo, 102.4) }, reducir: true });
+  sobras.push(() => camara.destruir());
   camara.seguir(fin(J.x, 0), fin(J.z, 0), rumboS, yS + ALTURA_FOCO);
   camara.reducirMovimiento(reducir);
 
@@ -315,6 +322,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     evaluar();
   }
   let ro = null, io = null;
+  sobras.push(() => { if (ro) ro.disconnect(); if (io) io.disconnect(); });
   if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(medir); ro.observe(contenedor); }
   else escuchar(window, 'resize', medir);
   if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { const v = es.length ? es[es.length - 1].isIntersecting : true; if (v !== enPantalla) { enPantalla = v; evaluar(); } }); io.observe(contenedor); }
@@ -326,14 +334,18 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
-  // Contexto perdido: se espera hasta 3 s a que vuelva; si no, se avisa a la vista para que pase al mapa plano.
+  // Contexto perdido: se espera hasta 3 s A QUE LA PESTAÑA SE VEA (con la pestaña oculta el plazo no corre: el navegador no devuelve el contexto
+  // hasta que vuelve); si pasan sin que regrese, se avisa a la vista para que pase al mapa plano. Al volver a verse, el plazo empieza de nuevo.
   let temporizadorContexto = 0;
-  r.alPerder(() => {
-    forzar = true; evaluar();
-    clearTimeout(temporizadorContexto);
-    temporizadorContexto = setTimeout(() => { if (!destruido && r.perdido()) avisarFallo('contexto'); }, ESPERA_CONTEXTO);
-  });
+  const armarPlazoContexto = () => {
+    clearTimeout(temporizadorContexto); temporizadorContexto = 0;
+    if (destruido || doc.hidden || !r.perdido()) return;
+    temporizadorContexto = setTimeout(() => { temporizadorContexto = 0; if (!destruido && !doc.hidden && r.perdido()) avisarFallo('contexto'); }, ESPERA_CONTEXTO);
+  };
+  sobras.push(() => clearTimeout(temporizadorContexto));
+  r.alPerder(() => { forzar = true; evaluar(); armarPlazoContexto(); });
   r.alRecuperar(() => { clearTimeout(temporizadorContexto); temporizadorContexto = 0; forzar = true; sucioEmblemas = true; evaluar(); });
+  escuchar(doc, 'visibilitychange', armarPlazoContexto);
 
   // ---------------------------------------------------------------- eventos del juego
   let saludoHasta = 0, celebrarHasta = 0, relojEv = 0;
@@ -344,6 +356,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     if (ev.tipo === 'pasaporte') celebrarHasta = relojEv + 3.2;
     forzar = true;
   }) : () => {};
+  sobras.push(() => { try { quitarEvento(); } catch { /* ya no está */ } if (raf) cancelAnimationFrame(raf); raf = 0; });
 
   // ---------------------------------------------------------------- calidad adaptable
   let nivelCal = ligero ? 1 : 2, emaDt = 0, lentoAcum = 0, enfriar = 0, ahorro = false;
@@ -727,4 +740,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     renderer: r,
     destruir,
   };
+  } catch (e) {
+    for (let i = sobras.length - 1; i >= 0; i--) { try { sobras[i](); } catch { /* ya no está */ } }
+    throw e;
+  }
 }

@@ -652,6 +652,7 @@ export function crearRenderer(canvas, opciones = {}) {
     try { console.warn('render: WebGL no pudo iniciar', err); } catch (e) { /* sin consola */ }
     canvas.removeEventListener('webglcontextlost', alContextoPerdido, false);
     canvas.removeEventListener('webglcontextrestored', alContextoRecuperado, false);
+    try { destruir(); } catch (e) { /* ya no está */ }   // suelta lo que alcanzó a crear y el contexto: si no, quedaba vivo (en iPhone hay un tope de contextos)
     return null;
   }
 

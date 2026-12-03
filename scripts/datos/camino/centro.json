@@ -488,14 +488,17 @@
         "emoji": "🌲"
       },
       {
-        "id": "grutas-de-tolantongo",
-        "nombre": { "es": "Grutas de Tolantongo", "en": "Tolantongo Caves" },
-        "tipo": "termales",
-        "desc": {
-          "es": "Un cañón con cuevas y un río de agua tibia que viene de manantiales termales, en el Valle del Mezquital.",
-          "en": "A canyon with caves and a river of tepid water that comes from hot springs, in the Mezquital Valley."
+        "id": "laguna-de-tecocomulco",
+        "nombre": {
+          "es": "Laguna de Tecocomulco",
+          "en": "Tecocomulco Lagoon"
         },
-        "emoji": "♨️"
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna de agua dulce del este de Hidalgo, protegida como humedal Ramsar; es lo que queda de los antiguos lagos del Valle de México.",
+          "en": "A freshwater lagoon in eastern Hidalgo, protected as a Ramsar wetland; it is what remains of the old lakes of the Valley of Mexico."
+        },
+        "emoji": "🦆"
       }
     ]
   },
@@ -597,8 +600,8 @@
         "nombre": { "es": "Parque Nacional Iztaccíhuatl-Popocatépetl", "en": "Iztaccíhuatl–Popocatépetl National Park" },
         "tipo": "volcan",
         "desc": {
-          "es": "Dos grandes volcanes con nieve y bosques de oyamel y pino, al poniente de la ciudad de Puebla; del Popocatépetl a la ciudad hay unos 40 kilómetros.",
-          "en": "Two great volcanoes with snow and forests of fir and pine, west of the city of Puebla; from Popocatépetl to the city it is about 40 kilometers."
+          "es": "Dos grandes volcanes con nieve y bosques; el Popocatépetl está activo y se mira desde lejos, a unos 40 km de la ciudad de Puebla.",
+          "en": "Two great volcanoes with snow and forests; Popocatépetl is active and is watched from afar, about 40 km from the city of Puebla."
         },
         "emoji": "🌋"
       },

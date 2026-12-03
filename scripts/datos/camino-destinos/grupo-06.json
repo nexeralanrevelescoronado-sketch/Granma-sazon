@@ -6,8 +6,8 @@
       "en": "Dear, in Bernal there is a huge rock that seems to have grown right in the middle of town: the Peña. Little houses gather at its feet and the streets sell milk candies. Come, let's stroll slowly through the plaza."
     },
     "dato": {
-      "es": "La Peña de Bernal mide unos 433 metros de alto y es el corazón de un volcán muy antiguo.",
-      "en": "The Peña de Bernal is about 433 meters tall and is the heart of a very ancient volcano."
+      "es": "La Peña de Bernal se alza unos 350 metros sobre el pueblo y es el corazón de un volcán muy antiguo.",
+      "en": "The Peña de Bernal rises about 350 meters above the town and is the heart of a very ancient volcano."
     },
     "comer": [
       {
@@ -86,8 +86,8 @@
       "en": "Dear, Xilitla is in the Huasteca, among green mountains where it rains a great deal. There is a sculpture garden hidden among waterfalls and jungle. Put on your little hat, we are going for a walk."
     },
     "dato": {
-      "es": "Xilitla recibe más de 2,500 milímetros de lluvia al año y es uno de los lugares más lluviosos de México.",
-      "en": "Xilitla gets more than 2,500 millimeters of rain a year and is one of the rainiest places in Mexico."
+      "es": "Xilitla recibe más de 1,500 milímetros de lluvia al año, por eso todo se ve tan verde.",
+      "en": "Xilitla gets more than 1,500 millimeters of rain a year, which is why everything looks so green."
     },
     "comer": [
       {
@@ -220,7 +220,7 @@
         "id": "grutas-de-tolantongo",
         "nombre": { "es": "Grutas de Tolantongo", "en": "Tolantongo Caves" },
         "tipo": "termales",
-        "desc": { "es": "Cuevas, túnel y río de agua tibia entre paredes de roca, en el municipio de Cardonal.", "en": "Caves, a tunnel and a river of thermal water between rock walls, in the municipality of Cardonal." },
+        "desc": { "es": "Cuevas, túnel y río de agua tibia entre paredes de roca, en Cardonal; lo cuida una cooperativa y se visita con entrada.", "en": "Caves, a tunnel and a river of thermal water between rock walls, in Cardonal; a co-op runs it and you pay to enter." },
         "emoji": "♨️"
       },
       {

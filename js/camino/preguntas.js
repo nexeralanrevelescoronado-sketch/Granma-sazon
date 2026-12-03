@@ -39,6 +39,24 @@ const fin = (s) => (/[.!?…»”"]$/.test(s) ? s : s + '.');
 const igual = (s) => ({ es: s, en: s });
 const claveDe = (...ts) => ts.map((t) => normalizarTexto(t)).filter(Boolean);
 
+/** El nombre sin lo que va entre paréntesis («Jericalla (Guadalajara baked custard)» → «Jericalla»); si no queda nada, el nombre completo. */
+const sinParen = (s) => { const t = String(s ?? '').replace(/\s*[([][^)\]]*[)\]]/g, '').replace(/\s+/g, ' ').trim(); return t || String(s ?? '').trim(); };
+const palabrasDe = (s) => [...new Set(normalizarTexto(s).split(' ').filter((w) => w.length >= 4))];
+/**
+ * ¿La pregunta regala la respuesta? Sí si alguna palabra del enunciado está en la opción correcta y en NINGUNA otra (en cualquiera de las
+ * dos lenguas): quien la lee acierta sin saber. `o` = { opciones:[{ id, texto:{es,en} }], correcta }; `enunciado` = { es, en }.
+ */
+function regala(enunciado, o) {
+  for (const l of ['es', 'en']) {
+    const pal = palabrasDe(enunciado?.[l]);
+    if (!pal.length) continue;
+    const conjuntos = o.opciones.map((x) => new Set(normalizarTexto(x.texto[l]).split(' ')));
+    const ic = o.opciones.findIndex((x) => x.id === o.correcta);
+    if (pal.some((w) => conjuntos[ic].has(w) && conjuntos.every((c, i) => i === ic || !c.has(w)))) return true;
+  }
+  return false;
+}
+
 /** ¿Se parecen dos textos ya normalizados? Iguales, o uno cabe dentro del otro como palabras completas («pozole» / «pozole rojo»). */
 function parecidos(a, b) {
   if (a === b) return true;
@@ -101,28 +119,36 @@ function armarComer(parada, todas, azar, aprende) {
 
   // La pista: «qué es» → ¿cuál platillo o bebida es?
   const pista = (m) => {
+    // la pista no puede nombrar la respuesta (en ninguna lengua)
+    if (['es', 'en'].some((l) => { const n = normalizarTexto(sinParen(m.nombre[l])); return n.length > 3 && normalizarTexto(m.que[l]).includes(n); })) return null;
     const o = armarOpciones(m, pool, azar);
     if (!o) return null;
+    const enunciado = { es: `Pista de Granma: «${m.que.es}». ¿Cuál platillo o bebida es?`, en: `Granma's clue: "${m.que.en}". Which dish or drink is it?` };
     return {
       tipo: 'comer-pista',
-      enunciado: { es: `Pista de Granma: «${m.que.es}». ¿Cuál platillo o bebida es?`, en: `Granma's clue: "${m.que.en}". Which dish or drink is it?` },
+      enunciado,
       ...o,
       explicacion: { es: `Era «${m.nombre.es}»: ${fin(m.que.es)}`, en: `It was "${m.nombre.en}": ${fin(m.que.en)}` },
     };
   };
   // ¿Cómo se dice «X» en el otro idioma? (solo si el nombre cambia de idioma a idioma; «Pozole» es «Pozole»)
   const traducir = (m) => {
-    if (m.claves[0] === m.claves[1]) return null;
     const alEn = aprende === 'en'; // aprende inglés: se ve el nombre en español y se elige el inglés (y al revés)
     const a = alEn ? 'en' : 'es'; // lengua en que van las opciones
-    const correcta = { id: m.id, texto: igual(m.nombre[a]), emoji: m.emoji, claves: claveDe(m.nombre[a]) };
-    const o = armarOpciones(correcta, pool.map((c) => ({ id: c.id, texto: igual(c.nombre[a]), emoji: c.emoji, claves: claveDe(c.nombre[a]) })), azar);
+    // Se compara y se muestra SIN lo que va entre paréntesis: «Jericalla (Guadalajara baked custard)» no es una traducción de «Jericalla»,
+    // y «Quince paste (ate de membrillo)» traería el español dentro de la respuesta.
+    const dado = sinParen(m.nombre[alEn ? 'es' : 'en']), nDado = normalizarTexto(dado), resp = sinParen(m.nombre[a]);
+    if (!nDado || parecidos(nDado, normalizarTexto(resp))) return null;
+    const correcta = { id: m.id, texto: igual(resp), emoji: m.emoji, claves: claveDe(resp) };
+    const o = armarOpciones(correcta, pool.map((c) => ({ id: c.id, texto: igual(sinParen(c.nombre[a])), emoji: c.emoji, claves: claveDe(sinParen(c.nombre[a])) })), azar, { debe: (c) => !c.claves.some((k) => parecidos(k, nDado)) });
     if (!o) return null;
+    const enunciado = alEn
+      ? { es: `¿Cómo se dice «${dado}» en inglés?`, en: `How do you say "${dado}" in English?` }
+      : { es: `¿Cómo se dice «${dado}» en español?`, en: `How do you say "${dado}" in Spanish?` };
+    if (regala(enunciado, o)) return null;
     return {
       tipo: 'comer-idioma',
-      enunciado: alEn
-        ? { es: `¿Cómo se dice «${m.nombre.es}» en inglés?`, en: `How do you say "${m.nombre.es}" in English?` }
-        : { es: `¿Cómo se dice «${m.nombre.en}» en español?`, en: `How do you say "${m.nombre.en}" in Spanish?` },
+      enunciado,
       ...o,
       explicacion: alEn
         ? { es: `«${m.nombre.es}» se dice «${m.nombre.en}» en inglés. ${fin(m.que.es)}`, en: `"${m.nombre.es}" is "${m.nombre.en}" in English. ${fin(m.que.en)}` }

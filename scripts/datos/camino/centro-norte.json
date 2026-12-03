@@ -309,20 +309,20 @@
         "alcance": "local"
       },
       {
-        "frase": "¿Jalas?",
+        "frase": "morro",
         "sig": {
-          "es": "¿Vienes? ¿Te animas a ir?",
-          "en": "Are you coming? Do you want to go?"
+          "es": "Niño o muchacho, dicho con cariño.",
+          "en": "A kid or youngster, said fondly."
         },
         "uso": {
-          "es": "Es la forma de invitar a alguien a un paseo o a un plan; se oye en Monterrey y en muchas partes de México.",
-          "en": "It is how you invite someone along to an outing or a plan; heard in Monterrey and in many parts of Mexico."
+          "es": "Se oye en Monterrey y en el norte de México; para una niña o muchacha se dice «morra».",
+          "en": "Heard in Monterrey and northern Mexico; for a girl or young woman people say «morra»."
         },
         "ejemplo": {
-          "es": "Voy al parque a jugar, ¿jalas?",
-          "en": "I am going to the park to play, are you coming?"
+          "es": "Ese morro corre más rápido que yo.",
+          "en": "That kid runs faster than I do."
         },
-        "alcance": "nacional"
+        "alcance": "regional"
       },
       {
         "frase": "sobres",
@@ -535,8 +535,8 @@
         "nombre": { "es": "Enchiladas zacatecanas", "en": "Zacatecas-style enchiladas" },
         "receta": null,
         "que": {
-          "es": "Tortillas de maíz rellenas de queso y bañadas en salsa de chile; la salsa suele llevar chile poblano y crema.",
-          "en": "Corn tortillas filled with cheese and covered in a chile sauce; the sauce often has poblano chile and cream."
+          "es": "Tortillas de maíz rellenas de queso y bañadas en salsa de chile; la salsa suele ser de chile poblano, guajillo o ancho.",
+          "en": "Corn tortillas filled with cheese and covered in a chile sauce; the sauce is usually made of poblano, guajillo or ancho chile."
         },
         "emoji": "🌶️"
       }

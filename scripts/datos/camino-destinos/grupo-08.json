@@ -109,10 +109,10 @@
         },
         "tipo": "laguna",
         "desc": {
-          "es": "Laguna con manglares donde se pueden hacer paseos en lancha; en su orilla anidan tortugas marinas protegidas.",
-          "en": "A lagoon with mangroves where you can take boat rides; protected sea turtles nest on its shore."
+          "es": "Laguna con manglares cerca de Acapulco, donde se hacen paseos en lancha.",
+          "en": "A lagoon with mangroves near Acapulco, where boat rides are offered."
         },
-        "emoji": "🐢"
+        "emoji": "🌿"
       },
       {
         "id": "laguna-de-coyuca",
@@ -435,8 +435,8 @@
       "en": "Dear, Huatulco is a corner of the Oaxaca coast with calm-water bays and jungle that reaches almost to the sand. Everything here looks green and blue. Come, there are many little beaches to discover."
     },
     "dato": {
-      "es": "La zona de Huatulco tiene nueve bahías y 36 playas de arena blanca a lo largo de unos 26 kilómetros de costa.",
-      "en": "The Huatulco area has nine bays and 36 white-sand beaches along about 26 kilometers of coast."
+      "es": "La zona de Huatulco tiene nueve bahías y 36 playas de arena blanca a lo largo de la costa de Oaxaca.",
+      "en": "The Huatulco area has nine bays and 36 white-sand beaches along the coast of Oaxaca."
     },
     "comer": [
       {
@@ -551,8 +551,8 @@
         },
         "tipo": "bahia",
         "desc": {
-          "es": "Bahía a la que solo se llega en lancha y donde no hay ninguna construcción.",
-          "en": "A bay reachable only by boat, with no buildings at all."
+          "es": "Bahía a la que se llega mejor en lancha, sin hoteles ni restaurantes en el lugar.",
+          "en": "A bay best reached by boat, with no hotels or restaurants on site."
         },
         "emoji": "⛵"
       },
@@ -707,8 +707,8 @@
         },
         "tipo": "selva",
         "desc": {
-          "es": "Selva Lacandona con más de 390 especies de aves y unas 500 de árboles.",
-          "en": "Lacandon Jungle with more than 390 bird species and about 500 tree species."
+          "es": "Selva Lacandona con cientos de especies de aves y de árboles.",
+          "en": "Lacandon Jungle with hundreds of bird and tree species."
         },
         "emoji": "🦜"
       }

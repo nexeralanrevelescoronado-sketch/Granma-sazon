@@ -25,19 +25,29 @@ const RUTA_CSS = 'css/camino.css';
 const ESPERA_CSS_MS = 4000;      // si la hoja de estilos tarda más (o la red está muda), se sigue sin ella
 const GUARDAR_POS_CADA = 0.6;    // s entre un guardado de la posición y otro (el juego además limita el ritmo)
 
-/** Pide `css/camino.css` con un <link> y espera a que cargue. Si no se puede traer, se avisa como cualquier paquete sin descargar. */
+let usosCSS = 0;                 // cuántos montajes usan la hoja ahora: el <link> se quita solo cuando ya nadie la usa (salir y volver a entrar rápido)
+/**
+ * Pide `css/camino.css` con un <link> y espera a que cargue. Cada llamada cuenta un uso desde que se pide; `liberar()` (una sola vez por uso)
+ * lo descuenta y, si ya nadie la usa, quita el <link>. Si no se puede traer, se avisa como cualquier paquete sin descargar (y no queda ningún uso).
+ */
 function cargarCSS() {
-  const previa = document.querySelector('link[data-camino-css]');
-  if (previa) return Promise.resolve({ link: previa, propio: false });
+  usosCSS++;
+  let liberado = false;
+  const liberar = () => {
+    if (liberado) return; liberado = true;
+    if (--usosCSS <= 0) { usosCSS = 0; for (const l of document.querySelectorAll('link[data-camino-css]')) l.remove(); }
+  };
   return new Promise((resolver, rechazar) => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = RUTA_CSS; link.dataset.caminoCss = '1';
+    let link = document.querySelector('link[data-camino-css]');
+    const nuevo = !link;
+    if (link && link.sheet) return resolver({ link, liberar });             // ya cargó (otro montaje): nada que esperar
+    if (!link) { link = document.createElement('link'); link.rel = 'stylesheet'; link.href = RUTA_CSS; link.dataset.caminoCss = '1'; }
     let listo = false;
-    const fin = (ok) => { if (listo) return; listo = true; clearTimeout(t); if (ok) resolver({ link, propio: true }); else { link.remove(); rechazar(new SinDescargar(RUTA_CSS)); } };
+    const fin = (ok) => { if (listo) return; listo = true; clearTimeout(t); if (ok) resolver({ link, liberar }); else { liberar(); rechazar(new SinDescargar(RUTA_CSS)); } };
     const t = setTimeout(() => fin(true), ESPERA_CSS_MS);
-    link.addEventListener('load', () => fin(true));
+    link.addEventListener('load', () => fin(true));      // si ya existía pero aún carga, se espera a ese mismo <link>
     link.addEventListener('error', () => fin(false));
-    document.head.appendChild(link);
+    if (nuevo) document.head.appendChild(link);
   });
 }
 const unCuadro = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -61,9 +71,12 @@ export async function montar(main, { args }) {
   const limpiarTodo = () => { for (let i = limpiezas.length - 1; i >= 0; i--) { try { limpiezas[i](); } catch { /* ya no está */ } } limpiezas.length = 0; };
 
   try {
-    const [css, mapa, camino] = await Promise.all([cargarCSS(), mapaMexico(), cargarCamino()]);
-    estilo = css;
-    if (css.propio) alSalir(() => css.link.remove());
+    // Se espera a las tres aunque una falle: así el uso de la hoja de estilos siempre queda registrado para soltarlo (si no, el <link> se quedaba pegado).
+    const tres = await Promise.allSettled([cargarCSS(), mapaMexico(), cargarCamino()]);
+    if (tres[0].status === 'fulfilled') { estilo = tres[0].value; alSalir(estilo.liberar); }
+    const mala = tres.find((r) => r.status === 'rejected');
+    if (mala) throw mala.reason;
+    const [mapa, camino] = [tres[1].value, tres[2].value];
     if (!vivo()) { limpiarTodo(); return null; }
     await unCuadro();
     if (!vivo()) { limpiarTodo(); return null; }
@@ -176,6 +189,8 @@ export async function montar(main, { args }) {
       hablar, confeti, sonido, guardar,
     });
     alSalir(() => ui.destruir());
+    // los márgenes de la cámara se recalculan cuando la barra de arriba o la de abajo cambian de alto (aparece «Entrar a…», se acomoda el HUD)
+    if (ro) for (const el of [cm.querySelector('.cm-top'), cm.querySelector('.cm-bajo')]) if (el) ro.observe(el);
     await ponerEscena(!S.camino.ligero);
     if (!vivo()) { limpiarTodo(); return null; }
     // el monito estrena accesorios al ganarlos (en 3D se cambia el muñeco; el plano solo repinta su dibujo)

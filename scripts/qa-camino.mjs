@@ -475,7 +475,7 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
   const pos = async () => { await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await dormir(250); return (await leer(pg)).camino.pos; };
 
   // 15a) tocar el emblema de un lugar que se ve (no su etiqueta): el monito empieza a caminar hacia allá
-  const p00 = await pos();
+  await dormir(1500); const p00 = await pos(); // la cámara termina de acomodarse antes de medir
   const blanco = await pg.evaluate(async (aqui) => {
     const { proyectarConMatriz } = await import('/js/camino/camara.js'), a = { x: 0, y: 0, visible: false, d: 0 }, c = { x: 0, y: 0, visible: false, d: 0 };
     const cm = document.querySelector('.cm').getBoundingClientRect(), lienzo = document.querySelector('.cm3d-lienzo'), [W, H] = window.__WH, cand = [], segs = [];
@@ -497,7 +497,7 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
   }, p00);
   ok(!!blanco, '15a. hay un lugar a la vista cuyo emblema se puede tocar');
   if (blanco) {
-    const p0 = await pos(); await pg.touchscreen.tap(blanco.x, blanco.y); await dormir(3200);
+    const p0 = p00; await pg.touchscreen.tap(blanco.x, blanco.y); await dormir(3200); // sin pausas entre medir y tocar: la cámara se sigue acomodando
     const p1 = await pos();
     ok(!!p0 && !!p1 && Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.3, `15a. al tocar el emblema de «${blanco.id}» el monito camina hacia allá (se movió ${p0 && p1 ? Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) : '?'})`);
     ok(await pg.evaluate(() => !!document.querySelector('.cm-aviso:not([hidden]), .cm-estado, [data-r="rumbo"]')), '15a. y la interfaz sigue en pie (cinta o estado del camino)');

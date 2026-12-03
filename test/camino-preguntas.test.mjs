@@ -317,3 +317,52 @@ test('datos reales: cada parada que valida arma sus tres misiones en las dos len
   assert.ok(n > 0);
   const rep = armarMision(REALES[0], 'palabras', REALES, { semilla: 4 }); assert.deepEqual(rep, armarMision(REALES[0], 'palabras', REALES, { semilla: 4 }));
 });
+
+/* ---------- Preguntas que regalan la respuesta ---------- */
+const palabras4 = (s) => [...new Set(normalizarTexto(s).split(' ').filter((w) => w.length >= 4))];
+/** Revisa que la pregunta no se conteste sin saber: la pista no nombra el platillo, y ninguna palabra del enunciado está solo en la opción correcta. */
+function sinRegalo(q, etiqueta, parada) {
+  const c = q.opciones.find((o) => o.id === q.correcta);
+  for (const l of ['es', 'en']) {
+    if (q.tipo === 'comer-pista' && parada) {
+      const mio = (parada.comer || []).find((x) => x.id === q.correcta);
+      const n = normalizarTexto((mio?.nombre?.[l] || '').replace(/\s*[([][^)\]]*[)\]]/g, '').trim() || mio?.nombre?.[l] || '');
+      if (n.length > 3) assert.ok(!normalizarTexto(q.enunciado[l]).includes(n), `${etiqueta} [${l}]: la pista nombra la respuesta «${n}»: ${q.enunciado[l]}`);
+    }
+    if (q.tipo === 'comer-idioma') {
+      const otras = q.opciones.filter((o) => o !== c).map((o) => new Set(normalizarTexto(o.texto[l]).split(' ')));
+      const mias = new Set(normalizarTexto(c.texto[l]).split(' '));
+      const unica = palabras4(q.enunciado[l]).filter((w) => mias.has(w) && otras.every((s) => !s.has(w)));
+      assert.deepEqual(unica, [], `${etiqueta} [${l}]: la correcta es la única que repite palabras del enunciado «${q.enunciado[l]}» → «${c.texto[l]}»`);
+    }
+  }
+}
+test('nombres con el español entre paréntesis («Jericalla (Guadalajara baked custard)»): la traducción no regala la respuesta ni sale mal armada', () => {
+  const plato = (id, es, en, qes, qen) => ({ id, nombre: { es, en }, receta: null, que: { es: qes, en: qen } });
+  const extra = [['a', 'Torta ahogada', 'Torta ahogada (sauce-soaked sandwich)'], ['b', 'Carne en su jugo', 'Carne en su jugo (beef in its broth)'], ['c', 'Ate de membrillo', 'Quince paste (ate de membrillo)'], ['d', 'Pozole rojo', 'Red pozole']];
+  const p = { ...GDL, comer: [plato('jericalla', 'Jericalla', 'Jericalla (Guadalajara baked custard)', 'Postre suave de leche y huevo con la parte de arriba dorada', 'A soft milk and egg dessert with a golden top'), ...extra.map(([id, es, en]) => plato(id, es, en, `Platillo ${id} de la casa`, `House dish ${id}`))] };
+  const otras = [{ ...GDL, id: 'otra1', comer: [plato('x1', 'Mole poblano', 'Mole poblano (chocolate chile sauce)', 'Salsa oscura de chiles y chocolate', 'Dark sauce of chiles and chocolate'), plato('x2', 'Quesadillas', 'Cheese quesadillas', 'Tortilla con queso derretido', 'Tortilla with melted cheese'), plato('x3', 'Tamal', 'Tamale', 'Masa de maíz envuelta en hoja', 'Corn dough wrapped in a husk')] }];
+  for (const aprende of ['en', 'es']) for (const semilla of [1, 2, 3, 4, 5, 6]) {
+    const qs = armarMision(p, 'comer', [p, ...otras], { semilla, aprende });
+    for (const q of qs) {
+      sinRegalo(q, `${aprende}/${semilla}`, p);
+      if (q.tipo === 'comer-idioma') {
+        const dado = q.enunciado.es.match(/«([^»]+)»/)[1];
+        assert.ok(!/[()]/.test(dado), 'el nombre de la pregunta va sin paréntesis');
+        for (const o of q.opciones) assert.ok(!/[()]/.test(o.texto.es), 'las opciones van sin paréntesis');
+        assert.notEqual(normalizarTexto(dado), normalizarTexto(q.opciones.find((o) => o.id === q.correcta).texto.es), 'no se pregunta el mismo nombre que se responde');
+      }
+    }
+  }
+});
+test('datos reales (data/camino.json): ninguna pregunta de comer regala la respuesta y se mantienen 2/3/2 con 3 opciones, deterministas', { skip: existsSync(join(R, 'data/camino.json')) ? false : 'sin data/camino.json' }, () => {
+  const todas = JSON.parse(readFileSync(join(R, 'data/camino.json'), 'utf8')).paradas;
+  let comer = 0;
+  for (const aprende of ['en', 'es']) for (const semilla of [1, 2, 3, 7, 42, 99, 1234, 5555]) for (const p of todas) for (const m of MISIONES) {
+    const qs = armarMision(p, m, todas, { semilla, aprende }), et = `${p.id}/${m}/${aprende}/s${semilla}`;
+    assert.equal(qs.length, PREGUNTAS_POR_MISION[m], `${et}: preguntas`);
+    assert.deepEqual(qs, armarMision(p, m, todas, { semilla, aprende }), `${et}: determinista`);
+    for (const q of qs) { assert.equal(q.opciones.length, 3, et); if (m === 'comer') { sinRegalo(q, et, p); comer++; } }
+  }
+  assert.ok(comer > 1000);
+});

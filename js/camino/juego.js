@@ -211,7 +211,7 @@ export function crearJuego(parametros) {
     const id = meta;
     auto = false; meta = null; trayecto = null; jugador.cruzando = false;
     // nunca se queda en el mar (un emblema en un islote): si donde se frenó no es tierra, junto al emblema
-    if (!tierra(jugador.x, jugador.z)) { const dest = porId.get(id); if (dest) poner(lugarJunto(dest)); else { jugador.x = ultX; jugador.z = ultZ; jugador.rumbo = ultR; } }
+    if (!tierra(jugador.x, jugador.z)) { const dest = porId.get(id), q = dest && lugarJunto(dest); if (q && tierra(q.x, q.z)) poner(q); else { jugador.x = ultX; jugador.z = ultZ; jugador.rumbo = ultR; } }
     emitir({ tipo: 'llegar', id });
   }
 
@@ -283,7 +283,8 @@ export function crearJuego(parametros) {
     const dest = porId.get(id);
     if (!dest) return false;
     cancelar();
-    poner(lugarJunto(dest));
+    const q = lugarJunto(dest);
+    if (tierra(q.x, q.z)) poner(q); // si alrededor del emblema no hay nada de tierra, se queda donde estaba (nunca en el mar)
     guardarPos(true);
     emitir({ tipo: 'llegar', id, viaje: true });
     return true;

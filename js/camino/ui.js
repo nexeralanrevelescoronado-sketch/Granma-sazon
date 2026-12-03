@@ -565,7 +565,9 @@ export function montarUI(contenedor, o = {}) {
     if (!cuerpo || !el) return;
     const c = cuerpo.getBoundingClientRect(), r = el.getBoundingClientRect();
     if (!c.height || !r.height) return;
-    if (r.bottom > c.bottom - 12) cuerpo.scrollTop += r.bottom - c.bottom + 12;
+    // si cabe entera, se ve completa; si es más alta que la hoja, se ve desde su principio (el botón de abajo va pegado, ver .cm-retro en camino.css)
+    if (r.height > c.height - 24) cuerpo.scrollTop += r.top - c.top - 8;
+    else if (r.bottom > c.bottom - 12) cuerpo.scrollTop += r.bottom - c.bottom + 12;
     else if (r.top < c.top) cuerpo.scrollTop -= c.top - r.top + 4;
   }
   function enfocarEl(el) { try { el && el.focus({ preventScroll: true }); } catch { /* sin foco */ } }

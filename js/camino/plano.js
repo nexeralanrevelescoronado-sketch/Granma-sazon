@@ -165,7 +165,8 @@ export function ajustarZonasTactiles(et, idx, n) {
   }
   for (let a = 0; a < n; a++) {
     const e = et[idx[a]];
-    const t = Math.floor(e.zt / 2) * 2, r = Math.floor(e.zr / 2) * 2, b = Math.floor(e.zb / 2) * 2, l = Math.floor(e.zl / 2) * 2;
+    const pin = e.vm === 1, dt = pin ? 11 : 10, dr = pin ? 11 : 6, q = (v, d) => (v >= d ? d : Math.floor(v / 2) * 2);
+    const t = q(e.zt, dt), r = q(e.zr, dr), b = q(e.zb, dt), l = q(e.zl, dr);
     e.zt = t; e.zr = r; e.zb = b; e.zl = l;
     if (e.zk0 !== t || e.zk1 !== r || e.zk2 !== b || e.zk3 !== l) {
       e.zk0 = t; e.zk1 = r; e.zk2 = b; e.zk3 = l;

@@ -19,6 +19,7 @@
 //   - `montarEscena(contenedor, { mundo, camino, monito, juego, opciones })`: `camino` (data/camino.json) da el nombre de cada ciudad
 //     y el orden de la ruta para las etiquetas; sin él se usan los ids. `opciones` admite además `alFallar(motivo)`, `hora`, `calidadAuto`.
 //   - API extra: `yaw()` (para el joystick), `reservar({abajo,arriba,izq,der})` (px que tapa una hoja: la escena corre el encuadre),
+//     `margenes({arriba,abajo})` (px que tapan las barras fijas del HUD: el monito se encuadra en el espacio libre),
 //     `cambiarMonito(m)` (al ganar un accesorio), `hora(h)`, `calidad(n)`, `reducirMovimiento(b)`, `estadisticas()`, `alFallar(fn)`.
 //   - El CSS de las etiquetas lo inyecta este módulo (clases `cm3d-*`) y lo quita al destruir; así no depende de css/camino.css.
 import { m4, clamp } from './mates.js';
@@ -317,6 +318,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     const w = Math.floor(rect.width), h = Math.floor(rect.height);
     if (w === W && h === H) return;
     W = w; H = h;
+    aplicarReserva();
     if (W > 0 && H > 0) r.redimensionar(W, H);
     forzar = true;
     evaluar();
@@ -691,11 +693,17 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     resalte = lista && lista.length ? new Set(lista) : null;
     versionRes++; sucioEmblemas = true; forzar = true;
   }
-  function reservar({ abajo = 0, arriba = 0, izq = 0, der = 0 } = {}) {
-    off.ty = H > 0 ? clamp((fin(abajo, 0) - fin(arriba, 0)) / H, -0.9, 0.9) : 0;
-    off.tx = W > 0 ? clamp((fin(izq, 0) - fin(der, 0)) / W, -0.9, 0.9) : 0;
+  // Lo que tapan las barras fijas de la interfaz (arriba: estado y botones; abajo: «Entrar a…», el joystick y los dos botones) y lo que tapa una hoja:
+  // el encuadre se centra en el espacio que queda libre, así el monito nunca queda escondido detrás de un botón.
+  let reservaHoja = { abajo: 0, arriba: 0, izq: 0, der: 0 }, barraArriba = 0, barraAbajo = 0;
+  function aplicarReserva() {
+    const r = reservaHoja, ab = Math.max(fin(r.abajo, 0), barraAbajo), ar = Math.max(fin(r.arriba, 0), barraArriba);
+    off.ty = H > 0 ? clamp((ab - ar) / H, -0.9, 0.9) : 0;
+    off.tx = W > 0 ? clamp((fin(r.izq, 0) - fin(r.der, 0)) / W, -0.9, 0.9) : 0;
     forzar = true;
   }
+  function reservar({ abajo = 0, arriba = 0, izq = 0, der = 0 } = {}) { reservaHoja = { abajo, arriba, izq, der }; aplicarReserva(); }
+  function margenes({ arriba = 0, abajo = 0 } = {}) { barraArriba = Math.max(0, fin(arriba, 0)); barraAbajo = Math.max(0, fin(abajo, 0)); aplicarReserva(); }
   function cambiarMonito(nuevo) {
     if (!nuevo || typeof nuevo.pose !== 'function' || !Array.isArray(nuevo.partes)) return false;
     quitarMonito(); mono = nuevo; subirMonito();
@@ -728,7 +736,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
   return {
     tipo: '3d', canvas: lienzo, etiquetas: caja, camara,
-    entrar, salir, modoMapa, enfocar, resaltar, reservar, cambiarMonito, reducirMovimiento: fijarReducir,
+    entrar, salir, modoMapa, enfocar, resaltar, reservar, margenes, cambiarMonito, reducirMovimiento: fijarReducir,
     pausar(b = true) { pausado = !!b; if (!pausado) forzar = true; evaluar(); },
     alCuadro(fn) { if (typeof fn !== 'function') return () => {}; oyentesCuadro.push(fn); return () => { const i = oyentesCuadro.indexOf(fn); if (i >= 0) oyentesCuadro.splice(i, 1); }; },
     alFallar(fn) { if (typeof fn !== 'function') return () => {}; oyentesFallo.push(fn); return () => { const i = oyentesFallo.indexOf(fn); if (i >= 0) oyentesFallo.splice(i, 1); }; },

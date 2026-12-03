@@ -186,6 +186,8 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cm-opcion.cm-bien{background:var(--ok-bg,#E4F3E9);border-color:var(--ok,#2F7D4F);color:#1F5E3A}
 .cm-opcion[disabled]{cursor:default}
 .cm-retro{margin-top:10px;min-height:1px}
+/* si la explicación es larga, «Siguiente pregunta» se queda pegado abajo mientras se lee: siempre alcanzable sin buscarlo */
+.cm-retro [data-a="siguiente-pregunta"]{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:1;box-shadow:0 3px 0 var(--terra-osc,#8F3A27),0 0 0 8px var(--crema,#FFF1DC)}
 .cm-ok{padding:10px 12px;border-radius:16px;background:var(--ok-bg,#E4F3E9);border:2px solid var(--ok,#2F7D4F);margin-bottom:10px}
 .cm-ok p{margin:.2rem 0}
 .cm-expl{font-size:.95rem}
@@ -360,6 +362,12 @@ html[data-oculta] .cm *,html[data-oculta] .cm *::before,html[data-oculta] .cm *:
   .cm-mas{display:none}
   .cm-previa{left:calc(16px + env(safe-area-inset-left,0px));right:auto;bottom:16px;width:min(460px,calc(100% - 32px - env(safe-area-inset-left,0px)));margin:0}
 }
+/* teléfono angosto (320 px): el joystick y los botones grandes caben en una sola fila; si no, la barra de abajo se come media pantalla y tapa al monito */
+@media (max-width:340px){
+  .cm-joy{width:104px;height:104px}
+  .cm-joy-perilla{width:50px;height:50px;margin:-25px 0 0 -25px}
+  .cm-acciones{width:calc(100% - 116px)}
+}
 @media (max-width:759px){
   .cm-intro.cm-clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 }
@@ -372,4 +380,10 @@ html[data-oculta] .cm *,html[data-oculta] .cm *::before,html[data-oculta] .cm *:
 }
 @media (max-height:480px) and (max-width:759px){
   .cm-hoja-postal{max-height:92%}
+}
+/* con poca altura «Entrar a…» comparte fila con el joystick y los botones (no una fila propia): el monito queda a la vista entre las dos barras */
+@media (max-height:480px){
+  .cm-bajo>.cm-joy,.cm-bajo>.cm-teclas{order:0}
+  .cm-entrar{order:1;flex:1 1 220px;width:auto;max-width:none;align-self:flex-end;margin:0;min-width:0}
+  .cm-acciones{order:2}
 }

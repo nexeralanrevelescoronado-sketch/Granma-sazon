@@ -577,3 +577,69 @@ test('estados guardados cualquiera (300 de basura al azar): crear, jugar y guard
     if (S && typeof S === 'object' && !Array.isArray(S)) { const c = S.camino; assert.ok(c && c.v === 1 && c.sellos && typeof c.sellos === 'object' && Array.isArray(c.intereses), `estado ${i}`); JSON.stringify(S); assert.equal(j.progreso().sellos >= 1, true); }
   }
 });
+
+/* ============================== El monito nunca se queda en el mar ============================== */
+
+/** Un mundo mínimo: el continente (un cuadrado) y una parada «isla» lejos, en el mar, con tierra solo en un disco de radio `tierraIsla` (0 = nada de tierra). */
+function mundoConIslote({ tierraIsla }) {
+  const isla = { x: 20, z: 0 };
+  const tierra = (x, z) => (Math.abs(x) <= 5 && Math.abs(z) <= 5) || (tierraIsla > 0 && Math.hypot(x - isla.x, z - isla.z) <= tierraIsla);
+  const camino = (x0, z0, x1, z1) => [[x0, z0], { x: 4.5, z: 0 }, { x: 19, z: 0, cruce: true }, [x1, z1]]; // sale por la orilla y cruza el mar
+  const mundo = { ancho: 160, fondo: 102.4, paradas: [{ id: 'base', x: 0, z: 0, radio: 1, nivel: 'ruta' }, { id: 'isla', x: isla.x, z: isla.z, radio: 1, nivel: 'destino' }], terreno: { tierra, camino }, spawn: { x: 0, z: 0 } };
+  const datos = { ruta: ['base'], paradas: [{ id: 'base', nivel: 'ruta', lon: -99, lat: 19 }, { id: 'isla', nivel: 'destino', lon: -98, lat: 19 }] };
+  return { mundo, datos, tierra };
+}
+function irAlIslote(opc) {
+  const f = mundoConIslote(opc), eventos = [];
+  const j = crearJuego({ mundo: f.mundo, camino: f.datos, S: {}, guardar: () => {} });
+  j.alEvento((e) => eventos.push(e));
+  assert.equal(j.autocaminar('isla'), true);
+  caminarSolo(j);
+  return { j, f, eventos };
+}
+
+test('llegar a un islote diminuto: el monito queda en TIERRA junto al emblema (no en el mar) y puede moverse después', () => {
+  const { j, f, eventos } = irAlIslote({ tierraIsla: 0.3 }); // el borde de la huella (0,92) es mar; solo hay tierra pegada al centro
+  assert.ok(eventos.some((e) => e.tipo === 'llegar' && e.id === 'isla'), 'llegó');
+  assert.ok(f.tierra(j.jugador.x, j.jugador.z), `terminó en tierra (${j.jugador.x}, ${j.jugador.z})`);
+  assert.ok(Math.hypot(j.jugador.x - 20, j.jugador.z) <= 0.3 + 1e-9);
+  assert.equal(j.cerca(), 'isla');
+  const antes = { x: j.jugador.x, z: j.jugador.z };
+  for (let i = 0; i < 10; i++) j.paso(1 / 30, { x: -1, z: 0 });       // las teclas lo mueven: no solo cambian el rumbo
+  assert.ok(Math.hypot(j.jugador.x - antes.x, j.jugador.z - antes.z) > 0.05, 'camina por el islote');
+  assert.ok(f.tierra(j.jugador.x, j.jugador.z));
+});
+test('llegar a una parada sin NADA de tierra alrededor: red de seguridad, vuelve a la última tierra pisada y la llegada se avisa', () => {
+  const { j, f, eventos } = irAlIslote({ tierraIsla: 0 });
+  assert.ok(eventos.some((e) => e.tipo === 'llegar' && e.id === 'isla'));
+  assert.ok(f.tierra(j.jugador.x, j.jugador.z), `no se queda en el mar (${j.jugador.x}, ${j.jugador.z})`);
+  const p = { x: j.jugador.x, z: j.jugador.z };
+  for (let i = 0; i < 5; i++) j.paso(1 / 30, quieto);
+  assert.deepEqual({ x: j.jugador.x, z: j.jugador.z }, p);
+});
+test('viajar a un islote también deja al monito en tierra', () => {
+  const f = mundoConIslote({ tierraIsla: 0.3 }), j = crearJuego({ mundo: f.mundo, camino: f.datos, S: {}, guardar: () => {} });
+  assert.equal(j.viajar('isla'), true);
+  assert.ok(f.tierra(j.jugador.x, j.jugador.z));
+});
+
+/* ============================== Guardado: reloj que retrocede y sellos huérfanos ============================== */
+
+test('guardarPos: si el reloj retrocede (cambio de hora), el límite de frecuencia empieza de nuevo y la posición sí se guarda', () => {
+  const t = nuevo({ pos: enCentro(armarMundo(), 'cdmx', 1.5, 0) });
+  t.juego.paso(0.5, { x: 1, z: 0 }); assert.equal(t.juego.guardarPos(true), true);            // se guarda a las T
+  t.rel.t -= 3_600_000;                                                                          // el reloj se atrasa una hora
+  t.juego.paso(0.5, { x: 1, z: 0 });
+  assert.equal(t.juego.guardarPos(), true, 'con el reloj atrasado ya no se espera una hora para guardar');
+});
+test('sellos de ids que no existen: se conservan a lo más 100 desconocidos (lo guardado no crece sin tope) y los reales no se tocan', () => {
+  const f = armarMundo();
+  const sello = { fecha: '2026-11-02', estrellas: 0, misiones: { comer: true, palabras: true, visitar: true }, perfectas: { comer: false, palabras: false, visitar: false } };
+  const sellos = { cdmx: sello };
+  for (let i = 0; i < 250; i++) sellos[`fantasma-${i}`] = sello;
+  const S = { camino: { v: 1, sellos } };
+  crearJuego({ mundo: f.mundo, camino: f.camino, S });
+  const ids = Object.keys(S.camino.sellos);
+  assert.equal(ids.filter((i) => i.startsWith('fantasma-')).length, 100);
+  assert.ok(ids.includes('cdmx'), 'el sello real se conserva');
+});

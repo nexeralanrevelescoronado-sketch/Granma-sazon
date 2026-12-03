@@ -6,9 +6,10 @@ import {
   vectorJoystick, posicionPerilla, entradaAMundo, teclaDireccion, vectorTeclas, redondearKm, miles, textoFaltan, textoRumbo, textoDistancia, textoSellos,
   nombreDeLugar, lonLatDelJugador, recortar, porQue, resumenResultados, sugerenciaVacia, armarTarjetas, limpiarIntereses, alternarInteres, alternarZona,
   proponerConRespaldo, reemplazarEn, recetaDe, leccionesDe, hablaVisibleAntes, crearSesionMision, cicloEnfoque, modoHoja, fechaCorta, ANCHO_LATERAL, ZONA_MUERTA_JOY,
+  TIPO_LUGAR, nombreTipo,
 } from '../js/camino/ui.js';
 import {
-  anilloAPath, geometriaEstados, lineaAPath, limitarCentro, escalaAjustada, escalaSeguir, mundoAPantalla, pantallaAMundo, anclarZoom, crearRepartidor,
+  anilloAPath, geometriaEstados, lineaAPath, limitarCentro, escalaAjustada, escalaSeguir, mundoAPantalla, pantallaAMundo, anclarZoom, crearRepartidor, ajustarZonasTactiles,
   crearMiniMapa, colorDe, COLORES_ESTADO, COLOR_DEFECTO, ANCHO, FONDO,
 } from '../js/camino/plano.js';
 
@@ -266,4 +267,74 @@ test('mini mapa de «Armar mi viaje»: estados, línea y números', () => {
   const svg = dibujar([{ x: -50, z: 0 }, { x: 0, z: 10, n: 2 }, { x: NaN, z: 1 }, null]);
   assert.ok(svg.includes('stroke-dasharray')); assert.equal((svg.match(/<circle /g) || []).length, 2); assert.ok(!/NaN|undefined/.test(svg));
   assert.ok(svg.includes('aria-hidden="true"')); assert.ok(!/NaN/.test(dibujar(null)));
+});
+
+test('armar mi viaje: la propuesta SIEMPRE trae de 3 a 5 lugares distintos y se dice si se amplió (sintético)', () => {
+  const todos = ['a', 'b', 'c', 'd', 'e', 'f'];
+  // pedido muy estrecho: solo da 1 lugar; ensanchado, da más
+  const arma = (o) => (o.zona && o.intereses.length ? ['a'] : o.zona ? ['a', 'b'] : o.intereses.length ? ['a', 'c'] : todos.slice(0, o.max));
+  const r = proponerConRespaldo(arma, ['playa'], 'norte', 5);
+  assert.ok(r.ids.length >= 3 && r.ids.length <= 5, `trae ${r.ids.length}`);
+  assert.equal(new Set(r.ids).size, r.ids.length);
+  assert.equal(r.ids[0], 'a', 'lo más cercano a lo pedido va primero');
+  assert.ok(r.ampliado, 'avisa que se amplió');
+  assert.equal(proponerConRespaldo(() => todos.slice(0, 4), ['playa'], 'norte').ampliado, null, 'si lo pedido da 3 o más, no se amplía');
+  assert.equal(proponerConRespaldo(() => ['a'], ['playa'], 'norte', 5).ids.length, 1, 'si de verdad no hay más (ni ensanchando), sale lo que hay');
+});
+test('armar mi viaje con los datos reales: las 3456 combinaciones de intereses × zona × semilla dan de 3 a 5 lugares sin repetir', async () => {
+  const { armarViaje, INTERESES, ZONAS } = await import('../js/camino/destinos.js');
+  const datos = JSON.parse(readFileSync(join(R, 'data/camino.json'), 'utf8')).paradas;
+  const ints = INTERESES.map((i) => i.id), zonas = [null, ...ZONAS.map((z) => z.id)], desde = { lon: -99.13, lat: 19.43 };
+  const malos = []; let casos = 0;
+  for (let mask = 0; mask < 1 << ints.length; mask++) {
+    const I = ints.filter((_, k) => (mask >> k) & 1);
+    for (const z of zonas) for (const semilla of [0, 1, 2]) {
+      casos++;
+      const r = proponerConRespaldo((x) => armarViaje(datos, { ...x, desde, sellos: {}, semilla, excluir: [] }), I, z, 5);
+      if (r.ids.length < 3 || r.ids.length > 5 || new Set(r.ids).size !== r.ids.length || !r.ids.every((id) => datos.some((p) => p.id === id))) malos.push(`${I.join('+') || '∅'} / ${z || 'todo'} s${semilla} → ${r.ids.length}`);
+    }
+  }
+  assert.ok(casos >= 3456, `${casos} casos`);
+  assert.deepEqual(malos.slice(0, 10), []);
+});
+
+/* ------------------------------------------------------------------ revisión de accesibilidad y celular */
+test('tipos de lugar de la postal: los 26 tienen nombre bonito en español e inglés (con acento) y todos los del dato están', () => {
+  const tipos = 'barranca cascada playa bosque desierto laguna volcan cueva isla rio canon reserva mirador formacion manantial duna arrecife selva sierra cenote termales presa lago cerro bahia humedal'.split(' ');
+  assert.equal(tipos.length, 26);
+  for (const t of tipos) { const n = nombreTipo(t); assert.ok(TIPO_LUGAR[t] && n.es && n.en, t); assert.ok(/^\p{Lu}/u.test(n.es) && /^\p{Lu}/u.test(n.en), `${t} empieza con mayúscula`); }
+  assert.equal(nombreTipo('volcan').es, 'Volcán'); assert.equal(nombreTipo('rio').es, 'Río'); assert.equal(nombreTipo('bahia').es, 'Bahía'); assert.equal(nombreTipo('canon').es, 'Cañón');
+  assert.equal(nombreTipo('formacion').es, 'Formación de roca'); assert.equal(nombreTipo('termales').en, 'Hot springs');
+  assert.deepEqual(nombreTipo('un-tipo-nuevo'), { es: 'Un Tipo Nuevo', en: 'Un Tipo Nuevo' }, 'un tipo desconocido no se rompe');
+  const datos = JSON.parse(readFileSync(join(R, 'data/camino.json'), 'utf8')), usados = new Set();
+  for (const p of datos.paradas) for (const l of p.visitar || []) if (l.tipo) usados.add(l.tipo);
+  for (const t of usados) assert.ok(TIPO_LUGAR[t], `el tipo «${t}» del dato no tiene nombre en la postal`);
+});
+test('zonas táctiles de las etiquetas: sin vecinos conservan la zona completa; con vecinos se recortan a la mitad del hueco y no se encimen', () => {
+  const E = (vx, vy, vw, vh, vm) => ({ vx, vy, vw, vh, vm, zt: 0, zr: 0, zb: 0, zl: 0 });
+  const solo = [E(100, 100, 80, 26, 2), E(300, 300, 24, 24, 1)];
+  ajustarZonasTactiles(solo, [0, 1], 2);
+  assert.deepEqual([solo[0].zt, solo[0].zr, solo[0].zb, solo[0].zl], [10, 6, 10, 6], 'un rótulo aislado: 10/6 px');
+  assert.deepEqual([solo[1].zt, solo[1].zr, solo[1].zb, solo[1].zl], [11, 11, 11, 11], 'un pin aislado: 11 px (zona de 44)');
+  // dos pines pegados en horizontal (hueco de 8 px): cada uno cede 4 px hacia el otro, sin tocarse
+  const par = [E(100, 100, 24, 24, 1), E(132, 100, 24, 24, 1)];
+  ajustarZonasTactiles(par, [0, 1], 2);
+  assert.equal(par[0].zr, 4); assert.equal(par[1].zl, 4);
+  assert.ok(par[0].vx + par[0].vw + par[0].zr <= par[1].vx - par[1].zl, 'las zonas no se encaman');
+  assert.equal(par[0].zl, 11, 'el lado que no mira al vecino no cambia');
+  // un rótulo con un pin justo debajo: se reparten el hueco en vertical
+  const vert = [E(100, 100, 80, 26, 2), E(110, 135, 24, 24, 1)];
+  ajustarZonasTactiles(vert, [0, 1], 2);
+  assert.ok(vert[0].vy + vert[0].vh + vert[0].zb <= vert[1].vy - vert[1].zt, 'arriba y abajo tampoco se encaman');
+  // si las cajas visibles ya se encaman, las zonas que se miran quedan en 0 (nunca negativas) y no revienta
+  const pegados = [E(100, 100, 24, 24, 1), E(110, 105, 24, 24, 1)];
+  ajustarZonasTactiles(pegados, [0, 1], 2);
+  for (const e of pegados) for (const k of ['zt', 'zr', 'zb', 'zl']) assert.ok(Number.isFinite(e[k]) && e[k] >= 0 && e[k] <= 11, `${k}=${e[k]}`);
+  ajustarZonasTactiles([], [], 0);
+  // muchas etiquetas: ninguna zona recortada se encima con otra salvo que sus cajas visibles ya se encimen
+  const rejilla = []; for (let i = 0; i < 40; i++) rejilla.push(E((i % 8) * 38, Math.floor(i / 8) * 34, i % 3 ? 24 : 80, i % 3 ? 24 : 26, i % 3 ? 1 : 2));
+  ajustarZonasTactiles(rejilla, rejilla.map((_, i) => i), rejilla.length);
+  const toca = (a, b) => Math.min(a.vx + a.vw + a.zr, b.vx + b.vw + b.zr) - Math.max(a.vx - a.zl, b.vx - b.zl) > 0 && Math.min(a.vy + a.vh + a.zb, b.vy + b.vh + b.zb) - Math.max(a.vy - a.zt, b.vy - b.zt) > 0;
+  const vis = (a, b) => Math.min(a.vx + a.vw, b.vx + b.vw) - Math.max(a.vx, b.vx) > 0 && Math.min(a.vy + a.vh, b.vy + b.vh) - Math.max(a.vy, b.vy) > 0;
+  for (let i = 0; i < rejilla.length; i++) for (let j = i + 1; j < rejilla.length; j++) if (!vis(rejilla[i], rejilla[j])) assert.ok(!toca(rejilla[i], rejilla[j]), `zonas ${i} y ${j} se encaman`);
 });

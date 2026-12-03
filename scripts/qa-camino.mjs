@@ -276,6 +276,194 @@ console.log('\n— 9) Rendimiento (390 px, sin GPU: solo aviso)');
   await ctx.close();
 }
 
+console.log('\n— 10) Cozumel (un islote): el monito llega a tierra, las flechas lo mueven y la posición guardada es tierra');
+{
+  const { ctx, pg } = await abrir(390, { hash: '#/camino/cozumel', nombre: '10', cam: camino({ ligero: true }) });
+  ok(await esperarPostal(pg, 90000), '10. #/camino/cozumel camina solo hasta allá y abre la postal');
+  await cerrarHoja(pg);
+  const posicion = async () => { await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await dormir(250); return (await leer(pg)).camino.pos; };
+  // ¿esa posición es tierra? Se arma el mundo real dentro de la página (el mismo código que usa el juego).
+  const esTierra = (pos) => pg.evaluate(async (q) => { const [{ crearMundo }, mapa, camino] = await Promise.all([import('/js/camino/mundo.js'), fetch('/data/mapa-mexico.json').then((r) => r.json()), fetch('/data/camino.json').then((r) => r.json())]); return crearMundo({ mapa, camino }).terreno.tierra(q.x, q.z); }, pos);
+  const p0 = await posicion();
+  ok(!!p0 && await esTierra(p0), `10. al llegar a Cozumel el monito está sobre tierra (${p0 && p0.x}, ${p0 && p0.z})`);
+  for (const k of ['ArrowLeft', 'ArrowUp', 'ArrowRight', 'ArrowDown']) { await pg.keyboard.down(k); await dormir(700); await pg.keyboard.up(k); }
+  const p1 = await posicion();
+  ok(!!p1 && Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.2, `10. las flechas lo mueven en Cozumel (se movió ${p1 ? Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) : '?'})`);
+  ok(!!p1 && await esTierra(p1), '10. y sigue sobre tierra después de caminar');
+  await ctx.close();
+}
+
+console.log('\n— 11) Carrera de navegación: salir y volver al camino en milisegundos no deja dos juegos, ni el <link> pegado, ni la pantalla sin estilos');
+{
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true }), pg = await c.newPage();
+  pg.on('pageerror', (e) => errores.push('11 pageerror: ' + e.message));
+  await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.goto(B + '#/'); await pg.waitForSelector('main'); await dormir(1200);
+  await pg.route('**/css/camino.css', async (r) => { await dormir(1500); r.continue(); });   // la hoja y los datos tardan: así sobra tiempo para salir y volver
+  await pg.route('**/data/camino.json', async (r) => { await dormir(1200); r.continue(); });
+  const hash = (h) => pg.evaluate((x) => { location.hash = x; }, h);
+  const estadoDelCamino = () => pg.evaluate(() => { const cm = document.querySelector('.cm'); return { hash: location.hash, cm: document.querySelectorAll('.cm').length, pos: cm && getComputedStyle(cm).position, hud: !!document.querySelector('.cm-hud'), links: document.querySelectorAll('link[data-camino-css]').length, lienzos: document.querySelectorAll('canvas').length, activo: document.documentElement.classList.contains('cm-activo') }; });
+  for (const [d1, d2] of [[0, 0], [150, 100], [400, 200]]) {
+    await hash('#/camino'); await dormir(d1); await hash('#/historia'); await dormir(d2); await hash('#/camino');
+    await pg.waitForSelector('.cm-hud', { timeout: 60000, state: 'attached' }); await dormir(1500);
+    const e = await estadoDelCamino();
+    ok(e.cm === 1 && e.pos === 'fixed' && e.hud && e.links === 1 && e.lienzos === 1, `11. tras salir y volver (${d1}/${d2} ms): un solo juego, con estilos y un solo <link> ${JSON.stringify(e)}`);
+    await hash('#/recetas'); await dormir(900);
+    const f = await estadoDelCamino();
+    ok(f.cm === 0 && f.links === 0 && f.lienzos === 0 && !f.activo, `11. al salir no queda nada del camino ${JSON.stringify(f)}`);
+  }
+  // tres cambios de ruta casi a la vez, terminando fuera del camino: no se monta el camino detrás
+  await hash('#/camino'); await hash('#/historia'); await hash('#/camino'); await hash('#/recetas'); await dormir(6000);
+  const g = await estadoDelCamino();
+  ok(g.cm === 0 && g.links === 0 && g.lienzos === 0 && !g.activo && g.hash === '#/recetas', `11. cambiar de ruta tres veces en milisegundos y terminar en otra pantalla no deja el juego montado ${JSON.stringify(g)}`);
+  await c.close();
+}
+
+console.log('\n— 12) Contexto WebGL perdido con la pestaña oculta: el plazo de 3 s no corre en segundo plano y, si el contexto vuelve, sigue el 3D');
+{
+  const { ctx, pg } = await abrir(390, { nombre: '12' });
+  if (await tipoEscena(pg) !== '3d') aviso('12. sin 3D en este navegador: se omite');
+  else {
+    await pg.evaluate(() => { const c = document.querySelector('.cm3d-lienzo'), gl = c.getContext('webgl2') || c.getContext('webgl'); window.__e = gl.getExtension('WEBGL_lose_context');
+      Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.__e.loseContext(); });
+    await dormir(4500);                                                                // más de 3 s en segundo plano con el contexto perdido
+    await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); window.__e.restoreContext(); });
+    await dormir(2500);
+    ok(await tipoEscena(pg) === '3d', '12. al volver y restaurarse el contexto sigue el mapa 3D (no cae al plano)');
+  }
+  await ctx.close();
+}
+
+console.log('\n— 13) Si el 3D falla a medio armar, se suelta todo (contexto WebGL, estilo, oyentes) y se pasa al plano');
+{
+  const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true }), pg = await c.newPage();
+  pg.on('pageerror', (e) => errores.push('13 pageerror: ' + e.message));
+  await pg.addInitScript(INIT);
+  await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.addInitScript(() => { window.__lis = new Map(); const a = window.addEventListener.bind(window), r = window.removeEventListener.bind(window);
+    window.addEventListener = (t, f, o) => { window.__lis.set(t, (window.__lis.get(t) || 0) + 1); return a(t, f, o); }; window.removeEventListener = (t, f, o) => { window.__lis.set(t, (window.__lis.get(t) || 0) - 1); return r(t, f, o); }; });
+  // el monito lanza en su primera pose: eso pasa DENTRO de montarEscena, después de crear el renderer, la cámara y los oyentes
+  let src = readFileSync(join(R, 'js/camino/monito.js'), 'utf8');
+  const marca = 'function pose(t, vel = 0, { saludo = false, celebrar = false } = {}) {';
+  if (!src.includes(marca)) aviso('13. monito.js cambió de forma: se omite la falla simulada');
+  else {
+    src = src.replace(marca, 'let __n = 0; ' + marca + ' if (__n++ === 0) throw new Error("falla simulada");');
+    await pg.route('**/js/camino/monito.js', (r) => r.fulfill({ contentType: 'text/javascript', body: src }));
+    await pg.goto(B + '#/'); await pg.waitForSelector('main'); await dormir(800);
+    const base = await pg.evaluate(() => ({ keydown: window.__lis.get('keydown') || 0, keyup: window.__lis.get('keyup') || 0 }));
+    await pg.evaluate(() => { location.hash = '#/camino'; });
+    await pg.waitForSelector('.cmp', { timeout: 60000, state: 'attached' }); await dormir(1500);
+    const r = await pg.evaluate(() => ({ ctx: window.__ctx, estilo: !!document.getElementById('cm3d-estilo'), lienzo3d: !!document.querySelector('.cm3d-lienzo') }));
+    ok(r.ctx.perdido >= 1, `13. el contexto WebGL de la escena que falló se soltó (perdidos ${r.ctx.perdido})`);
+    ok(!r.estilo && !r.lienzo3d, '13. no quedan el <style id=cm3d-estilo> ni el lienzo del 3D que falló');
+    await pg.evaluate(() => { location.hash = '#/recetas'; }); await dormir(900);
+    const f = await pg.evaluate(() => ({ keydown: window.__lis.get('keydown') || 0, keyup: window.__lis.get('keyup') || 0 }));
+    ok(f.keydown <= base.keydown && f.keyup <= base.keyup, `13. los oyentes de la cámara en window quedan como antes de entrar (keydown ${base.keydown}→${f.keydown}, keyup ${base.keyup}→${f.keyup})`);
+  }
+  await c.close();
+}
+
+console.log('\n— 14) Revisión de accesibilidad y celular: poca altura, teclado, texto grande, foco, etiquetas');
+const sellosTodos = (n = 66) => { const c = JSON.parse(readFileSync(join(R, 'data/camino.json'), 'utf8')), o = {}; c.paradas.slice(0, n).forEach((p) => { o[p.id] = { fecha: '2026-11-30', estrellas: 3, misiones: { comer: true, palabras: true, visitar: true }, perfectas: { comer: true, palabras: true, visitar: true } }; }); return o; };
+const activo = (pg) => pg.evaluate(() => { const e = document.activeElement; return e && e !== document.body ? `${e.tagName}.${String(e.className).slice(0, 24)}` : 'BODY'; });
+// 14a) la postal no se corta por arriba en celular de lado (✕ visible, cuerpo con scroll, se puede cerrar con un clic real)
+for (const [w, h] of [[667, 375], [568, 320], [740, 360], [844, 390]]) {
+  const { ctx, pg } = await abrir(w, { alto: h, nombre: `14a@${w}x${h}` });
+  await pg.click('[data-a="entrar"]'); await esperarPostal(pg, 8000); await dormir(500);
+  const r = await pg.evaluate(() => { const x = document.querySelector('.cm-hoja [data-a="cerrar"]').getBoundingClientRect(), c = document.querySelector('.cm-hoja-cuerpo'); return { visible: x.top >= 0 && x.bottom <= innerHeight && x.left >= 0 && x.right <= innerWidth, scroll: c.scrollHeight > c.clientHeight }; });
+  ok(r.visible && r.scroll, `14a. a ${w}×${h} la postal muestra el ✕ y su cuerpo se desplaza`);
+  await pg.click('.cm-hoja [data-a="cerrar"]', { timeout: 4000 }).then(() => ok(true, `14a. a ${w}×${h} el ✕ se puede tocar`)).catch(() => ok(false, `14a. a ${w}×${h} el ✕ no se pudo tocar`));
+  await ctx.close();
+}
+// 14b) «Elige tu destino» se puede usar con poca altura y con el teclado abierto: una tarjeta y «Armar mi viaje» tocables de verdad
+for (const [w, h] of [[667, 375], [390, 508], [360, 640], [844, 390]]) {
+  const { ctx, pg } = await abrir(w, { alto: h, nombre: `14b@${w}x${h}` });
+  await cerrarHoja(pg); await pg.click('[data-a="destinos"]'); await pg.waitForSelector('.cm-hoja-destinos'); await dormir(400);
+  const libre = await pg.evaluate(() => { const c = document.querySelector('.cm-hoja-cuerpo').getBoundingClientRect(), f = document.querySelector('.cm-filtros'), pegado = getComputedStyle(f).display === 'block' ? f.getBoundingClientRect().height : document.querySelector('.cm-busca').getBoundingClientRect().height; return Math.round(c.height - pegado); });
+  ok(libre >= 90, `14b. a ${w}×${h} quedan ${libre} px para las tarjetas (≥ 90)`);
+  const t = await pg.click('.cm-resultados .cm-tarjeta >> nth=1 >> [data-a="ver"]', { timeout: 4000 }).then(() => true).catch(() => false); ok(t, `14b. a ${w}×${h} se puede tocar una tarjeta`);
+  await pg.click('[data-a="lista-destinos"]', { timeout: 4000 }).catch(() => {}); await dormir(300);
+  const a = await pg.click('.cm-hoja [data-a="armar"]', { timeout: 4000 }).then(() => true).catch(() => false); ok(a, `14b. a ${w}×${h} se llega a «Armar mi viaje»`);
+  await ctx.close();
+}
+// 14c) una pregunta: después de contestar, «Siguiente pregunta» queda a la vista y con el foco; el botón fallado dice «no es» al instante y el foco no cae en BODY; roles con nombre
+for (const [w, h] of [[390, 844], [360, 640]]) {
+  const { ctx, pg } = await abrir(w, { alto: h, aprende: 'es', nombre: `14c@${w}x${h}` });
+  ok((await pg.locator('.cm-sellos').getAttribute('role')) === 'img' && /sellos? de|of \d+ stamps?/.test(await pg.locator('.cm-sellos').getAttribute('aria-label')), `14c. a ${w} px los sellos del HUD tienen rol y nombre («${await pg.locator('.cm-sellos').getAttribute('aria-label')}»)`);
+  await pg.click('[data-a="entrar"]'); await esperarPostal(pg, 8000); await pg.click('[data-a="mision"][data-m="palabras"]'); await dormir(250); await pg.click('[data-a="empezar"]'); await dormir(350);
+  ok(/Question 1 of|Pregunta 1 de/.test((await pg.locator('.cm-prog').getAttribute('aria-label')) || '') && (await pg.locator('.cm-prog').getAttribute('role')) === 'img', '14c. «Pregunta 1 de N» tiene rol y nombre');
+  let vistoFoco = true, noEs = true, hechoFallo = false;
+  for (let i = 0; i < 4 && !(await pg.locator('[data-a="siguiente-pregunta"]').count()); i++) {
+    await pg.locator('.cm-opcion:not([disabled])').nth(i === 0 ? 3 : 0).click({ timeout: 3000 }).catch(() => {}); await dormir(250);
+    if (await pg.locator('.cm-casi').count() && !hechoFallo) { hechoFallo = true; vistoFoco = (await activo(pg)) !== 'BODY'; noEs = /no es|not it/.test(await pg.locator('.cm-opcion.cm-mal').first().textContent()); }
+  }
+  if (hechoFallo) { ok(vistoFoco, '14c. tras fallar una opción el foco no cae en BODY'); ok(noEs, '14c. el botón fallado dice «no es» desde el primer momento'); }
+  const sv = await pg.evaluate(() => { const c = document.querySelector('.cm-hoja-cuerpo').getBoundingClientRect(), n = document.querySelector('[data-a="siguiente-pregunta"]'); if (!n) return null; const r = n.getBoundingClientRect(); return { visible: r.top >= c.top - 1 && r.bottom <= c.bottom + 1, foco: document.activeElement === n }; });
+  ok(sv && sv.visible && sv.foco, `14c. a ${w}×${h} «Siguiente pregunta» queda a la vista y con el foco`);
+  await ctx.close();
+}
+// 14d) el HUD no parte «0 / 66» y no pierde nada a 320, 360 y 390 con 66 sellos; sin desborde con texto ×1,5 en inglés a 360
+for (const w of [320, 360, 390]) for (const lleno of [false, true]) {
+  const { ctx, pg } = await abrir(w, { alto: 700, aprende: 'es', cam: camino({ sellos: lleno ? sellosTodos() : {} }), nombre: `14d@${w}` });
+  const r = await pg.evaluate(() => { const s = document.querySelector('.cm-sellos'), lh = parseFloat(getComputedStyle(s).lineHeight) || 18; return { una: s.getBoundingClientRect().height < lh * 1.6, des: document.documentElement.scrollWidth - innerWidth }; });
+  ok(r.una && r.des <= 0, `14d. a ${w} px los sellos (${lleno ? '66' : '0'}) van en una sola línea y no hay desborde`);
+  await ctx.close();
+}
+{
+  const { ctx, pg } = await abrir(360, { alto: 640, aprende: 'en', nombre: '14d-zoom' });
+  const zoom = (f) => pg.evaluate((f) => { const els = [...document.querySelectorAll('.cm, .cm *')]; const orig = els.map((e) => parseFloat(getComputedStyle(e).fontSize)); els.forEach((e, i) => e.style.setProperty('font-size', (orig[i] * f) + 'px', 'important')); }, f);
+  const sobran = () => pg.evaluate(() => { const c = document.querySelector('.cm-hoja-cuerpo'), cr = c.getBoundingClientRect(), pad = parseFloat(getComputedStyle(c).paddingRight) || 0; const mal = []; for (const e of c.querySelectorAll('li, .cm-ficha, .cm-opcion, .cm-mision, .cm-tarjeta')) { const r = e.getBoundingClientRect(); if (r.width && r.right > cr.right - pad + 1) mal.push(String(e.className).slice(0, 16) + ' +' + Math.round(r.right - (cr.right - pad))); } return mal.slice(0, 4); });
+  await cerrarHoja(pg); await pg.click('[data-a="destinos"]'); await dormir(400); await pg.click('[data-a="armar"]'); await dormir(250); await pg.click('[data-a="v-paso2"]'); await dormir(200); await pg.click('[data-a="v-proponer"]'); await dormir(500);
+  for (const f of [1.3, 1.5]) { await zoom(f); await dormir(400); const m = await sobran(); ok(m.length === 0, `14d. «Armar mi viaje» con texto ×${f} en inglés a 360 px no se desborda${m.length ? ': ' + m.join(' | ') : ''}`); await pg.evaluate(() => document.querySelectorAll('.cm, .cm *').forEach((e) => e.style.removeProperty('font-size'))); }
+  await ctx.close();
+}
+// 14e) foco tras «Ir caminando» desde Destinos y «Todo sellado» legible y tocable; transiciones solo de transform/opacity
+{
+  const { ctx, pg } = await abrir(390, { nombre: '14e' });
+  await cerrarHoja(pg); await pg.click('[data-a="destinos"]'); await pg.waitForSelector('.cm-hoja-destinos'); await dormir(300);
+  await pg.focus('.cm-hoja [data-a="caminar"] >> nth=12'); await pg.keyboard.press('Enter'); await dormir(800);
+  ok((await activo(pg)) !== 'BODY', `14e. tras «Ir caminando» el foco queda en la interfaz (${await activo(pg)})`);
+  const tr = await pg.evaluate(() => [...document.querySelectorAll('.cm-btn, .cm-fchip, .cm-opcion, .cm-mision')].map((e) => getComputedStyle(e).transitionProperty).filter((t) => /color|all|background/.test(t)));
+  ok(tr.length === 0, `14e. los botones solo animan transform (transition-property con color/all: ${tr.length})`);
+  await ctx.close();
+  const { ctx: c2, pg: p2 } = await abrir(390, { aprende: 'es', cam: camino({ sellos: sellosTodos() }), nombre: '14e2' });
+  const b2 = await p2.evaluate(() => { const s = document.querySelector('[data-a="siguiente"]'); return { dis: s.disabled, txt: s.innerText.replace(/\s+/g, ' ').trim(), color: getComputedStyle(s).color, op: getComputedStyle(s).opacity }; });
+  ok(!b2.dis && b2.op === '1', `14e. «${b2.txt}» no es un botón desactivado con opacidad (${b2.color}, opacidad ${b2.op})`);
+  await p2.click('[data-a="siguiente"]'); await dormir(300); ok(!(await p2.evaluate(() => document.querySelector('.cm-aviso').hidden)), '14e. al tocar «Todo sellado» sale un aviso amable');
+  await c2.close();
+}
+// 14f) etiquetas de «Todo el mapa» a 390 px: ninguna zona táctil se encima con otra salvo que los pines mismos ya se encimen
+for (const sinGL of [false, true]) {
+  const { ctx, pg } = await abrir(390, { sinGL, nombre: `14f-${sinGL ? 'plano' : '3d'}` });
+  await cerrarHoja(pg); await pg.click('[data-a="mapa"]'); await dormir(2500);
+  const r = await pg.evaluate(() => {
+    const cm = document.querySelector('.cm').getBoundingClientRect(), zs = [];
+    for (const et of document.querySelectorAll('.cm3d-et, .cmp-et')) { if (et.dataset.m === '0' || et.offsetParent === null) continue; const cj = et.querySelector('[class$="-caja"]'), r = cj.getBoundingClientRect(); if (r.right < 0 || r.left > innerWidth || r.bottom < cm.top || r.top > cm.bottom) continue;
+      const q = getComputedStyle(cj, '::before'), L = parseFloat(q.left) || 0, T = parseFloat(q.top) || 0, W = parseFloat(q.width), H = parseFloat(q.height); zs.push({ zl: r.left + 1 + L, zt: r.top + 1 + T, zr: r.left + 1 + L + W, zb: r.top + 1 + T + H, vl: r.left, vt: r.top, vr: r.right, vb: r.bottom }); }
+    let malos = 0; for (let i = 0; i < zs.length; i++) for (let j = i + 1; j < zs.length; j++) { const a = zs[i], c = zs[j];
+      const toca = Math.min(a.zr, c.zr) - Math.max(a.zl, c.zl) > 2.5 && Math.min(a.zb, c.zb) - Math.max(a.zt, c.zt) > 2.5, vis = Math.min(a.vr, c.vr) - Math.max(a.vl, c.vl) > 0 && Math.min(a.vb, c.vb) - Math.max(a.vt, c.vt) > 0; if (toca && !vis) malos++; }
+    return { n: zs.length, malos };
+  });
+  ok(r.n > 0 && r.malos === 0, `14f. ${sinGL ? 'plano' : '3D'}: ${r.n} etiquetas, ${r.malos} pares de zonas táctiles encimadas sin que sus pines se toquen`);
+  await ctx.close();
+}
+// 14g) el monito queda a la vista entre las dos barras con poca altura y a 320 px de ancho (se mide con la cámara del mundo 3D)
+for (const [w, h] of [[360, 500], [844, 390], [320, 568]]) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, serviceWorkers: 'block', hasTouch: true, isMobile: w < 1000, deviceScaleFactor: 1 });
+  await ctx.route('**/js/camino/escena3d.js', async (route) => { const r = await route.fetch(); let t = await r.text(); t = t.replace('m4.multiplicar(Ps, V, vpE);', 'm4.multiplicar(Ps, V, vpE); window.__vpE = vpE; window.__JJ = J; window.__WH = [W, H];'); await route.fulfill({ response: r, body: t }); });
+  const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(`14g pageerror: ${e.message}`));
+  await pg.addInitScript(INIT); await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2800);
+  const r = await pg.evaluate(async () => {
+    const { proyectarConMatriz } = await import('/js/camino/camara.js'), out = { x: 0, y: 0, visible: false, d: 0 }, J = window.__JJ; proyectarConMatriz(window.__vpE, J.x, (J.y || 0) + 0.9, J.z, window.__WH[0], window.__WH[1], out);
+    const cm = document.querySelector('.cm').getBoundingClientRect(), cx = cm.left + out.x, cy = cm.top + out.y, caja = { l: cx - 16, r: cx + 16, t: cy - 26, b: cy + 20 }, tapa = [];
+    for (const e of document.querySelectorAll('.cm-hud .cm-btn, .cm-hud .cm-joy, .cm-hud .cm-estado')) { if (e.closest('[hidden]')) continue; const q = e.getBoundingClientRect(); if (q.width && caja.l < q.right && caja.r > q.left && caja.t < q.bottom && caja.b > q.top) tapa.push((e.dataset.a || e.className).toString().slice(0, 14)); }
+    return { tapa, entrar: !document.querySelector('[data-a="entrar"]').hidden };
+  });
+  ok(r.tapa.length === 0, `14g. a ${w}×${h} el monito queda a la vista${r.tapa.length ? ' (lo tapa: ' + r.tapa.join(', ') + ')' : ''}`);
+  await ctx.close();
+}
+
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

@@ -495,3 +495,20 @@ test('monito: sombra y partes con ids únicos', () => {
   assert.ok(m.sombra.radio > 0.1 && m.sombra.radio < 0.6);
   assert.equal(new Set(m.partes.map((p) => p.id)).size, m.partes.length);
 });
+
+test('cada lugar tiene tierra junto a su emblema (los islotes como Cozumel traen su plataforma): el monito puede pararse y caminar', () => {
+  const anillo = [[0, 1], [0.7071, 0.7071], [-0.7071, 0.7071], [1, 0], [-1, 0], [0.7071, -0.7071], [-0.7071, -0.7071], [0, -1]], pobres = [];
+  for (const p of mundo.paradas) {
+    const r = (p.radio || RADIO_PARADA) * 0.92;
+    const k = anillo.filter(([dx, dz]) => T.tierra(p.x + dx * r, p.z + dz * r)).length;
+    if (k < 3) pobres.push(`${p.id}: ${k}/8 puntos de tierra junto al emblema`);
+    assert.ok(T.tierra(p.x, p.z), `${p.id}: el centro es tierra`);
+  }
+  assert.deepEqual(pobres, []);
+  if (porId.has('cozumel')) {
+    const c = porId.get('cozumel');
+    assert.ok(T.margen(c.x, c.z) >= 0, 'margen definido');
+    assert.equal(T.estado(c.x + 0.7, c.z + 0.7) !== null || T.estado(c.x - 0.7, c.z + 0.7) !== null, true, 'la plataforma cuenta como tierra de un estado');
+    assert.equal(T.tierra(c.x + 3, c.z + 3), false, 'más allá de la plataforma sigue siendo mar');
+  }
+});

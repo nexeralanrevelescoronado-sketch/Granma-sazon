@@ -21,6 +21,7 @@ const rutas = {
   pelicula: () => import('./vistas/pelicula.js'),
   juntos: () => import('./vistas/juntos.js'),
   juegos: () => import('./vistas/juegos.js'),
+  rondas: () => import('./vistas/rondas.js'),
   regiones: () => import('./vistas/regiones.js'),
   loteria: () => import('./vistas/loteria.js'),
   consejos: () => import('./vistas/consejos.js'),

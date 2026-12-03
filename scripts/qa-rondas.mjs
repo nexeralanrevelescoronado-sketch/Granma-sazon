@@ -1,0 +1,76 @@
+// QA en navegador de «Rondas»: lista, las nueve rondas, el botón de la melodía (suena una sola vez, se calla al salir), idioma, 320/390/1280 px, zonas táctiles, enlaces y consola.
+// Uso: node scripts/qa-rondas.mjs [carpeta de capturas]
+import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
+import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
+const R = join(dirname(fileURLToPath(import.meta.url)), '..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const srv = createServer((q, s) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = join(R, p); if (!existsSync(f) || !statSync(f).isFile()) { s.statusCode = 404; return s.end(); } s.setHeader('Content-Type', T[extname(f)] || 'application/octet-stream'); s.end(readFileSync(f)); });
+await new Promise((r) => srv.listen(0, r));
+const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
+const carpeta = process.argv[2]; if (carpeta) mkdirSync(carpeta, { recursive: true });
+const D = JSON.parse(readFileSync(join(R, 'data/rondas.json'), 'utf8'));
+const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: true, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
+const b = await chromium.launch(), errores = [];
+const abrir = async (ctx, ruta, espera, extra) => { const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errores.push(m.text()));
+  await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado(extra)); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + ruta); await pg.waitForSelector(espera); return pg; };
+const cabe = (pg) => pg.evaluate(() => [...document.querySelectorAll('#main *')].every((x) => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= -0.5 && r.right <= innerWidth + 0.5); }));
+const chicos = (pg) => pg.evaluate(() => [...document.querySelectorAll('#main button, #main a.btn, #main a.jj-juego, #main a.btn, #main summary, #main a.volver')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.height < 44; }).map((x) => (x.textContent || '').trim().slice(0, 24)));
+// El audio se vigila desde la página: cuenta osciladores creados y reloj de programación; así se comprueba que suena una sola melodía y que se calla.
+const espiaAudio = () => { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; window.__osc = 0; window.__ctxs = 0; const crear = AC.prototype.createOscillator; AC.prototype.createOscillator = function () { window.__osc++; return crear.call(this); }; const Orig = AC; const Nuevo = function (...a) { window.__ctxs++; return new Orig(...a); }; Nuevo.prototype = Orig.prototype; window.AudioContext = Nuevo; };
+for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [1280, 800, 'escritorio']]) {
+  console.log(`— A ${ancho} px`);
+  const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/rondas', '.jj-juego');
+  ok(await pg.locator('h1').textContent() === 'Rondas y canciones de juego' && await pg.locator('.jj-juego').count() === D.rondas.length, `${nombre}: la lista trae las ${D.rondas.length} rondas`);
+  ok(await cabe(pg) && !(await chicos(pg)).length, `${nombre}: la lista no se sale y todo mide 44 px o más`);
+  if (carpeta) await pg.screenshot({ path: join(carpeta, `rondas-${nombre}-lista.png`), fullPage: true });
+  for (const r of D.rondas) {
+    await pg.goto(B + `#/rondas/${r.id}`); await pg.waitForFunction((n) => document.querySelector('.jc-ficha') && document.querySelector('h1')?.textContent.includes(n), r.nombre.es);
+    const h = await pg.locator('h1').textContent(), cuerpo = await pg.locator('.jc-ficha').textContent(), lineas = await pg.locator('.jc-ficha .rr-es').allTextContents();
+    ok(h.includes(r.nombre.es) && lineas.length === r.letra.length && r.letra.every((l, i) => lineas[i] === l.es) && r.pasos.every((p) => cuerpo.includes(p.es)) && r.variantes.every((v) => cuerpo.includes(v.nombre.es)) && cuerpo.includes(r.cuidado.es) && cuerpo.includes(r.origen.es), `${nombre}: ${r.id}: la letra renglón por renglón, los pasos, las variantes, el cuidado y de dónde viene`);
+    ok(await pg.locator('[data-tocar]').count() === 1 && await cabe(pg) && !(await chicos(pg)).length, `${nombre}: ${r.id}: un solo botón de melodía, nada se sale y todo mide 44 px o más`);
+  }
+  await pg.goto(B + '#/rondas/remendin'); await pg.waitForSelector('.jc-ficha');
+  await pg.click('.jc-otro summary'); ok((await pg.locator('.jc-otro [lang="en"] > p strong').first().textContent()) === 'Remendín' && (await pg.locator('.jc-otro').textContent()).includes('What the words say') && await cabe(pg), `${nombre}: «Verlo en inglés» abre la ronda en inglés con lo que dice la letra`);
+  ok(await pg.locator('.jc-otro .rr-es').count() === 0 && await pg.locator('.jc-otro .rr-trad li').count() === D.rondas.find((x) => x.id === 'remendin').letra.length && await pg.locator('h2').count() === await pg.locator('.jc-ficha h2').count(), `${nombre}: el desplegable no repite la letra ni agrega otro h2`);
+  if (carpeta) await pg.screenshot({ path: join(carpeta, `rondas-${nombre}-remendin.png`), fullPage: true });
+  await pg.click('a[href="#/rondas/aserrin-aserran"]'); await pg.waitForFunction(() => document.querySelector('h1')?.textContent.includes('Aserrín')).catch(() => {}); ok((await pg.locator('h1').textContent()).includes('Aserrín'), `${nombre}: «siguiente ronda» da la vuelta a la primera`);
+  await pg.click('a[href="#/juntos"]'); await pg.waitForSelector('[data-mesa]'); ok(await pg.locator('.jj-juego[href="#/rondas"]').count() === 1, `${nombre}: de la ronda se vuelve a «Jugar juntos», que tiene su entrada a las rondas`);
+  await pg.click('.jj-juego[href="#/rondas"]'); await pg.waitForSelector('.jj-juego[href="#/rondas/aserrin-aserran"]'); ok(true, `${nombre}: y de ahí se llega a la lista`);
+  await pg.goto(B + '#/rondas/no-existe'); await pg.waitForSelector('.jj-juego'); ok(await pg.locator('.jj-juego').count() === D.rondas.length, `${nombre}: una ronda que no existe muestra la lista (no un error)`);
+  await ctx.close();
+}
+{ console.log('— El sonido');
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.addInitScript(espiaAudio);
+  const pg = await abrir(ctx, '#/rondas/que-llueva', '[data-tocar]'), boton = pg.locator('[data-tocar]');
+  ok((await boton.getAttribute('data-suena')) === 'false' && (await boton.textContent()).includes('Escuchar la melodía'), 'el botón empieza en «Escuchar la melodía», sin sonar');
+  ok(await pg.evaluate(() => window.__osc === 0), 'al abrir la ronda no suena nada solo');
+  await boton.click(); await pg.waitForTimeout(700);
+  const suena = await pg.evaluate(() => window.__osc);
+  ok((await boton.getAttribute('data-suena')) === 'true' && (await boton.textContent()).includes('Parar la melodía') && suena > 3, `al tocar el botón suena la melodía (${suena} notas) y el botón dice «Parar la melodía»`);
+  ok(await pg.evaluate(() => window.__ctxs <= 1), 'hay un solo contexto de audio en toda la app');
+  await boton.click(); const n1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(600); const n2 = await pg.evaluate(() => window.__osc);
+  ok((await boton.getAttribute('data-suena')) === 'false' && n2 - n1 <= 1, `al parar ya no se programan notas nuevas (${n2 - n1} después)`);
+  await boton.click(); await pg.waitForTimeout(400); await pg.goto(B + '#/rondas'); await pg.waitForSelector('.jj-juego'); const a1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(700); const a2 = await pg.evaluate(() => window.__osc);
+  ok(a2 - a1 <= 1, `al salir de la ronda la melodía se calla (${a2 - a1} notas después)`);
+  await pg.goto(B + '#/rondas/zapatito-blanco'); await pg.waitForSelector('[data-tocar]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(300); await pg.goto(B + '#/rondas/el-lobo'); await pg.waitForSelector('[data-tocar]');
+  const b1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(700); const b2 = await pg.evaluate(() => window.__osc);
+  ok(b2 - b1 <= 1 && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'al pasar a otra ronda no sigue la anterior ni empieza sola la nueva');
+  await ctx.close(); }
+{ console.log('— Sin audio y con «reducir movimiento»');
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
+  const pg = await abrir(ctx, '#/rondas/acitron', '[data-tocar]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(200);
+  ok((await pg.locator('[data-aviso]').textContent()).includes('no puede tocar') && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'si el teléfono no puede sonar, la pantalla lo dice y la letra sigue ahí');
+  ok(await pg.evaluate(() => [...document.querySelectorAll('#main *')].every((x) => { const c = getComputedStyle(x); return parseFloat(c.animationDuration) === 0 || c.animationName === 'none'; })), 'la pantalla no trae animaciones propias');
+  await ctx.close(); }
+{ console.log('— Con el sonido de la app apagado (🔇)');
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.addInitScript(espiaAudio);
+  const pg = await abrir(ctx, '#/rondas/acitron', '[data-tocar]', { ajustes: { sonido: false, voz: false, vozV: 2 } }); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);
+  ok(await pg.evaluate(() => window.__osc === 0) && (await pg.locator('[data-aviso]').textContent()).includes('sonido de la app apagado') && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'con el sonido apagado no suena nada y la pantalla dice por qué');
+  await ctx.close(); }
+{ console.log('— En inglés');
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/rondas/dona-blanca', '.jc-ficha', { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-11-28', trato: 'mijo', idioma: 'en' } });
+  const r = D.rondas.find((x) => x.id === 'dona-blanca'), texto = await pg.locator('.jc-ficha').textContent();
+  ok(texto.includes('How to play') && texto.includes(r.pasos[0].en) && texto.includes(r.letra[0].en) && (await pg.locator('.jc-ficha .rr-es').first().textContent()) === r.letra[0].es && (await pg.locator('[data-tocar]').textContent()).includes('Hear the tune'), 'en inglés: la letra sigue en español, con su traducción debajo, y el resto en inglés');
+  await ctx.close(); }
+ok(!errores.length, `sin errores de consola${errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''}`);
+await b.close(); srv.close();
+if (fallas.length) { console.error(`\n✘ ${fallas.length} falla(s) en «Rondas»`); process.exit(1); } console.log('\n✔ «Rondas» funciona en navegador real');

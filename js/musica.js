@@ -108,7 +108,7 @@ export function pico(tonada) {
 // El bajo es diente de sierra: sus armónicos (170 a 900 Hz) sí se oyen en la bocina chica de un teléfono; un triángulo grave casi no.
 export const MAESTRO = 2;   // volumen general: el pico de la mezcla queda entre 0.45 y 0.75 (antes sonaba muy bajito); un limitador cuida lo demás
 const VOCES = { trompeta: ['sawtooth', 0.085, 0.02, false, 2400], violin: ['sawtooth', 0.07, 0.06, false, 1800], acordeon: ['square', 0.05, 0.02, false, 2000], arpa: ['triangle', 0.13, 0.005, true, 5000], bajo: ['sawtooth', 0.11, 0.01, true, 1200], acorde: ['triangle', 0.045, 0.005, true, 3000] };
-let salida = null, reloj = null, fin = 0;
+let salida = null, reloj = null, fin = 0, pendiente = null;
 /** ¿Hay música sonando? */
 export const sonando = () => !!reloj;
 /** Empieza a tocar la tonada en vuelta, con un fundido de entrada. Hay que llamarla desde un toque de la persona (los teléfonos no dejan sonar sin eso).
@@ -140,7 +140,8 @@ export function tocar(tonada, { entrada = 0.25, volumen = 1 } = {}) {
 export function parar({ salida: seg = 0.12 } = {}) {
   if (reloj) { clearInterval(reloj); reloj = null; }
   clearTimeout(fin);
-  if (salida) { const s = salida; salida = null; const ms = fundido(s, 0.0001, seg); fin = setTimeout(() => soltar(s), ms + 350); }
+  if (pendiente) { soltar(pendiente); pendiente = null; }      // tocar→parar→tocar rápido: el canal que se estaba apagando se libera ya (antes se perdía su aviso y quedaba colgado)
+  if (salida) { const s = salida; salida = null; pendiente = s; const ms = fundido(s, 0.0001, seg); fin = setTimeout(() => { if (pendiente === s) { pendiente = null; soltar(s); } }, ms + 350); }
 }
 
 /** Registro de créditos de la música: de dónde sale cada tonada y su estatus legal. Lo muestra el perfil y lo vigila una prueba. */

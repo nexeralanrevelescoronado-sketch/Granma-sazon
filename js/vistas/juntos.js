@@ -17,6 +17,7 @@ import { reaccion } from '../../assets/animaciones/personajes.js';
 /** Lo que ya se puede jugar en grupo con la app (las rondas y los juegos de patio se suman a esta lista). */
 export const JUEGOS = [
   { href: '#/juegos', icono: '🪀', es: 'Juegos de la calle', en: 'Street games', de: { es: 'Escondidillas, bote pateado, canicas, trompo, las traes y la rayuela: cómo se juegan, con el recuerdo de Granma.', en: 'Hide and seek, kick the can, marbles, spinning top, tag and la rayuela: how they are played, with Granma\'s memories.' } },
+  { href: '#/rondas', icono: '🎶', es: 'Rondas y canciones de juego', en: 'Singing games', de: { es: 'La letra de siempre, cómo se juegan y una melodía de Granma Sazón para cantarlas juntos.', en: 'The words everyone knows, how they are played and a Granma Sazón tune to sing them together.' } },
   { href: '#/loteria', icono: '🎴', es: 'Lotería en familia', en: 'Family lotería', de: { es: 'Cada quien en su teléfono con un código, o todos mirando este.', en: 'Each on their own phone with a code, or everyone watching this one.' } },
   { href: '#/fiesta', icono: '🎺', es: 'Fiesta con mariachi', en: 'Mariachi party', de: { es: 'Pongan la música y bailen todos. Gana quien baile más chistoso.', en: 'Turn on the music and dance together. The funniest dancer wins.' } },
   { href: '#/cotorreo', icono: '😄', es: 'Cotorreo en voz alta', en: 'Jokes out loud', de: { es: 'Adivinanzas y trabalenguas, por turnos. Un punto a quien no se trabe.', en: 'Riddles and tongue twisters, taking turns. A point if you do not stumble.' } },

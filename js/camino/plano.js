@@ -138,6 +138,44 @@ export function crearRepartidor(max = 160) {
 }
 
 /**
+ * Zonas táctiles de las etiquetas sin encimarse. Cada etiqueta tiene su caja visible (`vx, vy, vw, vh` en px) y un margen táctil por lado
+ * (`zt, zr, zb, zl`): 10/6 px en un rótulo completo (`vm` = 2) y 11 px en un pin (`vm` = 1). Si dos zonas se tocan, los lados que se miran se
+ * recortan hasta la mitad del hueco que hay entre las dos cajas visibles (nunca por debajo de 0), así cada toque cae en UNA sola etiqueta; una
+ * etiqueta sin vecinos conserva su zona completa (≥ 44 px). Los márgenes salen en pasos de 2 px hacia abajo (la zona nunca crece de más y
+ * no cambia a cada cuadro). `et` = lista de etiquetas, `idx` = cuáles están colocadas (Int16Array o arreglo), `n` = cuántas. No reserva memoria.
+ */
+export function ajustarZonasTactiles(et, idx, n) {
+  for (let a = 0; a < n; a++) { const e = et[idx[a]], pin = e.vm === 1; e.zt = e.zb = pin ? 11 : 10; e.zr = e.zl = pin ? 11 : 6; }
+  for (let a = 0; a < n; a++) {
+    const A = et[idx[a]];
+    for (let b = a + 1; b < n; b++) {
+      const B = et[idx[b]];
+      const ox = Math.min(A.vx + A.vw + A.zr, B.vx + B.vw + B.zr) - Math.max(A.vx - A.zl, B.vx - B.zl);
+      const oy = Math.min(A.vy + A.vh + A.zb, B.vy + B.vh + B.zb) - Math.max(A.vy - A.zt, B.vy - B.zt);
+      if (ox <= 0 || oy <= 0) continue;
+      const gx = Math.max(A.vx - (B.vx + B.vw), B.vx - (A.vx + A.vw)), gy = Math.max(A.vy - (B.vy + B.vh), B.vy - (A.vy + A.vh));
+      if (gx >= gy) {
+        const m = Math.max(0, gx) / 2;
+        if (A.vx <= B.vx) { if (A.zr > m) A.zr = m; if (B.zl > m) B.zl = m; } else { if (B.zr > m) B.zr = m; if (A.zl > m) A.zl = m; }
+      } else {
+        const m = Math.max(0, gy) / 2;
+        if (A.vy <= B.vy) { if (A.zb > m) A.zb = m; if (B.zt > m) B.zt = m; } else { if (B.zb > m) B.zb = m; if (A.zt > m) A.zt = m; }
+      }
+    }
+  }
+  for (let a = 0; a < n; a++) {
+    const e = et[idx[a]];
+    const t = Math.floor(e.zt / 2) * 2, r = Math.floor(e.zr / 2) * 2, b = Math.floor(e.zb / 2) * 2, l = Math.floor(e.zl / 2) * 2;
+    e.zt = t; e.zr = r; e.zb = b; e.zl = l;
+    if (e.zk0 !== t || e.zk1 !== r || e.zk2 !== b || e.zk3 !== l) {
+      e.zk0 = t; e.zk1 = r; e.zk2 = b; e.zk3 = l;
+      const st = e.el && e.el.style;
+      if (st) { st.setProperty('--zt', `${-t}px`); st.setProperty('--zr', `${-r}px`); st.setProperty('--zb', `${-b}px`); st.setProperty('--zl', `${-l}px`); }
+    }
+  }
+}
+
+/**
  * El mapa pequeño de «Armar mi viaje» (vista previa): los estados con sus colores, la línea del viaje en su orden y cada lugar con su número.
  * `crearMiniMapa(mapa)` arma los estados una vez y devuelve `(puntos) => svg`, con `puntos` = [{ x, z, n }] en unidades de mundo.
  */
@@ -449,6 +487,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
   // ---------------------------------------------------------------- el cuadro
   const reparto = crearRepartidor(Math.max(8, NP * 2));
   const orden = new Int16Array(Math.max(1, NP));
+  const colocadas = new Int16Array(Math.max(1, NP));
   const tmp = { x: 0, y: 0 };
   let ultTx = NaN, ultTy = NaN, ultS = NaN, ultMonoX = NaN, ultMonoY = NaN, ultVolteo = 0, ultCerca = null, cercaId = null, ultNavRef = null;
 
@@ -495,6 +534,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
       orden[j] = i;
     }
     reparto.reiniciar();
+    let nColoc = 0;
     for (let k = 0; k < nc; k++) {
       const e = et[orden[k]];
       const m = reparto.colocar(e.sx, e.sy, e.w, e.h, e.imp);
@@ -503,7 +543,9 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
       const ww = m === 2 ? e.w : 24, hh = m === 2 ? e.h : 24;
       const tx = Math.round((e.sx - ww / 2) * 2) / 2, ty = Math.round((e.sy - hh - 5) * 2) / 2;
       if (tx !== e.tx || ty !== e.ty) { e.tx = tx; e.ty = ty; e.el.style.transform = `translate(${tx}px,${ty}px)`; }
+      e.vx = tx; e.vy = ty + ((e.marcas & 4) ? -80 : 0); e.vw = ww; e.vh = hh; e.vm = m; colocadas[nColoc++] = orden[k];
     }
+    ajustarZonasTactiles(et, colocadas, nColoc); // los toques de dos etiquetas vecinas no se encimen
   }
   function ponerModo(e, m) {
     if (e.modo === m) return;

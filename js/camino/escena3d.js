@@ -26,6 +26,7 @@ import { crearRenderer, mallaSombra } from './render.js';
 import { crearCamara, proyectarConMatriz } from './camara.js';
 import { unir, transformar, teñir, toro, cilindro } from './mallas.js';
 import { u } from '../state.js';
+import { ajustarZonasTactiles } from './plano.js';
 
 // ------------------------------------------------------------------ constantes de ajuste
 const COLOR_NAVEGAR = '#ff6f59', COLOR_VIAJE = '#7a5cd6';   // cinta de «navegar» (coral) y de «Mi viaje» (violeta); la ruta es dorada
@@ -51,7 +52,7 @@ const CSS = `
 .cm3d-et{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
 .cm3d-et[data-m="0"]{display:none}
 .cm3d-caja{position:relative;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 3px;border-radius:13px;background:rgba(255,248,235,.96);color:#4A2E1B;border:1px solid rgba(74,46,27,.3);box-shadow:0 1px 0 rgba(74,46,27,.22),0 4px 10px rgba(30,20,10,.28);font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:auto;transform-origin:50% 100%}
-.cm3d-caja::before{content:"";position:absolute;inset:-10px -6px}
+.cm3d-caja::before{content:"";position:absolute;inset:var(--zt,-10px) var(--zr,-6px) var(--zb,-10px) var(--zl,-6px)}
 .cm3d-caja::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:inherit;border:inherit;border-top:0;border-left:0;transform:rotate(45deg) scale(.85);border-radius:0 0 3px 0;z-index:-1}
 .cm3d-pin{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#A8412B;color:#fff;font-size:11px;font-weight:800}
 .cm3d-destino .cm3d-pin{background:#256F69}
@@ -61,7 +62,7 @@ const CSS = `
 .cm3d-et[data-m="1"]{z-index:1}
 .cm3d-et[data-m="1"] .cm3d-nom{display:none}
 .cm3d-et[data-m="1"] .cm3d-caja{padding:0;width:24px;height:24px;border-radius:50%;justify-content:center}
-.cm3d-et[data-m="1"] .cm3d-caja::before{inset:-11px}
+.cm3d-et[data-m="1"] .cm3d-caja::before{inset:var(--zt,-11px) var(--zr,-11px) var(--zb,-11px) var(--zl,-11px)}
 .cm3d-et[data-m="1"] .cm3d-caja::after{display:none}
 .cm3d-res .cm3d-caja{background:#F2A93B;border-color:#8F3A27;transform:scale(1.14)}
 .cm3d-dim{opacity:.4}
@@ -71,7 +72,7 @@ const CSS = `
 .cm3d-yo{position:absolute;left:0;top:0;width:18px;height:18px;margin:0;border-radius:50%;background:#2E8B83;border:3px solid #fff;box-shadow:0 2px 6px rgba(30,20,10,.4);pointer-events:none;will-change:transform;display:none}
 @media (prefers-reduced-motion:no-preference){
   .cm3d-et{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
-  .cm3d-caja{transition:transform 200ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
+  .cm3d-caja{transition:transform 200ms cubic-bezier(.23,1,.32,1)}
   .cm3d-et:active .cm3d-caja{transition-duration:120ms}
 }
 @media (hover:hover) and (pointer:fine){.cm3d-et:hover .cm3d-caja{transform:scale(1.06)}.cm3d-res:hover .cm3d-caja{transform:scale(1.18)}}
@@ -365,6 +366,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const Ps = new Float32Array(16), vpE = new Float32Array(16);
   const off = { x: 0, y: 0, tx: 0, ty: 0 };           // corrimiento del encuadre (en NDC) cuando una hoja tapa parte de la pantalla
   const tmpP = { x: 0, y: 0, visible: false, d: 0 }, tmpYo = { x: 0, y: 0, visible: false, d: 0 };
+  const colocadas = new Int16Array(Math.max(1, NP));
   const orden = new Int16Array(Math.max(1, NP)), rx0 = new Float32Array(Math.max(1, NP)), ry0 = new Float32Array(Math.max(1, NP)), rx1 = new Float32Array(Math.max(1, NP)), ry1 = new Float32Array(Math.max(1, NP));
   const firma = new Float64Array(48);
   const firmaPrev = new Float64Array(48);
@@ -596,7 +598,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       while (j > 0 && et[orden[j - 1]].prio < e.prio) { orden[j] = orden[j - 1]; j--; }
       orden[j] = i;
     }
-    let np = 0;
+    let np = 0, nColoc = 0;
     const libre = (x0, y0, x1, y1) => { for (let q = 0; q < np; q++) if (x0 < rx1[q] && x1 > rx0[q] && y0 < ry1[q] && y1 > ry0[q]) return false; return true; };
     for (let k = 0; k < nc; k++) {
       const i = orden[k], e = et[i];
@@ -614,7 +616,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       ponerModo(e, modo);
       const tx = Math.round((e.sx - ww / 2) * 2) / 2, ty = Math.round((e.sy - hh - 5) * 2) / 2;
       if (tx !== e.tx || ty !== e.ty) { e.tx = tx; e.ty = ty; e.el.style.transform = `translate(${tx}px,${ty}px)`; }
+      e.vx = tx; e.vy = ty; e.vw = ww; e.vh = hh; e.vm = modo; colocadas[nColoc++] = i;
     }
+    ajustarZonasTactiles(et, colocadas, nColoc); // los toques de dos etiquetas vecinas no se encimen
   }
 
   function cuadro(ts) {

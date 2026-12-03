@@ -1,0 +1,627 @@
+[
+  {
+    "id": "durango",
+    "intro": {
+      "es": "Mijo, Durango es una ciudad tranquila, con plaza grande, catedral y calles con árboles. Aquí se han filmado muchas películas del oeste, porque los cerros y los llanos parecen de cine. Y cuando hace frío, nada como un caldillo calientito con tortillas.",
+      "en": "Sweetheart, Durango is a calm city with a big plaza, a cathedral and tree-lined streets. Many western movies were filmed here, because the hills and plains look like a movie set. And when it is chilly, nothing beats a steaming bowl of caldillo with tortillas."
+    },
+    "dato": {
+      "es": "Se han filmado más de cien películas en Durango, y por eso lo llaman «Tierra del Cine».",
+      "en": "More than a hundred movies have been filmed in Durango, which is why it is called the «Land of Cinema»."
+    },
+    "comer": [
+      {
+        "id": "caldillo-duranguense",
+        "nombre": { "es": "Caldillo duranguense", "en": "Durango-style caldillo" },
+        "receta": "caldillo-duranguense",
+        "que": {
+          "es": "Caldo de res con papa, jitomate y chile pasado; sale humeante y se come con tortillas.",
+          "en": "Beef broth with potato, tomato and chile pasado, a roasted, sun-dried green chile."
+        },
+        "emoji": "🍲"
+      },
+      {
+        "id": "patoles",
+        "nombre": { "es": "Patoles", "en": "Patoles (white bean broth)" },
+        "receta": "patoles",
+        "que": {
+          "es": "Caldo de frijol blanco grande con chorizo y tocino; los chiles en vinagre van aparte.",
+          "en": "Large white bean broth with chorizo and bacon; the pickled chiles come on the side."
+        },
+        "emoji": "🥣"
+      },
+      {
+        "id": "ate-de-membrillo",
+        "nombre": { "es": "Ate de membrillo", "en": "Quince paste (ate de membrillo)" },
+        "receta": "ate-de-membrillo",
+        "que": {
+          "es": "Dulce firme de membrillo cocido con azúcar; se corta en rebanadas y va bien con queso fresco.",
+          "en": "A firm sweet of quince cooked with sugar; cut in slices, it is tasty with fresh cheese."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "duranguense",
+        "sig": { "es": "De Durango.", "en": "From Durango." },
+        "uso": {
+          "es": "Se dice de las personas y las cosas de Durango; también se oye «durangueño».",
+          "en": "Said of the people and things of Durango; you will also hear «durangueño»."
+        },
+        "ejemplo": {
+          "es": "Mi abuela es duranguense y cocina riquísimo.",
+          "en": "My grandmother is from Durango and she cooks wonderfully."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "chile pasado",
+        "sig": {
+          "es": "Chile verde asado, pelado y secado al sol.",
+          "en": "Green chile that is roasted, peeled and dried in the sun."
+        },
+        "uso": {
+          "es": "Así se guarda el chile para todo el año; se usa en guisos como el caldillo y es típico de Durango y Chihuahua.",
+          "en": "It is how chile is kept for the whole year; it goes into stews like caldillo and is typical of Durango and Chihuahua."
+        },
+        "ejemplo": {
+          "es": "El caldillo lleva chile pasado y huele riquísimo.",
+          "en": "The caldillo has chile pasado in it and smells wonderful."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "patol",
+        "sig": {
+          "es": "Un frijol blanco y grande.",
+          "en": "A large white bean."
+        },
+        "uso": {
+          "es": "En Durango y Chihuahua así se llama a ese frijol; con él se hace el caldo de patoles para las fiestas.",
+          "en": "In Durango and Chihuahua that is the name of this bean; it makes the patoles broth served at celebrations."
+        },
+        "ejemplo": {
+          "es": "Este caldo se hace con patol, un frijol blanco y grande.",
+          "en": "This broth is made with patol, a large white bean."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "mexiquillo",
+        "nombre": { "es": "Parque Natural Mexiquillo", "en": "Mexiquillo Natural Park" },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Bosque de pinos en la Sierra Madre, con rocas de formas curiosas, barrancas y una cascada.",
+          "en": "A pine forest in the Sierra Madre, with oddly shaped rocks, ravines and a waterfall."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "la-michilia",
+        "nombre": { "es": "Reserva de la Biosfera La Michilía", "en": "La Michilía Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Bosque de pino y encino en el sur del estado, hogar de venados, pumas y águilas reales.",
+          "en": "Pine and oak forest in the south of the state, home to deer, pumas and golden eagles."
+        },
+        "emoji": "🦌"
+      },
+      {
+        "id": "mapimi-reserva",
+        "nombre": { "es": "Reserva de la Biosfera de Mapimí", "en": "Mapimí Biosphere Reserve" },
+        "tipo": "desierto",
+        "desc": {
+          "es": "Desierto chihuahuense con dunas, una laguna salada y una sierra; cuida plantas y animales delicados.",
+          "en": "Chihuahuan desert with dunes, a salt lagoon and a mountain range; it protects delicate plants and animals."
+        },
+        "emoji": "🌵"
+      }
+    ]
+  },
+  {
+    "id": "torreon",
+    "intro": {
+      "es": "Mijo, Torreón está en pleno desierto de La Laguna, donde el sol pega fuerte y el cielo se ve enorme. Aquí se cocina para muchos: con un disco grande de metal sobre el fuego sale la discada, y en la mesa siempre cabe uno más. Ven, que te toca probar.",
+      "en": "Sweetheart, Torreón sits in the middle of the La Laguna desert, where the sun hits hard and the sky looks huge. Here people cook for many: a big metal disc over the fire makes the discada, and there is always room for one more at the table. Come on, it is your turn to taste."
+    },
+    "dato": {
+      "es": "Torreón nació en 1893 y es la ciudad más grande de La Laguna, una región entre Coahuila y Durango.",
+      "en": "Torreón was founded in 1893 and is the biggest city of La Laguna, a region between Coahuila and Durango."
+    },
+    "comer": [
+      {
+        "id": "discada",
+        "nombre": { "es": "Discada lagunera", "en": "Discada from La Laguna" },
+        "receta": "discada",
+        "que": {
+          "es": "Varias carnes con cebolla, jitomate y chile, guisadas juntas en un disco grande de metal.",
+          "en": "Several meats with onion, tomato and chile, cooked together on a big metal disc."
+        },
+        "emoji": "🥩"
+      },
+      {
+        "id": "gorditas-laguneras",
+        "nombre": { "es": "Gorditas de cocedor", "en": "Cocedor gorditas" },
+        "receta": "gorditas-laguneras",
+        "que": {
+          "es": "Tortillas gruesas de maíz rellenas de guiso, horneadas en un horno de adobe llamado cocedor.",
+          "en": "Thick corn tortillas stuffed with a stew, baked in an adobe oven called a cocedor."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "rollos-de-membrillo",
+        "nombre": { "es": "Rollos de membrillo con nuez", "en": "Quince and pecan rolls" },
+        "receta": "rollos-de-membrillo",
+        "que": {
+          "es": "Pasta de membrillo enrollada con nuez picada y cortada en rebanadas, como un tronquito dulce.",
+          "en": "Quince paste rolled up with chopped pecans and cut in slices, like a little sweet log."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "lagunero",
+        "sig": {
+          "es": "De La Laguna, la región de Torreón, Gómez Palacio y Lerdo.",
+          "en": "From La Laguna, the region of Torreón, Gómez Palacio and Lerdo."
+        },
+        "uso": {
+          "es": "Se dice de la gente, la comida y las costumbres de esa región: gente lagunera, gorditas laguneras.",
+          "en": "Said of the people, food and customs of that region: gente lagunera, gorditas laguneras."
+        },
+        "ejemplo": {
+          "es": "Mi amigo es lagunero y vive en Torreón.",
+          "en": "My friend is from La Laguna and lives in Torreón."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "reborujado",
+        "sig": {
+          "es": "Revuelto o enredado.",
+          "en": "Mixed up or tangled."
+        },
+        "uso": {
+          "es": "Se dice de cosas desordenadas o de una explicación difícil de seguir; se oye en La Laguna y en Durango.",
+          "en": "Said of messy things or of an explanation that is hard to follow; heard in La Laguna and in Durango."
+        },
+        "ejemplo": {
+          "es": "Dejé el cajón de los calcetines todo reborujado.",
+          "en": "I left the sock drawer all mixed up."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "cocedor",
+        "sig": {
+          "es": "Horno de adobe donde se hornean gorditas y panes.",
+          "en": "Adobe oven where gorditas and breads are baked."
+        },
+        "uso": {
+          "es": "Las gorditas hechas allí se llaman «de cocedor» y se venden más cuando hace frío porque salen calientitas.",
+          "en": "Gorditas made there are called «de cocedor» and sell more when it is cold because they come out nice and hot."
+        },
+        "ejemplo": {
+          "es": "Compramos gorditas de cocedor para el desayuno.",
+          "en": "We bought cocedor gorditas for breakfast."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "dunas-de-bilbao",
+        "nombre": { "es": "Dunas de Bilbao", "en": "Bilbao Dunes" },
+        "tipo": "duna",
+        "desc": {
+          "es": "Grandes dunas de arena en pleno desierto de Coahuila, cerca de Viesca y de Torreón.",
+          "en": "Big sand dunes in the middle of the Coahuila desert, near Viesca and Torreón."
+        },
+        "emoji": "🏜️"
+      },
+      {
+        "id": "canon-de-fernandez",
+        "nombre": { "es": "Parque Estatal Cañón de Fernández", "en": "Cañón de Fernández State Park" },
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón del río Nazas, en Durango, con ahuehuetes muy viejos y más de 220 tipos de aves.",
+          "en": "A canyon of the Nazas River, in Durango, with very old ahuehuete trees and more than 220 kinds of birds."
+        },
+        "emoji": "🌳"
+      },
+      {
+        "id": "cuatrocienegas",
+        "nombre": {
+          "es": "Área de Protección de Flora y Fauna Cuatrociénegas",
+          "en": "Cuatrociénegas Flora and Fauna Protection Area"
+        },
+        "tipo": "humedal",
+        "desc": {
+          "es": "Pozas azules en medio del desierto, con tortugas y peces que no viven en ningún otro lugar.",
+          "en": "Blue pools in the middle of the desert, with turtles and fish that live nowhere else."
+        },
+        "emoji": "💧"
+      }
+    ]
+  },
+  {
+    "id": "monterrey",
+    "intro": {
+      "es": "Mijo, en Monterrey te recibe el Cerro de la Silla, una montaña con forma de silla de montar, y otros cerros rodean la ciudad. El domingo se junta la familia a comer cabrito, y de postre hay glorias de Linares.",
+      "en": "Dear, in Monterrey the Cerro de la Silla greets you, a mountain shaped like a saddle, and more hills surround the city. On Sundays the family gathers to eat cabrito, and for dessert there are glorias from Linares."
+    },
+    "dato": {
+      "es": "Monterrey se fundó en 1596, y el Cerro de la Silla, con forma de silla de montar, es uno de sus símbolos.",
+      "en": "Monterrey was founded in 1596, and the Cerro de la Silla, shaped like a saddle, is one of its symbols."
+    },
+    "comer": [
+      {
+        "id": "cabrito",
+        "nombre": { "es": "Cabrito", "en": "Cabrito (roasted kid goat)" },
+        "receta": "cabrito-al-horno",
+        "que": {
+          "es": "Cría de cabra asada despacito hasta quedar suave; se sirve con tortillas de harina y frijoles.",
+          "en": "Young goat roasted slowly until tender; served with flour tortillas and beans."
+        },
+        "emoji": "🥩"
+      },
+      {
+        "id": "machacado-con-huevo",
+        "nombre": { "es": "Machacado con huevo", "en": "Machacado with eggs" },
+        "receta": "machacado-con-huevo",
+        "que": {
+          "es": "Desayuno de carne seca deshebrada, guisada con huevo, jitomate y cebolla; va en tortilla de harina.",
+          "en": "A breakfast of shredded dried beef stewed with egg, tomato and onion; eaten in a flour tortilla."
+        },
+        "emoji": "🍳"
+      },
+      {
+        "id": "glorias-de-linares",
+        "nombre": { "es": "Glorias de Linares", "en": "Glorias de Linares (burnt milk candies)" },
+        "receta": "glorias-de-linares",
+        "que": {
+          "es": "Dulces redonditos de leche quemada con nuez, cremosos por dentro, de Linares, Nuevo León.",
+          "en": "Small round candies of burnt milk and pecans, creamy inside, from Linares, Nuevo León."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "regio",
+        "sig": {
+          "es": "Persona de Monterrey; también se dice «regiomontano».",
+          "en": "A person from Monterrey; «regiomontano» is also used."
+        },
+        "uso": {
+          "es": "Así se llaman con cariño las personas de Monterrey, y también sus cosas: comida regia, ciudad regia.",
+          "en": "It is the friendly word for people from Monterrey, and for their things too."
+        },
+        "ejemplo": {
+          "es": "Mi primo es regio y vive junto al Cerro de la Silla.",
+          "en": "My cousin is from Monterrey and lives next to the Cerro de la Silla."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "¿Jalas?",
+        "sig": {
+          "es": "¿Vienes? ¿Te animas a ir?",
+          "en": "Are you coming? Do you want to go?"
+        },
+        "uso": {
+          "es": "Es la forma de invitar a alguien a un paseo o a un plan; se oye mucho en Monterrey y en el norte.",
+          "en": "It is how you invite someone along to an outing or a plan; heard a lot in Monterrey and the north."
+        },
+        "ejemplo": {
+          "es": "Voy al parque a jugar, ¿jalas?",
+          "en": "I am going to the park to play, are you coming?"
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "sobres",
+        "sig": {
+          "es": "Sí, está bien, de acuerdo.",
+          "en": "Yes, okay, sounds good."
+        },
+        "uso": {
+          "es": "Se responde cuando aceptas una invitación o un plan; es una palabra muy norteña y de amigos.",
+          "en": "You answer it when you accept an invitation or a plan; it is a very northern, friendly word."
+        },
+        "ejemplo": {
+          "es": "¿Vamos por una nieve? ¡Sobres, vamos!",
+          "en": "Shall we get ice cream? Sure, let us go!"
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cola-de-caballo",
+        "nombre": { "es": "Cascada Cola de Caballo", "en": "Cola de Caballo Waterfall" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascada de unos 25 metros en Santiago, Nuevo León, entre bosques de pino y encino; se llega por un sendero.",
+          "en": "A waterfall of about 25 meters in Santiago, Nuevo León, among pine and oak forests; reached by a trail."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "canon-de-la-huasteca",
+        "nombre": { "es": "Cañón de La Huasteca", "en": "La Huasteca Canyon" },
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón de paredes altas de roca en Santa Catarina, muy querido por quienes caminan y escalan.",
+          "en": "A canyon of tall rock walls in Santa Catarina, much loved by hikers and climbers."
+        },
+        "emoji": "🏔️"
+      },
+      {
+        "id": "grutas-de-garcia",
+        "nombre": { "es": "Grutas de García", "en": "García Caves" },
+        "tipo": "cueva",
+        "desc": {
+          "es": "Cuevas con formaciones de piedra que suben del suelo; se descubrieron en 1843, en García, Nuevo León.",
+          "en": "Caves with stone formations rising from the floor; discovered in 1843, in García, Nuevo León."
+        },
+        "emoji": "🦇"
+      }
+    ]
+  },
+  {
+    "id": "san-luis-potosi",
+    "intro": {
+      "es": "Mijo, Ciudad Valles está en la Huasteca potosina, una tierra verde y húmeda donde el agua cae en cascadas turquesa. Allí la música se baila en tarima y los tamales pueden ser tan grandes que alcanzan para toda una fiesta. Prepárate para mojarte los pies de pura alegría.",
+      "en": "Sweetheart, Ciudad Valles is in the Huasteca of San Luis Potosí, a green and humid land where water pours down in turquoise waterfalls. There the music is danced on a wooden stage and the tamales can be so big they feed a whole party. Get ready to splash your feet with joy."
+    },
+    "dato": {
+      "es": "La cascada de Tamul cae 105 metros: es la más alta del estado de San Luis Potosí.",
+      "en": "The Tamul waterfall drops 105 meters, the tallest in the state of San Luis Potosí."
+    },
+    "comer": [
+      {
+        "id": "zacahuil",
+        "nombre": { "es": "Zacahuil", "en": "Zacahuil (giant tamal)" },
+        "receta": null,
+        "que": {
+          "es": "Tamal gigante de maíz que se prepara para las fiestas y alcanza para muchísima gente.",
+          "en": "A giant corn tamal made for celebrations, big enough to feed lots of people."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "bocoles",
+        "nombre": { "es": "Bocoles", "en": "Bocoles (filled corn cakes)" },
+        "receta": null,
+        "que": {
+          "es": "Tortitas gruesas de masa de maíz, cocidas en comal y rellenas de frijol, queso o carne.",
+          "en": "Thick little corn-dough cakes cooked on a comal and filled with beans, cheese or meat."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "enchiladas-potosinas",
+        "nombre": { "es": "Enchiladas potosinas", "en": "Potosino enchiladas" },
+        "receta": null,
+        "que": {
+          "es": "Tortillas de masa con chile, rellenas de queso fresco y doradas; son un platillo insignia del estado.",
+          "en": "Chile-tinted masa tortillas filled with fresh cheese and fried golden; a signature dish of the state."
+        },
+        "emoji": "🧀"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "huasteco",
+        "sig": {
+          "es": "De la Huasteca, una región verde del oriente de México (la mujer: «huasteca»).",
+          "en": "From the Huasteca, a green region of eastern Mexico («huasteca» for a woman or girl)."
+        },
+        "uso": {
+          "es": "Se dice de la gente, la comida y la música de esa región; Ciudad Valles está en la Huasteca potosina.",
+          "en": "Said of the people, food and music of that region; Ciudad Valles is in the Huasteca of San Luis Potosí."
+        },
+        "ejemplo": {
+          "es": "Probé un zacahuil huasteco enorme en el mercado.",
+          "en": "I tried a huge Huasteca-style zacahuil at the market."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "huapango",
+        "sig": {
+          "es": "Música y baile tradicional de la Huasteca, con violín y guitarras.",
+          "en": "Traditional music and dance of the Huasteca, with violin and guitars."
+        },
+        "uso": {
+          "es": "Se baila en las fiestas del campo, sobre una tarima de madera, y se oyen voces muy agudas; también se llama «son huasteco».",
+          "en": "It is danced at country parties, on a wooden platform, with very high voices; it is also called «son huasteco»."
+        },
+        "ejemplo": {
+          "es": "En la fiesta bailamos un huapango con violín.",
+          "en": "At the party we danced a huapango with a violin."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "potosino",
+        "sig": {
+          "es": "De San Luis Potosí.",
+          "en": "From San Luis Potosí."
+        },
+        "uso": {
+          "es": "Se dice de las personas y las cosas del estado de San Luis Potosí: gente potosina, comida potosina.",
+          "en": "Said of the people and things of the state of San Luis Potosí."
+        },
+        "ejemplo": {
+          "es": "Mi tío es potosino y vive en Ciudad Valles.",
+          "en": "My uncle is from San Luis Potosí and lives in Ciudad Valles."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascada-de-tamul",
+        "nombre": { "es": "Cascada de Tamul", "en": "Tamul Waterfall" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Caída de 105 metros de agua turquesa, la más alta del estado; se llega en lancha por el río.",
+          "en": "A 105-meter drop of turquoise water, the tallest in the state; you get there by boat on the river."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "sotano-de-las-golondrinas",
+        "nombre": { "es": "Sótano de las Golondrinas", "en": "Cave of the Swallows" },
+        "tipo": "cueva",
+        "desc": {
+          "es": "Pozo gigante de más de 300 metros de hondo; al amanecer salen volando bandadas de vencejos y pericos.",
+          "en": "A giant pit more than 300 meters deep; at dawn flocks of swifts and parakeets fly out."
+        },
+        "emoji": "🐦"
+      },
+      {
+        "id": "cascadas-de-tamasopo",
+        "nombre": { "es": "Cascadas de Tamasopo", "en": "Tamasopo Waterfalls" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascada de unos 20 metros formada por tres caídas pequeñas, con pozas de agua y mucha selva alrededor.",
+          "en": "A waterfall of about 20 meters made of three smaller falls, with pools of water and lots of jungle around."
+        },
+        "emoji": "🌴"
+      }
+    ]
+  },
+  {
+    "id": "zacatecas",
+    "intro": {
+      "es": "Mijo, Zacatecas está en lo alto y sus edificios de cantera rosa se ven como pintados al atardecer. Aquí se camina cantando en las callejoneadas y se sube al cerro de la Bufa para ver toda la ciudad. Y en las fiestas no puede faltar el asado de boda.",
+      "en": "Dear, Zacatecas sits up high and its pink stone buildings look painted at sunset. Here people walk singing in the callejoneadas, and go up Cerro de la Bufa to see the whole city. And at parties, asado de boda is a must."
+    },
+    "dato": {
+      "es": "Zacatecas está a 2,440 metros de altura y su centro histórico es Patrimonio Mundial de la UNESCO desde 1993.",
+      "en": "Zacatecas sits 2,440 meters above sea level, and its historic center has been a UNESCO World Heritage Site since 1993."
+    },
+    "comer": [
+      {
+        "id": "asado-de-boda",
+        "nombre": { "es": "Asado de boda", "en": "Asado de boda (wedding pork stew)" },
+        "receta": "asado-de-boda",
+        "que": {
+          "es": "Cerdo en salsa roja de chiles, naranja y canela, que se sirve en las bodas y las fiestas.",
+          "en": "Pork in a red sauce of chiles, orange and cinnamon, served at weddings and parties."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "gorditas-de-horno",
+        "nombre": { "es": "Gorditas de horno", "en": "Baked gorditas" },
+        "receta": "gorditas-de-horno",
+        "que": {
+          "es": "Gorditas horneadas, rellenas de chorizo, frijoles refritos y queso derretido.",
+          "en": "Baked gorditas filled with chorizo, refried beans and melted cheese."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "enchiladas-zacatecanas",
+        "nombre": { "es": "Enchiladas zacatecanas", "en": "Zacatecas-style enchiladas" },
+        "receta": null,
+        "que": {
+          "es": "Tortillas de maíz bañadas en salsa de chile y rellenas de queso o cerdo, con papa y zanahoria al lado.",
+          "en": "Corn tortillas covered in chile sauce and filled with cheese or pork, with potato and carrot on the side."
+        },
+        "emoji": "🌶️"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "zacatecano",
+        "sig": {
+          "es": "De Zacatecas (la mujer: «zacatecana»).",
+          "en": "From Zacatecas («zacatecana» for a woman or girl)."
+        },
+        "uso": {
+          "es": "Se dice de las personas y las cosas de Zacatecas, el estado y la ciudad.",
+          "en": "Said of the people and things of Zacatecas, the state and the city."
+        },
+        "ejemplo": {
+          "es": "El asado de boda es un platillo zacatecano muy querido.",
+          "en": "Asado de boda is a much-loved dish from Zacatecas."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "callejoneada",
+        "sig": {
+          "es": "Paseo de noche por las callejuelas, con música, canto y baile.",
+          "en": "A night walk through the little alleys, with music, singing and dancing."
+        },
+        "uso": {
+          "es": "Un grupo camina detrás de una banda cantando; es una tradición muy querida en Zacatecas.",
+          "en": "A group walks behind a band, singing; it is a much-loved tradition in Zacatecas."
+        },
+        "ejemplo": {
+          "es": "Anoche fuimos a una callejoneada y cantamos mucho.",
+          "en": "Last night we went on a callejoneada and sang a lot."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "la Bufa",
+        "sig": {
+          "es": "El cerro que mira sobre la ciudad de Zacatecas y es uno de sus símbolos.",
+          "en": "The hill that watches over the city of Zacatecas and is one of its symbols."
+        },
+        "uso": {
+          "es": "Así le dicen en Zacatecas al cerro; desde arriba se ve toda la ciudad y se sube en teleférico.",
+          "en": "That is what people in Zacatecas call the hill; from the top you see the whole city, and a cable car goes up."
+        },
+        "ejemplo": {
+          "es": "Subimos al cerro de la Bufa y vimos toda la ciudad.",
+          "en": "We went up Cerro de la Bufa and saw the whole city."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "sierra-de-organos",
+        "nombre": { "es": "Parque Nacional Sierra de Órganos", "en": "Sierra de Órganos National Park" },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Altas rocas que parecen tubos de órgano, en Sombrerete; ahí viven pumas, venados y halcones.",
+          "en": "Tall rocks that look like organ pipes, in Sombrerete; pumas, deer and falcons live there."
+        },
+        "emoji": "🏔️"
+      },
+      {
+        "id": "cerro-de-la-bufa",
+        "nombre": { "es": "Cerro de la Bufa", "en": "Cerro de la Bufa" },
+        "tipo": "cerro",
+        "desc": {
+          "es": "Cerro de más de 2,600 metros sobre el nivel del mar, con un teleférico y una vista de toda Zacatecas.",
+          "en": "A hill over 2,600 meters above sea level, with a cable car and a view of all of Zacatecas."
+        },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "canon-de-juchipila",
+        "nombre": { "es": "Cañón de Juchipila", "en": "Juchipila Canyon" },
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón en el sur del estado, por donde corre el río Juchipila; es buen lugar para caminar y acampar.",
+          "en": "A canyon in the south of the state, where the Juchipila River runs; a good place to hike and camp."
+        },
+        "emoji": "🏕️"
+      }
+    ]
+  }
+]

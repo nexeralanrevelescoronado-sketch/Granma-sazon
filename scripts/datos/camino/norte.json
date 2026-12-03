@@ -1,0 +1,627 @@
+[
+  {
+    "id": "baja-california-sur",
+    "intro": {
+      "es": "Mijo, me cuentan que cada invierno las ballenas grises llegan a las lagunas de Baja California Sur a tener a sus ballenatos. La Paz es una ciudad junto a una bahía, con un malecón largo para caminar sin prisa. Ven, que aquí hasta el mar parece descansar.",
+      "en": "Dear, they tell me that every winter gray whales swim into the lagoons of Baja California Sur to have their calves. La Paz is a city beside a bay, with a long seafront promenade for walking without hurry. Come along, even the sea seems to rest here."
+    },
+    "dato": {
+      "es": "La Laguna San Ignacio forma parte del Santuario de Ballenas de El Vizcaíno, Patrimonio Mundial desde 1993.",
+      "en": "San Ignacio Lagoon is part of the El Vizcaíno Whale Sanctuary, a World Heritage site since 1993."
+    },
+    "comer": [
+      {
+        "id": "machaca-la-paz",
+        "nombre": { "es": "Machaca para el desayuno", "en": "Machaca for breakfast" },
+        "receta": "machacado-con-huevo",
+        "que": {
+          "es": "Carne de res seca y deshebrada, guisada con huevo; en La Paz es un desayuno muy común.",
+          "en": "Dried, shredded beef cooked with egg; in La Paz it is a very common breakfast."
+        },
+        "emoji": "🥩"
+      },
+      {
+        "id": "almeja-chocolata-la-paz",
+        "nombre": { "es": "Almeja chocolata", "en": "Chocolate clam" },
+        "receta": null,
+        "que": {
+          "es": "Almeja grande de concha café; la bahía de La Paz es donde más se pesca. Se come asada en su concha o gratinada.",
+          "en": "A large brown-shelled clam; La Paz Bay is where most of it is fished. It is eaten grilled in its shell or baked with a gratin."
+        },
+        "emoji": "🦪"
+      },
+      {
+        "id": "datiles-san-ignacio",
+        "nombre": { "es": "Dátiles de San Ignacio", "en": "San Ignacio dates" },
+        "receta": null,
+        "que": {
+          "es": "Fruta dulce y suave de las palmeras datileras de los oasis de la península; también se hace pan de dátil.",
+          "en": "Sweet, soft fruit from the date palms of the peninsula's oases; date bread is made from it too."
+        },
+        "emoji": "🌴"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "paceño",
+        "sig": {
+          "es": "Persona de La Paz, Baja California Sur (en femenino, «paceña»).",
+          "en": "A person from La Paz, Baja California Sur (feminine: «paceña»)."
+        },
+        "uso": {
+          "es": "Así se llama a quien nació o vive en La Paz, la capital del estado.",
+          "en": "This is what people who were born or live in La Paz, the state capital, are called."
+        },
+        "ejemplo": {
+          "es": "Mi amigo es paceño y me enseñó el malecón.",
+          "en": "My friend is from La Paz and showed me the seafront."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "coromuel",
+        "sig": {
+          "es": "Viento propio de La Paz que sopla desde la tarde y toda la noche, sobre todo en verano.",
+          "en": "A wind typical of La Paz that blows from the afternoon through the night, mostly in summer."
+        },
+        "uso": {
+          "es": "La gente de La Paz lo nombra al platicar del clima de la tarde y la noche; es un viento de esa zona.",
+          "en": "People in La Paz mention it when chatting about the evening and night weather; it is a wind of that area."
+        },
+        "ejemplo": {
+          "es": "Esta noche seguro sopla el coromuel.",
+          "en": "Tonight the coromuel will surely blow."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "sudcaliforniano",
+        "sig": {
+          "es": "Persona de Baja California Sur (en femenino, «sudcaliforniana»).",
+          "en": "A person from Baja California Sur (feminine: «sudcaliforniana»)."
+        },
+        "uso": {
+          "es": "Es la palabra para decir de dónde es la gente de ese estado, el del extremo sur de la península.",
+          "en": "It is the word for where the people of that state, at the southern end of the peninsula, are from."
+        },
+        "ejemplo": {
+          "es": "Mi abuelo es sudcaliforniano y sabe mucho de ballenas.",
+          "en": "My grandfather is from Baja California Sur and knows a lot about whales."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "playa-balandra",
+        "nombre": { "es": "Playa Balandra", "en": "Balandra Beach" },
+        "tipo": "playa",
+        "desc": {
+          "es": "Bahía de aguas bajas y color turquesa cerca de La Paz, con una roca en forma de hongo.",
+          "en": "A shallow, turquoise bay near La Paz, with a mushroom-shaped rock."
+        },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "isla-espiritu-santo",
+        "nombre": { "es": "Isla Espíritu Santo", "en": "Espíritu Santo Island" },
+        "tipo": "isla",
+        "desc": {
+          "es": "Isla del parque nacional frente a La Paz, donde se ven lobos marinos y peces de colores.",
+          "en": "A national park island off La Paz, where you can see sea lions and colorful fish."
+        },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "laguna-san-ignacio",
+        "nombre": { "es": "Laguna San Ignacio", "en": "San Ignacio Lagoon" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna donde las ballenas grises llegan a tener a sus crías en invierno, dentro de la reserva El Vizcaíno.",
+          "en": "A lagoon where gray whales come to have their calves in winter, inside the El Vizcaíno reserve."
+        },
+        "emoji": "🐋"
+      }
+    ]
+  },
+  {
+    "id": "baja-california",
+    "intro": {
+      "es": "Mijo, en Ensenada el mar hace un truco: en La Bufadora, el agua entra a una cueva y sale disparada hacia arriba como un chorro gigante. Después, nada como un taco de pescado con aguacate y salsa. Ven, lávate las manos y vamos.",
+      "en": "Dear, in Ensenada the sea does a trick: at La Bufadora, water rushes into a cave and shoots back up like a giant fountain. Afterwards, nothing beats a fish taco with avocado and salsa. Come on, wash your hands and let's go."
+    },
+    "dato": {
+      "es": "La Bufadora, cerca de Ensenada, puede lanzar el agua hasta unos 30 metros de alto cuando las olas empujan aire y agua dentro de una cueva.",
+      "en": "La Bufadora, near Ensenada, can shoot water up to about 30 meters high when waves push air and water into a sea cave."
+    },
+    "comer": [
+      {
+        "id": "tacos-de-pescado-baja",
+        "nombre": { "es": "Tacos de pescado estilo Baja", "en": "Baja-style fish tacos" },
+        "receta": null,
+        "que": {
+          "es": "Pescado en tortilla con col, salsa y aguacate; un clásico de Ensenada y de toda Baja California.",
+          "en": "Fish in a tortilla with cabbage, salsa and avocado; a classic of Ensenada and all of Baja California."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "ceviche-ensenada",
+        "nombre": { "es": "Ceviche en tostada", "en": "Ceviche on a tostada" },
+        "receta": null,
+        "que": {
+          "es": "Pescado o camarón en cubitos curado en limón, con cebolla, tomate y cilantro, en tostada; va crudo: lo prepara un adulto.",
+          "en": "Fish or shrimp in small cubes cured in lime, with onion, tomato and cilantro, on a tostada; it is raw, so an adult prepares it."
+        },
+        "emoji": "🥗"
+      },
+      {
+        "id": "langosta-puerto-nuevo",
+        "nombre": { "es": "Langosta estilo Puerto Nuevo", "en": "Puerto Nuevo-style lobster" },
+        "receta": null,
+        "que": {
+          "es": "Langosta que se prepara en Puerto Nuevo, pueblo de pescadores cerca de Rosarito, con arroz, frijoles y tortillas de harina.",
+          "en": "Lobster as prepared in Puerto Nuevo, a fishing village near Rosarito, with rice, beans and flour tortillas."
+        },
+        "emoji": "🦞"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "ensenadense",
+        "sig": {
+          "es": "Persona de Ensenada, Baja California.",
+          "en": "A person from Ensenada, Baja California."
+        },
+        "uso": {
+          "es": "Así se llama a quien nació o vive en Ensenada; se dice igual para hombres y para mujeres.",
+          "en": "This is what people born in or living in Ensenada are called; it is the same for men and women."
+        },
+        "ejemplo": {
+          "es": "Mi tía es ensenadense y siempre nos lleva a La Bufadora.",
+          "en": "My aunt is from Ensenada and always takes us to La Bufadora."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "La Bufadora",
+        "sig": {
+          "es": "El nombre del chorro de mar que sale disparado de una cueva cerca de Ensenada.",
+          "en": "The name of the sea spout that shoots up from a cave near Ensenada."
+        },
+        "uso": {
+          "es": "Es el nombre con que la gente de Ensenada llama a este lugar y a su chorro de agua.",
+          "en": "It is the name people in Ensenada use for this place and for its spout of water."
+        },
+        "ejemplo": {
+          "es": "Hoy vamos a ver La Bufadora.",
+          "en": "Today we are going to see La Bufadora."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "cachanilla",
+        "sig": {
+          "es": "Persona de Mexicali; el nombre viene de una planta del valle.",
+          "en": "A person from Mexicali; the name comes from a plant of the valley."
+        },
+        "uso": {
+          "es": "Es la forma popular de llamar a la gente de Mexicali, la capital del estado; la oficial es «mexicalense».",
+          "en": "It is the popular way to call the people of Mexicali, the state capital; the official one is «mexicalense»."
+        },
+        "ejemplo": {
+          "es": "Mi prima es cachanilla y nos lleva a conocer su ciudad.",
+          "en": "My cousin is from Mexicali and takes us to see her city."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "la-bufadora",
+        "nombre": { "es": "La Bufadora", "en": "La Bufadora (the blowhole)" },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Chorro de mar que sale disparado de una cueva cuando las olas empujan el aire; está en la península de Punta Banda.",
+          "en": "A spout of sea water that shoots out of a cave when waves push the air; it is on the Punta Banda peninsula."
+        },
+        "emoji": "🌊"
+      },
+      {
+        "id": "parque-constitucion-1857",
+        "nombre": { "es": "Parque Nacional Constitución de 1857", "en": "Constitución de 1857 National Park" },
+        "tipo": "bosque",
+        "desc": {
+          "es": "Bosque de pinos en la Sierra de Juárez, con la Laguna Hanson, un lago de montaña a unos 1,600 metros de altura.",
+          "en": "A pine forest in the Sierra de Juárez, with Laguna Hanson, a mountain lake about 1,600 meters high."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "valle-de-los-cirios",
+        "nombre": { "es": "Área de Protección de Flora y Fauna Valle de los Cirios", "en": "Valle de los Cirios Flora and Fauna Protection Area" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Enorme área de desierto con cirios, árboles altos y delgados, y muchos cactus; llega al Pacífico y al Golfo de California.",
+          "en": "A huge desert area with cirio trees, tall and thin, and many cacti; it reaches the Pacific and the Gulf of California."
+        },
+        "emoji": "🌵"
+      }
+    ]
+  },
+  {
+    "id": "sonora",
+    "intro": {
+      "es": "Mijo, a Hermosillo le dicen «la ciudad del sol», y en el desierto de Sonora crece el saguaro, un cactus tan alto que parece saludar con sus brazos. Allá se comen tortillas de harina grandotas y unas coyotas dulces. Ven, ponte tu sombrero y vamos.",
+      "en": "Dear, Hermosillo is called \"the city of the sun\", and in the Sonoran Desert grows the saguaro, a cactus so tall it seems to wave with its arms. There they eat big flour tortillas and sweet coyotas. Come on, put on your hat and let's go."
+    },
+    "dato": {
+      "es": "El saguaro crece de forma natural solo en el Desierto de Sonora y suele vivir más de 150 años; sus primeros brazos tardan décadas en salir.",
+      "en": "The saguaro grows naturally only in the Sonoran Desert and often lives over 150 years; its first arms take decades to appear."
+    },
+    "comer": [
+      {
+        "id": "carne-asada-sonorense",
+        "nombre": { "es": "Carne asada sonorense", "en": "Sonoran carne asada" },
+        "receta": null,
+        "que": {
+          "es": "Carne de res asada a las brasas y picadita, que se come en tacos con tortilla de harina.",
+          "en": "Beef grilled over coals and chopped small, eaten in tacos with a flour tortilla."
+        },
+        "emoji": "🥩"
+      },
+      {
+        "id": "coyotas-hermosillo",
+        "nombre": { "es": "Coyotas", "en": "Coyotas (filled sweet cookies)" },
+        "receta": null,
+        "que": {
+          "es": "Galletas grandes y planas rellenas de piloncillo; nacieron en Hermosillo y se hornean hasta quedar doraditas.",
+          "en": "Large, flat cookies filled with brown sugar; they began in Hermosillo and are baked until golden."
+        },
+        "emoji": "🍪"
+      },
+      {
+        "id": "tortilla-de-harina-sonora",
+        "nombre": { "es": "Tortilla de harina grande", "en": "Big flour tortilla" },
+        "receta": null,
+        "que": {
+          "es": "Tortilla grande de harina de trigo; es un símbolo de la cocina de Sonora y muy común en la comida de todos los días.",
+          "en": "A large wheat-flour tortilla; it is a symbol of Sonoran cooking and very common in everyday meals."
+        },
+        "emoji": "🫓"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "sonorense",
+        "sig": {
+          "es": "Persona de Sonora.",
+          "en": "A person from Sonora."
+        },
+        "uso": {
+          "es": "Así se llama a la gente de ese estado; se dice igual para hombres y para mujeres.",
+          "en": "This is what the people of that state are called; it is the same for men and women."
+        },
+        "ejemplo": {
+          "es": "Mi amiga sonorense hace unas tortillas riquísimas.",
+          "en": "My friend from Sonora makes delicious tortillas."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "chiltepín",
+        "sig": {
+          "es": "Chile silvestre muy chiquito y picoso, que se junta en la sierra.",
+          "en": "A tiny, very spicy wild chile that is gathered in the mountains."
+        },
+        "uso": {
+          "es": "Se usa en salsas del noroeste; su nombre viene del náhuatl y se explica como «chile pulga».",
+          "en": "It is used in northwestern salsas; its name comes from Nahuatl and is explained as «flea chile»."
+        },
+        "ejemplo": {
+          "es": "A la salsa le puse un poquito de chiltepín.",
+          "en": "I put a tiny bit of chiltepín in the salsa."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "dogo",
+        "sig": {
+          "es": "Hot dog envuelto en tocino y con frijoles, que se vende en puestos de Hermosillo.",
+          "en": "A bacon-wrapped hot dog with beans, sold at street stands in Hermosillo."
+        },
+        "uso": {
+          "es": "Así se le dice a este hot dog en Hermosillo y en Sonora; a quienes los preparan y venden se les llama dogueros.",
+          "en": "This is what this hot dog is called in Hermosillo and Sonora; the people who make and sell them are called dogueros."
+        },
+        "ejemplo": {
+          "es": "Después del paseo nos comimos un dogo en la plaza.",
+          "en": "After the walk we had a dogo at the plaza."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-pinacate-altar",
+        "nombre": { "es": "Reserva de la Biosfera El Pinacate y Gran Desierto de Altar", "en": "El Pinacate and Gran Desierto de Altar Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Desierto con antiguos volcanes, cráteres enormes y dunas de arena; es Patrimonio Mundial desde 2013.",
+          "en": "A desert with ancient volcanoes, huge craters and sand dunes; it is a World Heritage site since 2013."
+        },
+        "emoji": "🌋"
+      },
+      {
+        "id": "isla-tiburon",
+        "nombre": { "es": "Isla Tiburón", "en": "Tiburón Island" },
+        "tipo": "isla",
+        "desc": {
+          "es": "La isla más grande de México, con venados y borregos cimarrones; es propiedad comunal del pueblo comcáac (seri) y se visita con su permiso.",
+          "en": "The largest island in Mexico, with deer and bighorn sheep; it is communal land of the Comcáac (Seri) people and visits need their permission."
+        },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "canon-del-nacapule",
+        "nombre": { "es": "Cañón del Nacapule", "en": "Nacapule Canyon" },
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón de roca volcánica cerca de San Carlos, con pozas y palmeras: un oasis en medio del desierto.",
+          "en": "A volcanic-rock canyon near San Carlos, with pools and palm trees: an oasis in the middle of the desert."
+        },
+        "emoji": "🏜️"
+      }
+    ]
+  },
+  {
+    "id": "chihuahua",
+    "intro": {
+      "es": "Mijo, Creel está arriba en la sierra, a más de dos mil metros de altura, cerquita de las Barrancas del Cobre, tan grandes que no caben en una sola mirada. Allá viven los rarámuri, que tienen la tradición de correr distancias larguísimas a pie. Ponte buenos zapatos y ven.",
+      "en": "Dear, Creel sits high in the mountains, more than two thousand meters up, close to the Copper Canyon, so huge it will not fit in a single glance. The Rarámuri people live around here, and they have a tradition of running very long distances on foot. Put on good shoes and come along."
+    },
+    "dato": {
+      "es": "Las Barrancas del Cobre no son una sola: son un sistema de seis barrancas en la Sierra Madre Occidental, y Creel está a más de 2,200 metros de altura.",
+      "en": "The Copper Canyon is not one canyon but a system of six in the Sierra Madre Occidental, and Creel sits more than 2,200 meters above sea level."
+    },
+    "comer": [
+      {
+        "id": "iskiate-raramuri",
+        "nombre": { "es": "Iskiate", "en": "Iskiate (chia drink)" },
+        "receta": "agua-limon-chia",
+        "que": {
+          "es": "Bebida fresca de semillas de chía remojadas con limón y un poquito de azúcar; la toman los rarámuri.",
+          "en": "A fresh drink of chia seeds soaked with lime and a little sugar; the Rarámuri people drink it."
+        },
+        "emoji": "🍋"
+      },
+      {
+        "id": "queso-menonita",
+        "nombre": { "es": "Queso menonita", "en": "Mennonite cheese" },
+        "receta": null,
+        "que": {
+          "es": "Queso blanco y suave que se derrite muy bien; lo hicieron primero las familias menonitas de Chihuahua.",
+          "en": "A soft white cheese that melts very well; it was first made by the Mennonite families of Chihuahua."
+        },
+        "emoji": "🧀"
+      },
+      {
+        "id": "burritos-juarez",
+        "nombre": { "es": "Burritos de Ciudad Juárez", "en": "Ciudad Juárez burritos" },
+        "receta": null,
+        "que": {
+          "es": "Tortilla de harina enrollada con un guiso adentro; los de Juárez son chiquitos y delgados, con uno o dos rellenos.",
+          "en": "A flour tortilla rolled around a stew; the Juárez ones are small and thin, with one or two fillings."
+        },
+        "emoji": "🌯"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "rarámuri",
+        "sig": {
+          "es": "Nombre del pueblo originario de la Sierra Tarahumara, al que también se le dice tarahumara.",
+          "en": "The name of the native people of the Tarahumara mountains, also called Tarahumara."
+        },
+        "uso": {
+          "es": "Es el nombre con que ellos mismos se llaman; muchos lo explican como «los que corren a pie».",
+          "en": "It is the name they call themselves; many explain it as «those who run on foot»."
+        },
+        "ejemplo": {
+          "es": "Los rarámuri son famosos por correr muy lejos.",
+          "en": "The Rarámuri are famous for running very far."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "chihuahuense",
+        "sig": {
+          "es": "Persona de Chihuahua.",
+          "en": "A person from Chihuahua."
+        },
+        "uso": {
+          "es": "Así se llama a la gente de ese estado; se dice igual para hombres y para mujeres.",
+          "en": "This is what the people of that state are called; it is the same for men and women."
+        },
+        "ejemplo": {
+          "es": "Mi vecino chihuahuense nos regaló queso menonita.",
+          "en": "My neighbor from Chihuahua gave us Mennonite cheese."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pinole",
+        "sig": {
+          "es": "Maíz tostado y molido que se mezcla con otros ingredientes; es un alimento importante para los rarámuri.",
+          "en": "Roasted, ground corn mixed with other ingredients; it is an important food for the Rarámuri."
+        },
+        "uso": {
+          "es": "Viene del náhuatl «pinolli» y se conoce en varias zonas de México; en la sierra de Chihuahua es parte de la comida diaria.",
+          "en": "It comes from Nahuatl «pinolli» and is known in several parts of Mexico; in the Chihuahua mountains it is part of daily food."
+        },
+        "ejemplo": {
+          "es": "En la sierra me regalaron un poco de pinole.",
+          "en": "In the mountains they gave me a little pinole."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "barrancas-del-cobre",
+        "nombre": { "es": "Barrancas del Cobre", "en": "Copper Canyon (Barrancas del Cobre)" },
+        "tipo": "barranca",
+        "desc": {
+          "es": "Enormes barrancas en la Sierra Madre Occidental, con ríos que corren allá abajo.",
+          "en": "Huge canyons in the Sierra Madre Occidental, with rivers running far below."
+        },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "cascada-de-basaseachi",
+        "nombre": { "es": "Cascada de Basaseachi", "en": "Basaseachi Falls" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Una de las cascadas más altas de México: cae por la pared de un cañón en la Sierra Madre Occidental.",
+          "en": "One of the tallest waterfalls in Mexico: it drops down a canyon wall in the Sierra Madre Occidental."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "lago-de-arareko",
+        "nombre": { "es": "Lago de Arareko", "en": "Arareko Lake" },
+        "tipo": "lago",
+        "desc": {
+          "es": "Lago en forma de U rodeado de pinos y de rocas de formas curiosas, cerca de Creel.",
+          "en": "A U-shaped lake surrounded by pines and curious rock formations, near Creel."
+        },
+        "emoji": "🌲"
+      }
+    ]
+  },
+  {
+    "id": "sinaloa",
+    "intro": {
+      "es": "Mijo, en Sinaloa vi el mar por primera vez y me quedé callada un buen rato. Caminé por el malecón, comí aguachile con camarones cocidos y el mar se puso color naranja. En lo alto de un cerro hay un faro que guía a los barcos hacia el puerto. Ven, que te cuento todo.",
+      "en": "Dear, in Sinaloa I saw the sea for the first time and stayed quiet for a good while. I walked along the seafront, ate aguachile with cooked shrimp, and the sea turned orange. High on a hill stands a lighthouse that guides the boats into port. Come, let me tell you everything."
+    },
+    "dato": {
+      "es": "El nombre Mazatlán viene del náhuatl y se explica como «lugar de venados», porque «mazatl» quiere decir venado.",
+      "en": "The name Mazatlán comes from Nahuatl and is explained as «place of deer», because «mazatl» means deer."
+    },
+    "comer": [
+      {
+        "id": "chilorio-sinaloa",
+        "nombre": { "es": "Chilorio", "en": "Chilorio (shredded chile pork)" },
+        "receta": "chilorio",
+        "que": {
+          "es": "Carne de cerdo cocida, deshebrada y frita en una salsa de chiles secos; se come en tacos o en gorditas.",
+          "en": "Pork that is boiled, shredded and fried in a dried-chile sauce; eaten in tacos or gorditas."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "aguachile-sinaloa",
+        "nombre": { "es": "Aguachile de camarón", "en": "Shrimp aguachile" },
+        "receta": "aguachile-camaron-cocido",
+        "que": {
+          "es": "Camarón con limón, chile, pepino y cilantro, bien frío; en la receta de Granma el camarón va cocido.",
+          "en": "Shrimp with lime, chile, cucumber and cilantro, served cold; in Granma's recipe the shrimp is cooked."
+        },
+        "emoji": "🦐"
+      },
+      {
+        "id": "pescado-zarandeado-sinaloa",
+        "nombre": { "es": "Pescado zarandeado", "en": "Zarandeado fish" },
+        "receta": "pescado-zarandeado",
+        "que": {
+          "es": "Pescado abierto en mariposa, con adobo de chile y limón, asado sobre las brasas.",
+          "en": "A fish opened like a butterfly, with a chile and lime marinade, roasted over coals."
+        },
+        "emoji": "🐟"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "mazatleco",
+        "sig": {
+          "es": "Persona de Mazatlán, Sinaloa (en femenino, «mazatleca»).",
+          "en": "A person from Mazatlán, Sinaloa (feminine: «mazatleca»)."
+        },
+        "uso": {
+          "es": "Así se llama a quien nació o vive en Mazatlán, el puerto más conocido de Sinaloa.",
+          "en": "This is what people born in or living in Mazatlán, the best-known port of Sinaloa, are called."
+        },
+        "ejemplo": {
+          "es": "Mi primo mazatleco me enseñó el malecón.",
+          "en": "My cousin from Mazatlán showed me the seafront."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "culichi",
+        "sig": {
+          "es": "Persona de Culiacán, la capital de Sinaloa.",
+          "en": "A person from Culiacán, the capital of Sinaloa."
+        },
+        "uso": {
+          "es": "Es la forma popular de decirle a quien es de Culiacán; la forma oficial es «culiacanense».",
+          "en": "It is the popular way to say someone is from Culiacán; the official form is «culiacanense»."
+        },
+        "ejemplo": {
+          "es": "Mi amigo culichi nos invitó a comer chilorio.",
+          "en": "My friend from Culiacán invited us to eat chilorio."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "panga",
+        "sig": {
+          "es": "Lancha pequeña con motor, que usan los pescadores y que sirve para cruzar o pasear por la bahía.",
+          "en": "A small motorboat that fishermen use and that serves to cross or tour the bay."
+        },
+        "uso": {
+          "es": "Se oye en los puertos del Pacífico, por ejemplo al cruzar a la Isla de la Piedra desde Mazatlán.",
+          "en": "It is heard in Pacific ports, for example when crossing to Isla de la Piedra from Mazatlán."
+        },
+        "ejemplo": {
+          "es": "Cruzamos en panga a la Isla de la Piedra.",
+          "en": "We crossed to Isla de la Piedra in a panga."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "isla-de-venados",
+        "nombre": { "es": "Isla de Venados", "en": "Deer Island (Isla de Venados)" },
+        "tipo": "isla",
+        "desc": {
+          "es": "La isla más visitada de las Tres Islas de Mazatlán, con aguas claras para nadar con snorkel y remar en kayak.",
+          "en": "The most visited of Mazatlán's Three Islands, with clear water for snorkeling and kayaking."
+        },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "meseta-de-cacaxtla",
+        "nombre": { "es": "Área de Protección de Flora y Fauna Meseta de Cacaxtla", "en": "Meseta de Cacaxtla Flora and Fauna Protection Area" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Reserva natural junto al Pacífico, cerca de Mazatlán, con selva baja, manglares, lagunas y playas.",
+          "en": "A nature reserve beside the Pacific, near Mazatlán, with dry forest, mangroves, lagoons and beaches."
+        },
+        "emoji": "🌿"
+      },
+      {
+        "id": "playa-isla-de-la-piedra",
+        "nombre": { "es": "Playa Isla de la Piedra", "en": "Isla de la Piedra Beach (Stone Island)" },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa con palmeras en una península frente a Mazatlán; muchos cruzan en panga desde el embarcadero.",
+          "en": "A palm-lined beach on a peninsula facing Mazatlán; many cross by panga from the dock."
+        },
+        "emoji": "🌴"
+      }
+    ]
+  }
+]

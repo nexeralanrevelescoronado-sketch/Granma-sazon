@@ -1,0 +1,627 @@
+[
+  {
+    "id": "veracruz",
+    "intro": {
+      "es": "Mijo, en el puerto de Veracruz el aire huele a mar y a café con leche. En el zócalo, por las noches, la gente baila danzón sin prisa. Y en el café se pide otro cafecito golpeando el vaso con la cucharita. ¡Ven a pasear conmigo!",
+      "en": "Dear, in the port of Veracruz the air smells of sea and café con leche. In the main square, in the evenings, people dance danzón without hurry. And in the café you ask for a refill by tapping your glass with a spoon. Come stroll with me!"
+    },
+    "dato": {
+      "es": "Los arrecifes frente al puerto de Veracruz son parque nacional y, desde 2004, sitio Ramsar: un humedal de importancia internacional.",
+      "en": "The reefs off the port of Veracruz are a national park and, since 2004, a Ramsar site: a wetland of international importance."
+    },
+    "comer": [
+      {
+        "id": "huachinango-veracruzana",
+        "nombre": { "es": "Huachinango a la veracruzana", "en": "Veracruz-style red snapper" },
+        "receta": null,
+        "que": {
+          "es": "Pescado al horno en salsa de jitomate con aceitunas, ajo y alcaparras; es uno de los platillos más famosos del estado.",
+          "en": "Baked fish in a tomato sauce with olives, garlic and capers; it is one of the most famous dishes of the state."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "arroz-a-la-tumbada",
+        "nombre": { "es": "Arroz a la tumbada", "en": "Seafood rice, tumbada style" },
+        "receta": null,
+        "que": {
+          "es": "Arroz con variedad de mariscos, parecido a una paella; empezó como comida de pescadores.",
+          "en": "Rice with a variety of seafood, a bit like paella; it began as a fishermen's dish."
+        },
+        "emoji": "🍤"
+      },
+      {
+        "id": "cafe-con-leche-veracruz",
+        "nombre": { "es": "Café con leche", "en": "Coffee with milk" },
+        "receta": null,
+        "que": {
+          "es": "Café fuerte con leche caliente; en los cafés del puerto se pide otro golpeando el vaso con la cucharita.",
+          "en": "Strong coffee with hot milk; in the port's coffeehouses you ask for another by tapping the glass with a spoon."
+        },
+        "emoji": "☕"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "jarocho",
+        "sig": {
+          "es": "De Veracruz, sobre todo del puerto (en femenino, «jarocha»).",
+          "en": "From Veracruz, especially the port (feminine: «jarocha»)."
+        },
+        "uso": {
+          "es": "Se dice con cariño de la gente, la música y la comida de Veracruz, como en «son jarocho».",
+          "en": "It is said fondly about the people, music and food of Veracruz, as in «son jarocho»."
+        },
+        "ejemplo": {
+          "es": "Escuchamos un son jarocho en la plaza.",
+          "en": "We listened to a son jarocho in the plaza."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "jarana",
+        "sig": {
+          "es": "Guitarra pequeña que se toca en el son jarocho para acompañar las canciones.",
+          "en": "A small guitar played in son jarocho music to accompany the songs."
+        },
+        "uso": {
+          "es": "Se nombra al hablar de los grupos de son jarocho de Veracruz, que la tocan junto con el arpa y la tarima.",
+          "en": "It is named when talking about the son jarocho groups of Veracruz, who play it along with the harp and the tarima."
+        },
+        "ejemplo": {
+          "es": "Mi abuelo toca la jarana en las fiestas.",
+          "en": "My grandfather plays the jarana at parties."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "danzón",
+        "sig": {
+          "es": "Baile lento y elegante, de origen cubano, que se baila en las plazas.",
+          "en": "A slow, elegant dance of Cuban origin that people dance in the plazas."
+        },
+        "uso": {
+          "es": "Se oye mucho en el zócalo de Veracruz por las noches; también se baila en plazas de Oaxaca y de la Ciudad de México.",
+          "en": "You hear it a lot in the main square of Veracruz in the evenings; it is also danced in plazas of Oaxaca and Mexico City."
+        },
+        "ejemplo": {
+          "es": "Mis abuelos bailan danzón los sábados en la plaza.",
+          "en": "My grandparents dance danzón on Saturdays in the plaza."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "sistema-arrecifal-veracruzano",
+        "nombre": { "es": "Sistema Arrecifal Veracruzano", "en": "Veracruz Reef System" },
+        "tipo": "arrecife",
+        "desc": {
+          "es": "Arrecifes de coral e islitas frente al puerto de Veracruz, protegidos como parque nacional.",
+          "en": "Coral reefs and little islands off the port of Veracruz, protected as a national park."
+        },
+        "emoji": "🐠"
+      },
+      {
+        "id": "cascada-de-texolo",
+        "nombre": { "es": "Cascada de Texolo", "en": "Texolo Waterfall" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Caída de agua de unos 20 metros entre bosque verde, a 3 km del pueblo de Xico.",
+          "en": "A waterfall about 20 meters high amid green woodland, 3 km from the town of Xico."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "laguna-de-catemaco",
+        "nombre": { "es": "Laguna de Catemaco", "en": "Lake Catemaco" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Gran laguna de agua dulce en la sierra de Los Tuxtlas, formada por la lava de un volcán; en sus islas viven monos.",
+          "en": "A large freshwater lake in the Los Tuxtlas mountains, formed by volcanic lava; monkeys live on its islands."
+        },
+        "emoji": "🏞️"
+      }
+    ]
+  },
+  {
+    "id": "oaxaca",
+    "intro": {
+      "es": "Mijo, Oaxaca huele a chocolate, a leña y a mercado recién abierto. Allí probé la tlayuda y aprendí que el mole negro es uno de los siete moles de la tierra. Y a pocos kilómetros vive un árbol enorme que cuenta los años en silencio. Ven, que te lo presento.",
+      "en": "Dear, Oaxaca smells of chocolate, wood fire and a market that has just opened. There I tried the tlayuda and learned that black mole is one of the seven moles of the land. And a few miles away lives a huge tree that counts the years in silence. Come, let me introduce you."
+    },
+    "dato": {
+      "es": "El Árbol del Tule, un ahuehuete que crece cerca de la ciudad de Oaxaca, tiene uno de los troncos más gruesos del mundo.",
+      "en": "The Tule Tree, a Montezuma cypress growing near the city of Oaxaca, has one of the thickest trunks in the world."
+    },
+    "comer": [
+      {
+        "id": "tlayuda-oaxaca",
+        "nombre": { "es": "Tlayuda", "en": "Tlayuda (giant crunchy tortilla)" },
+        "receta": "tlayudas",
+        "que": {
+          "es": "Tortilla grande y crujiente con frijoles, quesillo, carne, aguacate y salsa; se dobla para comerla con las manos.",
+          "en": "A big crunchy tortilla with beans, string cheese, meat, avocado and salsa; it is folded to eat with your hands."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "mole-negro-oaxaca",
+        "nombre": { "es": "Mole negro", "en": "Black mole" },
+        "receta": "mole-negro",
+        "que": {
+          "es": "Salsa oscura de chiles, chocolate y especias que se sirve sobre pollo; es uno de los siete moles de Oaxaca.",
+          "en": "A dark sauce of chilies, chocolate and spices served over chicken; one of the seven moles of Oaxaca."
+        },
+        "emoji": "🍗"
+      },
+      {
+        "id": "tejate-oaxaca",
+        "nombre": { "es": "Tejate", "en": "Tejate" },
+        "receta": "tejate",
+        "que": {
+          "es": "Bebida fría y espumosa de maíz y cacao que se vende en los mercados de Oaxaca.",
+          "en": "A cold, foamy drink of corn and cacao sold in the markets of Oaxaca."
+        },
+        "emoji": "🥤"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "guelaguetza",
+        "sig": {
+          "es": "Palabra zapoteca para el intercambio de regalos y ayuda; también, la fiesta de bailes de julio.",
+          "en": "A Zapotec word for exchanging gifts and help; also the July festival of dances."
+        },
+        "uso": {
+          "es": "En Oaxaca se dice al hablar de compartir con la comunidad y para nombrar la gran fiesta de danzas y trajes.",
+          "en": "In Oaxaca it is said when talking about sharing with the community and to name the big festival of dances and costumes."
+        },
+        "ejemplo": {
+          "es": "Este año vamos a la Guelaguetza a ver los bailes.",
+          "en": "This year we are going to the Guelaguetza to watch the dances."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "quesillo",
+        "sig": {
+          "es": "Queso blanco de Oaxaca en tiras largas, enrolladas como una bola de estambre.",
+          "en": "White Oaxacan cheese in long strips, rolled up like a ball of yarn."
+        },
+        "uso": {
+          "es": "Así le dicen en Oaxaca al queso que va en las tlayudas, las memelas y las empanadas.",
+          "en": "This is what people in Oaxaca call the cheese that goes in tlayudas, memelas and empanadas."
+        },
+        "ejemplo": {
+          "es": "Ponle mucho quesillo a mi tlayuda, por favor.",
+          "en": "Please put a lot of quesillo on my tlayuda."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "tequio",
+        "sig": {
+          "es": "Trabajo en común que cada persona da a su comunidad, sin cobrar.",
+          "en": "Shared work that each person gives to their community, without pay."
+        },
+        "uso": {
+          "es": "Se oye en comunidades de Oaxaca cuando la gente se junta a trabajar por el bien de todos.",
+          "en": "It is heard in communities of Oaxaca when people get together to work for the good of everyone."
+        },
+        "ejemplo": {
+          "es": "Hoy todos vamos al tequio para limpiar la plaza.",
+          "en": "Today we are all going to the tequio to clean the plaza."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "hierve-el-agua",
+        "nombre": { "es": "Hierve el Agua", "en": "Hierve el Agua" },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Cascadas de piedra que formó el agua de manantiales con minerales; arriba hay pozas naturales con vista al valle.",
+          "en": "Stone waterfalls shaped by mineral-rich spring water; up above are natural pools with a view of the valley."
+        },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "parque-nacional-huatulco",
+        "nombre": { "es": "Parque Nacional Huatulco", "en": "Huatulco National Park" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Parque nacional en la costa con selva baja seca y manglares; en el mar a veces se ven delfines, ballenas y tortugas.",
+          "en": "A coastal national park with low dry forest and mangroves; in the sea you can sometimes see dolphins, whales and turtles."
+        },
+        "emoji": "🐬"
+      },
+      {
+        "id": "lagunas-de-chacahua",
+        "nombre": { "es": "Parque Nacional Lagunas de Chacahua", "en": "Lagunas de Chacahua National Park" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Lagunas y manglares en la costa, donde se ven garzas, pelícanos y otras aves en paseos en lancha.",
+          "en": "Lagoons and mangroves on the coast, where you can see herons, pelicans and other birds on boat rides."
+        },
+        "emoji": "🦩"
+      }
+    ]
+  },
+  {
+    "id": "chiapas",
+    "intro": {
+      "es": "Mijo, San Cristóbal está en las montañas de Chiapas, y allí se comen tamales con chipilín, una hierbita de la región. Dicen que esa tierra tiene lagunas de muchos colores, selva y un cañón de paredes altísimas que se recorre en lancha. ¡Ponte tu suetercito y vámonos!",
+      "en": "Dear, San Cristóbal sits in the mountains of Chiapas, and there people eat tamales with chipilín, a little herb of the region. They say that land has lakes of many colors, rainforest and a canyon with sky-high walls that you tour by boat. Put on your sweater and let's go!"
+    },
+    "dato": {
+      "es": "San Cristóbal de las Casas está a unos 2,200 metros de altura, en un valle entre cerros, y en los meses secos la neblina es común.",
+      "en": "San Cristóbal de las Casas sits about 2,200 meters up, in a valley among hills, and in the dry months mist is common."
+    },
+    "comer": [
+      {
+        "id": "tamales-de-chipilin",
+        "nombre": { "es": "Tamales de chipilín", "en": "Chipilín tamales" },
+        "receta": null,
+        "que": {
+          "es": "Tamales de masa de maíz con chipilín, una hierba verde que les da color y sabor.",
+          "en": "Corn dough tamales made with chipilín, a green herb that gives them color and flavor."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "sopa-de-pan-chiapas",
+        "nombre": { "es": "Sopa de pan", "en": "Bread soup" },
+        "receta": null,
+        "que": {
+          "es": "Caldo de pollo sazonado al que se le echa pan frito y seco justo antes de comer; es de ocasiones especiales.",
+          "en": "A seasoned chicken broth with dried, fried bread added just before eating; it is for special occasions."
+        },
+        "emoji": "🍲"
+      },
+      {
+        "id": "tascalate-chiapas",
+        "nombre": { "es": "Tascalate", "en": "Tascalate" },
+        "receta": null,
+        "que": {
+          "es": "Bebida de maíz tostado, cacao, canela y achiote con azúcar; se toma fría o caliente.",
+          "en": "A drink of toasted corn, cacao, cinnamon and achiote with sugar; it is served cold or hot."
+        },
+        "emoji": "🥛"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "chipilín",
+        "sig": {
+          "es": "Hierba de hojas verdes que se usa en tamales y guisos del sur de México.",
+          "en": "A leafy green herb used in tamales and stews in southern Mexico."
+        },
+        "uso": {
+          "es": "En Chiapas se oye mucho en la cocina y en el mercado, sobre todo para hacer tamales.",
+          "en": "In Chiapas you hear it a lot in the kitchen and at the market, mostly for making tamales."
+        },
+        "ejemplo": {
+          "es": "Mi tía hizo tamales de chipilín para la cena.",
+          "en": "My aunt made chipilín tamales for dinner."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "parachico",
+        "sig": {
+          "es": "Danzante de Chiapa de Corzo que baila con máscara de madera y listones de colores.",
+          "en": "A dancer from Chiapa de Corzo who dances with a wooden mask and colorful ribbons."
+        },
+        "uso": {
+          "es": "Se nombra en la Fiesta Grande de enero de Chiapa de Corzo, que la UNESCO reconoce como patrimonio cultural.",
+          "en": "It is named at the Great Festival of January in Chiapa de Corzo, which UNESCO recognizes as cultural heritage."
+        },
+        "ejemplo": {
+          "es": "En enero vimos bailar a los parachicos por la calle.",
+          "en": "In January we watched the parachicos dance down the street."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "chiapaneco",
+        "sig": {
+          "es": "Persona de Chiapas (en femenino, «chiapaneca»).",
+          "en": "A person from Chiapas (feminine: «chiapaneca»)."
+        },
+        "uso": {
+          "es": "Así se dice de la gente y de las cosas que son de Chiapas, un estado del sur de México.",
+          "en": "This is said of the people and things that are from Chiapas, a state in southern Mexico."
+        },
+        "ejemplo": {
+          "es": "Mi vecino chiapaneco me contó de su tierra.",
+          "en": "My chiapaneco neighbor told me about his homeland."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "canon-del-sumidero",
+        "nombre": { "es": "Cañón del Sumidero", "en": "Sumidero Canyon" },
+        "tipo": "canon",
+        "desc": {
+          "es": "Cañón de paredes verticales de hasta 1,000 metros de alto; se recorre en lancha por el río Grijalva.",
+          "en": "A canyon with vertical walls up to 1,000 meters high, toured by boat on the Grijalva River."
+        },
+        "emoji": "🛶"
+      },
+      {
+        "id": "cascadas-de-agua-azul",
+        "nombre": { "es": "Cascadas de Agua Azul", "en": "Agua Azul Waterfalls" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascadas escalonadas en el río Xanil, en Tumbalá; el agua se ve turquesa sobre todo en tiempo seco.",
+          "en": "Stepped waterfalls on the Xanil River, in Tumbalá; the water looks turquoise mostly in the dry season."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "lagunas-de-montebello",
+        "nombre": { "es": "Lagunas de Montebello", "en": "Montebello Lakes" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Parque nacional con 59 lagos de colores entre bosques de pino, cerca de la frontera con Guatemala.",
+          "en": "A national park with 59 colorful lakes among pine forests, near the Guatemala border."
+        },
+        "emoji": "🏞️"
+      }
+    ]
+  },
+  {
+    "id": "yucatan",
+    "intro": {
+      "es": "Mijo, Mérida es la Ciudad Blanca, de calles tranquilas y mucho solecito. Aquí la cochinita pibil se cocina despacito, envuelta en hoja de plátano. Y en el campo hay cenotes, unos pozos naturales de agua clarita. ¡Ven, que te invito a probar!",
+      "en": "Dear, Mérida is the White City, with quiet streets and lots of sunshine. Here the cochinita pibil is cooked slowly, wrapped in banana leaf. And in the countryside there are cenotes, natural wells of clear water. Come, I will treat you to a taste!"
+    },
+    "dato": {
+      "es": "En la península de Yucatán se calcula que hay entre 6,000 y 10,000 cenotes, pozos naturales que dejan ver el agua subterránea.",
+      "en": "The Yucatán Peninsula is estimated to have between 6,000 and 10,000 cenotes, natural wells that show the groundwater below."
+    },
+    "comer": [
+      {
+        "id": "cochinita-pibil",
+        "nombre": { "es": "Cochinita pibil", "en": "Cochinita pibil" },
+        "receta": null,
+        "que": {
+          "es": "Cerdo adobado con achiote y naranja agria, envuelto en hoja de plátano y cocido muy despacio.",
+          "en": "Pork marinated in achiote and sour orange, wrapped in banana leaf and cooked very slowly."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "sopa-de-lima",
+        "nombre": { "es": "Sopa de lima", "en": "Lime soup" },
+        "receta": null,
+        "que": {
+          "es": "Sopa de pollo con el sabor de la lima yucateca, servida con tiritas de tortilla frita.",
+          "en": "Chicken soup flavored with Yucatecan lime, served with fried tortilla strips."
+        },
+        "emoji": "🍋"
+      },
+      {
+        "id": "papadzules",
+        "nombre": { "es": "Papadzules", "en": "Papadzules" },
+        "receta": null,
+        "que": {
+          "es": "Tortillas rellenas de huevo cocido, bañadas con una salsa de semilla de calabaza y jitomate.",
+          "en": "Tortillas filled with hard-boiled egg, covered in a pumpkin seed and tomato sauce."
+        },
+        "emoji": "🥚"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "yucateco",
+        "sig": {
+          "es": "Persona de Yucatán (en femenino, «yucateca»).",
+          "en": "A person from Yucatán (feminine: «yucateca»)."
+        },
+        "uso": {
+          "es": "Así se dice de la gente y de las cosas que son de Yucatán, como la comida yucateca.",
+          "en": "This is said of the people and things that are from Yucatán, like Yucatecan food."
+        },
+        "ejemplo": {
+          "es": "Mi amigo yucateco me invitó a comer cochinita.",
+          "en": "My Yucatecan friend invited me to eat cochinita."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pibil",
+        "sig": {
+          "es": "Cocinado en un horno de hoyo bajo la tierra; viene de píib, «horno de tierra», en maya.",
+          "en": "Cooked in a pit oven under the ground; it comes from píib, «earth oven», in Mayan."
+        },
+        "uso": {
+          "es": "Se dice en Yucatán para los platillos que se cocinan envueltos en hojas, como la cochinita pibil.",
+          "en": "It is said in Yucatán for dishes cooked wrapped in leaves, like cochinita pibil."
+        },
+        "ejemplo": {
+          "es": "La cochinita pibil se cocina despacito, envuelta en hoja de plátano.",
+          "en": "Cochinita pibil is cooked slowly, wrapped in banana leaf."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "cenote",
+        "sig": {
+          "es": "Pozo natural en la roca caliza que deja ver el agua que corre bajo la tierra.",
+          "en": "A natural sinkhole in limestone that shows the water running underground."
+        },
+        "uso": {
+          "es": "Palabra de origen maya que se oye en toda la península de Yucatán para nombrar estos pozos de agua.",
+          "en": "A word of Mayan origin heard all over the Yucatán Peninsula to name these wells of water."
+        },
+        "ejemplo": {
+          "es": "El cenote tiene el agua clarita y muy tranquila.",
+          "en": "The cenote has clear and very calm water."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-ria-celestun",
+        "nombre": { "es": "Reserva de la Biosfera Ría Celestún", "en": "Ría Celestún Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Manglares y esteros junto al Golfo de México, donde se ven miles de flamencos rosados.",
+          "en": "Mangroves and estuaries beside the Gulf of Mexico, where thousands of pink flamingos can be seen."
+        },
+        "emoji": "🦩"
+      },
+      {
+        "id": "reserva-ria-lagartos",
+        "nombre": { "es": "Reserva de la Biosfera Ría Lagartos", "en": "Ría Lagartos Biosphere Reserve" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Lagunas costeras y manglares en el norte de la península, con flamencos y tortugas marinas.",
+          "en": "Coastal lagoons and mangroves in the north of the peninsula, with flamingos and sea turtles."
+        },
+        "emoji": "🐢"
+      },
+      {
+        "id": "cenotes-de-cuzama",
+        "nombre": { "es": "Cenotes de Cuzamá", "en": "Cuzamá Cenotes" },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Tres cenotes de agua azul cerca de Cuzamá, al sureste de Mérida, a los que se llega en un carrito de madera sobre vías antiguas.",
+          "en": "Three blue-water cenotes near Cuzamá, southeast of Mérida, reached by a small wooden cart on old rails."
+        },
+        "emoji": "💧"
+      }
+    ]
+  },
+  {
+    "id": "quintana-roo",
+    "intro": {
+      "es": "Mijo, Bacalar es un Pueblo Mágico junto a una laguna de agua dulce que se pinta de muchos azules; por eso le dicen la de los siete colores. El fondo es de piedra caliza blanca y el agua se ve clarita. Ven a asomarte conmigo, y cuidemos la laguna.",
+      "en": "Dear, Bacalar is a Magical Town beside a freshwater lagoon that paints itself in many blues; that is why it is called the lagoon of seven colors. The bottom is white limestone and the water looks clear. Come take a peek with me, and let's take care of the lagoon."
+    },
+    "dato": {
+      "es": "La laguna de Bacalar tiene estromatolitos, estructuras de piedra hechas por microbios, que existen en muy pocos lugares del mundo.",
+      "en": "Bacalar Lagoon has stromatolites, stone structures built by microbes, which exist in only a few places in the world."
+    },
+    "comer": [
+      {
+        "id": "pescado-tikin-xic",
+        "nombre": { "es": "Pescado tikin xic", "en": "Tikin xic fish" },
+        "receta": null,
+        "que": {
+          "es": "Pescado abierto como mariposa, con achiote y naranja agria, envuelto en hoja de plátano y asado a la leña.",
+          "en": "Butterflied fish with achiote and sour orange, wrapped in banana leaf and cooked over wood fire."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "marquesitas-quintana-roo",
+        "nombre": { "es": "Marquesitas", "en": "Marquesitas" },
+        "receta": null,
+        "que": {
+          "es": "Crepa crujiente enrollada y rellena de queso de bola, cajeta o chocolate; se vende en plazas y parques.",
+          "en": "A crispy rolled crepe filled with edam cheese, cajeta or chocolate; it is sold in plazas and parks."
+        },
+        "emoji": "🥞"
+      },
+      {
+        "id": "ceviche-de-caracol-chetumal",
+        "nombre": { "es": "Ceviche de caracol", "en": "Conch ceviche" },
+        "receta": null,
+        "que": {
+          "es": "Trocitos de caracol de mar con limón, jitomate y cebolla; es un plato de la costa, al estilo de Chetumal.",
+          "en": "Little pieces of sea conch with lime, tomato and onion; a dish of the coast, Chetumal style."
+        },
+        "emoji": "🐚"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "quintanarroense",
+        "sig": {
+          "es": "Persona de Quintana Roo; la palabra es igual para hombres y mujeres.",
+          "en": "A person from Quintana Roo; the word is the same for men and women."
+        },
+        "uso": {
+          "es": "Así se dice de la gente y de las cosas de este estado del Caribe mexicano.",
+          "en": "This is said of the people and things of this state on the Mexican Caribbean."
+        },
+        "ejemplo": {
+          "es": "Mi amiga es quintanarroense y vive junto a la laguna.",
+          "en": "My friend is from Quintana Roo and lives next to the lagoon."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "chiclero",
+        "sig": {
+          "es": "Persona que junta chicle, la goma blanca que sale del árbol de chicozapote.",
+          "en": "A person who collects chicle, the white gum that comes from the chicozapote tree."
+        },
+        "uso": {
+          "es": "Se oye en la selva del sureste de México, donde por mucho tiempo se trabajó sacando chicle.",
+          "en": "It is heard in the rainforest of southeastern Mexico, where chicle was gathered for a long time."
+        },
+        "ejemplo": {
+          "es": "El chiclero hace cortes en el tronco para juntar la goma.",
+          "en": "The chiclero makes cuts in the trunk to gather the gum."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "chicozapote",
+        "sig": {
+          "es": "Árbol tropical de fruto dulce, de cuya corteza sale el chicle.",
+          "en": "A tropical tree with sweet fruit whose bark gives chicle."
+        },
+        "uso": {
+          "es": "Es el nombre del árbol en el sur y sureste de México, como en Campeche, Yucatán y Quintana Roo.",
+          "en": "It is the name of the tree in southern and southeastern Mexico, such as in Campeche, Yucatán and Quintana Roo."
+        },
+        "ejemplo": {
+          "es": "Del chicozapote sale una fruta dulce y también el chicle.",
+          "en": "The chicozapote gives a sweet fruit and also chicle."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "laguna-de-bacalar",
+        "nombre": { "es": "Laguna de Bacalar", "en": "Bacalar Lagoon" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna larga de agua dulce y fondo de piedra caliza blanca, famosa por sus tonos de azul; la llaman la de los siete colores.",
+          "en": "A long freshwater lagoon with a white limestone bottom, known for its shades of blue; it is called the lagoon of seven colors."
+        },
+        "emoji": "💙"
+      },
+      {
+        "id": "cenote-azul",
+        "nombre": { "es": "Cenote Azul", "en": "Cenote Azul" },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Cenote redondo y muy hondo, de agua azul oscura y paredes casi verticales, cerca de Bacalar.",
+          "en": "A round, very deep cenote with dark blue water and almost vertical walls, near Bacalar."
+        },
+        "emoji": "🔵"
+      },
+      {
+        "id": "reserva-sian-kaan",
+        "nombre": { "es": "Reserva de la Biosfera de Sian Ka'an", "en": "Sian Ka'an Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Reserva de tierra y mar Caribe con arrecife de coral y jaguares; Patrimonio Mundial de la UNESCO desde 1987.",
+          "en": "A reserve of land and Caribbean sea with coral reef and jaguars; a UNESCO World Heritage Site since 1987."
+        },
+        "emoji": "🐆"
+      }
+    ]
+  }
+]

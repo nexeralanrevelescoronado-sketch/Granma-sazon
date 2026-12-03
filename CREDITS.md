@@ -10,6 +10,7 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 | Granma y el Abuelo | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
 | Granma cocinando (16 escenas) | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
 | Logo e íconos | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| El camino por México: el mapa en 3D, los monumentos, los pueblos y el monito | Escena 3D hecha con código (WebGL propio, sin librerías ni modelos ajenos), con un respaldo plano en SVG. Los emblemas de cada lugar son dibujos de formas sencillas, no copian fotos, monumentos con marca ni obras de nadie. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
 | Mi personaje: cuerpos, peinados, ropa tradicional e instrumentos | Dibujo hecho con código (SVG). El traje de charro, de mariachi o de china poblana es ropa tradicional, no una obra de nadie. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
 | Remendín, el muñeco de retazos | Muñeco inventado para la app (rima, melodía y dibujo hecho con código, SVG). Sale de su propia rima: retazos, un parche en cada pie y un botón en cada ojito. | Granma Sazón. | Propio: no copia el personaje, el vestuario ni la canción de «Pin Pon», ni a ningún muñeco de juguetería que conozcamos. El nombre no se ha revisado en el registro de marcas. |
 | Disfraz: Catrina de fiesta | La dama elegante de las fiestas mexicanas, inspirada en la tradición que popularizó el grabador José Guadalupe Posada (murió en 1913); aquí es alegre, con flores, y el diseño es de Granma Sazón. | El dibujo es de Granma Sazón. | Tradición popular; el grabado que la inspiró es de dominio público. Dibujo propio: no copia ningún mural ni diseños modernos. |
@@ -44,6 +45,7 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 | Qué | De dónde viene | Autoría | Estatus |
 |---|---|---|---|
 | Relatos, capítulos, consejos, cotorreos y vocabulario | Escritos para la app. Los refranes son dichos populares de uso común, sin atribuir a nadie. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| El camino por México: lugares, platillos, palabras de cada región y misiones | Redacción propia. Los datos (nombres de lugares, estados, qué se come, qué significa una palabra) son hechos y se comprobaron en fuentes públicas; ningún texto, foto ni dibujo se copió de otro sitio. Las palabras coloquiales se enseñan con su alcance (local, regional o nacional) y sin burlas. | Granma Sazón. | Propio. No se usaron capturas de otras apps ni guías turísticas: sirvieron solo para entender la idea. |
 | Recetas y su historia | Redacción propia de platillos tradicionales; lo que no está comprobado se marca como leyenda. | Granma Sazón. | Propio. La lista de ingredientes de un platillo tradicional no tiene dueño; la redacción sí es nuestra. |
 | Lotería de Granma: los versos | Inventados para la app. El juego de la lotería es tradición de todos. | Granma Sazón. | Propios; no se usan versos de barajas comerciales. |
 | Jugar juntos: invitaciones, cierres de ronda, reglas de oro y retos sin teléfono | Escritos para la app. Piedra, papel o tijera, las estatuas y las palabras encadenadas son juegos populares de siempre. | Granma Sazón. | Textos propios; los juegos son tradición popular, sin autor. |
@@ -64,6 +66,7 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 
 | Qué | De dónde viene | Autoría | Estatus |
 |---|---|---|---|
+| Forma de los 32 estados de México (mapa del camino) | Natural Earth, mapa «admin-1» de escala 1:10 millones, simplificado y reproyectado por Granma Sazón (data/mapa-mexico.json). | Natural Earth (naturalearthdata.com). | Dominio público: Natural Earth no pide permiso ni atribución; se agradece aquí por cortesía. |
 | Oído de Granma (reconoce tu voz dentro del teléfono) | Vosk y sus modelos de voz en español e inglés. | Alpha Cephei Inc. (Vosk y el modelo en inglés), AC Technologies LLC (el modelo en español) y Ciaran O'Reilly (la versión de Vosk para navegador). | Licencia Apache 2.0. |
 | Letras y emoji | Son los que trae cada teléfono; la app no incluye ni reparte ninguna tipografía ni juego de emoji. | El fabricante de cada teléfono. | Del sistema: se muestran, no se copian. |
 

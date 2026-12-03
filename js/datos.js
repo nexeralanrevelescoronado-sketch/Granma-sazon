@@ -1,7 +1,7 @@
 // Carga de datos: primero lo que haya en Cache Storage (descargado), si no, la red.
 import { conTrato } from './state.js';
 // Contenido donde Granma le habla a la persona: ahí se aplica «mijo» o «mija» según lo que eligió. Los glosarios y la Biblia no se tocan.
-const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|juegos-calle|rondas|camino)\.json$/;
+const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|camino|juegos-calle|rondas)\.json$/;
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
 /** Olvida lo que ya se había leído (después de poner al día un paquete, para que la siguiente pantalla lea lo nuevo). */

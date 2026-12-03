@@ -4,6 +4,8 @@ import { conTrato } from './state.js';
 const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|juegos-calle|rondas)\.json$/;
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
+/** Olvida lo que ya se había leído (después de poner al día un paquete, para que la siguiente pantalla lea lo nuevo). */
+export const olvidarDatos = () => memo.clear();
 export async function cargarJSON(ruta, paquete) {
   if (memo.has(ruta)) return memo.get(ruta);
   let res;

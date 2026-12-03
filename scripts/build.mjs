@@ -129,6 +129,7 @@ const capas = (l) => Object.assign({}, ...[`biblia-${l}-auto`, `biblia-${l}-rest
 escribir(j('data', 'biblia', 'glosario.json'), { en: capas('en'), es: capas('es') });
 
 // ---- 4) paquetes descargables (con su peso real)
+const FIJO = /^(data\/biblia\/|assets\/oido\/|assets\/audio\/)|\.(mp3|m4a|ogg|wav|webm|gz)$/;
 const peso = (rutas) => rutas.reduce((s, r) => s + statSync(j(r)).size, 0);
 const bibliaFiles = [...listar(j('data', 'biblia'), (f) => f.endsWith('.json')).map(url)].sort();
 const paquetes = [
@@ -142,7 +143,14 @@ const paquetes = [
   // Opcionales (no cuentan para la meta de 50 MB ni se bajan con «Descargar todo»): reconocimiento de voz dentro del teléfono
   { id: 'oido-en', opcional: true, nombre: { es: 'Oído de Granma: inglés', en: 'Granma\'s ear: English' }, icono: '👂', archivos: ['assets/oido/vosk.js', 'assets/oido/modelo-en.tar.gz', 'assets/oido/LICENCIAS.md', 'assets/oido/LICENSE-APACHE-2.0.txt'] },
   { id: 'oido-es', opcional: true, nombre: { es: 'Oído de Granma: español', en: 'Granma\'s ear: Spanish' }, icono: '👂', archivos: ['assets/oido/vosk.js', 'assets/oido/modelo-es.tar.gz', 'assets/oido/LICENCIAS.md', 'assets/oido/LICENSE-APACHE-2.0.txt'] },
-].map((p) => ({ ...p, bytes: peso(p.archivos) }));
+].map((p) => {
+  // «Vivos»: lo que puede cambiar con el tiempo y se vuelve a bajar sin costo (datos y páginas chicas). La Biblia, el audio y los modelos de voz
+  // son de versión fija. `datos` es la huella de los vivos: si cambia, la app pone al día los paquetes que la persona ya había bajado
+  // (si no, el service worker sirve para siempre la copia vieja y las recetas nuevas nunca salen).
+  const vivos = p.archivos.filter((r) => !FIJO.test(r));
+  const h = createHash('sha1'); for (const r of vivos) h.update(r + '\0').update(readFileSync(j(r)));
+  return { ...p, bytes: peso(p.archivos), vivos, ...(vivos.length ? { datos: h.digest('hex').slice(0, 10) } : {}) };
+});
 escribir(j('data', 'paquetes.json'), { fmt: 1, paquetes: paquetes.map((p) => p) });
 
 // ---- robots.txt y sitemap.xml (con la dirección pública)

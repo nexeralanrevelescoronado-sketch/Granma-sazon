@@ -23,11 +23,15 @@ export function aplicarActualizacion() {
 export function vigilarActualizaciones(reg) {
   registro = reg;
   const revisar = () => { if (hayNueva()) { mostrarAviso(); dispatchEvent(new Event('version-nueva')); } };
-  reg.addEventListener('updatefound', () => { const n = reg.installing; n?.addEventListener('statechange', () => { if (n.state === 'installed') revisar(); }); });
+  // Se sigue a la versión nueva desde que EMPIEZA a instalarse. Si ya venía instalándose cuando la app empezó a vigilar (la app espera unos segundos
+  // antes de registrar el service worker), el aviso «updatefound» ya pasó y, sin esto, el botón «Actualizar» nunca salía.
+  const seguir = (w) => { if (!w) return; if (w.state === 'installed') revisar(); else w.addEventListener('statechange', () => { if (w.state === 'installed') revisar(); }); };
+  reg.addEventListener('updatefound', () => seguir(reg.installing));
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (pedida) { pedida = false; location.reload(); } });
   document.getElementById('btn-actualizar')?.addEventListener('click', (e) => { const b = e.currentTarget; b.disabled = true; b.textContent = u('Actualizando…', 'Updating…'); aplicarActualizacion(); });
-  revisar();
-  const buscar = () => { if (navigator.onLine) reg.update().catch(() => { /* sin red: se intenta después */ }); };
+  seguir(reg.installing); revisar();
+  // Al volver a la app (en el iPhone casi nunca se cierra del todo) se mira de inmediato si ya hay una esperando y se busca otra.
+  const buscar = () => { revisar(); if (navigator.onLine) reg.update().then(() => { seguir(reg.installing); revisar(); }).catch(() => { /* sin red: se intenta después */ }); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) buscar(); });
   setInterval(buscar, 30 * 60000);
 }

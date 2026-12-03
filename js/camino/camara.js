@@ -13,6 +13,9 @@
 //   'mapa'    encuadra el mundo ENTERO (los cuatro rincones, también en pantalla vertical) con la distancia que haga falta.
 //   'parada'  encuadra un lugar (`fijarModo('parada', [x, z], radio)`): lo que usa «Ver en el mapa» del navegador de destinos.
 //
+// GESTOS (celular): un dedo arrastra (en «seguir» y «parada» gira e inclina; en «mapa» MUEVE el mapa); dos dedos pellizcan para acercar y, si los
+// giran, giran el mapa; un toque corto avisa dónde fue (`alTocar`) para que la escena mande al monito a ese lugar; doble toque = vista inicial.
+//
 // SUAVIZADO: resorte críticamente amortiguado (solución exacta, sin rebotes y sin depender de la tasa de cuadros). La distancia se
 // suaviza en logaritmo (un zoom se siente parejo, de 14 a 340 sin «lanzarse»). Con `reducir` TODO salta a su destino: nada se
 // mueve solo. Lo que la persona hace con el dedo (arrastrar, pellizcar) siempre va 1:1, con o sin `reducir`.
@@ -158,7 +161,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   const syaw = { x: 0, v: 0 }, spitch = { x: PITCH_SEGUIR, v: 0 }, slnd = { x: Math.log(DIST_SEGUIR), v: 0 };
   const meta = { x: 0, y: ALTURA_FOCO, z: 0, yaw: 0, pitch: PITCH_SEGUIR, lnd: Math.log(DIST_SEGUIR) };
   // Lo que pide la persona: zoom nominal (modo seguir), factor de zoom (mapa y parada) y lo de cada modo.
-  const usuario = { zoomSeguir: DIST_SEGUIR, factor: 1 };
+  const usuario = { zoomSeguir: DIST_SEGUIR, factor: 1, px: 0, pz: 0 }; // px, pz: cuánto se corrió el mapa (solo en modo mapa)
   const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, seMueve: false, previo: null, lead: 0 };
   const par = { x: 0, z: 0, y: 0, radio: 6 };   // y = altura del suelo en el lugar (los estados tienen relieve)
   let guardado = null;       // vista de «seguir» que se restaura al volver de «mapa» o «parada»
@@ -174,21 +177,21 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   const ptsParada = new Float64Array(30);
   const res = { vista: V, proyeccion: P, ojo, foco: DIST_SEGUIR, fov: FOV_BASE, cerca: 0.5, lejos: 300, aspecto: 1.6 };
   const escuchas = [];       // [{ destino, tipo, fn, opc }] para quitarlos todos al destruir
-  const oyentesEntrada = [];
+  const oyentesEntrada = [], oyentesToque = [];
 
   // ---------------------------------------------------------------- destinos de los resortes
   /** Distancia efectiva que encuadra el mundo entero y cuánto correr el objetivo (por el suelo) para que quede centrado en vertical. */
   function encuadreMapa() {
     const m = memoMapa;
-    if (m.asp !== aspectoUlt || m.yaw !== meta.yaw || m.pitch !== meta.pitch) {
-      m.asp = aspectoUlt; m.yaw = meta.yaw; m.pitch = meta.pitch;
-      const th = Math.tan(fovParaAspecto(aspectoUlt) / 2), sy = Math.sin(meta.yaw), cy = Math.cos(meta.yaw), sp = Math.sin(meta.pitch);
-      let ox = 0, oz = 0, D = distanciaParaEncuadrar(ptsMapa, 8, ox, 0, oz, meta.yaw, meta.pitch, aspectoUlt, { min: 20, max: 4000 });
+    if (m.asp !== aspectoUlt || m.pitch !== meta.pitch) { // se encuadra con el norte arriba (yaw 0): al girar el mapa el zoom no cambia
+      m.asp = aspectoUlt; m.yaw = 0; m.pitch = meta.pitch;
+      const th = Math.tan(fovParaAspecto(aspectoUlt) / 2), sy = 0, cy = 1, sp = Math.sin(meta.pitch);
+      let ox = 0, oz = 0, D = distanciaParaEncuadrar(ptsMapa, 8, ox, 0, oz, 0, meta.pitch, aspectoUlt, { min: 20, max: 4000 });
       for (let i = 0; i < 3; i++) { // con la perspectiva el mundo queda corrido hacia un lado: se corre el objetivo y se vuelve a encuadrar
-        extremosNdcY(ptsMapa, 8, ox, 0, oz, meta.yaw, meta.pitch, D, aspectoUlt, extremos);
+        extremosNdcY(ptsMapa, 8, ox, 0, oz, 0, meta.pitch, D, aspectoUlt, extremos);
         const paso = ((extremos[0] + extremos[1]) / 2) * D * th / sp;
         ox += paso * sy; oz -= paso * cy;
-        D = distanciaParaEncuadrar(ptsMapa, 8, ox, 0, oz, meta.yaw, meta.pitch, aspectoUlt, { min: 20, max: 4000 });
+        D = distanciaParaEncuadrar(ptsMapa, 8, ox, 0, oz, 0, meta.pitch, aspectoUlt, { min: 20, max: 4000 });
       }
       m.d = D; m.ox = ox; m.oz = oz;
     }
@@ -217,7 +220,8 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
       meta.lnd = Math.log(clamp(usuario.zoomSeguir, DIST_MIN, DIST_MAX) * factorAspecto(aspectoUlt));
     } else if (modo === 'mapa') {
       const e = encuadreMapa(), f = clamp(usuario.factor, 0.4, 1.3);
-      meta.x = e.ox; meta.z = e.oz; meta.y = 0;
+      limitarDesplazamiento();
+      meta.x = e.ox + usuario.px; meta.z = e.oz + usuario.pz; meta.y = 0;
       meta.lnd = Math.log(e.d * f);
     } else {
       meta.x = par.x; meta.z = par.z; meta.y = par.y + ALTURA_FOCO;
@@ -247,13 +251,13 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
       par.y = extra && Number.isFinite(extra.y) ? extra.y : 0;
       if (extra && Number.isFinite(extra.yaw)) meta.yaw = extra.yaw;
     }
-    modo = nuevo; inercia = 0; transicion = 1.4;
+    modo = nuevo; inercia = 0; transicion = 1.4; usuario.px = usuario.pz = 0;
     if (reducirMov) { calcularMetas(0); saltar(); }
   }
   /** Vuelve a «seguir» con la vista inicial (lo que hace el doble toque). */
   function reencuadrar() {
     guardado = null;
-    modo = 'seguir'; meta.yaw = 0; meta.pitch = PITCH_SEGUIR; usuario.zoomSeguir = DIST_SEGUIR; usuario.factor = 1; inercia = 0; transicion = 1.4;
+    modo = 'seguir'; meta.yaw = 0; meta.pitch = PITCH_SEGUIR; usuario.zoomSeguir = DIST_SEGUIR; usuario.factor = 1; usuario.px = usuario.pz = 0; inercia = 0; transicion = 1.4;
     if (reducirMov) { calcularMetas(0); saltar(); }
   }
   function seguir(x, z, rumbo, y) {
@@ -307,6 +311,22 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
     if (Math.abs(a - aspectoUlt) > 1e-6) { armar(a, Vt, Pt, null); Vp = Vt; Pp = Pt; armar(aspectoUlt, V, P, ojo); } // otro aspecto: se calcula aparte, sin tocar lo que ya se devolvió
     m4.multiplicar(Pp, Vp, vpTmp);
     return proyectarConMatriz(vpTmp, fin(x, 0), fin(y, 0), fin(z, 0), w, h, salida || {});
+  }
+
+  // ---------------------------------------------------------------- mover el mapa (solo en modo mapa)
+  /** Cuánto se puede correr el mapa: con todo el mapa a la vista casi nada; cuanto más se acerca, más se puede recorrer (sin salirse del país). */
+  function limitarDesplazamiento() {
+    const k = clamp(1 - usuario.factor, 0, 0.75), lx = (W / 2) * k + 3, lz = (F / 2) * k + 3;
+    usuario.px = clamp(fin(usuario.px, 0), -lx, lx); usuario.pz = clamp(fin(usuario.pz, 0), -lz, lz);
+  }
+  /** Mueve el mapa 1:1 con el dedo: `dx`, `dy` son píxeles de pantalla. «Agarra» el suelo: el dedo a la derecha lleva el mapa a la derecha. */
+  function panear(dx, dy) {
+    const h = Math.max(120, fin(canvas && canvas.clientHeight, 600)), th = Math.tan(fovParaAspecto(aspectoUlt) / 2);
+    const k = (2 * Math.exp(slnd.x) * th) / h, cy = Math.cos(meta.yaw), sy = Math.sin(meta.yaw), sp = Math.max(0.3, Math.sin(meta.pitch));
+    usuario.px += -dx * k * cy + (dy * k / sp) * sy;
+    usuario.pz += -dx * k * sy - (dy * k / sp) * cy;
+    limitarDesplazamiento();
+    calcularMetas(0); sx.x = meta.x; sx.v = 0; sz.x = meta.z; sz.v = 0; // va pegado al dedo, sin resorte
   }
 
   // ---------------------------------------------------------------- entrada: zoom, giro y teclas
@@ -369,7 +389,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
     else if (punteros.size === 2) {
       arrastre = null; // dos dedos: ya no es un arrastre ni un toque
       const [a, b] = [...punteros.values()];
-      pellizco = { d0: Math.max(8, Math.hypot(a.x - b.x, a.y - b.y)), zoom0: modo === 'seguir' ? usuario.zoomSeguir : usuario.factor, avisado: false };
+      pellizco = { d0: Math.max(8, Math.hypot(a.x - b.x, a.y - b.y)), zoom0: modo === 'seguir' ? usuario.zoomSeguir : usuario.factor, avisado: false, ang: Math.atan2(b.y - a.y, b.x - a.x), acum: 0, giro: false };
       ultimoToque = null;
     }
   }
@@ -380,6 +400,10 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
     if (pellizco && punteros.size >= 2) {
       const [a, b] = [...punteros.values()], d = Math.max(8, Math.hypot(a.x - b.x, a.y - b.y)), r = d / pellizco.d0;
       if (!pellizco.avisado) { pellizco.avisado = true; avisar(evento('zoom')); }
+      // giro: si los dos dedos se tuercen más de ~7° el mapa gira con ellos (el dedo en sentido del reloj gira la escena en sentido del reloj)
+      const ang = Math.atan2(b.y - a.y, b.x - a.x), dAng = envolver(ang - pellizco.ang); pellizco.ang = ang;
+      if (!pellizco.giro) { pellizco.acum += dAng; if (Math.abs(pellizco.acum) > 0.12) { pellizco.giro = true; avisar(evento('giro')); } }
+      else if (dAng) { meta.yaw -= dAng; syaw.x -= dAng; syaw.v = 0; }
       const objetivoZoom = pellizco.zoom0 / r;
       if (modo === 'seguir') usuario.zoomSeguir = clamp(objetivoZoom, DIST_MIN, DIST_MAX);
       else { const [lo, hi] = limiteFactor(); usuario.factor = clamp(objetivoZoom, lo, hi); }
@@ -394,10 +418,12 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
     }
     arrastre.x = e.clientX; arrastre.y = e.clientY;
     const ts = fin(e.timeStamp, ahora()), dts = Math.max(0.001, (ts - arrastre.tUlt) / 1000);
+    if (modo === 'mapa') { arrastre.tUlt = ts; panear(dx, dy); return; } // «Todo el mapa»: un dedo lo recorre (para girarlo, dos dedos)
     const dyaw = -dx * K_YAW; // «agarra» el mundo: el dedo a la derecha lo gira hacia la derecha
     arrastre.vyaw = arrastre.vyaw * 0.6 + (dyaw / dts) * 0.4; arrastre.tUlt = ts;
     aplicarArrastre(dyaw, dy * K_PITCH);
   }
+  function avisarToque(x, y) { for (const f of oyentesToque.slice()) { try { f({ x, y, modo }); } catch (err) { /* un oyente que falla no debe romper la cámara */ } } }
   function alSoltar(e) {
     if (!punteros.has(e.pointerId)) return;
     punteros.delete(e.pointerId);
@@ -415,6 +441,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
       const a = arrastre; arrastre = null;
       if (!a.mov) { // fue un toque: ¿es el segundo de un doble toque?
         if (ts - a.t0 < 350) {
+          avisarToque(a.x0, a.y0);
           if (ultimoToque && ts - ultimoToque.t < 320 && Math.hypot(a.x0 - ultimoToque.x, a.y0 - ultimoToque.y) < 28) {
             ultimoToque = null; reencuadrar(); avisar(evento('reencuadre'));
           } else ultimoToque = { t: ts, x: a.x0, y: a.y0 };
@@ -422,7 +449,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
         return;
       }
       meta.pitch = clamp(a.pitchCrudo, PITCH_MIN, PITCH_MAX); // el pitch vuelve (con resorte) a su límite
-      if (!reducirMov && ts - a.tUlt < 90) inercia = clamp(a.vyaw, -5, 5); // si soltó con el dedo en movimiento, el giro sigue un poco
+      if (!reducirMov && modo !== 'mapa' && ts - a.tUlt < 90) inercia = clamp(a.vyaw, -5, 5); // si soltó con el dedo en movimiento, el giro sigue un poco
       avisar(evento('fin'));
     }
   }
@@ -459,7 +486,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
 
   function destruir() {
     for (const { destino, tipo, fn, opc } of escuchas) { try { destino.removeEventListener(tipo, fn, opc); } catch (e) { /* ya no está */ } }
-    escuchas.length = 0; oyentesEntrada.length = 0; punteros.clear(); arrastre = pellizco = null;
+    escuchas.length = 0; oyentesEntrada.length = 0; oyentesToque.length = 0; punteros.clear(); arrastre = pellizco = null;
     for (const k of Object.keys(abajoDesde)) { abajoDesde[k] = false; minimoTecla[k] = 0; }
   }
 
@@ -472,8 +499,10 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
     /** Rumbo de la mirada (rad, (−π, π]); sirve para pasar el joystick a dirección de mundo. */
     yaw: () => envolver(syaw.x),
     /** Foto de la cámara (para pruebas e interfaz). `dist` es la distancia efectiva y `zoom` la nominal del modo seguir. */
-    estado: () => ({ modo, objetivo: [sx.x, sy.x, sz.x], yaw: syaw.x, pitch: spitch.x, dist: Math.exp(slnd.x), zoom: usuario.zoomSeguir, factor: usuario.factor, metas: { yaw: meta.yaw, pitch: meta.pitch, dist: Math.exp(meta.lnd) } }),
+    estado: () => ({ modo, objetivo: [sx.x, sy.x, sz.x], yaw: syaw.x, pitch: spitch.x, dist: Math.exp(slnd.x), zoom: usuario.zoomSeguir, factor: usuario.factor, desplazamiento: [usuario.px, usuario.pz], metas: { yaw: meta.yaw, pitch: meta.pitch, dist: Math.exp(meta.lnd) } }),
     reducirMovimiento(b) { reducirMov = !!b; if (reducirMov) { inercia = 0; calcularMetas(0); saltar(); } },
+    /** Un toque corto en el canvas (sin arrastre): `fn({ x, y, modo })` con x, y en píxeles de pantalla (clientX/clientY). Devuelve cómo quitarlo. */
+    alTocar(fn) { if (typeof fn !== 'function') return () => {}; oyentesToque.push(fn); return () => { const i = oyentesToque.indexOf(fn); if (i >= 0) oyentesToque.splice(i, 1); }; },
     alCambiarEntrada(fn) { if (typeof fn !== 'function') return () => {}; oyentesEntrada.push(fn); return () => { const i = oyentesEntrada.indexOf(fn); if (i >= 0) oyentesEntrada.splice(i, 1); }; },
     destruir,
   };

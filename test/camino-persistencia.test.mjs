@@ -104,6 +104,46 @@ test('adoptar(): gana la cuenta en lo demás pero los sellos de este teléfono s
   assert.equal(M.adoptar({ v: 1, xp: 1, caps: {}, camino: camino({ a: sello(), b: sello() }) }), false, 'si la cuenta ya tiene todo, no hay nada que subir');
 });
 
+/* ============================== privacidad: lo que le gusta a la persona se queda en el teléfono ============================== */
+
+test('paraLaCuenta(): los sellos y la posición viajan; los intereses de viaje y el viaje armado NO (y no se toca el estado local)', () => {
+  limpiar();
+  const S = M.estado();
+  S.camino = camino({ a: sello() }, { pos: { x: 3, z: 3, rumbo: 0 }, intereses: ['playa', 'comida'], viaje: { ids: ['a', 'b', 'c'], intereses: ['playa'], zona: 'golfo' } });
+  const subido = C.paraLaCuenta();
+  assert.deepEqual(Object.keys(subido.camino.sellos), ['a'], 'los sellos sí van');
+  assert.deepEqual(subido.camino.pos, { x: 3, z: 3, rumbo: 0 }, 'el punto del mapa sí va');
+  assert.equal('intereses' in subido.camino, false, 'lo que le gusta para viajar no sale del teléfono');
+  assert.equal('viaje' in subido.camino, false, 'el viaje armado tampoco');
+  assert.deepEqual(S.camino.intereses, ['playa', 'comida'], 'aquí siguen intactos');
+  assert.equal(S.camino.viaje.ids.length, 3);
+});
+
+test('adoptar(): lo que la cuenta traiga NO pisa los intereses ni el viaje de este teléfono, y la cuenta no los mete', () => {
+  limpiar();
+  const S = M.estado();
+  S.camino = camino({ a: sello() }, { intereses: ['playa'], viaje: { ids: ['a', 'b', 'c'], intereses: ['playa'], zona: null } });
+  M.adoptar({ v: 1, xp: 900, caps: {}, camino: camino({ b: sello() }, { intereses: ['cultura'], viaje: { ids: ['x', 'y', 'z'], intereses: [], zona: null } }) });
+  assert.deepEqual(S.camino.intereses, ['playa'], 'se quedan los de este teléfono');
+  assert.deepEqual(S.camino.viaje.ids, ['a', 'b', 'c']);
+  assert.deepEqual(Object.keys(S.camino.sellos).sort(), ['a', 'b'], 'los sellos sí se mezclan');
+  // un teléfono nuevo (sin intereses) que adopta la cuenta: arranca vacío, nunca con lo de otra persona
+  limpiar();
+  M.adoptar({ v: 1, xp: 5, caps: {}, camino: camino({ b: sello() }, { intereses: ['cultura'], viaje: { ids: ['x', 'y', 'z'], intereses: [], zona: null } }) });
+  assert.deepEqual(M.estado().camino.intereses, []); assert.equal(M.estado().camino.viaje, null);
+});
+
+test('subirProgreso(): lo que viaja por la red no lleva intereses ni viaje', async () => {
+  limpiar();
+  const S = M.estado(); S.xp = 10; S.cuenta = { conectada: true };
+  S.camino = camino({ a: sello() }, { intereses: ['aventura'], viaje: { ids: ['a', 'b', 'c'], intereses: ['aventura'], zona: null } });
+  await C.subirProgreso();
+  assert.ok(puts.length >= 1, 'se subió algo');
+  const ultimo = puts[puts.length - 1];
+  assert.ok(ultimo.camino && ultimo.camino.sellos.a, 'el sello sí viajó');
+  assert.equal(JSON.stringify(ultimo).includes('aventura'), false, 'nada de lo que le gusta a la persona sale en la petición');
+});
+
 /* ============================== sincronizar con la cuenta ============================== */
 
 test('sincronizar(): si gana la cuenta, los sellos del teléfono NO se pierden y lo mezclado se sube', async () => {

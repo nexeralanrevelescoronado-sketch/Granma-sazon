@@ -14,9 +14,12 @@ export async function configCuenta() {
 export const cuentaConectada = () => !!estado().cuenta?.conectada;
 const aleatorio = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Lo que viaja a la cuenta: todo el avance menos lo que es solo de este teléfono (avisos, cuenta) y el nombre de la constancia. */
+/** Lo que viaja a la cuenta: todo el avance menos lo que es solo de este teléfono (avisos, cuenta), el nombre de la constancia y, del camino
+ *  por México, lo que le gusta a la persona para viajar (`intereses`) y el viaje que armó con eso (`viaje`): eso nunca sale del teléfono. */
 export function paraLaCuenta(S = estado()) {
-  const c = JSON.parse(JSON.stringify(S)); delete c.cuenta; if (c.ajustes) { delete c.ajustes.avisos; delete c.ajustes.recordatorio; } if (c.perfil) delete c.perfil.nombre; return c;
+  const c = JSON.parse(JSON.stringify(S)); delete c.cuenta; if (c.ajustes) { delete c.ajustes.avisos; delete c.ajustes.recordatorio; } if (c.perfil) delete c.perfil.nombre;
+  if (c.camino && typeof c.camino === 'object') { delete c.camino.intereses; delete c.camino.viaje; }
+  return c;
 }
 const peso = (p) => (p?.xp || 0) + Object.values(p?.caps || {}).filter((x) => x?.hecho).length * 100;
 /** ¿Este avance tiene algo? (para no preguntar cuando uno de los dos está vacío) */

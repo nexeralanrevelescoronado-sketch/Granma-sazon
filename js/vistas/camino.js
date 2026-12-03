@@ -156,6 +156,7 @@ export async function montar(main, { args }) {
         // si el 3D se cae a media partida (contexto perdido), se pasa al plano sin perder nada: el juego es el mismo
         quitarFallo = escena.tipo === '3d' ? escena.alFallar(() => { if (!destruida) { ponerEscena(false).then(() => ui && ui.avisar(u('Tu teléfono pasó al mapa plano para cuidar la batería.', 'Your phone switched to the flat map to save battery.'))); } }) : () => {};
         if (ui) ui.fijarEscena(escena.tipo, hay3d);
+        if (escena.tipo === '3d' && typeof escena.alTocarLugar === 'function') escena.alTocarLugar((id) => { if (ui && !ui.hojaAbierta()) ui.irCaminando(id); }); // tocar un lugar en el mapa = ir caminando
         ajustarMargenes();
       } finally { montandoEscena = false; }
     }

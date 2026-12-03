@@ -12,7 +12,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const h1 = JSON.parse(readFileSync(join(R, 'data/historia.json'), 'utf8')), IDS = h1.capitulos.map((c) => c.id), N = IDS.length;
 const hechos = (ids) => Object.fromEntries(ids.map((i) => [i, { hecho: true }]));
-const estado = (caps, extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 5, t: Date.now() }, caps, recetas: {}, dias: {}, ...extra });
+const estado = (caps, extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-03', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 5, t: Date.now() }, caps, recetas: {}, dias: {}, ...extra });
 const b = await chromium.launch(), errores = [];
 async function abrir(w, caps, extra) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, hasTouch: w < 600 }), pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message));

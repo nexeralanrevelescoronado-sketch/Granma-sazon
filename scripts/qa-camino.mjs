@@ -15,7 +15,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
 
 const camino = (extra = {}) => ({ v: 1, sellos: {}, pos: null, ligero: false, visto: true, intereses: [], viaje: null, ...extra });
-const estadoBase = (aprende = 'en', cam = camino()) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: cam });
+const estadoBase = (aprende = 'en', cam = camino()) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-03', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: cam });
 // Se cuentan las pérdidas y recuperaciones de contexto; con window.__sinGL el navegador dice que no hay WebGL.
 const INIT = () => {
   window.__ctx = { perdido: 0, recuperado: 0 };
@@ -461,6 +461,80 @@ for (const [w, h] of [[360, 500], [844, 390], [320, 568]]) {
     return { tapa, entrar: !document.querySelector('[data-a="entrar"]').hidden };
   });
   ok(r.tapa.length === 0, `14g. a ${w}×${h} el monito queda a la vista${r.tapa.length ? ' (lo tapa: ' + r.tapa.join(', ') + ')' : ''}`);
+  await ctx.close();
+}
+
+// 15) controles del celular: tocar un lugar del mapa (su emblema) manda al monito, dos dedos que se tuercen giran el mapa y en «Todo el mapa» un dedo lo mueve
+console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «Todo el mapa» con un dedo');
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  await ctx.route('**/js/camino/escena3d.js', async (route) => { const r = await route.fetch(); let t = await r.text(); t = t.replace('m4.multiplicar(Ps, V, vpE);', 'm4.multiplicar(Ps, V, vpE); window.__vpE = vpE; window.__WH = [W, H]; window.__PAR = paradas; window.__ET = et; window.__CAM = camara;'); await route.fulfill({ response: r, body: t }); });
+  const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(`15 pageerror: ${e.message}`));
+  await pg.addInitScript(INIT); await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2800);
+  const pos = async () => { await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await dormir(250); return (await leer(pg)).camino.pos; };
+
+  // 15a) tocar el emblema de un lugar que se ve (no su etiqueta): el monito empieza a caminar hacia allá
+  const p00 = await pos();
+  const blanco = await pg.evaluate(async (aqui) => {
+    const { proyectarConMatriz } = await import('/js/camino/camara.js'), a = { x: 0, y: 0, visible: false, d: 0 }, c = { x: 0, y: 0, visible: false, d: 0 };
+    const cm = document.querySelector('.cm').getBoundingClientRect(), lienzo = document.querySelector('.cm3d-lienzo'), [W, H] = window.__WH, cand = [], segs = [];
+    window.__PAR.forEach((p, i) => { // el emblema de cada lugar: segmento del suelo a lo alto, en px del lienzo
+      proyectarConMatriz(window.__vpE, p.x, p.y || 0, p.z, W, H, a); proyectarConMatriz(window.__vpE, p.x, window.__ET[i].ancla, p.z, W, H, c);
+      segs.push({ id: p.id, p, ax: a.x, ay: a.y, bx: c.x, by: c.y, vis: a.visible && c.visible });
+    });
+    const dist = (s, x, y) => { const sx = s.bx - s.ax, sy = s.by - s.ay, l2 = sx * sx + sy * sy, t = l2 > 1e-6 ? Math.min(1, Math.max(0, ((x - s.ax) * sx + (y - s.ay) * sy) / l2)) : 0; return Math.hypot(x - (s.ax + sx * t), y - (s.ay + sy * t)); };
+    for (const s of segs) {
+      const x = (s.ax + s.bx) / 2, y = (s.ay + s.by) / 2 + 8;
+      if (!s.vis || x < 40 || x > W - 40 || y < 200 || y > 450) continue;
+      if (aqui && Math.hypot(s.p.x - aqui.x, s.p.z - aqui.z) < 4) continue; // no el lugar donde ya está parado el monito
+      if (segs.some((o) => o !== s && o.vis && dist(o, x, y) < 60)) continue; // que otro emblema no quede tan cerca como para ganarle el toque
+      const e = document.elementFromPoint(cm.left + x, cm.top + y); // la zona del toque debe ser el lienzo (no una etiqueta ni un botón)
+      if (e === lienzo) cand.push({ id: s.id, x: cm.left + x, y: cm.top + y, d: Math.hypot(x - W / 2, y - H / 2) });
+    }
+    cand.sort((m, n) => m.d - n.d);
+    return cand[0] || null;
+  }, p00);
+  ok(!!blanco, '15a. hay un lugar a la vista cuyo emblema se puede tocar');
+  if (blanco) {
+    const p0 = await pos(); await pg.touchscreen.tap(blanco.x, blanco.y); await dormir(3200);
+    const p1 = await pos();
+    ok(!!p0 && !!p1 && Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.3, `15a. al tocar el emblema de «${blanco.id}» el monito camina hacia allá (se movió ${p0 && p1 ? Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) : '?'})`);
+    ok(await pg.evaluate(() => !!document.querySelector('.cm-aviso:not([hidden]), .cm-estado, [data-r="rumbo"]')), '15a. y la interfaz sigue en pie (cinta o estado del camino)');
+  }
+
+  // 15b) dos dedos que se tuercen giran la vista (eventos de puntero táctil reales sobre el lienzo)
+  const dedos = (pasos) => pg.evaluate(async (pasos) => {
+    const c = document.querySelector('.cm3d-lienzo'), r = c.getBoundingClientRect(), ev = (tipo, id, x, y) => c.dispatchEvent(new PointerEvent(tipo, { pointerId: id, pointerType: 'touch', isPrimary: id === 31, clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true }));
+    const esp = () => new Promise((f) => requestAnimationFrame(() => f()));
+    for (const [tipo, id, x, y] of pasos) { ev(tipo, id, x, y); await esp(); }
+  }, pasos);
+  const yaw0 = await pg.evaluate(() => window.__CAM.estado().metas.yaw);
+  const giro = [['pointerdown', 31, 150, 300], ['pointerdown', 32, 250, 300]];
+  for (let i = 1; i <= 10; i++) { const a = (i / 10) * (Math.PI / 3); giro.push(['pointermove', 32, 150 + 100 * Math.cos(a), 300 + 100 * Math.sin(a)]); }
+  giro.push(['pointerup', 31, 150, 300], ['pointerup', 32, 250, 300]);
+  await dedos(giro); await dormir(300);
+  const yaw1 = await pg.evaluate(() => window.__CAM.estado().metas.yaw);
+  ok(yaw1 < yaw0 - 0.4, `15b. dos dedos que se tuercen 60° giran la vista (${yaw0.toFixed(2)} → ${yaw1.toFixed(2)} rad)`);
+
+  // 15c) «Todo el mapa»: pellizcar para acercar y luego un dedo mueve el mapa (no lo gira)
+  await pg.click('[data-a="mapa"]'); await dormir(1800);
+  ok(await pg.evaluate(() => window.__CAM.estado().modo) === 'mapa', '15c. «Todo el mapa» activa el modo mapa');
+  const abrir2 = [['pointerdown', 41, 195, 300], ['pointerdown', 42, 195, 360]];
+  for (let i = 1; i <= 10; i++) abrir2.push(['pointermove', 41, 195, 300 - i * 12], ['pointermove', 42, 195, 360 + i * 12]);
+  abrir2.push(['pointerup', 41, 195, 180], ['pointerup', 42, 195, 480]);
+  await dedos(abrir2); await dormir(300);
+  const m0 = await pg.evaluate(() => { const e = window.__CAM.estado(); return { f: e.factor, d: e.desplazamiento.slice(), yaw: e.metas.yaw }; });
+  ok(m0.f < 0.7, `15c. el pellizco acerca el mapa (factor ${m0.f.toFixed(2)})`);
+  const mover = [['pointerdown', 51, 300, 400]];
+  for (let i = 1; i <= 8; i++) mover.push(['pointermove', 51, 300 - i * 20, 400 - i * 10]);
+  mover.push(['pointerup', 51, 140, 320]);
+  await dedos(mover); await dormir(300);
+  const m1 = await pg.evaluate(() => { const e = window.__CAM.estado(); return { d: e.desplazamiento.slice(), yaw: e.metas.yaw }; });
+  ok(Math.hypot(m1.d[0] - m0.d[0], m1.d[1] - m0.d[1]) > 1, `15c. un dedo mueve el mapa (se corrió ${Math.hypot(m1.d[0] - m0.d[0], m1.d[1] - m0.d[1]).toFixed(1)} unidades)`);
+  ok(Math.abs(m1.yaw - m0.yaw) < 1e-6, '15c. y no lo gira');
+  await pg.screenshot({ path: join(CAPT, 'camino-celular-mapa-movido-390.png') });
+  ok(await sinDesborde(pg), '15c. sin desborde horizontal');
   await ctx.close();
 }
 

@@ -8,7 +8,7 @@ await new Promise((r) => srv.listen(0, r));
 const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const carpeta = process.argv[2]; if (carpeta) mkdirSync(carpeta, { recursive: true });
 const D = JSON.parse(readFileSync(join(R, 'data/rondas.json'), 'utf8'));
-const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: true, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
+const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-03', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: true, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
 const b = await chromium.launch(), errores = [];
 const abrir = async (ctx, ruta, espera, extra) => { const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errores.push(m.text()));
   await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado(extra)); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + ruta); await pg.waitForSelector(espera); return pg; };
@@ -98,7 +98,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [
   ok(await pg.evaluate(() => window.__osc === 0) && (await pg.locator('[data-aviso]').textContent()).includes('sonido de la app apagado') && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'con el sonido apagado no suena nada y la pantalla dice por qué');
   await ctx.close(); }
 { console.log('— En inglés');
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/rondas/dona-blanca', '.jc-ficha', { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-11-28', trato: 'mijo', idioma: 'en' } });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/rondas/dona-blanca', '.jc-ficha', { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-12-03', trato: 'mijo', idioma: 'en' } });
   const r = D.rondas.find((x) => x.id === 'dona-blanca'), texto = await pg.locator('.jc-ficha').textContent();
   ok(texto.includes('How to play') && texto.includes(r.pasos[0].en) && texto.includes(r.letra[0].en) && (await pg.locator('.jc-ficha .rr-es').first().textContent()) === r.letra[0].es && (await pg.locator('[data-tocar]').textContent()).includes('Hear the tune'), 'en inglés: la letra sigue en español, con su traducción debajo, y el resto en inglés');
   await ctx.close(); }

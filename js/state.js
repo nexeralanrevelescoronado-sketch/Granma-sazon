@@ -38,7 +38,11 @@ export function adoptar(datos) {
   nuevo.ajustes = { ...nuevo.ajustes, avisos: propio.avisos }; if (!nuevo.ajustes.avisos) delete nuevo.ajustes.avisos;
   nuevo.cuenta = propio.cuenta; nuevo.perfil = { ...nuevo.perfil, nombre: propio.nombre || '' };
   let mezclo = false;
-  if (esObj(caminoAqui) || esObj(nuevo.camino)) { nuevo.camino = mezclarCamino(nuevo.camino, caminoAqui); mezclo = traeMas(nuevo.camino, datos?.camino); }
+  if (esObj(caminoAqui) || esObj(nuevo.camino)) {
+    nuevo.camino = mezclarCamino(nuevo.camino, caminoAqui); mezclo = traeMas(nuevo.camino, datos?.camino);
+    // Lo que le gusta a la persona para viajar (y el viaje que armó) es solo de este teléfono: la cuenta no lo trae y aquí no se pierde.
+    for (const k of ['intereses', 'viaje']) { if (esObj(caminoAqui) && k in caminoAqui) nuevo.camino[k] = caminoAqui[k]; else nuevo.camino[k] = k === 'intereses' ? [] : null; }
+  }
   reemplazar(nuevo); guardar();
   return mezclo;
 }

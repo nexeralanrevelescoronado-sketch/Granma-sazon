@@ -311,6 +311,33 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   let seleccion = null, enPostal = false, asoma = 0;
   let cercaId = null;
 
+  /* ---- tocar un lugar del mundo (el emblema o su rincón, no solo la etiqueta) manda al monito para allá ---- */
+  let alLugar = null; // lo pone la vista: la interfaz cierra hojas, sale del modo mapa y avisa «Rumbo a …»
+  const RADIO_TOQUE = 40; // px CSS: el dedo no es un punto
+  const tmpA = { x: 0, y: 0, visible: false, d: 0 }, tmpB = { x: 0, y: 0, visible: false, d: 0 };
+  /** El lugar cuyo emblema (del suelo a lo alto) queda más cerca del toque (x, y en px del canvas), si hay uno a menos de RADIO_TOQUE. */
+  function lugarEnPantalla(x, y) {
+    let mejor = null, md = RADIO_TOQUE * RADIO_TOQUE;
+    for (let i = 0; i < NP; i++) {
+      const p = paradas[i];
+      camara.proyectar(p.x, fin(p.y, 0), p.z, W, H, tmpA);
+      camara.proyectar(p.x, et[i].ancla, p.z, W, H, tmpB);
+      if (!tmpA.visible && !tmpB.visible) continue;
+      const sx = tmpB.x - tmpA.x, sy = tmpB.y - tmpA.y, l2 = sx * sx + sy * sy;
+      const t = l2 > 1e-6 ? clamp(((x - tmpA.x) * sx + (y - tmpA.y) * sy) / l2, 0, 1) : 0;
+      const dx = x - (tmpA.x + sx * t), dy = y - (tmpA.y + sy * t), d2 = dx * dx + dy * dy;
+      if (d2 < md) { md = d2; mejor = p.id; }
+    }
+    return mejor;
+  }
+  const quitarToque = camara.alTocar((t) => {
+    if (destruido || enPostal || W <= 0 || H <= 0) return;
+    const b = lienzo.getBoundingClientRect(), id = lugarEnPantalla(t.x - b.left, t.y - b.top);
+    if (!id) return;
+    try { if (alLugar) alLugar(id); else juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ }
+  });
+  sobras.push(quitarToque);
+
   // ---------------------------------------------------------------- tamaño, visibilidad y bucle
   let W = 0, H = 0, forzar = true, ultMarco = 0;
   function medir() {
@@ -739,6 +766,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     entrar, salir, modoMapa, enfocar, resaltar, reservar, margenes, cambiarMonito, reducirMovimiento: fijarReducir,
     pausar(b = true) { pausado = !!b; if (!pausado) forzar = true; evaluar(); },
     alCuadro(fn) { if (typeof fn !== 'function') return () => {}; oyentesCuadro.push(fn); return () => { const i = oyentesCuadro.indexOf(fn); if (i >= 0) oyentesCuadro.splice(i, 1); }; },
+    /** `fn(id)` se llama cuando la persona toca un lugar del mundo (su emblema); sin esto, el monito camina directo. */
+    alTocarLugar(fn) { alLugar = typeof fn === 'function' ? fn : null; return () => { if (alLugar === fn) alLugar = null; }; },
+    /** Solo para pruebas y la interfaz: el lugar que queda bajo un punto del canvas (px CSS del canvas), o null. */
+    lugarEn: lugarEnPantalla,
     alFallar(fn) { if (typeof fn !== 'function') return () => {}; oyentesFallo.push(fn); return () => { const i = oyentesFallo.indexOf(fn); if (i >= 0) oyentesFallo.splice(i, 1); }; },
     yaw: () => camara.yaw(),
     modo: () => camara.modo,

@@ -506,3 +506,103 @@ test('crearRenderer devuelve null si no hay canvas o no hay WebGL (nunca lanza)'
   assert.equal(crearRenderer(c), null); assert.deepEqual(pedidos.slice(0, 2), ['webgl2', 'webgl']);
   pedidos = []; assert.equal(crearRenderer(c, { api: 'webgl' }), null); assert.ok(!pedidos.includes('webgl2'));
 });
+
+/* ============================== gestos del celular: girar con dos dedos, mover el mapa y tocar un lugar ============================== */
+
+/** Dos dedos: bajan en (x1,y1) y (x2,y2) y suben moviéndose a (x1b,y1b) y (x2b,y2b) en 8 pasos. */
+function dosDedos(canvas, [x1, y1, x2, y2], [x1b, y1b, x2b, y2b], ts0 = 1000) {
+  let ts = ts0;
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, x1, y1, ts)); ts += 10;
+  canvas.disparar('pointerdown', puntero('pointerdown', 2, x2, y2, ts)); ts += 10;
+  for (let i = 1; i <= 8; i++) {
+    const t = i / 8;
+    canvas.disparar('pointermove', puntero('pointermove', 1, x1 + (x1b - x1) * t, y1 + (y1b - y1) * t, ts)); ts += 8;
+    canvas.disparar('pointermove', puntero('pointermove', 2, x2 + (x2b - x2) * t, y2 + (y2b - y2) * t, ts)); ts += 8;
+  }
+  canvas.disparar('pointerup', puntero('pointerup', 1, x1b, y1b, ts)); ts += 8;
+  canvas.disparar('pointerup', puntero('pointerup', 2, x2b, y2b, ts));
+}
+
+test('celular: dos dedos que se tuercen giran el mapa (en sentido del reloj, la escena gira como el reloj) y pellizcar sin torcer NO gira', () => {
+  for (const modo of ['seguir', 'mapa']) {
+    const canvas = canvasFalso(), cam = crearCamara({ canvas, mundo: MUNDO, reducir: true });
+    if (modo === 'mapa') cam.fijarModo('mapa');
+    const y0 = cam.estado().metas.yaw;
+    dosDedos(canvas, [200, 300, 300, 300], [200, 300, 200 + 100 * Math.cos(Math.PI / 4), 300 + 100 * Math.sin(Math.PI / 4)]); // el segundo dedo da 45° en sentido del reloj (y hacia abajo)
+    const giro = cam.estado().metas.yaw - y0;
+    assert.ok(giro < -0.5 && giro > -0.9, `${modo}: giró ${giro.toFixed(3)} rad (se esperaba ≈ −0.66: 45° menos el margen de 7°)`);
+    const c2 = canvasFalso(), cam2 = crearCamara({ canvas: c2, mundo: MUNDO, reducir: true });
+    if (modo === 'mapa') cam2.fijarModo('mapa');
+    const y1 = cam2.estado().metas.yaw;
+    dosDedos(c2, [200, 300, 260, 300], [150, 300, 330, 300]); // se separan en línea recta: zoom, nada de giro
+    cerca(cam2.estado().metas.yaw, y1, 1e-9, `${modo}: pellizcar no debe girar`);
+    cam.destruir(); cam2.destruir();
+  }
+});
+
+test('celular: el giro con dos dedos no cambia el zoom del mapa entero (el encuadre se calcula con el norte arriba)', () => {
+  const canvas = canvasFalso(), cam = crearCamara({ canvas, mundo: MUNDO, reducir: true });
+  cam.fijarModo('mapa');
+  const d0 = cam.estado().metas.dist;
+  dosDedos(canvas, [200, 300, 300, 300], [200, 300, 200 + 100 * Math.cos(Math.PI / 3), 300 + 100 * Math.sin(Math.PI / 3)]);
+  cerca(cam.estado().metas.dist, d0, 1e-9, 'al girar el mapa la distancia no cambia');
+  cam.destruir();
+});
+
+test('celular: en «Todo el mapa» un dedo MUEVE el mapa (no lo gira ni lo inclina), con tope, y el doble toque lo regresa', () => {
+  const canvas = canvasFalso(), cam = crearCamara({ canvas, mundo: MUNDO, reducir: true });
+  canvas.clientHeight = 600;
+  cam.fijarModo('mapa');
+  const e0 = cam.estado();
+  // sin acercar casi no hay a dónde moverlo (solo unos pasos de holgura)
+  let ts = 5000;
+  const arrastrar = (x0, y0, x1, y1) => {
+    canvas.disparar('pointerdown', puntero('pointerdown', 7, x0, y0, ts)); ts += 10;
+    for (let i = 1; i <= 6; i++) { canvas.disparar('pointermove', puntero('pointermove', 7, x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6, ts)); ts += 10; }
+    canvas.disparar('pointerup', puntero('pointerup', 7, x1, y1, ts)); ts += 800;
+  };
+  arrastrar(300, 300, -2000, 300);
+  assert.ok(Math.abs(cam.estado().desplazamiento[0]) <= 3.0001, 'con el mapa entero el tope es de unos pasos');
+  // se acerca (pellizco que abre los dedos) y ahora sí se puede recorrer
+  dosDedos(canvas, [250, 300, 350, 300], [100, 300, 500, 300], ts); ts += 800;
+  assert.ok(cam.estado().factor < 0.5, `acercó (${cam.estado().factor})`);
+  const y1 = cam.estado().metas.yaw, p1 = cam.estado().metas.pitch, g0 = cam.estado().desplazamiento[0];
+  arrastrar(300, 300, 200, 300); // el dedo a la izquierda: el mapa se va a la izquierda, o sea el objetivo a la derecha (+x con el norte arriba)
+  const g1 = cam.estado().desplazamiento[0];
+  assert.ok(g1 > g0 + 1, `el mapa se movió con el dedo (${g0.toFixed(2)} → ${g1.toFixed(2)})`);
+  cerca(cam.estado().metas.yaw, y1, 1e-9, 'un dedo en el mapa no lo gira'); cerca(cam.estado().metas.pitch, p1, 1e-9, 'ni lo inclina');
+  arrastrar(300, 300, -5000, -5000);
+  const k = 1 - cam.estado().factor;
+  assert.ok(Math.abs(cam.estado().desplazamiento[0]) <= (MUNDO.ancho / 2) * Math.min(0.75, k) + 3.0001 && Math.abs(cam.estado().desplazamiento[1]) <= (MUNDO.fondo / 2) * Math.min(0.75, k) + 3.0001, 'nunca se sale del país');
+  // doble toque: vista inicial (de nuevo siguiendo al monito, mapa centrado)
+  canvas.disparar('pointerdown', puntero('pointerdown', 9, 300, 300, ts)); canvas.disparar('pointerup', puntero('pointerup', 9, 300, 300, ts + 40)); ts += 120;
+  canvas.disparar('pointerdown', puntero('pointerdown', 9, 300, 300, ts)); canvas.disparar('pointerup', puntero('pointerup', 9, 300, 300, ts + 40));
+  assert.equal(cam.estado().modo, 'seguir'); assert.deepEqual(cam.estado().desplazamiento, [0, 0]);
+  cam.destruir();
+});
+
+test('celular: en «seguir» un dedo sigue girando e inclinando (como antes) y el desplazamiento del mapa no se toca', () => {
+  const canvas = canvasFalso(), cam = crearCamara({ canvas, mundo: MUNDO, reducir: true });
+  const y0 = cam.estado().metas.yaw;
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 300, 300, 100)); canvas.disparar('pointermove', puntero('pointermove', 1, 360, 300, 120)); canvas.disparar('pointerup', puntero('pointerup', 1, 360, 300, 700));
+  assert.ok(cam.estado().metas.yaw < y0 - 0.2, 'el dedo a la derecha gira la vista');
+  assert.deepEqual(cam.estado().desplazamiento, [0, 0]);
+  cam.destruir();
+});
+
+test('celular: alTocar avisa de un toque corto (con dónde fue) y NO de un arrastre; se puede quitar; destruir() lo suelta', () => {
+  const canvas = canvasFalso(), cam = crearCamara({ canvas, mundo: MUNDO, reducir: true }), vistos = [];
+  const quitar = cam.alTocar((t) => vistos.push(t));
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 120, 240, 100)); canvas.disparar('pointerup', puntero('pointerup', 1, 121, 241, 160));
+  assert.equal(vistos.length, 1); assert.equal(vistos[0].x, 120); assert.equal(vistos[0].y, 240); assert.equal(vistos[0].modo, 'seguir');
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 100, 100, 1000)); canvas.disparar('pointermove', puntero('pointermove', 1, 180, 100, 1020)); canvas.disparar('pointerup', puntero('pointerup', 1, 180, 100, 1060));
+  assert.equal(vistos.length, 1, 'un arrastre no es un toque');
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 100, 100, 2000)); canvas.disparar('pointerup', puntero('pointerup', 1, 100, 100, 2900));
+  assert.equal(vistos.length, 1, 'una pulsación larga tampoco');
+  quitar();
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 50, 50, 4000)); canvas.disparar('pointerup', puntero('pointerup', 1, 50, 50, 4060));
+  assert.equal(vistos.length, 1, 'ya quitado no avisa');
+  assert.doesNotThrow(() => cam.alTocar(() => { throw new Error('mal oyente'); }));
+  canvas.disparar('pointerdown', puntero('pointerdown', 1, 50, 50, 6000)); assert.doesNotThrow(() => canvas.disparar('pointerup', puntero('pointerup', 1, 50, 50, 6060)), 'un oyente que falla no rompe la cámara');
+  cam.destruir();
+});

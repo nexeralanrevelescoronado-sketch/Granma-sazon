@@ -459,6 +459,105 @@
         "es": "Un buen truco: que quien las trae sea quien más ganas tenga de reír, no quien más rápido corra.",
         "en": "A good trick: let whoever is \"it\" be the one who most wants to laugh, not the fastest runner."
       }
+    },
+    {
+      "id": "la-rayuela",
+      "icono": "🎯",
+      "nombre": {
+        "es": "La rayuela",
+        "en": "Closest to the line"
+      },
+      "tambien": {
+        "es": "También le dicen: la raya. Ojo: en otros lugares «rayuela» es el avioncito, el de brincar casillas; aquí hablamos de tirar una tapita hacia una raya o una pared.",
+        "en": "Also called: la raya. Note: in other places \"rayuela\" means hopscotch, the one where you hop through squares; here we mean tossing a bottle cap toward a line or a wall."
+      },
+      "cuantos": {
+        "es": "De 2 a 8 personas",
+        "en": "2 to 8 people"
+      },
+      "material": {
+        "es": "Una tapita de botella o una piedrita plana por persona, y una pared lisa o una raya dibujada con gis.",
+        "en": "One bottle cap or flat pebble per person, and a smooth wall or a line drawn with chalk."
+      },
+      "recuerdo": {
+        "es": "En Guadalajara, a la salida de la escuela, nos formábamos junto a la pared a ver quién dejaba su tapita más cerca de la raya. Se oían puros «¡casi!» y «¡uy, qué cerquita!». Ganar era lo de menos: lo bueno era aguantar la risa mientras todos medíamos con los dedos.",
+        "en": "In Guadalajara, after school, we lined up by the wall to see who left their cap closest to the line. All you heard was \"almost!\" and \"oh, so close!\". Winning mattered least: the fun was holding back the laughter while everyone measured with their fingers."
+      },
+      "historia": null,
+      "preparacion": [
+        {
+          "es": "Elijan una pared lisa, sin ventanas, o dibujen una raya larga en el piso con gis.",
+          "en": "Choose a smooth wall with no windows, or draw a long line on the ground with chalk."
+        },
+        {
+          "es": "Marquen otra raya a unos tres pasos de la primera: desde ahí se tira.",
+          "en": "Mark another line about three steps away: that is where you throw from."
+        },
+        {
+          "es": "Pónganse de acuerdo en quién tira primero con un «pares y nones» o con un sorteo.",
+          "en": "Agree who throws first with a round of \"pares y nones\" or a draw."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Cada quien tira su tapita, una por turno, tratando de dejarla lo más cerca posible de la raya o de la pared.",
+          "en": "Each player tosses their cap, one per turn, trying to leave it as close as possible to the line or the wall."
+        },
+        {
+          "es": "La tapita no se avienta fuerte: se lanza de lado y bajito, como cuando se avienta una piedra plana al agua.",
+          "en": "The cap is not thrown hard: toss it low and sideways, like skipping a flat stone on water."
+        },
+        {
+          "es": "Cuando todos hayan tirado, miden con la mano, con los dedos o con un palito quién quedó más cerca.",
+          "en": "When everyone has thrown, measure with a hand, fingers or a little stick to see who is closest."
+        },
+        {
+          "es": "Quien quedó más cerca gana la ronda y todos le aplauden. Si hay empate, tiran otra vez solo los empatados.",
+          "en": "Whoever is closest wins the round and everyone applauds. If there is a tie, only the tied players throw again."
+        },
+        {
+          "es": "Cada quien recoge su tapita y empieza otra ronda: aquí el que ganó cuenta el primer chiste.",
+          "en": "Everyone picks up their cap and a new round begins: whoever won tells the first joke."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "Contra la pared",
+            "en": "Against the wall"
+          },
+          "es": "Se tira de modo que la tapita rebote en la pared y gana quien quede más cerca de ella, sin tocarla.",
+          "en": "Toss so the cap bounces off the wall; whoever ends up closest to it, without touching, wins."
+        },
+        {
+          "nombre": {
+            "es": "Sin pasarse",
+            "en": "Without crossing"
+          },
+          "es": "Se dibuja la raya en el piso y la tapita debe quedar antes de ella: si se pasa, ese tiro no cuenta.",
+          "en": "Draw the line on the ground and the cap must stop before it: if it crosses, that throw does not count."
+        },
+        {
+          "nombre": {
+            "es": "Por equipos",
+            "en": "In teams"
+          },
+          "es": "Dos equipos juntan sus tiros y gana el que tenga la tapita más cercana.",
+          "en": "Two teams pool their throws and the one with the closest cap wins."
+        }
+      ],
+      "cuidado": {
+        "es": "Se juega lejos de ventanas, de coches y de personas que pasen. Nadie tira hacia otra persona, y las tapitas se tiran bajito: nada de lanzarlas por el aire.",
+        "en": "Play away from windows, cars and passers-by. Nobody throws toward another person, and caps are tossed low: no throwing them through the air."
+      },
+      "modismos": {
+        "es": "Aquí le decimos «la rayuela» o «la raya». En otros lugares ese nombre es del avioncito, y a este juego le dicen de otra manera. Usa el nombre de tu lugar.",
+        "en": "Here we call it \"la rayuela\" or \"la raya\". In other places that name belongs to hopscotch, and this game has another name. Use your own place's name."
+      },
+      "juntos": {
+        "es": "Es un juego de platicar: mientras miden, cada quien cuenta algo bonito de su día.",
+        "en": "It is a game for chatting: while you measure, each player shares something nice about their day."
+      }
     }
   ]
 }

@@ -11,9 +11,9 @@ const APUESTA = pal('apuest+|apost+|dinero|pesos?|billetes?|monedas?|paga+|pagó
 const CULPA = pal('tont+|burr+|inútil+|perdedor+|fracas+|vergüenza|arrepent+|castig+|stupid|dumb|loser+|shame+|punish+|regret+');
 const NEGADO = /(no se apuesta|ni se apuesta|sin apuestas|ni apuestas|no apuestan|nobody bets|without bets|no betting|nor bets|not to win anything)/gi;      // solo la frase negada, no la oración entera
 const textos = []; (function junta(o, ruta) { if (o && typeof o === 'object' && typeof o.es === 'string' && typeof o.en === 'string') textos.push({ ruta, ...o }); else if (Array.isArray(o)) o.forEach((x, i) => junta(x, `${ruta}[${i}]`)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) junta(v, `${ruta}.${k}`); })(D, '');
-const IDS = ['escondidillas', 'bote-pateado', 'canicas', 'trompo', 'las-traes'];
+const IDS = ['escondidillas', 'bote-pateado', 'canicas', 'trompo', 'las-traes', 'la-rayuela'];
 
-test('juegos de la calle: cinco fichas completas, cada una con su forma', () => {
+test('juegos de la calle: seis fichas completas, cada una con su forma', () => {
   assert.deepEqual(D.juegos.map((g) => g.id), IDS);
   for (const g of D.juegos) {
     assert.deepEqual(Object.keys(g).sort(), ['cuantos', 'cuidado', 'historia', 'icono', 'id', 'juntos', 'material', 'modismos', 'nombre', 'pasos', 'preparacion', 'recuerdo', 'tambien', 'variantes'], g.id);
@@ -51,7 +51,8 @@ test('juegos de la calle: la historia solo donde está comprobada; lo demás se 
   for (const g of D.juegos.filter((x) => x.historia)) for (const k of ['es', 'en']) assert.ok(!/inventó|inventor|invented|fue creado|was created|\b(18|19|20)\d\d\b/.test(g.historia[k]), `${g.id}: la historia no atribuye inventores ni fechas que no se comprobaron`);
   assert.ok(/discute/.test(D.juegos.find((g) => g.id === 'trompo').historia.es), 'el trompo dice que su llegada a México se discute');
   assert.match(lee('docs/JUGAR-JUNTOS.md'), /Etapa 2[\s\S]*Fuentes de la historia/, 'las fuentes están anotadas en el documento');
-  assert.ok(!/rayolita/i.test(JSON.stringify(D)), 'la rayolita no se inventa: falta saber qué juego es');
+  assert.ok(!/rayolita/i.test(JSON.stringify(D)), 'el nombre que se usa es el de la rayuela, como lo contó el dueño');
+  assert.equal(D.juegos.find((g) => g.id === 'la-rayuela').historia, null, 'la rayuela no lleva dato de origen: no se comprobó');
 });
 test('juegos de la calle: seguridad (puntas, canicas chicas, nada de esconderse sin adultos cerca)', () => {
   const j = (id) => JSON.stringify(D.juegos.find((g) => g.id === id).cuidado);
@@ -80,4 +81,10 @@ test('juegos de la calle: arreglos de la revisión (reglas claras, nada de riesg
   const v = lee('js/vistas/juegos.js'); assert.ok(!/<h3>/.test(v) && /cuerpo\(g, o, 'h3'\)/.test(v) && /function cuerpo\(g, idioma, h = 'h2'\)/.test(v), 'h1 → h2 en la ficha; h3 solo dentro del desplegable (que abre con h2)');
   assert.match(v, /aria-hidden="true">\$\{g\.icono\}/); assert.match(v, /u\('Siguiente', 'Next'\)\}: /); assert.match(v, /String\(args\?\.\[0\] \?\? ''\)\.toLowerCase\(\)/, 'un id con mayúsculas abre la ficha');
   assert.match(lee('js/creditos.js'), /Tres notas históricas generales/); assert.ok(!/El único dato histórico/.test(lee('js/creditos.js')));
+});
+
+test('la rayuela: se juega con tapitas y sin dinero, y avisa que en otros lugares es el avioncito', () => {
+  const g = D.juegos.find((x) => x.id === 'la-rayuela'), t = JSON.stringify(g);
+  assert.ok(!/moneda|coin|dinero|money|peso/i.test(t), 'sin monedas ni dinero: tapita o piedrita plana'); assert.match(g.material.es, /tapita/); assert.match(g.tambien.es, /avioncito/); assert.match(g.tambien.en, /hopscotch/);
+  assert.match(g.cuidado.es, /lejos de ventanas/); assert.ok(g.pasos.some((p) => /miden/.test(p.es)) && g.variantes.length === 3);
 });

@@ -493,4 +493,9 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - **Sin apuestas:** el «reto del ruedo» del trompo se juega sin apuestas ni golpes; en las canicas cada quien se lleva las suyas. Los retos con nombres de barrio que el pedido llama «huevos» no se pudieron comprobar y no se describen.
 - **Historia solo la comprobada** (escondite, canicas, trompo; fuentes en `docs/JUGAR-JUNTOS.md`); bote pateado y las traes no llevan dato de origen.
 - **Revisión independiente** (tres revisores de solo lectura): se corrigió la regla de «las traes» (quién dice «¡Las traes!»), se quitó lo de Egipto y Roma en las canicas y el truco de recoger el trompo girando, se completó el cuidado del bote pateado (calle cerrada a coches, adulto a la vista), «Sardinas» y varias variantes, los encabezados (h1 → h2) y el enlace «Siguiente»; los créditos dicen ahora que las notas de canicas y trompo salen de fuentes de divulgación.
-- **Pendiente, necesita al dueño:** «la rayolita». No se encontró ningún juego con ese nombre (solo la rayuela o avioncito) y no se inventa; falta saber cuál es para escribir su ficha y el minijuego de la etapa 4.
+- **«La rayolita»:** no se encontró un juego con ese nombre; el dueño la identificó como la rayuela de Guadalajara y se agregó después como sexta ficha (ver abajo).
+
+## La rayuela (dic 2026): sexta ficha de «Juegos de la calle»
+
+- El dueño contó cómo se juega en Guadalajara la «rayuela» (el «rayolita» del pedido): se tira una moneda y gana quien queda más cerca de la raya o de la pared. Se agregó como ficha `la-rayuela` con **tapita o piedrita plana, sin monedas ni dinero** (con dinero sería una apuesta), sus pasos, tres variantes (contra la pared, sin pasarse, por equipos), cuidados, y la aclaración de que en otros lugares «rayuela» es el avioncito. Sin dato de origen: no se comprobó.
+- Servirá de base al minijuego de la etapa 4.

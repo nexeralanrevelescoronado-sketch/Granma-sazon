@@ -1,4 +1,4 @@
-// QA en navegador de «Juegos de la calle»: lista, las cinco fichas, idioma, trato mijo/mija, 320/390/1280 px, zonas táctiles, enlaces y consola.
+// QA en navegador de «Juegos de la calle»: lista, las seis fichas, idioma, trato mijo/mija, 320/390/1280 px, zonas táctiles, enlaces y consola.
 // Uso: node scripts/qa-juegos.mjs [carpeta de capturas]
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';

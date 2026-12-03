@@ -1,0 +1,120 @@
+// Validador del contenido del camino por México (data de scripts/datos/camino/*.json). Sin dependencias.
+// Uso: node scripts/validar-camino.mjs scripts/datos/camino/<archivo>.json [...]     (sin argumentos: valida todos los de la carpeta menos base.json)
+// Lo usan también test/camino-contenido.test.mjs y scripts/build.mjs.
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const R = join(dirname(fileURLToPath(import.meta.url)), '..');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const TIPOS = ['barranca', 'cascada', 'playa', 'bosque', 'desierto', 'laguna', 'volcan', 'cueva', 'isla', 'rio', 'canon', 'reserva', 'mirador', 'formacion', 'manantial', 'duna', 'arrecife', 'selva', 'sierra'];
+const ALCANCES = ['local', 'regional', 'nacional'];
+// Reglas de contenido de Granma (skill contenido-granma): nada de groserías, nada que suene feo, nada de alcohol, nada de marcas.
+const PROHIBIDAS = ['puta', 'puto', 'pendejo', 'pendeja', 'cabron', 'verga', 'chingar', 'chingada', 'culero', 'mierda', 'coño', 'joder', 'carajo', 'idiota', 'estupid', 'imbecil', 'maricon', 'pinche', 'fuck', 'shit', 'bitch', 'asshole', 'damn', 'stupid', 'idiot', 'infierno', 'hell', 'castigo', 'arrepentir', 'culpa', 'verguenza'];
+const FEO = ['veneno', 'poison', 'muerte', 'muerto', 'death', 'dead', 'sangre', 'blood', 'guerra', 'war', 'batalla', 'battle', 'soldado', 'soldier', 'borracho', 'drunk', 'diablo', 'devil', 'droga', 'drug', 'narco', 'cartel', 'asesin', 'murder', 'violencia', 'violence', 'secuestro', 'kidnap', 'sacrific', 'matar', 'kill'];
+const ALCOHOL = ['tequila', 'mezcal', 'cerveza', 'beer', 'vino', 'wine', 'pulque', 'licor', 'liquor', 'whisky', 'vodka', 'ron ', 'brandy', 'sotol', 'bacanora', 'raicilla', 'cantina', 'brindis', 'borrach', 'cheve', 'chela', 'michelada', 'margarita', 'tabentun', 'xtabentun', 'alcoholic', 'alcoholica'];
+const MARCAS = ['coca-cola', 'coca cola', 'pepsi', 'oxxo', 'walmart', 'starbucks', 'mcdonald', 'burger king', 'kfc', 'uber', 'netflix', 'disney', 'instagram', 'facebook', 'tiktok', 'whatsapp', 'google', 'apple', 'nike', 'adidas', 'bimbo', 'sabritas', 'maseca', 'knorr', 'chepe', 'volaris', 'aeromexico', 'tripadvisor', 'airbnb'];
+
+const faltaTexto = (o, k, max, min = 1) => !o || typeof o[k] !== 'string' || o[k].trim().length < min || o[k].length > max;
+const bil = (o, max, min = 1) => o && typeof o === 'object' && ['es', 'en'].every((l) => typeof o[l] === 'string' && o[l].trim().length >= min && o[l].length <= max);
+const frases = (t) => (String(t).match(/[^.!?¡¿]+[.!?]+/g) || [String(t)]).filter((x) => x.trim()).length;
+
+export function cargarContexto() {
+  const recetas = JSON.parse(readFileSync(join(R, 'data/recetas.json'), 'utf8')).map((r) => r.id);
+  const h4 = JSON.parse(readFileSync(join(R, 'data/historia4.json'), 'utf8')).capitulos.map((c) => c.id);
+  const base = JSON.parse(readFileSync(join(R, 'scripts/datos/camino/base.json'), 'utf8'));
+  return { recetas: new Set(recetas), historia4: new Set(h4), base };
+}
+
+/** Todo el texto de una parada (para buscar palabras que no van). */
+export function textoDe(p) {
+  const t = []; const s = (o) => { if (typeof o === 'string') t.push(o); else if (Array.isArray(o)) o.forEach(s); else if (o && typeof o === 'object') Object.values(o).forEach(s); };
+  s({ ...p, emoji: undefined }); return t.join(' | ');
+}
+
+/** Devuelve { errores: [], avisos: [] } para una lista de paradas (el contenido de un archivo). */
+export function validarParadas(paradas, ctx = cargarContexto()) {
+  const errores = [], avisos = [], vistos = new Set();
+  if (!Array.isArray(paradas)) return { errores: ['El archivo debe ser una lista de paradas'], avisos };
+  for (const p of paradas) {
+    const id = p?.id, e = (m) => errores.push(`${id || '(sin id)'}: ${m}`), a = (m) => avisos.push(`${id || '(sin id)'}: ${m}`);
+    const base = ctx.base.paradas.find((x) => x.id === id);
+    if (!base) { e('id que no está en base.json'); continue; }
+    if (vistos.has(id)) e('parada repetida'); vistos.add(id);
+    const ok = ['id', 'intro', 'comer', 'palabras', 'visitar', 'dato'];
+    for (const k of Object.keys(p)) if (!ok.includes(k)) e(`campo que no existe en el esquema: «${k}» (las coordenadas, el emblema y los capítulos de Granma ya están en base.json)`);
+    if (!bil(p.intro, 320, 60)) e('intro: debe traer es y en (60 a 320 caracteres cada uno)');
+    else { for (const l of ['es', 'en']) { const n = frases(p.intro[l]); if (n < 2 || n > 4) e(`intro.${l}: debe tener de 2 a 4 frases (tiene ${n})`); } if (!/mij[oa]/i.test(p.intro.es)) e('intro.es: lo cuenta Granma y le dice «mijo» o «mija» a la persona'); if (/mij[oa]/i.test(p.intro.en)) a('intro.en: en inglés mejor «dear» o «sweetheart» que «mijo» (la app cambia «mijo/mija» solo en español)'); }
+    if (p.dato !== undefined && !bil(p.dato, 160, 20)) e('dato: es y en (20 a 160 caracteres)');
+    // comer
+    if (!Array.isArray(p.comer) || p.comer.length !== 3) e('comer: exactamente 3 platillos o bebidas');
+    else for (const [i, c] of p.comer.entries()) {
+      const w = `comer[${i}]`;
+      if (faltaTexto(c, 'id', 40, 3) || !/^[a-z0-9-]+$/.test(c.id)) e(`${w}.id: texto corto en minúsculas con guiones`);
+      if (!bil(c.nombre, 60, 2)) e(`${w}.nombre: es y en`);
+      if (!bil(c.que, 130, 20)) e(`${w}.que: es y en (20 a 130 caracteres: qué es, en palabras sencillas)`);
+      if (faltaTexto(c, 'emoji', 8, 1)) e(`${w}.emoji: uno`);
+      if (c.receta != null && !ctx.recetas.has(c.receta)) e(`${w}.receta: «${c.receta}» no existe en data/recetas.json`);
+      if (c.receta === undefined) e(`${w}.receta: pon el id de la receta de Granma o null`);
+    }
+    if (Array.isArray(p.comer) && base.region && p.comer.filter((c) => c.receta).length < 1) a('comer: esta parada tiene recetas de Granma; enlaza al menos una con «receta»');
+    // palabras
+    if (!Array.isArray(p.palabras) || p.palabras.length !== 3) e('palabras: exactamente 3');
+    else for (const [i, w0] of p.palabras.entries()) {
+      const w = `palabras[${i}]`;
+      if (faltaTexto(w0, 'frase', 40, 2)) e(`${w}.frase: la palabra o expresión, tal como se dice`);
+      if (!bil(w0.sig, 130, 8)) e(`${w}.sig: significado en es y en (8 a 130)`);
+      if (!bil(w0.uso, 180, 20)) e(`${w}.uso: cuándo y con quién se usa, en es y en (20 a 180)`);
+      if (!bil(w0.ejemplo, 140, 10)) e(`${w}.ejemplo: una frase de ejemplo en es y en (10 a 140)`);
+      else if (!norm(w0.ejemplo.es).includes(norm(w0.frase).replace(/[¡!¿?]/g, ''))) e(`${w}.ejemplo.es: debe traer la frase «${w0.frase}» tal cual`);
+      if (!ALCANCES.includes(w0.alcance)) e(`${w}.alcance: ${ALCANCES.join(' | ')} (local = solo de esta ciudad o estado; regional = de una zona del país; nacional = se oye en todo México)`);
+    }
+    if (Array.isArray(p.palabras) && p.palabras.filter((x) => x.alcance === 'local' || x.alcance === 'regional').length < 2) a('palabras: lo ideal es que al menos 2 sean propias de la región (alcance local o regional)');
+    // visitar
+    if (!Array.isArray(p.visitar) || p.visitar.length !== 3) e('visitar: exactamente 3 lugares NATURALES (cascada, barranca, playa, bosque, laguna, volcán…) en este estado o muy cerca');
+    else for (const [i, v] of p.visitar.entries()) {
+      const w = `visitar[${i}]`;
+      if (faltaTexto(v, 'id', 40, 3) || !/^[a-z0-9-]+$/.test(v.id)) e(`${w}.id: texto corto en minúsculas con guiones`);
+      if (!bil(v.nombre, 70, 3)) e(`${w}.nombre: es y en (el nombre oficial; en inglés puede ser igual)`);
+      if (!bil(v.desc, 150, 25)) e(`${w}.desc: es y en (25 a 150 caracteres: qué se ve y por qué es bonito)`);
+      if (!TIPOS.includes(v.tipo)) e(`${w}.tipo: uno de ${TIPOS.join(', ')}`);
+      if (faltaTexto(v, 'emoji', 8, 1)) e(`${w}.emoji: uno`);
+    }
+    // palabras que no van (en todo el texto de la parada)
+    const todo = norm(textoDe(p));
+    const busca = (lista, motivo, exentos = []) => { for (const w of lista) { let t = todo; for (const x of exentos) t = t.split(x).join(' '); if (new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t)) e(`${motivo}: «${w}»`); } };
+    busca(PROHIBIDAS, 'palabra que no va en la app');
+    busca(FEO, 'nada que suene feo (veneno, muerte, guerra, diablo…)', ['torta ahogada', 'tortas ahogadas']);
+    busca(ALCOHOL, 'nada de alcohol (es una app para toda la familia)');
+    busca(MARCAS, 'nada de marcas comerciales');
+  }
+  // únicos entre todos
+  const ids = new Map(); for (const p of paradas) for (const [k, lista] of [['comer', p.comer], ['visitar', p.visitar]]) for (const x of Array.isArray(lista) ? lista : []) { const clave = `${k}:${x.id}`; if (ids.has(clave)) errores.push(`${p.id}: ${k} «${x.id}» ya existe en ${ids.get(clave)}`); else ids.set(clave, p.id); }
+  return { errores, avisos };
+}
+
+/** Une base.json con el contenido de todos los archivos de la carpeta y devuelve el objeto de data/camino.json (o lanza con los errores). */
+export function armarCamino(dir = join(R, 'scripts/datos/camino')) {
+  const ctx = cargarContexto(), contenido = [];
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'base.json').sort()) contenido.push(...JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  const { errores, avisos } = validarParadas(contenido, ctx);
+  const faltan = ctx.base.paradas.filter((b) => !contenido.some((c) => c.id === b.id)).map((b) => b.id);
+  if (faltan.length) errores.push(`faltan paradas: ${faltan.join(', ')}`);
+  if (errores.length) { const x = new Error('Contenido del camino con errores:\n  ' + errores.join('\n  ')); x.errores = errores; throw x; }
+  const paradas = ctx.base.paradas.map((b) => { const c = contenido.find((x) => x.id === b.id); return { ...b, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar }; });
+  return { fmt: 1, ruta: ctx.base.ruta, paradas, avisos };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const dir = join(R, 'scripts/datos/camino'), args = process.argv.slice(2);
+  const archivos = args.length ? args : readdirSync(dir).filter((x) => x.endsWith('.json') && x !== 'base.json').map((x) => join(dir, x));
+  let mal = 0;
+  for (const f of archivos) {
+    if (!existsSync(f)) { console.log(`✘ ${f}: no existe`); mal++; continue; }
+    const { errores, avisos } = validarParadas(JSON.parse(readFileSync(f, 'utf8')));
+    console.log(`${errores.length ? '✘' : '✔'} ${f}: ${errores.length} error(es), ${avisos.length} aviso(s)`);
+    for (const x of errores) console.log('   ✘ ' + x); for (const x of avisos) console.log('   ⚠ ' + x);
+    mal += errores.length;
+  }
+  process.exit(mal ? 1 : 0);
+}

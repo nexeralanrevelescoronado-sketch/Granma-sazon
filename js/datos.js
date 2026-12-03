@@ -5,7 +5,7 @@ const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloqui
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
 /** Olvida lo que ya se había leído (después de poner al día un paquete, para que la siguiente pantalla lea lo nuevo). */
-export const olvidarDatos = () => memo.clear();
+export const olvidarDatos = () => { memo.clear(); recetasRevisadas = false; };
 export async function cargarJSON(ruta, paquete) {
   if (memo.has(ruta)) return memo.get(ruta);
   let res;
@@ -39,7 +39,21 @@ export async function historiaDe(capId) {
 export const coloquial = () => cargarJSON('data/coloquial.json');
 export const reglas = () => cargarJSON('data/reglas.json');
 export const platicas = () => cargarJSON('data/platicas.json');
-export const recetas = () => cargarJSON('data/recetas.json', 'recetas');
+/** Las recetas. Se comprueba una vez por visita que estén todas las que nombra la lista de regiones y temas: si falta alguna y hay internet, la copia
+ *  guardada del paquete se refresca en el momento (una copia bajada hace días no las tiene), para que nadie vea «4 recetas» y encuentre una. */
+let recetasRevisadas = false;
+export async function recetas() {
+  let lista = await cargarJSON('data/recetas.json', 'recetas');
+  if (recetasRevisadas) return lista;
+  recetasRevisadas = true;
+  try {
+    const g = await regiones(), ids = new Set(lista.map((r) => r.id));
+    if ([...g.regiones, ...g.temas].some((x) => x.recetas.some((id) => !ids.has(id))) && await (await import('./descargas.js')).refrescarPaquete('recetas')) {
+      memo.delete('data/recetas.json'); lista = await cargarJSON('data/recetas.json', 'recetas');
+    }
+  } catch { /* sin red o sin paquete: se queda con lo que hay */ }
+  return lista;
+}
 /** Recetas por región y por tema (Guadalajara, aguas, pozoles…): cada grupo con la lista de ids de sus recetas. */
 export const regiones = () => cargarJSON('data/regiones.json');
 /** Lotería de Granma: sus 42 cartas propias, con su verso en español e inglés. */

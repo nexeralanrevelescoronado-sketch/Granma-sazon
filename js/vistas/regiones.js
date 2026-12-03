@@ -28,13 +28,14 @@ export async function montar(main, { args }) {
       <h2 class="mt2">🍽️ ${u('Por tema', 'By topic')}</h2><div class="rejilla grupos">${datos.temas.map(botonGrupo).join('')}</div>`;
     return;
   }
-  const suyas = g.recetas.map((id) => lista.find((r) => r.id === id)).filter(Boolean);
+  const suyas = g.recetas.map((id) => lista.find((r) => r.id === id)).filter(Boolean), perdidas = g.recetas.length - suyas.length;
   document.title = `${Ln(g.nombre)} — Granma Sazón`;
   main.innerHTML = `<p><a class="volver" href="#/regiones">← ${u('Regiones', 'Regions')}</a></p>
     <div class="dialogo">${pj('granma', 'contento', { ancho: 96 })}<div class="globo"><span class="quien">Granma</span><h1 style="font-size:1.3rem;margin:0">${g.icono} ${esc(Ln(g.nombre))}</h1>
       ${g.lugar ? `<p class="muted">${esc(Ln(g.lugar))}</p>` : ''}
+      <p>${perdidas ? u(`Me faltan ${perdidas} receta${perdidas === 1 ? '' : 's'} de aquí en tu teléfono, mijo. Conéctate a internet y se ponen al día solas.`, `${perdidas} recipe${perdidas === 1 ? ' is' : 's are'} missing from your phone, mijo. Connect to the internet and they update by themselves.`) : ''}</p>
       <p>${suyas.length ? u(`Aquí tienes ${suyas.length} receta${suyas.length === 1 ? '' : 's'}, mijo, cada una con su historia.`, `Here you have ${suyas.length} recipe${suyas.length === 1 ? '' : 's'}, mijo, each one with its story.`)
-        : u('Estoy juntando estas recetas con su historia, mijo. Muy pronto las cocinamos juntos.', 'I am gathering these recipes and their stories, mijo. Very soon we will cook them together.')}</p></div></div>
+        : perdidas ? '' : u('Estoy juntando estas recetas con su historia, mijo. Muy pronto las cocinamos juntos.', 'I am gathering these recipes and their stories, mijo. Very soon we will cook them together.')}</p></div></div>
     ${suyas.map((r) => tarjeta(r, g.id, S)).join('')}
     ${suyas.length ? '' : `<a class="btn sec bloque" href="#/regiones">🗺️ ${u('Ver otras regiones', 'See other regions')}</a>`}`;
 }

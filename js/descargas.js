@@ -82,6 +82,20 @@ export async function descargar(p, { manual = false } = {}) {
   emitir(p.id, { estado: 'listo', hechos: p.archivos.length, bytes });
   pedirPersistencia();
 }
+/** Vuelve a traer lo «vivo» de un paquete que ya está bajado (los datos y las páginas chicas) y lo guarda para usar sin internet.
+ *  Devuelve false si no hay red o algo falló; en ese caso no se anota nada y se intenta otra vez después. */
+async function refrescarVivos(p) {
+  const cache = await caches.open(nombreCache(p.id));
+  const traer = async (ruta) => {
+    // La dirección lleva la huella para que el service worker no devuelva la copia vieja; se guarda con la dirección de siempre.
+    const res = await fetch(`${abs(ruta)}?datos=${p.datos}`, { cache: 'reload' }), tipo = res.headers.get('Content-Type') || 'application/octet-stream';
+    if (!res.ok || (/text\/html/.test(tipo) && !ruta.endsWith('.html'))) throw new Error('http ' + res.status);
+    await cache.put(abs(ruta), new Response(await res.blob(), { headers: { 'Content-Type': tipo } }));
+  };
+  try { for (let i = 0; i < p.vivos.length; i += 6) await Promise.all(p.vivos.slice(i, i + 6).map(traer)); } catch { return false; }
+  marcas[p.id] = { ...(marcas[p.id] || {}), datos: p.datos }; guardarMarcas(); return true;
+}
+const sePuede = (p) => !p.proximamente && !!p.datos && !!p.vivos?.length && !activos.has(p.id);
 /** Pone al día los datos (y páginas chicas) de los paquetes que la persona YA bajó. El service worker sirve esos paquetes tal cual, así que sin esto
  *  una copia bajada hace días se queda vieja para siempre (las recetas nuevas no salían). Solo baja lo «vivo» (poco peso); la Biblia, el audio y los
  *  modelos de voz no se tocan. Si falla la red se intenta otra vez después. Devuelve los ids de los paquetes que cambiaron. */
@@ -89,20 +103,17 @@ export async function ponerAlDia() {
   if (!hayCaches() || navigator.onLine === false) return [];
   const cambiados = [];
   for (const p of await listaPaquetes()) {
-    if (p.proximamente || !p.datos || !p.vivos?.length || marcas[p.id]?.datos === p.datos) continue;
-    if (activos.has(p.id) || !(await caches.has(nombreCache(p.id)))) continue;       // nunca lo bajó (o lo está bajando): nada que poner al día
-    const cache = await caches.open(nombreCache(p.id)); let bien = true;
-    const traer = async (ruta) => {
-      // La dirección lleva la huella para que el service worker no devuelva la copia vieja; se guarda con la dirección de siempre.
-      const res = await fetch(`${abs(ruta)}?datos=${p.datos}`, { cache: 'reload' }), tipo = res.headers.get('Content-Type') || 'application/octet-stream';
-      if (!res.ok || (/text\/html/.test(tipo) && !ruta.endsWith('.html'))) throw new Error('http ' + res.status);
-      await cache.put(abs(ruta), new Response(await res.blob(), { headers: { 'Content-Type': tipo } }));
-    };
-    for (let i = 0; i < p.vivos.length && bien; i += 6) { try { await Promise.all(p.vivos.slice(i, i + 6).map(traer)); } catch { bien = false; } }
-    if (!bien) continue;
-    marcas[p.id] = { ...(marcas[p.id] || {}), datos: p.datos }; guardarMarcas(); cambiados.push(p.id);
+    if (!sePuede(p) || marcas[p.id]?.datos === p.datos || !(await caches.has(nombreCache(p.id)))) continue;   // sin huella distinta, o nunca lo bajó: nada que poner al día
+    if (await refrescarVivos(p)) cambiados.push(p.id);
   }
   return cambiados;
+}
+/** Lo mismo pero de un solo paquete y sin mirar la huella: para cuando una pantalla ve que le faltan cosas (por ejemplo recetas que la lista de regiones
+ *  nombra y la copia guardada no tiene). Devuelve true si se refrescó. */
+export async function refrescarPaquete(id) {
+  if (!hayCaches() || navigator.onLine === false) return false;
+  const p = (await listaPaquetes()).find((x) => x.id === id);
+  return !!p && sePuede(p) && (await caches.has(nombreCache(p.id))) && refrescarVivos(p);
 }
 export function pausar(id) { activos.get(id)?.ctrl.abort(); }
 const esperando = new Set();

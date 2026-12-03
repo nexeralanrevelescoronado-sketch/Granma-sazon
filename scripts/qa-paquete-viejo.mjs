@@ -32,7 +32,10 @@ await pg.evaluate(async (viejo) => {
 await pg.reload(); await pg.waitForSelector('.nav a');
 await pg.goto(B + '#/regiones/sinaloa'); await pg.waitForSelector('main h1');
 const tarjetas = () => pg.locator('main a.enlace-tarjeta').count();
-ok((await tarjetas()) === 0, 'al principio se reproduce lo del teléfono: Sinaloa sin recetas con el paquete viejo');
+let ya = 0; for (let i = 0; i < 20 && !ya; i++) { await pg.waitForTimeout(250); ya = await tarjetas(); }
+ok(ya === sinaloa.recetas.length, `con el paquete viejo, Sinaloa se arregla en el momento de abrirla (${ya} de ${sinaloa.recetas.length}), sin esperar nada`);
+await pg.evaluate(async (viejo) => { const c = await caches.open('granma-pkg-recetas-f1'); await c.put(new URL('data/recetas.json', document.baseURI).href, new Response(JSON.stringify(viejo), { headers: { 'Content-Type': 'application/json' } })); localStorage.removeItem('granma:descargas'); }, viejas);
+await pg.reload(); await pg.goto(B + '#/regiones/sinaloa'); await pg.waitForSelector('main h1');
 // La app tarda unos segundos en registrar el service worker y luego pone al día los paquetes que ya estaban bajados.
 let n = 0; for (let i = 0; i < 60 && n < sinaloa.recetas.length; i++) { await pg.waitForTimeout(500); n = await tarjetas(); }
 ok(n === sinaloa.recetas.length, `la app sola puso al día el paquete: Sinaloa muestra ${n} de ${sinaloa.recetas.length} receta(s) sin tocar nada`);
@@ -44,12 +47,27 @@ ok(!!paq.datos && marca === paq.datos, 'quedó anotada la versión de los datos 
 await ctx.setOffline(true); await pg.goto(B + '#/regiones/guadalajara'); await pg.reload(); await pg.waitForSelector('main a.enlace-tarjeta', { timeout: 10000 }).catch(() => {});
 ok((await tarjetas()) > 0, 'sin internet las recetas por región siguen saliendo de la copia guardada'); await ctx.setOffline(false);
 
+console.log('— Copia vieja aunque la marca diga que está al día (otra causa posible)');
+await pg.evaluate(async (viejo) => {
+  const c = await caches.open('granma-pkg-recetas-f1'); await c.put(new URL('data/recetas.json', document.baseURI).href, new Response(JSON.stringify(viejo), { headers: { 'Content-Type': 'application/json' } }));
+}, viejas);
+await pg.goto(B + '#/regiones/sinaloa'); await pg.reload(); await pg.waitForSelector('main h1');
+let m = 0; for (let i = 0; i < 20 && m < sinaloa.recetas.length; i++) { await pg.waitForTimeout(250); m = await tarjetas(); }
+ok(m === sinaloa.recetas.length, `la pantalla vio que faltaban recetas y refrescó el paquete en el momento (${m} de ${sinaloa.recetas.length})`);
+// Sin internet y con la copia vieja: se dice la verdad (no «estoy juntando») y no se inventa nada
+await pg.evaluate(async (viejo) => { const c = await caches.open('granma-pkg-recetas-f1'); await c.put(new URL('data/recetas.json', document.baseURI).href, new Response(JSON.stringify(viejo), { headers: { 'Content-Type': 'application/json' } })); }, viejas);
+await ctx.setOffline(true); await pg.goto(B + '#/regiones/monterrey'); await pg.reload(); await pg.waitForSelector('main h1'); await pg.waitForTimeout(600);
+const txt = await pg.locator('main').innerText();
+ok(/Me faltan \d+ receta|recipes? (is|are) missing/.test(txt) && !/Estoy juntando|I am gathering/.test(txt), 'sin internet: dice cuántas recetas le faltan y que se pondrán al día al conectarse');
+await ctx.setOffline(false);
+
 console.log('— Aviso «Actualizar» con la versión nueva todavía instalándose');
 const casos = await pg.evaluate(async () => {
   const m = await import(new URL('js/actualizar.js', document.baseURI).href), a = document.getElementById('aviso-version'), sal = {};
   const nuevo = () => { const w = new EventTarget(); w.state = 'installing'; return w; };
   const falso = (extra) => Object.assign(new EventTarget(), { installing: null, waiting: null, update: async () => {} }, extra);
   // 1) ya venía instalándose cuando la app empezó a vigilar (no hubo «updatefound» después): al terminar debe salir el aviso
+  sessionStorage.setItem('granma:auto', '1');        // en esta prueba los trabajadores son de mentira: que no se intente entrar solo
   const w1 = nuevo(), r1 = falso({ installing: w1 }); a.hidden = true; m.vigilarActualizaciones(r1);
   r1.waiting = w1; w1.state = 'installed'; w1.dispatchEvent(new Event('statechange')); sal.instalando = !a.hidden;
   // 2) la búsqueda terminó de instalar la nueva sin avisar con eventos: al volver a la app debe salir el aviso

@@ -55,7 +55,7 @@ test('esquema estricto: solo los campos del §8.5 y nada raro en los valores', (
 });
 
 test('intereses y zonas del archivo: EXACTAMENTE los del §8.2 y los mismos de js/camino/destinos.js', () => {
-  const intereses = [['naturaleza', 'Naturaleza', 'Nature', '🌲'], ['playa', 'Playa y mar', 'Beach and sea', '🌊'], ['pueblos', 'Pueblos mágicos', 'Magical towns', '🏘'],
+  const intereses = [['naturaleza', 'Naturaleza', 'Nature', '🌲'], ['playa', 'Playa y mar', 'Beach and sea', '🌊'], ['pueblos', 'Pueblos con encanto', 'Charming towns', '🏘'],
     ['cultura', 'Historia y cultura', 'History and culture', '🏛'], ['comida', 'Comida', 'Food', '🍲'], ['aventura', 'Aventura', 'Adventure', '🧗'], ['descanso', 'Descanso', 'Rest and calm', '🧘']];
   const zonas = [['noroeste', 'Noroeste', 'Northwest'], ['norte', 'Norte', 'North'], ['noreste', 'Noreste', 'Northeast'], ['occidente', 'Occidente', 'West'],
     ['centro', 'Centro', 'Central'], ['golfo', 'Golfo', 'Gulf'], ['pacifico-sur', 'Pacífico sur', 'South Pacific'], ['peninsula', 'Península', 'Peninsula']];

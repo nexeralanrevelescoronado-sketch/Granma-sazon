@@ -32,7 +32,7 @@ const GDL = { lon: -103.35, lat: 20.67 };
 
 test('intereses y zonas: exactamente los del SPEC §8.2, con texto bilingüe y emoji', () => {
   assert.deepEqual(INTERESES.map((i) => [i.id, i.es, i.en, i.emoji]), [
-    ['naturaleza', 'Naturaleza', 'Nature', '🌲'], ['playa', 'Playa y mar', 'Beach and sea', '🌊'], ['pueblos', 'Pueblos mágicos', 'Magical towns', '🏘'],
+    ['naturaleza', 'Naturaleza', 'Nature', '🌲'], ['playa', 'Playa y mar', 'Beach and sea', '🌊'], ['pueblos', 'Pueblos con encanto', 'Charming towns', '🏘'],
     ['cultura', 'Historia y cultura', 'History and culture', '🏛'], ['comida', 'Comida', 'Food', '🍲'], ['aventura', 'Aventura', 'Adventure', '🧗'], ['descanso', 'Descanso', 'Rest and calm', '🧘'],
   ]);
   assert.deepEqual(ZONAS.map((z) => [z.id, z.es, z.en]), [

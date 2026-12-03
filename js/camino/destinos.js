@@ -7,7 +7,7 @@
 export const INTERESES = [
   { id: 'naturaleza', es: 'Naturaleza', en: 'Nature', emoji: '🌲' },
   { id: 'playa', es: 'Playa y mar', en: 'Beach and sea', emoji: '🌊' },
-  { id: 'pueblos', es: 'Pueblos mágicos', en: 'Magical towns', emoji: '🏘' },
+  { id: 'pueblos', es: 'Pueblos con encanto', en: 'Charming towns', emoji: '🏘' },
   { id: 'cultura', es: 'Historia y cultura', en: 'History and culture', emoji: '🏛' },
   { id: 'comida', es: 'Comida', en: 'Food', emoji: '🍲' },
   { id: 'aventura', es: 'Aventura', en: 'Adventure', emoji: '🧗' },

@@ -2,6 +2,8 @@
 
 Pedido del dueño (dic 2026): *«que te puedas literalmente meter al mapa, como un juego, que te enseña gastronomía, turismo y español e inglés; creativo y en 3D»*, con las ciudades de «Recetas por región» **y más**, el recorrido de Granma, el personaje de la persona caminando, y recomendaciones de qué comer, qué palabras se usan en cada región y qué lugares naturales visitar. Quiere **cero reclamos y cero regalías**.
 
+> **v2 (dic 2026, pedido del dueño):** además de las 20 paradas de la ruta, la persona puede **navegar a cualquier ciudad o pueblo y elegirlo según su interés y su zona** (incluidos Pueblos Mágicos como **Mazamitla**). Eso añade «destinos» (~45 más), un navegador «Elige tu destino», «Armar mi viaje» y un mundo el doble de grande. Está todo en el **§8**; donde el §8 choque con algo escrito antes, **manda el §8**. Las cifras de abajo ya están al día.
+
 Este documento es el **contrato** entre módulos: cada ayudante escribe sus archivos contra estas firmas. Si una firma estorba, se avisa en el reporte; no se cambia en silencio.
 
 ## 0. Derechos: de dónde sale cada cosa (esto se documenta en `docs/DERECHOS-Y-LICENCIAS.md` y `CREDITS.md`)
@@ -28,7 +30,7 @@ Prohibido: fotos, mapas, íconos, sonidos o texturas de terceros; librerías (Th
 - Comentarios en español, nombres de funciones y archivos como en el resto del repo (español).
 - No se edita ningún archivo que no sea tuyo (sección 3). Si necesitas un cambio en otro, se anota en el reporte.
 - `package.json`, `scripts/build.mjs`, `js/state.js`, `js/datos.js`, `js/app.js`, `js/vistas/regiones.js`, `index.html`, `sw.js`: **los toca solo el integrador**.
-- Piso de rendimiento: ≤ 80 llamadas de dibujo por cuadro, ≤ 150 000 vértices, 60 fps objetivo en un iPhone reciente, DPR máximo 2 y tope de píxeles; en `data/` el camino pesa ≤ 120 KB entre mapa y contenido.
+- Piso de rendimiento: ≤ 80 llamadas de dibujo por cuadro, ≤ 150 000 vértices, 60 fps objetivo en un iPhone reciente, DPR máximo 2 y tope de píxeles; en `data/` el camino pesa ≤ 320 KB sin comprimir entre mapa y contenido (≈ 65 paradas).
 
 Skills que se cargan al empezar (cada ayudante carga las suyas con la herramienta Skill; si una no existe, lo dice y sigue sin simular):
 `animate` y `emil-design-eng` (todo lo visual, siempre); `apple-design` (gestos, resortes, cámara); `mobile-native` (joystick, pantalla completa, 100vh, notch); `break-ui` (probar la interfaz con datos extremos); `contenido-granma` (todo texto); `review-animations` (al revisar movimiento). Las de GSAP/three.js **no** (no hay librerías).
@@ -36,8 +38,8 @@ Skills que se cargan al empezar (cada ayudante carga las suyas con la herramient
 ## 2. Convenciones del mundo 3D
 
 - Unidades del mapa (de `data/mapa-mexico.json`): `ancho = 10000`, `alto = 6394`, **y hacia abajo**.
-- Unidades del mundo: `ESCALA = 80 / 10000` (el país mide **80 de ancho × 51,2 de fondo**). `x_mundo = x_mapa·ESCALA − 40`, `z_mundo = y_mapa·ESCALA − 25,6`, `y_mundo` es la altura (arriba = +y). **Norte = −z, sur = +z, este = +x.** Mano derecha, como WebGL.
-- El monito mide **1,1** de alto. Una parada tiene **radio de llegada 1,0** (`RADIO_PARADA`); el emblema ocupa un círculo de radio ≤ **0,85** y altura ≤ **3,2**. La distancia mínima entre paradas es 2,18 (CDMX–Hidalgo): nada puede invadir al vecino.
+- Unidades del mundo: `ESCALA = 160 / 10000` (el país mide **160 de ancho × 102,4 de fondo**; 1 unidad ≈ 19 km). `x_mundo = x_mapa·ESCALA − 80`, `z_mundo = y_mapa·ESCALA − 51,2`, `y_mundo` es la altura (arriba = +y). **Norte = −z, sur = +z, este = +x.** Mano derecha, como WebGL.
+- El monito mide **1,1** de alto. Una parada tiene **radio de llegada 1,0** (`RADIO_PARADA`); el emblema ocupa un círculo de radio ≤ **0,85** y altura ≤ **3,2**. La distancia mínima entre **cualquier par** de paradas o destinos es **2,6** unidades (≈ 49 km): nada puede invadir al vecino (lo comprueba `scripts/validar-destinos.mjs`).
 - Ángulos en radianes. `rumbo` = ángulo del monito alrededor de +y, `0` mira a −z (norte), crece hacia +x (este).
 - Matrices de 16 `Float32Array`, **column-major** (como WebGL).
 
@@ -61,8 +63,10 @@ scripts/validar-camino.mjs  YA HECHO: validador del contenido (esquema abajo).
 [A5  Escena]       js/camino/escena3d.js (después de A2, A3 y A4a; revisa en navegador el mundo real y puede afinar lo visual de mundo/emblemas/monito)
 [A3  Mundo]        js/camino/mundo.js · js/camino/emblemas.js · js/camino/monito.js
                    test/camino-mundo.test.mjs
-[A4a Juego]        js/camino/juego.js · js/camino/preguntas.js
-                   test/camino-juego.test.mjs · test/camino-preguntas.test.mjs
+[A4a Juego]        js/camino/juego.js · js/camino/preguntas.js · js/camino/destinos.js
+                   test/camino-juego.test.mjs · test/camino-preguntas.test.mjs · test/camino-destinos.test.mjs
+[D0  Catálogo]     scripts/datos/camino-destinos/destinos.json · scripts/validar-destinos.mjs  (los destinos y sus datos base; ver §8)
+[D1..D9 Contenido de destinos]  scripts/datos/camino-destinos/<grupo>.json
 [A4b Interfaz]     js/camino/ui.js · js/camino/plano.js · js/vistas/camino.js · css/camino.css
                    test/camino-ui.test.mjs
 [C1..C4 Contenido] scripts/datos/camino/<grupo>.json (ver §6)
@@ -137,22 +141,24 @@ export function crearCamara({ canvas, mundo /* { ancho, fondo } */, reducir /* b
 //   alCambiarEntrada(fn), destruir()
 // }
 ```
-Entrada: arrastrar con un dedo/ratón gira (yaw) e inclina (pitch limitado a 18°–72°), dos dedos/rueda hacen zoom (distancia 4–70), doble toque vuelve a «seguir». `modo 'mapa'` encuadra todo el país (también en pantalla vertical de 390 px). Teclas: Q/E giran, +/− zoom. Todo con `pointer events`, `touch-action:none` en el canvas, sin desplazar la página.
+Entrada: arrastrar con un dedo/ratón gira (yaw) e inclina (pitch limitado a 18°–72°), dos dedos/rueda hacen zoom (distancia 4–130), doble toque vuelve a «seguir». `modo 'mapa'` encuadra todo el país (también en pantalla vertical de 390 px). Teclas: Q/E giran, +/− zoom. Todo con `pointer events`, `touch-action:none` en el canvas, sin desplazar la página.
 
 ### 4.6 `escena3d.js` (A2) — pegamento: renderer + cámara + mundo + monito + bucle
 ```js
 export async function montarEscena(contenedor, { mundo, monito, juego, opciones: { reducir, ligero } }) // → null si no hay WebGL (la vista usa plano.js)
-// → { tipo:'3d', canvas, etiquetas /* contenedor DOM */, entrar(idParada), salir(), modoMapa(bool), pausar(bool), alCuadro(fn), destruir() }
+// → { tipo:'3d', canvas, etiquetas /* contenedor DOM */, entrar(idParada), salir(), modoMapa(bool), pausar(bool), alCuadro(fn), destruir(),
+//     resaltar(ids|null) /* filtro por interés: realza esos lugares y atenúa el resto */, enfocar(id) /* encuadra un lugar sin ir */ }
+// plano.js ofrece la MISMA API (resaltar, enfocar, modoMapa…). Ambas dibujan la cinta de «navegar» (juego.ruta()) y la de «Mi viaje» (juego.viaje.activo()).
 ```
 Cada cuadro: lee `juego.jugador`, mueve el monito con `monito.pose`, actualiza cámara, dibuja capas del mundo + emblemas + monito + sombras, y coloca las **etiquetas HTML** de las paradas con `transform: translate()` (botones accesibles con el nombre de la ciudad y su sello; tocar uno hace `juego.autocaminar(id)`). Ajusta calidad si los cuadros tardan > 24 ms de forma sostenida (baja DPR, luego apaga antialias). Si el contexto se pierde: espera a `alRecuperar`; si no vuelve en 3 s, avisa para pasar a `plano.js`.
 
 ### 4.7 `mundo.js` (A3)
 ```js
-export const ESCALA = 80 / 10000, ANCHO = 80, FONDO = 51.2, RADIO_PARADA = 1.0;
+export const ESCALA = 160 / 10000, ANCHO = 160, FONDO = 102.4, RADIO_PARADA = 1.0;
 export function crearMundo({ mapa, camino /* data/camino.json */, hora = 12 /* 0..24 */ }) → {
   ancho, fondo, escala,
   capas: [{ id, malla, programa:'solido'|'agua', y?:number }],     // mar, aguas bajas, estados (relieve), bordes, ruta, decoración
-  paradas: [{ id, x, z, radio, emblema:{ estatica:malla, moviles:[{ malla, anima:(t)=>mat4 }], altura } }],
+  paradas: [{ id, nivel:'ruta'|'destino', x, z, radio, emblema:{ estatica:malla, moviles:[{ malla, anima:(t)=>mat4 }], altura } }],   // TODAS: las 20 de la ruta + los destinos
   terreno: {
     tierra(x,z) → bool,   altura(x,z) → y,   estado(x,z) → id|null,
     camino(x0,z0,x1,z1) → [[x,z],…]            // ruta por tierra (rejilla + A* + suavizado); [] si no hay
@@ -165,8 +171,8 @@ export function crearMundo({ mapa, camino /* data/camino.json */, hora = 12 /* 0
 }
 ```
 - Relieve: cada estado se extruye con una altura propia (0,15–0,9) según su fama (sierras y altiplano más altos, costas y península bajos) y color de bioma (desierto, sierra, selva, altiplano…). Las paredes se ven; los bordes entre estados se ven como una línea clara.
-- `tierra()` y `camino()` usan una máscara de tierra rasterizada de los anillos reales (puntos en polígono con `puntoEnAnillo`); `camino()` debe encontrar ruta entre cualquier par de paradas **salvo** las separadas por el mar (no hay: la ruta sugerida pasa solo por tierra).
-- Todas las paradas deben caer **en tierra y dentro de su estado** (se prueba con `estadoEn`).
+- `tierra()` y `camino()` usan una máscara de tierra rasterizada de los anillos reales (relleno por barrido, celdas de 0,5 unidades); `camino()` debe encontrar ruta entre cualquier par de paradas o destinos **por tierra**; la península de Baja California y las islas no tocan tierra firme con el resto: allí `camino()` devuelve un tramo «cruce» marcado (`{ x, z, cruce:true }`: puente de cinta o ferry de juguete) que el juego camina en línea recta, y el mundo lo dibuja. Debe poder jugarse todo sin quedar atascado.
+- Todas las paradas y destinos deben caer **en tierra y dentro de su estado** (se prueba con `estadoEn`; las islas incluidas en el mapa cuentan como tierra).
 
 ### 4.8 `emblemas.js` (A3)
 Un constructor por emblema de `base.json`: `ballena, bufadora, saguaro, barranca, faro, pinos, dunas, cerro-silla, cascada, catedral, arcos, mariposas, angel, prismas, volcanes, velero, tule, piramide, canon, laguna`.
@@ -174,6 +180,14 @@ Un constructor por emblema de `base.json`: `ballena, bufadora, saguaro, barranca
 export const EMBLEMAS = { ballena: () => ({ estatica: malla, moviles: [{ malla, anima:(t)=>mat4 }], altura }), … }
 ```
 Cada uno es un **diorama pequeño y reconocible** (≤ 400 triángulos), con paleta propia, base circular de radio ≤ 0,85. Ejemplos: `ballena` (cola de ballena saliendo de las olas), `bufadora` (chorro blanco que sube y baja entre rocas), `saguaro` (cactus alto con brazos), `barranca` (cañón escalonado con un trencito de juguete), `faro` (faro rojo y blanco), `pinos` (tres pinos sobre roca), `dunas`, `cerro-silla` (el cerro con forma de silla de montar), `cascada` (caída en dos niveles con poza turquesa), `catedral` (cantera rosa con dos torres), `arcos` (portales de arcos), `mariposas` (árbol con nube de mariposas naranjas que aletean), `angel` (columna con figura dorada), `prismas` (columnas hexagonales de basalto), `volcanes` (dos volcanes, uno con humo), `velero` (barquito en el muelle), `tule` (árbol enorme con copa redonda), `piramide` (pirámide escalonada de cuatro lados), `canon` (paredes altas y un río con una lanchita), `laguna` (aros turquesa concéntricos con una palma). Los `moviles` son ambientales: la escena solo los anima con movimiento permitido (con «reducir» se quedan en su pose base).
+
+#### Familias de emblema para los destinos (§8)
+Los destinos no llevan un diorama único cada uno: usan una **familia** con **variante** (0–3 cambia paleta y detalles). `emblemas.js` exporta además:
+```js
+export const FAMILIAS = ['pueblo','cabanas','playa','bahia','cenote','selva','colonial','isla','lago','pena','termal','sierra'];
+export function emblemaDe(e /* 'ballena' | { familia:'cabanas', variante:2 } */) → { estatica, moviles, altura }   // sirve para los 20 de la ruta y para los destinos
+```
+`pueblo` (casitas de teja y torre de iglesia), `cabanas` (cabañas de madera entre pinos con humo de fogata: Mazamitla), `playa` (palmeras, olas y una lanchita), `bahia` (muelle y barquitos), `cenote` (pozo turquesa con raíces y escalera), `selva` (árbol grande, helechos y una cascadita), `colonial` (cúpula, arcos y casitas de colores), `isla` (islote con palmeras y casita), `lago` (lago con barquita y montañas), `pena` (monolito o cerro rocoso), `termal` (pozas con vapor), `sierra` (montañas con pinos y nieve). Mismas reglas: ≤ 400 triángulos, huella ≤ 0,85, altura ≤ 3,2, los móviles son ambientales.
 
 ### 4.9 `monito.js` (A3) — el personaje que camina
 ```js
@@ -185,22 +199,25 @@ Un muñeco de **bloques redondeados** armado con código: cabeza, torso, brazos 
 
 ### 4.10 `juego.js` (A4a) — lógica pura (sin DOM, sin WebGL, probada en Node)
 ```js
-export const VEL = 7.0 /* u/s */, RADIO_PARADA = 1.0, RADIO_AVISO = 1.6;
+export const VEL = 8.0 /* u/s a pie */, VEL_PRISA = 14.0 /* autocaminar */, RADIO_PARADA = 1.0, RADIO_AVISO = 1.6;
 export function crearJuego({ mundo, camino, S /* estado */, ganarXP, darInsignia, guardar = () => {}, ahora = () => Date.now() })
 // `guardar` y `ganarXP`/`darInsignia` llegan por parámetro (la vista pasa los de js/state.js): así juego.js no importa state.js, no toca el DOM y se prueba en Node.
 // → {
 //   jugador: { x, z, rumbo, vel /* 0..1 */, moviendo, enAgua /* intentó entrar al mar */ },
 //   paso(dt, entrada:{ x, z } /* −1..1, ya en ejes de MUNDO */)       // mueve con colisión: si el paso cae al mar, desliza por la orilla; marca enAgua
-//   autocaminar(idDestino), cancelar(), caminando() → id|null          // sigue mundo.terreno.camino(...) a VEL; cualquier entrada manual lo cancela
+//   autocaminar(idDestino), cancelar(), caminando() → id|null          // sigue mundo.terreno.camino(...) a VEL_PRISA; cualquier entrada manual lo cancela
+//   viajar(idDestino) → boolean                                         // «llegar en camión»: aparece en el destino al instante (el que llama pone el fundido)
+//   ruta() → { id, puntos:[[x,z],…], km } | null                       // la ruta por tierra al destino activo, para dibujar la cinta de «navegar» y decir cuántos km faltan
 //   cerca() → id|null  /* parada dentro de RADIO_PARADA */,  avisar() → id|null /* dentro de RADIO_AVISO */
-//   siguiente() → id|null /* primera parada de la ruta sin sello */,
-//   progreso() → { sellos, total:20, estrellas, accesorios:[ids desbloqueados], nuevosAccesorios },
+//   siguiente() → id|null /* si hay «Mi viaje» activo, el primer destino del viaje sin sello; si no, la primera parada de la ruta sin sello */,
+//   progreso() → { sellos, total /* = todas las paradas y destinos */, sellosRuta, totalRuta:20, sellosDestinos, estrellas, accesorios:[ids desbloqueados], nuevosAccesorios },
+//   viaje: { armar({intereses,zona,max=5}) → [ids], activar(ids), activo() → [ids]|null, quitar() }   // «Armar mi viaje» (lógica en js/camino/destinos.js)
 //   misionCompleta(idParada, mision /* 'comer'|'palabras'|'visitar' */, { aciertosALaPrimera, total }) → { sello:boolean, estrellas, xp }
 //   sellos() → { [id]: { fecha, estrellas, misiones:{ comer, palabras, visitar } } },
 //   guardarPos(), alEvento(fn)  // fn({ tipo:'llegar'|'agua'|'sello'|'accesorio'|'pasaporte', … })
 // }
 ```
-Persistencia en `S.camino = { v:1, sellos:{…}, pos:{ x, z, rumbo }|null, ligero:false, visto:false }` (si no existe, `crearJuego` lo crea y llama a `guardar()` —el parámetro— al cambiar). Puntos: **+3 XP** por respuesta correcta a la primera, **+15 XP** por el primer sello de una parada, insignias `viajero` (5 sellos) y `pasaporte` (20) con `darInsignia`. **Nunca se resta nada.**
+Persistencia en `S.camino = { v:1, sellos:{…}, pos:{ x, z, rumbo }|null, ligero:false, visto:false, intereses:[], viaje:null|{ ids:[], intereses:[], zona:null|id } }` (si no existe, `crearJuego` lo crea y llama a `guardar()` —el parámetro— al cambiar). Puntos: **+3 XP** por respuesta correcta a la primera, **+15 XP** por el primer sello de una parada, insignias `viajero` (5 sellos de cualquier lugar), `pasaporte` (las 20 de la ruta) y `explorador` (10 sellos de destinos) con `darInsignia`; los accesorios del monito se ganan por el total de sellos (3, 7, 11, 15, 20). **Nunca se resta nada.**
 
 ### 4.11 `preguntas.js` (A4a)
 ```js
@@ -217,7 +234,7 @@ export function armarMision(parada, mision /* 'comer'|'palabras'|'visitar' */, t
 ```js
 export function montarUI(contenedor, { juego, camino, mundo, S, alMapa, alLigero, hablar }) // → { destruir(), anunciar(texto), abrirPostal(id), cerrarPostal(), actualizar() }
 ```
-- **HUD**: sellos `N / 20`, estrellas, nombre del lugar donde está, botón «Siguiente parada» (camina solo hasta la próxima sin sello), botón «Ver todo el mapa», botón «Lugares» (hoja con las 20 paradas, su sello, y «Ir»), botón «Modo ligero», y salir.
+- **HUD**: sellos `N / total` (ruta y destinos), estrellas, nombre del lugar donde está, botón «Siguiente parada» (camina solo hasta la próxima sin sello), botón «Ver todo el mapa», botón «Destinos» (abre «Elige tu destino», §8.3), botón «Modo ligero», y salir.
 - **Controles**: joystick táctil (abajo a la izquierda, ≥ 64 px, aparece solo en pantallas táctiles), flechas/WASD, y toque en una etiqueta o en la lista para caminar solo.
 - **Aviso de llegada**: al entrar en `RADIO_AVISO`, un botón grande «Entrar a {ciudad}»; dentro de `RADIO_PARADA`, entra solo.
 - **Postal de la parada** (hoja inferior en teléfono, panel lateral en pantalla ancha; `role="dialog"`, foco atrapado, Esc cierra): encabezado con el emblema/emoji y el nombre; Granma con `pj('granma', …)` y su globo con `intro` (botón de voz); **tres misiones** 🍽️ «A la mesa», 🗣️ «Así se habla aquí», 🏞️ «Para visitar», cada una con sus tarjetas (tocar una palabra o un platillo la dice en voz alta) y sus preguntas (`armarMision`); acierto = ⭐ y avance, error = mensaje amable y se vuelve a intentar; al terminar las tres, **sello de pasaporte** con una animación breve de «estampado» (transform/opacity, ≤ 300 ms, solo con movimiento permitido) y confeti de `js/fx.js`; botones «Cocinar con Granma» (a `#/receta/<id>/<grupo>` si hay `receta`) y, donde `granma` tiene capítulos, «Lo que Granma contó aquí» (a `#/leccion/<id>`).
@@ -238,13 +255,14 @@ Mapa de México en **SVG** (con `mapa.estados`, mismos colores de bioma), ruta p
 - Se empieza en la primera parada de la ruta (La Paz, Baja California Sur) o donde se quedó la persona (`S.camino.pos`).
 - **Trayecto sugerido** (la cinta dorada en el piso, sin obligación): Baja California Sur → Baja California → Sonora → Chihuahua → Sinaloa → Durango → Torreón → Monterrey → San Luis Potosí → Zacatecas → Guadalajara → Michoacán → Ciudad de México → Hidalgo → Puebla → Veracruz → Oaxaca → Chiapas → Yucatán → Quintana Roo. Se puede caminar libre por todo el país (la tierra es lo que se pisa; el mar no: el monito «se asoma» y Granma dice algo amable).
 - Cada parada: **3 misiones** → **sello**. Estrellas de la parada = misiones sin ningún error (0–3). Se puede volver a jugar para mejorar.
-- Desbloqueos del monito por sellos: 3, 7, 11, 15 y 20 (accesorios definidos en `monito.js`).
+- Desbloqueos del monito por sellos (de cualquier lugar): 3, 7, 11, 15 y 20 (accesorios definidos en `monito.js`).
+- **Destinos** (§8): además de la ruta hay ~45 ciudades y pueblos opcionales; la persona elige adónde ir por **interés** y **zona**, y el juego la lleva (a pie con la cinta de «navegar», o en camión).
 - Granma acompaña: aparece en la postal; si la parada tiene `granma`, enlaza con la lección de la Historia 4.
 - Todo funciona sin internet (los datos van en el núcleo de la app).
 - Hora del día real del teléfono → luz del mundo (amanecer, día, tarde, noche). Solo se calcula al abrir.
 
 ### Forma de `data/camino.json` (la arma `armarCamino` de `scripts/validar-camino.mjs`; hasta que exista, las pruebas la arman con esa función)
-`{ fmt:1, ruta:[ids…], paradas:[{ id, estado, region, ciudad, lugar:{es,en}, lon, lat, emblema, granma:[ids de Historia 4], intro, dato?, comer[3], palabras[3], visitar[3] }], avisos }`. Los módulos 3D solo necesitan de cada parada `id, estado, lon, lat, emblema, ciudad, lugar` y la lista `ruta`; el juego y la interfaz usan además el contenido.
+`{ fmt:2, ruta:[20 ids], intereses:[{id,es,en,emoji}], zonas:[{id,es,en}], paradas:[{ id, nivel:'ruta'|'destino', estado, region, ciudad, lugar:{es,en}, tipo, zona, intereses:[ids], lon, lat, emblema /* 'ballena' | {familia,variante} */, granma:[ids de Historia 4], intro, dato?, comer[3], palabras[3], visitar[3] }], avisos }`. Los módulos 3D solo necesitan de cada parada `id, estado, lon, lat, emblema, ciudad, lugar` y la lista `ruta`; el juego y la interfaz usan además el contenido.
 
 ## 6. Contenido de las paradas (`scripts/datos/camino/<grupo>.json`)
 
@@ -263,16 +281,66 @@ Cada archivo es una **lista** de paradas con este esquema (lo valida `node scrip
 - `intro`: Granma lo cuenta (2–4 frases, ≤ 320 caracteres por idioma, tierna, «mijo/mija» en español). `dato`: un dato curioso corto y **verificable**.
 - `comer`: 3 platillos o bebidas **sin alcohol** típicos de la zona. `receta`: el id de la receta de Granma si existe (`data/recetas.json`; las paradas con región tienen recetas en `data/regiones.json`; Hidalgo puede enlazar `barbacoa-borrego-hidalgo`), o `null`.
 - `palabras`: 3 palabras o expresiones **realmente usadas** en la zona. `alcance`: `local` (solo de esa ciudad o estado), `regional` (de una zona del país) o `nacional` (se oye en todo México). Al menos 2 de las 3 deben ser propias de la región (gentilicios, palabras de lenguas indígenas de uso cotidiano, nombres de platillos y cosas de la región, expresiones locales conocidas). Solo palabras sanas: nada vulgar ni ofensivo. `ejemplo.es` trae la frase **tal cual**.
-- `visitar`: 3 **lugares naturales reales** en el estado o muy cerca (cascadas, barrancas, playas, lagunas, bosques, volcanes, reservas), con su nombre oficial. Nada de zonas arqueológicas ni de ciudades (esos son «cultura», no «naturaleza»). `tipo` ∈ barranca, cascada, playa, bosque, desierto, laguna, volcan, cueva, isla, rio, canon, reserva, mirador, formacion, manantial, duna, arrecife, selva, sierra.
+- `visitar`: 3 **lugares naturales reales** en el estado o muy cerca (cascadas, barrancas, playas, lagunas, bosques, volcanes, reservas), con su nombre oficial. Nada de zonas arqueológicas ni de ciudades (esos son «cultura», no «naturaleza»). `tipo` ∈ barranca, cascada, playa, bosque, desierto, laguna, volcan, cueva, isla, rio, canon, reserva, mirador, formacion, manantial, duna, arrecife, selva, sierra, cenote, termales, presa, lago, cerro, bahia, humedal.
 - **Todo dato se verifica** con fuentes serias consultables desde aquí (p. ej. en.wikipedia.org, que sí responde; la web en español puede estar bloqueada). **El texto se escribe propio**, nunca copiado. Lo que no se pueda comprobar no se pone: es mejor un dato menos que uno dudoso. Los lugares y platillos no llevan atribuciones de «el mejor del mundo» ni cifras que no se verificaron.
 - Reglas de la skill `contenido-granma`: humor sano, sin culpa, sin groserías, sin alcohol, sin marcas, sin «nada que suene feo» (veneno, muerte, guerra, diablo…; el validador las busca). Esquema estricto: **ningún campo extra**.
 
 Reparto: **C1 norte** (baja-california-sur, baja-california, sonora, chihuahua, sinaloa) → `norte.json`; **C2 centro-norte** (durango, torreon, monterrey, san-luis-potosi, zacatecas) → `centro-norte.json`; **C3 centro-occidente y centro** (guadalajara, michoacan, cdmx, hidalgo, puebla) → `centro.json`; **C4 sur y sureste** (veracruz, oaxaca, chiapas, yucatan, quintana-roo) → `sur.json`.
 
+Los **destinos** (§8) llevan el mismo esquema de contenido, en `scripts/datos/camino-destinos/<grupo>.json`, y se validan con `node scripts/validar-camino.mjs --base scripts/datos/camino-destinos/destinos.json <archivo>`.
+
 ## 7. Pruebas y QA (criterios de aceptación)
 
-Node (`node --test`): matemáticas; triangulación (áreas exactas sobre los 32 estados reales); mallas (índices, normales, sin NaN); mundo (los 32 estados dan malla; cada parada en tierra y en su estado; `camino()` conecta paradas consecutivas por tierra; `tierra()` falso en el Golfo de México, el Pacífico y el Mar Caribe); monito (poses finitas, accesorios por sellos); juego (colisión y deslizamiento en la orilla, caminar solo llega a la meta, `cerca/avisar`, sellos, XP, insignias, persistencia); preguntas (un solo acierto, sin repetidos, determinista, todos los distractores sanos); contenido (validador, 20 paradas, sin palabras prohibidas, todos los `receta` existen, todas las coordenadas dentro de su estado).
+Node (`node --test`): matemáticas; triangulación (áreas exactas sobre los 32 estados reales); mallas (índices, normales, sin NaN); mundo (los 32 estados dan malla; cada parada en tierra y en su estado; `camino()` conecta paradas consecutivas por tierra; `tierra()` falso en el Golfo de México, el Pacífico y el Mar Caribe); monito (poses finitas, accesorios por sellos); juego (colisión y deslizamiento en la orilla, caminar solo llega a la meta, `cerca/avisar`, sellos, XP, insignias, persistencia); preguntas (un solo acierto, sin repetidos, determinista, todos los distractores sanos); contenido (validador, 20 paradas y todos los destinos, sin palabras prohibidas, todos los `receta` existen, todas las coordenadas dentro de su estado y a ≥ 2,6 unidades unas de otras); destinos (filtrar por interés y zona, ordenar por cercanía, «Armar mi viaje» determinista y sin repetir, distancia en km).
 
-Navegador (`scripts/qa-camino.mjs`, Playwright, 390 y 1280 px): con WebGL real el canvas **pinta** (píxeles no uniformes) y cambia al caminar; teclado y joystick mueven al monito; caminar solo llega a una parada y abre la postal; las 3 misiones se completan y queda el sello guardado (y sigue tras recargar); la lista de lugares funciona; **sin WebGL** (se fuerza que `getContext` devuelva `null`) sale el plano con el mismo juego; con `reducedMotion: 'reduce'` nada se mueve solo; con la pestaña oculta el bucle se pausa; sin desborde horizontal; consola sin errores; sin internet sigue funcionando; capturas revisadas a ojo.
+Navegador (`scripts/qa-camino.mjs`, Playwright, 390 y 1280 px): con WebGL real el canvas **pinta** (píxeles no uniformes) y cambia al caminar; teclado y joystick mueven al monito; caminar solo llega a una parada y abre la postal; las 3 misiones se completan y queda el sello guardado (y sigue tras recargar); «Elige tu destino» filtra por interés y zona, «Ir caminando» y «Llegar en camión» llevan al destino (también Mazamitla), «Armar mi viaje» propone destinos y los marca; **sin WebGL** (se fuerza que `getContext` devuelva `null`) sale el plano con el mismo juego; con `reducedMotion: 'reduce'` nada se mueve solo; con la pestaña oculta el bucle se pausa; sin desborde horizontal; consola sin errores; sin internet sigue funcionando; capturas revisadas a ojo.
 
 Revisión final por lentes: WebGL y rendimiento · reglas del repo (movimiento, sin librerías, reducir movimiento) · veracidad del contenido por grupo · derechos y procedencia · accesibilidad y móvil · lógica del juego y persistencia.
+
+
+## 8. Destinos por interés: navegar a cualquier ciudad o pueblo (pedido del dueño, dic 2026)
+
+> «Que se pueda como navegar a cada ciudad y que la persona elija cada ciudad según su interés de viajar a esa zona, pueblo, etc., como también Mazamitla.»
+
+### 8.1 Qué se agrega
+- La **ruta** sigue siendo de 20 paradas (con su diorama propio y la cinta dorada). Se suman **~45 destinos**: ciudades, Pueblos Mágicos, puertos, islas y rincones, **opcionales**, con **la misma mecánica** (3 misiones y sello) y el mismo esquema de contenido (intro, dato, comer ×3, palabras ×3, visitar ×3). **Mazamitla (Jalisco) es el primero que se agrega** (cabañas entre pinos, bosque y aire fresco; Pueblo Mágico).
+- Cada lugar —de la ruta o destino— tiene una **zona** y de 1 a 3 **intereses**. Con eso la persona **navega**: elige qué le llama y el juego la lleva.
+- No es un cambio de pantalla aparte: es el mismo mundo 3D (y el mismo respaldo plano) con más lugares, un navegador y un planeador de viaje.
+
+### 8.2 Taxonomías (fijas; las usan los datos, la lógica y la interfaz)
+**Intereses** (`id` → es / en · emoji): `naturaleza` Naturaleza / Nature 🌲 · `playa` Playa y mar / Beach and sea 🌊 · `pueblos` Pueblos mágicos / Magical towns 🏘 · `cultura` Historia y cultura / History and culture 🏛 · `comida` Comida / Food 🍲 · `aventura` Aventura / Adventure 🧗 · `descanso` Descanso / Rest and calm 🧘.
+**Zonas** (`id` → es / en): `noroeste` Noroeste / Northwest (Baja California, Baja California Sur, Sonora, Sinaloa) · `norte` Norte / North (Chihuahua, Durango, Coahuila, Zacatecas) · `noreste` Noreste / Northeast (Nuevo León, Tamaulipas) · `occidente` Occidente / West (Jalisco, Nayarit, Colima, Michoacán, Aguascalientes) · `centro` Centro / Central (CDMX, Estado de México, Morelos, Puebla, Tlaxcala, Hidalgo, Querétaro, Guanajuato, San Luis Potosí) · `golfo` Golfo / Gulf (Veracruz, Tabasco) · `pacifico-sur` Pacífico sur / South Pacific (Guerrero, Oaxaca, Chiapas) · `peninsula` Península / Peninsula (Yucatán, Campeche, Quintana Roo).
+**Tipo de lugar** (`tipo`): `ciudad`, `pueblo-magico`, `puerto`, `isla`, `rincon`.
+El módulo `js/camino/destinos.js` (A4a) exporta `INTERESES`, `ZONAS` (con textos bilingües y emoji) y las funciones de §8.4; la interfaz y el validador los importan de ahí (no se duplican).
+
+### 8.3 Navegador «Elige tu destino» (interfaz, A4b)
+- Botón «Destinos» en el HUD abre una hoja (en teléfono, hoja inferior a pantalla casi completa; en pantalla ancha, panel lateral). Arriba: **barra de búsqueda por nombre** (sin acentos, sin importar mayúsculas), **chips de interés** (varios a la vez) y **chips de zona** (uno o «Todo México»). Debajo, **tarjetas** ordenadas por coincidencia de intereses y luego por cercanía al monito: nombre, estado, 2–3 chips de interés, km desde donde estás, sello si ya lo tiene (⭐ estrellas) y una línea de por qué (la `intro` abreviada).
+- Cada tarjeta ofrece dos acciones: **«Ir caminando»** (autocaminar; en el piso aparece la **cinta de navegar** del monito al destino y arriba «faltan ~N km»; la cámara sigue) y **«Llegar en camión»** (viaje rápido: fundido de opacidad ≤ 250 ms y el monito aparece allí; con «reducir movimiento», sin fundido). Un toque largo o el botón «Ver en el mapa» encuadra el lugar sin ir.
+- En el mundo, los lugares que coinciden con el filtro **se resaltan** (su etiqueta crece un poco y se tiñe; en 3D, un halo suave sobre el emblema; con «reducir movimiento» el resalte es estático) y los demás se atenúan. Sin filtro, todos normales. En modo mapa solo se muestran etiquetas de los destinos que importan (los resaltados, los de la ruta, el más cercano), para no amontonar.
+- **«Armar mi viaje»**: asistente de 2 pasos (intereses → zona opcional) que propone **3–5 destinos** (nunca repetidos, que no tengan sello primero, ordenados en una ruta razonable por cercanía, empezando por el más cercano al monito) con vista previa en el mapa, botón «Aceptar» y «Cambiar uno» por destino. Al aceptar se dibuja la **cinta «Mi viaje»** en el piso (de otro color que la dorada), el botón «Siguiente parada» sigue **Mi viaje**, y se guarda en `S.camino.viaje`. Se puede quitar sin culpa.
+- Accesible: es una lista real de botones, con `aria-pressed` en los chips, resultados anunciados («12 lugares encontrados»), foco devuelto al cerrar, todos los controles ≥ 44 px, y funciona igual con el mapa plano.
+- Textos de todo lo anterior bilingües con `u(es,en)`.
+
+### 8.4 Lógica pura: `js/camino/destinos.js` (A4a, sin DOM, probada en Node)
+```js
+export const INTERESES = [{ id, es, en, emoji }, …], ZONAS = [{ id, es, en }, …];
+export function distanciaKm(a, b)                                  // gran círculo con lon/lat (haversine), en km
+export function filtrar(paradas, { texto, intereses:[], zona }) → [parada]   // texto sin acentos/mayúsculas sobre ciudad, estado y nombre; intereses = «al menos uno»; zona exacta
+export function ordenar(paradas, { intereses:[], desde:{lon,lat} }) → [{ parada, coincidencias, km }]   // más coincidencias primero, luego más cerca
+export function armarViaje(paradas, { intereses:[], zona, desde:{lon,lat}, sellos:{}, max=5, semilla }) → [ids]  // distintos, con sello al final, ruta por vecino más cercano
+export function normalizarTexto(s)
+```
+Deterministas con `semilla` (sin Math.random en la lógica). Ningún interés elegido = todos.
+
+### 8.5 Datos de los destinos
+- `scripts/datos/camino-destinos/destinos.json` (lo escribe D0): `{ fmt:1, nota, intereses, zonas, principales:{ <idRuta>:{ zona, intereses:[…] } }, paradas:[ { id, estado, region:null, ciudad, lugar:{es,en}, tipo, zona, intereses:[…], lon, lat, emblema:{ familia, variante }, granma:[] }, … ] }`. La clave `paradas` (igual que `base.json`) permite al validador de contenido usar este archivo como base con `--base`. `principales` da zona e intereses a las 20 de la ruta.
+- Reglas del catálogo (las vigila `scripts/validar-destinos.mjs`): ids únicos y distintos de la ruta; `estado` existe en `data/mapa-mexico.json`; el punto proyectado (con `crearProyector`) cae **dentro de su estado** y en tierra; **≥ 2,6 unidades de mundo (≥ 162,5 unidades de mapa) de cualquier otra parada o destino**; `zona` coherente con el estado (tabla §8.2); 1–3 intereses válidos; `familia` ∈ FAMILIAS y `variante` 0–3; ningún nombre propio de marca ni de alcohol (Tequila, Parras con sus vinos…: no); cada interés y cada zona con al menos 3 lugares entre ruta y destinos; **`mazamitla` presente**; entre 40 y 48 destinos.
+- `scripts/datos/camino-destinos/<grupo>.json`: contenido, mismo esquema de §6, se une por id. `armarCamino` (en `scripts/validar-camino.mjs`) une ruta + destinos y produce `data/camino.json` (`fmt:2`).
+- Para agregar un destino después: una entrada en `destinos.json` + su contenido + (si hace falta) nada de código: la familia de emblema ya existe.
+
+### 8.6 Efectos en los demás módulos
+- `mundo.js`: construye **todas** las paradas (ruta + destinos) con `emblemaDe`; la cinta dorada solo recorre la ruta; `terreno.camino()` sirve para cualquier par; expone `cintaNavegar(puntos)` para dibujar la cinta de «navegar» y de «Mi viaje» (mallas pequeñas que la escena reemplaza al cambiar el destino, sin reservar por cuadro).
+- `escena3d.js`/`plano.js`: etiquetas con resalte por filtro y por nivel; en modo mapa, mostrar solo las importantes (regla arriba); zoom: la cámara admite 4–130.
+- `juego.js`: totales dinámicos, `viajar`, `ruta()`, `viaje`, insignias `explorador`; `S.camino` ampliado (§4.10).
+- `ui.js`: HUD con «Destinos»; el resto de la postal igual; la postal de un destino muestra sus chips de interés.
+- Pruebas: las paradas son datos; nada del código asume 20.

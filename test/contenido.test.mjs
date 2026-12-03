@@ -53,9 +53,9 @@ test('no se menciona ni imita a otras apps, marcas o personajes', () => {
   for (const f of readdirSync(join(RAIZ, 'assets/personajes'))) { const t = leer('assets/personajes/' + f).toLowerCase(); for (const m of marcas) assert.ok(!t.includes(m)); }
 });
 
-test('Historia 1: 6 capítulos, 8-10 palabras, relato bilingüe y consejo con 2 claves', () => {
-  assert.equal(historia.capitulos.length, 6);
-  assert.deepEqual(historia.capitulos.map((c) => c.id), [1, 2, 3, 4, 5, 6]);
+test('Historia 1: 21 capítulos (los 6 primeros y 15 más de vida diaria), 8-10 palabras, relato bilingüe y consejo con 2 claves', () => {
+  assert.equal(historia.capitulos.length, 21);
+  assert.deepEqual(historia.capitulos.map((c) => c.id), [1, 2, 3, 4, 5, 6, ...Array.from({ length: 15 }, (_, i) => 31 + i)], 'los ids 7-30 son de las historias 2, 3 y 4: el avance no choca');
   for (const c of historia.capitulos) {
     assert.ok(c.palabras.length >= 8 && c.palabras.length <= 10, `cap ${c.id}: ${c.palabras.length} palabras`);
     assert.ok(c.relato.es.length >= 3 && c.relato.es.length === c.relato.en.length, `cap ${c.id}: relato ES/EN`);
@@ -296,7 +296,7 @@ test('manos: el Abuelo levanta la mano abierta (palma, 4 dedos y pulgar), nunca 
 });
 
 test('grabaciones del Abuelo: guion completo, índice coherente y respaldo con la voz del dispositivo', async () => {
-  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia2', 'historia3'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos);
+  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia2', 'historia3'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos).filter((c) => !(c.id >= 31 && c.id <= 45)); // los 15 capítulos de vida diaria de la Historia 1 se leen con la voz del dispositivo: no cambian el guion ni los PDF de grabación
   for (const c of consejos) assert.ok(guion.includes(c.es), `falta en el guion el consejo ${c.id}`);
   for (const c of caps) assert.ok(guion.includes(c.consejo.es), `falta en el guion el consejo del capítulo ${c.id}`);
   assert.equal((guion.match(/^\d+\. /gm) || []).length - 5, consejos.length + caps.length, 'el guion se regenera con: node scripts/audios.mjs guion');
@@ -542,7 +542,7 @@ test('Historia 2 (Granma a los 25): 6 capítulos sobrios, fe con respeto y vers�
   const h2 = json('data/historia2.json'), libros = json('data/biblia/libros.json').libros;
   assert.equal(h2.id, 'historia-2'); assert.equal(h2.sobria, true, 'sin porras ni tortillas'); assert.ok(/Dios/.test(h2.titulo.es) && /God/.test(h2.titulo.en), 'el título dice claro de qué trata');
   assert.deepEqual(h2.capitulos.map((c) => c.id), [7, 8, 9, 10, 11, 12], 'la numeración sigue a la Historia 1: el avance no choca');
-  const vistas = new Set(historia.capitulos.flatMap((c) => c.palabras.map((p) => p.en.toLowerCase())));
+  const vistas = new Set(historia.capitulos.filter((c) => c.id <= 6).flatMap((c) => c.palabras.map((p) => p.en.toLowerCase()))); // los 15 capítulos de refuerzo de la Historia 1 (31-45) pueden repetir palabras a propósito
   for (const c of h2.capitulos) {
     assert.ok(c.palabras.length >= 8 && c.palabras.length <= 10 && c.relato.es.length >= 3 && c.relato.es.length === c.relato.en.length, `cap ${c.id}`);
     assert.ok(/mij[oa]/i.test(c.relato.es.join(' ')), `cap ${c.id}: lo cuenta Granma`);
@@ -603,7 +603,7 @@ test('Historia 3 (las fiestas de mi familia): 6 capítulos alegres con sus tradi
   assert.equal(h3.id, 'historia-3'); assert.ok(!h3.sobria, 'esta historia sí lleva porras y tortillas');
   assert.deepEqual(h3.capitulos.map((c) => c.id), [13, 14, 15, 16, 17, 18]);
   assert.deepEqual(h3.capitulos.map((c) => c.receta), ['rosca', 'tamales', 'enchiladas', 'birria', 'chiles-en-nogada', 'pipian'], 'cada fiesta con su receta');
-  const vistas = new Set([...historia.capitulos, ...h2.capitulos].flatMap((c) => c.palabras.map((p) => p.en.toLowerCase())));
+  const vistas = new Set([...historia.capitulos.filter((c) => c.id <= 6), ...h2.capitulos].flatMap((c) => c.palabras.map((p) => p.en.toLowerCase())));
   for (const c of h3.capitulos) {
     assert.ok(c.palabras.length >= 8 && c.palabras.length <= 10 && c.relato.es.length >= 3 && c.relato.es.length === c.relato.en.length, `cap ${c.id}`);
     assert.ok(/mij[oa]/i.test(c.relato.es.join(' ')) && /famili/i.test(c.relato.es.join(' ')), `cap ${c.id}: lo cuenta Granma y habla de la familia`);

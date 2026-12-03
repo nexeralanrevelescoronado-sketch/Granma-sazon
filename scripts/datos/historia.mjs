@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs';
 import { PALABRAS_INTERES } from './palabras-interes.mjs';
-// Historia 1 de Granma: "Mi vida en México" (de la niñez a las posadas con el Abuelo). 6 capítulos.
+// Historia 1 de Granma: "Mi vida en México" (de la niñez a las posadas con el Abuelo). 6 capítulos de origen (1 a 6) y 15 más (31 a 45, en historia1-b.json,
+// con su vocabulario propio ya incluido): la vida diaria en el rancho, en inglés sencillo (A1). El mapa los muestra en orden de la lista, no por número.
 // ejemplos[interes] = 3 frases [en, es, palabraEn, palabraEs]; la palabra debe ser una de las del capitulo.
 const P = (en, es) => ({ en, es });
 const E = (en, es, we, ws) => ({ en, es, we, ws });
@@ -432,3 +434,6 @@ export const historia = {
 
 // Vocabulario propio de cada interés (scripts/datos/palabras-interes.mjs)
 for (const c of historia.capitulos) c.palabrasInteres = PALABRAS_INTERES[c.id];
+
+// Capítulos 31 a 45 (nivel A1): siguen a los seis primeros en el mapa. Traen sus palabras por interés dentro.
+historia.capitulos.push(...JSON.parse(readFileSync(new URL('./historia1-b.json', import.meta.url), 'utf8')));

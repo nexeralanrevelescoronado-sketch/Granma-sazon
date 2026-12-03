@@ -61,7 +61,7 @@ export async function montar(main, { args }) {
     S.pruebas[n] = { mejor: Math.max(pct, previa?.mejor || 0), estrellas: Math.max(est, previa?.estrellas || 0), aprobada: aprobada || !!previa?.aprobada, fecha: fechaLocal() };
     if (S.repetir?.prueba === n) limpiarRepetir();
     guardar(); ganarXP(xp); if (aprobada) { evento('pruebas'); sonido.logro(); if (!sobria) confeti(40); }
-    const sig = h.capitulos.find((c) => c.id === n + 1);
+    const sig = h.capitulos[h.capitulos.indexOf(cap) + 1];
     main.innerHTML = `<div class="centro">${pj(aprobada ? 'granma' : 'abuelo', aprobada ? 'aplaudiendo' : 'sonrisa', { ancho: 150 })}
       <h1>${aprobada ? u('¡Prueba aprobada!', 'Quiz passed!') : u('Casi, mijo', 'Almost, mijo')}</h1>
       <p style="font-size:1.6rem">${estrellas(est)}</p>

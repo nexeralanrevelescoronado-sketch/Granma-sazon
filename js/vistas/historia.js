@@ -8,7 +8,7 @@ const PJ = { 1: 'contento', 2: 'carinosa', 3: 'aplaudiendo', 4: 'contenta' };
 
 export async function montar(main, { args = [] } = {}) {
   const S = estado(), n = [2, 3, 4].includes(+args[0]) ? +args[0] : 1, h = await historiaN(n), dos = !!h.sobria;
-  const hechos = h.capitulos.filter((c) => S.caps[c.id]?.hecho).length, todos = hechos === h.capitulos.length, primero = h.capitulos[0].id;
+  const hechos = h.capitulos.filter((c) => S.caps[c.id]?.hecho).length, todos = hechos === h.capitulos.length;
   // Las otras historias se asoman en tarjetas, con su título completo para que cada quien sepa a qué entra.
   let otra = ''; try { otra = (await historias()).filter((o) => o.id !== h.id).map((o) => { const k = o.capitulos.filter((c) => S.caps[c.id]?.hecho).length;
     return `<a class="tarjeta crema2 otra-historia mt2" href="${mapaDe(o)}"><span class="etiqueta">${u('Historia', 'Story')} ${numeroDe(o)} · ${k} / ${o.capitulos.length}</span><strong>${esc(Ln(o.titulo))}</strong>${o.resumen ? `<span class="muted">${esc(Ln(o.resumen))}</span>` : ''}<span class="ir">${u('Abrir', 'Open')} →</span></a>`; }).join(''); } catch { /* las otras historias aún no están descargadas */ }
@@ -16,7 +16,7 @@ export async function montar(main, { args = [] } = {}) {
     <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="${h.capitulos.length}" aria-valuenow="${hechos}" aria-label="${u('Capítulos terminados', 'Chapters completed')}"><i style="transform:scaleX(${((hechos / h.capitulos.length) * 100) / 100})"></i></div>
     <p class="muted">${hechos} / ${h.capitulos.length} ${u('capítulos', 'chapters')} · ${u('Nivel', 'Level')} ${h.nivel}</p>
     <ol class="mapa mt">${h.capitulos.map((c, i) => {
-      const hecho = !!S.caps[c.id]?.hecho, libre = c.id === primero || S.caps[c.id - 1]?.hecho || hecho, num = i + 1;
+      const hecho = !!S.caps[c.id]?.hecho, libre = i === 0 || S.caps[h.capitulos[i - 1].id]?.hecho || hecho, num = i + 1;
       return `<li><${libre ? `a href="#/leccion/${c.id}"` : 'span role="img"'} class="nodo ${hecho ? 'hecho' : libre ? '' : 'bloq'}" aria-label="${u('Capítulo', 'Chapter')} ${num}${hecho ? ' ✓' : libre ? '' : ' 🔒'}">${hecho ? '✓' : libre ? num : '🔒'}</${libre ? 'a' : 'span'}>
         <div class="info"><h2 style="font-size:1.1rem;margin:0" lang="${u('en', 'es')}">${esc(Lt(c.titulo))}</h2><p class="muted" style="margin:0" lang="${u('es', 'en')}">${esc(Ln(c.titulo))}</p></div></li>${hecho ? (() => { const pr = S.pruebas[c.id]; return `<li class="li-prueba"><a class="nodo prueba ${pr?.aprobada ? 'hecho' : ''}" href="#/prueba/${c.id}" aria-label="${u('Prueba', 'Quiz')} ${num}${pr?.aprobada ? ' ✓' : ''}">⭐</a>
         <div class="info"><h2 style="font-size:1rem;margin:0">${u('Prueba', 'Quiz')} ${num}</h2><p class="muted" style="margin:0">${pr ? `${'⭐'.repeat(pr.estrellas)}${'☆'.repeat(3 - pr.estrellas)} · ${Math.round(pr.mejor * 100)}%` : u('Lo aprendido hasta aquí, en español y en inglés', 'What you learned so far, in Spanish and English')}</p></div></li>`; })() : ''}`;

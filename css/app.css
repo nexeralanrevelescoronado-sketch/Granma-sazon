@@ -545,6 +545,8 @@ a.modo{text-decoration:none;color:inherit}
 .jc-otro summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 .jc-ficha .rr-letra,.jc-otro .rr-letra{list-style:none;margin:.2rem 0 .8rem;padding:0;display:grid;gap:.45rem}
 .jc-ficha .rr-letra li,.jc-otro .rr-letra li{display:grid;gap:1px;margin:0;font-size:1.15rem;line-height:1.35}
+.jc-ficha .rr-letra:not(.rr-trad) li{padding:.2rem .6rem;border-left:4px solid transparent;border-radius:6px}
+.jc-ficha .rr-letra li.activo{background:var(--crema-2);border-left-color:var(--terra)}
 .jc-ficha .rr-en,.jc-otro .rr-en{color:var(--muted);font-size:.9rem;font-style:italic}
 .jc-otro .rr-trad .rr-en{font-size:1rem}
 .jc-ficha .rr-tocar{min-height:48px}

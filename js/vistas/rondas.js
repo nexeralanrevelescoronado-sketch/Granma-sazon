@@ -6,8 +6,9 @@ import { pj } from '../personajes.js';
 import { esc } from '../util.js';
 import { rondas } from '../datos.js';
 import { tocar, parar } from '../musica.js';
+import { ctxDe } from '../audio.js';
 import { sonidoActivo } from '../audio.js';
-import { tonadaDe } from '../rondas.js';
+import { tonadaDe, tiemposDeRenglones, renglonEn, duracionDe } from '../rondas.js';
 import { svgRemendin } from '../remendin.js';
 import { unidadesPorCompas } from '../musica.js';
 
@@ -58,9 +59,14 @@ export async function montar(main, { args }) {
   const boton = main.querySelector('[data-tocar]'), zona = main.querySelector('[data-aviso]'), fig = main.querySelector('[data-muneco]');
   const SIN_AUDIO = u('Tu teléfono no puede tocar la melodía: la letra se canta igual.', 'Your phone cannot play the tune: the words can be sung just the same.');
   const SIN_SONIDO = u('Tienes el sonido de la app apagado (🔇 arriba): la melodía no suena hasta que lo prendas. La letra se canta igual.', 'The app sound is off (🔇 at the top): the tune will not play until you turn it on. The words can be sung just the same.');
+  // La letra se resalta renglón por renglón con el reloj del audio (no con un temporizador aparte): no se desfasa de lo que suena.
+  const tiempos = tiemposDeRenglones(r), vuelta = duracionDe(r), lis = [...main.querySelectorAll('.jc-ficha .rr-letra:not(.rr-trad) li')]; let raf = 0, t0 = 0, activo = -1;
+  const resalta = (k) => { if (k === activo) return; activo = k; lis.forEach((li, j) => li.classList.toggle('activo', j === k)); };
+  const sigue = () => { const c = ctxDe(); if (!c) return; resalta(renglonEn(tiempos, c.currentTime - t0, vuelta)); raf = requestAnimationFrame(sigue); };
+  const siguelaLetra = (si) => { cancelAnimationFrame(raf); raf = 0; if (si && ctxDe()) { t0 = ctxDe().currentTime + 0.08; sigue(); } else resalta(-1); };      // 0.08 s: lo que tarda tocar() en arrancar
   const pinta = () => {
     boton.innerHTML = `<span aria-hidden="true">${suena ? '⏸' : '▶'}</span> ${suena ? u('Parar la melodía', 'Stop the tune') : u('Escuchar la melodía', 'Hear the tune')}`;
-    boton.dataset.suena = String(suena); zona.textContent = aviso;
+    boton.dataset.suena = String(suena); zona.textContent = aviso; siguelaLetra(suena);
     if (fig) { fig.classList.toggle('suena', suena); fig.style.setProperty('--t', `${(compasSeg / 2).toFixed(3)}s`); }      // Remendín se mece al compás solo mientras suena (media vuelta por tiempo)
   };
   boton.onclick = () => {
@@ -70,5 +76,5 @@ export async function montar(main, { args }) {
   };
   const alOcultar = () => { if (document.hidden && suena) { suena = false; parar(); pinta(); } };      // si se va de la app, la música se calla
   document.addEventListener('visibilitychange', alOcultar); pinta();
-  return () => { boton.onclick = null; parar(); document.removeEventListener('visibilitychange', alOcultar); };
+  return () => { cancelAnimationFrame(raf); boton.onclick = null; parar(); document.removeEventListener('visibilitychange', alOcultar); };
 }

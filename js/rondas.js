@@ -28,6 +28,16 @@ export function renglones(r) {
   });
 }
 
+/** Cuándo suena cada renglón dentro de UNA vuelta, en segundos: [{ desde, hasta }]. Sale de los mismos compases que `armar`, así que la letra y el sonido no se desfasan. */
+export function tiemposDeRenglones(r) {
+  const t = r.tonada, seg = unidadesPorCompas(t.compas, t.unidadNota) * (t.pulso / t.u); let c = 0;
+  return t.lineas.map((n) => { const desde = +(c * seg).toFixed(4); c += n; return { desde, hasta: +(c * seg).toFixed(4) }; });
+}
+/** Qué renglón toca a los `seg` segundos de haber empezado (la melodía da vueltas); -1 si todavía no empieza. */
+export function renglonEn(tiempos, seg, vuelta) {
+  if (!(seg >= 0) || !(vuelta > 0)) return -1; const x = seg % vuelta; return tiempos.findIndex((k) => x >= k.desde && x < k.hasta);
+}
+
 /** Topes para que una ronda se pueda cantar con niños: sílabas por segundo, salto entre dos notas y racha de saltos grandes seguidos. */
 export const TOPES = { silabasPorSegundo: 4.5, salto: 9, saltoGrande: 5, rachaDeSaltos: 2 };
 

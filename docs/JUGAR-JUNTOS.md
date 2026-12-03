@@ -107,7 +107,7 @@ Decisiones:
 - **Solo renglones comprobados.** Cada ronda lleva sus renglones más conocidos; lo que agregó Granma Sazón (cierres, finales sin burlas) se dice en «De dónde viene». Pendiente: cotejar las letras con cancioneros abiertos (la sesión de trabajo no pudo abrir las páginas).
 - **Sin finales feos.** Aserrín no usa «piden pan, no les dan» (hambre y rechazo); San Miguel no usa el final con «burro»; el lobo no «se come» a nadie y quien es alcanzado pasa a ser el lobo; en Doña Blanca el pilar «se abre» en vez de romperse.
 - **El sonido es casi el único movimiento.** La pantalla no anima nada, salvo Remendín en su ronda (etapa 5) y solo mientras suena; el botón dice con su texto si suena; si el teléfono no puede sonar, se dice; al salir de la pantalla o ocultar la app, la melodía se calla (nunca dos a la vez).
-- **No hay letra que siga el compás en pantalla** (resaltar cada renglón mientras suena). Queda como mejora posible.
+- **La letra se resalta renglón por renglón mientras suena** (dic 2026): `tiemposDeRenglones` y `renglonEn` (`js/rondas.js`) sacan cuándo toca cada renglón de los mismos compases que usa `armar`, y la pantalla lo sigue con el reloj del audio (no con un temporizador aparte), así que no se desfasa; da la vuelta junto con la melodía y se quita al parar. Es solo un cambio de fondo y de barrita al lado (sin animación, sin mover nada de lugar, sin cambiar el grosor de la letra). Límite: no compensa la latencia de salida del teléfono (unas centésimas de segundo).
 
 ### Probar en local
 

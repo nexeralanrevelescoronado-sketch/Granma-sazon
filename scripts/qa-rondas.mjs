@@ -58,6 +58,16 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [
   const b1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(700); const b2 = await pg.evaluate(() => window.__osc);
   ok(b2 - b1 <= 1 && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'al pasar a otra ronda no sigue la anterior ni empieza sola la nueva');
   ok(await pg.locator('[data-muneco]').count() === 0, 'las demás rondas no traen el muñeco');
+  // La letra se resalta renglón por renglón mientras suena y no mueve nada de lugar.
+  await pg.goto(B + '#/rondas/zapatito-blanco'); await pg.waitForSelector('[data-tocar]');
+  const lis = pg.locator('.jc-ficha .rr-letra li'), n = await lis.count(), alto = () => pg.evaluate(() => document.querySelector('.jc-ficha').getBoundingClientRect().height);
+  const h0 = await alto(); ok(await pg.locator('.jc-ficha li.activo').count() === 0, 'antes de tocar no hay ningún renglón resaltado');
+  await pg.click('[data-tocar]'); const vistos = new Set(); let hmax = 0;
+  for (let i = 0; i < 70; i++) { await pg.waitForTimeout(100); const a = await pg.evaluate(() => [...document.querySelectorAll('.jc-ficha .rr-letra li')].map((l, j) => l.classList.contains('activo') ? j : -1).filter((j) => j >= 0)); if (a.length > 1) vistos.add('varios'); a.forEach((j) => vistos.add(j)); hmax = Math.max(hmax, Math.abs((await alto()) - h0)); }
+  ok(!vistos.has('varios') && [...Array(n).keys()].every((j) => vistos.has(j)), `mientras suena se resalta un renglón a la vez y pasa por los ${n} renglones`);
+  ok(hmax < 1, 'resaltar no mueve nada de lugar');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(100); ok(await pg.locator('.jc-ficha li.activo').count() === 0, 'al parar se quita el resalte');
+  if (carpeta) { await pg.click('[data-tocar]'); await pg.waitForTimeout(900); await pg.screenshot({ path: join(carpeta, 'rondas-letra-resaltada.png') }); await pg.click('[data-tocar]'); }
   // Remendín baila solo mientras suena su melodía, al compás, y se queda quieto al parar o al ocultar la pestaña.
   await pg.goto(B + '#/rondas/remendin'); await pg.waitForSelector('[data-muneco]');
   const anim = () => pg.evaluate(() => ['todo', 'cabeza', 'brazo-i', 'brazo-d'].map((g) => { const c = getComputedStyle(document.querySelector(`[data-muneco] [data-g="${g}"]`)); return { n: c.animationName, d: parseFloat(c.animationDuration), it: c.animationIterationCount }; }));

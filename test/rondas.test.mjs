@@ -5,7 +5,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { REGISTRO } from '../js/creditos.js';
 import { TONADAS, armar, hz, pico, MAESTRO } from '../js/musica.js';
-import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES } from '../js/rondas.js';
+import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES, clasesDelAcorde } from '../js/rondas.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 const D = JSON.parse(lee('scripts/datos/rondas.json'));
 const pal = (lista) => new RegExp(`(?<!\\p{L})(${lista.replace(/\+/g, '\\p{L}*')})(?!\\p{L})`, 'iu');
@@ -56,6 +56,9 @@ test('rondas: el revisor muerde (cada tipo de error se detecta)', () => {
   const x4 = copia(); x4.letra[1].s = 'los ma-de-ros de San Juan'; assert.deepEqual(revisar(x4).filter((m) => /renglón 2/.test(m)), [], 'la separación buena no da avisos');
   const x5 = copia(); x5.tonada.melodia = x5.tonada.melodia.replace('E5:2 G5:1 E5:3', 'E5:2 B3:1 E5:3'); assert.ok(revisar(x5).some((m) => /salto de/.test(m)), 'un salto que no se canta');
   const x6 = copia(); x6.tonada.melodia = 'C4:1 G4:1 C5:1 G5:1 C4:1 G4:1 | ' + x6.tonada.melodia.split('|').slice(1).join('|'); assert.ok(revisar(x6).some((m) => /saltos grandes seguidos|salto de/.test(m)), 'muchos saltos grandes seguidos');
+  const x7 = copia(); x7.tonada.melodia = x7.tonada.melodia.replace('E5:2 G5:1 E5:3', 'F5:2 G5:1 E5:3'); assert.ok(revisar(x7).some((m) => /tiempo fuerte y no es del acorde C/.test(m)), 'una nota ajena al acorde en tiempo fuerte (se oye desafinada)');
+  const x8 = copia(); x8.tonada.melodia = x8.tonada.melodia.replace('E5:2 G5:1 E5:3', 'E5:2 F#5:1 E5:3'); assert.ok(revisar(x8).some((m) => /contra el bajo «C3» hace tritono/.test(m)), 'un tritono contra el bajo');
+  assert.deepEqual([...clasesDelAcorde('G7')].sort((a, b) => a - b), [2, 5, 8, 10], 'G7 = Sol, Si, Re y Fa (la quinta cuenta aunque no se toque)');
   assert.deepEqual(silabasPosibles('pilar'), [2, 2]); assert.deepEqual(silabasPosibles('que'), [1, 1]); assert.deepEqual(silabasPosibles('ahí'), [2, 2]); assert.ok(TOPES.silabasPorSegundo <= 4.5);
   assert.deepEqual(silabasDe('A-se-rrín a-se-rrán'), ['A', 'se', 'rrín', 'a', 'se', 'rrán']); assert.equal(textoDe('A-se-rrín a-se-rrán'), 'Aserrín aserrán');
 });

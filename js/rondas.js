@@ -1,7 +1,7 @@
 // Rondas: lógica pura (sin pantalla) para que se pueda probar sola.
 // Una ronda trae su letra (cada renglón con sus sílabas cantadas) y su melodía propia dividida en compases.
 // Aquí se comprueba que la letra y la melodía encajan: cada renglón ocupa los compases que dice y trae una nota por sílaba.
-import { armar, unidadesPorCompas, hz } from './musica.js';
+import { armar, unidadesPorCompas, hz, notasDelAcorde } from './musica.js';
 
 /** Las sílabas de un renglón escrito como «A-se-rrín a-se-rrán»: se cuentan las partes separadas por guion o por espacio. */
 export const silabasDe = (s) => String(s).split(/[\s-]+/).filter(Boolean);
@@ -44,6 +44,34 @@ export function silabasPosibles(palabra) {
   return [Math.max(min, 1), Math.max(max, 1)];
 }
 
+/** Dónde caen los tiempos fuertes de un compás (en unidades): ahí la nota que suena tiene que ser del acorde, o se oye desafinado. */
+export function tiemposFuertes(compas, porCompas) {
+  if (compas === '6/8') return [0, porCompas / 2];
+  if (compas === '3/4') return [0, porCompas / 3, (2 * porCompas) / 3];
+  return Array.from({ length: Number(String(compas).split('/')[0]) }, (_, i) => (i * porCompas) / Number(String(compas).split('/')[0]));
+}
+const clase = (n) => ((Math.round(12 * Math.log2(hz(n) / 440)) % 12) + 12) % 12;      // la nota sin octava (0 = La)
+/** Las notas que pertenecen a un acorde por su nombre (fundamental, tercera, quinta y la séptima si es «7»): la quinta cuenta aunque al tocarlo se omita. */
+export function clasesDelAcorde(nombre) {
+  const m = /^([A-G])(b|#)?(m)?(7)?$/.exec(nombre); if (!m) return new Set();
+  const r = (({ C: 3, D: 5, E: 7, F: 8, G: 10, A: 0, B: 2 })[m[1]] + (m[2] === 'b' ? -1 : m[2] === '#' ? 1 : 0) + 12) % 12;
+  return new Set([0, m[3] ? 3 : 4, 7, ...(m[4] ? [10] : [])].map((x) => (r + x) % 12));
+}
+const DUROS = { 1: '2.ª menor', 6: 'tritono', 11: '7.ª mayor' };
+/** Choques que se oyen como desafinación: en un tiempo fuerte suena una nota que no es del acorde, o la melodía hace un intervalo duro con el bajo que suena a la vez. */
+export function choques(t) {
+  const malos = [], por = unidadesPorCompas(t.compas, t.unidadNota), fuertes = tiemposFuertes(t.compas, por);
+  const mel = compasesDe(t.melodia), bajo = compasesDe(t.bajo), acordes = String(t.acordes).split(/\s+/);
+  const tramos = (c) => { let p = 0; return c.map(([n, d]) => { const x = { n, a: p, b: p + d }; p += d; return x; }); };
+  mel.forEach((c, i) => {
+    if (!notasDelAcorde(acordes[i]) || !bajo[i]) return;
+    const del = clasesDelAcorde(acordes[i]), m = tramos(c), b = tramos(bajo[i]);
+    for (const f of fuertes) { const x = m.find((y) => y.a <= f && f < y.b); if (x && x.n !== '—' && !del.has(clase(x.n))) malos.push(`compás ${i + 1}: «${x.n}» suena en tiempo fuerte y no es del acorde ${acordes[i]}`); }
+    for (const x of m) for (const y of b) if (x.n !== '—' && y.n !== '—' && x.a < y.b && y.a < x.b) { const iv = (((clase(x.n) - clase(y.n)) % 12) + 12) % 12; if (DUROS[iv]) malos.push(`compás ${i + 1}: «${x.n}» contra el bajo «${y.n}» hace ${DUROS[iv]}`); }
+  });
+  return malos;
+}
+
 /** Las notas de una ronda como semitonos, en orden (los silencios no cuentan). */
 const semitonosDe = (r) => compasesDe(r.tonada.melodia).flat().filter(([n]) => n !== '—').map(([n]) => 12 * Math.log2(hz(n) / 440)).map(Math.round);
 
@@ -81,6 +109,7 @@ export function revisar(r) {
         if (racha > TOPES.rachaDeSaltos) mal(`${racha} saltos grandes seguidos en la nota ${i + 1} (tope ${TOPES.rachaDeSaltos}): se desafina al cantar`);
       }
     }
+    if (comp.length === compasesDe(t.bajo).length) for (const m of choques(t)) mal(m);
     armar(t);                                  // además, el armador propio verifica compás por compás melodía, bajo y acordes
   } catch (e) { mal(e.message); }
   return malos;

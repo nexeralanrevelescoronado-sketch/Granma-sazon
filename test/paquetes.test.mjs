@@ -28,4 +28,6 @@ test('la app trae lo necesario para ponerlas al día y no perder el aviso «Actu
   assert.match(d, /export async function ponerAlDia/); assert.match(d, /datos: p\.datos/);
   assert.match(a, /seguir\(reg\.installing\)/, 'debe seguir a la versión que ya se está instalando');
   assert.match(app, /ponerAlDia/);
+  assert.match(leer('js/datos.js').toString(), /refrescarPaquete\('recetas'\)/, 'las recetas se comprueban contra la lista de regiones');
+  assert.match(a, /puedeSola/, 'la versión nueva entra sola si acaba de abrir y no ha tocado nada');
 });

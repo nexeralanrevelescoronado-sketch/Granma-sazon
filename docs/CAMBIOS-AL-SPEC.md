@@ -553,3 +553,13 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - `js/actualizar.js`: se sigue a la versión nueva desde que empieza a instalarse (aunque el evento ya haya pasado), y al volver a la app se revisa de inmediato si ya hay una esperando y se busca otra.
 - Pruebas que fallan con el código anterior: `scripts/qa-paquete-viejo.mjs` (navegador real con service worker: paquete viejo → Sinaloa sin recetas → la app lo pone al día sola, queda completo sin internet; y el aviso en los dos casos perdidos) y `test/paquetes.test.mjs` (la huella corresponde al contenido real).
 - Límites: no se probó en un iPhone real ni contra granmasazon.app. Quien tenga una versión muy vieja necesita que la nueva entre una vez (abrir con internet, esperar unos segundos, cerrar la app del todo y volver a abrirla, o «Buscar actualización» en el Perfil); desde ahí los paquetes se ponen al día solos.
+
+### Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)
+
+El dueño avisó que no era solo Sinaloa: **todas las regiones** decían tener N recetas y al entrar mostraban una o dos. Es el mismo paquete viejo (los botones salen de `regiones.json`, que sí se actualiza; las recetas, de la copia guardada). Los datos del repo están completos: las 13 regiones y temas (61 entradas) existen en `recetas.json` (lo vigila `test/paquetes.test.mjs`).
+
+Qué se agregó para que no dependa de una sola defensa:
+- **En el momento:** `recetas()` (js/datos.js) compara, una vez por visita, las recetas que nombra la lista de regiones con las que trae la copia guardada. Si falta alguna y hay internet, refresca el paquete en ese instante y la pantalla sale completa. Sin internet, regiones dice cuántas recetas le faltan y que se pondrán al día al conectarse (ya no dice «estoy juntando» cuando no es cierto).
+- **Versión nueva de la app:** se busca de una vez al abrir (no a los 30 minutos). Si la persona ya la está usando, sale el aviso «Actualizar» y no se le recarga nada. Si acaba de abrir la app (menos de 20 s) y no ha tocado nada, la versión nueva entra sola, una vez por visita (`sessionStorage`), para que nadie se quede con una versión vieja sin saberlo.
+- Pruebas: `scripts/qa-actualizar.mjs` (dos versiones reales del service worker: aviso sin recarga cuando usa la app y entrada sola cuando no; la segunda falla con el código anterior) y los casos nuevos de `scripts/qa-paquete-viejo.mjs`.
+- Límite: sigue sin probarse en un iPhone real.

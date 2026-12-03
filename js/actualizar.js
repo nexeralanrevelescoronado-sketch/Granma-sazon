@@ -3,7 +3,11 @@
 // También sirve con la app instalada en la pantalla de inicio: se busca versión nueva cada vez que se vuelve a la app.
 import { u } from './state.js';
 
-let registro = null, pedida = false;
+let registro = null, pedida = false, tocada = false;
+// Si la versión nueva ya estaba lista cuando la persona acaba de abrir la app y todavía no ha tocado nada, entra sola (así nadie se queda con una versión
+// vieja sin saberlo). Si ya está usando la app, solo sale el aviso con el botón «Actualizar»: nunca se le recarga a media clase. Una sola vez por visita.
+for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { tocada = true; }, { capture: true, passive: true });
+const puedeSola = () => { try { return !tocada && performance.now() < 20000 && !sessionStorage.getItem('granma:auto'); } catch { return false; } };
 const hayNueva = () => !!(registro?.waiting && navigator.serviceWorker.controller);
 
 function mostrarAviso() {
@@ -22,7 +26,11 @@ export function aplicarActualizacion() {
 
 export function vigilarActualizaciones(reg) {
   registro = reg;
-  const revisar = () => { if (hayNueva()) { mostrarAviso(); dispatchEvent(new Event('version-nueva')); } };
+  const revisar = () => {
+    if (!hayNueva()) return;
+    mostrarAviso(); dispatchEvent(new Event('version-nueva'));
+    if (puedeSola()) { try { sessionStorage.setItem('granma:auto', '1'); } catch { /* sin almacenamiento */ } document.getElementById('btn-actualizar')?.click(); }
+  };
   // Se sigue a la versión nueva desde que EMPIEZA a instalarse. Si ya venía instalándose cuando la app empezó a vigilar (la app espera unos segundos
   // antes de registrar el service worker), el aviso «updatefound» ya pasó y, sin esto, el botón «Actualizar» nunca salía.
   const seguir = (w) => { if (!w) return; if (w.state === 'installed') revisar(); else w.addEventListener('statechange', () => { if (w.state === 'installed') revisar(); }); };
@@ -34,6 +42,7 @@ export function vigilarActualizaciones(reg) {
   const buscar = () => { revisar(); if (navigator.onLine) reg.update().then(() => { seguir(reg.installing); revisar(); }).catch(() => { /* sin red: se intenta después */ }); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) buscar(); });
   setInterval(buscar, 30 * 60000);
+  buscar();                                   // se busca de una vez al abrir, sin esperar a que se vuelva a la app
 }
 
 /** Botón «Buscar actualización»: 'nueva' (ya está lista para entrar), 'al-dia', 'sin-red' o 'sin' (el navegador no guarda la app). */

@@ -545,7 +545,8 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
 {
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, deviceScaleFactor: 1 });
   await ctx.route('**/js/vistas/camino.js', async (route) => { // gancho de prueba: la escena queda a la mano para leer sus estadísticas
-    const r = await route.fetch(); const t = (await r.text()).replace('nueva = await montarEscena(', 'nueva = window.__ESC = await montarEscena(').replace('const mundo = mundoEnMemoria(', 'window.__tM = performance.now(); const mundo = window.__MUNDO = mundoEnMemoria(');
+    const r = await route.fetch(); const t = (await r.text()).replace('nueva = await montarEscena(', 'nueva = window.__ESC = await montarEscena(').replace('const mundo = mundoEnMemoria({ mapa, camino, hora: horaDelDia() });', 'window.__tM = performance.now(); const mundo = window.__MUNDO = mundoEnMemoria({ mapa, camino, hora: horaDelDia() }); (window.__msM = window.__msM || []).push(performance.now() - window.__tM);');
+    if (!t.includes('window.__ESC = await') || !t.includes('window.__msM')) errores.push('16: los ganchos de prueba ya no encajan con js/vistas/camino.js');
     await route.fulfill({ response: r, body: t }); });
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push('16 pageerror: ' + e.message));
   await pg.addInitScript(INIT);
@@ -561,14 +562,22 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
   ok(fpsReposo <= 33.5 && fpsReposo > 3, `16a. en reposo dibuja ${fpsReposo.toFixed(1)} cuadros/s (el navegador avisa ${hz.toFixed(0)} veces por segundo)`);
   if (hz > 40) ok(q1.saltados - q0.saltados > 10, `16a. y deja pasar avisos del navegador sin dibujar (${q1.saltados - q0.saltados} en 3 s)`);
   else aviso(`este contenedor sin GPU solo da ${hz.toFixed(0)} avisos por segundo: no se puede ver el tope de 60 ni los avisos saltados`);
-  // 16b) al caminar hacia un lugar hay actividad: ritmo completo y el monito avanza
-  const lejos = await pg.evaluate(() => { const j = window.__MUNDO.paradas, s = window.__MUNDO.spawn; return j.map((p) => ({ id: p.id, d: Math.hypot(p.x - s.x, p.z - s.z) })).filter((p) => p.d > 12 && p.d < 40).sort((m, n) => m.d - n.d)[0]?.id || null; });
-  await pg.evaluate((id) => { location.hash = '#/camino/' + id; }, lejos); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2500);
-  const w0 = await est(); await dormir(2500); const w1 = await est();
-  const fpsCamina = (w1.cuadros - w0.cuadros) / ((w1.t - w0.t) / 1000);
-  ok(w1.activo === true, `16b. caminando hacia «${lejos}» la escena está activa`);
-  ok(fpsCamina >= fpsReposo - 2, `16b. y dibuja al menos como en reposo (${fpsCamina.toFixed(1)} cuadros/s caminando; tope ~60)`);
-  ok(fpsCamina <= 96, `16b. sin pasar del tope (${fpsCamina.toFixed(1)})`);
+  // 16b) al caminar hacia un lugar hay actividad: ritmo completo (no se deja pasar ningún aviso) y el monito avanza. Se mide DURANTE la caminata:
+  //      el destino es el más lejano, para que no llegue (y se abra la postal) antes de terminar de medir
+  const lejos = await pg.evaluate(() => { const j = window.__MUNDO.paradas, s = window.__MUNDO.spawn; return j.map((p) => ({ id: p.id, d: Math.hypot(p.x - s.x, p.z - s.z) })).sort((m, n) => n.d - m.d)[0]; });
+  const viejo = await pg.evaluate(() => { window.__escVieja = window.__ESC; return true; });
+  await pg.evaluate((id) => { location.hash = '#/camino/' + id; }, lejos.id);
+  await pg.waitForFunction(() => window.__ESC && window.__ESC !== window.__escVieja && window.__ESC.estadisticas().cuadros > 2, null, { timeout: 60000 }); await dormir(700);
+  const pasos = []; for (let i = 0; i < 14; i++) { pasos.push({ ...(await est()), postal: await pg.evaluate(() => !!document.querySelector('.cm-postal')) }); await dormir(150); }
+  const andando = pasos.filter((p) => p.activo && !p.postal), wa = andando[0], wb = andando[andando.length - 1];
+  ok(viejo && andando.length >= 10, `16b. caminando hacia «${lejos.id}» (a ${lejos.d.toFixed(0)} u) la escena está activa (${andando.length} de ${pasos.length} muestras)`);
+  const fpsCamina = wa && wb && wb.t > wa.t ? (wb.cuadros - wa.cuadros) / ((wb.t - wa.t) / 1000) : 0, saltaCamina = wa && wb ? wb.saltados - wa.saltados : -1;
+  const porSeg = wa && wb && wb.t > wa.t ? saltaCamina / ((wb.t - wa.t) / 1000) : 99;
+  ok(fpsCamina > 3 && fpsCamina <= 96, `16b. dibuja ${fpsCamina.toFixed(1)} cuadros/s caminando, sin pasar del tope`);
+  if (hz > 100) ok(porSeg > hz * 0.3 && porSeg < hz * 0.7, `16b. con pantalla rápida deja pasar la mitad de los avisos (${porSeg.toFixed(0)} por segundo)`);
+  else ok(porSeg <= 2, `16b. y a ritmo completo: no deja pasar avisos del navegador (${saltaCamina}, contra ${q1.saltados - q0.saltados} en reposo)`);
+  if (hz > 45 && fpsCamina > fpsReposo * 1.3) ok(true, `16b. más fluido que en reposo (${fpsCamina.toFixed(1)} contra ${fpsReposo.toFixed(1)} cuadros/s)`);
+  else aviso(`16b: caminando salen ${fpsCamina.toFixed(1)} cuadros/s contra ${fpsReposo.toFixed(1)} en reposo (sin GPU el dibujo no da para más; el ritmo completo se comprobó con los avisos)`);
   // 16c) un toque despierta la escena enseguida (la respuesta al dedo no espera al ritmo de reposo)
   await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2500);
   await pg.evaluate(() => document.querySelector('.cm-hoja [data-a="cerrar"]')?.click()); await dormir(1600);
@@ -581,6 +590,8 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
   const tv = Date.now(); await pg.evaluate(() => { location.hash = '#/camino'; }); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); const msVolver = Date.now() - tv;
   const reuso = await pg.evaluate(() => ({ mismas: window.__MUNDO.capas === window.__m1.capas && window.__MUNDO.terreno === window.__m1.terreno, ms: performance.now() - window.__tM }));
   ok(t1 && reuso.mismas, `16d. volver a entrar reutiliza el mundo (no lo rehace); la vuelta tardó ${msVolver} ms`);
+  const msM = await pg.evaluate(() => window.__msM || []), armar = msM[0], reusar = msM[msM.length - 1];
+  ok(msM.length >= 2 && reusar < armar * 0.25 && reusar < 50, `16d. armar el mundo costó ${armar?.toFixed(0)} ms y reutilizarlo ${reusar?.toFixed(1)} ms (menos de la cuarta parte)`);
   await dormir(1200);
   ok(await pg.evaluate(() => !!document.querySelector('.cm-hud') && window.__ESC.estadisticas().cuadros > 0), '16d. y el mapa se dibuja al volver');
   ok(await sinDesborde(pg), '16. sin desborde horizontal');

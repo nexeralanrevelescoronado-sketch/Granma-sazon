@@ -1,8 +1,8 @@
 // Ritmo de dibujo y calidad del mapa 3D (El camino por México). Lógica pura, sin DOM ni WebGL: se prueba en Node (test/camino-ritmo.test.mjs).
 //
-// 1) `crearRitmo`: decide en cada cuadro del navegador si toca dibujar. Con la persona moviendo algo (dedo, teclas, monito, cámara) se dibuja
-//    a unos 60 cuadros por segundo aunque la pantalla sea de 120; en reposo (solo olas, nubes y el monito respirando) a unos 30. Así un
-//    teléfono modesto no trabaja de más ni gasta pila por nada, y la respuesta al toque sigue siendo inmediata.
+// 1) `crearRitmo`: decide en cada aviso del navegador si toca dibujar. Con la persona moviendo algo (dedo, teclas, monito, cámara) se dibuja
+//    a unos 60 cuadros por segundo aunque la pantalla sea de 120 (una de 90 se queda en 90); en reposo (solo olas, nubes y el monito
+//    respirando) a unos 30. Así un teléfono modesto no trabaja de más ni gasta pila por nada, y la respuesta al toque sigue siendo inmediata.
 // 2) `crearGobernador`: la calidad adaptable. Si los cuadros salen lentos de forma sostenida baja un escalón (resolución y antialias; el último
 //    escalón es el «ahorro», que además deja quietas nubes y partes móviles). Si después todo va holgado un buen rato, prueba a subir: si la
 //    prueba falla, ese escalón queda descartado para siempre (no hay vaivén). Lo aprendido se puede guardar y devolver al volver a entrar.
@@ -11,28 +11,53 @@ const fin = (v, d) => (Number.isFinite(v) ? v : d);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /**
- * @param hzActivo  cuadros por segundo con actividad (tope: una pantalla de 90 Hz se queda en 90, una de 120 baja a 60)
- * @param hzReposo  cuadros por segundo en reposo
+ * Cuenta cuadros de PANTALLA en vez de comparar tiempos: estima el periodo de la pantalla (la mediana de los últimos avisos del navegador)
+ * y dibuja uno de cada `n` avisos. Así un aviso que llega 1 o 2 ms antes o después no cambia el ritmo, y sirve para cualquier pantalla:
+ *   con actividad → 60 Hz: 60 · 75: 75 · 90: 90 · 100: 50 · 120: 60 · 144: 72 · 165: 55 · 240: 60 cuadros por segundo (nunca más de ~90)
+ *   en reposo     → 60, 90, 120 y 240 Hz: 30 · 144: 29 · 165: 27,5 · 50 y 75: 25 · 48: 24 · 40: 40 (siempre entre 24 y 40)
+ * @param hzActivo  cuadros por segundo que se buscan con actividad
+ * @param hzReposo  cuadros por segundo que se buscan en reposo
  * @param ventana   ms que dura «activo» después de la última señal de actividad
  */
 export function crearRitmo({ hzActivo = 60, hzReposo = 30, ventana = 600 } = {}) {
-  // Los cuadros del navegador llegan a múltiplos del periodo de la pantalla. Umbrales con colchón: el de «activo» deja pasar las pantallas
-  // de 60 a 90 Hz enteras y parte en dos las de 120 o más; el de «reposo» cae en ~30 con cualquier pantalla.
-  const umbralActivo = (1000 / Math.max(1, fin(hzActivo, 60))) * 0.62, umbralReposo = (1000 / Math.max(1, fin(hzReposo, 30))) * 0.87;
+  const perA = 1000 / Math.max(1, fin(hzActivo, 60)), perR = 1000 / Math.max(1, fin(hzReposo, 30));
   const dura = Math.max(0, fin(ventana, 600));
-  let ult = -Infinity, hasta = -Infinity;
+  const N = 9, ult = new Float64Array(N), orden = new Float64Array(N);
+  let nUlt = 0, iUlt = 0, per = 1000 / 60;  // periodo estimado de la pantalla (ms); hasta tener muestras, 60 Hz
+  let tPrev = NaN, avisos = 0, hasta = -Infinity;
+  let nA = 1, nR = Math.max(1, Math.round(perR / per)), sabe = false; // uno de cada cuántos avisos se dibuja (con actividad y en reposo)
+  // Con holgura: si el periodo estimado baila un poco (o cae justo entre dos valores, como a 75 Hz), el ritmo no anda saltando de uno a otro.
+  const M = 0.12, PISO_MS = 1000 / 24; // en reposo nunca menos de ~24 cuadros por segundo
+  const elegir = (prev, x, f) => { const lo = Math.max(1, f(x - M)), hi = Math.max(1, f(x + M)); return sabe && prev >= lo && prev <= hi ? prev : Math.max(1, f(x)); };
+  const K = 1000 / 96 / (perA + 2); // tope con actividad: ninguna pantalla dibuja más de ~96 veces por segundo (una de 100 Hz baja a 50)
+  const fA = (x) => Math.max(Math.floor(x), Math.ceil(x * K - 0.02)), fR = (x) => Math.round(x + 0.05);
+  const ajustar = () => { nA = elegir(nA, (perA + 2) / per, fA); nR = Math.min(elegir(nR, perR / per, fR), Math.max(1, Math.floor(PISO_MS / per + 0.02))); sabe = true; };
+  const mediana = () => {
+    for (let i = 0; i < nUlt; i++) { let v = ult[i], k = i - 1; while (k >= 0 && orden[k] > v) { orden[k + 1] = orden[k]; k--; } orden[k + 1] = v; } // inserción: 9 números
+    return orden[nUlt >> 1];
+  };
   return {
     /** Hay actividad en el instante `ts` (ms): se dibuja a ritmo completo hasta `ts + ventana`. */
     despertar(ts, ms = dura) { const t = fin(ts, 0) + Math.max(0, fin(ms, dura)); if (t > hasta) hasta = t; },
     activo: (ts) => fin(ts, 0) < hasta,
-    /** ¿Toca dibujar en este cuadro del navegador? Con `forzado` siempre (y cuenta como dibujado). */
+    /** El periodo estimado de la pantalla, en ms. */
+    get periodo() { return per; },
+    /** ¿Toca dibujar en este aviso del navegador (`ts` en ms)? Con `forzado` siempre (y cuenta como dibujado). Se llama UNA vez por aviso. */
     toca(ts, forzado = false) {
-      const t = fin(ts, 0);
-      if (t < ult) ult = -Infinity; // el reloj volvió atrás (pestaña restaurada, pruebas): se dibuja
-      if (!forzado && t - ult < (t < hasta ? umbralActivo : umbralReposo)) return false;
-      ult = t; return true;
+      const t = fin(ts, 0), d = t - tPrev;
+      tPrev = t;
+      if (!(d > 0)) { avisos = 0; return true; } // el primero, o el reloj volvió atrás (pestaña restaurada, pruebas): se dibuja
+      if (d >= 3 && d < 100) { // un aviso normal: entra a la estimación (las pausas y los avisos pegados no)
+        ult[iUlt] = d; iUlt = (iUlt + 1) % N; if (nUlt < N) nUlt++;
+        if (nUlt >= 5) { per = clamp(mediana(), 4, 50); ajustar(); }
+      }
+      avisos += Math.max(1, Math.round(d / per)); // un aviso que llegó tarde cuenta por los que se perdieron
+      const n = t < hasta ? nA : nR;
+      if (!forzado && avisos < n) return false;
+      avisos = 0; return true;
     },
-    reiniciar() { ult = -Infinity; },
+    /** Al reanudar (pestaña que vuelve, pausa): el siguiente aviso se dibuja; lo aprendido de la pantalla se conserva. */
+    reiniciar() { tPrev = NaN; avisos = 0; },
   };
 }
 

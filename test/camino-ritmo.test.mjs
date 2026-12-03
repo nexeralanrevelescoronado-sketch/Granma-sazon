@@ -8,42 +8,73 @@ import { crearMundo, mundoEnMemoria, soltarMundo, hayMundoEnMemoria, ambienteDe 
 const R = new URL('..', import.meta.url);
 const lee = (f) => JSON.parse(readFileSync(new URL(f, R), 'utf8'));
 
-/** Cuadros dibujados en `seg` segundos con una pantalla de `hz`; `activo(t)` dice si hay actividad en ese instante. */
-function contar(hz, seg, activo = () => false, ritmo = crearRitmo()) {
+/** Azar repetible (para el temblor de los avisos del navegador). */
+function azar(semilla) { let a = semilla >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+/**
+ * Cuadros dibujados por segundo con una pantalla de `hz` durante `seg` segundos (se descarta el primer segundo, mientras aprende la pantalla).
+ * `activo(t)` dice si hay actividad en ese instante; `temblor` son los ms que cada aviso puede llegar antes o después.
+ */
+function contar(hz, seg, activo = () => false, { ritmo = crearRitmo(), temblor = 0, desde = 1 } = {}) {
+  const rnd = azar(hz * 7 + 3);
   let n = 0;
-  for (let i = 0, N = Math.round(hz * seg); i < N; i++) { const ts = 1000 + (i * 1000) / hz; if (activo(ts)) ritmo.despertar(ts); if (ritmo.toca(ts)) n++; }
+  for (let i = 0, N = Math.round(hz * (seg + desde)); i < N; i++) {
+    const ts = 1000 + (i * 1000) / hz + (temblor ? (rnd() * 2 - 1) * temblor : 0);
+    if (activo(ts)) ritmo.despertar(ts);
+    if (ritmo.toca(ts) && i >= hz * desde) n++;
+  }
   return n / seg;
 }
+const cerca = (v, objetivo, margen, t) => assert.ok(Math.abs(v - objetivo) <= margen, `${t}: ${v.toFixed(1)} (se esperaba ${objetivo} ± ${margen})`);
 
-test('ritmo: en reposo se dibuja a ~30 cuadros por segundo con cualquier pantalla', () => {
-  for (const hz of [60, 90, 120, 144]) { const f = contar(hz, 10); assert.ok(f >= 24 && f <= 31, `${hz} Hz en reposo → ${f} cuadros/s`); }
+test('ritmo: en reposo se dibuja a ~30 cuadros por segundo; con pantallas raras, siempre entre 24 y 40', () => {
+  for (const hz of [60, 90, 120, 240]) cerca(contar(hz, 10), 30, 0.6, `${hz} Hz en reposo`);
+  for (const [hz, esperado] of [[144, 28.8], [165, 27.5], [75, 25], [50, 25], [48, 24], [40, 40], [30, 30]]) cerca(contar(hz, 10), esperado, 0.6, `${hz} Hz en reposo`);
 });
 
-test('ritmo: con actividad no pasa de ~90 y una pantalla de 120 Hz baja a 60', () => {
-  assert.equal(Math.round(contar(60, 10, () => true)), 60);
-  assert.equal(Math.round(contar(90, 10, () => true)), 90);
-  assert.equal(Math.round(contar(120, 10, () => true)), 60);
-  const f144 = contar(144, 10, () => true); assert.ok(f144 > 60 && f144 <= 90, `144 Hz → ${f144}`);
-  const f30 = contar(30, 10, () => true); assert.equal(Math.round(f30), 30, 'una pantalla lenta no se frena más');
+test('ritmo: con actividad una pantalla de 120 Hz baja a 60, las de 60 a 90 van enteras y ninguna pasa de ~90', () => {
+  for (const [hz, esperado] of [[60, 60], [75, 75], [90, 90], [100, 50], [120, 60], [144, 72], [165, 55], [240, 60], [50, 50], [30, 30]]) cerca(contar(hz, 10, () => true), esperado, 0.6, `${hz} Hz con actividad`);
 });
 
-test('ritmo: el toque despierta de inmediato y el ritmo completo dura un rato después de la última actividad', () => {
-  const r = crearRitmo({ ventana: 600 });
-  assert.equal(r.toca(1000), true, 'el primer cuadro siempre se dibuja');
-  assert.equal(r.toca(1016.7), false, 'en reposo, el cuadro siguiente se deja pasar');
-  r.despertar(1017);
-  assert.equal(r.toca(1033.4), true, 'tras despertar, el siguiente cuadro ya se dibuja');
-  assert.equal(r.activo(1600), true); assert.equal(r.activo(1618), false, 'pasada la ventana vuelve el reposo');
-  // la actividad se agota: a los 0,6 s vuelve a ~30
-  const rr = crearRitmo(); const f = contar(60, 4, (ts) => ts < 2000, rr); // 1 s activo + 0,6 s de ventana + 2,4 s en reposo
-  assert.ok(f > 38 && f < 46, `mezcla de 1 s activo y 3 s que se apagan → ${f} cuadros/s`);
+test('ritmo: un aviso que llega 2 ms antes o después no cambia el ritmo (ni en reposo ni con actividad)', () => {
+  for (const [hz, reposo, activo] of [[60, 30, 60], [90, 30, 90], [120, 30, 60], [144, 28.8, 72]]) {
+    const t = Math.min(2, 250 / hz); // hasta un cuarto de periodo
+    cerca(contar(hz, 20, () => false, { temblor: t }), reposo, 1.2, `${hz} Hz en reposo con temblor de ${t.toFixed(1)} ms`);
+    cerca(contar(hz, 20, () => true, { temblor: t }), activo, 1.5, `${hz} Hz con actividad y temblor de ${t.toFixed(1)} ms`);
+  }
 });
 
-test('ritmo: «forzado» dibuja siempre, y un reloj que vuelve atrás no deja la pantalla congelada', () => {
+test('ritmo: con temblor y pantallas raras el reposo nunca sale de 24 a 40 cuadros por segundo y con actividad nunca pasa de ~90', () => {
+  for (const hz of [40, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 240]) {
+    const t = Math.min(2, 250 / hz);
+    const reposo = contar(hz, 20, () => false, { temblor: t }), activo = contar(hz, 20, () => true, { temblor: t });
+    assert.ok(reposo >= 23.4 && reposo <= 41, `${hz} Hz en reposo con temblor: ${reposo.toFixed(1)}`);
+    assert.ok(activo >= Math.min(hz, 49) - 1.5 && activo <= 91.5, `${hz} Hz con actividad y temblor: ${activo.toFixed(1)}`);
+    assert.ok(activo >= reposo - 0.01, `${hz} Hz: con actividad nunca se dibuja menos que en reposo`);
+  }
+});
+
+test('ritmo: en reposo deja pasar un aviso de cada dos, y despertar hace que el siguiente ya se dibuje', () => {
+  const quieto = crearRitmo(), toque = crearRitmo();
+  for (const r of [quieto, toque]) { assert.equal(r.toca(1000), true, 'el primero siempre'); assert.equal(r.toca(1016.7), false, 'en reposo, el aviso siguiente se deja pasar'); assert.equal(r.toca(1033.4), true); }
+  // mismo instante en los dos; solo uno recibe el toque: a los 16,7 ms uno dibuja y el otro no
+  toque.despertar(1040);
+  assert.equal(toque.toca(1050.1), true, 'con el toque, el aviso siguiente ya se dibuja');
+  assert.equal(quieto.toca(1050.1), false, 'sin el toque, ese mismo aviso se deja pasar');
+  assert.equal(toque.activo(1639), true); assert.equal(toque.activo(1641), false, 'pasada la ventana (600 ms) vuelve el reposo');
+  // la actividad se agota sola: 1 s activo + 0,6 s de ventana a 60, y 2,4 s en reposo a 30 → (96 + 72) / 4 = 42
+  cerca(contar(60, 4, (ts) => ts < 3000, { desde: 1 }), 42, 1.5, 'mezcla de actividad que se apaga');
+});
+
+test('ritmo: «forzado» dibuja siempre, un aviso tardío cuenta por los perdidos y un reloj que vuelve atrás no congela la pantalla', () => {
   const r = crearRitmo();
-  assert.equal(r.toca(5000), true); assert.equal(r.toca(5001), false); assert.equal(r.toca(5002, true), true, 'forzado');
-  assert.equal(r.toca(100), true, 'el reloj volvió atrás: se dibuja'); r.reiniciar(); assert.equal(r.toca(101), true, 'tras reiniciar se dibuja ya');
-  for (const raro of [NaN, undefined, null, Infinity]) assert.doesNotThrow(() => { r.despertar(raro); r.toca(raro); });
+  assert.equal(r.toca(5000), true); assert.equal(r.toca(5016.7), false); assert.equal(r.toca(5018, true), true, 'forzado');
+  assert.equal(r.toca(5034.7), false); assert.equal(r.toca(5084.7), true, 'un aviso que llega 50 ms tarde se dibuja (cuenta por los que se perdieron)');
+  assert.equal(r.toca(100), true, 'el reloj volvió atrás: se dibuja'); assert.equal(r.toca(116.7), false);
+  r.reiniciar(); assert.equal(r.toca(117), true, 'tras reiniciar (pestaña que vuelve) el siguiente se dibuja ya');
+  for (const raro of [NaN, undefined, null, Infinity, -5]) assert.doesNotThrow(() => { r.despertar(raro); r.toca(raro); });
+  // bajo carga (cada cuadro tarda dos periodos) no se frena todavía más: se dibuja en cada aviso
+  const c = crearRitmo(); let n = 0; for (let i = 0; i < 60; i++) if (c.toca(1000 + i * 33.4) && i >= 30) n++;
+  assert.equal(n, 30, 'con avisos cada 33 ms, en reposo se dibujan todos'); assert.ok(Math.abs(c.periodo - 33.4) < 0.5, `aprende el periodo real (${c.periodo})`);
 });
 
 /** Alimenta al gobernador con cuadros de `ms` durante `seg` segundos; devuelve la lista de cambios (−1 / +1). */
@@ -57,8 +88,23 @@ test('calidad: un teléfono holgado se queda arriba y un tropiezo corto no la ba
 });
 
 test('calidad: el arranque (compilar sombreadores, subir mallas) no cuenta', () => {
-  const g = crearGobernador();
-  correr(g, 80, 1.1); assert.equal(g.nivel, 2, 'el primer segundo se perdona'); correr(g, 16.7, 10); assert.equal(g.nivel, 2);
+  // 2,6 s lentos seguidos: con el perdón del arranque (1,2 s) no baja (1,2 + 1,6 = 2,8 s harían falta); sin él, sí
+  const g = crearGobernador(); correr(g, 80, 2.6); assert.equal(g.nivel, 2, 'el arranque se perdona');
+  const sin = crearGobernador({ gracia: 0 }); correr(sin, 80, 2.6); assert.equal(sin.nivel, 1, 'sin perdón, esos mismos cuadros bajan la calidad');
+  correr(g, 80, 0.4); assert.equal(g.nivel, 1, 'pasado el arranque, lento sostenido sí baja');
+  // un respiro (al volver de una pausa) da otro perdón corto
+  const r = crearGobernador({ gracia: 0 }); r.respiro(3); correr(r, 80, 2.6); assert.equal(r.nivel, 2, 'tras el respiro tampoco baja de inmediato');
+});
+
+test('calidad: bordes — pausas largas, fijar a mano y recuerdos que no caben en el techo', () => {
+  const g = crearGobernador({ gracia: 0 });
+  for (let i = 0; i < 400; i++) assert.equal(g.medir(0.25), 0); assert.equal(g.nivel, 2, 'un cuarto de segundo o más es una pausa, no un cuadro lento');
+  const h = crearGobernador({ gracia: 0 }); correr(h, 249.9, 3); assert.ok(h.nivel < 2, 'justo por debajo sí cuenta');
+  const m = crearGobernador({ gracia: 0 }); m.fijar(1); assert.equal(m.tope, 1);
+  assert.deepEqual(correr(m, 16.7, 120), [], 'fijada a mano en 1, no prueba a subir a 2 aunque vaya holgada');
+  correr(m, 40, 8); assert.ok(m.n < 1, 'fijada a mano todavía puede bajar si el aparato no puede');
+  const lig = crearGobernador({ techo: 1, recordado: { n: 2, tope: 2 } }); assert.equal(lig.nivel, 1, 'un recuerdo de nivel 2 no rompe el techo del modo ligero'); assert.equal(lig.tope, 1);
+  const fondo = crearGobernador({ recordado: { n: -1, tope: -1 } }); assert.equal(fondo.ahorro, true); assert.equal(fondo.nivel, 0); assert.deepEqual(correr(fondo, 16.7, 60), [], 'un aparato que solo aguantó el ahorro no prueba a subir');
 });
 
 test('calidad: lento sostenido baja escalón por escalón hasta el ahorro, y ahí se queda sin dar vueltas', () => {

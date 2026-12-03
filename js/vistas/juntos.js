@@ -29,7 +29,12 @@ export async function montar(main) {
   const L = (o) => o[nat()], otro = (o) => o[nat() === 'es' ? 'en' : 'es'], otroIdioma = nat() === 'es' ? 'en' : 'es';
   let J = leer(), cerrada = false, reloj = 0, vivo = true;
   const visto = { reto: escoger(d.retos), recuerdo: escoger(d.recuerdos), invita: escoger(d.invitaciones), cierre: -1, turno: -1 };
-  const doble = (o, clase = '') => `<span class="jj-uno ${clase}">${esc(L(o))}</span><span class="jj-dos" lang="${otroIdioma}">${esc(otro(o))}</span>`;
+  const doble = (o) => `<span class="jj-uno">${esc(L(o))}</span><span class="jj-dos" lang="${otroIdioma}">${esc(otro(o))}</span>`;
+  // Una frase de la app con un apodo adentro: el apodo se pone DESPUÉS de u(), porque u() cambia «mijo» por «mija» y alteraría a quien se apode así.
+  const un = (es, en, nombre) => u(es, en).split('{n}').join(nombre);
+  // Todas las variantes de un texto van encimadas en el mismo lugar y solo una se ve: la tarjeta mide siempre lo que la más larga
+  // y el botón de abajo no se mueve bajo el dedo al pedir «otro».
+  const pila = (lista, cual) => lista.map((t, i) => `<div class="jj-capa${i === visto[cual] ? ' ve' : ''}" data-capa="${i}">${doble(t)}</div>`).join('');
 
   main.innerHTML = `
     <section class="dialogo">${pj('granma', 'carinosa')}<div class="globo"><span class="quien">Granma</span>
@@ -57,13 +62,13 @@ export async function montar(main) {
 
     <section class="tarjeta crema2" aria-labelledby="jj-h-reto">
       <h2 id="jj-h-reto">🙌 ${u('Un reto sin teléfono', 'A phone-free challenge')}</h2>
-      <p class="jj-texto" role="status" data-reto></p>
+      <div class="jj-texto jj-pila" data-reto>${pila(d.retos, 'reto')}</div>
       <button class="btn sec" data-otro="reto">${u('Otro reto', 'Another challenge')}</button>
     </section>
 
     <section class="tarjeta" aria-labelledby="jj-h-platica">
       <h2 id="jj-h-platica">💬 ${u('Para platicar mientras juegan', 'Something to talk about while you play')}</h2>
-      <p class="jj-texto" role="status" data-recuerdo></p>
+      <div class="jj-texto jj-pila" data-recuerdo>${pila(d.recuerdos, 'recuerdo')}</div>
       <button class="btn sec" data-otro="recuerdo">${u('Otra pregunta', 'Another question')}</button>
     </section>
 
@@ -75,9 +80,10 @@ export async function montar(main) {
     <section class="tarjeta" aria-labelledby="jj-h-invita">
       <h2 id="jj-h-invita">📣 ${u('Invita a tus amigos', 'Invite your friends')}</h2>
       <p>${u('Estén en la sala, en el patio o en otro país: mándales la invitación.', 'Whether they are in the living room, the yard or another country: send them the invitation.')}</p>
-      <blockquote class="jj-invita" role="status" data-invita></blockquote>
+      <blockquote class="jj-invita jj-pila" data-invita>${pila(d.invitaciones, 'invita')}</blockquote>
       <div class="fila"><button class="btn sec" data-otro="invita">${u('Otra invitación', 'Another invitation')}</button><span data-wa></span>${navigator.share ? `<button class="btn sec" data-compartir>${u('Compartir', 'Share')}</button>` : ''}</div>
-    </section>`;
+    </section>
+    <p class="solo-lector" role="status" data-lector></p>`;
 
   const $ = (s) => main.querySelector(s), lista = $('[data-lista]'), mesa = $('[data-mesa]'), aviso = $('[data-aviso]'), campo = $('#jj-apodo');
   const guarda = (j) => { J = escribir(j); };
@@ -86,9 +92,10 @@ export async function montar(main) {
   const textoInvita = () => { const t = d.invitaciones[visto.invita]; return `🎉 ${t.es}\n${t.en}`; };
 
   function pintaLista(nueva = -1) {
-    lista.innerHTML = J.jugadores.map((n, i) => `<li${i === nueva ? ' class="nueva"' : ''}><span class="jj-nombre">${esc(n)}</span><button type="button" class="jj-quita" data-quitar="${i}" aria-label="${esc(u(`Quitar a ${n}`, `Remove ${n}`))}">✕</button></li>`).join('');
+    lista.innerHTML = J.jugadores.map((n, i) => `<li${i === nueva ? ' class="nueva"' : ''}><span class="jj-nombre">${esc(n)}</span><button type="button" class="jj-quita" data-quitar="${i}" aria-label="${esc(un('Quitar a {n}', 'Remove {n}', n))}">✕</button></li>`).join('');
     const lleno = J.jugadores.length >= MAX_JUGADORES; campo.disabled = lleno; main.querySelector('[data-alta] button').disabled = lleno;
   }
+  const puntosDe = (i) => (J.puntos[i] === 1 ? un('{n}: 1 punto', '{n}: 1 point', J.jugadores[i]) : un(`{n}: ${J.puntos[i]} puntos`, `{n}: ${J.puntos[i]} points`, J.jugadores[i]));
   const fraseTurno = () => { visto.turno = escoger(d.turnos, Math.random, visto.turno); return conNombre(L(d.turnos[visto.turno]), J.jugadores[J.turno]); };
 
   /** La mesa: el turno y el marcador mientras se juega; el cierre cálido cuando la ronda termina. */
@@ -102,21 +109,23 @@ export async function montar(main) {
     const lideres = new Set(punteros(J));
     mesa.innerHTML = `<h2 id="jj-h-turno">🎲 ${u('¿A quién le toca?', 'Whose turn is it?')}</h2>
       <p class="muted jj-ronda">${u(`Ronda ${J.ronda}`, `Round ${J.ronda}`)}</p>
-      <div class="jj-toca" role="status" aria-live="polite"><strong class="jj-quien" data-toca>${esc(J.jugadores[J.turno])}</strong><span data-frase>${esc(fraseTurno())}</span></div>
+      <div class="jj-toca" role="status" aria-live="polite">
+        <span class="jj-pila"><strong class="jj-quien" data-toca>${esc(J.jugadores[J.turno])}</strong>${J.jugadores.map((n) => `<strong class="jj-quien jj-medida" aria-hidden="true">${esc(n)}</strong>`).join('')}</span>
+        <span class="jj-pila"><span data-frase>${esc(fraseTurno())}</span>${d.turnos.flatMap((t) => J.jugadores.map((n) => `<span class="jj-medida" aria-hidden="true">${esc(conNombre(L(t), n))}</span>`)).join('')}</span></div>
       <button class="btn grande olla" data-turno="1">${u('Siguiente turno', 'Next turn')} ▶</button>
       <div class="rejilla mt"><button class="btn sec" data-turno="-1">◀ ${u('Regresar', 'Go back')}</button><button class="btn sec" data-sortea>🎲 ${u('Sortear', 'Draw')}</button></div>
       <h3 class="mt2" id="jj-h-marcador">${u('Marcador', 'Scoreboard')}</h3>
       <ul class="jj-marcador" aria-labelledby="jj-h-marcador">${J.jugadores.map((n, i) => `<li data-fila="${i}"${i === J.turno ? ' class="toca"' : ''}><span class="jj-nombre">${lideres.has(i) ? '<span class="jj-lider" aria-hidden="true">⭐</span>' : ''}${esc(n)}</span>
-        <button type="button" class="jj-punto" data-punto="-1" data-i="${i}" aria-label="${esc(u(`Quitar un punto a ${n}`, `Take a point from ${n}`))}"${J.puntos[i] ? '' : ' disabled'}>−</button>
-        <output class="jj-p" data-p="${i}" aria-label="${esc(u(`${n}: ${J.puntos[i]} puntos`, `${n}: ${J.puntos[i]} points`))}">${J.puntos[i]}</output>
-        <button type="button" class="jj-punto mas" data-punto="1" data-i="${i}" aria-label="${esc(u(`Dar un punto a ${n}`, `Give ${n} a point`))}">+</button></li>`).join('')}</ul>
+        <button type="button" class="jj-punto" data-punto="-1" data-i="${i}" aria-label="${esc(un('Quitar un punto a {n}', 'Take a point from {n}', n))}"${J.puntos[i] ? '' : ' aria-disabled="true"'}>−</button>
+        <output class="jj-p" data-p="${i}" aria-label="${esc(puntosDe(i))}">${J.puntos[i]}</output>
+        <button type="button" class="jj-punto mas" data-punto="1" data-i="${i}" aria-label="${esc(un('Dar un punto a {n}', 'Give {n} a point', n))}">+</button></li>`).join('')}</ul>
       <p class="muted">${u('El marcador es para picarse tantito. Lo que cuenta es el rato juntos.', 'The score is just for a little friendly rivalry. What counts is the time together.')}</p>
       <button class="btn verde bloque" data-termina>🏁 ${u('Terminar la ronda', 'Finish the round')}</button>`;
   }
   function pintaCierre(foco) {
     const g = punteros(J), nombres = g.map((i) => J.jugadores[i]), y = u(' y ', ' and ');
     const junta = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + y + l.at(-1) : l[0]);
-    const titulo = !g.length ? u('¡Qué bonito jugaron!', 'What a lovely game!') : g.length === 1 ? u(`¡Ganó ${nombres[0]}!`, `${nombres[0]} won!`) : g.length === J.jugadores.length ? u('¡Empate de todos!', 'Everybody tied!') : u(`¡Empate entre ${junta(nombres)}!`, `A tie between ${junta(nombres)}!`);
+    const titulo = !g.length ? u('¡Qué bonito jugaron!', 'What a lovely game!') : g.length === 1 ? un('¡Ganó {n}!', '{n} won!', nombres[0]) : g.length === J.jugadores.length ? u('¡Empate de todos!', 'Everybody tied!') : un('¡Empate entre {n}!', 'A tie between {n}!', junta(nombres));
     if (visto.cierre < 0) visto.cierre = escoger(d.cierres);
     const orden = J.jugadores.map((n, i) => ({ n, p: J.puntos[i], gana: g.includes(i) })).sort((a, b) => b.p - a.p);
     mesa.innerHTML = `<div class="centro">${pj('granma', 'aplaudiendo', { ancho: 130 })}
@@ -127,10 +136,12 @@ export async function montar(main) {
       <div class="rejilla mt"><button class="btn sec" data-seguir>${u('Seguir esta ronda', 'Keep this round going')}</button><a class="btn sec" href="${enlaceWhatsApp(u(`🎉 Jugamos ${J.jugadores.length} y la pasamos de lo mejor. ¿Te apuntas a la próxima?`, `🎉 ${J.jugadores.length} of us played and had the best time. Will you join the next one?`))}" target="_blank" rel="noopener noreferrer">${u('Invitar a más', 'Invite more')}</a></div>`;
     if (foco) { mesa.querySelector('[data-final]').focus({ preventScroll: true }); aLaVista(); }
   }
-  const pintaTexto = (cual) => {
-    if (cual === 'reto') $('[data-reto]').innerHTML = doble(d.retos[visto.reto]);
-    else if (cual === 'recuerdo') $('[data-recuerdo]').innerHTML = doble(d.recuerdos[visto.recuerdo]);
-    else { $('[data-invita]').innerHTML = doble(d.invitaciones[visto.invita]); $('[data-wa]').innerHTML = botonWhatsApp(textoInvita()); }
+  const LISTAS = { reto: d.retos, recuerdo: d.recuerdos, invita: d.invitaciones };
+  /** Muestra la capa elegida de una pila de textos; si se pidió «otro», entra con su animación corta y se le dice al lector de pantalla. */
+  const pintaTexto = (cual, cambio = false) => {
+    let nueva = null; for (const c of main.querySelectorAll(`[data-${cual}] .jj-capa`)) { const ve = Number(c.dataset.capa) === visto[cual]; c.classList.toggle('ve', ve); if (ve) nueva = c; }
+    if (cual === 'invita') $('[data-wa]').innerHTML = botonWhatsApp(textoInvita());
+    if (cambio && nueva) { animar(nueva, 'entra'); $('[data-lector]').textContent = L(LISTAS[cual][visto[cual]]); }
   };
   /** Cambia el nombre del turno (con su entrada corta) y, si la voz está encendida, Granma lo anuncia. */
   function anunciaTurno({ hablar = true } = {}) {
@@ -150,25 +161,28 @@ export async function montar(main) {
 
   main.querySelector('[data-alta]').addEventListener('submit', (e) => {
     e.preventDefault(); const r = agregar(J, campo.value);
-    if (r.motivo) { avisa(r.motivo === 'vacio' ? u('Escribe un apodo para apuntarlo.', 'Type a nickname to add it.') : r.motivo === 'repetido' ? u('Ese apodo ya está apuntado. Ponle otro para no confundirnos.', 'That nickname is already on the list. Pick another so we do not mix them up.') : u(`Ya son ${MAX_JUGADORES}: la mesa está llena.`, `That makes ${MAX_JUGADORES}: the table is full.`)); campo.focus(); return; }
+    if (r.motivo) { avisa(r.motivo === 'vacio' ? u('Escribe un apodo que se pueda leer.', 'Type a nickname people can read.') : r.motivo === 'repetido' ? u('Ese apodo ya está apuntado. Ponle otro para no confundirnos.', 'That nickname is already on the list. Pick another so we do not mix them up.') : u(`Ya son ${MAX_JUGADORES}: la mesa está llena.`, `That makes ${MAX_JUGADORES}: the table is full.`)); campo.focus(); return; }
     guarda(r.j); campo.value = ''; cerrada = false; visto.cierre = -1; pintaLista(J.jugadores.length - 1); pintaMesa();
-    avisa(J.jugadores.length < MIN_JUGADORES ? u('Apuntado. Falta alguien más para jugar.', 'Added. You need one more to play.') : u(`Apuntado. Ya son ${J.jugadores.length}.`, `Added. That makes ${J.jugadores.length}.`)); if (!campo.disabled) campo.focus();
+    const lleno = J.jugadores.length >= MAX_JUGADORES;
+    avisa(J.jugadores.length < MIN_JUGADORES ? u('Apuntado. Falta alguien más para jugar.', 'Added. You need one more to play.') : lleno ? u(`Apuntado. Ya son ${MAX_JUGADORES}: la mesa está llena.`, `Added. That makes ${MAX_JUGADORES}: the table is full.`) : u(`Apuntado. Ya son ${J.jugadores.length}.`, `Added. That makes ${J.jugadores.length}.`));
+    (lleno ? mesa.querySelector('[data-turno="1"]') : campo)?.focus({ preventScroll: true });      // con la mesa llena el campo se apaga: el foco pasa a «Siguiente turno», no se pierde
   });
   main.onclick = (e) => {
     const b = e.target.closest('button'); if (!b || !main.contains(b)) return;
-    if (b.dataset.quitar !== undefined) { const i = Number(b.dataset.quitar), n = J.jugadores[i]; clearTimeout(reloj); guarda(quitar(J, i)); pintaLista(); pintaMesa(); avisa(u(`${n} ya no está en la lista.`, `${n} is no longer on the list.`)); (campo.disabled ? lista.querySelector('button') : campo)?.focus(); }
+    if (b.dataset.quitar !== undefined) { const i = Number(b.dataset.quitar), n = J.jugadores[i]; clearTimeout(reloj); guarda(quitar(J, i)); pintaLista(); pintaMesa(); avisa(un('{n} ya no está en la lista.', '{n} is no longer on the list.', n)); (campo.disabled ? lista.querySelector('button') : campo)?.focus(); }
     else if (b.dataset.turno) { clearTimeout(reloj); callar(); guarda(pasarTurno(J, Number(b.dataset.turno))); sonido.tic(); anunciaTurno(); }
     else if (b.hasAttribute('data-sortea')) sorteo();
     else if (b.dataset.punto) {
+      if (b.getAttribute('aria-disabled') === 'true') return;      // en cero ya no hay qué quitar (el botón no se apaga del todo para que el teclado no pierda el foco)
       const i = Number(b.dataset.i), antes = new Set(punteros(J)); guarda(sumar(J, i, Number(b.dataset.punto)));
-      const o = mesa.querySelector(`[data-p="${i}"]`), n = J.jugadores[i]; o.textContent = J.puntos[i]; o.setAttribute('aria-label', u(`${n}: ${J.puntos[i]} puntos`, `${n}: ${J.puntos[i]} points`)); animar(o, 'brinca');
-      mesa.querySelector(`[data-punto="-1"][data-i="${i}"]`).disabled = !J.puntos[i];
+      const o = mesa.querySelector(`[data-p="${i}"]`); o.textContent = J.puntos[i]; o.setAttribute('aria-label', puntosDe(i)); animar(o, 'brinca');
+      const menos = mesa.querySelector(`[data-punto="-1"][data-i="${i}"]`); if (J.puntos[i]) menos.removeAttribute('aria-disabled'); else menos.setAttribute('aria-disabled', 'true');
       const ahora = new Set(punteros(J)); if (ahora.size !== antes.size || [...ahora].some((x) => !antes.has(x))) mesa.querySelectorAll('[data-fila]').forEach((li) => { const k = Number(li.dataset.fila), nom = li.querySelector('.jj-nombre'); nom.innerHTML = (ahora.has(k) ? '<span class="jj-lider" aria-hidden="true">⭐</span>' : '') + esc(J.jugadores[k]); });
     }
     else if (b.hasAttribute('data-termina')) { clearTimeout(reloj); callar(); cerrada = true; visto.cierre = escoger(d.cierres, Math.random, visto.cierre); pintaMesa({ foco: true }); sonido.logro(); confeti(80); const g = mesa.querySelector('.pj'); if (g) reaccion(g, 'aplauso'); if (vozActiva()) decir(L(d.cierres[visto.cierre]), nat(), 'granma'); }
     else if (b.hasAttribute('data-otra')) { callar(); cerrada = false; guarda(otraRonda(J)); pintaMesa(); anunciaTurno(); mesa.querySelector('[data-turno="1"]')?.focus({ preventScroll: true }); aLaVista(); }
     else if (b.hasAttribute('data-seguir')) { callar(); cerrada = false; pintaMesa(); mesa.querySelector('[data-turno="1"]')?.focus({ preventScroll: true }); aLaVista(); }
-    else if (b.dataset.otro) { const cual = b.dataset.otro, l = cual === 'reto' ? d.retos : cual === 'recuerdo' ? d.recuerdos : d.invitaciones; visto[cual] = escoger(l, Math.random, visto[cual]); pintaTexto(cual); animar(main.querySelector(`[data-${cual}]`), 'entra'); }
+    else if (b.dataset.otro) { const cual = b.dataset.otro, l = LISTAS[cual]; visto[cual] = escoger(l, Math.random, visto[cual]); pintaTexto(cual, true); }
     else if (b.hasAttribute('data-compartir')) navigator.share({ text: `${textoInvita()}\n\n— Granma Sazón`, url: location.href.split('#')[0] }).catch(() => {});
   };
   pintaLista(); pintaMesa(); for (const c of ['reto', 'recuerdo', 'invita']) pintaTexto(c);

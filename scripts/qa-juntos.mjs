@@ -17,6 +17,8 @@ const apunta = async (pg, n) => { await pg.fill('#jj-apodo', n); await pg.press(
 const quien = (pg) => pg.locator('[data-toca]').textContent(), aviso = (pg) => pg.locator('[data-aviso]').textContent();
 const guardado = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('granma:juntos')));
 const sinDesborde = (pg) => pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+// Nada de la pantalla se sale por los lados (a 320 px el encabezado de la app ya se salía 7 px desde antes, en todas las pantallas: eso se mide aparte).
+const cabe = (pg) => pg.evaluate(() => [...document.querySelectorAll('#main *')].every((x) => { const r = x.getBoundingClientRect(); return !r.width || (r.left >= -0.5 && r.right <= innerWidth + 0.5); }));
 const chicos = (pg, sel) => pg.evaluate((s) => [...document.querySelectorAll(s)].filter((x) => { const r = x.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map((x) => (x.textContent || x.getAttribute('aria-label') || x.className).trim().slice(0, 24)), sel);
 const TOCABLES = '#main button, #main a.btn, #main a.jj-juego, #main summary, #main input';
 
@@ -45,7 +47,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   await pg.click('[data-sortea]'); await pg.waitForTimeout(400); const s = await guardado(pg); ok((await quien(pg)) === s.jugadores[s.turno] && (await pg.locator('.jj-marcador li.toca .jj-nombre').textContent()).includes(s.jugadores[s.turno]), `${nombre}: el sorteo cae en alguien de la lista y el marcador lo señala`);
   // marcador
   await pg.click('[data-punto="1"][data-i="1"]'); await pg.click('[data-punto="1"][data-i="1"]'); await pg.click('[data-punto="1"][data-i="0"]'); await pg.click('[data-punto="-1"][data-i="0"]'); await pg.click('[data-punto="1"][data-i="2"]');
-  ok(JSON.stringify((await guardado(pg)).puntos) === '[0,2,1]' && await pg.locator('[data-p="1"]').textContent() === '2' && await pg.locator('[data-punto="-1"][data-i="0"]').isDisabled() && await pg.locator('.jj-lider').count() === 1 && (await pg.locator('[data-fila="1"]').textContent()).includes('⭐'), `${nombre}: el marcador suma y resta sin bajar de cero, y la estrella va con quien lleva más`);
+  ok(JSON.stringify((await guardado(pg)).puntos) === '[0,2,1]' && await pg.locator('[data-p="1"]').textContent() === '2' && await pg.locator('[data-punto="-1"][data-i="0"]').getAttribute('aria-disabled') === 'true' && await pg.locator('.jj-lider').count() === 1 && (await pg.locator('[data-fila="1"]').textContent()).includes('⭐'), `${nombre}: el marcador suma y resta sin bajar de cero, y la estrella va con quien lleva más`);
   // cierre de ronda
   await pg.click('[data-termina]');
   ok(await pg.locator('[data-final]').textContent() === '🎉 ¡Ganó Beto!' && await pg.locator('.jj-final li').first().textContent() === '⭐Beto2' && await pg.locator('.jj-final li.gana').count() === 1 && await pg.locator('.jj-final li').count() === 3 && await pg.evaluate(() => document.activeElement?.hasAttribute('data-final')), `${nombre}: al terminar la ronda se dice quién ganó, en orden, y el foco va al resultado`);
@@ -54,15 +56,15 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(await sinDesborde(pg) && !(await chicos(pg, TOCABLES)).length, `${nombre}: el cierre tampoco se desborda y sus botones miden 44 px o más`);
   await pg.click('[data-seguir]'); ok(await pg.locator('[data-p="1"]').textContent() === '2', `${nombre}: «Seguir esta ronda» regresa a la mesa sin perder el marcador`);
   await pg.click('[data-termina]'); await pg.click('[data-otra]'); const r2 = await guardado(pg);
-  ok(r2.ronda === 2 && r2.puntos.every((x) => x === 0) && r2.turno === 1 && await quien(pg) === 'Beto' && /Ronda 2/.test(await pg.locator('.jj-ronda').textContent()), `${nombre}: «Otra ronda» pone el marcador en ceros y empieza quien sigue (no siempre la misma persona)`);
+  ok(r2.ronda === 2 && r2.puntos.every((x) => x === 0) && r2.inicio === (s.inicio + 1) % 3 && r2.turno === r2.inicio && await quien(pg) === r2.jugadores[r2.turno] && /Ronda 2/.test(await pg.locator('.jj-ronda').textContent()), `${nombre}: «Otra ronda» pone el marcador en ceros y empieza quien sigue de quien empezó (el sorteo cayó en ${s.jugadores[s.inicio]}; ahora empieza ${r2.jugadores[r2.turno]})`);
   // empates y nadie con puntos
   await pg.click('[data-termina]'); ok(await pg.locator('[data-final]').textContent() === '🎉 ¡Qué bonito jugaron!', `${nombre}: si nadie lleva puntos, no hay perdedores: «¡Qué bonito jugaron!»`);
   await pg.click('[data-seguir]'); await pg.click('[data-punto="1"][data-i="0"]'); await pg.click('[data-punto="1"][data-i="1"]'); await pg.click('[data-termina]'); ok(await pg.locator('[data-final]').textContent() === '🎉 ¡Empate entre Ana y Beto!' && await pg.locator('.jj-final li.gana').count() === 2, `${nombre}: los empates se celebran como empates (los dos llevan su estrella)`);
   ok(await pg.evaluate(() => { const m = document.querySelector('[data-mesa]').getBoundingClientRect(), h = document.querySelector('.encabezado').getBoundingClientRect().bottom, t = document.querySelector('[data-final]').getBoundingClientRect(); return new Promise((r) => setTimeout(() => { const t2 = document.querySelector('[data-final]').getBoundingClientRect(); r(t2.top >= h - 1 && t2.bottom <= innerHeight); }, 700)); }), `${nombre}: el resultado queda a la vista (la mesa sube sola), no escondido arriba`);
   await pg.click('[data-seguir]');
   // textos de convivencia
-  const r0 = await pg.locator('[data-reto] .jj-uno').textContent(); await pg.click('[data-otro="reto"]'); const r1 = await pg.locator('[data-reto] .jj-uno').textContent();
-  const i0 = await pg.locator('[data-invita] .jj-uno').textContent(); await pg.click('[data-otro="invita"]'); const i1 = await pg.locator('[data-invita] .jj-uno').textContent(), wa = decodeURIComponent(await pg.locator('[data-wa] a').getAttribute('href'));
+  const r0 = await pg.locator('[data-reto] .jj-capa.ve .jj-uno').textContent(); await pg.click('[data-otro="reto"]'); const r1 = await pg.locator('[data-reto] .jj-capa.ve .jj-uno').textContent();
+  const i0 = await pg.locator('[data-invita] .jj-capa.ve .jj-uno').textContent(); await pg.click('[data-otro="invita"]'); const i1 = await pg.locator('[data-invita] .jj-capa.ve .jj-uno').textContent(), wa = decodeURIComponent(await pg.locator('[data-wa] a').getAttribute('href'));
   ok(r0 !== r1 && i0 !== i1 && wa.includes(i1) && wa.includes(D.invitaciones.find((x) => x.es === i1).en) && !/Ana|Beto/.test(wa), `${nombre}: «otro reto» y «otra invitación» cambian el texto; la invitación de WhatsApp va en los dos idiomas y sin apodos`);
   // privacidad: los apodos viven aparte del avance (lo que se sincroniza con la cuenta)
   const priv = await pg.evaluate(async () => { const m = await import('./js/cuenta.js'); const avance = localStorage.getItem('granma:v1'); return { enAvance: /Beto|juntos/.test(avance), sube: m.paraLaCuenta ? /Beto|juntos/.test(JSON.stringify(m.paraLaCuenta())) : null }; });
@@ -72,6 +74,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   await pg.reload(); await pg.waitForSelector('[data-toca]'); ok(await pg.locator('[data-lista] li').count() === 2 && await pg.locator('.jj-marcador li').count() === 2, `${nombre}: al volver, la mesa sigue como se dejó`);
   for (let i = 0; i < 2; i++) await pg.click('[data-quitar="0"]'); for (const n of ['Uno', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho']) await apunta(pg, n);
   ok(await pg.locator('[data-lista] li').count() === 8 && await pg.locator('#jj-apodo').isDisabled() && await sinDesborde(pg), `${nombre}: caben 8 y ni uno más (el campo se apaga), sin desbordar`);
+  ok(/la mesa está llena/.test(await aviso(pg)) && await pg.evaluate(() => document.activeElement?.getAttribute('data-turno') === '1'), `${nombre}: al apuntar al octavo se avisa que la mesa está llena y el foco pasa a «Siguiente turno» (no se pierde)`);
   await pg.close();
   // entradas: inicio, perfil (créditos) y borrar el progreso
   const ini = await abrir(ctx, { ruta: '#/', espera: '#cta' }); ok(await ini.locator('a[href="#/juntos"]').count() === 1 && (await ini.locator('a[href="#/juntos"]').boundingBox()).height >= 44, `${nombre}: el inicio trae el botón «Jugar juntos»`);
@@ -83,12 +86,41 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(await ini.evaluate(() => localStorage.getItem('granma:juntos')) === null, `${nombre}: «Borrar mi progreso» también borra los apodos`);
   await ctx.close();
 }
+// arreglos de la revisión: apodos que parecen el trato, botones que no se mueven bajo el dedo, foco con teclado
+for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [1280, 800, 'escritorio']]) {
+  console.log(`— Sin brincos ni foco perdido, a ${ancho} px`);
+  const ctx = await b.newContext({ viewport: { width: ancho, height: alto }, serviceWorkers: 'block' }), pg = await abrir(ctx);   // el estado de prueba trae trato «mija»
+  await apunta(pg, '​‮'); ok(/se pueda leer/.test(await aviso(pg)) && await pg.locator('[data-lista] li').count() === 0, `${nombre}: un apodo invisible no entra`);
+  for (const n of ['Mijo', 'Wwwwwwwwwwwwww', 'Lu']) await apunta(pg, n);
+  ok((await guardado(pg)).jugadores.join() === 'Mijo,Wwwwwwwwwwwwww,Lu' && await quien(pg) === 'Mijo' && await pg.locator('[data-quitar="0"]').getAttribute('aria-label') === 'Quitar a Mijo', `${nombre}: quien se apoda «Mijo» sigue siendo «Mijo» aunque la app le diga «mija» a quien la usa`);
+  // el botón «Siguiente turno» no se mueve: la tarjeta ya mide lo del apodo y la frase más largos
+  const arriba = (sel) => pg.evaluate((q) => Math.round(document.querySelector(q).getBoundingClientRect().top + scrollY), sel), tops = new Set();
+  for (let i = 0; i < 12; i++) { tops.add(await arriba('[data-turno="1"]')); await pg.click('[data-turno="1"]'); } await pg.click('[data-sortea]'); await pg.waitForTimeout(400); tops.add(await arriba('[data-turno="1"]'));
+  ok(tops.size === 1, `${nombre}: «Siguiente turno» se queda en su lugar en 12 turnos y un sorteo, con un apodo de 14 letras (${[...tops].join(', ')} px)`);
+  // «otro reto / otra pregunta / otra invitación»: el botón no se mueve y el texto nuevo se anuncia
+  for (const cual of ['reto', 'recuerdo', 'invita']) { const t = new Set(), vistos = new Set();
+    for (let i = 0; i < 14; i++) { t.add(await arriba(`[data-otro="${cual}"]`)); vistos.add(await pg.locator(`[data-${cual}] .jj-capa.ve .jj-uno`).textContent()); await pg.click(`[data-otro="${cual}"]`); }
+    const dicho = await pg.locator('[data-lector]').textContent(), ve = await pg.locator(`[data-${cual}] .jj-capa.ve .jj-uno`).textContent();
+    ok(t.size === 1 && vistos.size >= 3 && await pg.locator(`[data-${cual}] .jj-capa.ve`).count() === 1 && dicho === ve, `${nombre}: «otro» (${cual}) cambia el texto ${vistos.size} veces sin mover el botón (${[...t].join(', ')} px) y lo anuncia`); }
+  ok(await cabe(pg) && (ancho < 390 || await sinDesborde(pg)) && !(await chicos(pg, TOCABLES)).length, `${nombre}: con el apodo largo nada de la pantalla se sale por los lados y todo mide 44 px o más`);
+  if (carpeta) await pg.locator('[data-mesa]').screenshot({ path: join(carpeta, `juntos-${nombre}-apodo-largo.png`) });
+  // teclado: quitar el último punto no suelta el foco
+  await pg.focus('[data-punto="1"][data-i="0"]'); await pg.keyboard.press('Enter');
+  ok(await pg.locator('[data-p="0"]').getAttribute('aria-label') === 'Mijo: 1 punto', `${nombre}: el lector de pantalla oye «Mijo: 1 punto»`);
+  await pg.focus('[data-punto="-1"][data-i="0"]'); await pg.keyboard.press('Enter'); await pg.keyboard.press('Enter');
+  ok(await pg.evaluate(() => document.activeElement?.matches('[data-punto="-1"][data-i="0"]') && document.activeElement.getAttribute('aria-disabled') === 'true') && (await guardado(pg)).puntos[0] === 0 && await pg.locator('[data-p="0"]').getAttribute('aria-label') === 'Mijo: 0 puntos', `${nombre}: al llegar a cero con el teclado, el foco sigue en «−» y ya no resta`);
+  await pg.keyboard.press('Tab'); ok(await pg.evaluate(() => document.activeElement?.matches('[data-punto="1"][data-i="0"]')), `${nombre}: y el tabulador sigue al «+» de la misma persona`);
+  // el cierre y los avisos también respetan el apodo
+  await pg.click('[data-punto="1"][data-i="0"]'); await pg.click('[data-termina]'); ok(await pg.locator('[data-final]').textContent() === '🎉 ¡Ganó Mijo!', `${nombre}: el cierre dice «¡Ganó Mijo!»`);
+  await pg.click('[data-seguir]'); await pg.click('[data-quitar="0"]'); ok(/^Mijo ya no está/.test(await aviso(pg)), `${nombre}: y el aviso al quitarlo también`);
+  await ctx.close();
+}
 // en inglés (quien aprende español ve la app en inglés) y con «reducir movimiento»
 { console.log('— En inglés y con «reducir movimiento»');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }), pg = await abrir(ctx, { extra: { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-11-28' } } });
   for (const n of ['Sam', 'Lupita']) await apunta(pg, n);
-  const retoEn = await pg.locator('[data-reto] .jj-uno').textContent();
-  ok(await pg.locator('h1').textContent() === 'Play together' && /Sam/.test(await pg.locator('[data-frase]').textContent()) && await pg.locator('[data-reto] .jj-dos').getAttribute('lang') === 'es' && D.retos.some((r) => r.en === retoEn), 'en inglés: la pantalla, el turno y los textos salen en inglés, con el español debajo');
+  const retoEn = await pg.locator('[data-reto] .jj-capa.ve .jj-uno').textContent();
+  ok(await pg.locator('h1').textContent() === 'Play together' && /Sam/.test(await pg.locator('[data-frase]').textContent()) && await pg.locator('[data-reto] .jj-capa.ve .jj-dos').getAttribute('lang') === 'es' && D.retos.some((r) => r.en === retoEn), 'en inglés: la pantalla, el turno y los textos salen en inglés, con el español debajo');
   await pg.click('[data-turno="1"]'); await pg.click('[data-sortea]'); await pg.click('[data-punto="1"][data-i="0"]'); await pg.click('[data-otro="reto"]');
   const corre = await pg.evaluate(() => document.querySelector('#main').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length), s = await guardado(pg);
   ok(corre === 0 && await quien(pg) === s.jugadores[s.turno], 'con «reducir movimiento» nada se mueve y el sorteo sale al instante');

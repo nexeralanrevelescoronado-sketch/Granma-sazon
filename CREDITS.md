@@ -34,7 +34,7 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 | Canción del patio | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
 | Sobre las Olas | Vals de Juventino Rosas (1888; murió en 1894). | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
 | La Golondrina | Canción de Narciso Serradell (1862; murió en 1910). | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
-| Jarabe Tapatío | Música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874); el arreglo es de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
+| Jarabe Tapatío | Música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874); el arreglo es de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Música tradicional; la autoría de su forma actual es discutida. Solo se usa el primer tramo, con arreglo propio. Pendiente de revisión legal. |
 | Efectos de sonido | Tonos que genera el teléfono; no hay archivos de audio. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
 
 ## Textos y juegos
@@ -46,13 +46,14 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 | Lotería de Granma: los versos | Inventados para la app. El juego de la lotería es tradición de todos. | Granma Sazón. | Propios; no se usan versos de barajas comerciales. |
 | Jugar juntos: invitaciones, cierres de ronda, reglas de oro y retos sin teléfono | Escritos para la app. Piedra, papel o tijera, las estatuas y las palabras encadenadas son juegos populares de siempre. | Granma Sazón. | Textos propios; los juegos son tradición popular, sin autor. |
 | Verso de la piñata («Dale, dale, dale…») | Canto tradicional mexicano. | Sin autor conocido. | Tradición oral. |
-| Biblia: Reina-Valera 1909, King James y World English Bible | Textos antiguos que se muestran sin cambios. | Sus traductores. | Dominio público. |
+| Biblia: Reina-Valera 1909, King James y World English Bible | Textos antiguos que se muestran sin cambios. | Sus traductores. | Dominio público. Dos cuidados: en el Reino Unido la Corona conserva una patente de impresión de la King James, y «World English Bible» es una marca que se usa solo con el texto sin cambios. |
 
-## De terceros, con licencia abierta
+## De terceros
 
 | Qué | De dónde viene | Autoría | Estatus |
 |---|---|---|---|
-| Oído de Granma (reconoce tu voz dentro del teléfono) | Vosk y sus modelos de voz en español e inglés. | Alpha Cephei Inc. | Licencia Apache 2.0. |
+| Oído de Granma (reconoce tu voz dentro del teléfono) | Vosk y sus modelos de voz en español e inglés. | Alpha Cephei Inc. (Vosk y el modelo en inglés), AC Technologies LLC (el modelo en español) y Ciaran O'Reilly (la versión de Vosk para navegador). | Licencia Apache 2.0. |
+| Letras y emoji | Son los que trae cada teléfono; la app no incluye ni reparte ninguna tipografía ni juego de emoji. | El fabricante de cada teléfono. | Del sistema: se muestran, no se copian. |
 
 ## Notas
 

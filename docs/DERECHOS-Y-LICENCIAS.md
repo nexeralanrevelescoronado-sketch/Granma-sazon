@@ -82,8 +82,9 @@ su huella en `assets/oido/LICENCIAS.md` o equivalente. Fotos, audios y música: 
 ## Lotería de Granma: cartas propias
 
 El juego de la lotería es de todos, pero las imágenes y los versos de las barajas comerciales tienen dueño y marca. La Lotería de Granma usa
-42 cartas propias: el dibujo es el emoji del teléfono (cada sistema dibuja el suyo, de uso libre para mostrar texto) y la palabra, con versos
-inventados por Granma (`scripts/datos/loteria.json`). Una prueba vigila que no se cuelen versos conocidos de otras barajas.
+54 cartas propias, con ilustraciones generadas con IA a partir de descripciones propias (ver la tabla de arriba, «Ilustraciones de la Lotería»,
+con lo que falta confirmar) y versos inventados por Granma (`scripts/datos/loteria.json`). Si una ilustración no carga, la carta se dibuja con
+el emoji del teléfono (cada sistema dibuja el suyo; no se distribuye). Una prueba vigila que no se cuelen versos conocidos de otras barajas.
 
 ## Mi personaje
 Dibujo, peinados y prendas tradicionales: creación original de Granma Sazón, hecha con código (SVG). No usa personajes, marcas ni imágenes de terceros.

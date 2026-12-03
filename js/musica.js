@@ -43,6 +43,7 @@ export const TONADAS = [
   // Las notas salen de una parte de trompeta en MusicXML con los compases ya medidos; el bajo y los acordes son arreglo propio. Cada compás se valida en `armar`.
   { id: 'jarabe-tapatio', es: 'Jarabe Tapatío', en: 'Jarabe Tapatío', propia: false, pulso: 0.5, u: 3, voz: 'trompeta',
     de: { es: 'Música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874); el arreglo es de Granma Sazón.', en: 'Traditional music from Jalisco, credited to Jesús González Rubio (he died in 1874); the arrangement is by Granma Sazón.' },
+    estatus: { es: 'Música tradicional; la autoría de su forma actual es discutida. Solo se usa el primer tramo, con arreglo propio. Pendiente de revisión legal.', en: 'Traditional music; the authorship of its current form is disputed. Only the first section is used, in our own arrangement. Legal review pending.' },
     secciones: [
       { id: 'A1', compas: '6/8', unidad: '1/8', melodia: 'C5:1 A4:1 G#4:1 A4:1 F4:1 E4:1 | F4:1 C4:1 —:2 A3:1 A#3:1 | C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 | A#4:1 G4:2 —:1 A#4:1 A4:1 | A#4:1 G4:1 F#4:1 G4:1 E4:1 D#4:1 | E4:1 C4:2 —:1 C5:1 B4:1 | C5:1 D5:1 C5:1 A#4:1 A4:1 G4:1 | F4:3 —:1 C5:1 B4:1',
         bajo: 'F2:3 C3:3 | F2:3 C3:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3', acordes: 'F F F Gm C7 C7 C7 F', golpes: [1, 2, 4, 5] },
@@ -146,6 +147,6 @@ export function parar({ salida: seg = 0.12 } = {}) {
 export const CREDITOS = TONADAS.map((t) => ({
   id: t.id, titulo: { es: t.es, en: t.en },
   origen: t.propia ? { es: 'Composición original de Granma Sazón.', en: 'Original composition by Granma Sazón.' } : t.de,
-  estatus: t.propia ? { es: 'Propia: no paga regalías.', en: 'Our own: no royalties.' } : { es: 'Dominio público (autor muerto antes de 1926).', en: 'Public domain (author died before 1926).' },
+  estatus: t.propia ? { es: 'Propia: no paga regalías.', en: 'Our own: no royalties.' } : t.estatus || { es: 'Dominio público (autor muerto antes de 1926).', en: 'Public domain (author died before 1926).' },
   sonido: { es: 'Sonido generado en el teléfono; sin grabaciones.', en: 'Sound generated on the phone; no recordings.' },
 }));

@@ -28,23 +28,23 @@
     { "es": "Sigue {nombre}. A ver esa suerte.", "en": "{nombre} is next. Let us see that luck." }
   ],
   "cierres": [
-    { "es": "Lo mejor de esta ronda no fue el marcador: fueron las risas.", "en": "The best part of this round was not the score: it was the laughter." },
-    { "es": "Aquí ganamos todos, porque la pasamos juntos.", "en": "Everyone wins here, because we spent it together." },
+    { "mesa": true, "es": "Lo mejor de esta ronda no fue el marcador: fueron las risas.", "en": "The best part of this round was not the score: it was the laughter." },
+    { "es": "Aquí ganamos todos, porque la pasamos juntos.", "en": "Everyone wins here, because we had a great time together." },
     { "es": "Un aplauso para todos: jugar bonito también es ganar.", "en": "A round of applause for everyone: playing nicely is winning too." },
-    { "es": "El marcador se borra, pero este rato se queda.", "en": "The score gets erased, but this moment stays." },
+    { "mesa": true, "es": "El marcador se borra, pero este rato se queda.", "en": "The score gets erased, but this moment stays." },
     { "es": "¿Otra? La revancha siempre sabe más rica.", "en": "Another one? A rematch always tastes better." },
-    { "es": "Ya jugaron con el teléfono; ahora dejen el teléfono y sigan jugando.", "en": "You have played with the phone; now put the phone down and keep playing." },
+    { "mesa": true, "es": "Ya jugaron con el teléfono; ahora dejen el teléfono y sigan jugando.", "en": "You have played with the phone; now put the phone down and keep playing." },
     { "es": "Qué bonito es verlos jugar juntos. Así se hacen los recuerdos.", "en": "How lovely to see you play together. That is how memories are made." },
-    { "es": "Quien ganó, que invite el agua fresca; quien no, que escoja el siguiente juego.", "en": "Whoever won brings the agua fresca; whoever did not picks the next game." }
+    { "es": "Quien ganó, que cuente un chiste; quien no, que escoja el siguiente juego.", "en": "Whoever won tells a joke; whoever did not picks the next game." }
   ],
   "retos": [
     { "id": "serios", "es": "Mírense a los ojos sin reírse. Quien aguante más, gana la ronda.", "en": "Look into each other's eyes without laughing. Whoever lasts longest wins the round." },
     { "id": "taco", "es": "Cuenten del 1 al 30 por turnos, pero en vez del 5 y sus múltiplos digan «¡taco!».", "en": "Count from 1 to 30 taking turns, but say \"taco!\" instead of 5 and its multiples." },
     { "id": "mimica", "es": "Uno hace la mímica de cocinar un platillo y los demás adivinan cuál es.", "en": "One person mimes cooking a dish and the others guess which one it is." },
     { "id": "vocales", "es": "Canten una canción que todos se sepan cambiando todas las vocales por la «a».", "en": "Sing a song everyone knows, swapping every vowel for \"a\"." },
-    { "id": "cadena", "es": "Palabras encadenadas: digo «mole» y tú dices una que empiece con «le».", "en": "Word chain: I say \"mole\" and you say a word that starts with its last letters." },
+    { "id": "cadena", "es": "Palabras encadenadas: digo «mole» y tú dices una que empiece con «le», como «leche».", "en": "Word chain: I say \"table\" and you say a word that starts with \"le\", like \"lemon\"." },
     { "id": "manos", "es": "Piedra, papel o tijera, a tres caídas. Quien pierda escoge el siguiente juego.", "en": "Rock, paper, scissors, best of three. Whoever loses picks the next game." },
-    { "id": "estatuas", "es": "Bailen, y cuando alguien grite «¡estatuas!», quédense quietos. Quien se mueva, canta.", "en": "Dance, and when someone shouts \"statues!\", freeze. Whoever moves has to sing." },
+    { "id": "estatuas", "es": "Bailen, y cuando alguien grite «¡estatuas!», quédense quietos. A ver quién aguanta más sin moverse.", "en": "Dance, and when someone shouts \"statues!\", freeze. See who can stay still the longest." },
     { "id": "idiomas", "es": "Uno dice una palabra en español y el otro la dice en inglés. A ver cuántas llevan seguidas.", "en": "One says a word in Spanish and the other says it in English. See how many you get in a row." }
   ],
   "recuerdos": [

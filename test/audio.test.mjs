@@ -37,7 +37,8 @@ test('pausa y reanudación del contexto; fundido nunca baja de un valor mínimo'
 test('créditos: cada tonada tiene origen y estatus; las antiguas dicen dominio público; nadie más usa su propio AudioContext de música', () => {
   assert.equal(M.CREDITOS.length, M.TONADAS.length);
   for (const c of M.CREDITOS) { assert.ok(c.origen.es && c.origen.en && c.estatus.es && c.estatus.en && c.sonido.es, c.id); }
-  assert.equal(M.CREDITOS.filter((c) => /Dominio público/.test(c.estatus.es)).length, 3);
+  assert.equal(M.CREDITOS.filter((c) => /Dominio público/.test(c.estatus.es)).length, 2);
+  const jarabe = M.CREDITOS.find((c) => c.id === 'jarabe-tapatio'); assert.match(jarabe.estatus.es, /autoría de su forma actual es discutida/); assert.match(jarabe.estatus.es, /revisión legal/, 'el Jarabe no se da por dominio público: lo dice igual que docs/DERECHOS-Y-LICENCIAS.md');
   for (const f of ['js/sound.js', 'js/musica.js', 'js/vistas/fiesta.js', 'js/vistas/loteria.js', 'js/vistas/perfil.js']) assert.ok(!/new \(?(window\.)?(AudioContext|webkitAudioContext)/.test(leer(f)) && !/new AudioContext/.test(leer(f)), `${f} crea su propio contexto`);
   assert.ok(/CREDITOS/.test(leer('js/vistas/perfil.js')) && /data-volumen/.test(leer('js/vistas/perfil.js')), 'el perfil muestra créditos y volúmenes');
   assert.ok(/celebrar\(\)/.test(leer('js/vistas/loteria.js')) && /pararMusica\(\{ salida: 0\.2 \}\)/.test(leer('js/vistas/loteria.js')), 'la música de victoria se calla al salir');

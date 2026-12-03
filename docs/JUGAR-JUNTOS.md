@@ -37,7 +37,7 @@ al terminar cada etapa.
 | Movimiento | `assets/animaciones/animaciones.css` (clases `jj-*`): solo `transform` y `opacity`, 200 ms o menos, una vez; nada con «reducir movimiento» |
 | Entradas | Botón «Jugar juntos» del inicio (`js/vistas/inicio.js`) y el final de la lotería (`js/vistas/loteria.js`) |
 | Registro de créditos | `js/creditos.js` (fuente única) → `CREDITS.md` (lo genera el build) y Perfil → «Créditos y derechos» |
-| Pruebas | `test/juntos.test.mjs` (lógica, textos, privacidad, créditos, símbolos patrios) y `scripts/qa-juntos.mjs` (navegador real, 390 y 1280 px) |
+| Pruebas | `test/juntos.test.mjs` (lógica, textos, privacidad, créditos, símbolos patrios) y `scripts/qa-juntos.mjs` (navegador real, 390 y 1280 px; a 320 px también comprueba que los botones no se muevan) |
 
 Los juegos que lleguen en las etapas 2 a 4 se agregan a la lista `JUEGOS` de `js/vistas/juntos.js` y usan la misma mesa de turnos y marcador.
 
@@ -50,6 +50,14 @@ Los juegos que lleguen en las etapas 2 a 4 se agregan a la lista `JUEGOS` de `js
   cierre de ronda recuerda que lo mejor fue el rato juntos. Nada de dinero ni apuestas: lo vigila la prueba de los textos.
 - **Dos idiomas a la vista.** Los retos, las preguntas, las reglas y las invitaciones salen en el idioma de la persona y, debajo, en el otro:
   así juega junta la familia que habla español con la que habla inglés.
+- **Quién empieza.** El sorteo (o, sin sorteo, la primera persona de la lista) fija quién empezó la ronda; «Otra ronda» la empieza quien
+  le sigue, para que no empiece siempre la misma persona.
+- **El apodo se muestra tal cual.** No pasa por el cambio de «mijo» a «mija» que la app aplica a lo que dice Granma, así que alguien puede
+  apodarse «Mijo» o «Mija» sin que se le cambie. No entran apodos que no se ven (caracteres invisibles).
+- **Nada se mueve bajo el dedo.** Las variantes de cada texto (retos, preguntas, invitaciones, frases del turno) ocupan el mismo lugar y solo
+  una se ve; la tarjeta mide siempre lo de la más larga. Por eso a veces queda un poco de aire debajo de un texto corto: es a propósito.
+- **Cierres «de mesa».** En `convivencia.json`, los cierres con `"mesa": true` hablan del marcador o de soltar el teléfono: salen solo aquí,
+  no en la lotería en familia (que también se juega cada quien desde su casa).
 - **El sorteo dura 150 ms** (brinca por tres nombres y cae). Es interfaz, así que respeta el tope de 300 ms; con «reducir movimiento» sale al instante.
 - **«Pin Pon»:** no se usa la canción ni el personaje de la televisión, ni su nombre. La rima y el muñeco de la app serán creación propia
   (etapas 3 y 5). Motivo: no se pudo comprobar con fuentes que esa canción sea tradición oral sin autor, y el personaje sí tiene dueño.

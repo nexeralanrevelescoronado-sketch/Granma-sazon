@@ -14,6 +14,13 @@ test('apuntar: limpia el apodo, no repite y no pasa de 8', () => {
   assert.equal(M.limpiaApodo('<b>Lu</b>&"\'`'), 'bLu/b', 'sin símbolos de HTML');
   assert.equal(M.limpiaApodo('x'.repeat(40)).length, M.MAX_APODO);
   assert.equal(M.limpiaApodo(null), ''); assert.equal(M.limpiaApodo(undefined), ''); assert.equal(M.limpiaApodo(42), '42');
+  // lo que no se ve no es un apodo: espacios de ancho cero, marcas de dirección (voltearían el renglón) y mitades sueltas de emoji
+  for (const invisible of ['\u200b', '\u200b\u200d\ufeff', '\u202e', '\u00ad \u2060', '\ud83d', '\ude00']) { assert.equal(M.limpiaApodo(invisible), '', JSON.stringify(invisible)); assert.equal(M.agregar(M.sano(null), invisible).motivo, 'vacio'); }
+  assert.equal(M.limpiaApodo('\u202eabc\u200f'), 'abc', 'sin marcas de dirección');
+  assert.equal(M.limpiaApodo('a'.repeat(13) + '😀'), 'a'.repeat(13) + '😀', 'el corte no parte un emoji a la mitad');
+  assert.ok(!/[\ud800-\udbff]$/.test(M.limpiaApodo('a'.repeat(13) + '😀😀')), 'ni deja media pareja al final');
+  assert.equal(M.limpiaApodo('👨‍👩‍👧 Fam'), '👨‍👩‍👧 Fam', 'un emoji de familia sigue entero');
+  assert.equal(M.limpiaApodo('Jose\u0301'), 'José', 'las letras con acento se guardan en una sola forma'); assert.equal(M.agregar(mesa('José'), 'Jose\u0301').motivo, 'repetido', 'y así no se repite un apodo que se ve igual');
   let j = mesa('Ana');
   assert.equal(M.agregar(j, '').motivo, 'vacio'); assert.equal(M.agregar(j, '   ').motivo, 'vacio');
   assert.equal(M.agregar(j, ' ANA ').motivo, 'repetido', 'las mayúsculas y los espacios no hacen otro apodo');
@@ -55,8 +62,21 @@ test('marcador: suma, no baja de cero, y los empates son empates', () => {
   assert.equal(M.otraRonda(o).turno, 2); assert.equal(M.otraRonda(M.otraRonda(o)).turno, 0, 'el arranque va rotando');
 });
 
+test('otra ronda: empieza quien sigue de quien EMPEZÓ la anterior, aunque haya habido sorteo, turnos o alguien se haya ido', () => {
+  const abc = mesa('Ana', 'Beto', 'Lu');
+  for (const [azar, empezo, sigue] of [[0, 'Ana', 'Beto'], [0.5, 'Beto', 'Lu'], [0.99, 'Lu', 'Ana']]) {
+    let j = M.sortear(abc, () => azar); assert.equal(j.jugadores[j.turno], empezo); assert.equal(j.inicio, j.turno, 'el sorteo dice quién empieza la ronda');
+    j = M.pasarTurno(M.pasarTurno(j)); assert.equal(j.jugadores[j.inicio], empezo, 'pasar turnos no cambia quién empezó');
+    const o = M.otraRonda(j); assert.equal(o.jugadores[o.turno], sigue, `empezó ${empezo}: la siguiente la empieza ${sigue}`); assert.equal(o.inicio, o.turno);
+    const o3 = M.otraRonda(M.otraRonda(o)); assert.equal(o3.jugadores[o3.turno], empezo, 'a la cuarta ronda vuelve a empezar la primera persona');
+  }
+  let j = M.sortear(abc, () => 0.5); j = M.quitar(j, 0); assert.equal(j.jugadores[j.inicio], 'Beto', 'se fue alguien de antes: sigue contando que empezó Beto'); assert.equal(M.otraRonda(j).jugadores[M.otraRonda(j).turno], 'Lu');
+  j = M.quitar(M.sortear(abc, () => 0.99), 2); assert.equal(j.jugadores[j.inicio], 'Ana', 'se fue quien empezó: cuenta quien le seguía');
+  assert.equal(M.sano({ jugadores: ['Ana', 'Beto'], inicio: 9 }).inicio, 0, 'un inicio que no existe se corrige'); assert.equal(M.otraRonda(M.sano(null)).turno, 0, 'sin jugadores no truena');
+});
+
 test('estado dañado: se recupera sin tronar', () => {
-  for (const malo of [null, undefined, 7, 'x', [], { jugadores: 'no' }, { jugadores: [1, null, {}, ''] }]) assert.deepEqual(M.sano(malo), { jugadores: [], puntos: [], turno: 0, ronda: 1 });
+  for (const malo of [null, undefined, 7, 'x', [], { jugadores: 'no' }, { jugadores: [1, null, {}, ''] }]) assert.deepEqual(M.sano(malo), { jugadores: [], puntos: [], turno: 0, inicio: 0, ronda: 1 });
   const s = M.sano({ jugadores: ['Ana', 'ana', ' Beto ', '<i>', ...Array(20).fill(0).map((_, i) => 'J' + i)], puntos: [3, 'x', -1, 2.5], turno: 99, ronda: 0 });
   assert.equal(s.jugadores.length, M.MAX_JUGADORES); assert.deepEqual(s.jugadores.slice(0, 3), ['Ana', 'Beto', 'i']); assert.equal(s.puntos.length, 8); assert.equal(s.puntos[0], 3); assert.ok(s.puntos.slice(1).every((p) => p === 0));
   assert.equal(s.turno, 0); assert.equal(s.ronda, 1);
@@ -85,6 +105,28 @@ test('privacidad: los apodos no entran al avance, no viajan a ningún servidor y
   assert.match(vista, /textoInvita = \(\) => \{ const t = d\.invitaciones\[visto\.invita\]; return `🎉 \$\{t\.es\}\\n\$\{t\.en\}`; \}/, 'la invitación que se comparte es solo el texto de Granma');
 });
 
+test('los apodos se muestran tal cual: ninguno pasa por u(), que cambia «mijo» por «mija»', () => {
+  const vista = lee('js/vistas/juntos.js');
+  assert.match(vista, /const un = \(es, en, nombre\) => u\(es, en\)\.split\('\{n\}'\)\.join\(nombre\);/, 'el apodo se pone después de u()');
+  const conApodo = [...vista.matchAll(/\bu\(((?:`[^`]*`|'(?:[^'\\]|\\.)*'|[^()])*)\)/g)].map((m) => m[1]).filter((a) => /\$\{\s*(n|nombres?(\[\d\])?|junta\([^)]*\)|J\.jugadores\[[^\]]*\])\s*\}/.test(a));
+  assert.deepEqual(conApodo, [], 'ninguna frase de u() lleva un apodo adentro');
+  assert.ok((vista.match(/\bun\('/g) || []).length + (vista.match(/\bun\(`/g) || []).length >= 7, 'quitar, puntos, avisos y el título del cierre usan un()');
+  assert.match(vista, /J\.puntos\[i\] === 1 \? un\('\{n\}: 1 punto', '\{n\}: 1 point'/, 'el lector de pantalla dice «1 punto», no «1 puntos»');
+});
+
+test('nada se mueve bajo el dedo ni se pierde el foco con el teclado', () => {
+  const vista = lee('js/vistas/juntos.js'), css = lee('css/app.css');
+  // todas las variantes de cada texto ocupan el mismo lugar (la tarjeta mide lo de la más larga) y solo una se ve
+  for (const [lista, cual] of [['d.retos', 'reto'], ['d.recuerdos', 'recuerdo'], ['d.invitaciones', 'invita']]) assert.ok(vista.includes(`data-${cual}>\${pila(${lista}, '${cual}')}`), `${cual}: todas las variantes van encimadas`);
+  assert.match(css, /\.jj-pila\{display:grid\}\.jj-pila>\*\{grid-area:1\/1/); assert.match(css, /\.jj-medida,\.jj-capa\{visibility:hidden\}\.jj-capa\.ve\{visibility:visible\}/, 'ocultas con visibility: ocupan su lugar y el lector de pantalla no las lee');
+  assert.ok((vista.match(/jj-medida" aria-hidden="true"/g) || []).length === 2, 'la tarjeta del turno reserva el alto del apodo y de la frase más largos');
+  assert.match(vista, /data-lector/, 'el texto nuevo se anuncia aparte'); assert.match(vista, /role="status" data-lector/);
+  // «−» en cero: no se apaga del todo (un botón apagado suelta el foco del teclado), solo deja de restar
+  assert.ok(!/data-punto[^\n]*\bdisabled\b(?!=)/.test(vista.replace(/aria-disabled/g, 'ariaD')) && !/\.disabled = !J\.puntos/.test(vista), 'los botones del marcador no usan disabled');
+  assert.match(vista, /if \(b\.getAttribute\('aria-disabled'\) === 'true'\) return;/); assert.match(css, /\.jj-punto\[aria-disabled="true"\]\{opacity:\.4/);
+  assert.match(vista, /\(lleno \? mesa\.querySelector\('\[data-turno="1"\]'\) : campo\)\?\.focus\(\{ preventScroll: true \}\)/, 'al llenarse la mesa el foco pasa a «Siguiente turno»');
+});
+
 test('escoger y conNombre', () => {
   assert.equal(M.escoger([], Math.random), -1);
   assert.equal(M.escoger(['a'], () => 0, 0), 0, 'con uno solo se repite, no hay de otra');
@@ -98,6 +140,8 @@ test('escoger y conNombre', () => {
 const pal = (lista) => new RegExp(`(?<!\\p{L})(${lista.replace(/\+/g, '\\p{L}*')})(?!\\p{L})`, 'iu');
 const FEO = pal('venen+|muert+|sangr+|guerra+|batalla+|soldado+|borrach+|diabl+|ahog+|droga+|poison+|blood+|war|battle+|soldier+|drunk+|devil+|drown+|drug+');
 const APUESTA = pal('apuest+|apost+|dinero|pesos?|billetes?|monedas?|paga+|pagó|cobr+|bet|bets|betting|gambl+|money|cash|pay+');
+const GASTO = pal('compra|compras|comprar|compren|compre|compró|gasta|gastar|gasten|gaste|dispar+|buy|buys|buying|bought|treats?');      // «disparar» = invitar pagando
+const INVITA_COSA = /(?<!\p{L})invit\p{L}*\s+(el|la|los|las|un|una|unos|unas|lo|the)(?!\p{L})/iu;                                       // «que invite el agua» manda a pagar; «invita a tus primos» no
 const CULPA = pal('tont+|burr+|inútil+|perdedor+|fracas+|vergüenza|arrepent+|castig+|stupid|dumb|loser+|shame+|punish+|regret+');
 const textos = [];
 (function junta(o, ruta) { if (o && typeof o === 'object' && typeof o.es === 'string') textos.push({ ruta, ...o }); else if (Array.isArray(o)) o.forEach((x, i) => junta(x, `${ruta}[${i}]`)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) junta(v, ruta ? `${ruta}.${k}` : k); })(D, '');
@@ -106,7 +150,8 @@ test('convivencia: todo está en español e inglés, completo y sin sobras', () 
   assert.deepEqual(Object.keys(D).sort(), ['bienvenida', 'cierres', 'invitaciones', 'lema', 'recuerdos', 'reglasDeOro', 'retos', 'turnos']);
   assert.ok(textos.length >= 40, `hay ${textos.length} textos`);
   for (const t of textos) {
-    assert.deepEqual(Object.keys(t).filter((k) => !['ruta', 'id'].includes(k)).sort(), ['en', 'es'], `${t.ruta}: solo es y en`);
+    assert.deepEqual(Object.keys(t).filter((k) => !['ruta', 'id', 'mesa'].includes(k)).sort(), ['en', 'es'], `${t.ruta}: solo es y en`);
+    if ('mesa' in t) assert.ok(t.mesa === true && t.ruta.startsWith('cierres'), `${t.ruta}: «mesa» solo marca cierres`);
     for (const k of ['es', 'en']) { assert.ok(typeof t[k] === 'string' && t[k].trim() === t[k] && t[k].length >= 12 && t[k].length <= 190, `${t.ruta}.${k}: ${t[k]?.length} letras`); assert.ok(!/\s{2}|\n/.test(t[k]), `${t.ruta}.${k}: sin dobles espacios`); }
     assert.ok(/[.!?»"]$/.test(t.es) && /[.!?"]$/.test(t.en), `${t.ruta}: termina con punto`);
     assert.equal((t.es.match(/¿/g) || []).length, (t.es.match(/\?/g) || []).length, `${t.ruta}: los signos de pregunta van en pareja`);
@@ -120,6 +165,13 @@ test('convivencia: todo está en español e inglés, completo y sin sobras', () 
   for (const k of ['reglasDeOro', 'retos']) assert.equal(new Set(D[k].map((x) => x.id)).size, D[k].length, `${k}: cada uno con su id`);
 });
 
+test('convivencia: los cierres «de mesa» no salen en la lotería en familia (que también se juega de lejos)', () => {
+  const lejos = D.cierres.filter((c) => !c.mesa); assert.ok(lejos.length >= 4 && D.cierres.length - lejos.length >= 1, `${lejos.length} cierres sirven de lejos`);
+  for (const c of lejos) for (const k of ['es', 'en']) assert.ok(!pal('marcador|tel[ée]fono|score|phone').test(c[k]), `sirve de lejos pero habla del marcador o del teléfono: ${c[k]}`);
+  for (const c of D.cierres.filter((x) => x.mesa)) assert.ok(pal('marcador|tel[ée]fono').test(c.es), `marcado «mesa» sin razón: ${c.es}`);
+  assert.match(lee('js/vistas/loteria.js'), /c\.cierres\.filter\(\(x\) => !x\.mesa\)/, 'la lotería usa solo los que sirven de lejos');
+});
+
 test('convivencia: los turnos nombran a la persona y nada más lleva hueco', () => {
   for (const t of D.turnos) for (const k of ['es', 'en']) assert.equal(t[k].split('{nombre}').length, 2, `turno con un {nombre}: ${t[k]}`);
   for (const t of textos.filter((x) => !x.ruta.startsWith('turnos'))) assert.ok(!/[{}]/.test(t.es + t.en), `${t.ruta}: sin huecos`);
@@ -129,7 +181,9 @@ test('convivencia: tono de la casa (sin apuestas, sin culpa, sin palabras feas, 
   for (const t of textos) for (const k of ['es', 'en']) {
     assert.ok(!FEO.test(t[k]), `${t.ruta}.${k}: palabra fea → ${t[k].match(FEO)?.[0]}`);
     assert.ok(!APUESTA.test(t[k]), `${t.ruta}.${k}: nada de apuestas ni dinero → ${t[k].match(APUESTA)?.[0]}`);
+    assert.ok(!GASTO.test(t[k]) && !INVITA_COSA.test(t[k]), `${t.ruta}.${k}: nadie tiene que pagar nada → ${t[k].match(GASTO)?.[0] || t[k].match(INVITA_COSA)?.[0]}`);
     assert.ok(!CULPA.test(t[k]), `${t.ruta}.${k}: sin culpa ni burlas → ${t[k].match(CULPA)?.[0]}`);
+    assert.ok(!pal('canta|cantas|has to sing|penitencia+|prenda|forfeit+').test(t[k]) || !/pierd|mueva|falle|loses?|moves/i.test(t[k]), `${t.ruta}.${k}: sin penitencias para quien pierde`);
     assert.ok(!/whats\s?app|facebook|instagram|tik\s?tok|youtube|google|iphone|android/i.test(t[k]), `${t.ruta}.${k}: sin marcas`);
   }
   assert.match(D.bienvenida.es, /\bMijo\b/); assert.match(D.bienvenida.en, /\bMijo\b/, 'Granma dice «mijo» en los dos idiomas (la app lo cambia a «mija» si así se eligió)');
@@ -180,9 +234,19 @@ test('créditos: nada se queda fuera (música, disfraces de cuento, lugares, jue
   for (const m of MUSICA) assert.ok(ids.has(`musica-${m.id}`), `falta la tonada ${m.id}`);
   for (const r of ROPAS.filter((x) => x.de)) assert.ok(ids.has(`ropa-${r.id}`), `falta el disfraz ${r.id}`);
   for (const e of ESCENARIOS) assert.ok(ids.has(`lugar-${e.id}`), `falta el lugar ${e.id}`);
-  for (const id of ['granma-abuelo', 'granma-cocina', 'mi-personaje', 'loteria-cartas', 'loteria-versos', 'convivencia', 'biblia', 'oido']) assert.ok(ids.has(id), `falta ${id}`);
+  for (const id of ['granma-abuelo', 'granma-cocina', 'mi-personaje', 'loteria-cartas', 'loteria-versos', 'convivencia', 'biblia', 'oido', 'sistema']) assert.ok(ids.has(id), `falta ${id}`);
   const de = (id) => REGISTRO.find((c) => c.id === id);
-  for (const id of ['musica-olas-rosas', 'musica-golondrina-serradell', 'musica-jarabe-tapatio']) { assert.match(de(id).estatus.es, /Dominio público/); assert.match(de(id).origen.es, /murió en 1[89]\d\d/, `${id}: con la fecha de muerte del autor`); assert.match(de(id).autoria.es, /sin grabaciones/, `${id}: sin grabaciones de terceros`); }
+  for (const id of ['musica-olas-rosas', 'musica-golondrina-serradell', 'musica-jarabe-tapatio']) { assert.match(de(id).origen.es, /murió en 1[89]\d\d/, `${id}: con la fecha de muerte del autor`); assert.match(de(id).autoria.es, /sin grabaciones/, `${id}: sin grabaciones de terceros`); }
+  for (const id of ['musica-olas-rosas', 'musica-golondrina-serradell']) assert.match(de(id).estatus.es, /Dominio público/);
+  // El registro no afirma más que el documento de derechos: el Jarabe es tradicional, de autoría discutida, y está pendiente de revisión legal.
+  const jarabe = de('musica-jarabe-tapatio').estatus; assert.ok(!/Dominio público/.test(jarabe.es) && /discutida/.test(jarabe.es) && /primer tramo/.test(jarabe.es) && /revisión legal/.test(jarabe.es) && /disputed/.test(jarabe.en) && /[Ll]egal review/.test(jarabe.en), jarabe.es);
+  assert.match(lee('docs/DERECHOS-Y-LICENCIAS.md'), /La autoría de la forma actual del jarabe es discutida/, 'el documento de derechos dice lo mismo');
+  // Los titulares del Oído son los que constan en assets/oido/LICENCIAS.md, todos.
+  const titulares = [...lee('assets/oido/LICENCIAS.md').matchAll(/^\| `[^`]+` \|[^|]*\| ([^|]*) \|/gm)].flatMap((m) => m[1].replace(/\([^)]*\)/g, '').split(/;|Vosk:/)).map((x) => x.trim()).filter(Boolean);
+  assert.ok(titulares.length >= 3, `titulares en LICENCIAS.md: ${titulares}`);
+  for (const t of new Set(titulares)) for (const k of ['es', 'en']) assert.ok(de('oido').autoria[k].includes(t), `el registro no nombra a ${t} (${k})`);
+  assert.match(de('biblia').estatus.es, /Reino Unido/); assert.match(de('biblia').estatus.es, /marca/); assert.match(de('biblia').estatus.en, /trademark/);
+  assert.match(de('sistema').origen.es, /no incluye ni reparte ninguna tipografía/);
   assert.match(de('ropa-quijote').origen.es, /Cervantes/); assert.match(de('ropa-quijote').estatus.es, /dominio público/);
   assert.match(de('ropa-catrina').origen.es, /Posada \(murió en 1913\)/); assert.match(de('ropa-catrina').estatus.es, /no copia ningún mural/);
   assert.ok(NOTAS.some((n) => /no usa la Bandera ni el Escudo/.test(n.es) && /flag/.test(n.en)));

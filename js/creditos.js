@@ -14,7 +14,7 @@ export const GRUPOS = [
   { id: 'dibujos', es: 'Personajes y dibujos', en: 'Characters and drawings' },
   { id: 'musica', es: 'Música y sonido', en: 'Music and sound' },
   { id: 'textos', es: 'Textos y juegos', en: 'Texts and games' },
-  { id: 'terceros', es: 'De terceros, con licencia abierta', en: 'Third-party, under an open license' },
+  { id: 'terceros', es: 'De terceros', en: 'Third-party' },
 ];
 
 const dibujos = [
@@ -42,10 +42,11 @@ const textos = [
   { id: 'loteria-versos', titulo: B('Lotería de Granma: los versos', 'Granma\'s Lotería: the verses'), origen: B('Inventados para la app. El juego de la lotería es tradición de todos.', 'Made up for the app. The game of lotería is a shared tradition.'), autoria: GS, estatus: B('Propios; no se usan versos de barajas comerciales.', 'Our own; no verses from commercial decks are used.') },
   { id: 'convivencia', titulo: B('Jugar juntos: invitaciones, cierres de ronda, reglas de oro y retos sin teléfono', 'Playing together: invitations, round endings, golden rules and phone-free challenges'), origen: B('Escritos para la app. Piedra, papel o tijera, las estatuas y las palabras encadenadas son juegos populares de siempre.', 'Written for the app. Rock-paper-scissors, statues and word chains are age-old folk games.'), autoria: GS, estatus: B('Textos propios; los juegos son tradición popular, sin autor.', 'Our own texts; the games are folk tradition, with no author.') },
   { id: 'pinata', titulo: B('Verso de la piñata («Dale, dale, dale…»)', 'Piñata verse ("Dale, dale, dale…")'), origen: B('Canto tradicional mexicano.', 'Traditional Mexican chant.'), autoria: B('Sin autor conocido.', 'No known author.'), estatus: B('Tradición oral.', 'Oral tradition.') },
-  { id: 'biblia', titulo: B('Biblia: Reina-Valera 1909, King James y World English Bible', 'Bible: Reina-Valera 1909, King James and World English Bible'), origen: B('Textos antiguos que se muestran sin cambios.', 'Old texts shown unchanged.'), autoria: B('Sus traductores.', 'Their translators.'), estatus: B('Dominio público.', 'Public domain.') },
+  { id: 'biblia', titulo: B('Biblia: Reina-Valera 1909, King James y World English Bible', 'Bible: Reina-Valera 1909, King James and World English Bible'), origen: B('Textos antiguos que se muestran sin cambios.', 'Old texts shown unchanged.'), autoria: B('Sus traductores.', 'Their translators.'), estatus: B('Dominio público. Dos cuidados: en el Reino Unido la Corona conserva una patente de impresión de la King James, y «World English Bible» es una marca que se usa solo con el texto sin cambios.', 'Public domain. Two cautions: in the United Kingdom the Crown keeps a printing patent on the King James, and "World English Bible" is a trademark used only with the text unchanged.') },
 ];
 const terceros = [
-  { id: 'oido', titulo: B('Oído de Granma (reconoce tu voz dentro del teléfono)', 'Granma\'s ear (recognizes your voice inside the phone)'), origen: B('Vosk y sus modelos de voz en español e inglés.', 'Vosk and its Spanish and English speech models.'), autoria: B('Alpha Cephei Inc.', 'Alpha Cephei Inc.'), estatus: B('Licencia Apache 2.0.', 'Apache 2.0 license.') },
+  { id: 'oido', titulo: B('Oído de Granma (reconoce tu voz dentro del teléfono)', 'Granma\'s ear (recognizes your voice inside the phone)'), origen: B('Vosk y sus modelos de voz en español e inglés.', 'Vosk and its Spanish and English speech models.'), autoria: B('Alpha Cephei Inc. (Vosk y el modelo en inglés), AC Technologies LLC (el modelo en español) y Ciaran O\'Reilly (la versión de Vosk para navegador).', 'Alpha Cephei Inc. (Vosk and the English model), AC Technologies LLC (the Spanish model) and Ciaran O\'Reilly (the browser build of Vosk).'), estatus: B('Licencia Apache 2.0.', 'Apache 2.0 license.') },
+  { id: 'sistema', titulo: B('Letras y emoji', 'Fonts and emoji'), origen: B('Son los que trae cada teléfono; la app no incluye ni reparte ninguna tipografía ni juego de emoji.', 'They are the ones each phone already has; the app includes and distributes no font or emoji set.'), autoria: B('El fabricante de cada teléfono.', 'Each phone\'s maker.'), estatus: B('Del sistema: se muestran, no se copian.', 'System-provided: they are displayed, not copied.') },
 ];
 function mayus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 const con = (grupo, lista) => lista.map((c) => ({ ...c, grupo }));

@@ -280,7 +280,7 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
 
   /* Jugar juntos: una sola vez por cambio y siempre corto (interfaz: 200 ms o menos). El nombre del turno entra desde abajo,
      el punto recién dado brinca, el apodo nuevo aparece y el texto que se cambia («otro reto») entra. Nada en bucle. */
-  .jj-quien.entra,.jj-texto.entra,.jj-invita.entra{animation:jj-entra .2s var(--ease-out) both}
+  .jj-quien.entra,.jj-capa.entra{animation:jj-entra .2s var(--ease-out) both}
   .jj-p.brinca{animation:jj-brinca .18s var(--ease-out)}
   .jj-lista li.nueva{animation:jj-ficha .18s var(--ease-out) both}
   @keyframes jj-entra{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}

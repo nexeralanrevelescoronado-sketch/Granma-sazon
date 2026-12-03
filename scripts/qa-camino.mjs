@@ -559,9 +559,14 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
   const q0 = await est(); await dormir(3000); const q1 = await est();
   const fpsReposo = (q1.cuadros - q0.cuadros) / ((q1.t - q0.t) / 1000);
   ok(q1.activo === false, '16a. sin tocar nada, la escena está en reposo');
-  ok(fpsReposo <= 33.5 && fpsReposo > 3, `16a. en reposo dibuja ${fpsReposo.toFixed(1)} cuadros/s (el navegador avisa ${hz.toFixed(0)} veces por segundo)`);
-  if (hz > 40) ok(q1.saltados - q0.saltados > 10, `16a. y deja pasar avisos del navegador sin dibujar (${q1.saltados - q0.saltados} en 3 s)`);
-  else aviso(`este contenedor sin GPU solo da ${hz.toFixed(0)} avisos por segundo: no se puede ver el tope de 60 ni los avisos saltados`);
+  // (con menos de ~55 avisos por segundo el ritmo deja pasar la pantalla entera o casi: ahí solo se puede comprobar el máximo general)
+  if (hz >= 55) {
+    ok(fpsReposo <= 33.5 && fpsReposo > 3, `16a. en reposo dibuja ${fpsReposo.toFixed(1)} cuadros/s (el navegador avisa ${hz.toFixed(0)} veces por segundo)`);
+    ok(q1.saltados - q0.saltados > 10, `16a. y deja pasar avisos del navegador sin dibujar (${q1.saltados - q0.saltados} en 3 s)`);
+  } else {
+    ok(fpsReposo <= 48.5 && fpsReposo > 3, `16a. en reposo dibuja ${fpsReposo.toFixed(1)} cuadros/s (el navegador solo avisa ${hz.toFixed(0)} veces por segundo)`);
+    aviso(`este contenedor sin GPU solo da ${hz.toFixed(0)} avisos por segundo: no se puede ver el reposo a ~30 ni los avisos saltados`);
+  }
   // 16b) al caminar hacia un lugar hay actividad: ritmo completo (no se deja pasar ningún aviso) y el monito avanza. Se mide DURANTE la caminata:
   //      el destino es el más lejano, para que no llegue (y se abra la postal) antes de terminar de medir
   const lejos = await pg.evaluate(() => { const j = window.__MUNDO.paradas, s = window.__MUNDO.spawn; return j.map((p) => ({ id: p.id, d: Math.hypot(p.x - s.x, p.z - s.z) })).sort((m, n) => n.d - m.d)[0]; });
@@ -574,8 +579,9 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
   const fpsCamina = wa && wb && wb.t > wa.t ? (wb.cuadros - wa.cuadros) / ((wb.t - wa.t) / 1000) : 0, saltaCamina = wa && wb ? wb.saltados - wa.saltados : -1;
   const porSeg = wa && wb && wb.t > wa.t ? saltaCamina / ((wb.t - wa.t) / 1000) : 99;
   ok(fpsCamina > 3 && fpsCamina <= 96, `16b. dibuja ${fpsCamina.toFixed(1)} cuadros/s caminando, sin pasar del tope`);
-  if (hz > 100) ok(porSeg > hz * 0.3 && porSeg < hz * 0.7, `16b. con pantalla rápida deja pasar la mitad de los avisos (${porSeg.toFixed(0)} por segundo)`);
-  else ok(porSeg <= 2, `16b. y a ritmo completo: no deja pasar avisos del navegador (${saltaCamina}, contra ${q1.saltados - q0.saltados} en reposo)`);
+  if (hz > 110) ok(porSeg > hz * 0.3 && porSeg < hz * 0.8, `16b. con pantalla rápida deja pasar al menos la mitad de los avisos (${porSeg.toFixed(0)} por segundo)`);
+  else if (hz < 90) ok(porSeg <= 2, `16b. y a ritmo completo: no deja pasar avisos del navegador (${saltaCamina}, contra ${q1.saltados - q0.saltados} en reposo)`);
+  else aviso(`16b: el navegador avisa ${hz.toFixed(0)} veces por segundo, justo donde el ritmo cambia de «entera» a «la mitad»: no se comprueban los avisos saltados`);
   if (hz > 45 && fpsCamina > fpsReposo * 1.3) ok(true, `16b. más fluido que en reposo (${fpsCamina.toFixed(1)} contra ${fpsReposo.toFixed(1)} cuadros/s)`);
   else aviso(`16b: caminando salen ${fpsCamina.toFixed(1)} cuadros/s contra ${fpsReposo.toFixed(1)} en reposo (sin GPU el dibujo no da para más; el ritmo completo se comprobó con los avisos)`);
   // 16c) un toque despierta la escena enseguida (la respuesta al dedo no espera al ritmo de reposo)

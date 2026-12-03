@@ -12,9 +12,12 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 /**
  * Cuenta cuadros de PANTALLA en vez de comparar tiempos: estima el periodo de la pantalla (la mediana de los últimos avisos del navegador)
- * y dibuja uno de cada `n` avisos. Así un aviso que llega 1 o 2 ms antes o después no cambia el ritmo, y sirve para cualquier pantalla:
- *   con actividad → 60 Hz: 60 · 75: 75 · 90: 90 · 100: 50 · 120: 60 · 144: 72 · 165: 55 · 240: 60 cuadros por segundo (nunca más de ~90)
- *   en reposo     → 60, 90, 120 y 240 Hz: 30 · 144: 29 · 165: 27,5 · 50 y 75: 25 · 48: 24 · 40: 40 (siempre entre 24 y 40)
+ * y dibuja uno de cada `n` avisos. En las pantallas comunes (60, 90, 120 y 144 Hz) un aviso que llega 1 o 2 ms antes o después no cambia
+ * el ritmo. Con cualquier otra pantalla (lo vigila la prueba, de 30 a 240 Hz):
+ *   con actividad → 60 Hz: 60 · 75: 75 · 90: 90 · 100: 50 · 120: 60 · 144: 72 · 165: 55 · 240: 60 cuadros por segundo. Hasta ~97 Hz la
+ *                   pantalla va entera; de ahí en adelante se reparte y queda entre 48 y 97.
+ *   en reposo     → 60, 90, 120 y 240 Hz: 30 · 144: 29 · 165: 27,5 · 50 y 75: 25 · 48: 24. Nunca menos de 24; las pantallas (o los
+ *                   teléfonos lentos) que dan menos de 48 avisos por segundo van enteras, así que el máximo es ~47.
  * @param hzActivo  cuadros por segundo que se buscan con actividad
  * @param hzReposo  cuadros por segundo que se buscan en reposo
  * @param ventana   ms que dura «activo» después de la última señal de actividad
@@ -29,7 +32,7 @@ export function crearRitmo({ hzActivo = 60, hzReposo = 30, ventana = 600 } = {})
   // Con holgura: si el periodo estimado baila un poco (o cae justo entre dos valores, como a 75 Hz), el ritmo no anda saltando de uno a otro.
   const M = 0.12, PISO_MS = 1000 / 24; // en reposo nunca menos de ~24 cuadros por segundo
   const elegir = (prev, x, f) => { const lo = Math.max(1, f(x - M)), hi = Math.max(1, f(x + M)); return sabe && prev >= lo && prev <= hi ? prev : Math.max(1, f(x)); };
-  const K = 1000 / 96 / (perA + 2); // tope con actividad: ninguna pantalla dibuja más de ~96 veces por segundo (una de 100 Hz baja a 50)
+  const K = 1000 / 96 / (perA + 2); // tope con actividad: ninguna pantalla dibuja más de ~97 veces por segundo (una de 100 Hz baja a 50)
   const fA = (x) => Math.max(Math.floor(x), Math.ceil(x * K - 0.02)), fR = (x) => Math.round(x + 0.05);
   const ajustar = () => { nA = elegir(nA, (perA + 2) / per, fA); nR = Math.min(elegir(nR, perR / per, fR), Math.max(1, Math.floor(PISO_MS / per + 0.02))); sabe = true; };
   const mediana = () => {
@@ -46,6 +49,7 @@ export function crearRitmo({ hzActivo = 60, hzReposo = 30, ventana = 600 } = {})
     toca(ts, forzado = false) {
       const t = fin(ts, 0), d = t - tPrev;
       tPrev = t;
+      if (d === 0) { if (forzado) avisos = 0; return !!forzado; } // el mismo aviso dos veces: no se dibuja de nuevo (salvo forzado)
       if (!(d > 0)) { avisos = 0; return true; } // el primero, o el reloj volvió atrás (pestaña restaurada, pruebas): se dibuja
       if (d >= 3 && d < 100) { // un aviso normal: entra a la estimación (las pausas y los avisos pegados no)
         ult[iUlt] = d; iUlt = (iUlt + 1) % N; if (nUlt < N) nUlt++;
@@ -94,19 +98,21 @@ export function crearGobernador({ techo = 2, piso = 0, msLento = 24, segLento = 
     get tope() { return tope; },
     get ms() { return ema * 1000; },
     /**
-     * `d` = segundos entre un cuadro dibujado y el siguiente cuadro del navegador (lo que tardó en salir). Devuelve −1 si hay que bajar la
-     * calidad, +1 si se sube, 0 si nada cambia.
+     * `d` = segundos entre un cuadro dibujado y el siguiente aviso del navegador (lo que tardó en salir). `paso` = segundos reales desde la
+     * medición anterior (si el ritmo deja pasar avisos es mayor que `d`; sin él vale `d`). Devuelve −1 si hay que bajar la calidad, +1 si
+     * se sube, 0 si nada cambia.
      */
-    medir(d) {
+    medir(d, paso) {
       if (!(d > 0) || d >= 0.25) return 0; // pausas (pestaña oculta, depurador) no cuentan
+      const p = paso > d ? Math.min(paso, 0.25) : d; // los plazos corren en tiempo real, aunque solo se mida un cuadro de cada varios
       ema = ema ? ema * 0.9 + d * 0.1 : d;
-      if (enfriar > 0) { enfriar -= d; return 0; }
+      if (enfriar > 0) { enfriar -= p; return 0; }
       if (ema * 1000 > msLento) {
-        estable = 0; lento += d;
+        estable = 0; lento += p;
         return lento > segLento ? bajar() : 0;
       }
-      lento = Math.max(0, lento - d); estable += d;
-      if (prueba > 0) prueba = Math.max(0, prueba - d);
+      lento = Math.max(0, lento - p); estable += p;
+      if (prueba > 0) prueba = Math.max(0, prueba - p);
       if (n < tope && estable > segEstable && prueba <= 0) {
         if ((subidas.get(n + 1) || 0) >= intentosMax) { tope = n; return 0; } // ya se probó bastante: aquí se queda
         return subir();

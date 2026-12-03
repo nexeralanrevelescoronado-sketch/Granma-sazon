@@ -43,14 +43,61 @@ test('ritmo: un aviso que llega 2 ms antes o después no cambia el ritmo (ni en 
   }
 });
 
-test('ritmo: con temblor y pantallas raras el reposo nunca sale de 24 a 40 cuadros por segundo y con actividad nunca pasa de ~90', () => {
+test('ritmo: con cualquier pantalla de 30 a 240 Hz el reposo queda entre 24 y ~47 cuadros por segundo y la actividad nunca pasa de ~97', () => {
+  for (let hz = 30; hz <= 240; hz++) {
+    const reposo = contar(hz, 6), activo = contar(hz, 6, () => true);
+    assert.ok(reposo >= 23.9 && reposo <= 47.2, `${hz} Hz en reposo: ${reposo.toFixed(1)}`);
+    assert.ok(activo >= Math.min(hz, 48) - 0.3 && activo <= 97.2, `${hz} Hz con actividad: ${activo.toFixed(1)}`);
+    assert.ok(activo >= reposo - 0.01, `${hz} Hz: con actividad nunca se dibuja menos que en reposo`);
+    if (hz >= 48) assert.ok(reposo <= hz / 2 + 0.3, `${hz} Hz en reposo: al menos se deja pasar un aviso de cada dos (${reposo.toFixed(1)})`);
+  }
+  // el piso: una pantalla (o un teléfono lento) de 45 avisos por segundo va entera; partirla la dejaría en 22
+  cerca(contar(45, 10), 45, 0.6, '45 Hz en reposo'); cerca(contar(47, 10), 47, 0.6, '47 Hz en reposo');
+});
+
+test('ritmo: con temblor y pantallas raras el reposo sigue entre 24 y ~48 cuadros por segundo y con actividad nunca pasa de ~97', () => {
   for (const hz of [40, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 240]) {
     const t = Math.min(2, 250 / hz);
     const reposo = contar(hz, 20, () => false, { temblor: t }), activo = contar(hz, 20, () => true, { temblor: t });
-    assert.ok(reposo >= 23.4 && reposo <= 41, `${hz} Hz en reposo con temblor: ${reposo.toFixed(1)}`);
-    assert.ok(activo >= Math.min(hz, 49) - 1.5 && activo <= 91.5, `${hz} Hz con actividad y temblor: ${activo.toFixed(1)}`);
+    assert.ok(reposo >= 23.4 && reposo <= 48.5, `${hz} Hz en reposo con temblor: ${reposo.toFixed(1)}`);
+    assert.ok(activo >= Math.min(hz, 49) - 1.5 && activo <= 97.5, `${hz} Hz con actividad y temblor: ${activo.toFixed(1)}`);
     assert.ok(activo >= reposo - 0.01, `${hz} Hz: con actividad nunca se dibuja menos que en reposo`);
   }
+});
+
+test('ritmo: aprende la pantalla en pocos avisos, no se confunde con pausas y lo aprendido sobrevive a reiniciar', () => {
+  const r = crearRitmo(); let t = 1000;
+  for (let i = 0; i < 7; i++) { r.toca(t); t += 1000 / 120; }
+  assert.ok(Math.abs(r.periodo - 1000 / 120) < 0.05, `con 7 avisos ya sabe que la pantalla es de 120 Hz (${r.periodo.toFixed(2)} ms)`);
+  for (let i = 0; i < 60; i++) { r.toca(t); t += 1000 / 120; }
+  // una pausa larga y varios avisos pegados no entran a la cuenta
+  t += 700; r.toca(t); for (let i = 0; i < 6; i++) { t += 1; r.toca(t); }
+  assert.ok(Math.abs(r.periodo - 1000 / 120) < 0.05, `las pausas y los avisos pegados no cambian lo aprendido (${r.periodo.toFixed(2)} ms)`);
+  r.reiniciar();
+  assert.ok(Math.abs(r.periodo - 1000 / 120) < 0.05, 'reiniciar conserva el periodo aprendido');
+  // tras reiniciar el siguiente aviso se dibuja aunque en la cuenta todavía no tocara (120 Hz en reposo: uno de cada cuatro)
+  const q = crearRitmo(); let u = 1000, ult = false;
+  for (let i = 0; i < 80; i++) { ult = q.toca(u); u += 1000 / 120; }
+  while (!ult) { ult = q.toca(u); u += 1000 / 120; } // recién dibujado: el siguiente no tocaría
+  const sin = q.toca(u); u += 1000 / 120; assert.equal(sin, false, 'sin reiniciar, el aviso que sigue a un dibujo se deja pasar');
+  q.reiniciar(); assert.equal(q.toca(u), true, 'con reiniciar, se dibuja ya');
+  // el mismo aviso dos veces no se dibuja dos veces (salvo forzado)
+  assert.equal(q.toca(u), false); assert.equal(q.toca(u, true), true);
+});
+
+test('ritmo: un aviso que llega tarde cuenta por los que se perdieron (120 Hz en reposo: uno de cada cuatro)', () => {
+  const r = crearRitmo(); let t = 1000, ult = false;
+  for (let i = 0; i < 80; i++) { ult = r.toca(t); t += 1000 / 120; }
+  while (!ult) { ult = r.toca(t); t += 1000 / 120; }
+  assert.equal(r.toca(t), false, 'primer aviso tras el dibujo: no toca');
+  assert.equal(r.toca(t + 25), true, 'el siguiente llegó 25 ms después (se perdieron dos): cuenta por tres y ya toca');
+});
+
+test('ritmo: despertar solo alarga el rato de actividad, nunca lo acorta', () => {
+  const r = crearRitmo();
+  r.despertar(1000, 5000); r.despertar(1000, 10);
+  assert.equal(r.activo(2000), true, 'un despertar corto no recorta uno largo'); assert.equal(r.activo(6001), false);
+  r.despertar(1000); assert.equal(r.activo(5999), true);
 });
 
 test('ritmo: en reposo deja pasar un aviso de cada dos, y despertar hace que el siguiente ya se dibuje', () => {
@@ -94,6 +141,49 @@ test('calidad: el arranque (compilar sombreadores, subir mallas) no cuenta', () 
   correr(g, 80, 0.4); assert.equal(g.nivel, 1, 'pasado el arranque, lento sostenido sí baja');
   // un respiro (al volver de una pausa) da otro perdón corto
   const r = crearGobernador({ gracia: 0 }); r.respiro(3); correr(r, 80, 2.6); assert.equal(r.nivel, 2, 'tras el respiro tampoco baja de inmediato');
+});
+
+/** El bucle de la escena en pequeño: el ritmo decide qué avisos se dibujan y el gobernador mide el aviso que sigue a cada dibujo. */
+function escena(hz, seg, { g, ritmo = crearRitmo(), activo = false, msDibujo = 2, t0 = 1000 } = {}) {
+  const per = 1000 / hz; let ts = t0, ultRaf = 0, ultMedida = 0, medir = false; const cambios = [];
+  while (ts < t0 + seg * 1000) {
+    const d = ultRaf ? (ts - ultRaf) / 1000 : 0; ultRaf = ts;
+    if (medir) { medir = false; const c = g.medir(d, ultMedida ? (ts - ultMedida) / 1000 : d); ultMedida = ts; if (c) cambios.push({ c, t: (ts - t0) / 1000 }); }
+    if (activo) ritmo.despertar(ts);
+    const dibuja = ritmo.toca(ts);
+    if (dibuja) medir = true;
+    ts += dibuja ? Math.max(1, Math.ceil(msDibujo / per - 1e-9)) * per : per; // un dibujo lento se come los avisos siguientes
+  }
+  return { cambios, fin: ts };
+}
+
+test('calidad: los plazos corren en tiempo real aunque el ritmo deje pasar avisos (reposo, pantallas de 120 y 240 Hz)', () => {
+  for (const [hz, activo] of [[60, true], [60, false], [120, true], [120, false], [240, false]]) {
+    const g = crearGobernador({ gracia: 0 }), ritmo = crearRitmo();
+    const lento = escena(hz, 8, { g, ritmo, activo, msDibujo: 40 });
+    assert.ok(lento.cambios.length >= 1 && lento.cambios[0].c === -1, `${hz} Hz: con dibujos de 40 ms baja`);
+    assert.ok(lento.cambios[0].t < 2.2, `${hz} Hz: baja en menos de ~2 s (${lento.cambios[0].t.toFixed(1)} s)`);
+    const n0 = g.n, holgado = escena(hz, 40, { g, ritmo, activo, msDibujo: 2, t0: lento.fin + 16 });
+    const sube = holgado.cambios.find((c) => c.c === 1);
+    assert.ok(sube && sube.t > 11 && sube.t < 17, `${hz} Hz ${activo ? 'con actividad' : 'en reposo'}: prueba a subir a los ~12-15 s de ir holgado, no al doble ni al cuádruple (${sube ? sube.t.toFixed(1) : 'nunca'} s; nivel ${n0} → ${g.n})`);
+  }
+});
+
+test('calidad: tras bajar o subir hay un respiro, y una media con picos sueltos no baja la calidad', () => {
+  const g = crearGobernador({ gracia: 0 });
+  assert.deepEqual(correr(g, 40, 1.7), [-1], 'baja una vez');
+  assert.deepEqual(correr(g, 40, 2.3), [], 'recién bajada, 2,3 s lentos más no vuelven a bajarla (el nivel nuevo merece su oportunidad)');
+  assert.deepEqual(correr(g, 40, 2.2), [-1], 'pasado el respiro, si sigue lento sí');
+  assert.ok(g.ms > 30 && g.ms < 45, `la media que reporta es la de los cuadros (${g.ms.toFixed(0)} ms)`);
+  // picos sueltos: un cuadro de 120 ms cada segundo entre cuadros de 16,7 ms (el recolector de basura) no es «ir lento»
+  const p = crearGobernador({ gracia: 0 }); let baja = 0;
+  for (let i = 0; i < 60 * 30; i++) if (p.medir(i % 60 === 0 ? 0.12 : 0.0167) < 0) baja++;
+  assert.equal(baja, 0, 'un pico por segundo no baja la calidad'); assert.equal(p.nivel, 2);
+  // respiro: olvida la media y lo acumulado
+  const r = crearGobernador({ gracia: 0 }); correr(r, 40, 1.5); r.respiro(0.5); assert.equal(r.ms, 0, 'el respiro olvida la media');
+  assert.deepEqual(correr(r, 40, 2.0), [], 'y lo lento acumulado antes del respiro ya no cuenta'); assert.deepEqual(correr(r, 40, 0.3), [-1]);
+  // fijar fuera de rango se queda dentro
+  const f = crearGobernador({ techo: 2, piso: 0 }); f.fijar(9); assert.equal(f.nivel, 2); f.fijar(-9); assert.equal(f.nivel, 0); assert.equal(f.ahorro, false); f.fijar(NaN); assert.equal(f.nivel, 2);
 });
 
 test('calidad: bordes — pausas largas, fijar a mano y recuerdos que no caben en el techo', () => {

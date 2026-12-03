@@ -352,9 +352,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const gob = crearGobernador({ techo: techoCal, piso: 0, msLento: MS_LENTO, segLento: SEG_LENTO, recordado: calidadAuto && recordada && recordada.techo === techoCal ? recordada : null });
   let nivelCal = gob.nivel, ahorro = gob.ahorro, emaDib = 0;
   if (nivelCal !== 2) r.calidad(nivelCal);
-  function medirCarga(d) {
+  function medirCarga(d, paso) {
     if (!calidadAuto) return;
-    const cambio = gob.medir(d);
+    const cambio = gob.medir(d, paso);
     if (!cambio) return;
     const nv = gob.nivel;
     if (nv !== nivelCal) { nivelCal = nv; r.calidad(nivelCal); }
@@ -364,7 +364,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   // ---------------------------------------------------------------- ritmo de dibujo (tope de cuadros por segundo)
   // Con actividad (dedo, teclas, monito o cámara en movimiento) ~60 cuadros/s aunque la pantalla sea de 120; en reposo ~30.
   const ritmo = crearRitmo();
-  let tsCuadro = ahora(), ultRaf = 0, medirSiguiente = false;
+  let tsCuadro = ahora(), ultRaf = 0, ultMedida = 0, medirSiguiente = false;
   const despertar = () => ritmo.despertar(ahora());
   for (const tipo of ['pointerdown', 'keydown', 'wheel', 'touchstart']) escuchar(doc, tipo, despertar, { capture: true, passive: true });
 
@@ -387,7 +387,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   if (mql && typeof mql.addEventListener === 'function') escuchar(mql, 'change', () => fijarReducir(reducirOp || mql.matches));
   const hayCuadroUtil = () => !destruido && !pausado && !doc.hidden && enPantalla && W > 0 && H > 0 && !r.perdido();
   function evaluar() {
-    if (hayCuadroUtil()) { if (!raf) { ultTs = 0; ultRaf = 0; medirSiguiente = false; ritmo.reiniciar(); gob.respiro(0.6); raf = requestAnimationFrame(cuadro); } }
+    if (hayCuadroUtil()) { if (!raf) { ultTs = 0; ultRaf = 0; ultMedida = 0; medirSiguiente = false; ritmo.reiniciar(); gob.respiro(0.6); raf = requestAnimationFrame(cuadro); } }
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
@@ -689,7 +689,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     // calidad adaptable: el tiempo entre un cuadro dibujado y el siguiente aviso del navegador es lo que tardó en salir
     const dRaf = ultRaf ? (ts - ultRaf) / 1000 : 0;
     ultRaf = ts;
-    if (medirSiguiente) { medirSiguiente = false; medirCarga(dRaf); }
+    // (los plazos del gobernador corren en tiempo real: se le pasa también cuánto pasó desde la medición anterior, porque en reposo o en
+    //  pantallas rápidas solo se mide un aviso de cada varios)
+    if (medirSiguiente) { medirSiguiente = false; medirCarga(dRaf, ultMedida ? (ts - ultMedida) / 1000 : dRaf); ultMedida = ts; }
     // tope de cuadros: si todavía no toca (reposo a ~30, actividad a ~60), este aviso se deja pasar sin hacer nada
     if (!ritmo.toca(ts, forzar)) { est.saltados++; return; }
     if (!ultTs) ultTs = ts;

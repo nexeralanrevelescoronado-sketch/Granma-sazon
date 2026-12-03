@@ -522,3 +522,9 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - **Baila solo mientras suena su melodía**, al compás (medio compás por vaivén), y se queda quieto al parar, al salir o al ocultar la app. Con «reducir movimiento» suena pero no se mueve. Es lo único que se mueve en la pantalla de las rondas.
 - Con esto se terminan las etapas de «Jugar juntos» (la 4 la descartó el dueño).
 - Límites: el nombre «Remendín» no se ha revisado en el IMPI y nadie lo ha probado todavía en un teléfono real.
+
+## La letra de las rondas se resalta al compás (dic 2026)
+
+- Mientras suena la melodía, el renglón que toca se resalta (fondo cálido y una barrita terracota a la izquierda); pasa renglón por renglón, da la vuelta con la melodía y se quita al parar, al salir o al ocultar la app. La traducción debajo de cada renglón se queda dentro del mismo resalte.
+- Se sincroniza con el reloj del audio y con los mismos compases que la melodía. No anima nada ni mueve la letra de lugar; con «reducir movimiento» se ve igual.
+- Pruebas: `test/rondas.test.mjs` (los tramos suman toda la vuelta en las nueve rondas) y `scripts/qa-rondas.mjs` (navegador real).

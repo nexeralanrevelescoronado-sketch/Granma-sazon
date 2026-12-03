@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path
 import { REGISTRO } from '../js/creditos.js';
 import { svgRemendin } from '../js/remendin.js';
 import { TONADAS, armar, hz, pico, MAESTRO } from '../js/musica.js';
-import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES, clasesDelAcorde } from '../js/rondas.js';
+import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES, clasesDelAcorde, tiemposDeRenglones, renglonEn } from '../js/rondas.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 const D = JSON.parse(lee('scripts/datos/rondas.json'));
 const pal = (lista) => new RegExp(`(?<!\\p{L})(${lista.replace(/\+/g, '\\p{L}*')})(?!\\p{L})`, 'iu');
@@ -152,4 +152,15 @@ test('rondas: Remendín tiene su dibujo propio y baila solo mientras suena su me
   for (const k of ['rm-mece', 'rm-brazo', 'rm-cabeza']) { const cuerpo = new RegExp(`@keyframes ${k}\\{(.*?\\})\\}`).exec(css)[1]; for (const [, prop] of cuerpo.matchAll(/([a-z-]+):/g)) assert.equal(prop, 'transform', `${k}: solo transform`); }
   assert.ok([...css.matchAll(/\.rr-muneco\.suena [^{]+\{animation:rm-[a-z]+ var\(--t,\.48s\)/g)].length === 4, 'al compás de la melodía (--t)');
   const c = REGISTRO.find((x) => x.id === 'remendin'); assert.ok(c && c.grupo === 'dibujos' && /Propio/.test(c.estatus.es) && /Pin Pon/.test(c.estatus.es) && /registro de marcas/.test(c.estatus.es) && c.estatus.en, 'crédito honesto del dibujo');
+});
+test('rondas: la letra se resalta renglón por renglón con los mismos compases que la melodía', () => {
+  for (const r of D.rondas) {
+    const k = tiemposDeRenglones(r), v = duracionDe(r);
+    assert.equal(k.length, r.letra.length, `${r.id}: un tramo por renglón`); assert.equal(k[0].desde, 0);
+    k.forEach((x, i) => { assert.ok(x.hasta > x.desde, `${r.id}: el renglón ${i + 1} dura algo`); if (i) assert.equal(x.desde, k[i - 1].hasta, `${r.id}: sin huecos ni traslapes`); });
+    assert.ok(Math.abs(k.at(-1).hasta - v) < 0.001, `${r.id}: los renglones suman toda la vuelta (${k.at(-1).hasta} contra ${v})`);
+    assert.equal(renglonEn(k, 0, v), 0); assert.equal(renglonEn(k, v - 0.01, v), k.length - 1); assert.equal(renglonEn(k, v + 0.01, v), 0, 'da la vuelta'); assert.equal(renglonEn(k, -1, v), -1);
+  }
+  const v = lee('js/vistas/rondas.js'); assert.match(v, /ctxDe\(\)\.currentTime/, 'sigue el reloj del audio'); assert.match(v, /cancelAnimationFrame\(raf\)/, 'se apaga al salir');
+  const css = lee('css/app.css').split('\n').filter((l) => /rr-letra[^{]*li\.activo/.test(l)).join(''); assert.ok(css && !/transition|animation|font-weight|width|height|margin/.test(css), 'el resalte no se anima ni mueve nada');
 });

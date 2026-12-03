@@ -10,7 +10,7 @@ al terminar cada etapa.
 |---|---|---|
 | Música de dominio público («Sobre las olas», «La golondrina», «Jarabe Tapatío») con compases verificados | Las tres, en `js/musica.js`, tocadas por el teléfono (sin grabaciones) y con una prueba que suma cada compás | Nada |
 | Gestor de audio (tocar, pausar, bucle, fundidos, volumen de música y efectos, silencio, desbloqueo) | `js/audio.js` (un solo contexto de audio para toda la app) | Nada |
-| Don Quijote y La Catrina con dibujo propio | Disfraces de «Mi personaje» (`js/mipersonaje.js`); la Catrina no copia ningún mural | Sancho Panza y el muñeco propio (etapa 5) |
+| Don Quijote y La Catrina con dibujo propio | Disfraces de «Mi personaje» (`js/mipersonaje.js`); la Catrina no copia ningún mural | Sancho Panza y el muñeco propio (hechos en la etapa 5) |
 | Sin Bandera ni Escudo | La app nunca los usó; el tricolor es solo confeti | Una prueba que lo vigile (hecha en la etapa 1) |
 | Registro de créditos | Solo el de la música, en el perfil | El registro completo y `CREDITS.md` (hecho en la etapa 1) |
 | Jugar en grupo | Lotería en familia (cada quien con su teléfono) | Pasa el teléfono, turnos, marcador, invitaciones, cierres (etapa 1) |
@@ -24,7 +24,7 @@ al terminar cada etapa.
 | 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo, las traes y la rayuela (recuerdo de Granma, qué se necesita, pasos, variantes, cuidados y modismos). «Rayolita» es la rayuela de Guadalajara, como la contó el dueño | Hecha |
 | 3 | Nueve rondas con letra, cómo se juegan y melodía propia validada compás por compás y sílaba por nota (incluye la rima de Remendín, el muñeco propio) | Hecha |
 | 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | **Descartada** por el dueño (dic 2026); la rayuela queda como ficha de la etapa 2 |
-| 5 | Sancho Panza y el muñeco original | Pendiente |
+| 5 | Sancho Panza (disfraz de «Mi personaje») y el dibujo de Remendín, que baila en su ronda mientras suena | Hecha |
 
 ## Mapa de integración (etapa 1)
 
@@ -106,7 +106,7 @@ Decisiones:
 - **Una nota por sílaba, escrita a mano.** La letra lleva sus sílabas cantadas (`A-se-rrín a-se-rrán`) y la prueba cuenta notas y sílabas por renglón. No se separan palabras con un programa: el que escribe dice cómo se canta.
 - **Solo renglones comprobados.** Cada ronda lleva sus renglones más conocidos; lo que agregó Granma Sazón (cierres, finales sin burlas) se dice en «De dónde viene». Pendiente: cotejar las letras con cancioneros abiertos (la sesión de trabajo no pudo abrir las páginas).
 - **Sin finales feos.** Aserrín no usa «piden pan, no les dan» (hambre y rechazo); San Miguel no usa el final con «burro»; el lobo no «se come» a nadie y quien es alcanzado pasa a ser el lobo; en Doña Blanca el pilar «se abre» en vez de romperse.
-- **El sonido es el único movimiento.** La pantalla no anima nada; el botón de escuchar usa `aria-pressed`; si el teléfono no puede sonar, se dice; al salir de la pantalla o ocultar la app, la melodía se calla (nunca dos a la vez).
+- **El sonido es casi el único movimiento.** La pantalla no anima nada, salvo Remendín en su ronda (etapa 5) y solo mientras suena; el botón dice con su texto si suena; si el teléfono no puede sonar, se dice; al salir de la pantalla o ocultar la app, la melodía se calla (nunca dos a la vez).
 - **No hay letra que siga el compás en pantalla** (resaltar cada renglón mientras suena). Queda como mejora posible.
 
 ### Probar en local
@@ -115,3 +115,12 @@ Decisiones:
 npm run build && npm test
 node scripts/qa-rondas.mjs     # navegador real a 390, 320 y 1280 px (carpeta opcional al final para capturas)
 ```
+
+## Etapa 5: Sancho Panza y el dibujo de Remendín
+
+- **Sancho Panza** es un disfraz nuevo de «Mi personaje» (`js/mipersonaje.js`, se gana acertando 5 cotorreos): chaleco café abierto sobre camisa crema, faja terracota, alforja de rayas cruzada, polainas, montera de lana con botoncito y una hogaza de pan en la mano. Personaje de Cervantes (1605), dominio público; el dibujo es propio, hecho con código, y no copia ilustraciones de ediciones ni películas. Su crédito (`ropa-sancho`) sale solo del registro.
+- **Remendín** tiene su dibujo (`js/remendin.js`, SVG hecho con código): muñeco de trapo con pelo de estambre mostaza, cuerpo de parches con puntadas, un parche en cada pie y un botón de distinto color en cada ojito, como dice su rima. Ojos cosidos con dos rayitas (no en cruz) y una sonrisa abierta, para que se vea alegre y no inquietante.
+- **Baila solo mientras suena su melodía** (`.rr-muneco.suena` en `assets/animaciones/animaciones.css`): se mece desde los pies, mueve los brazos y la cabeza, medio compás por vaivén (`--t` sale del tempo de su tonada). Solo `transform`, solo con movimiento permitido; al parar, al salir o al ocultar la app se queda quieto; con «reducir movimiento» suena pero no se mueve.
+- Aparece solo en `#/rondas/remendin`: en el celular arriba de la letra y en escritorio a su lado.
+- Pruebas: `test/rondas.test.mjs` (dibujo válido, partes, movimiento y crédito), `test/mipersonaje.test.mjs` y `test/juntos.test.mjs` (Sancho), `scripts/qa-rondas.mjs` y `scripts/qa-personaje.mjs` (navegador real).
+- Límites: el nombre «Remendín» **no se ha revisado en el IMPI**; nadie lo ha probado todavía en un teléfono real.

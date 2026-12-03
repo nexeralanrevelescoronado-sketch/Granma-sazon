@@ -514,3 +514,11 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - Se cambiaron **solo las alturas** (el ritmo y las sílabas quedan igual), y en Aserrín y el Lobo un acorde. Ahora ninguna ronda tiene notas ajenas al acorde en tiempo fuerte ni intervalos duros contra el bajo.
 - El revisor (`choques` en `js/rondas.js`) lo vigila desde ahora y la prueba confirma que detecta los dos errores. El acorde se juzga completo por su nombre: la quinta de G7 cuenta aunque al tocarlo se omita.
 - Límite: sigue siendo síntesis del teléfono. Mejora la armonía, no el timbre; para un sonido más cálido haría falta grabar (por ejemplo, con la voz de la mamá del dueño).
+
+## Etapa 5: Sancho Panza y el dibujo de Remendín (dic 2026)
+
+- **Sancho Panza** llega a «Mi personaje» como disfraz (se gana con 5 cotorreos acertados): chaleco abierto, faja, alforja de rayas, montera con botoncito y una hogaza de pan. Personaje de Cervantes (1605), dominio público; dibujo propio hecho con código.
+- **Remendín tiene cara:** el muñeco de la rima aparece en su ronda (`#/rondas/remendin`), con pelo de estambre, parches y un botón de distinto color en cada ojito.
+- **Baila solo mientras suena su melodía**, al compás (medio compás por vaivén), y se queda quieto al parar, al salir o al ocultar la app. Con «reducir movimiento» suena pero no se mueve. Es lo único que se mueve en la pantalla de las rondas.
+- Con esto se terminan las etapas de «Jugar juntos» (la 4 la descartó el dueño).
+- Límites: el nombre «Remendín» no se ha revisado en el IMPI y nadie lo ha probado todavía en un teléfono real.

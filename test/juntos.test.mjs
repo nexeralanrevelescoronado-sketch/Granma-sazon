@@ -248,6 +248,7 @@ test('créditos: nada se queda fuera (música, disfraces de cuento, lugares, jue
   assert.match(de('biblia').estatus.es, /Reino Unido/); assert.match(de('biblia').estatus.es, /marca/); assert.match(de('biblia').estatus.en, /trademark/);
   assert.match(de('sistema').origen.es, /no incluye ni reparte ninguna tipografía/);
   assert.match(de('ropa-quijote').origen.es, /Cervantes/); assert.match(de('ropa-quijote').estatus.es, /dominio público/);
+  assert.match(de('ropa-sancho').origen.es, /Cervantes \(1605\)/); assert.match(de('ropa-sancho').estatus.es, /dominio público/);
   assert.match(de('ropa-catrina').origen.es, /Posada \(murió en 1913\)/); assert.match(de('ropa-catrina').estatus.es, /no copia ningún mural/);
   assert.ok(NOTAS.some((n) => /no usa la Bandera ni el Escudo/.test(n.es) && /flag/.test(n.en)));
 });

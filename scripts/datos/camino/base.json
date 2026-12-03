@@ -1,0 +1,329 @@
+{
+  "fmt": 1,
+  "nota": "Esqueleto del camino: ids, ciudad ancla, coordenadas reales (lon, lat), estado del mapa, región de recetas, emblema 3D y orden del trayecto. El contenido de cada parada (comida, palabras, lugares) va en los demás archivos de esta carpeta y se une por id en scripts/build.mjs.",
+  "ruta": [
+    "baja-california-sur",
+    "baja-california",
+    "sonora",
+    "chihuahua",
+    "sinaloa",
+    "durango",
+    "torreon",
+    "monterrey",
+    "san-luis-potosi",
+    "zacatecas",
+    "guadalajara",
+    "michoacan",
+    "cdmx",
+    "hidalgo",
+    "puebla",
+    "veracruz",
+    "oaxaca",
+    "chiapas",
+    "yucatan",
+    "quintana-roo"
+  ],
+  "paradas": [
+    {
+      "id": "baja-california-sur",
+      "estado": "baja-california-sur",
+      "region": null,
+      "ciudad": "La Paz",
+      "lugar": {
+        "es": "Baja California Sur",
+        "en": "Baja California Sur"
+      },
+      "lon": -110.31,
+      "lat": 24.14,
+      "emblema": "ballena",
+      "granma": []
+    },
+    {
+      "id": "baja-california",
+      "estado": "baja-california",
+      "region": null,
+      "ciudad": "Ensenada",
+      "lugar": {
+        "es": "Baja California",
+        "en": "Baja California"
+      },
+      "lon": -116.6,
+      "lat": 31.87,
+      "emblema": "bufadora",
+      "granma": []
+    },
+    {
+      "id": "sonora",
+      "estado": "sonora",
+      "region": null,
+      "ciudad": "Hermosillo",
+      "lugar": {
+        "es": "Sonora",
+        "en": "Sonora"
+      },
+      "lon": -110.96,
+      "lat": 29.07,
+      "emblema": "saguaro",
+      "granma": []
+    },
+    {
+      "id": "chihuahua",
+      "estado": "chihuahua",
+      "region": null,
+      "ciudad": "Creel",
+      "lugar": {
+        "es": "Chihuahua",
+        "en": "Chihuahua"
+      },
+      "lon": -107.63,
+      "lat": 27.75,
+      "emblema": "barranca",
+      "granma": []
+    },
+    {
+      "id": "sinaloa",
+      "estado": "sinaloa",
+      "region": "sinaloa",
+      "ciudad": "Mazatlán",
+      "lugar": {
+        "es": "Sinaloa",
+        "en": "Sinaloa"
+      },
+      "lon": -106.42,
+      "lat": 23.25,
+      "emblema": "faro",
+      "granma": [
+        22
+      ]
+    },
+    {
+      "id": "durango",
+      "estado": "durango",
+      "region": "durango",
+      "ciudad": "Durango",
+      "lugar": {
+        "es": "Durango",
+        "en": "Durango"
+      },
+      "lon": -104.67,
+      "lat": 24.02,
+      "emblema": "pinos",
+      "granma": [
+        30
+      ]
+    },
+    {
+      "id": "torreon",
+      "estado": "coahuila",
+      "region": "torreon",
+      "ciudad": "Torreón",
+      "lugar": {
+        "es": "Coahuila",
+        "en": "Coahuila"
+      },
+      "lon": -103.43,
+      "lat": 25.54,
+      "emblema": "dunas",
+      "granma": [
+        21
+      ]
+    },
+    {
+      "id": "monterrey",
+      "estado": "nuevo-leon",
+      "region": "monterrey",
+      "ciudad": "Monterrey",
+      "lugar": {
+        "es": "Nuevo León",
+        "en": "Nuevo León"
+      },
+      "lon": -100.31,
+      "lat": 25.67,
+      "emblema": "cerro-silla",
+      "granma": [
+        23,
+        24
+      ]
+    },
+    {
+      "id": "san-luis-potosi",
+      "estado": "san-luis-potosi",
+      "region": null,
+      "ciudad": "Ciudad Valles",
+      "lugar": {
+        "es": "San Luis Potosí (la Huasteca)",
+        "en": "San Luis Potosí (the Huasteca)"
+      },
+      "lon": -99.01,
+      "lat": 21.99,
+      "emblema": "cascada",
+      "granma": []
+    },
+    {
+      "id": "zacatecas",
+      "estado": "zacatecas",
+      "region": "zacatecas",
+      "ciudad": "Zacatecas",
+      "lugar": {
+        "es": "Zacatecas",
+        "en": "Zacatecas"
+      },
+      "lon": -102.57,
+      "lat": 22.77,
+      "emblema": "catedral",
+      "granma": [
+        29
+      ]
+    },
+    {
+      "id": "guadalajara",
+      "estado": "jalisco",
+      "region": "guadalajara",
+      "ciudad": "Guadalajara",
+      "lugar": {
+        "es": "Jalisco",
+        "en": "Jalisco"
+      },
+      "lon": -103.35,
+      "lat": 20.67,
+      "emblema": "arcos",
+      "granma": [
+        19,
+        20
+      ]
+    },
+    {
+      "id": "michoacan",
+      "estado": "michoacan",
+      "region": null,
+      "ciudad": "Pátzcuaro",
+      "lugar": {
+        "es": "Michoacán",
+        "en": "Michoacán"
+      },
+      "lon": -101.61,
+      "lat": 19.52,
+      "emblema": "mariposas",
+      "granma": []
+    },
+    {
+      "id": "cdmx",
+      "estado": "cdmx",
+      "region": "cdmx",
+      "ciudad": "Ciudad de México",
+      "lugar": {
+        "es": "la capital",
+        "en": "the capital"
+      },
+      "lon": -99.13,
+      "lat": 19.43,
+      "emblema": "angel",
+      "granma": [
+        28
+      ]
+    },
+    {
+      "id": "hidalgo",
+      "estado": "hidalgo",
+      "region": null,
+      "ciudad": "Pachuca",
+      "lugar": {
+        "es": "Hidalgo",
+        "en": "Hidalgo"
+      },
+      "lon": -98.74,
+      "lat": 20.12,
+      "emblema": "prismas",
+      "granma": []
+    },
+    {
+      "id": "puebla",
+      "estado": "puebla",
+      "region": "puebla",
+      "ciudad": "Puebla",
+      "lugar": {
+        "es": "Puebla",
+        "en": "Puebla"
+      },
+      "lon": -98.2,
+      "lat": 19.04,
+      "emblema": "volcanes",
+      "granma": [
+        25
+      ]
+    },
+    {
+      "id": "veracruz",
+      "estado": "veracruz",
+      "region": null,
+      "ciudad": "Veracruz",
+      "lugar": {
+        "es": "Veracruz",
+        "en": "Veracruz"
+      },
+      "lon": -96.13,
+      "lat": 19.18,
+      "emblema": "velero",
+      "granma": []
+    },
+    {
+      "id": "oaxaca",
+      "estado": "oaxaca",
+      "region": "oaxaca",
+      "ciudad": "Oaxaca",
+      "lugar": {
+        "es": "Oaxaca",
+        "en": "Oaxaca"
+      },
+      "lon": -96.73,
+      "lat": 17.06,
+      "emblema": "tule",
+      "granma": [
+        26,
+        27
+      ]
+    },
+    {
+      "id": "chiapas",
+      "estado": "chiapas",
+      "region": null,
+      "ciudad": "San Cristóbal de las Casas",
+      "lugar": {
+        "es": "Chiapas",
+        "en": "Chiapas"
+      },
+      "lon": -92.64,
+      "lat": 16.74,
+      "emblema": "canon",
+      "granma": []
+    },
+    {
+      "id": "yucatan",
+      "estado": "yucatan",
+      "region": null,
+      "ciudad": "Mérida",
+      "lugar": {
+        "es": "Yucatán",
+        "en": "Yucatán"
+      },
+      "lon": -89.62,
+      "lat": 20.97,
+      "emblema": "piramide",
+      "granma": []
+    },
+    {
+      "id": "quintana-roo",
+      "estado": "quintana-roo",
+      "region": null,
+      "ciudad": "Bacalar",
+      "lugar": {
+        "es": "Quintana Roo",
+        "en": "Quintana Roo"
+      },
+      "lon": -88.39,
+      "lat": 18.68,
+      "emblema": "laguna",
+      "granma": []
+    }
+  ]
+}

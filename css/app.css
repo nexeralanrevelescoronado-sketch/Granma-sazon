@@ -538,7 +538,7 @@ a.modo{text-decoration:none;color:inherit}
 .jj-final li{border:2px solid transparent}.jj-final li.gana{border-color:var(--olla)}
 .jj-mesa .centro .pj{margin:0 auto 6px}
 .jj-final strong{font-variant-numeric:tabular-nums}
-.jc-ficha h3,.jc-otro h3{margin:1.1rem 0 .3rem;font-size:1.05rem;color:var(--terra-osc)}
+.jc-ficha h2,.jc-otro h3,.jc-otro h2{margin:1.1rem 0 .3rem;font-size:1.05rem;color:var(--terra-osc)}
 .jc-ficha ol,.jc-ficha ul,.jc-otro ol,.jc-otro ul{margin:.2rem 0;padding-left:1.25rem}
 .jc-ficha li,.jc-otro li{margin:.3rem 0}
 .jc-datos{display:flex;flex-wrap:wrap;gap:6px}

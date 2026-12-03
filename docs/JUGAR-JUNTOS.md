@@ -85,6 +85,6 @@ Decisiones:
 - **La rayolita no se inventó.** La búsqueda solo encontró la rayuela (avioncito). Hace falta que el dueño diga qué juego es antes de escribirla y de hacer el minijuego de la etapa 4.
 
 ### Fuentes de la historia
-- Escondidillas: Britannica («hide-and-seek game» y «apodidraskinda»): el escondite parece equivaler a la *apodidraskinda*, descrita por el escritor griego Julio Pólux en el siglo II. No se afirma que sea su origen directo.
+- Escondidillas (la ficha dice «muy antiguo» y «se parece mucho», sin superlativos): Britannica («hide-and-seek game» y «apodidraskinda»): el escondite parece equivaler a la *apodidraskinda*, descrita por el escritor griego Julio Pólux en el siglo II. No se afirma que sea su origen directo.
 - Trompo: fuentes de divulgación (México Desconocido, Aztecajalisco, UANL) coinciden en que es antiquísimo y se contradicen sobre cómo llegó a México; la ficha solo dice lo primero y que se discute lo segundo. Pendiente: confirmar con una fuente académica o de museo.
-- Canicas: fuentes de divulgación coinciden en bolitas de barro y piedra del antiguo Egipto y Roma; no se repite ningún detalle suelto (tumbas, emperadores). Pendiente: una fuente académica.
+- Canicas: la ficha solo dice que es un juego muy antiguo, jugado en muchísimos países, y que antes se hacían de barro o de piedra. Se quitó lo de Egipto y Roma: no se sabe que las bolitas halladas allá fueran juguetes. Pendiente: una fuente académica.

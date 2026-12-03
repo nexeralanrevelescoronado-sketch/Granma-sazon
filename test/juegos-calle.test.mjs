@@ -9,7 +9,7 @@ const pal = (lista) => new RegExp(`(?<!\\p{L})(${lista.replace(/\+/g, '\\p{L}*')
 const FEO = pal('venen+|muert+|sangr+|guerra+|batalla+|soldado+|borrach+|diabl+|ahog+|droga+|poison+|blood+|war|battle+|soldier+|drunk+|devil+|drown+|drug+');
 const APUESTA = pal('apuest+|apost+|dinero|pesos?|billetes?|monedas?|paga+|pagó|cobr+|bet|bets|betting|gambl+|money|cash|pay+|premio+|prize+');
 const CULPA = pal('tont+|burr+|inútil+|perdedor+|fracas+|vergüenza|arrepent+|castig+|stupid|dumb|loser+|shame+|punish+|regret+');
-const NEGADO = /[^.]*(no se apuesta|ni se apuesta|sin apuestas|ni apuestas|no apuestan|nobody bets|without bets|no betting|nor bets|not to win anything)[^.]*\.?/gi;
+const NEGADO = /(no se apuesta|ni se apuesta|sin apuestas|ni apuestas|no apuestan|nobody bets|without bets|no betting|nor bets|not to win anything)/gi;      // solo la frase negada, no la oración entera
 const textos = []; (function junta(o, ruta) { if (o && typeof o === 'object' && typeof o.es === 'string' && typeof o.en === 'string') textos.push({ ruta, ...o }); else if (Array.isArray(o)) o.forEach((x, i) => junta(x, `${ruta}[${i}]`)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) junta(v, `${ruta}.${k}`); })(D, '');
 const IDS = ['escondidillas', 'bote-pateado', 'canicas', 'trompo', 'las-traes'];
 
@@ -66,4 +66,18 @@ test('juegos de la calle: la pantalla está conectada (ruta, datos con trato, n�
   const c = REGISTRO.find((x) => x.id === 'juegos-calle'); assert.ok(c && c.grupo === 'textos' && /Sin apuestas/.test(c.estatus.es) && /No betting/.test(c.estatus.en));
   const vista = lee('js/vistas/juegos.js'); assert.ok(!/\bfetch\s*\(|localStorage|guardar\(/.test(vista), 'la pantalla solo lee: no guarda nada');
   assert.match(lee('CREDITS.md'), /Juegos de la calle/);
+});
+
+test('juegos de la calle: arreglos de la revisión (reglas claras, nada de riesgos, encabezados y enlaces)', () => {
+  const g = (id) => D.juegos.find((x) => x.id === id), todo = (id) => JSON.stringify(g(id));
+  assert.match(g('las-traes').pasos[2].es, /^Quien toca a alguien le dice/); assert.match(g('las-traes').pasos[2].en, /^Whoever tags someone says/, 'quien toca es quien dice «¡Las traes!»');
+  assert.ok(!/palma|palm/i.test(todo('trompo').replace(/palmas/g, '')), 'no se anima a recoger el trompo girando con la mano'); assert.match(g('trompo').pasos[3].es, /nunca por la punta/);
+  assert.ok(!/Egipto|Egypt|Roma\b|Rome/.test(todo('canicas')), 'canicas no afirma Egipto ni Roma: no se comprobó que fueran juguetes');
+  assert.match(g('bote-pateado').cuidado.es, /cerrada al paso de coches/); assert.match(g('bote-pateado').cuidado.en, /closed to cars/);
+  assert.match(g('escondidillas').pasos[4].es, /último en ser encontrado/); assert.ok(!/(más viejos que se conocen|oldest games we know)/.test(todo('escondidillas')), 'sin superlativos sin respaldo');
+  assert.ok(!/reglas más duras|tougher rules/.test(todo('trompo')), 'el trompo no insinúa reglas violentas'); assert.equal(new Set(g('trompo').variantes.map((v) => v.nombre.es)).size, 2);
+  assert.match(D.intro.es, /patio o a la banqueta, con un adulto cerca/); assert.ok(!/sal a la calle/.test(JSON.stringify(D.intro)));
+  const v = lee('js/vistas/juegos.js'); assert.ok(!/<h3>/.test(v) && /cuerpo\(g, o, 'h3'\)/.test(v) && /function cuerpo\(g, idioma, h = 'h2'\)/.test(v), 'h1 → h2 en la ficha; h3 solo dentro del desplegable (que abre con h2)');
+  assert.match(v, /aria-hidden="true">\$\{g\.icono\}/); assert.match(v, /u\('Siguiente', 'Next'\)\}: /); assert.match(v, /String\(args\?\.\[0\] \?\? ''\)\.toLowerCase\(\)/, 'un id con mayúsculas abre la ficha');
+  assert.match(lee('js/creditos.js'), /Tres notas históricas generales/); assert.ok(!/El único dato histórico/.test(lee('js/creditos.js')));
 });

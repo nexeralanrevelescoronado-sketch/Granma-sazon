@@ -36,7 +36,7 @@ export function frasesGranma() {
   const receta = (r, ronda) => { const k = num.get(r.id); f.push({ codigo: `G-R${pad(k)}-T`, ronda, texto: `${r.nombre.es}. ${r.resumen.es}` }); r.pasos.forEach((p, i) => f.push({ codigo: `G-R${pad(k)}-P${pad(i + 1)}`, ronda, texto: p.es })); };
   favs.forEach((r) => receta(r, '2'));
   L('cotorreo').forEach((x, i) => f.push({ codigo: `G-C${pad(i + 1)}`, ronda: '3', texto: x.es }));
-  [['historia', 1], ['historia2', 2], ['historia3', 3]].forEach(([n, k]) => L(n).capitulos.forEach((c) => c.relato.es.forEach((p, j) => f.push({ codigo: `G-H${k}${pad(c.id)}-${pad(j + 1)}`, ronda: '4', texto: p }))));
+  [['historia', 1], ['historia2', 2], ['historia3', 3]].forEach(([n, k]) => L(n).capitulos.filter((c) => n !== 'historia' || c.id <= 6).forEach((c) => c.relato.es.forEach((p, j) => f.push({ codigo: `G-H${k}${pad(c.id)}-${pad(j + 1)}`, ronda: '4', texto: p }))));
   resto.forEach((r) => receta(r, '5'));
   return f;
 }

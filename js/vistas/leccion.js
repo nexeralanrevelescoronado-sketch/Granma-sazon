@@ -14,7 +14,7 @@ export async function montar(main, { args }) {
   // Historia 2 («Granma a los 25») es sobria: sin tortillas ni gritos; su mapa vive en #/historia/2
   const sobria = !!h.sobria, mapa = mapaDe(h), num = h.capitulos.indexOf(cap) + 1;
   if (!cap) { location.hash = '#/historia'; return; }
-  if (num > 1 && !S.caps[id - 1]?.hecho && !S.caps[id]?.hecho) { location.hash = mapa; return; }
+  if (num > 1 && !S.caps[h.capitulos[num - 2].id]?.hecho && !S.caps[id]?.hecho) { location.hash = mapa; return; }
   const T = tgt(), N = nat();
   const propias = cap.palabrasInteres?.[S.perfil.interes] || [];
   const INTERES = { trabajo: ['el trabajo', 'work'], amigos: ['amigos y conversación', 'friends and conversation'], biblia: ['Biblia y fe', 'Bible and faith'], viajes: ['viajes', 'travel'], cocina: ['la cocina', 'cooking'] }[S.perfil.interes] || ['tu interés', 'your interest'];
@@ -89,7 +89,7 @@ export async function montar(main, { args }) {
     if (primera) { ganarXP(xp); evento('lecciones'); } else ganarXP(5);
     S.stats.kilos = (S.stats.kilos || 0) + 1; guardar();
     sonido.logro(); if (!sobria) confeti(40);
-    const sig = h.capitulos.find((c) => c.id === id + 1), todos = h.id === 'historia-1' && h.capitulos.every((c) => S.caps[c.id]?.hecho);
+    const sig = h.capitulos[num], todos = h.id === 'historia-1' && h.capitulos.every((c) => S.caps[c.id]?.hecho);
     let rec = null; try { rec = (await cargarRecetas()).find((r) => r.id === cap.receta); } catch { /* receta sin descargar */ }
     main.innerHTML = `<div class="centro"><div class="pareja">${pj('granma', 'aplaudiendo', { ancho: 140, clase: 'anim-aplaude' })}${pj('abuelo', 'contento', { ancho: 112, clase: 'anim-asiente' })}</div><h1>${u('¡Capítulo terminado!', 'Chapter complete!')}</h1>
       ${sobria ? cierreSobrio() : porraHTML('tortillas', { conPj: false })}

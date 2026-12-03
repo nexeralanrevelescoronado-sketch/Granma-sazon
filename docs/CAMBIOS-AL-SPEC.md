@@ -563,3 +563,14 @@ Qué se agregó para que no dependa de una sola defensa:
 - **Versión nueva de la app:** se busca de una vez al abrir (no a los 30 minutos). Si la persona ya la está usando, sale el aviso «Actualizar» y no se le recarga nada. Si acaba de abrir la app (menos de 20 s) y no ha tocado nada, la versión nueva entra sola, una vez por visita (`sessionStorage`), para que nadie se quede con una versión vieja sin saberlo.
 - Pruebas: `scripts/qa-actualizar.mjs` (dos versiones reales del service worker: aviso sin recarga cuando usa la app y entrada sola cuando no; la segunda falla con el código anterior) y los casos nuevos de `scripts/qa-paquete-viejo.mjs`.
 - Límite: sigue sin probarse en un iPhone real.
+
+### Historia 1 ampliada: de 6 a 21 capítulos (dic 2026)
+
+El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el mismo mapa** de la Historia 1 con 15 capítulos nuevos de nivel A1 (vida diaria de Granma en el rancho: el gallo y los huevos, los días de la semana, el mercado, los colores, la lluvia, el vestido nuevo, la escuela, la hierbabuena, el delantal…).
+
+- **Contenido:** `scripts/datos/historia1-b.json` (ids 31 a 45; los ids 7 a 30 son de las historias 2, 3 y 4). Pasó el validador de `contenido-granma` sin errores ni avisos; `historia.mjs` los agrega después de los 6 primeros. Sus palabras nuevas están en el glosario al toque (en y es).
+- **Desbloqueo por posición, no por número:** mapa, lección y prueba usan el lugar del capítulo en su historia (antes `id-1`/`id+1`). El 6 abre el 31, y así hasta el 45.
+- **Constancia Granma:** se ofrece al terminar los 21 capítulos. Quien ya la generó con los 6 primeros la conserva.
+- **Voz:** los capítulos 31 a 45 se leen con la voz del dispositivo. No se tocó el guion del Abuelo, los PDF de grabación ni `data/frases-granma.json` (por eso esos scripts filtran la Historia 1 a `id <= 6`). Si se graban, se quita el filtro y se regenera el guion.
+- **Palabras repetidas:** estos capítulos son de refuerzo y repiten algunas palabras de la Historia 2 y 3 (p. ej. «quiet», «leaf»). Las pruebas de esas historias comparan solo contra los 6 primeros de la Historia 1.
+- Prueba en navegador real: `scripts/qa-historia1.mjs` (390 y 1280 px: 21 capítulos, desbloqueo del 6 al 31, lección, pruebas, cierre con Constancia, Historia 2 igual).

@@ -153,6 +153,12 @@ El salón y la plaza de noche son dibujos originales de Granma Sazón hechos con
 - **Registro de créditos:** `CREDITS.md` (en la raíz) se genera desde `js/creditos.js` y es la lista corta de origen, autoría y estatus de cada cosa; este documento conserva el detalle y los límites de cada revisión. Regla: nada nuevo entra sin su renglón allá.
 - **Símbolos patrios:** una prueba vigila que no se dibuje ni se nombre la Bandera o el Escudo. Los colores verde, blanco y rojo se usan solo como adorno.
 
+### Juegos de la calle (dic 2026, etapa 2)
+- **Textos** (`scripts/datos/juegos-calle.json`): cinco fichas escritas para la app (escondidillas, bote pateado, canicas, trompo, las traes). Los juegos son tradición popular sin autor; los recuerdos de Granma son parte del personaje y no se presentan como datos históricos.
+- **Historia solo la comprobada:** escondite, canicas y trompo llevan una nota general (fuentes en `docs/JUGAR-JUNTOS.md`; la del escondite se apoya en Britannica y las otras dos en fuentes de divulgación, con una fuente académica pendiente). Bote pateado y las traes no llevan dato de origen. Los nombres regionales se dicen con prudencia.
+- **Sin apuestas ni dinero, sin marcas** (lo vigila `test/juegos-calle.test.mjs`). La pantalla (`js/vistas/juegos.js`) solo lee: no guarda ni envía datos de las personas.
+- **Pendiente:** «la rayolita» no se escribió porque no se encontró un juego con ese nombre; hace falta que el dueño diga cuál es.
+
 ### Lo que viene con los juegos y las rondas (decidido, todavía sin hacer)
 - **«Pin Pon»:** el dueño aceptó (dic 2026) que el muñeco y su rima sean **creación propia**, con otro nombre. No se usa la canción, el personaje de la televisión, su vestuario ni su nombre. Motivo: desde aquí no se pudo comprobar con fuentes que la canción sea tradición oral sin autor, y el personaje televisivo tiene dueño. Esto no es asesoría legal.
 - **Rondas tradicionales** («Zapatito blanco», «Aserrín, aserrán», «A pares y nones», «A la orilla de un palmar», «Que llueva, que llueva», «El patio de mi casa», «Acitrón de un fandango», «A la rueda de San Miguel», «Doña Blanca», «Jugaremos en el bosque»): se tratarán como tradición oral **solo** después de buscar si alguna tiene autor conocido; la que lo tenga y no esté en dominio público, no entra. La melodía que toque la app será composición propia: no se copia ninguna grabación ni arreglo.

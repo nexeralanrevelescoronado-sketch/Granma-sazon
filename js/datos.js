@@ -1,7 +1,7 @@
 // Carga de datos: primero lo que haya en Cache Storage (descargado), si no, la red.
 import { conTrato } from './state.js';
 // Contenido donde Granma le habla a la persona: ahí se aplica «mijo» o «mija» según lo que eligió. Los glosarios y la Biblia no se tocan.
-const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia)\.json$/;
+const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|juegos-calle)\.json$/;
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
 export async function cargarJSON(ruta, paquete) {
@@ -41,6 +41,7 @@ export const regiones = () => cargarJSON('data/regiones.json');
 /** Lotería de Granma: sus 42 cartas propias, con su verso en español e inglés. */
 export const loteria = () => cargarJSON('data/loteria.json');
 export const convivencia = () => cargarJSON('data/convivencia.json');
+export const juegosCalle = () => cargarJSON('data/juegos-calle.json');
 export const consejos = () => cargarJSON('data/consejos.json', 'consejos');
 export const cotorreos = () => cargarJSON('data/cotorreo.json', 'cotorreo');
 export const paquetes = () => cargarJSON('data/paquetes.json');

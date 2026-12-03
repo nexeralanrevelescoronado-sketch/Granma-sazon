@@ -1,0 +1,464 @@
+{
+  "intro": {
+    "es": "Mijo, antes no había pantallas: había patio, banqueta y ganas. Aquí te dejo cómo jugábamos. Escoge uno, llama a tus amigos y sal al patio o a la banqueta, con un adulto cerca.",
+    "en": "Mijo, we did not have screens back then: we had a yard, a sidewalk and plenty of energy. Here is how we played. Pick one, call your friends and head to the yard or sidewalk with a grown-up nearby."
+  },
+  "juegos": [
+    {
+      "id": "escondidillas",
+      "icono": "🙈",
+      "nombre": {
+        "es": "Las escondidillas",
+        "en": "Hide and seek"
+      },
+      "tambien": {
+        "es": "También le dicen: las escondidas, el escondite, a las escondidas.",
+        "en": "Also called: las escondidas, el escondite."
+      },
+      "cuantos": {
+        "es": "De 3 a 12 personas",
+        "en": "3 to 12 people"
+      },
+      "material": {
+        "es": "Un patio, una calle tranquila o un jardín con buenos escondites.",
+        "en": "A yard, a quiet street or a garden with good hiding spots."
+      },
+      "recuerdo": {
+        "es": "En el patio de mi casa había una higuera con un hueco que parecía hecho para mí. Ahí me quedaba quietita, oyendo contar a mis primos, con el corazón haciendo tun tun. Lo más bonito no era ganar: era el abrazo de risa cuando me encontraban.",
+        "en": "In my yard there was a fig tree with a hollow that looked made just for me. I would stay very still there, hearing my cousins count, with my heart going thump thump. The best part was not winning: it was the burst of laughter when they found me."
+      },
+      "historia": {
+        "es": "Es un juego muy antiguo: un escritor griego del siglo II describía uno que se parece mucho, y hoy se juega en casi todo el mundo, cada quien con su nombre y sus palabras.",
+        "en": "It is a very old game: a Greek writer in the 2nd century described one that looks a lot like it, and today it is played almost everywhere, each place with its own name and words."
+      },
+      "preparacion": [
+        {
+          "es": "Pónganse de acuerdo en hasta dónde vale esconderse: la banqueta, el patio, hasta el árbol del fondo.",
+          "en": "Agree on how far hiding is allowed: the sidewalk, the yard, up to the tree at the back."
+        },
+        {
+          "es": "Escojan un lugar «base» que se pueda tocar: un árbol, un poste o la pared.",
+          "en": "Pick a \"home base\" that can be touched: a tree, a post or a wall."
+        },
+        {
+          "es": "Decidan quién busca con un «pares y nones» o con un sorteo del teléfono.",
+          "en": "Decide who seeks with a round of \"pares y nones\" or a draw on the phone."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Quien busca se tapa los ojos junto a la base y cuenta en voz alta hasta 20.",
+          "en": "The seeker covers their eyes next to the base and counts out loud to 20."
+        },
+        {
+          "es": "Los demás se esconden sin salirse de los límites.",
+          "en": "Everyone else hides without leaving the boundaries."
+        },
+        {
+          "es": "Al terminar de contar, quien busca grita: «¡Voy, ya, listos o no!» y sale a buscar.",
+          "en": "When the count ends, the seeker shouts: \"Ready or not, here I come!\" and goes looking."
+        },
+        {
+          "es": "Si alguien llega a la base antes de que lo vean y la toca gritando «¡Por mí!», se salva.",
+          "en": "If someone reaches the base before being seen and touches it shouting \"Safe!\", they are safe."
+        },
+        {
+          "es": "A quien encuentran se le nombra y se queda esperando junto a la base. El último en ser encontrado busca en la siguiente ronda.",
+          "en": "Whoever is found is named and waits next to the base. The last one to be found seeks in the next round."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "Escondidillas con linterna",
+            "en": "Flashlight hide and seek"
+          },
+          "es": "Cuando oscurece, en casa o con un adulto cerca, quien busca usa una linterna. Hay que quedarse muy quieto.",
+          "en": "When it gets dark, at home or with a grown-up nearby, the seeker uses a flashlight. Everyone must stay very still."
+        },
+        {
+          "es": "Solo uno se esconde y, quien lo encuentra, se esconde con él en silencio. Termina cuando todos están en el mismo escondite, que debe ser amplio y abierto. Quien encuentre al final se queda afuera y esconde la siguiente ronda.",
+          "en": "Only one person hides, and whoever finds them hides there too, quietly. It ends when everyone is in the same spot, which must be roomy and open. Whoever finds them last stays out and hides next round.",
+          "nombre": {
+            "es": "Sardinas",
+            "en": "Sardines"
+          }
+        }
+      ],
+      "cuidado": {
+        "es": "Nada de esconderse en lugares cerrados, en la calle con coches ni lejos de los adultos. Si alguien se asusta, el juego se pausa y se le busca entre todos.",
+        "en": "No hiding in closed spaces, in a street with cars or far from the grown-ups. If someone gets scared, the game pauses and everyone helps look."
+      },
+      "modismos": {
+        "es": "En unos lugares dicen «¡Por mí!» y en otros otra cosa al tocar la base. Si en tu barrio dicen otra cosa, esa es la buena.",
+        "en": "Some places say \"¡Por mí!\" and others something else when touching the base. If your neighborhood says something else, that one is right."
+      },
+      "juntos": {
+        "es": "Entre más, mejor: inviten también a los primos chiquitos y a los abuelos a que cuenten.",
+        "en": "The more, the merrier: invite the little cousins too, and let the grandparents do the counting."
+      }
+    },
+    {
+      "id": "bote-pateado",
+      "icono": "🥫",
+      "nombre": {
+        "es": "El bote pateado",
+        "en": "Kick the can"
+      },
+      "tambien": {
+        "es": "También le dicen: patear el bote, el bote, la lata.",
+        "en": "Also called: patear el bote, la lata."
+      },
+      "cuantos": {
+        "es": "De 4 a 12 personas",
+        "en": "4 to 12 people"
+      },
+      "material": {
+        "es": "Un bote o una lata vacía y limpia, y una calle tranquila o un patio grande.",
+        "en": "An empty, clean can and a quiet street or a big yard."
+      },
+      "recuerdo": {
+        "es": "Al caer la tarde se juntaba toda la cuadra. Cuando alguien pateaba el bote hasta el fondo de la calle, todos salíamos corriendo de los escondites gritando. Nadie se acordaba de la tarea: era el mejor rato del día.",
+        "en": "When evening came, the whole block gathered. When someone kicked the can all the way down the street, we all burst out of our hiding places shouting. Nobody remembered homework: it was the best part of the day."
+      },
+      "historia": null,
+      "preparacion": [
+        {
+          "es": "Pongan el bote en el centro de un círculo dibujado en el piso con gis o con un palito.",
+          "en": "Place the can in the middle of a circle drawn on the ground with chalk or a stick."
+        },
+        {
+          "es": "Escojan quién será «el que cuida» con un sorteo.",
+          "en": "Choose who will be \"the guard\" with a draw."
+        },
+        {
+          "es": "Acuerden los límites de dónde se vale esconderse.",
+          "en": "Agree on the boundaries for hiding."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Alguien patea el bote lo más lejos que pueda, y quien cuida va por él y lo regresa al círculo.",
+          "en": "Someone kicks the can as far as they can, and the guard fetches it and puts it back in the circle."
+        },
+        {
+          "es": "Mientras el que cuida lo trae, los demás se esconden.",
+          "en": "While the guard fetches it, the others hide."
+        },
+        {
+          "es": "Quien cuida sale a buscar. Cuando ve a alguien, dice su nombre y corre al bote a tocarlo con el pie.",
+          "en": "The guard goes looking. When they spot someone, they call their name and race back to touch the can with a foot."
+        },
+        {
+          "es": "Los atrapados esperan junto al bote. Si alguno de los escondidos llega y patea el bote, ¡todos se liberan y a esconderse otra vez!",
+          "en": "Those caught wait by the can. If any hider reaches the can and kicks it, everyone is freed and it is time to hide again!"
+        },
+        {
+          "es": "La ronda termina cuando atrapan a todos. El primero atrapado cuida la siguiente.",
+          "en": "The round ends when everyone is caught. The first one caught is the guard next time."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "Con dos cuidadores",
+            "en": "With two guards"
+          },
+          "es": "Cuando son muchos, dos cuidan: así la ronda dura menos y nadie se aburre.",
+          "en": "When there are many players, two guard: rounds are shorter and nobody gets bored."
+        },
+        {
+          "nombre": {
+            "es": "Sin patear",
+            "en": "No kicking"
+          },
+          "es": "Si el patio es chico, en lugar de patear el bote, se toca con la mano y se grita «¡Libres!».",
+          "en": "If the yard is small, touch the can with a hand instead of kicking and shout \"Free!\"."
+        }
+      ],
+      "cuidado": {
+        "es": "El bote debe estar limpio y sin bordes filosos (se puede usar una botella de plástico vacía). Se patea con calzado, lejos de vidrios, de ventanas y de personas. Se juega en un patio o en una calle cerrada al paso de coches, con un adulto a la vista; nadie se esconde fuera de los límites ni en lugares cerrados.",
+        "en": "The can must be clean with no sharp edges (an empty plastic bottle works). Kick it wearing shoes, away from glass, windows and people. Play in a yard or on a street closed to cars, with a grown-up in sight; nobody hides outside the boundaries or in closed spaces."
+      },
+      "modismos": {
+        "es": "En algunos lugares se llama «la lata» o «patear la lata»; en otros, simplemente «el bote». Si en tu casa se llama de otra manera, juega con ese nombre.",
+        "en": "Some places call it \"la lata\" or \"patear la lata\"; others just \"el bote\". If it has another name at your home, use that one."
+      },
+      "juntos": {
+        "es": "Es un juego para muchos: llama a toda la cuadra y a quien se acabe de mudar, que así se hacen amigos.",
+        "en": "It is a game for many: call the whole block and whoever just moved in, because that is how friends are made."
+      }
+    },
+    {
+      "id": "canicas",
+      "icono": "🔮",
+      "nombre": {
+        "es": "Las canicas",
+        "en": "Marbles"
+      },
+      "tambien": {
+        "es": "También le dicen: las bolitas, las metras.",
+        "en": "Also called: las bolitas, las metras."
+      },
+      "cuantos": {
+        "es": "De 2 a 6 personas",
+        "en": "2 to 6 people"
+      },
+      "material": {
+        "es": "Unas cuantas canicas por persona, un suelo parejo de tierra firme o piso liso y un gis o palito.",
+        "en": "A few marbles per person, a level surface of firm dirt or smooth floor and some chalk or a stick."
+      },
+      "recuerdo": {
+        "es": "Yo guardaba mis canicas en un calcetín, y la más bonita, una azul con una espiral de nube, no la jugaba nunca: solo la sacaba para enseñarla. Mi hermano decía que era mi amuleto. Quizá sí.",
+        "en": "I kept my marbles in a sock, and the prettiest one, a blue one with a swirl like a cloud, I never played with: I only took it out to show it. My brother said it was my lucky charm. Maybe it was."
+      },
+      "historia": {
+        "es": "Las canicas son un juego muy antiguo y se juegan en muchísimos países. Antes se hacían de barro o de piedra, y hoy casi siempre son de vidrio.",
+        "en": "Marbles are a very old game played in many countries. They used to be made of clay or stone, and today they are almost always glass."
+      },
+      "preparacion": [
+        {
+          "es": "Dibujen un círculo en el suelo de más o menos un metro y pongan dentro unas cuantas canicas de cada quien.",
+          "en": "Draw a circle on the ground about a meter wide and place a few marbles from each player inside."
+        },
+        {
+          "es": "Marquen una raya a unos pasos del círculo: desde ahí se lanza.",
+          "en": "Mark a line a few steps from the circle: you shoot from there."
+        },
+        {
+          "es": "Pónganse de acuerdo en que, al terminar, cada quien se lleva sus mismas canicas. Aquí se juega para divertirse, no para ganarse nada.",
+          "en": "Agree that when it is over, everyone takes their own marbles home. Here we play for fun, not to win anything from anyone."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Cada quien tira desde la raya con una canica «tirador», que es la que más le gusta lanzar, tratando de acercarse al círculo.",
+          "en": "Each player shoots from the line with a \"shooter\" marble, the one they like best, trying to get close to the circle."
+        },
+        {
+          "es": "Quien quede más cerca empieza; sigue el segundo más cercano, y así.",
+          "en": "Whoever is closest starts; the second closest follows, and so on."
+        },
+        {
+          "es": "Se lanza con el dedo pulgar, con la canica apoyada en el índice doblado: se suelta como una pequeña catapulta.",
+          "en": "Shoot with your thumb, the marble resting on your bent index finger: release it like a little catapult."
+        },
+        {
+          "es": "Si tu tirador saca una canica fuera del círculo, la apartas y tiras otra vez. Si no, el turno pasa.",
+          "en": "If your shooter knocks a marble out of the circle, set it aside and shoot again. If not, the turn passes."
+        },
+        {
+          "es": "Gana un punto quien saque más canicas. Al terminar, cada quien recoge las suyas y se vuelve a empezar si quieren.",
+          "en": "The player who knocks out the most marbles scores a point. At the end, everyone gathers their own and you start again if you like."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "El hoyito",
+            "en": "The little hole"
+          },
+          "es": "Se hace un hoyito en la tierra y gana quien meta su canica en menos tiros.",
+          "en": "Dig a little hole in the dirt: whoever sinks their marble in the fewest shots wins."
+        },
+        {
+          "nombre": {
+            "es": "La raya",
+            "en": "Closest to the line"
+          },
+          "es": "Se dibuja una línea larga en el piso y gana quien deje su canica lo más cerca posible, sin pasarse.",
+          "en": "Draw a long line on the floor and whoever leaves their marble closest to it, without crossing, wins."
+        }
+      ],
+      "cuidado": {
+        "es": "Las canicas son chiquitas: los niños pequeños no deben llevárselas a la boca. Se juega sentados o agachados, con espacio para no pisarlas.",
+        "en": "Marbles are small: little children must not put them in their mouths. Play sitting or crouching, with room so no one steps on them."
+      },
+      "modismos": {
+        "es": "En unos lugares son «canicas», en otros «bolitas» o «metras». A la canica que se lanza algunos le dicen «tirador». Usa el nombre de tu lugar.",
+        "en": "In some places they are \"canicas\", in others \"bolitas\" or \"metras\". Some people call the one you shoot the \"tirador\". Use your own place's name."
+      },
+      "juntos": {
+        "es": "Que los abuelos enseñen su mejor tiro: seguro tienen un truco que nadie conoce.",
+        "en": "Ask the grandparents to show their best shot: they surely have a trick nobody knows."
+      }
+    },
+    {
+      "id": "trompo",
+      "icono": "🪀",
+      "nombre": {
+        "es": "El trompo",
+        "en": "The spinning top"
+      },
+      "tambien": {
+        "es": "También le dicen: la peonza, el trompo de madera.",
+        "en": "Also called: la peonza, el trompo de madera."
+      },
+      "cuantos": {
+        "es": "De 1 a 6 personas",
+        "en": "1 to 6 people"
+      },
+      "material": {
+        "es": "Un trompo de madera con su cuerda y un patio o una calle lisa y despejada.",
+        "en": "A wooden top with its string and a smooth, clear yard or street."
+      },
+      "recuerdo": {
+        "es": "El primer día que mi trompo bailó solito, me quedé mirándolo con la boca abierta. Giraba tan rápido que parecía quieto, como dormido. Mi papá me dijo: «Eso se llama equilibrio, mija». Y yo me lo creí toda la vida.",
+        "en": "The first day my top spun all by itself, I stood watching with my mouth open. It spun so fast it looked still, almost asleep. My father told me: \"That is called balance, mija.\" And I believed it my whole life."
+      },
+      "historia": {
+        "es": "El trompo es de los juguetes más antiguos del mundo: se han encontrado trompos de hace miles de años en distintos lugares. De dónde llegó el que se juega en México se discute, y por eso mejor lo dejamos como un misterio bonito.",
+        "en": "The top is one of the oldest toys in the world: tops thousands of years old have been found in different places. Where the one played in Mexico came from is debated, so we will leave it as a lovely mystery."
+      },
+      "preparacion": [
+        {
+          "es": "Revisen que el trompo no esté astillado y que la punta de metal esté bien firme.",
+          "en": "Check that the top is not splintered and that its metal tip is firmly in place."
+        },
+        {
+          "es": "Dibujen en el piso un círculo grande, el «ruedo», donde va a bailar el trompo.",
+          "en": "Draw a big circle on the ground, the \"ruedo\", where the top will spin."
+        },
+        {
+          "es": "Pónganse a una distancia segura: nadie se para junto al ruedo cuando alguien lanza.",
+          "en": "Stand at a safe distance: nobody stands next to the circle when someone throws."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Enrolla la cuerda en el trompo desde la punta hacia arriba, bien apretadita, y deja un nudito o una argolla en el extremo para agarrarlo.",
+          "en": "Wind the string around the top from the tip upward, nice and snug, leaving a knot or ring at the end to hold."
+        },
+        {
+          "es": "Sujeta el extremo con el dedo, lanza el trompo hacia el suelo con un movimiento firme del brazo y jala la cuerda hacia atrás.",
+          "en": "Hold the end with your finger, throw the top toward the ground in a firm arm motion and pull the string back."
+        },
+        {
+          "es": "Si cae acostado o se detiene enseguida, no pasa nada: se vuelve a intentar. Aprender lleva muchas veces.",
+          "en": "If it lands on its side or stops right away, no problem: try again. Learning takes many tries."
+        },
+        {
+          "es": "Cuando deje de girar, recógelo con cuidado por la parte de arriba, nunca por la punta.",
+          "en": "When it stops spinning, pick it up carefully by the top, never by the tip."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "El reto del ruedo",
+            "en": "The ruedo challenge"
+          },
+          "es": "Cada quien lanza su trompo para que baile dentro del círculo. Quien lo mantenga bailando más tiempo se lleva los aplausos de todos. Nadie pierde nada y no se apuesta.",
+          "en": "Each player throws their top and tries to keep it spinning inside the circle. Whoever keeps it spinning longest gets everyone's applause. Nobody loses anything and nobody bets."
+        },
+        {
+          "nombre": {
+            "es": "A la marca",
+            "en": "To the mark"
+          },
+          "es": "Dibujen una marca en el piso y cada quien trata de que su trompo baile lo más cerca de ella. Todos aplauden a quien lo logre.",
+          "en": "Draw a mark on the ground and each player tries to make their top spin as close to it as possible. Everyone applauds whoever manages it."
+        }
+      ],
+      "cuidado": {
+        "es": "La punta es filosa: nunca se lanza hacia otra persona y se juega lejos de ventanas y de los más chiquitos. Los trompos no se golpean entre sí para dañarlos: aquí no se rompe el juguete de nadie.",
+        "en": "The tip is sharp: never throw toward another person, and play away from windows and little ones. Tops are not smashed against each other to damage them: here, nobody's toy gets broken."
+      },
+      "modismos": {
+        "es": "En algunos barrios a estos retos del ruedo les dicen con nombres muy suyos y los juegan con otras reglas. Aquí lo jugamos sin apuestas ni golpes; si en tu barrio lo llaman de otra manera, ese nombre también vale.",
+        "en": "In some neighborhoods these ruedo challenges have names of their own and other rules. Here we play without bets or smashing; if your neighborhood calls it something else, that name counts too."
+      },
+      "juntos": {
+        "es": "Cada quien cuenta en voz alta cuánto bailó el trompo del otro: así los aplausos son para todos.",
+        "en": "Each person counts out loud how long the other's top spun: that way the applause belongs to everyone."
+      }
+    },
+    {
+      "id": "las-traes",
+      "icono": "🏃",
+      "nombre": {
+        "es": "Las traes",
+        "en": "Tag"
+      },
+      "tambien": {
+        "es": "También le dicen: las trais.",
+        "en": "Also called: las trais."
+      },
+      "cuantos": {
+        "es": "De 4 a 15 personas",
+        "en": "4 to 15 people"
+      },
+      "material": {
+        "es": "Un patio, un parque o una cancha. Nada más.",
+        "en": "A yard, a park or a court. Nothing else."
+      },
+      "recuerdo": {
+        "es": "Mi prima Chelo era la más rápida de la cuadra, y siempre se hacía la que no podía correr para que los chiquitos la alcanzaran. Cuando la tocaban, gritaba «¡Ay, me atraparon!» con una risa que se oía hasta la esquina.",
+        "en": "My cousin Chelo was the fastest on the block, and she always pretended she could not run so the little ones could catch her. When they tagged her, she would shout \"Oh, you got me!\" with a laugh you could hear at the corner."
+      },
+      "historia": null,
+      "preparacion": [
+        {
+          "es": "Pónganse de acuerdo en los límites del terreno: lo que está fuera no cuenta.",
+          "en": "Agree on the boundaries of the playing area: outside them does not count."
+        },
+        {
+          "es": "Escojan quién «las trae» con un «pares y nones» o un sorteo.",
+          "en": "Choose who is \"it\" with a round of \"pares y nones\" or a draw."
+        },
+        {
+          "es": "Acuerden un lugar «seguro», como un árbol o una pared, donde se pueda descansar unos segundos.",
+          "en": "Agree on a \"safe\" spot, such as a tree or a wall, where you can rest for a few seconds."
+        }
+      ],
+      "pasos": [
+        {
+          "es": "Quien las trae cuenta hasta 10 con los ojos cerrados mientras los demás se alejan.",
+          "en": "The one who is \"it\" counts to 10 with their eyes closed while the rest run away."
+        },
+        {
+          "es": "Después sale a perseguir a los demás con la mano lista para tocar.",
+          "en": "Then they chase the others with a hand ready to tag."
+        },
+        {
+          "es": "Quien toca a alguien le dice con voz clara «¡Las traes!» y esa persona es ahora quien persigue.",
+          "en": "Whoever tags someone says clearly \"You are it!\" and that person is now the chaser."
+        },
+        {
+          "es": "En el lugar seguro se puede descansar, pero solo contando hasta 5 en voz alta; luego hay que salir.",
+          "en": "You may rest at the safe spot, but only while counting to 5 out loud; then you must leave."
+        }
+      ],
+      "variantes": [
+        {
+          "nombre": {
+            "es": "Congelados",
+            "en": "Freeze tag"
+          },
+          "es": "A quien toca, se queda congelado como estatua. Lo liberan sus amigos tocándolo.",
+          "en": "Whoever is tagged freezes like a statue. Friends free them by tagging them."
+        },
+        {
+          "nombre": {
+            "es": "Las traes con la mano en el hombro",
+            "en": "Shoulder tag"
+          },
+          "es": "Si hay niños chiquitos, solo se vale tocar el hombro, y nunca empujar ni jalar.",
+          "en": "With little children, only a tap on the shoulder counts, and never pushing or pulling."
+        }
+      ],
+      "cuidado": {
+        "es": "Se toca, no se empuja ni se jala. Se corre lejos de calles con coches y de escaleras. Si alguien se cansa o se cae, el juego se detiene y se le acompaña.",
+        "en": "You tag, you do not push or pull. Run away from streets with cars and from stairs. If someone gets tired or falls, the game stops and they are looked after."
+      },
+      "modismos": {
+        "es": "En unos lugares se llama «las trais» y en otros tiene otro nombre. El nombre cambia, pero siempre es perseguir y reírse.",
+        "en": "In some places it is \"las trais\" and elsewhere it has another name. The name changes, but it is always chasing and laughing."
+      },
+      "juntos": {
+        "es": "Un buen truco: que quien las trae sea quien más ganas tenga de reír, no quien más rápido corra.",
+        "en": "A good trick: let whoever is \"it\" be the one who most wants to laugh, not the fastest runner."
+      }
+    }
+  ]
+}

@@ -538,3 +538,18 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - Al terminar los doce capítulos sale un cierre del viaje con el enlace a las recetas por ciudad.
 - No se tocó la lista de frases para grabar de Granma ni el guion del Abuelo (los PDF ya impresos no cambian): los capítulos nuevos se leen con la voz del teléfono hasta que se decida grabarlos.
 - Límites: nadie lo ha probado en un teléfono real, y los detalles de cada ciudad (lugares y ambiente) son descripciones generales hechas sin visita ni fuentes locales; conviene que alguien de cada lugar los lea antes de cantar victoria.
+
+## Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026)
+
+**Qué le pasó al dueño (iPhone, app en la pantalla de inicio):** las recetas por región salían vacías («Estoy juntando estas recetas…») y nunca le apareció el botón «Actualizar».
+
+**Causa (leída en el código, y reproducida en navegador con un paquete viejo; no se vio en un teléfono real):**
+1. Quien bajó el paquete «Recetas» antes de que existieran las recetas por región tiene `data/recetas.json` congelado en `granma-pkg-recetas-f1`. El service worker sirve los paquetes tal cual (para no mezclar versiones y para usarlos sin internet) y `descargar()` solo baja lo que falta, así que la copia vieja nunca se refrescaba, mientras `regiones.json` (del núcleo, que sí se actualiza) ya listaba recetas que esa copia no tenía.
+2. El aviso «Actualizar» solo salía si la versión nueva ya estaba instalada cuando la app empezaba a vigilar, o si llegaba el evento `updatefound` después. La app espera unos segundos antes de registrar el service worker; si la nueva se estaba instalando justo entonces, el evento ya había pasado y el aviso se perdía. En el iPhone la app casi nunca se cierra del todo, así que esa copia esperando no entraba nunca.
+
+**Qué se hizo (para que nadie más batalle):**
+- `scripts/build.mjs` marca en `data/paquetes.json` lo «vivo» de cada paquete (datos y páginas chicas) y su huella `datos`. La Biblia, el audio y los modelos de voz son de versión fija y nunca se vuelven a bajar solos.
+- `js/descargas.js` → `ponerAlDia()`: en cuanto la app abre con internet (y al volver a ella o cuando regresa la red), los paquetes que la persona YA había bajado y cuya huella cambió vuelven a traer solo lo vivo (≈1 MB en «Recetas»), lo guardan para usar sin internet y anotan la huella para no repetirlo. Si algo cambió y la persona está en regiones, recetas o historia, esa pantalla se vuelve a pintar; en una receta o una clase no se toca nada.
+- `js/actualizar.js`: se sigue a la versión nueva desde que empieza a instalarse (aunque el evento ya haya pasado), y al volver a la app se revisa de inmediato si ya hay una esperando y se busca otra.
+- Pruebas que fallan con el código anterior: `scripts/qa-paquete-viejo.mjs` (navegador real con service worker: paquete viejo → Sinaloa sin recetas → la app lo pone al día sola, queda completo sin internet; y el aviso en los dos casos perdidos) y `test/paquetes.test.mjs` (la huella corresponde al contenido real).
+- Límites: no se probó en un iPhone real ni contra granmasazon.app. Quien tenga una versión muy vieja necesita que la nueva entre una vez (abrir con internet, esperar unos segundos, cerrar la app del todo y volver a abrirla, o «Buscar actualización» en el Perfil); desde ahí los paquetes se ponen al día solos.

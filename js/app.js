@@ -3,7 +3,7 @@ import { estado, u, tgt, nat, vidas, rachaVigente, alCambiar, alAviso, Ln, guard
 import { $, esc } from './util.js';
 import { toast, confeti } from './fx.js';
 import { sonido } from './sound.js';
-import { SinDescargar } from './datos.js';
+import { SinDescargar, olvidarDatos } from './datos.js';
 import { pj } from './personajes.js';
 import { iniciarAnimaciones } from '../assets/animaciones/index.js';
 import { iniciarGlosario } from './glosario.js';
@@ -149,9 +149,13 @@ export const instalar = async () => { if (!promptInstalar) return false; promptI
 
 /* Service worker */
 // El service worker se registra hasta que la app ya abrió y pasaron unos segundos: así su instalación (70 archivos) nunca compite con la carga de la primera visita.
+// Paquetes ya bajados: se ponen al día solos (datos y páginas chicas). Si algo cambió, lo que se había leído se olvida y, si la persona está en una lista
+// (regiones, recetas, historia), se vuelve a pintar con lo nuevo; en una receta o una clase NO se toca nada para no hacerle perder el paso.
+const alPonerAlDia = (cambiados) => { if (!cambiados?.length) return; olvidarDatos(); if (['regiones', 'recetas', 'historia'].includes(rutaActual().base)) navegar(); };
+const ponerAlDia = () => import('./descargas.js').then((m) => m.ponerAlDia()).then(alPonerAlDia).catch(() => { /* sin red: se intenta la próxima vez */ });
 if ('serviceWorker' in navigator) {
   const registrar = () => setTimeout(() => navigator.serviceWorker.register('sw.js')
-    .then(() => navigator.serviceWorker.ready).then((reg) => { vigilarActualizaciones(reg); import('./recordatorios.js').then((m) => m.sincronizarRecordatorio()).catch(() => {}); if (estado().cuenta?.conectada) import('./cuenta.js').then((m) => m.sincronizar()).catch(() => {}); if (!navigator.serviceWorker.controller) setTimeout(() => reg.active?.postMessage('tomar-control'), 1500); })
+    .then(() => navigator.serviceWorker.ready).then((reg) => { vigilarActualizaciones(reg); ponerAlDia(); addEventListener('online', ponerAlDia); document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); }); import('./recordatorios.js').then((m) => m.sincronizarRecordatorio()).catch(() => {}); if (estado().cuenta?.conectada) import('./cuenta.js').then((m) => m.sincronizar()).catch(() => {}); if (!navigator.serviceWorker.controller) setTimeout(() => reg.active?.postMessage('tomar-control'), 1500); })
     .catch((e) => console.warn('SW', e)), 3000);
   if (document.readyState === 'complete') registrar(); else addEventListener('load', registrar);
 }

@@ -78,9 +78,31 @@ export async function descargar(p, { manual = false } = {}) {
   activos.delete(p.id);
   if (ctrl.signal.aborted) { emitir(p.id, { estado: 'pausa', msg: 'pausa' }); return; }
   if (fallo) { const sinRed = !navigator.onLine || /fetch|network|Failed|Load failed/i.test(String(fallo.message || fallo)); emitir(p.id, { estado: 'pausa', msg: sinRed ? 'corte' : 'error' }); if (sinRed) esperarInternet(p); return; }
-  marcas[p.id] = { bytes, ver: FMT, fecha: Date.now() }; guardarMarcas();
+  marcas[p.id] = { bytes, ver: FMT, datos: p.datos, fecha: Date.now() }; guardarMarcas();
   emitir(p.id, { estado: 'listo', hechos: p.archivos.length, bytes });
   pedirPersistencia();
+}
+/** Pone al día los datos (y páginas chicas) de los paquetes que la persona YA bajó. El service worker sirve esos paquetes tal cual, así que sin esto
+ *  una copia bajada hace días se queda vieja para siempre (las recetas nuevas no salían). Solo baja lo «vivo» (poco peso); la Biblia, el audio y los
+ *  modelos de voz no se tocan. Si falla la red se intenta otra vez después. Devuelve los ids de los paquetes que cambiaron. */
+export async function ponerAlDia() {
+  if (!hayCaches() || navigator.onLine === false) return [];
+  const cambiados = [];
+  for (const p of await listaPaquetes()) {
+    if (p.proximamente || !p.datos || !p.vivos?.length || marcas[p.id]?.datos === p.datos) continue;
+    if (activos.has(p.id) || !(await caches.has(nombreCache(p.id)))) continue;       // nunca lo bajó (o lo está bajando): nada que poner al día
+    const cache = await caches.open(nombreCache(p.id)); let bien = true;
+    const traer = async (ruta) => {
+      // La dirección lleva la huella para que el service worker no devuelva la copia vieja; se guarda con la dirección de siempre.
+      const res = await fetch(`${abs(ruta)}?datos=${p.datos}`, { cache: 'reload' }), tipo = res.headers.get('Content-Type') || 'application/octet-stream';
+      if (!res.ok || (/text\/html/.test(tipo) && !ruta.endsWith('.html'))) throw new Error('http ' + res.status);
+      await cache.put(abs(ruta), new Response(await res.blob(), { headers: { 'Content-Type': tipo } }));
+    };
+    for (let i = 0; i < p.vivos.length && bien; i += 6) { try { await Promise.all(p.vivos.slice(i, i + 6).map(traer)); } catch { bien = false; } }
+    if (!bien) continue;
+    marcas[p.id] = { ...(marcas[p.id] || {}), datos: p.datos }; guardarMarcas(); cambiados.push(p.id);
+  }
+  return cambiados;
 }
 export function pausar(id) { activos.get(id)?.ctrl.abort(); }
 const esperando = new Set();

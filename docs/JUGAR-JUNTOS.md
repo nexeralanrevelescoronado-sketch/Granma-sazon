@@ -21,7 +21,7 @@ al terminar cada etapa.
 | # | Qué trae | Estado |
 |---|---|---|
 | 1 | **Jugar juntos:** quiénes juegan, turnos, sorteo, marcador, cierre cálido de ronda, retos sin teléfono, preguntas para platicar, reglas de oro, invitaciones; registro de créditos; candado de símbolos patrios | Hecha |
-| 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo, las traes y rayolita (historia, qué se necesita, pasos, variantes y cómo se le dice en otros lados) | Pendiente |
+| 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo y las traes (recuerdo de Granma, qué se necesita, pasos, variantes, cuidados y modismos). **La rayolita queda en espera**: no se encontró ningún juego con ese nombre y no se inventa | Hecha (5 de 6) |
 | 3 | Rondas con letra, cómo se juegan y melodía propia validada compás por compás | Pendiente |
 | 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | Pendiente |
 | 5 | Sancho Panza y el muñeco original | Pendiente |
@@ -73,3 +73,18 @@ node scripts/servidor.mjs 8080     # y abre http://localhost:8080/#/juntos
 ```
 
 En el teléfono: Inicio → «Jugar juntos» → apunta dos apodos → «Siguiente turno», «Sortear», suma puntos y «Terminar la ronda».
+
+## Etapa 2: juegos de la calle (`#/juegos`)
+
+Cinco fichas en `scripts/datos/juegos-calle.json` → `data/juegos-calle.json` (viaja en el núcleo), pantalla `js/vistas/juegos.js`, entrada desde «Jugar juntos». Cada ficha trae: recuerdo de Granma (es parte del personaje, no se presenta como dato histórico), cuántos juegan y qué se necesita, un poco de historia **solo si está comprobada**, antes de empezar, pasos, variantes, cuidados, cómo le dicen en otros lugares y una idea para jugar juntos. El otro idioma se ve en un desplegable.
+
+Decisiones:
+- **Sin apuestas.** El reto del trompo («reto del ruedo») se juega sin apuestas ni golpes entre trompos; en las canicas cada quien se lleva sus mismas canicas. No se explica cómo se «ganan» juguetes de otros. Los retos con nombres de barrio (como los que el pedido llama «huevos») no se pudieron comprobar en ninguna fuente, así que la ficha solo dice que los barrios les dan sus propios nombres.
+- **Historia solo la comprobada.** Escondidillas, canicas y trompo llevan un dato general; bote pateado y las traes **no** llevan dato de origen (no hay fuente). El trompo dice que de dónde llegó el de México «se discute». Una prueba lo vigila.
+- **Modismos prudentes.** Solo los nombres que se comprobaron; para el resto la ficha dice «si en tu barrio le dicen otra cosa, esa es la buena».
+- **La rayolita no se inventó.** La búsqueda solo encontró la rayuela (avioncito). Hace falta que el dueño diga qué juego es antes de escribirla y de hacer el minijuego de la etapa 4.
+
+### Fuentes de la historia
+- Escondidillas: Britannica («hide-and-seek game» y «apodidraskinda»): el escondite parece equivaler a la *apodidraskinda*, descrita por el escritor griego Julio Pólux en el siglo II. No se afirma que sea su origen directo.
+- Trompo: fuentes de divulgación (México Desconocido, Aztecajalisco, UANL) coinciden en que es antiquísimo y se contradicen sobre cómo llegó a México; la ficha solo dice lo primero y que se discute lo segundo. Pendiente: confirmar con una fuente académica o de museo.
+- Canicas: fuentes de divulgación coinciden en bolitas de barro y piedra del antiguo Egipto y Roma; no se repite ningún detalle suelto (tumbas, emperadores). Pendiente: una fuente académica.

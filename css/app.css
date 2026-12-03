@@ -538,6 +538,11 @@ a.modo{text-decoration:none;color:inherit}
 .jj-final li{border:2px solid transparent}.jj-final li.gana{border-color:var(--olla)}
 .jj-mesa .centro .pj{margin:0 auto 6px}
 .jj-final strong{font-variant-numeric:tabular-nums}
+.jc-ficha h3,.jc-otro h3{margin:1.1rem 0 .3rem;font-size:1.05rem;color:var(--terra-osc)}
+.jc-ficha ol,.jc-ficha ul,.jc-otro ol,.jc-otro ul{margin:.2rem 0;padding-left:1.25rem}
+.jc-ficha li,.jc-otro li{margin:.3rem 0}
+.jc-datos{display:flex;flex-wrap:wrap;gap:6px}
+.jc-otro summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 .jj-juegos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .jj-juego{display:grid;gap:2px;align-content:start;min-height:64px;padding:12px;border-radius:14px;border:2px solid var(--linea);background:var(--crema);color:var(--cafe);text-decoration:none;transition:transform .12s var(--ease-out)}
 .jj-juego:active{transform:scale(.98)}

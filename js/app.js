@@ -20,6 +20,7 @@ const rutas = {
   receta: () => import('./vistas/receta.js'),
   pelicula: () => import('./vistas/pelicula.js'),
   juntos: () => import('./vistas/juntos.js'),
+  juegos: () => import('./vistas/juegos.js'),
   regiones: () => import('./vistas/regiones.js'),
   loteria: () => import('./vistas/loteria.js'),
   consejos: () => import('./vistas/consejos.js'),

@@ -312,15 +312,21 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   const tierraG = new Uint8Array(N), estG = new Uint8Array(N), dMar = new Float32Array(N), bordeG = new Uint8Array(N);
   rasterizar(mapa, tierraG, estG);
   distanciaAlMar(tierraG, dMar);
-  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
-    const c = j * NX + i; let b = 0;
-    for (let dz = -1; dz <= 1 && !b; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const x = i + dx, z = j + dz;
-      if (x < 0 || z < 0 || x >= NX || z >= NZ) { b = 1; break; }
-      if (estG[z * NX + x] !== estG[c]) { b = 1; break; }
+  const calcularBorde = () => {
+    for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+      const c = j * NX + i; let b = 0;
+      for (let dz = -1; dz <= 1 && !b; dz++) for (let dx = -1; dx <= 1; dx++) {
+        const x = i + dx, z = j + dz;
+        if (x < 0 || z < 0 || x >= NX || z >= NZ) { b = 1; break; }
+        if (estG[z * NX + x] !== estG[c]) { b = 1; break; }
+      }
+      bordeG[c] = b;
     }
-    bordeG[c] = b;
-  }
+  };
+  calcularBorde();
+  // plataformas: un disco de tierra junto al emblema de las paradas que quedan en un islote tan chico que no hay dónde pararse a su lado
+  // (Cozumel). El emblema dibuja su propia base redonda sobre el mar, así que el disco coincide con lo que se ve.
+  const plataformas = [];
   // anillos con su caja envolvente (para la prueba exacta en las celdas de orilla)
   const anillos = [];
   mapa.estados.forEach((e, ie) => {
@@ -336,11 +342,17 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     return -1;
   };
   /** Índice del estado en ese punto (−1 = mar): la celda si está lejos de toda orilla, la prueba exacta si no. */
-  const estadoIdx = (x, z) => {
+  const estadoBase = (x, z) => {
     if (!(x === x) || !(z === z)) return -1;
     const c = celdaDe(x, z);
     if (c < 0) return -1;
     return bordeG[c] ? estadoExacto(x, z) : estG[c] - 1;
+  };
+  const estadoIdx = (x, z) => {
+    const e = estadoBase(x, z);
+    if (e >= 0 || !plataformas.length) return e;
+    for (const q of plataformas) if ((x - q.x) * (x - q.x) + (z - q.z) * (z - q.z) <= q.r * q.r) return q.ie;
+    return -1;
   };
   const alturaDeIdx = (ie) => (ie < 0 ? NIVEL_MAR : infoDe(mapa.estados[ie].id).h);
   const hCelda = new Float32Array(N);
@@ -367,11 +379,6 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     },
   };
   const { tierra: tierraEn, altura: alturaEn } = terrenoBase;
-
-  // --- componentes de tierra
-  const { comp, tam } = componentes(tierraG);
-  let principal = 0;
-  tam.forEach((t, i) => { if (t > tam[principal]) principal = i; });
 
   /** Celda de tierra más cercana al punto (dentro de `radio` unidades), con preferencia por `comp` si se da. -1 si no hay. */
   function tierraCercana(x, z, radio = 6) {
@@ -419,6 +426,35 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     if (desvio > 1e-6) anclajes.push({ id: p.id, desvio: Math.round(desvio * 100) / 100 });
     colocadas.push({ id: p.id, x, z });
   }
+
+  // --- plataformas junto a los emblemas que no tienen tierra a su alrededor (se agregan a la máscara y se recalcula lo que depende de ella)
+  {
+    const RIM = RADIO_PARADA * 0.92, anillo = [[0, 1], [0.7071, 0.7071], [-0.7071, 0.7071], [1, 0], [-1, 0], [0.7071, -0.7071], [-0.7071, -0.7071], [0, -1]];
+    for (const q of colocadas) {
+      let k = 0;
+      for (const [dx, dz] of anillo) if (tierraEn(q.x + dx * RIM, q.z + dz * RIM)) k++;
+      const ie = estadoIdx(q.x, q.z);
+      if (k < 3 && ie >= 0) plataformas.push({ id: q.id, x: q.x, z: q.z, r: RADIO_PARADA, ie });
+    }
+    if (plataformas.length) {
+      for (const q of plataformas) {
+        const i0 = Math.max(0, Math.floor((q.x - q.r - OX) / C)), i1 = Math.min(NX - 1, Math.floor((q.x + q.r - OX) / C));
+        const j0 = Math.max(0, Math.floor((q.z - q.r - OZ) / C)), j1 = Math.min(NZ - 1, Math.floor((q.z + q.r - OZ) / C));
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const c = j * NX + i;
+          if (tierraG[c] || Math.hypot(OX + (i + 0.5) * C - q.x, OZ + (j + 0.5) * C - q.z) > q.r) continue;
+          tierraG[c] = 1; estG[c] = q.ie + 1; hCelda[c] = infoDe(mapa.estados[q.ie].id).h;
+        }
+      }
+      distanciaAlMar(tierraG, dMar);
+      calcularBorde();
+    }
+  }
+
+  // --- componentes de tierra
+  const { comp, tam } = componentes(tierraG);
+  let principal = 0;
+  tam.forEach((t, i) => { if (t > tam[principal]) principal = i; });
 
   // --- transbordadores (extremos en tierra) y cruces automáticos para las islas con parada
   const enlaces = [];

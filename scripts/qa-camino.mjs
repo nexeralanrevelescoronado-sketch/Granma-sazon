@@ -486,9 +486,9 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
     const dist = (s, x, y) => { const sx = s.bx - s.ax, sy = s.by - s.ay, l2 = sx * sx + sy * sy, t = l2 > 1e-6 ? Math.min(1, Math.max(0, ((x - s.ax) * sx + (y - s.ay) * sy) / l2)) : 0; return Math.hypot(x - (s.ax + sx * t), y - (s.ay + sy * t)); };
     for (const s of segs) {
       const x = (s.ax + s.bx) / 2, y = (s.ay + s.by) / 2 + 8;
-      if (!s.vis || x < 40 || x > W - 40 || y < 200 || y > 450) continue;
+      if (!s.vis || x < 40 || x > W - 40 || y < 120 || y > 600) continue;
       if (aqui && Math.hypot(s.p.x - aqui.x, s.p.z - aqui.z) < 4) continue; // no el lugar donde ya está parado el monito
-      if (segs.some((o) => o !== s && o.vis && dist(o, x, y) < 60)) continue; // que otro emblema no quede tan cerca como para ganarle el toque
+      if (segs.some((o) => o !== s && o.vis && dist(o, x, y) < 25)) continue; // el toque cae a ~8 px de su emblema: otro a menos de 25 px podría ganarle
       const e = document.elementFromPoint(cm.left + x, cm.top + y); // la zona del toque debe ser el lienzo (no una etiqueta ni un botón)
       if (e === lienzo) cand.push({ id: s.id, x: cm.left + x, y: cm.top + y, d: Math.hypot(x - W / 2, y - H / 2) });
     }

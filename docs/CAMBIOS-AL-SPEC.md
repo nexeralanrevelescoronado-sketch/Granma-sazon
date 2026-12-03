@@ -528,3 +528,13 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - Mientras suena la melodía, el renglón que toca se resalta (fondo cálido y una barrita terracota a la izquierda); pasa renglón por renglón, da la vuelta con la melodía y se quita al parar, al salir o al ocultar la app. La traducción debajo de cada renglón se queda dentro del mismo resalte.
 - Se sincroniza con el reloj del audio y con los mismos compases que la melodía. No anima nada ni mueve la letra de lugar; con «reducir movimiento» se ve igual.
 - Pruebas: `test/rondas.test.mjs` (los tramos suman toda la vuelta en las nueve rondas) y `scripts/qa-rondas.mjs` (navegador real).
+
+## Historia 4: Granma viaja por México (dic 2026)
+
+- **12 capítulos nuevos (19 a 30)**, uno por ciudad o zona de «Recetas por ciudad», cada uno con su receta: Tlaquepaque (torta ahogada), el lago de Chapala (jericalla), Torreón (discada), Sinaloa (aguachile de camarón cocido), Monterrey (cabrito al horno) y Linares (glorias), Puebla (cemitas), Oaxaca (tlayudas y mole negro), Ciudad de México (tacos al pastor), Zacatecas (asado de boda) y Durango (caldillo). Es la cuarta historia del mapa (`#/historia/4`); fuente: `scripts/datos/historia4.json`.
+- **Granma cuenta cómo probó cada platillo**, cómo fue la gente de cada lugar y qué tiene de especial (el lago, el centro de Tlaquepaque, el Cerro de la Silla, el zócalo de Oaxaca, la cantera rosa de Zacatecas…). **Nadie roba nada**: ella pregunta, prueba y aprende, y quien cocina le enseña. Así lo pidió el dueño y encaja con las reglas de contenido.
+- Cada capítulo trae lo de siempre: relato bilingüe de 5 párrafos, 8 palabras nuevas, ejemplos por interés, palabras propias por interés y consejo; todos pasan el validador de `contenido-granma` sin errores ni avisos. Los datos de lugares son generales y conocidos; nada de fechas ni leyendas sin comprobar (la leyenda de cada platillo sigue en su ficha, marcada).
+- **Las recetas ya traían cantidades exactas y para cuántas personas**; ahora se dice con claridad: «Para unas 6 personas» en la ficha, y «para 6 personas» en las listas.
+- Al terminar los doce capítulos sale un cierre del viaje con el enlace a las recetas por ciudad.
+- No se tocó la lista de frases para grabar de Granma ni el guion del Abuelo (los PDF ya impresos no cambian): los capítulos nuevos se leen con la voz del teléfono hasta que se decida grabarlos.
+- Límites: nadie lo ha probado en un teléfono real, y los detalles de cada ciudad (lugares y ambiente) son descripciones generales hechas sin visita ni fuentes locales; conviene que alguien de cada lugar los lea antes de cantar victoria.

@@ -1,13 +1,13 @@
-// Mapa de capítulos. #/historia = Historia 1 (la vida de Granma); #/historia/2 = Granma a los 25; #/historia/3 = las fiestas de su familia.
+// Mapa de capítulos. #/historia = Historia 1 (la vida de Granma); #/historia/2 = Granma a los 25; #/historia/3 = las fiestas de su familia; #/historia/4 = su viaje por México.
 import { estado, u, Ln, Lt } from '../state.js';
 import { historiaN, historias, numeroDe, mapaDe } from '../datos.js';
 import { pj } from '../personajes.js';
 import { esc } from '../util.js';
 
-const PJ = { 1: 'contento', 2: 'carinosa', 3: 'aplaudiendo' };
+const PJ = { 1: 'contento', 2: 'carinosa', 3: 'aplaudiendo', 4: 'contenta' };
 
 export async function montar(main, { args = [] } = {}) {
-  const S = estado(), n = [2, 3].includes(+args[0]) ? +args[0] : 1, h = await historiaN(n), dos = !!h.sobria;
+  const S = estado(), n = [2, 3, 4].includes(+args[0]) ? +args[0] : 1, h = await historiaN(n), dos = !!h.sobria;
   const hechos = h.capitulos.filter((c) => S.caps[c.id]?.hecho).length, todos = hechos === h.capitulos.length, primero = h.capitulos[0].id;
   // Las otras historias se asoman en tarjetas, con su título completo para que cada quien sepa a qué entra.
   let otra = ''; try { otra = (await historias()).filter((o) => o.id !== h.id).map((o) => { const k = o.capitulos.filter((c) => S.caps[c.id]?.hecho).length;
@@ -22,6 +22,7 @@ export async function montar(main, { args = [] } = {}) {
         <div class="info"><h2 style="font-size:1rem;margin:0">${u('Prueba', 'Quiz')} ${num}</h2><p class="muted" style="margin:0">${pr ? `${'⭐'.repeat(pr.estrellas)}${'☆'.repeat(3 - pr.estrellas)} · ${Math.round(pr.mejor * 100)}%` : u('Lo aprendido hasta aquí, en español y en inglés', 'What you learned so far, in Spanish and English')}</p></div></li>`; })() : ''}`;
     }).join('')}</ol>
     ${todos && n === 1 ? `<div class="tarjeta verde mt2"><h2>🏆 ${u('¡Terminaste la historia!', 'You finished the story!')}</h2><p>${u('Tu Constancia Granma está lista.', 'Your Granma Certificate is ready.')}</p><a class="btn olla" href="#/perfil">${u('Ver mi constancia', 'See my certificate')}</a></div>` : ''}
+    ${todos && n === 4 ? `<div class="tarjeta verde mt2"><h2>🧳 ${u('¡Terminaste el viaje de Granma por México!', 'You finished Granma\'s trip through Mexico!')}</h2><p>${u('Ya probaste, con ella, un platillo de cada ciudad. Ahora cocínalos en casa, mijo.', 'You tasted, with her, a dish from every city. Now cook them at home, mijo.')}</p><a class="btn olla" href="#/regiones">${u('Ver las recetas por ciudad', 'See the recipes by city')}</a></div>` : ''}
     ${todos && n === 3 ? `<div class="tarjeta verde mt2"><h2>🎉 ${u('¡Terminaste las fiestas de Granma!', 'You finished Granma\'s celebrations!')}</h2><p>${u('Ahora te toca a ti poner la mesa, mijo. Las recetas te esperan.', 'Now it is your turn to set the table, mijo. The recipes are waiting.')}</p><a class="btn olla" href="#/recetas">${u('Ver las recetas', 'See the recipes')}</a></div>` : ''}
     ${todos && dos ? `<div class="tarjeta verde mt2"><h2>${u('Gracias por escuchar mi historia', 'Thank you for listening to my story')}</h2><p>${u('Si un día quieres, mijo, aquí está la Biblia para leerla con calma.', 'If one day you want to, mijo, the Bible is here to read calmly.')}</p><a class="btn sec" href="#/biblia">${u('Abrir la Biblia', 'Open the Bible')}</a></div>` : ''}
     ${otra}`;

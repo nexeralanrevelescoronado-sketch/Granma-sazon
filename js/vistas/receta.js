@@ -78,7 +78,7 @@ export async function montar(main, { args }) {
     main.innerHTML = `<p><a class="volver" href="${args[1] ? `#/regiones/${esc(args[1])}` : '#/recetas'}">← ${args[1] ? u('Regresar', 'Back') : u('Recetas', 'Recipes')}</a></p>
       <div class="dialogo">${pj('granma', 'contento', { ancho: 100, clase: 'anim-flota' })}<div class="globo"><h1 style="font-size:1.35rem;margin:0" lang="${L}">${esc(r.nombre[L])}</h1><p class="muted" lang="${otro}">${esc(r.nombre[otro])}</p><p lang="${L}">${esc(r.resumen[L])}</p></div></div>
       <div class="fila"><div class="interruptor" role="group" aria-label="${u('Idioma de la receta', 'Recipe language')}"><button data-l="es" aria-pressed="${L === 'es'}">Español</button><button data-l="en" aria-pressed="${L === 'en'}">English</button></div>
-        <span class="muted">⏱ ${r.tiempoPrep} + ${r.tiempoCoccion} min · 🍽 ${r.porciones}</span></div>
+        <span class="muted">⏱ ${r.tiempoPrep} + ${r.tiempoCoccion} min · 🍽 ${u(`Para unas ${r.porciones} personas`, `Serves about ${r.porciones}`)}</span></div>
       <div class="tarjeta crema2 mt"><strong>⚠ ${u('Ojo', 'Careful')}:</strong> <span lang="${L}">${esc(r.nota[L])}</span></div>
       ${historiaHTML(r, L, otro)}
       ${r.cuento ? `<section class="tarjeta cuento-granma" aria-labelledby="h-cuento"><span class="etiqueta">📖 ${L === 'es' ? 'Cuento de Granma: lo inventó para ti' : 'Granma\'s tale: she made it up for you'}</span>

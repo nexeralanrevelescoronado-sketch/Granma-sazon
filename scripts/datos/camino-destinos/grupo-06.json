@@ -1,0 +1,402 @@
+[
+  {
+    "id": "bernal",
+    "intro": {
+      "es": "Mijo, en Bernal hay una roca enorme que parece haber crecido en medio del pueblo: la Peña. Las casitas se juntan a sus pies y en las calles venden dulces de leche. Ven, caminemos despacito por la plaza.",
+      "en": "Dear, in Bernal there is a huge rock that seems to have grown right in the middle of town: the Peña. Little houses gather at its feet and the streets sell milk candies. Come, let's stroll slowly through the plaza."
+    },
+    "dato": {
+      "es": "La Peña de Bernal mide unos 433 metros de alto y es el corazón de un volcán muy antiguo.",
+      "en": "The Peña de Bernal is about 433 meters tall and is the heart of a very ancient volcano."
+    },
+    "comer": [
+      {
+        "id": "dulces-de-leche-bernal",
+        "nombre": { "es": "Dulces de leche", "en": "Milk candies (dulces de leche)" },
+        "receta": null,
+        "que": { "es": "Dulces suaves hechos con leche cocida y azúcar, que se compran en los puestos de Bernal.", "en": "Soft candies made with cooked milk and sugar, sold at the stalls of Bernal." },
+        "emoji": "🍬"
+      },
+      {
+        "id": "gorditas-de-migajas-bernal",
+        "nombre": { "es": "Gorditas de migajas", "en": "Gorditas de migajas" },
+        "receta": null,
+        "que": { "es": "Gorditas de maíz quebrado, rellenas de queso o de migajas (trocitos de carnitas); se comen en las calles del pueblo.", "en": "Cracked-corn gorditas filled with cheese or migajas (little bits of carnitas); eaten on the town's streets." },
+        "emoji": "🫓"
+      },
+      {
+        "id": "esquites-bernal",
+        "nombre": { "es": "Esquites", "en": "Esquites (corn in a cup)" },
+        "receta": "esquites",
+        "que": { "es": "Granitos de elote cocidos en caldo, servidos en vaso con limón, queso y chile.", "en": "Corn kernels cooked in broth, served in a cup with lime, cheese and chile." },
+        "emoji": "🌽"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "queretano",
+        "sig": { "es": "Persona de Querétaro, el estado donde está Bernal.", "en": "A person from Querétaro, the state where Bernal is." },
+        "uso": { "es": "Se dice «queretano» para un hombre y «queretana» para una mujer.", "en": "People say «queretano» for a man and «queretana» for a woman." },
+        "ejemplo": { "es": "Mi amigo queretano me llevó a conocer la plaza.", "en": "My friend from Querétaro took me to see the plaza." },
+        "alcance": "local"
+      },
+      {
+        "frase": "la Peña",
+        "sig": { "es": "La gran roca de Bernal, que se ve desde todo el pueblo.", "en": "The great rock of Bernal, which can be seen from all over town." },
+        "uso": { "es": "Así le dice la gente para ubicarse o para invitar a subir.", "en": "That is how people refer to it to say where something is or to invite others to climb." },
+        "ejemplo": { "es": "Mañana temprano subimos hasta la Peña.", "en": "Tomorrow morning we are climbing up the Peña." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Sierra Gorda",
+        "sig": { "es": "La zona de montañas del norte de Querétaro, con bosques y cañones.", "en": "The mountain area of northern Querétaro, with forests and canyons." },
+        "uso": { "es": "Se nombra para hablar de esa región y de su reserva natural.", "en": "It is named to talk about that region and its nature reserve." },
+        "ejemplo": { "es": "En la Sierra Gorda hay bosques muy bonitos.", "en": "In the Sierra Gorda there are very pretty forests." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "pena-de-bernal",
+        "nombre": { "es": "Peña de Bernal", "en": "Peña de Bernal" },
+        "tipo": "formacion",
+        "desc": { "es": "Monolito gigante de roca, centro de un volcán antiguo; hay un sendero para subir hasta cierta altura.", "en": "A giant rock monolith, the core of an ancient volcano; a trail climbs up to a certain height." },
+        "emoji": "🪨"
+      },
+      {
+        "id": "reserva-de-la-biosfera-sierra-gorda",
+        "nombre": { "es": "Reserva de la Biosfera Sierra Gorda", "en": "Sierra Gorda Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Área natural protegida desde 1997 en el norte de Querétaro; la Peña de Bernal se conoce como su puerta.", "en": "A protected natural area since 1997 in northern Querétaro; the Peña de Bernal is known as its gateway." },
+        "emoji": "🌲"
+      },
+      {
+        "id": "canon-del-rio-moctezuma",
+        "nombre": { "es": "Cañón del Río Moctezuma", "en": "Moctezuma River Canyon" },
+        "tipo": "canon",
+        "desc": { "es": "Cañón hondo del río Moctezuma, entre Querétaro e Hidalgo, con paredes que alcanzan cientos de metros de alto, en la Sierra Gorda.", "en": "A deep canyon of the Moctezuma River, between Querétaro and Hidalgo, with walls hundreds of meters high, in the Sierra Gorda." },
+        "emoji": "🏞️"
+      }
+    ]
+  },
+  {
+    "id": "xilitla",
+    "intro": {
+      "es": "Mijo, Xilitla está en la Huasteca, entre montañas verdes donde llueve muchísimo. Allí hay un jardín de esculturas escondido entre cascadas y selva. Ponte tu sombrerito, que vamos a pasear.",
+      "en": "Dear, Xilitla is in the Huasteca, among green mountains where it rains a great deal. There is a sculpture garden hidden among waterfalls and jungle. Put on your little hat, we are going for a walk."
+    },
+    "dato": {
+      "es": "Xilitla recibe más de 2,500 milímetros de lluvia al año y es uno de los lugares más lluviosos de México.",
+      "en": "Xilitla gets more than 2,500 millimeters of rain a year and is one of the rainiest places in Mexico."
+    },
+    "comer": [
+      {
+        "id": "zacahuil-xilitla",
+        "nombre": { "es": "Zacahuil", "en": "Zacahuil (giant tamale)" },
+        "receta": null,
+        "que": { "es": "Tamal gigante envuelto en hojas de plátano, con carne de cerdo de un lado y de pollo del otro.", "en": "A giant tamale wrapped in banana leaves, with pork on one side and chicken on the other." },
+        "emoji": "🫔"
+      },
+      {
+        "id": "cafe-de-xilitla",
+        "nombre": { "es": "Café de la zona", "en": "Local coffee" },
+        "receta": null,
+        "que": { "es": "Café cultivado en las montañas de Xilitla, donde cada agosto hay una feria del café.", "en": "Coffee grown in the mountains of Xilitla, where there is a coffee fair every August." },
+        "emoji": "☕"
+      },
+      {
+        "id": "jugo-de-naranja-xilitla",
+        "nombre": { "es": "Jugo de naranja", "en": "Orange juice" },
+        "receta": null,
+        "que": { "es": "Jugo de naranjas de la región, que es de lo que más se cultiva; se toma recién exprimido.", "en": "Juice from oranges of the area, one of its main crops; best freshly squeezed." },
+        "emoji": "🍊"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "huapango",
+        "sig": { "es": "Música y baile de la Huasteca, con violín, jarana y voz muy aguda.", "en": "Music and dance of the Huasteca, with violin, jarana and a very high singing voice." },
+        "uso": { "es": "También se le dice «son huasteco»; se escucha en las fiestas de la región.", "en": "It is also called «son huasteco»; it is heard at festivals in the region." },
+        "ejemplo": { "es": "En la fiesta bailamos un huapango toda la tarde.", "en": "At the party we danced a huapango all afternoon." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "Teenek",
+        "sig": { "es": "Nombre con el que se llama a sí mismo el pueblo huasteco.", "en": "The name the Huastec people call themselves." },
+        "uso": { "es": "Se usa para hablar de su lengua y su cultura en la Huasteca.", "en": "It is used to talk about their language and culture in the Huasteca." },
+        "ejemplo": { "es": "La maestra nos habló del pueblo Teenek y su lengua.", "en": "The teacher told us about the Teenek people and their language." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "zacahuil",
+        "sig": { "es": "Tamal enorme típico de la Huasteca, que alcanza para muchas personas.", "en": "A huge tamale typical of the Huasteca, enough for many people." },
+        "uso": { "es": "Se pide en los mercados y se come en reuniones de familia.", "en": "It is ordered at markets and eaten at family gatherings." },
+        "ejemplo": { "es": "Comimos zacahuil entre toda la familia.", "en": "We shared a zacahuil among the whole family." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascada-de-tamul",
+        "nombre": { "es": "Cascada de Tamul", "en": "Tamul Waterfall" },
+        "tipo": "cascada",
+        "desc": { "es": "Caída de 105 metros, la más alta de San Luis Potosí, que cae al río Tampaón entre paredes verdes.", "en": "A 105-meter drop, the tallest in San Luis Potosí, falling into the Tampaón River between green walls." },
+        "emoji": "💦"
+      },
+      {
+        "id": "sotano-de-las-golondrinas",
+        "nombre": { "es": "Sótano de las Golondrinas", "en": "Cave of Swallows" },
+        "tipo": "cueva",
+        "desc": { "es": "Enorme pozo abierto en la montaña, en Aquismón, donde vuelan bandadas de vencejos y pericos al amanecer.", "en": "A huge open pit in the mountain, in Aquismón, where flocks of swifts and parakeets fly at dawn." },
+        "emoji": "🕳️"
+      },
+      {
+        "id": "cerro-la-silleta-xilitla",
+        "nombre": { "es": "La Silleta", "en": "La Silleta" },
+        "tipo": "cerro",
+        "desc": { "es": "Cerro con forma de dedo pulgar que se ve al oeste de Xilitla, rodeado de campo y neblina.", "en": "A thumb-shaped hill seen west of Xilitla, surrounded by countryside and mist." },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "tolantongo",
+    "intro": {
+      "es": "Mijo, Tolantongo es un rinconcito del Valle del Mezquital donde sale agua tibia de la montaña y baja formando ríos y pozas. Es de esos lugares para respirar hondo y descansar. Ven, que el agua nos espera.",
+      "en": "Dear, Tolantongo is a little corner of the Mezquital Valley where thermal water flows out of the mountain and runs down into rivers and pools. It is a place to breathe deeply and rest. Come, the water is waiting for us."
+    },
+    "dato": {
+      "es": "Las Grutas de Tolantongo están en el municipio de Cardonal, Hidalgo, y tienen cuevas, un río de agua tibia y pozas.",
+      "en": "The Tolantongo Caves are in the municipality of Cardonal, Hidalgo, and have caves, a river of thermal water and pools."
+    },
+    "comer": [
+      {
+        "id": "barbacoa-de-borrego-tolantongo",
+        "nombre": { "es": "Barbacoa de borrego", "en": "Lamb barbacoa" },
+        "receta": "barbacoa-borrego-hidalgo",
+        "que": { "es": "Carne tiernita cocida muchas horas con hojas de maguey, que se come en tacos con salsa.", "en": "Tender meat cooked for many hours with maguey leaves, eaten in tacos with salsa." },
+        "emoji": "🌮"
+      },
+      {
+        "id": "pastes-tolantongo",
+        "nombre": { "es": "Pastes", "en": "Pastes (Hidalgo pasties)" },
+        "receta": null,
+        "que": { "es": "Empanadas de masa de trigo rellenas de papa con carne u otros guisos; son un platillo de Hidalgo.", "en": "Wheat-dough pasties filled with potato and meat or other stews; a dish of Hidalgo." },
+        "emoji": "🥟"
+      },
+      {
+        "id": "mixiotes-tolantongo",
+        "nombre": { "es": "Mixiotes", "en": "Mixiotes" },
+        "receta": null,
+        "que": { "es": "Carne con chiles y hierbas, envuelta en paquetitos y cocida al vapor hasta quedar suave.", "en": "Meat with chiles and herbs, wrapped in little packets and steamed until soft." },
+        "emoji": "🍖"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "hidalguense",
+        "sig": { "es": "Persona del estado de Hidalgo.", "en": "A person from the state of Hidalgo." },
+        "uso": { "es": "Se dice «hidalguense» para hombres y mujeres.", "en": "People say «hidalguense» for both men and women." },
+        "ejemplo": { "es": "Una familia hidalguense nos invitó a comer.", "en": "A family from Hidalgo invited us to eat." },
+        "alcance": "local"
+      },
+      {
+        "frase": "paste",
+        "sig": { "es": "Empanada de masa rellena, platillo típico de Hidalgo.", "en": "A filled dough pie, a typical dish of Hidalgo." },
+        "uso": { "es": "Se pide en panaderías y puestos de Hidalgo; va muy bien con un cafecito caliente.", "en": "It is ordered at bakeries and stalls in Hidalgo, and goes well with a hot coffee." },
+        "ejemplo": { "es": "Mi tía me compró un paste de papa con carne.", "en": "My aunt bought me a potato and meat paste." },
+        "alcance": "local"
+      },
+      {
+        "frase": "mixiote",
+        "sig": { "es": "Carne cocida en paquetito, antes envuelta en la piel del maguey.", "en": "Meat cooked in a little packet, traditionally wrapped in maguey skin." },
+        "uso": { "es": "Se oye en el centro de México cuando se habla de este guiso de fiesta.", "en": "It is heard in central Mexico when talking about this festive stew." },
+        "ejemplo": { "es": "El domingo comimos mixiote con tortillas calientitas.", "en": "On Sunday we ate mixiote with hot tortillas." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "grutas-de-tolantongo",
+        "nombre": { "es": "Grutas de Tolantongo", "en": "Tolantongo Caves" },
+        "tipo": "termales",
+        "desc": { "es": "Cuevas, túnel y río de agua tibia entre paredes de roca, en el municipio de Cardonal.", "en": "Caves, a tunnel and a river of thermal water between rock walls, in the municipality of Cardonal." },
+        "emoji": "♨️"
+      },
+      {
+        "id": "prismas-basalticos-de-santa-maria-regla",
+        "nombre": { "es": "Prismas Basálticos de Santa María Regla", "en": "Basaltic Prisms of Santa María Regla" },
+        "tipo": "formacion",
+        "desc": { "es": "Columnas de roca de 30 a 50 metros de alto en una barranca con cascadas, cerca de Huasca de Ocampo.", "en": "Rock columns 30 to 50 meters tall in a ravine with waterfalls, near Huasca de Ocampo." },
+        "emoji": "🪨"
+      },
+      {
+        "id": "reserva-barranca-de-metztitlan",
+        "nombre": { "es": "Reserva de la Biosfera Barranca de Metztitlán", "en": "Barranca de Metztitlán Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Barranca honda y angosta del río Metztitlán, protegida como reserva desde el año 2000.", "en": "A deep, narrow canyon of the Metztitlán River, protected as a reserve since 2000." },
+        "emoji": "🌵"
+      }
+    ]
+  },
+  {
+    "id": "cuetzalan",
+    "intro": {
+      "es": "Mijo, Cuetzalan está en lo alto de la sierra de Puebla, donde llueve mucho y las nubes se asoman entre los cerros. Alrededor hay cafetales y cascadas, y en el centro un mercadito muy animado. Ven, que te invito un cafecito caliente.",
+      "en": "Dear, Cuetzalan sits high in the mountains of Puebla, where it rains a lot and clouds peek between the hills. Around it there are coffee farms and waterfalls, and in the center a lively little market. Come, I will treat you to a hot coffee."
+    },
+    "dato": {
+      "es": "Cuetzalan fue nombrado Pueblo Mágico en 2002 y su radio comunitaria transmite en náhuatl y totonaco.",
+      "en": "Cuetzalan was named a Pueblo Mágico in 2002 and its community radio broadcasts in Nahuatl and Totonac."
+    },
+    "comer": [
+      {
+        "id": "acamayas-cuetzalan",
+        "nombre": { "es": "Acamayas al mojo de ajo", "en": "Garlic river prawns (acamayas)" },
+        "receta": null,
+        "que": { "es": "Langostinos de río, grandes, guisados en mantequilla con ajo; son el platillo más conocido del pueblo.", "en": "Big river prawns sautéed in butter with garlic; the best-known dish of the town." },
+        "emoji": "🦐"
+      },
+      {
+        "id": "tlayoyos-cuetzalan",
+        "nombre": { "es": "Tlayoyos", "en": "Tlayoyos (stuffed corn tortillas)" },
+        "receta": null,
+        "que": { "es": "Tortillas gruesas de maíz rellenas de pasta de haba o frijol, cocidas en comal.", "en": "Thick corn tortillas filled with fava bean or bean paste, cooked on a comal." },
+        "emoji": "🫓"
+      },
+      {
+        "id": "cafe-de-la-sierra-cuetzalan",
+        "nombre": { "es": "Café de la sierra", "en": "Mountain coffee" },
+        "receta": null,
+        "que": { "es": "Café cultivado a la sombra de otros árboles en la Sierra Norte; se toma recién hecho y caliente.", "en": "Coffee grown in the shade of other trees in the Sierra Norte; served freshly made and hot." },
+        "emoji": "☕"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "acamaya",
+        "sig": { "es": "Langostino de río, de cuerpo grande y pinzas largas.", "en": "A river prawn with a big body and long claws." },
+        "uso": { "es": "Se oye en las sierras y los ríos de Puebla y Veracruz cuando se habla de este platillo.", "en": "It is heard in the mountains and rivers of Puebla and Veracruz when talking about this dish." },
+        "ejemplo": { "es": "En el mercado pedimos una acamaya al mojo de ajo.", "en": "At the market we ordered an acamaya with garlic." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "tlayoyo",
+        "sig": { "es": "Tortilla gruesa de maíz rellena de pasta de haba o frijol.", "en": "A thick corn tortilla filled with fava bean or bean paste." },
+        "uso": { "es": "Se pide en los mercados y puestos de la Sierra Norte de Puebla.", "en": "It is ordered at the markets and stalls of the Sierra Norte of Puebla." },
+        "ejemplo": { "es": "Desayuné un tlayoyo con salsa verde.", "en": "I had a tlayoyo with green salsa for breakfast." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "tianguis",
+        "sig": { "es": "Mercado al aire libre donde se juntan vendedores a ofrecer sus productos.", "en": "An open-air market where sellers gather to offer their goods." },
+        "uso": { "es": "Palabra de origen náhuatl que se oye en todo México para los mercados de plaza.", "en": "A word of Nahuatl origin heard all over Mexico for plaza markets." },
+        "ejemplo": { "es": "El domingo fuimos al tianguis a comprar fruta.", "en": "On Sunday we went to the tianguis to buy fruit." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascada-las-brisas",
+        "nombre": { "es": "Cascada Las Brisas", "en": "Las Brisas Waterfall" },
+        "tipo": "cascada",
+        "desc": { "es": "Cascada de unos 17 metros rodeada de selva, a unos 15 o 20 minutos del pueblo en vehículo; la más conocida de Cuetzalan.", "en": "A waterfall about 17 meters tall, surrounded by jungle, some 15 to 20 minutes from town by vehicle; the best known in Cuetzalan." },
+        "emoji": "💦"
+      },
+      {
+        "id": "grutas-de-atepolihui",
+        "nombre": { "es": "Grutas de Atepolihui", "en": "Atepolihui Caves" },
+        "tipo": "cueva",
+        "desc": { "es": "Cuevas de la zona, parte de la red de cavernas que hay bajo las montañas de Cuetzalan.", "en": "Caves of the area, part of the network of caverns beneath the mountains of Cuetzalan." },
+        "emoji": "🕳️"
+      },
+      {
+        "id": "sierra-norte-de-puebla",
+        "nombre": { "es": "Sierra Norte de Puebla", "en": "Sierra Norte de Puebla" },
+        "tipo": "sierra",
+        "desc": { "es": "Región de montañas verdes y neblina, de las más lluviosas de México, con cafetales a la sombra.", "en": "A region of green mountains and mist, one of the rainiest in Mexico, with shade-grown coffee farms." },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "papantla",
+    "intro": {
+      "es": "Mijo, Papantla es la tierra de la vainilla, esa vainita que le da su olor rico a los postres. Aquí vive mucha gente totonaca, y se baila la danza de los Voladores. Ven, que hay muchas cosas bonitas por ver.",
+      "en": "Dear, Papantla is the land of vanilla, that little pod that gives desserts their lovely smell. Many Totonac families live here, and the Voladores dance is performed. Come, there are so many pretty things to see."
+    },
+    "dato": {
+      "es": "La danza de los Voladores fue reconocida por la UNESCO en 2009 como patrimonio cultural inmaterial.",
+      "en": "UNESCO recognized the Voladores dance in 2009 as intangible cultural heritage."
+    },
+    "comer": [
+      {
+        "id": "zacahuil-papantla",
+        "nombre": { "es": "Zacahuil", "en": "Zacahuil (giant tamale)" },
+        "receta": null,
+        "que": { "es": "Tamal enorme de masa y carne con chiles, cocido en hojas de plátano para compartir en familia.", "en": "An enormous tamale of dough and meat with chiles, cooked in banana leaves to share with the family." },
+        "emoji": "🫔"
+      },
+      {
+        "id": "bocoles-papantla",
+        "nombre": { "es": "Bocoles", "en": "Bocoles (stuffed corn cakes)" },
+        "receta": null,
+        "que": { "es": "Gorditas de maíz rellenas con diferentes guisos y cocidas en comal.", "en": "Corn gorditas stuffed with different fillings and cooked on a comal." },
+        "emoji": "🫓"
+      },
+      {
+        "id": "frijoles-en-alchuchut-papantla",
+        "nombre": { "es": "Frijoles en alchuchut", "en": "Beans in alchuchut" },
+        "receta": null,
+        "que": { "es": "Platillo de frijoles de la cocina totonaca de Papantla, guisados al estilo de la región.", "en": "A bean dish from the Totonac cooking of Papantla, prepared in the regional style." },
+        "emoji": "🫘"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "papanteco",
+        "sig": { "es": "Persona de Papantla, Veracruz.", "en": "A person from Papantla, Veracruz." },
+        "uso": { "es": "Se dice «papanteco» para un hombre y «papanteca» para una mujer.", "en": "People say «papanteco» for a man and «papanteca» for a woman." },
+        "ejemplo": { "es": "Un papanteco me enseñó cómo se cuida la vainilla.", "en": "A man from Papantla showed me how vanilla is cared for." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Voladores",
+        "sig": { "es": "Danza ritual en la que cuatro personas bajan girando desde un palo muy alto.", "en": "A ritual dance in which four people spin down from a very tall pole." },
+        "uso": { "es": "Se nombra así a la danza y a quienes la hacen; es muy asociada con Papantla.", "en": "The dance and the people who perform it are called this; it is strongly linked to Papantla." },
+        "ejemplo": { "es": "Mira cómo giran los Voladores desde lo alto.", "en": "Look how the Voladores spin from up high." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "totonaco",
+        "sig": { "es": "Del pueblo originario de Veracruz y Puebla; también es el nombre de su lengua.", "en": "Of the native people of Veracruz and Puebla; also the name of their language." },
+        "uso": { "es": "Se dice «totonaco» o «totonaca»; es muy común oírlo en Papantla.", "en": "People say «totonaco» or «totonaca»; it is very common to hear it in Papantla." },
+        "ejemplo": { "es": "Mi vecina habla totonaco con su abuelita.", "en": "My neighbor speaks Totonac with her grandma." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "playa-de-tecolutla",
+        "nombre": { "es": "Playa de Tecolutla", "en": "Tecolutla Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa del Golfo de México junto a la desembocadura del río Tecolutla, en el municipio vecino de Papantla.", "en": "A Gulf of Mexico beach beside the mouth of the Tecolutla River, in the municipality next to Papantla." },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "estero-del-silencio",
+        "nombre": { "es": "Estero del Silencio", "en": "Estero del Silencio" },
+        "tipo": "humedal",
+        "desc": { "es": "Estero con manglares y canales cerca de Tecolutla, tranquilo para pasear en lancha y mirar aves.", "en": "An estuary with mangroves and channels near Tecolutla, calm for boat rides and watching birds." },
+        "emoji": "🌿"
+      },
+      {
+        "id": "playa-chichinit",
+        "nombre": { "es": "Playa Chichinit", "en": "Chichinit Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa en la costa del municipio de Papantla, parte de sus unos 17 kilómetros de arena casi virgen.", "en": "A beach on the coast of the municipality of Papantla, part of its roughly 17 kilometers of mostly virgin sand." },
+        "emoji": "🌊"
+      }
+    ]
+  }
+]

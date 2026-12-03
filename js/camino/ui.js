@@ -59,9 +59,10 @@ export function posicionPerilla(dx, dy, radio) {
 }
 /** Pasa la entrada de PANTALLA (x a la derecha, y hacia abajo; «arriba» = adelante) a ejes de MUNDO (x este, z sur) según el rumbo de la cámara.
  *  Con `yaw` 0 la cámara mira al norte (−z): arriba = −z. Mismo largo que la entrada. */
-export function entradaAMundo(v, yaw = 0) {
+export function entradaAMundo(v, yaw = 0, salida = { x: 0, z: 0 }) {
   const ix = num(v && v.x), iy = num(v && v.y), c = Math.cos(num(yaw)), s = Math.sin(num(yaw));
-  return { x: cero(ix * c - iy * s), z: cero(ix * s + iy * c) };
+  salida.x = cero(ix * c - iy * s); salida.z = cero(ix * s + iy * c);
+  return salida;
 }
 
 const TECLAS = { arrowleft: 'izq', a: 'izq', arrowright: 'der', d: 'der', arrowup: 'arr', w: 'arr', arrowdown: 'aba', s: 'aba' };
@@ -70,12 +71,14 @@ export function teclaDireccion(e) {
   const k = String((e && e.key) ?? '').toLowerCase();
   return Object.prototype.hasOwnProperty.call(TECLAS, k) ? TECLAS[k] : null;
 }
-/** Vector de pantalla de las direcciones apretadas (Set o arreglo). Opuestas se cancelan; la diagonal no corre más rápido. */
-export function vectorTeclas(abajo) {
+/** Vector de pantalla de las direcciones apretadas (Set o arreglo). Opuestas se cancelan; la diagonal no corre más rápido.
+ *  `salida` (opcional) se reescribe en vez de crear un objeto nuevo: así el bucle de cada cuadro no reserva memoria. */
+export function vectorTeclas(abajo, salida = { x: 0, y: 0 }) {
   const tiene = (k) => (!abajo ? false : typeof abajo.has === 'function' ? abajo.has(k) : Array.isArray(abajo) && abajo.includes(k));
   let x = (tiene('der') ? 1 : 0) - (tiene('izq') ? 1 : 0), y = (tiene('aba') ? 1 : 0) - (tiene('arr') ? 1 : 0);
   if (x && y) { x *= Math.SQRT1_2; y *= Math.SQRT1_2; }
-  return { x, y };
+  salida.x = x; salida.y = y;
+  return salida;
 }
 
 /** Km redondeados para decirlos con «~»: de cerca exactos, de lejos de 5 en 5 o de 10 en 10. 0 = «ya casi llegas»; null si no se sabe. */
@@ -343,7 +346,7 @@ const FOCO = 'a[href],button:not([disabled]),input:not([disabled]),select:not([d
 /**
  * @param contenedor  la raíz del juego (`.cm`): ahí dentro vive la escena; este módulo agrega el HUD, las hojas, la región viva y el fundido
  * @param o { juego, camino, mundo, mapa, S, escena: () => escenaActual, escenaEl, alMapa(bool), alLigero(bool), alViajar(id) → bool, hablar, confeti, sonido, guardar }
- * @returns { destruir, anunciar, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena }
+ * @returns { destruir, anunciar, avisar, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena, alternarMapa, irCaminando, llegarEnCamion }
  */
 export function montarUI(contenedor, o = {}) {
   const { juego, camino, mundo, mapa, S } = o;
@@ -391,8 +394,8 @@ export function montarUI(contenedor, o = {}) {
     </div>
     <div class="cm-rumbo" data-r="rumbo" hidden><span class="cm-rumbo-t" data-r="rumbo-t"></span><button type="button" class="cm-btn cm-icono cm-chico" data-a="cancelar" aria-label="${esc(u('Cancelar el rumbo', 'Cancel the route'))}"><span aria-hidden="true">✕</span></button></div>
     <div class="cm-aviso" data-r="aviso" hidden></div>
-    <button type="button" class="cm-btn cm-entrar" data-a="entrar" hidden></button>
     <div class="cm-bajo">
+      <button type="button" class="cm-btn cm-entrar" data-a="entrar" hidden></button>
       <div class="cm-joy" data-r="joy" aria-hidden="true"><div class="cm-joy-perilla" data-r="perilla"></div></div>
       <p class="cm-teclas" aria-hidden="true">${esc(u('Flechas o W A S D para caminar', 'Arrow keys or W A S D to walk'))}</p>
       <div class="cm-acciones">
@@ -476,10 +479,11 @@ export function montarUI(contenedor, o = {}) {
   escuchar(win, 'blur', () => abajo.clear());
 
   /** Entrada de PANTALLA (x derecha, y abajo, −1..1): el joystick si hay dedo; si no, las teclas. Con una hoja abierta no se camina. */
+  const ent = { x: 0, y: 0 };   // se reescribe en cada cuadro (el bucle no reserva memoria)
   function entradaPantalla() {
-    if (hoja) return { x: 0, y: 0 };
-    if (joy.activo && (joy.x || joy.y)) return { x: joy.x, y: joy.y };
-    return vectorTeclas(abajo);
+    if (hoja) { ent.x = 0; ent.y = 0; return ent; }
+    if (joy.activo && (joy.x || joy.y)) { ent.x = joy.x; ent.y = joy.y; return ent; }
+    return vectorTeclas(abajo, ent);
   }
   const hojaAbierta = () => !!hoja;
 
@@ -545,7 +549,7 @@ export function montarUI(contenedor, o = {}) {
     const e = escena();
     if (e && typeof e.reservar === 'function') e.reservar({});
     if (devolverFoco) {
-      const donde = opener && opener.isConnected && opener.offsetParent !== null && !opener.hidden ? opener : R.sig;
+      const donde = opener && opener.isConnected && contenedor.contains(opener) && opener.offsetParent !== null && !opener.hidden ? opener : R.sig;
       despues(() => enfocarEl(donde), 0);
     }
     opener = null;
@@ -575,7 +579,8 @@ export function montarUI(contenedor, o = {}) {
     return `<div class="cm-granma">
       <span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span>
       <div class="cm-globo"><span class="cm-quien">Granma</span>
-        <p class="cm-intro">${bilHTML(p.intro)}</p>
+        <p class="cm-intro cm-clamp" data-r="intro">${bilHTML(p.intro)}</p>
+        <button type="button" class="cm-btn cm-sec cm-mas" data-a="mas" aria-expanded="false" hidden>${esc(u('Leer más', 'Read more'))}</button>
         ${p.dato ? `<p class="cm-dato"><span aria-hidden="true">💡</span> ${bilHTML(p.dato)}</p>` : ''}
         <button type="button" class="cm-btn cm-sec cm-escuchar" data-a="intro"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar a Granma', 'Listen to Granma'))}</button>
       </div></div>`;
@@ -695,6 +700,9 @@ export function montarUI(contenedor, o = {}) {
     else html = htmlFinMision(p, P.mision);
     cuerpo.innerHTML = html;
     cuerpo.scrollTop = 0;
+    // en teléfono la intro se recorta a unas líneas: el botón «Leer más» solo aparece si de verdad hay más que leer
+    const intro = cuerpo.querySelector('[data-r="intro"]'), mas = cuerpo.querySelector('[data-a="mas"]');
+    if (intro && mas && intro.scrollHeight > intro.clientHeight + 2) mas.hidden = false;
     // al cambiar de pantalla dentro de la hoja el foco va al título de la sección (o al primer botón), no se pierde en el aire
     const t = cuerpo.querySelector('h3, .cm-volver, .cm-prog');
     if (t) { t.setAttribute('tabindex', '-1'); enfocarEl(t); }
@@ -888,12 +896,13 @@ export function montarUI(contenedor, o = {}) {
       <button type="button" class="cm-btn cm-sec" data-a="lista-destinos"><span aria-hidden="true">☰</span> ${esc(u('Volver a la lista', 'Back to the list'))}</button>
       <button type="button" class="cm-btn cm-icono cm-sec" data-a="cerrar-previa" aria-label="${esc(u('Cerrar la vista previa', 'Close the preview'))}"><span aria-hidden="true">✕</span></button></div>`;
     hud.appendChild(el);
+    hud.classList.add('cm-con-previa');
     vistaPrevia = { el, id };
     el.addEventListener('click', (ev) => clicEn(ev));
     anunciar(u(`Mostrando ${t.ciudad} en el mapa`, `Showing ${t.ciudad} on the map`));
     despues(() => enfocarEl(el.querySelector('[data-a="caminar"]')), 0);
   }
-  function ocultarVistaPrevia() { if (vistaPrevia && vistaPrevia.el) vistaPrevia.el.remove(); vistaPrevia = null; }
+  function ocultarVistaPrevia() { if (vistaPrevia && vistaPrevia.el) vistaPrevia.el.remove(); vistaPrevia = null; hud.classList.remove('cm-con-previa'); }
   function cerrarVistaPrevia({ limpiarResalte = true } = {}) {
     ocultarVistaPrevia();
     const e = escena();
@@ -995,6 +1004,7 @@ export function montarUI(contenedor, o = {}) {
       case 'lista-destinos': ocultarVistaPrevia(); { const e = escena(); if (e && typeof e.salir === 'function') e.salir(); } abrirDestinos(); break;
       case 'voz': decir(b.dataset.texto, b.dataset.idioma); break;
       case 'intro': if (P) decir(Lt(P.parada.intro), idiomaAprende()); break;
+      case 'mas': { const t = hoja && hoja.el.querySelector('[data-r="intro"]'); if (t) { const abierto = t.classList.toggle('cm-clamp') === false; b.setAttribute('aria-expanded', String(abierto)); b.textContent = abierto ? u('Leer menos', 'Read less') : u('Leer más', 'Read more'); } break; }
       case 'mision': iniciarMision(b.dataset.m); break;
       case 'empezar': if (P && P.sesion && P.sesion.total) { P.fase = 'preguntas'; P.retro = ''; pintarPostal(); } else if (P) terminarMision(); break;
       case 'volver': if (P) { P.vista = 'lista'; pintarPostal(); } break;
@@ -1155,7 +1165,13 @@ export function montarUI(contenedor, o = {}) {
     R.ligero.setAttribute('aria-pressed', String(!hay3d || !!cam().ligero));
     R.ligero.title = bloqueado ? u('Tu teléfono usa el mapa plano', 'Your phone uses the flat map') : u('Modo ligero (mapa plano, gasta menos batería)', 'Light mode (flat map, uses less battery)');
     hud.dataset.escena = tipo;
-    if (mapaActivo) { const e = escena(); if (e && typeof e.modoMapa === 'function') e.modoMapa(true); }
+    const e = escena();
+    if (!e) return;
+    // la escena nueva (al cambiar de 3D a plano o al revés) retoma lo que estaba abierto: el mapa completo, el lugar de la postal y el espacio que tapa la hoja
+    if (mapaActivo && typeof e.modoMapa === 'function') e.modoMapa(true);
+    else if (P && P.id && typeof e.entrar === 'function') e.entrar(P.id);
+    else if (vistaPrevia && typeof e.enfocar === 'function') e.enfocar(vistaPrevia.id);
+    reservarEscena();
   }
 
   function destruir() {
@@ -1172,5 +1188,5 @@ export function montarUI(contenedor, o = {}) {
     hoja = null; P = null; V = null; vistaPrevia = null;
   }
 
-  return { destruir, anunciar, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena, alternarMapa, irCaminando, llegarEnCamion };
+  return { destruir, anunciar, avisar: avisoAmable, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena, alternarMapa, irCaminando, llegarEnCamion };
 }

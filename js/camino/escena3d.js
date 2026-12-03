@@ -72,6 +72,7 @@ const CSS = `
 @media (prefers-reduced-motion:no-preference){
   .cm3d-et{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
   .cm3d-caja{transition:transform 200ms cubic-bezier(.23,1,.32,1),background-color 160ms ease}
+  .cm3d-et:active .cm3d-caja{transition-duration:120ms}
 }
 @media (hover:hover) and (pointer:fine){.cm3d-et:hover .cm3d-caja{transform:scale(1.06)}.cm3d-res:hover .cm3d-caja{transform:scale(1.18)}}
 .cm3d-et:active .cm3d-caja{transform:scale(.96)}

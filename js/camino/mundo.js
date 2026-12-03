@@ -836,3 +836,33 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     cruces: enlaces.map((e) => ({ id: e.id, a: [centroX(e.a), centroZ(e.a)], b: [centroX(e.b), centroZ(e.b)] })),
   };
 }
+
+// ------------------------------------------------------------------ el mundo en memoria (para no rehacerlo cada vez que se entra)
+// Armar el mundo tarda ~0,2 s en una computadora y cerca de 1 s en un teléfono modesto. Como no cambia mientras no cambien sus datos, se
+// guarda el último: volver a entrar al camino lo reutiliza (solo se recalculan cielo, luz y niebla para la hora de ese momento). Vive nada
+// más en la memoria de la pestaña; unos minutos después de que nadie lo usa se suelta, para no ocupar memoria de más en teléfonos chicos.
+const VIDA_MEMORIA_MS = 3 * 60 * 1000;
+let enMemoria = null, usosMemoria = 0, relojMemoria = 0;
+const pararReloj = () => { if (relojMemoria) { clearTimeout(relojMemoria); relojMemoria = 0; } };
+/**
+ * Como `crearMundo`, pero reutiliza el mundo ya armado si `mapa` y `camino` son LOS MISMOS objetos (los que da js/datos.js, que no se
+ * modifican). Cada llamada cuenta un uso: quien lo pide llama a `soltarMundo()` al salir.
+ * Devuelve una copia superficial con el ambiente de `hora`: las mallas, el terreno y las paradas se comparten (son de solo lectura).
+ */
+export function mundoEnMemoria({ mapa, camino, hora = 12 } = {}) {
+  if (!enMemoria || enMemoria.mapa !== mapa || enMemoria.camino !== camino) enMemoria = { mapa, camino, mundo: crearMundo({ mapa, camino, hora }) };
+  usosMemoria++; pararReloj();
+  const a = ambienteDe(hora);
+  return { ...enMemoria.mundo, hora: a.hora, cielo: a.cielo, luz: a.luz, niebla: a.niebla };
+}
+/** Quien pidió el mundo ya no lo usa. Cuando nadie lo usa, se suelta al cabo de `ms` (0 = ya). */
+export function soltarMundo(ms = VIDA_MEMORIA_MS) {
+  usosMemoria = Math.max(0, usosMemoria - 1);
+  if (usosMemoria > 0) return;
+  pararReloj();
+  if (!(ms > 0)) { enMemoria = null; return; }
+  relojMemoria = setTimeout(() => { relojMemoria = 0; if (usosMemoria <= 0) enMemoria = null; }, ms);
+  if (relojMemoria && typeof relojMemoria.unref === 'function') relojMemoria.unref(); // en pruebas de Node no deja el proceso abierto
+}
+/** Solo para pruebas: ¿hay un mundo guardado? */
+export const hayMundoEnMemoria = () => !!enMemoria;

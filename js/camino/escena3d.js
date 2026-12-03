@@ -25,6 +25,7 @@
 import { m4, clamp } from './mates.js';
 import { crearRenderer, mallaSombra } from './render.js';
 import { crearCamara, proyectarConMatriz } from './camara.js';
+import { crearRitmo, crearGobernador } from './ritmo.js';
 import { unir, transformar, teñir, toro, cilindro } from './mallas.js';
 import { u } from '../state.js';
 import { ajustarZonasTactiles } from './plano.js';
@@ -43,6 +44,8 @@ const K_MONO_MAX = 3.2;      // cuánto puede crecer el monito para cumplirlo (m
 const PX_YO = 26;            // por debajo de este alto el monito se ve diminuto: sale la marca «tú estás aquí»
 const YAW_LADO = 1.2;        // rad (~69°): al enfocar un lugar donde está el monito, la cámara lo mira desde este ángulo y el monito no tapa el emblema
 const DT_MAX = 0.05;
+const UMBRAL_ACTIVIDAD = 1e-4; // un cambio menor que esto entre dos cuadros (la cola de un resorte de la cámara) no cuenta como movimiento
+let recordada = null;          // { n, tope, techo }: la calidad que aguantó este aparato en la última visita (memoria de la sesión, no se guarda)
 const MS_LENTO = 24, SEG_LENTO = 1.6;   // cuadros > 24 ms sostenidos durante este tiempo bajan la calidad un escalón
 const ESPERA_CONTEXTO = 3000;           // si el contexto perdido no vuelve en 3 s se avisa para pasar al plano
 const ID_ESTILO = 'cm3d-estilo';
@@ -340,6 +343,31 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
   // ---------------------------------------------------------------- tamaño, visibilidad y bucle
   let W = 0, H = 0, forzar = true, ultMarco = 0;
+
+  // ---------------------------------------------------------------- calidad adaptable
+  // El gobernador (ritmo.js) baja un escalón con cuadros lentos sostenidos y prueba a subir cuando todo va holgado. Lo aprendido se recuerda
+  // mientras la app siga abierta (solo en memoria, nada se guarda): al volver a entrar no se repite el tropiezo del principio.
+  const calidadAuto = op.calidadAuto !== false;
+  const techoCal = ligero ? 1 : 2;
+  const gob = crearGobernador({ techo: techoCal, piso: 0, msLento: MS_LENTO, segLento: SEG_LENTO, recordado: calidadAuto && recordada && recordada.techo === techoCal ? recordada : null });
+  let nivelCal = gob.nivel, ahorro = gob.ahorro, emaDib = 0;
+  if (nivelCal !== 2) r.calidad(nivelCal);
+  function medirCarga(d) {
+    if (!calidadAuto) return;
+    const cambio = gob.medir(d);
+    if (!cambio) return;
+    const nv = gob.nivel;
+    if (nv !== nivelCal) { nivelCal = nv; r.calidad(nivelCal); }
+    ahorro = gob.ahorro; forzar = true;
+  }
+
+  // ---------------------------------------------------------------- ritmo de dibujo (tope de cuadros por segundo)
+  // Con actividad (dedo, teclas, monito o cámara en movimiento) ~60 cuadros/s aunque la pantalla sea de 120; en reposo ~30.
+  const ritmo = crearRitmo();
+  let tsCuadro = ahora(), ultRaf = 0, medirSiguiente = false;
+  const despertar = () => ritmo.despertar(ahora());
+  for (const tipo of ['pointerdown', 'keydown', 'wheel', 'touchstart']) escuchar(doc, tipo, despertar, { capture: true, passive: true });
+
   function medir() {
     const rect = contenedor.getBoundingClientRect();
     const w = Math.floor(rect.width), h = Math.floor(rect.height);
@@ -359,7 +387,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   if (mql && typeof mql.addEventListener === 'function') escuchar(mql, 'change', () => fijarReducir(reducirOp || mql.matches));
   const hayCuadroUtil = () => !destruido && !pausado && !doc.hidden && enPantalla && W > 0 && H > 0 && !r.perdido();
   function evaluar() {
-    if (hayCuadroUtil()) { if (!raf) { ultTs = 0; raf = requestAnimationFrame(cuadro); } }
+    if (hayCuadroUtil()) { if (!raf) { ultTs = 0; ultRaf = 0; medirSiguiente = false; ritmo.reiniciar(); gob.respiro(0.6); raf = requestAnimationFrame(cuadro); } }
     else if (raf) { cancelAnimationFrame(raf); raf = 0; }
   }
 
@@ -387,15 +415,6 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   }) : () => {};
   sobras.push(() => { try { quitarEvento(); } catch { /* ya no está */ } if (raf) cancelAnimationFrame(raf); raf = 0; });
 
-  // ---------------------------------------------------------------- calidad adaptable
-  let nivelCal = ligero ? 1 : 2, emaDt = 0, lentoAcum = 0, enfriar = 0, ahorro = false;
-  const calidadAuto = op.calidadAuto !== false;
-  if (ligero) r.calidad(1);
-  function bajarCalidad() {
-    if (nivelCal > 0) { nivelCal--; r.calidad(nivelCal); } else ahorro = true;
-    lentoAcum = 0; enfriar = 2.5; forzar = true;
-  }
-
   // ---------------------------------------------------------------- piezas del cuadro (memoria de trabajo: nada se reserva por cuadro)
   const pool = [], objetos = [];
   let nPool = 0;
@@ -412,7 +431,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const orden = new Int16Array(Math.max(1, NP)), rx0 = new Float32Array(Math.max(1, NP)), ry0 = new Float32Array(Math.max(1, NP)), rx1 = new Float32Array(Math.max(1, NP)), ry1 = new Float32Array(Math.max(1, NP));
   const firma = new Float64Array(48);
   const firmaPrev = new Float64Array(48);
-  const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0 };
+  const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0, saltados: 0 };
 
   function ponerModo(e, modo) {
     if (e.modo === modo) return;
@@ -500,15 +519,20 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
     // --- ¿cambió algo? Con «reducir» nada se mueve solo: un cuadro igual al anterior no se vuelve a dibujar.
     const sal = saludoHasta > relojEv || enPostal, cel = celebrarHasta > relojEv;
-    if (reducir) {
+    // La misma firma dice si hay actividad (algo se movió de verdad): entonces se dibuja a ritmo completo; si no, al de reposo.
+    {
       let k = 0;
       for (let i = 0; i < 16; i++) firma[k++] = V[i];
       for (let i = 0; i < 16; i++) firma[k++] = Ps[i];
       firma[k++] = jx; firma[k++] = jz; firma[k++] = rumboS; firma[k++] = vel; firma[k++] = asoma; firma[k++] = versionRes; firma[k++] = versionCintas;
       firma[k++] = sal ? 1 : 0; firma[k++] = cel ? 1 : 0; firma[k++] = W; firma[k++] = H; firma[k++] = cercaId ? 1 : 0; firma[k++] = nivelCal; firma[k++] = sel ? 1 : 0;
-      let igual = !forzar;
-      for (let i = 0; igual && i < k; i++) if (firma[i] !== firmaPrev[i]) igual = false;
-      if (igual) { est.omitidos++; return; }
+      let igual = !forzar, movido = false;
+      for (let i = 0; i < k; i++) {
+        const d = firma[i] - firmaPrev[i];
+        if (d !== 0) { igual = false; if (d > UMBRAL_ACTIVIDAD || d < -UMBRAL_ACTIVIDAD) { movido = true; break; } }
+      }
+      if (movido || moviendo || cel || (sal && !enPostal)) ritmo.despertar(tsCuadro);
+      if (reducir && igual) { est.omitidos++; return; }
       firmaPrev.set(firma);
     }
     forzar = false;
@@ -593,15 +617,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     } else if (marcaYo.style.display !== 'none') marcaYo.style.display = 'none';
 
     // --- calidad adaptable: cuadros lentos de forma sostenida bajan la resolución y, al final, el antialias
+    // --- lo que tardó en salir este cuadro se mide en el siguiente cuadro del navegador (ver `cuadro`): de ahí sale la calidad adaptable
     est.cpu = ahora() - D0;
-    if (dtReal > 0 && dtReal < 0.25) {
-      emaDt = emaDt ? emaDt * 0.9 + dtReal * 0.1 : dtReal;
-      est.fps = 1 / emaDt;
-      if (!calidadAuto) lentoAcum = 0;
-      else if (enfriar > 0) enfriar -= dt;
-      else if (emaDt * 1000 > MS_LENTO) { lentoAcum += dtReal; if (lentoAcum > SEG_LENTO) bajarCalidad(); }
-      else lentoAcum = Math.max(0, lentoAcum - dtReal);
-    }
+    medirSiguiente = true;
+    if (dtReal > 0 && dtReal < 0.25) { emaDib = emaDib ? emaDib * 0.9 + dtReal * 0.1 : dtReal; est.fps = 1 / emaDib; }
     est.nivel = nivelCal;
   }
 
@@ -667,11 +686,18 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     raf = 0;
     if (!hayCuadroUtil()) return;
     raf = requestAnimationFrame(cuadro);
+    // calidad adaptable: el tiempo entre un cuadro dibujado y el siguiente aviso del navegador es lo que tardó en salir
+    const dRaf = ultRaf ? (ts - ultRaf) / 1000 : 0;
+    ultRaf = ts;
+    if (medirSiguiente) { medirSiguiente = false; medirCarga(dRaf); }
+    // tope de cuadros: si todavía no toca (reposo a ~30, actividad a ~60), este aviso se deja pasar sin hacer nada
+    if (!ritmo.toca(ts, forzar)) { est.saltados++; return; }
     if (!ultTs) ultTs = ts;
     const dtReal = (ts - ultTs) / 1000;
     ultTs = ts;
     const dt = clamp(dtReal, 0, DT_MAX);
     tTotal += dt;
+    tsCuadro = ts;
     try { dibujarCuadro(dtReal, dt); fallos = 0; }
     catch (err) {
       try { console.warn('escena3d: error en el cuadro', err); } catch { /* sin consola */ }
@@ -742,6 +768,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   function destruir() {
     if (destruido) return;
     destruido = true;
+    if (calidadAuto) recordada = { ...gob.recordar(), techo: techoCal };
     if (raf) cancelAnimationFrame(raf);
     raf = 0; clearTimeout(temporizadorContexto);
     try { quitarEvento(); } catch { /* ya no está */ }
@@ -774,8 +801,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     yaw: () => camara.yaw(),
     modo: () => camara.modo,
     hora(h) { const a = mundo.ambiente ? mundo.ambiente(h) : null; if (a) { fijarAmbiente(a); forzar = true; } },
-    calidad(n) { nivelCal = clamp(Math.round(fin(n, 2)), 0, 2); r.calidad(nivelCal); forzar = true; },
-    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, cpu: est.cpu || 0, ahorro }),
+    calidad(n) { gob.fijar(clamp(Math.round(fin(n, 2)), 0, techoCal)); nivelCal = gob.nivel; ahorro = gob.ahorro; r.calidad(nivelCal); forzar = true; },
+    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope }),
     renderer: r,
     destruir,
   };

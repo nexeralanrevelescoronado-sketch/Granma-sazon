@@ -541,6 +541,52 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
   await ctx.close();
 }
 
+console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, reposo a ~30 y el mundo en memoria al volver a entrar');
+{
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, deviceScaleFactor: 1 });
+  await ctx.route('**/js/vistas/camino.js', async (route) => { // gancho de prueba: la escena queda a la mano para leer sus estadísticas
+    const r = await route.fetch(); const t = (await r.text()).replace('nueva = await montarEscena(', 'nueva = window.__ESC = await montarEscena(').replace('const mundo = mundoEnMemoria(', 'window.__tM = performance.now(); const mundo = window.__MUNDO = mundoEnMemoria(');
+    await route.fulfill({ response: r, body: t }); });
+  const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push('16 pageerror: ' + e.message));
+  await pg.addInitScript(INIT);
+  await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(3000);
+  await pg.evaluate(() => document.querySelector('.cm-hoja [data-a="cerrar"]')?.click()); await dormir(1500);
+  const est = () => pg.evaluate(() => ({ ...window.__ESC.estadisticas(), t: performance.now() }));
+  const hz = await pg.evaluate(() => new Promise((res) => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 > 1500) res(n / ((performance.now() - t0) / 1000)); else requestAnimationFrame(f); }; requestAnimationFrame(f); }));
+  // 16a) en reposo (nadie toca nada): ~30 cuadros por segundo como mucho, aunque el navegador avise más seguido
+  const q0 = await est(); await dormir(3000); const q1 = await est();
+  const fpsReposo = (q1.cuadros - q0.cuadros) / ((q1.t - q0.t) / 1000);
+  ok(q1.activo === false, '16a. sin tocar nada, la escena está en reposo');
+  ok(fpsReposo <= 33.5 && fpsReposo > 3, `16a. en reposo dibuja ${fpsReposo.toFixed(1)} cuadros/s (el navegador avisa ${hz.toFixed(0)} veces por segundo)`);
+  if (hz > 40) ok(q1.saltados - q0.saltados > 10, `16a. y deja pasar avisos del navegador sin dibujar (${q1.saltados - q0.saltados} en 3 s)`);
+  else aviso(`este contenedor sin GPU solo da ${hz.toFixed(0)} avisos por segundo: no se puede ver el tope de 60 ni los avisos saltados`);
+  // 16b) al caminar hacia un lugar hay actividad: ritmo completo y el monito avanza
+  const lejos = await pg.evaluate(() => { const j = window.__MUNDO.paradas, s = window.__MUNDO.spawn; return j.map((p) => ({ id: p.id, d: Math.hypot(p.x - s.x, p.z - s.z) })).filter((p) => p.d > 12 && p.d < 40).sort((m, n) => m.d - n.d)[0]?.id || null; });
+  await pg.evaluate((id) => { location.hash = '#/camino/' + id; }, lejos); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2500);
+  const w0 = await est(); await dormir(2500); const w1 = await est();
+  const fpsCamina = (w1.cuadros - w0.cuadros) / ((w1.t - w0.t) / 1000);
+  ok(w1.activo === true, `16b. caminando hacia «${lejos}» la escena está activa`);
+  ok(fpsCamina >= fpsReposo - 2, `16b. y dibuja al menos como en reposo (${fpsCamina.toFixed(1)} cuadros/s caminando; tope ~60)`);
+  ok(fpsCamina <= 96, `16b. sin pasar del tope (${fpsCamina.toFixed(1)})`);
+  // 16c) un toque despierta la escena enseguida (la respuesta al dedo no espera al ritmo de reposo)
+  await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2500);
+  await pg.evaluate(() => document.querySelector('.cm-hoja [data-a="cerrar"]')?.click()); await dormir(1600);
+  ok((await est()).activo === false, '16c. antes del toque, en reposo');
+  await pg.touchscreen.tap(195, 300); ok((await est()).activo === true, '16c. un toque en la pantalla la despierta al instante');
+  // 16d) salir y volver a entrar: el mundo ya armado se reutiliza (mismas mallas) y entrar es mucho más rápido
+  const t1 = await pg.evaluate(() => { window.__m1 = window.__MUNDO; return true; });
+  await pg.evaluate(() => { location.hash = '#/'; }); await pg.waitForSelector('.cm3d-lienzo', { state: 'detached', timeout: 20000 }); await dormir(400);
+  ok(await pg.evaluate(async () => (await import('/js/camino/mundo.js')).hayMundoEnMemoria()), '16d. al salir, el mundo se queda un rato en memoria');
+  const tv = Date.now(); await pg.evaluate(() => { location.hash = '#/camino'; }); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); const msVolver = Date.now() - tv;
+  const reuso = await pg.evaluate(() => ({ mismas: window.__MUNDO.capas === window.__m1.capas && window.__MUNDO.terreno === window.__m1.terreno, ms: performance.now() - window.__tM }));
+  ok(t1 && reuso.mismas, `16d. volver a entrar reutiliza el mundo (no lo rehace); la vuelta tardó ${msVolver} ms`);
+  await dormir(1200);
+  ok(await pg.evaluate(() => !!document.querySelector('.cm-hud') && window.__ESC.estadisticas().cuadros > 0), '16d. y el mapa se dibuja al volver');
+  ok(await sinDesborde(pg), '16. sin desborde horizontal');
+  await ctx.close();
+}
+
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

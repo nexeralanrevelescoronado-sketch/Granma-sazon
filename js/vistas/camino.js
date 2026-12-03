@@ -9,7 +9,7 @@
 // Devuelve la función de limpieza: cancela el bucle, destruye la escena y la interfaz, quita los oyentes y el <link>.
 import { estado, guardar, ganarXP, darInsignia, u } from '../state.js';
 import { mapaMexico, camino as cargarCamino, SinDescargar } from '../datos.js';
-import { crearMundo } from '../camino/mundo.js';
+import { mundoEnMemoria, soltarMundo } from '../camino/mundo.js';
 import { crearJuego } from '../camino/juego.js';
 import { crearMonito } from '../camino/monito.js';
 import { montarEscena } from '../camino/escena3d.js';
@@ -82,7 +82,9 @@ export async function montar(main, { args }) {
     if (!vivo()) { limpiarTodo(); return null; }
 
     // 2) Mundo y juego (el mundo tarda un rato en armarse; por eso la pantalla de espera ya se pintó)
-    const mundo = crearMundo({ mapa, camino, hora: horaDelDia() });
+    // (si ya se armó en esta sesión con los mismos datos, se reutiliza: volver a entrar es casi inmediato)
+    const mundo = mundoEnMemoria({ mapa, camino, hora: horaDelDia() });
+    alSalir(() => soltarMundo());
     const juego = crearJuego({ mundo, camino, S, ganarXP, darInsignia, guardar });
     const nSellos = () => juego.progreso().sellos;
     const hacerMonito = () => crearMonito(S.mipj || {}, { sellos: nSellos(), reducir: reducirMovimiento() });

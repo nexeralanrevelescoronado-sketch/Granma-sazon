@@ -1,0 +1,1176 @@
+// Interfaz DOM del camino por México (SPEC §4.12, §5, §8.3): HUD, joystick, aviso de llegada, postal de cada parada con sus tres misiones y
+// el sello, «Elige tu destino» (búsqueda + intereses + zona), «Armar mi viaje» y la ayuda de la primera vez.
+// Código propio, sin librerías. Todo texto va bilingüe con u(es, en); el contenido, con el idioma que se aprende (Lt) y el nativo (Ln).
+//
+// DOS PARTES EN ESTE ARCHIVO
+//   1. Lógica PURA (se exporta y se prueba en Node, sin DOM): vector del joystick, teclas, textos del HUD, armado de las tarjetas del
+//      navegador, la sesión de preguntas de una misión, el viaje con respaldo, el ciclo del foco…
+//   2. `montarUI`: el DOM que usa esa lógica. Lo de afuera (voz, confeti, sonido, el estado y su guardado, la escena) llega por parámetro,
+//      así este módulo se importa en Node sin tocar el navegador.
+//
+// MOVIMIENTO (piso de la app): solo transform y opacity; la interfaz responde en ≤ 300 ms; con «reducir movimiento» nada se anima
+// (las hojas aparecen de golpe, el fundido se omite, el sello no se estampa); con la pestaña oculta el CSS se pausa (html[data-oculta]).
+import { u, Lt, Ln, tgt, nat } from '../state.js';
+import { esc, reducirMovimiento } from '../util.js';
+import { pj } from '../personajes.js';
+import { INTERESES, ZONAS, filtrar, ordenar, distanciaKm } from './destinos.js';
+import { armarMision, MISIONES } from './preguntas.js';
+import { ACCESORIOS } from './monito.js';
+
+const fin = Number.isFinite;
+const num = (v, d = 0) => (typeof v === 'number' && fin(v) ? v : d);
+const esObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const lista = (v) => (Array.isArray(v) ? v : []);
+const bonito = (id) => String(id || '').replace(/-/g, ' ').replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+const cero = (v) => v || 0; // evita el -0 (que en las pruebas con deepStrictEqual no es igual a 0)
+
+/* ====================================================================================================================
+   1. LÓGICA PURA
+   ==================================================================================================================== */
+
+export const MISION_INFO = {
+  comer: { emoji: '🍽️', es: 'A la mesa', en: 'At the table', sub: { es: 'Platillos y bebidas de aquí', en: 'Dishes and drinks from here' } },
+  palabras: { emoji: '🗣️', es: 'Así se habla aquí', en: 'How people talk here', sub: { es: 'Palabras y frases del lugar', en: 'Words and phrases from the place' } },
+  visitar: { emoji: '🏞️', es: 'Para visitar', en: 'Places to visit', sub: { es: 'Lugares naturales cerca', en: 'Natural places nearby' } },
+};
+export const ZONA_MUERTA_JOY = 0.14;       // el pulgar temblando no cuenta
+export const ANCHO_LATERAL = 760;          // desde este ancho la hoja es un panel lateral; por debajo, una hoja inferior
+export const MAX_CARDS_VACIAS = 0;
+
+/** Vector del joystick: (dx, dy) en px desde el centro de la base, `radio` en px. Devuelve −1..1 por eje (y hacia abajo) y la magnitud 0..1,
+ *  con una zona muerta que se descuenta (a partir de ahí crece desde 0, sin brinco). Nunca NaN. */
+export function vectorJoystick(dx, dy, radio, zona = ZONA_MUERTA_JOY) {
+  dx = num(dx); dy = num(dy);
+  if (!(radio > 0) || !fin(radio)) return { x: 0, y: 0, mag: 0 };
+  const r = Math.hypot(dx, dy);
+  if (r === 0) return { x: 0, y: 0, mag: 0 };
+  const m = Math.min(1, r / radio), z = Math.min(0.9, Math.max(0, num(zona)));
+  if (m <= z) return { x: 0, y: 0, mag: 0 };
+  const mag = (m - z) / (1 - z);
+  return { x: cero((dx / r) * mag), y: cero((dy / r) * mag), mag };
+}
+/** Dónde queda la perilla del joystick (px desde el centro): sigue al dedo pero nunca sale de la base. */
+export function posicionPerilla(dx, dy, radio) {
+  dx = num(dx); dy = num(dy);
+  if (!(radio > 0) || !fin(radio)) return { x: 0, y: 0 };
+  const r = Math.hypot(dx, dy);
+  if (r <= radio) return { x: dx, y: dy };
+  return { x: cero((dx / r) * radio), y: cero((dy / r) * radio) };
+}
+/** Pasa la entrada de PANTALLA (x a la derecha, y hacia abajo; «arriba» = adelante) a ejes de MUNDO (x este, z sur) según el rumbo de la cámara.
+ *  Con `yaw` 0 la cámara mira al norte (−z): arriba = −z. Mismo largo que la entrada. */
+export function entradaAMundo(v, yaw = 0) {
+  const ix = num(v && v.x), iy = num(v && v.y), c = Math.cos(num(yaw)), s = Math.sin(num(yaw));
+  return { x: cero(ix * c - iy * s), z: cero(ix * s + iy * c) };
+}
+
+const TECLAS = { arrowleft: 'izq', a: 'izq', arrowright: 'der', d: 'der', arrowup: 'arr', w: 'arr', arrowdown: 'aba', s: 'aba' };
+/** Flechas y WASD → 'izq' | 'der' | 'arr' | 'aba' (o null). Q/E y +/− son de la cámara, no de aquí. */
+export function teclaDireccion(e) {
+  const k = String((e && e.key) ?? '').toLowerCase();
+  return Object.prototype.hasOwnProperty.call(TECLAS, k) ? TECLAS[k] : null;
+}
+/** Vector de pantalla de las direcciones apretadas (Set o arreglo). Opuestas se cancelan; la diagonal no corre más rápido. */
+export function vectorTeclas(abajo) {
+  const tiene = (k) => (!abajo ? false : typeof abajo.has === 'function' ? abajo.has(k) : Array.isArray(abajo) && abajo.includes(k));
+  let x = (tiene('der') ? 1 : 0) - (tiene('izq') ? 1 : 0), y = (tiene('aba') ? 1 : 0) - (tiene('arr') ? 1 : 0);
+  if (x && y) { x *= Math.SQRT1_2; y *= Math.SQRT1_2; }
+  return { x, y };
+}
+
+/** Km redondeados para decirlos con «~»: de cerca exactos, de lejos de 5 en 5 o de 10 en 10. 0 = «ya casi llegas»; null si no se sabe. */
+export function redondearKm(km) {
+  if (typeof km !== 'number' || !(km >= 0) || !fin(km)) return null;
+  if (km < 1) return 0;
+  if (km < 100) return Math.round(km);
+  if (km < 1000) return Math.round(km / 5) * 5;
+  return Math.round(km / 10) * 10;
+}
+export const miles = (n) => String(Math.round(num(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+/** «faltan ~12 km» / «ya casi llegas». */
+export function textoFaltan(km) {
+  const r = redondearKm(km);
+  if (r === null) return null;
+  if (r === 0) return { es: 'ya casi llegas', en: 'almost there' };
+  return { es: `faltan ~${miles(r)} km`, en: `~${miles(r)} km to go` };
+}
+/** La cinta de navegar: «Rumbo a Mazamitla · faltan ~12 km». */
+export function textoRumbo(ciudad, km) {
+  const c = String(ciudad || '').trim() || '…', f = textoFaltan(km);
+  return { es: `Rumbo a ${c}${f ? ` · ${f.es}` : ''}`, en: `Heading to ${c}${f ? ` · ${f.en}` : ''}` };
+}
+/** La distancia de una tarjeta: «a ~120 km». */
+export function textoDistancia(km) {
+  const r = redondearKm(km);
+  if (r === null) return null;
+  if (r === 0) return { es: 'aquí mismo', en: 'right here' };
+  return { es: `a ~${miles(r)} km`, en: `~${miles(r)} km away` };
+}
+/** Sellos del HUD: `corto` para la vista y frase completa para el lector de pantalla. */
+export function textoSellos(prog) {
+  const s = Math.max(0, Math.floor(num(prog && prog.sellos))), t = Math.max(0, Math.floor(num(prog && prog.total)));
+  return { corto: `${s} / ${t}`, es: `${s} ${s === 1 ? 'sello' : 'sellos'} de ${t}`, en: `${s} of ${t} ${t === 1 ? 'stamp' : 'stamps'}` };
+}
+/** El lugar donde está el monito: la ciudad si está junto a una; si no, el estado; si no, el mar. */
+export function nombreDeLugar({ ciudad = null, estado = null } = {}) {
+  if (ciudad) return { es: String(ciudad), en: String(ciudad) };
+  if (estado && (estado.es || estado.en)) return { es: estado.es || estado.en, en: estado.en || estado.es };
+  return { es: 'En el mar', en: 'At sea' };
+}
+/** (lon, lat) aproximadas de donde está el monito: la parada más cercana más el desplazamiento (la misma cuenta que usa el juego para «Armar mi viaje»). */
+export function lonLatDelJugador(jugador, puntos, kmPorUnidad = 19.8) {
+  let mejor = null, md = Infinity;
+  for (const p of lista(puntos)) {
+    if (!p || !fin(p.x) || !fin(p.z) || !fin(p.lon) || !fin(p.lat)) continue;
+    const d = (p.x - num(jugador && jugador.x)) ** 2 + (p.z - num(jugador && jugador.z)) ** 2;
+    if (d < md) { md = d; mejor = p; }
+  }
+  if (!mejor) return null;
+  const k = fin(kmPorUnidad) && kmPorUnidad > 0 ? kmPorUnidad : 19.8;
+  const dx = (num(jugador.x) - mejor.x) * k, dz = (num(jugador.z) - mejor.z) * k;
+  return { lat: mejor.lat - dz / 111.19, lon: mejor.lon + dx / (111.32 * Math.cos((mejor.lat * Math.PI) / 180)) };
+}
+
+/** Corta un texto en una palabra completa y pone «…» (nunca a media palabra). */
+export function recortar(texto, max = 110) {
+  const t = String(texto ?? '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const corte = t.slice(0, max), sp = corte.lastIndexOf(' ');
+  return (sp > max * 0.5 ? corte.slice(0, sp) : corte).replace(/[\s,;:.¡!¿?—-]+$/u, '') + '…';
+}
+/** Una línea de «por qué ir» sacada de la intro de Granma (bilingüe). */
+export function porQue(intro, max = 110) {
+  return { es: recortar(intro && intro.es, max), en: recortar(intro && intro.en, max) };
+}
+
+/** «12 lugares encontrados» (singular y cero también). */
+export function resumenResultados(n) {
+  const c = Math.max(0, Math.floor(num(n)));
+  return { es: `${c} ${c === 1 ? 'lugar encontrado' : 'lugares encontrados'}`, en: `${c} ${c === 1 ? 'place found' : 'places found'}` };
+}
+/** Mensaje amable cuando no hay resultados: dice qué filtro quitar. */
+export function sugerenciaVacia(f) {
+  const ints = lista(f && f.intereses).length, zona = !!(f && f.zona), texto = String((f && f.texto) || '').trim();
+  if (texto) return { es: 'No hay lugares con ese nombre. Prueba con otra palabra o borra la búsqueda.', en: 'No places with that name. Try another word or clear the search.' };
+  if (zona && ints) return { es: 'No hay lugares con esa mezcla. Prueba quitando la zona o uno de los intereses.', en: 'No places match that mix. Try removing the zone or one of the interests.' };
+  if (zona) return { es: 'No hay lugares en esa zona. Prueba con «Todo México».', en: 'No places in that zone. Try "All of Mexico".' };
+  if (ints > 1) return { es: 'No hay lugares con todo eso. Prueba quitando uno de los intereses.', en: 'No places match all of that. Try removing one of the interests.' };
+  return { es: 'No encontré lugares con ese filtro. Prueba quitándolo.', en: 'I found no places with that filter. Try removing it.' };
+}
+
+/** Los intereses de una parada como objetos completos (con emoji y los dos idiomas); ignora ids que no existan. */
+export function interesesDe(p) {
+  return lista(p && p.intereses).map((id) => INTERESES.find((i) => i.id === id)).filter(Boolean);
+}
+
+/**
+ * Las tarjetas de «Elige tu destino»: filtra (nombre sin acentos, «al menos un interés», zona exacta) y ordena (más coincidencias de interés, luego más cerca).
+ * ctx = { desde:{lon,lat}|null, estados: Map|objeto id → {es,en}, sello:(id) → {sello:bool, estrellas:n} }
+ * → { total, tarjetas:[{ id, nivel, ciudad, estado:{es,en}, tipo, intereses, coincidencias, km, distancia:{es,en}|null, sello, estrellas, por:{es,en} }] }
+ */
+export function armarTarjetas(paradas, filtros, ctx = {}) {
+  const f = esObj(filtros) ? filtros : {};
+  const intereses = lista(f.intereses).filter((i) => typeof i === 'string');
+  const encontradas = filtrar(lista(paradas), { texto: f.texto, intereses, zona: f.zona || null });
+  const filas = ordenar(encontradas, { intereses, desde: ctx.desde || null });
+  const estados = ctx.estados instanceof Map ? ctx.estados : new Map(Object.entries(esObj(ctx.estados) ? ctx.estados : {}));
+  const selloDe = typeof ctx.sello === 'function' ? ctx.sello : () => ({ sello: false, estrellas: 0 });
+  const tarjetas = filas.map(({ parada: p, coincidencias, km }) => {
+    const s = selloDe(p.id) || {};
+    return {
+      id: p.id, nivel: p.nivel === 'ruta' ? 'ruta' : 'destino',
+      ciudad: String(p.ciudad || '').trim() || bonito(p.id),
+      estado: estados.get(p.estado) || { es: bonito(p.estado), en: bonito(p.estado) },
+      tipo: typeof p.tipo === 'string' ? p.tipo : null,
+      intereses: interesesDe(p).slice(0, 3), coincidencias, km, distancia: textoDistancia(km),
+      sello: !!s.sello, estrellas: Math.max(0, Math.min(3, Math.floor(num(s.estrellas)))),
+      por: porQue(p.intro),
+    };
+  });
+  return { total: tarjetas.length, tarjetas };
+}
+
+/** Los intereses elegidos son una lista de ids válidos sin repetir (lo que se guarda en S.camino.intereses). */
+export function limpiarIntereses(ids) {
+  const validos = new Set(INTERESES.map((i) => i.id));
+  return [...new Set(lista(ids).filter((i) => typeof i === 'string' && validos.has(i)))];
+}
+/** Agrega o quita un interés (los chips son un interruptor cada uno). */
+export function alternarInteres(actuales, id) {
+  const l = limpiarIntereses(actuales);
+  if (!INTERESES.some((i) => i.id === id)) return l;
+  return l.includes(id) ? l.filter((i) => i !== id) : [...l, id];
+}
+/** La zona es una sola: tocarla de nuevo la quita («Todo México»). Una zona que no existe se ignora. */
+export function alternarZona(actual, id) {
+  if (!ZONAS.some((z) => z.id === id)) return actual || null;
+  return actual === id ? null : id;
+}
+
+/**
+ * «Armar mi viaje» con respaldo amable: si no hay lugares con esa zona y esos intereses, se ensancha (primero la zona, luego los intereses)
+ * y se dice qué se ensanchó. `armarFn({ intereses, zona, max })` → [ids].
+ * → { ids, ampliado: null | 'zona' | 'intereses' | 'todo' }
+ */
+export function proponerConRespaldo(armarFn, intereses, zona, max = 5) {
+  const ints = limpiarIntereses(intereses), z = zona || null;
+  const intentos = [[ints, z, null]];
+  if (z) intentos.push([ints, null, 'zona']);
+  if (ints.length) intentos.push([[], z, 'intereses']);
+  if (z && ints.length) intentos.push([[], null, 'todo']);
+  for (const [i, zz, amp] of intentos) {
+    let ids = [];
+    try { ids = lista(armarFn({ intereses: i, zona: zz, max })).filter((x) => typeof x === 'string'); } catch { ids = []; }
+    if (ids.length) return { ids: [...new Set(ids)], ampliado: amp };
+  }
+  return { ids: [], ampliado: null };
+}
+/** Cambia UN lugar de la propuesta por otro (sin repetir ninguno); si no hay reemplazo, la deja igual. */
+export function reemplazarEn(propuesta, indice, nuevoId) {
+  const l = lista(propuesta).slice();
+  if (!Number.isInteger(indice) || indice < 0 || indice >= l.length || typeof nuevoId !== 'string' || !nuevoId || l.includes(nuevoId)) return l;
+  l[indice] = nuevoId;
+  return l;
+}
+
+/** Datos de la receta de Granma de una parada: la primera de «A la mesa» que tenga una; null si no hay. */
+export function recetaDe(parada) {
+  for (const c of lista(parada && parada.comer)) {
+    const id = c && c.receta;
+    if (typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/i.test(id)) {
+      const g = parada.region;
+      const grupo = typeof g === 'string' && /^[a-z0-9][a-z0-9-]*$/i.test(g) ? g : null;
+      return { id, grupo, href: `#/receta/${id}${grupo ? `/${grupo}` : ''}` };
+    }
+  }
+  return null;
+}
+/** Los capítulos de la Historia 4 de una parada (números enteros) con su dirección. */
+export function leccionesDe(parada) {
+  return lista(parada && parada.granma).filter((n) => Number.isInteger(n) && n > 0).map((n) => ({ id: n, href: `#/leccion/${n}` }));
+}
+
+/** ¿Se puede oír la palabra ANTES de contestar? Solo si ya está dentro de la pregunta (si no, sería regalar la respuesta). */
+export function hablaVisibleAntes(q) {
+  const h = q && q.habla && typeof q.habla.texto === 'string' ? q.habla.texto.trim().toLowerCase() : '';
+  if (!h) return false;
+  const e = q.enunciado || {};
+  return [e.es, e.en].some((t) => typeof t === 'string' && t.toLowerCase().includes(h));
+}
+
+/**
+ * La sesión de preguntas de una misión: una por una; acierto = avanza; error = se puede reintentar sin quitar nada.
+ * Cuenta solo los aciertos A LA PRIMERA (lo que pide `juego.misionCompleta`).
+ */
+export function crearSesionMision(preguntas) {
+  const qs = lista(preguntas).filter((q) => esObj(q) && Array.isArray(q.opciones) && q.opciones.length);
+  let i = 0, aciertos = 0, intentos = 0, errados = new Set();
+  return {
+    get total() { return qs.length; },
+    get indice() { return i; },
+    get terminada() { return i >= qs.length; },
+    get aciertosALaPrimera() { return aciertos; },
+    get perfecta() { return qs.length > 0 && aciertos === qs.length; },
+    actual: () => qs[i] || null,
+    erradas: () => [...errados],
+    resultado: () => ({ aciertosALaPrimera: aciertos, total: qs.length }),
+    /** → { ok, aLaPrimera, termino, ignorada } */
+    responder(opcionId) {
+      const q = qs[i];
+      if (!q || !q.opciones.some((o) => o.id === opcionId)) return { ok: false, aLaPrimera: false, termino: i >= qs.length, ignorada: true };
+      if (errados.has(opcionId)) return { ok: false, aLaPrimera: false, termino: false, ignorada: true };
+      if (opcionId === q.correcta) {
+        const aLaPrimera = intentos === 0;
+        if (aLaPrimera) aciertos++;
+        i++; intentos = 0; errados = new Set();
+        return { ok: true, aLaPrimera, termino: i >= qs.length, ignorada: false };
+      }
+      intentos++; errados.add(opcionId);
+      return { ok: false, aLaPrimera: false, termino: false, ignorada: false };
+    },
+  };
+}
+
+/** Siguiente posición del foco dentro de una hoja (Tab y Mayús+Tab dan la vuelta). `n` = cuántos enfocables hay. */
+export function cicloEnfoque(n, actual, atras) {
+  if (!(n > 0)) return -1;
+  if (!Number.isInteger(actual) || actual < 0 || actual >= n) return atras ? n - 1 : 0;
+  return (actual + (atras ? -1 : 1) + n) % n;
+}
+/** Hoja inferior en teléfono, panel lateral en pantalla ancha. */
+export const modoHoja = (ancho) => (num(ancho) >= ANCHO_LATERAL ? 'lateral' : 'inferior');
+
+const MESES = { es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] };
+/** 'AAAA-MM-DD' → «3 dic 2026» / «Dec 3, 2026» (vacío si no se entiende). */
+export function fechaCorta(f, idioma = 'es') {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(f || ''));
+  if (!m) return '';
+  const mes = +m[2], dia = +m[3];
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return '';
+  return idioma === 'en' ? `${MESES.en[mes - 1]} ${dia}, ${m[1]}` : `${dia} ${MESES.es[mes - 1]} ${m[1]}`;
+}
+
+/** Lo que se anuncia al lector de pantalla por cada evento del juego. */
+export function textoAnuncio(tipo, d = {}) {
+  const c = String(d.ciudad || '').trim();
+  if (tipo === 'llegar') return { es: `Llegaste a ${c}`, en: `You arrived at ${c}` };
+  if (tipo === 'sello') return { es: `Sello nuevo: ${c}`, en: `New stamp: ${c}` };
+  if (tipo === 'accesorio') { const a = ACCESORIOS.find((x) => x.id === d.id); return { es: `Desbloqueaste: ${a ? a.es : bonito(d.id)}`, en: `You unlocked: ${a ? a.en : bonito(d.id)}` }; }
+  if (tipo === 'pasaporte') return { es: '¡Pasaporte completo! Sellaste las 20 paradas de la ruta.', en: 'Full passport! You stamped all 20 stops on the route.' };
+  return { es: '', en: '' };
+}
+
+/* ====================================================================================================================
+   2. EL DOM
+   ==================================================================================================================== */
+
+const CHIP = (i) => `<span class="cm-chip"><span aria-hidden="true">${i.emoji}</span> ${esc(u(i.es, i.en))}</span>`;
+const estrellasHTML = (n, total = 3) => {
+  const k = Math.max(0, Math.min(total, Math.floor(num(n))));
+  return `<span class="cm-estr" role="img" aria-label="${esc(u(`${k} de ${total} estrellas`, `${k} of ${total} stars`))}">${'⭐'.repeat(k)}${'<span class="cm-estr-v">☆</span>'.repeat(total - k)}</span>`;
+};
+/** El bloque bilingüe: idioma que se aprende (grande) y nativo (chico, atenuado); si son iguales se dice una sola vez. */
+const bilHTML = (o, cls = '') => {
+  if (!o) return '';
+  const a = Lt(o), b = Ln(o);
+  if (!a && !b) return '';
+  return `<span class="cm-l1 ${cls}" lang="${tgt()}">${esc(a || b)}</span>${a && b && a !== b ? `<span class="cm-l2" lang="${nat()}">${esc(b)}</span>` : ''}`;
+};
+const ahoraMs = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+const FOCO = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+/**
+ * @param contenedor  la raíz del juego (`.cm`): ahí dentro vive la escena; este módulo agrega el HUD, las hojas, la región viva y el fundido
+ * @param o { juego, camino, mundo, mapa, S, escena: () => escenaActual, escenaEl, alMapa(bool), alLigero(bool), alViajar(id) → bool, hablar, confeti, sonido, guardar }
+ * @returns { destruir, anunciar, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena }
+ */
+export function montarUI(contenedor, o = {}) {
+  const { juego, camino, mundo, mapa, S } = o;
+  if (!contenedor || !juego || !S) throw new TypeError('montarUI: faltan contenedor, juego o estado');
+  const doc = contenedor.ownerDocument || document;
+  const win = doc.defaultView || window;
+  const escena = typeof o.escena === 'function' ? o.escena : () => null;
+  const hablar = typeof o.hablar === 'function' ? o.hablar : () => {};
+  const guardar = typeof o.guardar === 'function' ? o.guardar : () => {};
+  const confeti = typeof o.confeti === 'function' ? o.confeti : () => {};
+  const sonido = o.sonido && typeof o.sonido === 'object' ? o.sonido : {};
+  const cam = () => (esObj(S.camino) ? S.camino : (S.camino = { v: 1, sellos: {}, pos: null, ligero: false, visto: false, intereses: [], viaje: null }));
+
+  // --- datos: paradas por id, nombres de estado y puntos para calcular «desde dónde»
+  const paradas = lista(camino && camino.paradas);
+  const porId = new Map(paradas.map((p) => [p.id, p]));
+  const estados = new Map(lista(mapa && mapa.estados).map((e) => [e.id, { es: (e.nombre && e.nombre.es) || bonito(e.id), en: (e.nombre && e.nombre.en) || (e.nombre && e.nombre.es) || bonito(e.id) }]));
+  const enMundo = new Map(lista(mundo && mundo.paradas).map((p) => [p.id, p]));
+  const puntos = paradas.map((p) => { const w = enMundo.get(p.id); return w ? { x: w.x, z: w.z, lon: p.lon, lat: p.lat } : null; }).filter(Boolean);
+  const ciudadDe = (id) => { const p = porId.get(id); return (p && String(p.ciudad || '').trim()) || bonito(id); };
+  const kmU = num(juego.kmPorUnidad, 19.8);
+  const totalRuta = lista(camino && camino.ruta).length || 20;
+
+  let destruido = false, hoja = null, opener = null, ultCerca = null, suprimido = null, ultHud = -Infinity, mapaActivo = false, semillaN = (Date.now() / 1000) | 0;
+  const temporizadores = new Set();
+  const despues = (fn, ms) => { const t = setTimeout(() => { temporizadores.delete(t); if (!destruido) fn(); }, ms); temporizadores.add(t); return t; };
+  const escuchas = [];
+  const escuchar = (dest, tipo, fn, opc) => { if (!dest) return; dest.addEventListener(tipo, fn, opc); escuchas.push([dest, tipo, fn, opc]); };
+
+  /* ---------------------------------------------------------------- armado del DOM */
+  const hud = doc.createElement('div');
+  hud.className = 'cm-hud';
+  hud.innerHTML = `
+    <div class="cm-top">
+      <a class="cm-btn cm-icono cm-salir" href="#/regiones" aria-label="${esc(u('Salir del mapa', 'Leave the map'))}"><span aria-hidden="true">✕</span></a>
+      <div class="cm-estado" role="group" aria-label="${esc(u('Tu avance', 'Your progress'))}">
+        <span class="cm-cifras"><span class="cm-sellos"><span aria-hidden="true">🛂</span> <b data-r="sellos">0 / 0</b></span><span class="cm-estr-n"><span aria-hidden="true">⭐</span> <b data-r="estrellas">0</b></span></span>
+        <span class="cm-lugar"><span aria-hidden="true">📍</span> <span data-r="lugar"></span></span>
+      </div>
+      <div class="cm-herr">
+        <button type="button" class="cm-btn cm-icono" data-a="mapa" aria-pressed="false" aria-label="${esc(u('Ver todo el mapa', 'See the whole map'))}" title="${esc(u('Ver todo el mapa', 'See the whole map'))}"><span aria-hidden="true">🗺️</span><span class="cm-et" aria-hidden="true">${esc(u('Todo el mapa', 'Whole map'))}</span></button>
+        <button type="button" class="cm-btn cm-icono" data-a="ligero" aria-pressed="false" aria-label="${esc(u('Modo ligero', 'Light mode'))}" title="${esc(u('Modo ligero (mapa plano, gasta menos batería)', 'Light mode (flat map, uses less battery)'))}"><span aria-hidden="true">🍃</span><span class="cm-et" aria-hidden="true">${esc(u('Modo ligero', 'Light mode'))}</span></button>
+        <button type="button" class="cm-btn cm-icono" data-a="ayuda" aria-label="${esc(u('Cómo se juega', 'How to play'))}" title="${esc(u('Cómo se juega', 'How to play'))}"><span aria-hidden="true">❓</span></button>
+      </div>
+    </div>
+    <div class="cm-rumbo" data-r="rumbo" hidden><span class="cm-rumbo-t" data-r="rumbo-t"></span><button type="button" class="cm-btn cm-icono cm-chico" data-a="cancelar" aria-label="${esc(u('Cancelar el rumbo', 'Cancel the route'))}"><span aria-hidden="true">✕</span></button></div>
+    <div class="cm-aviso" data-r="aviso" hidden></div>
+    <button type="button" class="cm-btn cm-entrar" data-a="entrar" hidden></button>
+    <div class="cm-bajo">
+      <div class="cm-joy" data-r="joy" aria-hidden="true"><div class="cm-joy-perilla" data-r="perilla"></div></div>
+      <p class="cm-teclas" aria-hidden="true">${esc(u('Flechas o W A S D para caminar', 'Arrow keys or W A S D to walk'))}</p>
+      <div class="cm-acciones">
+        <button type="button" class="cm-btn cm-primario" data-a="destinos"><span aria-hidden="true">🧭</span><span>${esc(u('Destinos', 'Destinations'))}</span></button>
+        <button type="button" class="cm-btn cm-principal" data-a="siguiente"><span aria-hidden="true">➡️</span><span class="cm-sig-t"><span data-r="sig-t">${esc(u('Siguiente parada', 'Next stop'))}</span><small data-r="sig-n"></small></span></button>
+      </div>
+    </div>`;
+  const hojas = doc.createElement('div');
+  hojas.className = 'cm-hojas';
+  const viva = doc.createElement('div');
+  viva.className = 'solo-lector';
+  viva.setAttribute('role', 'status');
+  viva.setAttribute('aria-live', 'polite');
+  viva.setAttribute('aria-atomic', 'true');
+  const fundido = doc.createElement('div');
+  fundido.className = 'cm-fundido';
+  fundido.setAttribute('aria-hidden', 'true');
+  contenedor.append(hud, hojas, viva, fundido);
+  const r = (nombre) => hud.querySelector(`[data-r="${nombre}"]`);
+  const R = { sellos: r('sellos'), estrellas: r('estrellas'), lugar: r('lugar'), rumbo: r('rumbo'), rumboT: r('rumbo-t'), aviso: r('aviso'), entrar: hud.querySelector('[data-a="entrar"]'),
+    sigT: r('sig-t'), sigN: r('sig-n'), sig: hud.querySelector('[data-a="siguiente"]'), joy: r('joy'), perilla: r('perilla'), mapa: hud.querySelector('[data-a="mapa"]'), ligero: hud.querySelector('[data-a="ligero"]') };
+  const cache = {};
+  const ponerTexto = (clave, el, texto) => { if (cache[clave] !== texto) { cache[clave] = texto; el.textContent = texto; } };
+
+  /* ---------------------------------------------------------------- anuncios y avisos amables */
+  function anunciar(texto) {
+    if (destruido || !texto) return;
+    viva.textContent = '';
+    despues(() => { viva.textContent = String(texto); }, 40);
+  }
+  let tAviso = 0;
+  /** Un globito amable arriba (no bloquea nada); `accion` = un botón opcional. */
+  function avisoAmable(texto, accion = null, ms = 4200) {
+    clearTimeout(tAviso);
+    R.aviso.innerHTML = `<span>${esc(texto)}</span>${accion ? `<button type="button" class="cm-btn cm-chico cm-sec" data-a="aviso-accion">${esc(accion.texto)}</button>` : ''}`;
+    R.aviso.hidden = false;
+    R.aviso._accion = accion && accion.fn;
+    tAviso = despues(() => { R.aviso.hidden = true; R.aviso._accion = null; }, accion ? ms + 3000 : ms);
+    anunciar(texto);
+  }
+
+  /* ---------------------------------------------------------------- joystick (solo en pantallas táctiles) y teclas */
+  const abajo = new Set();
+  let joy = { activo: false, id: null, x: 0, y: 0 }, radioJoy = 56;
+  const tactil = !!(win.matchMedia && win.matchMedia('(pointer: coarse)').matches);
+  hud.classList.toggle('cm-tactil', tactil);
+  const centroJoy = () => { const b = R.joy.getBoundingClientRect(); radioJoy = Math.max(32, b.width / 2); return { cx: b.left + b.width / 2, cy: b.top + b.height / 2 }; };
+  function moverJoy(e) {
+    const { cx, cy } = centroJoy();
+    const dx = e.clientX - cx, dy = e.clientY - cy, v = vectorJoystick(dx, dy, radioJoy), p = posicionPerilla(dx, dy, radioJoy * 0.78);
+    joy.x = v.x; joy.y = v.y;
+    R.perilla.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`;
+  }
+  escuchar(R.joy, 'pointerdown', (e) => {
+    if (joy.activo || (e.pointerType === 'mouse' && e.button > 0)) return;
+    joy = { activo: true, id: e.pointerId, x: 0, y: 0 };
+    try { R.joy.setPointerCapture(e.pointerId); } catch { /* el puntero ya no existe */ }
+    R.joy.classList.add('cm-joy-on'); R.perilla.classList.remove('cm-vuelve');
+    moverJoy(e); e.preventDefault();
+  });
+  escuchar(R.joy, 'pointermove', (e) => { if (joy.activo && e.pointerId === joy.id) moverJoy(e); });
+  const soltarJoy = (e) => {
+    if (!joy.activo || (e && e.pointerId !== joy.id)) return;
+    joy = { activo: false, id: null, x: 0, y: 0 };
+    R.joy.classList.remove('cm-joy-on'); R.perilla.classList.add('cm-vuelve'); R.perilla.style.transform = 'translate(0,0)';
+  };
+  escuchar(R.joy, 'pointerup', soltarJoy);
+  escuchar(R.joy, 'pointercancel', soltarJoy);
+  escuchar(R.joy, 'lostpointercapture', soltarJoy);
+
+  const escribiendo = (e) => { const el = e.target; return !!(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(el.tagName || ''))); };
+  escuchar(win, 'keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape') { if (hoja) { cerrarHoja(); e.preventDefault(); } else if (vistaPrevia) { cerrarVistaPrevia(); e.preventDefault(); } return; }
+    const d = teclaDireccion(e);
+    if (!d || escribiendo(e) || hoja) return;
+    abajo.add(d);
+    e.preventDefault(); // las flechas no desplazan la página
+  });
+  escuchar(win, 'keyup', (e) => { const d = teclaDireccion(e); if (d) abajo.delete(d); });
+  escuchar(win, 'blur', () => abajo.clear());
+
+  /** Entrada de PANTALLA (x derecha, y abajo, −1..1): el joystick si hay dedo; si no, las teclas. Con una hoja abierta no se camina. */
+  function entradaPantalla() {
+    if (hoja) return { x: 0, y: 0 };
+    if (joy.activo && (joy.x || joy.y)) return { x: joy.x, y: joy.y };
+    return vectorTeclas(abajo);
+  }
+  const hojaAbierta = () => !!hoja;
+
+  /* ---------------------------------------------------------------- hojas (postal, destinos, viaje, ayuda) */
+  let nHoja = 0;
+  const hojaLateral = () => modoHoja(contenedor.getBoundingClientRect().width) === 'lateral';
+  const inertar = (si) => {
+    for (const el of [hud, o.escenaEl].filter(Boolean)) { try { el.inert = !!si; } catch { /* sin inert */ } if (si) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); }
+  };
+  function reservarEscena() {
+    const e = escena();
+    if (!e || typeof e.reservar !== 'function') return;
+    if (!hoja) return e.reservar({});
+    const b = hoja.el.getBoundingClientRect(), c = contenedor.getBoundingClientRect();
+    if (hoja.vistaPrevia) return e.reservar({});
+    if (hojaLateral()) e.reservar({ der: Math.max(0, Math.round(c.right - b.left)) });
+    else e.reservar({ abajo: Math.max(0, Math.round(c.bottom - b.top)) });
+  }
+  /** Abre una hoja con rol de diálogo: título, cuerpo, foco atrapado, Esc, foco devuelto. Reemplaza a la que hubiera. */
+  function abrirHoja({ tipo, titulo, cuerpo, clase = '', alCerrar = null }) {
+    if (destruido) return null;
+    const previa = hoja;
+    if (previa) { previa.el.remove(); previa.ro && previa.ro.disconnect(); hoja = null; if (previa.alCerrar) try { previa.alCerrar(true); } catch { /* ya no hay nada que cerrar */ } }
+    else opener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null;
+    const id = `cm-t-${++nHoja}`;
+    const el = doc.createElement('section');
+    el.className = `cm-hoja cm-hoja-${tipo} ${clase}`.trim();
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', id);
+    el.innerHTML = `<div class="cm-agarre" aria-hidden="true"></div>
+      <header class="cm-hoja-cab"><h2 id="${id}" tabindex="-1">${titulo}</h2><button type="button" class="cm-btn cm-icono" data-a="cerrar" aria-label="${esc(u('Cerrar', 'Close'))}"><span aria-hidden="true">✕</span></button></header>
+      <div class="cm-hoja-cuerpo"></div>`;
+    el.querySelector('.cm-hoja-cuerpo').innerHTML = cuerpo;
+    hojas.appendChild(el);
+    hoja = { el, tipo, alCerrar, cerrando: false, ro: null, vistaPrevia: false };
+    inertar(true);
+    if (typeof win.ResizeObserver === 'function') { hoja.ro = new win.ResizeObserver(() => reservarEscena()); hoja.ro.observe(el); }
+    reservarEscena();
+    abajo.clear(); joy = { activo: false, id: null, x: 0, y: 0 };
+    el.addEventListener('keydown', trampaFoco);
+    const t = el.querySelector(`#${id}`);
+    despues(() => { if (hoja && hoja.el === el) enfocarEl(t); }, 0);
+    return el;
+  }
+  function enfocarEl(el) { try { el && el.focus({ preventScroll: true }); } catch { /* sin foco */ } }
+  /** El foco no se escapa de la hoja: Tab y Mayús+Tab dan la vuelta. */
+  function trampaFoco(e) {
+    if (e.key !== 'Tab' || !hoja) return;
+    const f = [...hoja.el.querySelectorAll(FOCO)].filter((x) => x.offsetParent !== null || x === doc.activeElement);
+    if (!f.length) { e.preventDefault(); enfocarEl(hoja.el); return; }
+    const i = f.indexOf(doc.activeElement), k = cicloEnfoque(f.length, i, e.shiftKey);
+    if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); enfocarEl(f[k]); }
+  }
+  function cerrarHoja({ devolverFoco = true } = {}) {
+    if (!hoja || hoja.cerrando) return;
+    const h = hoja;
+    h.cerrando = true;
+    hoja = null;
+    h.ro && h.ro.disconnect();
+    inertar(false);
+    const quitar = () => h.el.remove();
+    if (reducirMovimiento()) quitar(); else { h.el.classList.add('cm-sale'); despues(quitar, 190); }
+    if (h.alCerrar) { try { h.alCerrar(false); } catch { /* sin más */ } }
+    const e = escena();
+    if (e && typeof e.reservar === 'function') e.reservar({});
+    if (devolverFoco) {
+      const donde = opener && opener.isConnected && opener.offsetParent !== null && !opener.hidden ? opener : R.sig;
+      despues(() => enfocarEl(donde), 0);
+    }
+    opener = null;
+  }
+
+  /* ---------------------------------------------------------------- tarjetas con voz */
+  const botonVoz = (texto, idioma, etiqueta = '') => `<button type="button" class="cm-btn cm-voz" data-a="voz" data-texto="${esc(texto)}" data-idioma="${esc(idioma)}" aria-label="${esc(u('Escuchar', 'Listen') + (etiqueta ? `: ${etiqueta}` : ''))}"><span aria-hidden="true">🔊</span></button>`;
+  const decir = (texto, idioma, quien = 'granma') => { if (texto) hablar(String(texto), idioma === 'en' ? 'en' : 'es', quien); };
+
+  /* ================================================================= POSTAL DE UNA PARADA */
+  let P = null; // { id, parada, vista:'lista'|'mision', mision, fase, sesion, preguntas, retro, selloNuevo, accesoriosNuevos }
+  const idiomaAprende = () => (tgt() === 'es' ? 'es' : 'en');
+
+  function cabeceraPostal(p) {
+    const ms = juego.misiones(p.id), sellos = juego.sellos(), s = sellos[p.id];
+    const interes = interesesDe(p).map(CHIP).join('');
+    const estado = estados.get(p.estado);
+    return `<div class="cm-postal-cab">
+      <div class="cm-pdatos">
+        <p class="cm-sub">${p.nivel === 'ruta' ? esc(u(`Parada de la ruta · ${esc(estado ? estado.es : '')}`, `Route stop · ${esc(estado ? estado.en : '')}`)) : esc(u(`${estado ? estado.es : ''}`, `${estado ? estado.en : ''}`))}</p>
+        <div class="cm-chips">${interes}</div>
+        <p class="cm-progreso">${ms.sello ? `<span class="cm-sello-mini"><span aria-hidden="true">✓</span> ${esc(u('Sello', 'Stamp'))}${s && s.fecha ? ` · ${esc(fechaCorta(s.fecha, nat()))}` : ''}</span>` : `<span class="muted">${esc(u('3 misiones = 1 sello', '3 missions = 1 stamp'))}</span>`} ${estrellasHTML(ms.estrellas)}</p>
+      </div>
+    </div>`;
+  }
+  function granmaGloboHTML(p) {
+    return `<div class="cm-granma">
+      <span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span>
+      <div class="cm-globo"><span class="cm-quien">Granma</span>
+        <p class="cm-intro">${bilHTML(p.intro)}</p>
+        ${p.dato ? `<p class="cm-dato"><span aria-hidden="true">💡</span> ${bilHTML(p.dato)}</p>` : ''}
+        <button type="button" class="cm-btn cm-sec cm-escuchar" data-a="intro"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar a Granma', 'Listen to Granma'))}</button>
+      </div></div>`;
+  }
+  function selloGrandeHTML(p, s) {
+    const nueva = P && P.selloNuevo;
+    return `<div class="cm-sello-caja ${nueva ? 'cm-estampa' : ''}" role="group" aria-label="${esc(u(`Sello de ${ciudadDe(p.id)}`, `Stamp of ${ciudadDe(p.id)}`))}">
+      <div class="cm-sello" aria-hidden="true"><span class="cm-sello-arco">${esc(u('PASAPORTE', 'PASSPORT'))}</span><b>${esc(ciudadDe(p.id))}</b><span class="cm-sello-f">${esc(fechaCorta(s && s.fecha, nat()))}</span><span class="cm-sello-e">${'★'.repeat(Math.max(0, Math.min(3, (s && s.estrellas) || 0)))}</span></div>
+      <p class="cm-sello-t"><b>${esc(u('¡Sello nuevo!', 'New stamp!'))}</b> ${esc(u('Ya conoces este lugar, mijo.', 'You know this place now, mijo.'))}</p></div>`;
+  }
+  function accesoriosNuevosHTML() {
+    if (!P || !P.accesoriosNuevos.length) return '';
+    return P.accesoriosNuevos.map((id) => { const a = ACCESORIOS.find((x) => x.id === id); return `<p class="cm-logro"><span aria-hidden="true">🎁</span> <b>${esc(u('Desbloqueaste', 'You unlocked'))}:</b> ${esc(a ? u(a.es, a.en) : bonito(id))}</p>`; }).join('');
+  }
+  function listaMisionesHTML(p) {
+    const ms = juego.misiones(p.id);
+    return `<ul class="cm-misiones">${MISIONES.map((m) => {
+      const i = MISION_INFO[m], hecha = ms[m], perfecta = ms.perfectas && ms.perfectas[m];
+      return `<li><button type="button" class="cm-mision ${hecha ? 'cm-hecha' : ''}" data-a="mision" data-m="${m}">
+        <span class="cm-mision-e" aria-hidden="true">${i.emoji}</span>
+        <span class="cm-mision-t"><b>${esc(u(i.es, i.en))}</b><small>${esc(u(i.sub.es, i.sub.en))}</small></span>
+        <span class="cm-mision-s">${hecha ? `<span aria-hidden="true">${perfecta ? '⭐' : '✓'}</span><span class="solo-lector">${esc(perfecta ? u('Hecha, sin errores', 'Done, no mistakes') : u('Hecha', 'Done'))}</span>` : `<span aria-hidden="true">›</span><span class="solo-lector">${esc(u('Por hacer', 'To do'))}</span>`}</span>
+      </button></li>`;
+    }).join('')}</ul>`;
+  }
+  function enlacesPostal(p) {
+    const rec = recetaDe(p), lec = leccionesDe(p);
+    if (!rec && !lec.length) return '';
+    return `<div class="cm-enlaces">
+      ${rec ? `<a class="cm-btn cm-sec" href="${esc(rec.href)}"><span aria-hidden="true">👩‍🍳</span> ${esc(u('Cocinar con Granma', 'Cook with Granma'))}</a>` : ''}
+      ${lec.map((l, i) => `<a class="cm-btn cm-sec" href="${esc(l.href)}"><span aria-hidden="true">📖</span> ${esc(lec.length > 1 ? u(`Lo que Granma contó aquí (${i + 1})`, `What Granma told here (${i + 1})`) : u('Lo que Granma contó aquí', 'What Granma told here'))}</a>`).join('')}</div>`;
+  }
+  function htmlLista(p) {
+    const s = juego.sellos()[p.id];
+    return `${cabeceraPostal(p)}
+      ${s ? selloGrandeHTML(p, s) : ''}${accesoriosNuevosHTML()}
+      ${granmaGloboHTML(p)}
+      <h3 class="cm-h3">${esc(u('Tus 3 misiones', 'Your 3 missions'))}</h3>
+      ${listaMisionesHTML(p)}
+      ${enlacesPostal(p)}`;
+  }
+
+  /* --- tarjetas de aprendizaje de una misión --- */
+  function tarjetasMision(p, m) {
+    if (m === 'comer') {
+      return lista(p.comer).map((c) => `<li class="cm-ficha">
+        <span class="cm-ficha-e" aria-hidden="true">${esc(c.emoji || '🍽️')}</span>
+        <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(Lt(c.nombre))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(Lt(c.nombre))}">${bilHTML(c.nombre, 'cm-grande')}<span class="cm-oir" aria-hidden="true">🔊</span></button>
+          <p>${bilHTML(c.que)}</p>
+          ${recetaDe({ comer: [c], region: p.region }) ? `<a class="cm-enlace" href="${esc(recetaDe({ comer: [c], region: p.region }).href)}">${esc(u('Cocinar esta receta', 'Cook this recipe'))} →</a>` : ''}</div></li>`).join('');
+    }
+    if (m === 'palabras') {
+      const alc = { local: { es: 'Solo de aquí', en: 'Only from here' }, regional: { es: 'De la región', en: 'From the region' }, nacional: { es: 'Se oye en todo México', en: 'Heard all over Mexico' } };
+      return lista(p.palabras).map((w) => `<li class="cm-ficha">
+        <span class="cm-ficha-e" aria-hidden="true">💬</span>
+        <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(w.frase)}" data-idioma="es" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(w.frase)}"><span class="cm-l1 cm-grande" lang="es">${esc(w.frase)}</span><span class="cm-oir" aria-hidden="true">🔊</span></button>
+          ${w.alcance && alc[w.alcance] ? `<span class="cm-chip cm-chip-q">${esc(u(alc[w.alcance].es, alc[w.alcance].en))}</span>` : ''}
+          <p>${bilHTML(w.sig)}</p>
+          ${w.uso ? `<p class="cm-uso">${bilHTML(w.uso)}</p>` : ''}
+          ${w.ejemplo ? `<button type="button" class="cm-palabra cm-ejemplo" data-a="voz" data-texto="${esc(Lt(w.ejemplo))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar el ejemplo', 'Listen to the example'))}">“${bilHTML(w.ejemplo)}”<span class="cm-oir" aria-hidden="true">🔊</span></button>` : ''}</div></li>`).join('');
+    }
+    return lista(p.visitar).map((l) => `<li class="cm-ficha">
+      <span class="cm-ficha-e" aria-hidden="true">${esc(l.emoji || '🏞️')}</span>
+      <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(Lt(l.nombre))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(Lt(l.nombre))}">${bilHTML(l.nombre, 'cm-grande')}<span class="cm-oir" aria-hidden="true">🔊</span></button>
+        ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(l.tipo)}</span>` : ''}
+        <p>${bilHTML(l.desc)}</p></div></li>`).join('');
+  }
+  function htmlConocer(p, m) {
+    const i = MISION_INFO[m], n = P.preguntas.length;
+    return `<button type="button" class="cm-volver" data-a="volver">← ${esc(u('Tus misiones', 'Your missions'))}</button>
+      <h3 class="cm-h3"><span aria-hidden="true">${i.emoji}</span> ${esc(u(i.es, i.en))}</h3>
+      <p class="muted">${esc(u('Toca una tarjeta para escucharla. Luego vienen las preguntas.', 'Tap a card to hear it. Then come the questions.'))}</p>
+      <ul class="cm-fichas">${tarjetasMision(p, m)}</ul>
+      <button type="button" class="cm-btn cm-principal cm-ancho" data-a="empezar">${n ? esc(u(`Empezar las preguntas (${n})`, `Start the questions (${n})`)) : esc(u('¡Listo, ya lo vi!', 'Done, I saw it all!'))}</button>`;
+  }
+
+  /* --- una pregunta --- */
+  function htmlPregunta(p, m) {
+    const S0 = P.sesion, q = S0.actual();
+    if (!q) return '';
+    const i = MISION_INFO[m], n = S0.total, k = Math.min(S0.indice + 1, n);
+    const errados = new Set(S0.erradas());
+    const opciones = q.opciones.map((op) => {
+      const mal = errados.has(op.id);
+      return `<li><button type="button" class="cm-opcion ${mal ? 'cm-mal' : ''}" data-a="opcion" data-id="${esc(op.id)}" ${mal ? 'disabled aria-disabled="true"' : ''}>${op.emoji ? `<span class="cm-op-e" aria-hidden="true">${esc(op.emoji)}</span>` : ''}<span lang="${tgt()}">${esc(Lt(op.texto))}</span>${mal ? `<span class="solo-lector"> — ${esc(u('no es', 'not it'))}</span>` : ''}</button></li>`;
+    }).join('');
+    const voz = hablaVisibleAntes(q) ? botonVoz(q.habla.texto, q.habla.idioma || 'es', q.habla.texto) : '';
+    return `<p class="cm-prog" aria-label="${esc(u(`Pregunta ${k} de ${n}`, `Question ${k} of ${n}`))}"><span aria-hidden="true">${i.emoji} ${k} / ${n}</span> <span class="cm-estr-n"><span aria-hidden="true">⭐</span> ${S0.aciertosALaPrimera}</span></p>
+      <div class="cm-pregunta"><p class="cm-enun">${bilHTML(q.enunciado)}</p>${voz}</div>
+      <ul class="cm-opciones">${opciones}</ul>
+      <div class="cm-retro" data-r="retro" role="status" aria-live="polite">${P.retro || ''}</div>`;
+  }
+  function retroCorrecta(q, aLaPrimera) {
+    return `<div class="cm-ok"><p><span aria-hidden="true">⭐</span> <b>${esc(aLaPrimera ? u('¡Muy bien, mijo!', 'Very good, mijo!') : u('¡Eso es! A la próxima sale a la primera.', 'That\'s it! Next time you\'ll get it first try.'))}</b></p>
+      <p class="cm-expl">${bilHTML(q.explicacion)}</p></div>`;
+  }
+  const retroError = () => `<p class="cm-casi">${esc(u('Casi, mijo. Prueba otra vez, sin prisa.', 'Almost, mijo. Try again, no rush.'))}</p>`;
+
+  function htmlFinMision(p, m) {
+    const i = MISION_INFO[m], S0 = P.sesion;
+    const perfecta = S0.total > 0 && S0.perfecta;
+    return `<div class="cm-fin">
+      <p class="cm-fin-e" aria-hidden="true">${perfecta ? '🌟' : '🎉'}</p>
+      <h3 class="cm-h3">${esc(u('¡Misión cumplida!', 'Mission complete!'))}</h3>
+      <p>${esc(u(i.es, i.en))}${S0.total ? ` · ⭐ ${S0.aciertosALaPrimera} / ${S0.total}` : ''}</p>
+      <p class="muted">${esc(perfecta ? u('Sin ningún error. ¡Qué bárbara, Granma está orgullosa!', 'Not one mistake. Granma is so proud!') : u('Se aprende repitiendo. Puedes jugarla otra vez cuando quieras.', 'We learn by repeating. You can play it again any time.'))}</p>
+      <button type="button" class="cm-btn cm-principal cm-ancho" data-a="volver">${esc(u('Seguir', 'Keep going'))}</button></div>`;
+  }
+
+  function pintarPostal() {
+    if (!P || !hoja || hoja.tipo !== 'postal') return;
+    const p = P.parada, cuerpo = hoja.el.querySelector('.cm-hoja-cuerpo');
+    let html;
+    if (P.vista === 'lista') html = htmlLista(p);
+    else if (P.fase === 'conocer') html = htmlConocer(p, P.mision);
+    else if (P.fase === 'preguntas') html = htmlPregunta(p, P.mision);
+    else html = htmlFinMision(p, P.mision);
+    cuerpo.innerHTML = html;
+    cuerpo.scrollTop = 0;
+    // al cambiar de pantalla dentro de la hoja el foco va al título de la sección (o al primer botón), no se pierde en el aire
+    const t = cuerpo.querySelector('h3, .cm-volver, .cm-prog');
+    if (t) { t.setAttribute('tabindex', '-1'); enfocarEl(t); }
+  }
+
+  function abrirPostal(id) {
+    if (destruido || !porId.has(id)) return false;
+    if (hoja && hoja.tipo === 'postal' && P && P.id === id) return true;
+    const p = porId.get(id);
+    const e = escena();
+    if (e && typeof e.entrar === 'function') e.entrar(id);
+    P = { id, parada: p, vista: 'lista', mision: null, fase: 'conocer', sesion: null, preguntas: [], retro: '', selloNuevo: false, accesoriosNuevos: [] };
+    const titulo = `<span aria-hidden="true">${p.nivel === 'ruta' ? '📍' : '🧭'}</span> ${esc(ciudadDe(id))}`;
+    const el = abrirHoja({ tipo: 'postal', titulo, cuerpo: '', alCerrar: (reemplazada) => {
+      P = null;
+      const e2 = escena();
+      if (!reemplazada) { if (e2 && typeof e2.salir === 'function') e2.salir(); if (juego.cerca() === id) suprimido = id; }
+    } });
+    if (!el) return false;
+    ultCerca = juego.cerca();
+    pintarPostal();
+    anunciar(u(`Llegaste a ${ciudadDe(id)}`, `You arrived at ${ciudadDe(id)}`));
+    return true;
+  }
+  function cerrarPostal() { if (hoja && hoja.tipo === 'postal') cerrarHoja(); }
+
+  function iniciarMision(m) {
+    const p = P.parada, aprende = idiomaAprende();
+    semillaN++;
+    P.mision = m; P.vista = 'mision'; P.fase = 'conocer'; P.retro = ''; P.selloNuevo = false; P.accesoriosNuevos = [];
+    let qs = [];
+    try { qs = armarMision(p, m, paradas, { semilla: semillaN, aprende }); } catch { qs = []; }
+    P.preguntas = qs;
+    P.sesion = crearSesionMision(qs);
+    pintarPostal();
+  }
+  function terminarMision() {
+    const p = P.parada, S0 = P.sesion;
+    let res = null;
+    try { res = juego.misionCompleta(p.id, P.mision, S0.resultado()); } catch { res = null; }
+    P.fase = 'fin';
+    if (res && res.sello) {
+      P.selloNuevo = true;
+      anunciar(u(`Sello nuevo: ${ciudadDe(p.id)}`, `New stamp: ${ciudadDe(p.id)}`));
+      if (typeof sonido.logro === 'function') { try { sonido.logro(); } catch { /* sin sonido */ } }
+      confeti(70);
+    } else if (typeof sonido.ok === 'function') { try { sonido.ok(); } catch { /* sin sonido */ } }
+    if (res && Array.isArray(res.accesorios) && res.accesorios.length) {
+      P.accesoriosNuevos = res.accesorios.slice();
+      for (const a of res.accesorios) anunciar(u(...Object.values(textoAnuncio('accesorio', { id: a }))));
+    }
+    // Si ganó el sello, la hoja vuelve a la lista de misiones (donde se estampa el sello); si no, muestra «¡Misión cumplida!».
+    if (res && res.sello) { P.vista = 'lista'; }
+    pintarPostal();
+    actualizarHud(true);
+  }
+
+  function responder(opcionId) {
+    if (!P || P.fase !== 'preguntas') return;
+    const q = P.sesion.actual(), res = P.sesion.responder(opcionId);
+    if (res.ignorada) return;
+    if (res.ok) {
+      P.retro = retroCorrecta(q, res.aLaPrimera);
+      if (typeof sonido.ok === 'function') { try { sonido.ok(); } catch { /* sin sonido */ } }
+      const cuerpo = hoja.el.querySelector('.cm-hoja-cuerpo');
+      // las opciones se congelan y aparece «Siguiente»; la palabra se dice en voz alta (también la respuesta, si no se podía antes)
+      cuerpo.querySelectorAll('.cm-opcion').forEach((b) => { b.disabled = true; b.setAttribute('aria-disabled', 'true'); if (b.dataset.id === opcionId) b.classList.add('cm-bien'); });
+      const retro = cuerpo.querySelector('[data-r="retro"]');
+      retro.innerHTML = `${P.retro}<button type="button" class="cm-btn cm-principal cm-ancho" data-a="siguiente-pregunta">${esc(res.termino ? u('Terminar la misión', 'Finish the mission') : u('Siguiente pregunta', 'Next question'))}</button>`;
+      if (q.habla && q.habla.texto) decir(q.habla.texto, q.habla.idioma || 'es');
+      enfocarEl(retro.querySelector('[data-a="siguiente-pregunta"]'));
+      P.terminoPendiente = res.termino;
+    } else {
+      const b = hoja.el.querySelector(`.cm-opcion[data-id="${CSS.escape ? CSS.escape(opcionId) : opcionId}"]`);
+      if (b) { b.classList.add('cm-mal'); b.disabled = true; b.setAttribute('aria-disabled', 'true'); }
+      const retro = hoja.el.querySelector('[data-r="retro"]');
+      if (retro) retro.innerHTML = retroError();
+      if (typeof sonido.mal === 'function') { try { sonido.mal(); } catch { /* sin sonido */ } }
+    }
+  }
+
+  /* ================================================================= ELIGE TU DESTINO */
+  const filtros = { texto: '', intereses: limpiarIntereses(cam().intereses), zona: null };
+  let tBusca = 0;
+  const desdeJugador = () => lonLatDelJugador(juego.jugador, puntos, kmU);
+  const infoSello = (id) => { const m = juego.misiones(id); return { sello: !!m.sello, estrellas: m.estrellas }; };
+
+  function tarjetaHTML(t) {
+    const kmT = t.distancia ? u(t.distancia.es, t.distancia.en) : '';
+    return `<li class="cm-tarjeta ${t.sello ? 'cm-con-sello' : ''}" data-id="${esc(t.id)}">
+      <div class="cm-tarjeta-cab"><h3>${esc(t.ciudad)}</h3>${t.sello ? `<span class="cm-sello-mini"><span aria-hidden="true">✓</span> ${esc(u('Sello', 'Stamp'))} ${estrellasHTML(t.estrellas)}</span>` : ''}</div>
+      <p class="cm-tarjeta-sub">${esc(u(t.estado.es, t.estado.en))}${t.nivel === 'ruta' ? ` · ${esc(u('en la ruta', 'on the route'))}` : ''}${kmT ? ` · ${esc(kmT)}` : ''}</p>
+      <div class="cm-chips">${t.intereses.map(CHIP).join('')}</div>
+      ${t.por.es || t.por.en ? `<p class="cm-por" lang="${tgt()}">${esc(Lt(t.por) || Ln(t.por))}</p>` : ''}
+      <div class="cm-tarjeta-acc">
+        <button type="button" class="cm-btn cm-principal" data-a="caminar" data-id="${esc(t.id)}" aria-label="${esc(u(`Ir caminando a ${t.ciudad}`, `Walk to ${t.ciudad}`))}"><span aria-hidden="true">🚶</span> ${esc(u('Ir caminando', 'Walk there'))}</button>
+        <button type="button" class="cm-btn cm-primario" data-a="camion" data-id="${esc(t.id)}" aria-label="${esc(u(`Llegar en camión a ${t.ciudad}`, `Take the bus to ${t.ciudad}`))}"><span aria-hidden="true">🚌</span> ${esc(u('Llegar en camión', 'Take the bus'))}</button>
+        <button type="button" class="cm-btn cm-sec" data-a="ver" data-id="${esc(t.id)}" aria-label="${esc(u(`Ver ${t.ciudad} en el mapa`, `See ${t.ciudad} on the map`))}"><span aria-hidden="true">👁️</span> ${esc(u('Ver en el mapa', 'See on the map'))}</button>
+      </div></li>`;
+  }
+  function filtrosActivos() { return !!(filtros.texto.trim() || filtros.intereses.length || filtros.zona); }
+  function pintarResultados() {
+    if (!hoja || hoja.tipo !== 'destinos') return;
+    const { total, tarjetas } = armarTarjetas(paradas, filtros, { desde: desdeJugador(), estados, sello: infoSello });
+    const cont = hoja.el.querySelector('[data-r="resultados"]'), conteo = hoja.el.querySelector('[data-r="conteo"]');
+    const rs = resumenResultados(total);
+    conteo.textContent = u(rs.es, rs.en);
+    if (!total) { const s = sugerenciaVacia(filtros); cont.innerHTML = `<li class="cm-vacio"><span aria-hidden="true">🧭</span><p>${esc(u(s.es, s.en))}</p><button type="button" class="cm-btn cm-sec" data-a="limpiar-filtros">${esc(u('Quitar los filtros', 'Clear the filters'))}</button></li>`; }
+    else cont.innerHTML = tarjetas.map(tarjetaHTML).join('');
+    // el mundo resalta los lugares que coinciden y atenúa el resto (sin filtro, todos normales)
+    const e = escena();
+    if (e && typeof e.resaltar === 'function') e.resaltar(filtrosActivos() && total ? tarjetas.map((t) => t.id) : null);
+  }
+  function chipsHTML() {
+    const ints = INTERESES.map((i) => `<button type="button" class="cm-fchip" data-a="interes" data-id="${i.id}" aria-pressed="${filtros.intereses.includes(i.id)}"><span aria-hidden="true">${i.emoji}</span> ${esc(u(i.es, i.en))}</button>`).join('');
+    const zon = [`<button type="button" class="cm-fchip" data-a="zona" data-id="" aria-pressed="${!filtros.zona}">${esc(u('Todo México', 'All of Mexico'))}</button>`]
+      .concat(ZONAS.map((z) => `<button type="button" class="cm-fchip" data-a="zona" data-id="${z.id}" aria-pressed="${filtros.zona === z.id}">${esc(u(z.es, z.en))}</button>`)).join('');
+    return `<div class="cm-fila" role="group" aria-label="${esc(u('Qué te gusta', 'What you like'))}"><span class="cm-fila-t">${esc(u('Me gusta', 'I like'))}</span><div class="cm-scroll">${ints}</div></div>
+      <div class="cm-fila" role="group" aria-label="${esc(u('Zona', 'Zone'))}"><span class="cm-fila-t">${esc(u('Zona', 'Zone'))}</span><div class="cm-scroll">${zon}</div></div>`;
+  }
+  function resumenViajeHTML() {
+    const v = juego.viaje.activo();
+    if (!v) return '';
+    const hechos = v.filter((id) => juego.tieneSello(id)).length;
+    return `<div class="cm-mi-viaje"><p><b>🧳 ${esc(u('Mi viaje', 'My trip'))}</b> · ${esc(u(`${hechos} de ${v.length}`, `${hechos} of ${v.length}`))}</p>
+      <p class="cm-ruta-t">${v.map((id) => esc(ciudadDe(id))).join(' → ')}</p>
+      <button type="button" class="cm-btn cm-sec cm-chico" data-a="quitar-viaje">${esc(u('Quitar mi viaje', 'Remove my trip'))}</button></div>`;
+  }
+  function abrirDestinos() {
+    if (destruido) return;
+    filtros.texto = ''; filtros.intereses = limpiarIntereses(cam().intereses); filtros.zona = null;
+    const cuerpo = `<div class="cm-filtros">
+        <div class="cm-busca"><label class="solo-lector" for="cm-q">${esc(u('Buscar un lugar por nombre', 'Search a place by name'))}</label>
+          <input id="cm-q" class="cm-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="${esc(u('Buscar por nombre: Mazamitla…', 'Search by name: Mazamitla…'))}"></div>
+        <div data-r="chips">${chipsHTML()}</div>
+        <p class="cm-conteo" data-r="conteo" role="status" aria-live="polite"></p>
+      </div>
+      <div class="cm-viaje-bloque" data-r="viaje">${resumenViajeHTML()}<button type="button" class="cm-btn cm-sec cm-ancho" data-a="armar"><span aria-hidden="true">🧳</span> ${esc(u('Armar mi viaje', 'Plan my trip'))}</button></div>
+      <ul class="cm-resultados" data-r="resultados"></ul>`;
+    const el = abrirHoja({ tipo: 'destinos', titulo: esc(u('Elige tu destino', 'Choose your destination')), cuerpo, clase: 'cm-destinos', alCerrar: (reemplazada) => {
+      if (reemplazada || (vistaPrevia && vistaPrevia.conservar)) return;
+      const e = escena(); if (e && typeof e.resaltar === 'function') e.resaltar(null);
+    } });
+    if (!el) return;
+    pintarResultados();
+  }
+
+  /* --- acciones sobre un destino --- */
+  function aVistaSeguir() { if (mapaActivo) { mapaActivo = false; R.mapa.setAttribute('aria-pressed', 'false'); } const e = escena(); if (e && typeof e.modoMapa === 'function') e.modoMapa(false); }
+  function irCaminando(id) {
+    if (!porId.has(id)) return false;
+    cerrarTodo();
+    aVistaSeguir();
+    const ok = juego.autocaminar(id);
+    if (ok) { actualizarHud(true); anunciar(u(`Rumbo a ${ciudadDe(id)}`, `Heading to ${ciudadDe(id)}`)); }
+    return ok;
+  }
+  function llegarEnCamion(id) {
+    if (!porId.has(id)) return;
+    cerrarTodo();
+    aVistaSeguir();
+    const ir = () => {
+      const ok = typeof o.alViajar === 'function' ? o.alViajar(id) : juego.viajar(id);
+      if (ok === false) avisoAmable(u('Ay, mijo, ese camión no salió. Prueba caminando.', 'Oh mijo, that bus did not leave. Try walking.'));
+    };
+    if (reducirMovimiento()) { ir(); return; }
+    // fundido de opacidad: 120 ms hacia el color crema, se viaja, 125 ms de regreso (≤ 250 ms en total)
+    fundido.classList.add('cm-on');
+    despues(() => { ir(); fundido.classList.remove('cm-on'); }, 125);
+  }
+  let vistaPrevia = null;
+  function verEnMapa(id) {
+    if (!porId.has(id)) return;
+    const e = escena();
+    // se cierra la hoja pero se conservan los resaltes y se enfoca el lugar; una tarjetita flotante deja ir o volver a la lista
+    if (hoja) { const previa = { conservar: true }; vistaPrevia = previa; cerrarHoja({ devolverFoco: false }); }
+    mostrarVistaPrevia(id);
+    if (e && typeof e.enfocar === 'function') e.enfocar(id);
+  }
+  function mostrarVistaPrevia(id) {
+    ocultarVistaPrevia();
+    const t = armarTarjetas([porId.get(id)], {}, { desde: desdeJugador(), estados, sello: infoSello }).tarjetas[0];
+    if (!t) return;
+    const el = doc.createElement('section');
+    el.className = 'cm-previa';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', u(`Vista previa de ${t.ciudad}`, `Preview of ${t.ciudad}`));
+    el.innerHTML = `<div class="cm-previa-t"><b>${esc(t.ciudad)}</b><span class="muted">${esc(u(t.estado.es, t.estado.en))}${t.distancia ? ` · ${esc(u(t.distancia.es, t.distancia.en))}` : ''}</span></div>
+      <div class="cm-tarjeta-acc"><button type="button" class="cm-btn cm-principal" data-a="caminar" data-id="${esc(id)}"><span aria-hidden="true">🚶</span> ${esc(u('Ir caminando', 'Walk there'))}</button>
+      <button type="button" class="cm-btn cm-primario" data-a="camion" data-id="${esc(id)}"><span aria-hidden="true">🚌</span> ${esc(u('Llegar en camión', 'Take the bus'))}</button>
+      <button type="button" class="cm-btn cm-sec" data-a="lista-destinos"><span aria-hidden="true">☰</span> ${esc(u('Volver a la lista', 'Back to the list'))}</button>
+      <button type="button" class="cm-btn cm-icono cm-sec" data-a="cerrar-previa" aria-label="${esc(u('Cerrar la vista previa', 'Close the preview'))}"><span aria-hidden="true">✕</span></button></div>`;
+    hud.appendChild(el);
+    vistaPrevia = { el, id };
+    el.addEventListener('click', (ev) => clicEn(ev));
+    anunciar(u(`Mostrando ${t.ciudad} en el mapa`, `Showing ${t.ciudad} on the map`));
+    despues(() => enfocarEl(el.querySelector('[data-a="caminar"]')), 0);
+  }
+  function ocultarVistaPrevia() { if (vistaPrevia && vistaPrevia.el) vistaPrevia.el.remove(); vistaPrevia = null; }
+  function cerrarVistaPrevia({ limpiarResalte = true } = {}) {
+    ocultarVistaPrevia();
+    const e = escena();
+    if (e) { if (typeof e.salir === 'function') e.salir(); if (limpiarResalte && typeof e.resaltar === 'function') e.resaltar(null); }
+    enfocarEl(R.sig);
+  }
+  const cerrarTodo = () => { ocultarVistaPrevia(); if (hoja) cerrarHoja({ devolverFoco: false }); const e = escena(); if (e && typeof e.resaltar === 'function') e.resaltar(null); };
+
+  /* ================================================================= ARMAR MI VIAJE */
+  let V = null; // { paso:1|2|3, intereses, zona, propuesta:[ids], ampliado, sinMas }
+  function abrirViaje() {
+    if (destruido) return;
+    V = { paso: 1, intereses: limpiarIntereses(cam().intereses), zona: null, propuesta: [], ampliado: null, sinMas: false };
+    abrirHoja({ tipo: 'viaje', titulo: esc(u('Armar mi viaje', 'Plan my trip')), cuerpo: '', clase: 'cm-viaje', alCerrar: (reemplazada) => {
+      V = null;
+      if (!reemplazada) { const e = escena(); if (e && typeof e.resaltar === 'function') e.resaltar(null); }
+    } });
+    pintarViaje();
+  }
+  function htmlMiniMapa(ids) {
+    const pts = ids.map((id, k) => { const w = enMundo.get(id); return w ? { x: w.x, z: w.z, n: k + 1 } : null; }).filter(Boolean);
+    return typeof o.miniMapa === 'function' ? o.miniMapa(pts) : '';
+  }
+  function pintarViaje() {
+    if (!hoja || hoja.tipo !== 'viaje' || !V) return;
+    const cuerpo = hoja.el.querySelector('.cm-hoja-cuerpo');
+    if (V.paso === 1) {
+      cuerpo.innerHTML = `<p class="cm-paso">${esc(u('Paso 1 de 2', 'Step 1 of 2'))}</p>
+        <h3 class="cm-h3">${esc(u('¿Qué te gusta, mijo?', 'What do you like, mijo?'))}</h3>
+        <p class="muted">${esc(u('Elige los que quieras. Si no eliges ninguno, armo un viaje con de todo.', 'Pick as many as you like. If you pick none, I\'ll plan a trip with a bit of everything.'))}</p>
+        <div class="cm-chips-grandes" role="group" aria-label="${esc(u('Qué te gusta', 'What you like'))}">${INTERESES.map((i) => `<button type="button" class="cm-fchip" data-a="v-interes" data-id="${i.id}" aria-pressed="${V.intereses.includes(i.id)}"><span aria-hidden="true">${i.emoji}</span> ${esc(u(i.es, i.en))}</button>`).join('')}</div>
+        <button type="button" class="cm-btn cm-principal cm-ancho" data-a="v-paso2">${esc(u('Siguiente', 'Next'))}</button>`;
+    } else if (V.paso === 2) {
+      cuerpo.innerHTML = `<p class="cm-paso">${esc(u('Paso 2 de 2 · opcional', 'Step 2 of 2 · optional'))}</p>
+        <h3 class="cm-h3">${esc(u('¿Por qué zona?', 'Which zone?'))}</h3>
+        <p class="muted">${esc(u('Puedes dejar «Todo México».', 'You can leave "All of Mexico".'))}</p>
+        <div class="cm-chips-grandes" role="group" aria-label="${esc(u('Zona', 'Zone'))}"><button type="button" class="cm-fchip" data-a="v-zona" data-id="" aria-pressed="${!V.zona}">${esc(u('Todo México', 'All of Mexico'))}</button>${ZONAS.map((z) => `<button type="button" class="cm-fchip" data-a="v-zona" data-id="${z.id}" aria-pressed="${V.zona === z.id}">${esc(u(z.es, z.en))}</button>`).join('')}</div>
+        <div class="cm-fila-botones"><button type="button" class="cm-btn cm-sec" data-a="v-paso1">← ${esc(u('Atrás', 'Back'))}</button><button type="button" class="cm-btn cm-principal" data-a="v-proponer">${esc(u('Proponer mi viaje', 'Suggest my trip'))}</button></div>`;
+    } else {
+      const ids = V.propuesta, e = escena();
+      const nota = V.ampliado ? `<p class="cm-aviso-in">${esc(V.ampliado === 'zona' ? u('No había suficientes lugares en esa zona, así que busqué en todo México.', 'There weren\'t enough places in that zone, so I looked all over Mexico.') : V.ampliado === 'intereses' ? u('No había suficientes lugares con esos gustos, así que sumé otros.', 'There weren\'t enough places with those interests, so I added others.') : u('Con esa mezcla había pocos lugares, así que te propongo de todo un poco.', 'That mix had few places, so I suggest a bit of everything.'))}</p>` : '';
+      cuerpo.innerHTML = ids.length ? `<p class="cm-paso">${esc(u('Tu viaje', 'Your trip'))}</p>
+        <h3 class="cm-h3">${esc(u(`${ids.length} lugares para ti`, `${ids.length} places for you`))}</h3>${nota}
+        <div class="cm-mini" role="img" aria-label="${esc(u('Mapa pequeño con tu viaje en orden', 'Small map with your trip in order'))}">${htmlMiniMapa(ids)}</div>
+        ${V.sinMas ? `<p class="cm-aviso-in">${esc(u('No encontré otro lugar con esos gustos para cambiar, mijo.', 'I found no other place with those interests to swap in, mijo.'))}</p>` : ''}
+        <ol class="cm-propuesta">${ids.map((id, i) => { const p = porId.get(id); const km = i ? distanciaKm(porId.get(ids[i - 1]), p) : distanciaKm(desdeJugador(), p); const d = textoDistancia(km);
+          return `<li><span class="cm-num" aria-hidden="true">${i + 1}</span><div class="cm-prop-t"><b>${esc(ciudadDe(id))}</b><small>${esc(u((estados.get(p.estado) || {}).es || '', (estados.get(p.estado) || {}).en || ''))}${d ? ` · ${esc(u(d.es, d.en))}` : ''}</small><span class="cm-chips">${interesesDe(p).slice(0, 3).map(CHIP).join('')}</span></div><button type="button" class="cm-btn cm-sec cm-chico" data-a="v-cambiar" data-i="${i}" aria-label="${esc(u(`Cambiar ${ciudadDe(id)} por otro lugar`, `Swap ${ciudadDe(id)} for another place`))}">${esc(u('Cambiar', 'Swap'))}</button></li>`; }).join('')}</ol>
+        <div class="cm-fila-botones"><button type="button" class="cm-btn cm-sec" data-a="v-otra">${esc(u('Otra propuesta', 'Another idea'))}</button><button type="button" class="cm-btn cm-principal" data-a="v-aceptar">${esc(u('Aceptar', 'Accept'))}</button></div>`
+        : `<p class="cm-aviso-in">${esc(u('Todavía no tengo lugares para proponerte. Prueba con otros gustos.', 'I have no places to suggest yet. Try other interests.'))}</p><button type="button" class="cm-btn cm-sec" data-a="v-paso1">← ${esc(u('Atrás', 'Back'))}</button>`;
+      if (e && typeof e.resaltar === 'function') e.resaltar(ids.length ? ids : null);
+    }
+    cuerpo.scrollTop = 0;
+    const t = cuerpo.querySelector('.cm-h3');
+    if (t) { t.setAttribute('tabindex', '-1'); enfocarEl(t); }
+  }
+  function proponerViaje() {
+    const prop = proponerConRespaldo((x) => juego.viaje.armar({ ...x }), V.intereses, V.zona, 5);
+    V.propuesta = prop.ids; V.ampliado = prop.ampliado; V.sinMas = false; V.paso = 3;
+    cam().intereses = limpiarIntereses(V.intereses); guardar();
+    pintarViaje();
+  }
+  function cambiarUno(i) {
+    const excluir = V.propuesta.slice();
+    let nuevo = null;
+    try { nuevo = lista(juego.viaje.armar({ intereses: V.intereses, zona: V.zona, max: 1, excluir }))[0] || null; } catch { nuevo = null; }
+    if (!nuevo && V.ampliado) { try { nuevo = lista(juego.viaje.armar({ intereses: [], zona: null, max: 1, excluir }))[0] || null; } catch { nuevo = null; } }
+    if (nuevo) { V.propuesta = reemplazarEn(V.propuesta, i, nuevo); V.sinMas = false; } else V.sinMas = true;
+    pintarViaje();
+  }
+  function aceptarViaje() {
+    const ids = V.propuesta.slice(), ok = juego.viaje.activar(ids, { intereses: V.intereses, zona: V.zona });
+    cerrarTodo();
+    if (ok) { avisoAmable(u(`¡Tu viaje está listo! Toca «Siguiente parada» para ir a ${ciudadDe(ids[0])}.`, `Your trip is ready! Tap "Next stop" to head to ${ciudadDe(ids[0])}.`)); actualizarHud(true); }
+  }
+
+  /* ================================================================= AYUDA DE LA PRIMERA VEZ */
+  function abrirAyuda() {
+    if (destruido) return;
+    const pasos = [
+      ['🕹️', u('Camina por el mapa', 'Walk around the map'), tactil ? u('Mueve el círculo de abajo con el pulgar. Arrastra el mapa para girarlo y pellizca para acercarlo.', 'Move the circle at the bottom with your thumb. Drag the map to turn it and pinch to zoom.') : u('Usa las flechas o W A S D. Arrastra el mapa para girarlo y usa la rueda para acercarlo.', 'Use the arrow keys or W A S D. Drag the map to turn it and use the wheel to zoom.')],
+      ['👆', u('Toca un lugar', 'Tap a place'), u('Toca el nombre de una ciudad en el mapa y tu monito camina solo hasta allá.', 'Tap a city name on the map and your little traveler walks there by itself.')],
+      ['🧭', u('Elige tu destino', 'Choose your destination'), u('«Destinos» te deja elegir cualquier ciudad o pueblo, como Mazamitla, según lo que te gusta (playa, pueblos mágicos, comida, aventura…) y tu zona. Ve caminando o en camión.', '"Destinations" lets you pick any city or town, like Mazamitla, by what you like (beach, magical towns, food, adventure…) and your zone. Go on foot or by bus.')],
+      ['🛂', u('Un sello por lugar', 'One stamp per place'), u('En cada lugar hay 3 misiones: platillos, palabras y lugares para visitar. Con las tres, ¡sello en tu pasaporte! Equivocarse no quita nada.', 'Each place has 3 missions: dishes, words and places to visit. Finish all three and get a passport stamp! Mistakes never take anything away.')],
+    ];
+    const cuerpo = `<div class="cm-granma"><span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span><div class="cm-globo"><span class="cm-quien">Granma</span><p>${esc(u('¡Bienvenido al camino, mijo! Vamos a conocer México caminando.', 'Welcome to the road, mijo! We are going to get to know Mexico on foot.'))}</p></div></div>
+      <ol class="cm-ayuda">${pasos.map(([e, t, d]) => `<li><span class="cm-ayuda-e" aria-hidden="true">${e}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('')}</ol>
+      <button type="button" class="cm-btn cm-principal cm-ancho" data-a="cerrar">${esc(u('¡A caminar!', 'Let\'s walk!'))}</button>`;
+    abrirHoja({ tipo: 'ayuda', titulo: esc(u('Cómo se juega', 'How to play')), cuerpo, clase: 'cm-ayuda-hoja', alCerrar: (reemplazada) => { if (!reemplazada && !cam().visto) { cam().visto = true; guardar(); } } });
+  }
+
+  /* ================================================================= EVENTOS DE CLIC */
+  function clicEn(ev) {
+    const b = ev.target.closest && ev.target.closest('[data-a]');
+    if (!b || destruido) return;
+    const a = b.dataset.a, id = b.dataset.id;
+    switch (a) {
+      case 'cerrar': cerrarHoja(); break;
+      case 'cerrar-previa': cerrarVistaPrevia(); break;
+      case 'lista-destinos': ocultarVistaPrevia(); { const e = escena(); if (e && typeof e.salir === 'function') e.salir(); } abrirDestinos(); break;
+      case 'voz': decir(b.dataset.texto, b.dataset.idioma); break;
+      case 'intro': if (P) decir(Lt(P.parada.intro), idiomaAprende()); break;
+      case 'mision': iniciarMision(b.dataset.m); break;
+      case 'empezar': if (P && P.sesion && P.sesion.total) { P.fase = 'preguntas'; P.retro = ''; pintarPostal(); } else if (P) terminarMision(); break;
+      case 'volver': if (P) { P.vista = 'lista'; pintarPostal(); } break;
+      case 'opcion': responder(id); break;
+      case 'siguiente-pregunta': if (P) { if (P.sesion.terminada) terminarMision(); else { P.retro = ''; pintarPostal(); } } break;
+      case 'interes': filtros.intereses = alternarInteres(filtros.intereses, id); cam().intereses = filtros.intereses.slice(); guardar(); refrescarChips(); pintarResultados(); break;
+      case 'zona': filtros.zona = id ? alternarZona(filtros.zona, id) : null; refrescarChips(); pintarResultados(); break;
+      case 'limpiar-filtros': filtros.texto = ''; filtros.intereses = []; filtros.zona = null; cam().intereses = []; guardar(); { const q = hoja && hoja.el.querySelector('#cm-q'); if (q) q.value = ''; } refrescarChips(); pintarResultados(); break;
+      case 'caminar': irCaminando(id); break;
+      case 'camion': llegarEnCamion(id); break;
+      case 'ver': verEnMapa(id); break;
+      case 'armar': abrirViaje(); break;
+      case 'quitar-viaje': juego.viaje.quitar(); { const z = hoja && hoja.el.querySelector('[data-r="viaje"]'); if (z) z.innerHTML = `<button type="button" class="cm-btn cm-sec cm-ancho" data-a="armar"><span aria-hidden="true">🧳</span> ${esc(u('Armar mi viaje', 'Plan my trip'))}</button>`; } anunciar(u('Listo, quité tu viaje. Cuando quieras armamos otro.', 'Done, I removed your trip. We can plan another any time.')); actualizarHud(true); break;
+      case 'v-interes': V.intereses = alternarInteres(V.intereses, id); b.setAttribute('aria-pressed', String(V.intereses.includes(id))); break;
+      case 'v-zona': V.zona = id ? alternarZona(V.zona, id) : null; hoja.el.querySelectorAll('[data-a="v-zona"]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id ? V.zona === x.dataset.id : !V.zona))); break;
+      case 'v-paso1': V.paso = 1; pintarViaje(); break;
+      case 'v-paso2': V.paso = 2; pintarViaje(); break;
+      case 'v-proponer': case 'v-otra': proponerViaje(); break;
+      case 'v-cambiar': cambiarUno(+b.dataset.i); break;
+      case 'v-aceptar': aceptarViaje(); break;
+      default: break;
+    }
+  }
+  function refrescarChips() {
+    if (!hoja || hoja.tipo !== 'destinos') return;
+    hoja.el.querySelectorAll('[data-a="interes"]').forEach((x) => x.setAttribute('aria-pressed', String(filtros.intereses.includes(x.dataset.id))));
+    hoja.el.querySelectorAll('[data-a="zona"]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id ? filtros.zona === x.dataset.id : !filtros.zona)));
+  }
+  escuchar(hojas, 'click', clicEn);
+  escuchar(hojas, 'input', (ev) => {
+    if (!ev.target.matches || !ev.target.matches('#cm-q')) return;
+    filtros.texto = String(ev.target.value || '').slice(0, 60);
+    clearTimeout(tBusca);
+    tBusca = setTimeout(() => { if (!destruido) pintarResultados(); }, 120);
+  });
+  escuchar(hojas, 'keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches && ev.target.matches('#cm-q')) { ev.preventDefault(); ev.target.blur && ev.target.blur(); } });
+
+  /* ---- botones del HUD ---- */
+  escuchar(hud, 'click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-a]');
+    if (!b) return;
+    switch (b.dataset.a) {
+      case 'destinos': abrirDestinos(); break;
+      case 'siguiente': irASiguiente(); break;
+      case 'entrar': { const id = juego.avisar(); if (id) { const rt = juego.ruta(); if (rt && rt.id === id) juego.cancelar(); abrirPostal(id); } break; }
+      case 'cancelar': juego.cancelar(); actualizarHud(true); anunciar(u('Rumbo cancelado', 'Route cancelled')); break;
+      case 'mapa': alternarMapa(); break;
+      case 'ligero': alternarLigero(); break;
+      case 'ayuda': abrirAyuda(); break;
+      case 'aviso-accion': { const f = R.aviso._accion; R.aviso.hidden = true; R.aviso._accion = null; if (f) f(); break; }
+      default: clicEn(ev);
+    }
+  });
+  escuchar(R.aviso, 'click', (ev) => { if (ev.target.closest('[data-a="aviso-accion"]')) { const f = R.aviso._accion; R.aviso.hidden = true; R.aviso._accion = null; if (f) f(); } });
+
+  function irASiguiente() {
+    const id = juego.siguiente();
+    if (!id) { avisoAmable(u('¡Ya sellaste todo lo que te toca, mijo! Elige otro destino en «Destinos».', 'You stamped everything on your list, mijo! Pick another destination in "Destinations".')); return; }
+    aVistaSeguir();
+    if (!juego.autocaminar(id)) return; // si no hay camino, el evento 'sinCamino' avisa
+    actualizarHud(true);
+    anunciar(u(`Rumbo a ${ciudadDe(id)}`, `Heading to ${ciudadDe(id)}`));
+  }
+  function alternarMapa(forzar) {
+    mapaActivo = typeof forzar === 'boolean' ? forzar : !mapaActivo;
+    R.mapa.setAttribute('aria-pressed', String(mapaActivo));
+    if (typeof o.alMapa === 'function') o.alMapa(mapaActivo);
+    else { const e = escena(); if (e && typeof e.modoMapa === 'function') e.modoMapa(mapaActivo); }
+    anunciar(mapaActivo ? u('Viendo todo el mapa', 'Seeing the whole map') : u('Siguiendo a tu monito', 'Following your traveler'));
+  }
+  function alternarLigero() {
+    const nuevo = !cam().ligero;
+    cam().ligero = nuevo; guardar();
+    R.ligero.setAttribute('aria-pressed', String(nuevo));
+    if (typeof o.alLigero === 'function') o.alLigero(nuevo);
+    anunciar(nuevo ? u('Modo ligero: mapa plano', 'Light mode: flat map') : u('Mapa en 3D', '3D map'));
+  }
+
+  /* ================================================================= EVENTOS DEL JUEGO */
+  const quitarEvento = typeof juego.alEvento === 'function' ? juego.alEvento((ev) => {
+    if (!ev || destruido) return;
+    if (ev.tipo === 'llegar') {
+      if (hoja && hoja.tipo !== 'postal') return; // si está eligiendo algo, no se le encima la postal
+      abrirPostal(ev.id);
+    } else if (ev.tipo === 'agua') {
+      avisoAmable(u('¡Ay, mijo! Ahí es mar. Mejor sigamos por tierra.', 'Oh, mijo! That is the sea. Let\'s stay on land.'));
+    } else if (ev.tipo === 'sinCamino') {
+      avisoAmable(u('No encontré camino por tierra hasta allá, mijo. ¿Nos vamos en camión?', 'I found no road over land there, mijo. Shall we take the bus?'), { texto: u('Llegar en camión', 'Take the bus'), fn: () => llegarEnCamion(ev.id) });
+    } else if (ev.tipo === 'sello') {
+      anunciar(u(...Object.values(textoAnuncio('sello', { ciudad: ciudadDe(ev.id) }))));
+    } else if (ev.tipo === 'pasaporte') {
+      anunciar(u(...Object.values(textoAnuncio('pasaporte'))));
+      confeti(90);
+    }
+    actualizarHud(true);
+  }) : () => {};
+
+  /* ================================================================= HUD: se pone al día unas 8 veces por segundo */
+  function actualizarHud(forzar = false) {
+    const t = ahoraMs();
+    if (!forzar && t - ultHud < 120) return;
+    ultHud = t;
+    const prog = juego.progreso(), ts = textoSellos(prog);
+    ponerTexto('sellos', R.sellos, ts.corto);
+    R.sellos.parentElement.setAttribute('aria-label', u(ts.es, ts.en));
+    ponerTexto('estrellas', R.estrellas, String(Math.max(0, Math.floor(num(prog.estrellas)))));
+    const avisar = juego.avisar(), ruta = juego.ruta();
+    const lugar = nombreDeLugar({ ciudad: avisar ? ciudadDe(avisar) : null, estado: mundo && mundo.terreno && typeof mundo.terreno.estado === 'function' ? estados.get(mundo.terreno.estado(juego.jugador.x, juego.jugador.z)) : null });
+    ponerTexto('lugar', R.lugar, u(lugar.es, lugar.en));
+    // siguiente parada
+    const sig = juego.siguiente();
+    ponerTexto('sigT', R.sigT, sig ? u('Siguiente parada', 'Next stop') : u('¡Todo sellado!', 'All stamped!'));
+    ponerTexto('sigN', R.sigN, sig ? ciudadDe(sig) : '');
+    R.sig.disabled = !sig; R.sig.setAttribute('aria-disabled', String(!sig));
+    R.sig.setAttribute('aria-label', sig ? u(`Siguiente parada: ${ciudadDe(sig)}`, `Next stop: ${ciudadDe(sig)}`) : u('Todo sellado', 'All stamped'));
+    // la cinta de navegar
+    if (ruta) {
+      R.rumbo.hidden = false;
+      const tr = textoRumbo(ciudadDe(ruta.id), ruta.km);
+      ponerTexto('rumbo', R.rumboT, u(tr.es, tr.en));
+    } else if (!R.rumbo.hidden) R.rumbo.hidden = true;
+    // «Entrar a …»
+    const caminandoOtro = ruta && avisar && ruta.id !== avisar && juego.caminando();
+    const mostrar = !!avisar && !hoja && !vistaPrevia && !caminandoOtro;
+    if (mostrar) {
+      const txt = u(`Entrar a ${ciudadDe(avisar)}`, `Enter ${ciudadDe(avisar)}`);
+      ponerTexto('entrar', R.entrar, txt);
+      R.entrar.hidden = false;
+    } else if (!R.entrar.hidden) R.entrar.hidden = true;
+    // el botón del mapa sigue a la cámara si la persona la devolvió con doble toque
+    const e = escena();
+    if (e && typeof e.modo === 'function') { const m = e.modo() === 'mapa'; if (m !== mapaActivo) { mapaActivo = m; R.mapa.setAttribute('aria-pressed', String(m)); } }
+  }
+  function actualizar() {
+    if (destruido) return;
+    // llegar a mano al radio de una parada: «entra solo» (si va rumbo a otra, solo pasa por ahí)
+    const c = juego.cerca();
+    if (c !== ultCerca) {
+      const previa = ultCerca;
+      ultCerca = c;
+      if (c) {
+        const rt = juego.ruta();
+        if (!hoja && !vistaPrevia && c !== suprimido && (!rt || rt.id === c)) abrirPostal(c);
+      } else if (previa && previa === suprimido) suprimido = null;
+    } else if (!c && suprimido) suprimido = null;
+    actualizarHud(false);
+  }
+
+  /* ---- estado inicial ---- */
+  ultCerca = juego.cerca();
+  suprimido = ultCerca; // al abrir, si ya estaba junto a una parada, no se le abre la postal encima: ahí está el botón «Entrar»
+  R.ligero.setAttribute('aria-pressed', String(!!cam().ligero));
+  actualizarHud(true);
+
+  function fijarEscena(tipo, hay3d = true) {
+    const bloqueado = !hay3d;
+    R.ligero.disabled = bloqueado; R.ligero.setAttribute('aria-disabled', String(bloqueado));
+    R.ligero.setAttribute('aria-pressed', String(!hay3d || !!cam().ligero));
+    R.ligero.title = bloqueado ? u('Tu teléfono usa el mapa plano', 'Your phone uses the flat map') : u('Modo ligero (mapa plano, gasta menos batería)', 'Light mode (flat map, uses less battery)');
+    hud.dataset.escena = tipo;
+    if (mapaActivo) { const e = escena(); if (e && typeof e.modoMapa === 'function') e.modoMapa(true); }
+  }
+
+  function destruir() {
+    if (destruido) return;
+    destruido = true;
+    for (const t of temporizadores) clearTimeout(t);
+    temporizadores.clear(); clearTimeout(tBusca); clearTimeout(tAviso);
+    try { quitarEvento(); } catch { /* ya no está */ }
+    for (const [d, t, f, op] of escuchas) { try { d.removeEventListener(t, f, op); } catch { /* ya no está */ } }
+    escuchas.length = 0;
+    if (hoja && hoja.ro) hoja.ro.disconnect();
+    inertar(false);
+    hud.remove(); hojas.remove(); viva.remove(); fundido.remove();
+    hoja = null; P = null; V = null; vistaPrevia = null;
+  }
+
+  return { destruir, anunciar, abrirPostal, cerrarPostal, actualizar, entradaPantalla, hojaAbierta, abrirDestinos, abrirViaje, abrirAyuda, fijarEscena, alternarMapa, irCaminando, llegarEnCamion };
+}

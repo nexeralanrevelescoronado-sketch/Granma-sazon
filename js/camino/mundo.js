@@ -657,7 +657,9 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   // aguas bajas: una franja turquesa que se desvanece en el mar al alejarse de cada orilla
   {
     const A = new Malla(), SEA = [0.16, 0.52, 0.72];
-    const bandas = [[-0.05, [0.56, 0.9, 0.84]], [0.55, [0.31, 0.72, 0.8]], [1.6, SEA]];
+    // Cada banda va un poquito más alta que la de afuera: donde dos orillas se juntan (bahías angostas) gana siempre la más cercana a su costa
+    // y no quedan parches oscuros de la banda exterior encima de la clara.
+    const bandas = [[-0.05, [0.56, 0.9, 0.84], 0.028], [0.55, [0.31, 0.72, 0.8], 0.024], [1.6, SEA, 0.02]];
     for (const e of mapa.estados) for (const r of e.anillos) {
       const n = r.length >> 1; if (n < 3) continue;
       const wx = new Float64Array(n), wz = new Float64Array(n);
@@ -674,9 +676,9 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
         const j = (i + 1) % n;
         const mx = (wx[i] + wx[j]) / 2 + ex[i] * 0.3, mz = (wz[i] + wz[j]) / 2 + ez[i] * 0.3;
         if (tierraEn(mx, mz)) continue; // esta orilla da a otro estado: no hay mar
-        const filas = bandas.map(([off, c1]) => [
-          A.v(wx[i] + vx[i] * vk[i] * off, 0.02, wz[i] + vz[i] * vk[i] * off, 0, 1, 0, c1),
-          A.v(wx[j] + vx[j] * vk[j] * off, 0.02, wz[j] + vz[j] * vk[j] * off, 0, 1, 0, c1),
+        const filas = bandas.map(([off, c1, y]) => [
+          A.v(wx[i] + vx[i] * vk[i] * off, y, wz[i] + vz[i] * vk[i] * off, 0, 1, 0, c1),
+          A.v(wx[j] + vx[j] * vk[j] * off, y, wz[j] + vz[j] * vk[j] * off, 0, 1, 0, c1),
         ]);
         for (let b = 0; b + 1 < filas.length; b++) { const [a0, b0] = filas[b], [a1, b1] = filas[b + 1]; A.tArriba(a0, b0, b1); A.tArriba(a0, b1, a1); }
       }
@@ -694,18 +696,35 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     capas.push({ id: 'estados', programa: 'solido', malla: unir(ms) });
   }
 
-  // bordes: una línea clara sobre el filo de cada estado
+  // bordes: una línea clara sobre el filo de cada estado. Solo lleva la cara de arriba (los costados de un listón tan bajo no se ven),
+  // con los vértices compartidos entre tramos: cuesta una sexta parte de lo que costaría con `cinta` y deja presupuesto para el resto.
   {
-    const ms = [];
+    const B = new Malla(), semi = 0.035, cBorde = [1, 0.957, 0.839];
     for (const e of mapa.estados) {
-      const h = infoDe(e.id).h;
+      const y = infoDe(e.id).h + 0.012;
       for (const r of e.anillos) {
-        const n = r.length >> 1, pts = [];
-        for (let i = 0; i <= n; i++) { const k = i % n; pts.push([r[2 * k] * ESCALA + OX, r[2 * k + 1] * ESCALA + OZ, h]); }
-        ms.push(cinta(pts, 0.07, 0.012, '#fff4d6'));
+        const px = [], pz = [];
+        for (let i = 0; i < r.length; i += 2) {
+          const x = r[i] * ESCALA + OX, z = r[i + 1] * ESCALA + OZ, k = px.length;
+          if (k && Math.hypot(x - px[k - 1], z - pz[k - 1]) < 1e-6) continue;
+          px.push(x); pz.push(z);
+        }
+        const n = px.length;
+        if (n < 3) continue;
+        const ex = new Float64Array(n), ez = new Float64Array(n); // perpendicular unitaria de la arista i → i+1
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, dx = px[j] - px[i], dz = pz[j] - pz[i], l = Math.hypot(dx, dz) || 1; ex[i] = -dz / l; ez[i] = dx / l; }
+        const ini = B.n;
+        for (let i = 0; i < n; i++) {
+          const p = (i + n - 1) % n, sx = ex[p] + ex[i], sz = ez[p] + ez[i], l = Math.hypot(sx, sz);
+          let nx = ex[i], nz = ez[i], k = 1;
+          if (l > 1e-9) { nx = sx / l; nz = sz / l; k = 1 / Math.max(nx * ex[i] + nz * ez[i], 0.4); } // inglete acotado, como en `cinta`
+          B.v(px[i] + nx * semi * k, y, pz[i] + nz * semi * k, 0, 1, 0, cBorde);
+          B.v(px[i] - nx * semi * k, y, pz[i] - nz * semi * k, 0, 1, 0, cBorde);
+        }
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = ini + 2 * i, b = ini + 2 * j; B.tArriba(a, a + 1, b + 1); B.tArriba(a, b + 1, b); }
       }
     }
-    capas.push({ id: 'bordes', programa: 'solido', malla: unir(ms) });
+    capas.push({ id: 'bordes', programa: 'solido', malla: B.malla() });
   }
 
   // ruta dorada (solo la ruta sugerida) y marcas de los cruces de mar

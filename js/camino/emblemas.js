@@ -166,11 +166,13 @@ export const EMBLEMAS = {
     const gris = H('#5b84ad'), claro = H('#d3e6f2');
     const mar = disco(0.82, H('#2f9fc6'), 0.16, 16);
     const olas = unir([ola(0.45, 0.3, 0.2, 0.3, '#ffffff', 0.17), ola(-0.5, 0.2, 0.2, -0.6, '#e6f6fb', 0.17), ola(0.15, 0.62, 0.16, 0.1, '#ffffff', 0.17), ola(-0.25, -0.55, 0.2, 2.5, '#e6f6fb', 0.17), ola(0.5, -0.35, 0.16, 2, '#ffffff', 0.17)]);
-    const aleta = prisma([[-0.06, 0], [0.06, 0], [0.2, 0.12], [0.64, 0.3], [0.6, 0.4], [0.18, 0.27], [0, 0.21], [-0.18, 0.27], [-0.6, 0.4], [-0.64, 0.3], [-0.2, 0.12]], 0.07, gris);
-    const punta = prisma([[-0.04, 0.2], [0.04, 0.2], [0.58, 0.37], [0.54, 0.4], [0, 0.24], [-0.54, 0.4], [-0.58, 0.37]], 0.075, claro);
+    // Las aletas van casi horizontales y con las puntas hacia arriba (como una cola que se hunde): así se leen como cola desde cualquier rumbo.
+    const mitad = (sg, c1, pts, dz = 0, dy = 0) => pon(prisma(pts.map(([x, z]) => [sg * x, z]), 0.07, c1), 0, 0.68 + dy, dz, { rz: sg * 0.38 });
+    const ALETA = [[0, -0.02], [0.07, 0], [0.22, 0.13], [0.66, 0.32], [0.62, 0.42], [0.19, 0.28], [0, 0.22]];
+    const PUNTA = [[0.1, 0.02], [0.24, 0.14], [0.6, 0.3], [0.56, 0.34], [0.2, 0.22], [0.1, 0.16]];
     const cola = unir([
       pon(cilindro(0.055, 0.17, 0.72, 7, gris), 0, 0, 0), pon(cilindro(0.04, 0.12, 0.6, 7, claro), 0, 0, 0.035, { e: [0.6, 1, 0.5] }),
-      pon(aleta, 0, 0.7, 0, { rx: -PI / 2 + 0.3 }), pon(punta, 0, 0.7, -0.004, { rx: -PI / 2 + 0.3 }),
+      mitad(1, gris, ALETA), mitad(-1, gris, ALETA), mitad(1, claro, PUNTA, 0.0, 0.06), mitad(-1, claro, PUNTA, 0.0, 0.06),
     ]);
     return emblema([mar, olas, roca(-0.55, -0.1, 0.12, '#8a8f93', 0.15, 0.7)], [movil(cola, (t, p) => { p.y = 0.1 + 0.03 * s(t * 1.2); p.rx = 0.07 * s(t * 0.9); p.rz = 0.06 * s(t * 0.7 + 1); })]);
   },
@@ -244,10 +246,10 @@ export const EMBLEMAS = {
 
   /** Torreón: dunas doradas con una palma, un manantial y una bola de zacate rodando. */
   dunas() {
-    const base = disco(0.83, H('#ecd49a'), 0.12, 14);
+    const base = disco(0.83, H('#d79a4e'), 0.12, 14);   // más naranja que el desierto de alrededor: así el diorama no se pierde en el terreno
     const dun = unir([
-      pon(cilindro(0.05, 0.64, 0.5, 8, '#eed08c'), -0.1, 0.12, -0.05, { e: [1.15, 1, 0.8], ry: 0.3 }), pon(cilindro(0.04, 0.44, 0.36, 8, '#f3dca0'), 0.4, 0.12, -0.28, { e: [1.1, 1, 0.8], ry: 0.9 }), pon(cilindro(0.03, 0.34, 0.26, 7, '#e0b872'), 0.38, 0.12, 0.38, { e: [1.2, 1, 0.8], ry: -0.5 }),
-      pon(cilindro(0.2, 0.2, 0.03, 8, '#4fb8b0'), -0.5, 0.12, 0.45), palma(-0.5, 0.42, 0.7, 0.8),
+      pon(cilindro(0.05, 0.64, 0.5, 8, '#f6dc96'), -0.1, 0.12, -0.05, { e: [1.15, 1, 0.8], ry: 0.3 }), pon(cilindro(0.04, 0.44, 0.36, 8, '#fbe9b4'), 0.4, 0.12, -0.28, { e: [1.1, 1, 0.8], ry: 0.9 }), pon(cilindro(0.03, 0.34, 0.26, 7, '#eec67a'), 0.38, 0.12, 0.38, { e: [1.2, 1, 0.8], ry: -0.5 }),
+      pon(cilindro(0.2, 0.2, 0.03, 8, '#3fb7c4'), -0.5, 0.12, 0.45), pon(cilindro(0.26, 0.26, 0.02, 8, '#7fbf5a'), -0.5, 0.12, 0.45), palma(-0.5, 0.42, 0.7, 0.8),
     ]);
     const bola = unir([esfera(0.07, 3, 6, '#9a7b4a'), pon(esfera(0.06, 3, 6, '#b08d58'), 0.03, 0.02, 0.02, { ry: 1 })]);
     return emblema([base, dun], [movil(bola, (t, p) => { p.x = 0.5 * s(t * 0.45); p.z = 0.55 + 0.1 * c(t * 0.45); p.y = 0.2 + 0.015 * Math.abs(s(t * 6)); p.rz = -t * 2.2; })]);

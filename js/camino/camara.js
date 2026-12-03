@@ -160,13 +160,13 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   // Lo que pide la persona: zoom nominal (modo seguir), factor de zoom (mapa y parada) y lo de cada modo.
   const usuario = { zoomSeguir: DIST_SEGUIR, factor: 1 };
   const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, seMueve: false, previo: null, lead: 0 };
-  const par = { x: 0, z: 0, radio: 6 };
+  const par = { x: 0, z: 0, y: 0, radio: 6 };   // y = altura del suelo en el lugar (los estados tienen relieve)
   let guardado = null;       // vista de «seguir» que se restaura al volver de «mapa» o «parada»
   let transicion = 0;        // segundos que quedan de la transición lenta entre modos
   let inercia = 0;           // velocidad angular (rad/s) que deja un arrastre al soltar
   const memoMapa = { asp: NaN, yaw: NaN, pitch: NaN, d: 0, ox: 0, oz: 0 };
   const extremos = [0, 0];                                     // el encuadre solo se recalcula si cambia algo
-  const memoParada = { asp: NaN, yaw: NaN, pitch: NaN, x: NaN, z: NaN, r: NaN, d: 0 };
+  const memoParada = { asp: NaN, yaw: NaN, pitch: NaN, x: NaN, z: NaN, y: NaN, r: NaN, d: 0 };
   const ojo = [0, 0, 0];
   const V = new Float32Array(16), P = new Float32Array(16), vpTmp = new Float32Array(16), Vt = new Float32Array(16), Pt = new Float32Array(16);
   const ptsMapa = new Float64Array([-W / 2, 0, -F / 2, W / 2, 0, -F / 2, W / 2, 0, F / 2, -W / 2, 0, F / 2,
@@ -197,13 +197,13 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   /** Distancia efectiva que encuadra un círculo de `radio` alrededor de la parada (con el emblema en pie). */
   function distanciaParada() {
     const m = memoParada;
-    if (m.asp !== aspectoUlt || m.yaw !== meta.yaw || m.pitch !== meta.pitch || m.x !== par.x || m.z !== par.z || m.r !== par.radio) {
-      m.asp = aspectoUlt; m.yaw = meta.yaw; m.pitch = meta.pitch; m.x = par.x; m.z = par.z; m.r = par.radio;
+    if (m.asp !== aspectoUlt || m.yaw !== meta.yaw || m.pitch !== meta.pitch || m.x !== par.x || m.z !== par.z || m.y !== par.y || m.r !== par.radio) {
+      m.asp = aspectoUlt; m.yaw = meta.yaw; m.pitch = meta.pitch; m.x = par.x; m.z = par.z; m.y = par.y; m.r = par.radio;
       let k = 0;
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; ptsParada[k++] = par.x + Math.cos(a) * par.radio; ptsParada[k++] = 0; ptsParada[k++] = par.z + Math.sin(a) * par.radio; }
-      ptsParada[k++] = par.x; ptsParada[k++] = ALTURA_TOPE; ptsParada[k++] = par.z;
-      ptsParada[k++] = par.x; ptsParada[k++] = 0; ptsParada[k++] = par.z;
-      m.d = distanciaParaEncuadrar(ptsParada, 10, par.x, ALTURA_FOCO, par.z, meta.yaw, meta.pitch, aspectoUlt, { min: DIST_MIN, max: 4000 });
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; ptsParada[k++] = par.x + Math.cos(a) * par.radio; ptsParada[k++] = par.y; ptsParada[k++] = par.z + Math.sin(a) * par.radio; }
+      ptsParada[k++] = par.x; ptsParada[k++] = par.y + ALTURA_TOPE; ptsParada[k++] = par.z;
+      ptsParada[k++] = par.x; ptsParada[k++] = par.y; ptsParada[k++] = par.z;
+      m.d = distanciaParaEncuadrar(ptsParada, 10, par.x, par.y + ALTURA_FOCO, par.z, meta.yaw, meta.pitch, aspectoUlt, { min: DIST_MIN, max: 4000 });
     }
     return clamp(m.d, DIST_MIN, DIST_MAX);
   }
@@ -220,7 +220,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
       meta.x = e.ox; meta.z = e.oz; meta.y = 0;
       meta.lnd = Math.log(e.d * f);
     } else {
-      meta.x = par.x; meta.z = par.z; meta.y = ALTURA_FOCO;
+      meta.x = par.x; meta.z = par.z; meta.y = par.y + ALTURA_FOCO;
       meta.lnd = Math.log(clamp(distanciaParada() * clamp(usuario.factor, 0.35, 2.5), DIST_MIN, DIST_MAX));
     }
   }
@@ -230,7 +230,8 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   }
 
   // ---------------------------------------------------------------- API de modo
-  function fijarModo(m, objetivo, radio) {
+  /** `extra` (solo en 'parada', opcional): `yaw` = desde qué rumbo se mira el lugar (la escena lo usa para que el monito no tape el emblema) y `y` = altura del suelo ahí. */
+  function fijarModo(m, objetivo, radio, extra) {
     const nuevo = MODOS.includes(m) ? m : 'seguir';
     if (modo === 'seguir' && nuevo !== 'seguir') guardado = { yaw: meta.yaw, pitch: meta.pitch, zoom: usuario.zoomSeguir };
     if (nuevo === 'seguir') {
@@ -243,6 +244,8 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
       else { par.x = sx.x; par.z = sz.x; }
       par.radio = radio > 0 && Number.isFinite(radio) ? radio : 6;
       if (modo !== 'parada') { meta.pitch = PITCH_PARADA; usuario.factor = 1; }
+      par.y = extra && Number.isFinite(extra.y) ? extra.y : 0;
+      if (extra && Number.isFinite(extra.yaw)) meta.yaw = extra.yaw;
     }
     modo = nuevo; inercia = 0; transicion = 1.4;
     if (reducirMov) { calcularMetas(0); saltar(); }

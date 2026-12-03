@@ -1,0 +1,3142 @@
+[
+ {
+  "codigo": "G-A01",
+  "ronda": "1",
+  "texto": "¡Hola, mija! Hoy es un buen día para empezar tu racha."
+ },
+ {
+  "codigo": "G-A02",
+  "ronda": "1",
+  "texto": "La vida de Granma en México. Seis capítulos de mi vida. En cada uno aprendes palabras y cocinamos una receta.",
+  "alias": [
+   "La vida de Granma en México6 capítulos de mi vida. En cada uno aprendes palabras y cocinamos una receta."
+  ]
+ },
+ {
+  "codigo": "G-A03",
+  "ronda": "1",
+  "texto": "Recetas de México. Medidas exactas, pasos con cronómetro y en dos idiomas.",
+  "alias": [
+   "Recetas de MéxicoMedidas exactas, pasos con cronómetro y en dos idiomas."
+  ]
+ },
+ {
+  "codigo": "G-A04",
+  "ronda": "1",
+  "texto": "¿De dónde cocinamos hoy, mija? Cada receta trae su historia: por qué se llama así, de dónde viene y datos curiosos. Y la aprendes en español y en inglés."
+ },
+ {
+  "codigo": "G-A05",
+  "ronda": "1",
+  "texto": "Cotorreo con Granma. Chistes sanos para aprender riendo.",
+  "alias": [
+   "Cotorreo con GranmaChistes sanos para aprender riendo."
+  ]
+ },
+ {
+  "codigo": "G-A06",
+  "ronda": "1",
+  "texto": "Lotería con Granma. Yo canto las cartas y tú le pones su frijolito a cada una hasta llenar tu tabla. ¿Jugamos?",
+  "alias": [
+   "Lotería con Granma Yo canto las cartas y tú le pones su frijolito a cada una hasta llenar tu tabla. ¿Jugamos?"
+  ]
+ },
+ {
+  "codigo": "G-A07",
+  "ronda": "1",
+  "texto": "Aquí se aprende con el oído y con la voz, mija: primero me escuchas con calma y luego lo dices tú. Sin prisa."
+ },
+ {
+  "codigo": "G-A08",
+  "ronda": "1",
+  "texto": "¡Ven, mija, siéntate! Yo te pregunto y tú me contestas. Aquí no hay respuestas malas: nomás platicamos."
+ },
+ {
+  "codigo": "G-A09",
+  "ronda": "1",
+  "texto": "El inglés de la calle no siempre viene en los libros, mija. Aquí te cuento qué quieren decir esas frases y cómo es su humor."
+ },
+ {
+  "codigo": "G-A10",
+  "ronda": "1",
+  "texto": "Descargas: úsala sin internet. Baja lo que quieras y llévame a todas partes, aunque no haya señal.",
+  "alias": [
+   "Descargas: úsala sin internetBaja lo que quieras y llévame a todas partes, aunque no haya señal."
+  ]
+ },
+ {
+  "codigo": "G-A11",
+  "ronda": "1",
+  "texto": "¡Lotería!"
+ },
+ {
+  "codigo": "G-A12",
+  "ronda": "1",
+  "texto": "¡Buen provecho!"
+ },
+ {
+  "codigo": "G-L01",
+  "ronda": "1",
+  "texto": "elote"
+ },
+ {
+  "codigo": "G-L02",
+  "ronda": "1",
+  "texto": "chile"
+ },
+ {
+  "codigo": "G-L03",
+  "ronda": "1",
+  "texto": "jitomate"
+ },
+ {
+  "codigo": "G-L04",
+  "ronda": "1",
+  "texto": "aguacate"
+ },
+ {
+  "codigo": "G-L05",
+  "ronda": "1",
+  "texto": "cebolla"
+ },
+ {
+  "codigo": "G-L06",
+  "ronda": "1",
+  "texto": "limón"
+ },
+ {
+  "codigo": "G-L07",
+  "ronda": "1",
+  "texto": "pan"
+ },
+ {
+  "codigo": "G-L08",
+  "ronda": "1",
+  "texto": "queso"
+ },
+ {
+  "codigo": "G-L09",
+  "ronda": "1",
+  "texto": "huevo"
+ },
+ {
+  "codigo": "G-L10",
+  "ronda": "1",
+  "texto": "leche"
+ },
+ {
+  "codigo": "G-L11",
+  "ronda": "1",
+  "texto": "café"
+ },
+ {
+  "codigo": "G-L12",
+  "ronda": "1",
+  "texto": "chocolate"
+ },
+ {
+  "codigo": "G-L13",
+  "ronda": "1",
+  "texto": "miel"
+ },
+ {
+  "codigo": "G-L14",
+  "ronda": "1",
+  "texto": "sandía"
+ },
+ {
+  "codigo": "G-L15",
+  "ronda": "1",
+  "texto": "piña"
+ },
+ {
+  "codigo": "G-L16",
+  "ronda": "1",
+  "texto": "mango"
+ },
+ {
+  "codigo": "G-L17",
+  "ronda": "1",
+  "texto": "plátano"
+ },
+ {
+  "codigo": "G-L18",
+  "ronda": "1",
+  "texto": "fresa"
+ },
+ {
+  "codigo": "G-L19",
+  "ronda": "1",
+  "texto": "taco"
+ },
+ {
+  "codigo": "G-L20",
+  "ronda": "1",
+  "texto": "pastel"
+ },
+ {
+  "codigo": "G-L21",
+  "ronda": "1",
+  "texto": "cuchara"
+ },
+ {
+  "codigo": "G-L22",
+  "ronda": "1",
+  "texto": "abuela"
+ },
+ {
+  "codigo": "G-L23",
+  "ronda": "1",
+  "texto": "abuelo"
+ },
+ {
+  "codigo": "G-L24",
+  "ronda": "1",
+  "texto": "casa"
+ },
+ {
+  "codigo": "G-L25",
+  "ronda": "1",
+  "texto": "sol"
+ },
+ {
+  "codigo": "G-L26",
+  "ronda": "1",
+  "texto": "luna"
+ },
+ {
+  "codigo": "G-L27",
+  "ronda": "1",
+  "texto": "estrella"
+ },
+ {
+  "codigo": "G-L28",
+  "ronda": "1",
+  "texto": "corazón"
+ },
+ {
+  "codigo": "G-L29",
+  "ronda": "1",
+  "texto": "flor"
+ },
+ {
+  "codigo": "G-L30",
+  "ronda": "1",
+  "texto": "árbol"
+ },
+ {
+  "codigo": "G-L31",
+  "ronda": "1",
+  "texto": "gallo"
+ },
+ {
+  "codigo": "G-L32",
+  "ronda": "1",
+  "texto": "perro"
+ },
+ {
+  "codigo": "G-L33",
+  "ronda": "1",
+  "texto": "gato"
+ },
+ {
+  "codigo": "G-L34",
+  "ronda": "1",
+  "texto": "pájaro"
+ },
+ {
+  "codigo": "G-L35",
+  "ronda": "1",
+  "texto": "pez"
+ },
+ {
+  "codigo": "G-L36",
+  "ronda": "1",
+  "texto": "campana"
+ },
+ {
+  "codigo": "G-L37",
+  "ronda": "1",
+  "texto": "guitarra"
+ },
+ {
+  "codigo": "G-L38",
+  "ronda": "1",
+  "texto": "regalo"
+ },
+ {
+  "codigo": "G-L39",
+  "ronda": "1",
+  "texto": "globo"
+ },
+ {
+  "codigo": "G-L40",
+  "ronda": "1",
+  "texto": "nopal"
+ },
+ {
+  "codigo": "G-L41",
+  "ronda": "1",
+  "texto": "mariposa"
+ },
+ {
+  "codigo": "G-L42",
+  "ronda": "1",
+  "texto": "reloj"
+ },
+ {
+  "codigo": "G-L43",
+  "ronda": "1",
+  "texto": "molcajete"
+ },
+ {
+  "codigo": "G-L44",
+  "ronda": "1",
+  "texto": "comal"
+ },
+ {
+  "codigo": "G-L45",
+  "ronda": "1",
+  "texto": "olla"
+ },
+ {
+  "codigo": "G-L46",
+  "ronda": "1",
+  "texto": "piñata"
+ },
+ {
+  "codigo": "G-L47",
+  "ronda": "1",
+  "texto": "papel picado"
+ },
+ {
+  "codigo": "G-L48",
+  "ronda": "1",
+  "texto": "rebozo"
+ },
+ {
+  "codigo": "G-L49",
+  "ronda": "1",
+  "texto": "sombrero"
+ },
+ {
+  "codigo": "G-L50",
+  "ronda": "1",
+  "texto": "canasta"
+ },
+ {
+  "codigo": "G-L51",
+  "ronda": "1",
+  "texto": "jarrito"
+ },
+ {
+  "codigo": "G-L52",
+  "ronda": "1",
+  "texto": "trompo"
+ },
+ {
+  "codigo": "G-L53",
+  "ronda": "1",
+  "texto": "balero"
+ },
+ {
+  "codigo": "G-L54",
+  "ronda": "1",
+  "texto": "tortillero"
+ },
+ {
+  "codigo": "G-R01-T",
+  "ronda": "2",
+  "texto": "Mole poblano. La receta estrella de Granma: una salsa de chiles, chocolate y especias que abraza al pollo."
+ },
+ {
+  "codigo": "G-R01-P01",
+  "ronda": "2",
+  "texto": "Pon el pollo en una olla con 3 litros de agua, media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Cuécelo a fuego medio."
+ },
+ {
+  "codigo": "G-R01-P02",
+  "ronda": "2",
+  "texto": "Mientras tanto, abre los chiles y quítales semillas y venas. Tuéstalos 20 segundos por lado en un comal y remójalos en agua caliente."
+ },
+ {
+  "codigo": "G-R01-P03",
+  "ronda": "2",
+  "texto": "En una sartén con 1 cucharada de manteca, dora por separado: ajonjolí, almendras, cacahuates y pasas, 2 minutos cada uno. Resérvalos."
+ },
+ {
+  "codigo": "G-R01-P04",
+  "ronda": "2",
+  "texto": "Asa los jitomates, la media cebolla y los 3 dientes de ajo hasta que estén suaves y con manchitas doradas."
+ },
+ {
+  "codigo": "G-R01-P05",
+  "ronda": "2",
+  "texto": "Licúa en tandas: chiles escurridos, frutos secos, tortillas, jitomate, cebolla, ajo, canela, clavos, pimienta, anís y 2 tazas de caldo. Debe quedar muy suave."
+ },
+ {
+  "codigo": "G-R01-P06",
+  "ronda": "2",
+  "texto": "Calienta 2 cucharadas de manteca en una cazuela, vierte la pasta (con cuidado, salpica) y fríela, moviendo sin parar."
+ },
+ {
+  "codigo": "G-R01-P07",
+  "ronda": "2",
+  "texto": "Agrega el chocolate, el azúcar y el resto del caldo (hasta 1 litro). Cuece a fuego bajo, moviendo de vez en cuando, hasta que espese."
+ },
+ {
+  "codigo": "G-R01-P08",
+  "ronda": "2",
+  "texto": "Prueba y ajusta la sal. Mete las piezas de pollo al mole y déjalas hervir suavecito para que tomen sabor."
+ },
+ {
+  "codigo": "G-R01-P09",
+  "ronda": "2",
+  "texto": "Sirve caliente con ajonjolí por encima, arroz y tortillas. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R02-T",
+  "ronda": "2",
+  "texto": "Rosca de Reyes. El pan dulce del 6 de enero, con fruta cristalizada y un monito escondido."
+ },
+ {
+  "codigo": "G-R02-P01",
+  "ronda": "2",
+  "texto": "Mezcla la leche tibia (que puedas meter el dedo sin quemarte) con la levadura y una cucharada del azúcar. Déjala reposar hasta que haga espuma."
+ },
+ {
+  "codigo": "G-R02-P02",
+  "ronda": "2",
+  "texto": "En un tazón grande junta la harina, el resto del azúcar, la sal y la ralladura. Agrega los 3 huevos, la vainilla y la leche con levadura, y mezcla hasta que no quede harina seca."
+ },
+ {
+  "codigo": "G-R02-P03",
+  "ronda": "2",
+  "texto": "Agrega la mantequilla en trozos y amasa sobre la mesa enharinada hasta que la masa quede lisa, suave y elástica, y se despegue de tus manos."
+ },
+ {
+  "codigo": "G-R02-P04",
+  "ronda": "2",
+  "texto": "Pon la masa en un tazón engrasado, tápala con un trapo limpio y déjala en un lugar tibio hasta que doble su tamaño."
+ },
+ {
+  "codigo": "G-R02-P05",
+  "ronda": "2",
+  "texto": "Saca el aire de la masa con el puño, forma un rollo y únelo por las puntas para hacer una rosca ovalada. Ponla en una charola con papel para hornear."
+ },
+ {
+  "codigo": "G-R02-P06",
+  "ronda": "2",
+  "texto": "Tapa la rosca y déjala reposar de nuevo hasta que se vea esponjada. Mientras, mezcla con las manos la mantequilla, la harina, el azúcar glas y la yema hasta tener una pasta suave, y haz tiras delgadas."
+ },
+ {
+  "codigo": "G-R02-P07",
+  "ronda": "2",
+  "texto": "Calienta el horno a 180 °C. Barniza la rosca con el huevo batido, pon encima las tiras de pasta y la fruta cristalizada, y espolvorea el azúcar."
+ },
+ {
+  "codigo": "G-R02-P08",
+  "ronda": "2",
+  "texto": "Hornea en el centro del horno hasta que esté dorada y suene hueca al golpearla suavemente por abajo. Sácala con guantes de cocina o pide ayuda a un adulto."
+ },
+ {
+  "codigo": "G-R02-P09",
+  "ronda": "2",
+  "texto": "Déjala enfriar por completo sobre una rejilla. Ya fría, haz un corte pequeño por abajo, mete la figurita en la masa y tapa el corte: así no se derrite y nadie la ve."
+ },
+ {
+  "codigo": "G-R02-P10",
+  "ronda": "2",
+  "texto": "Avisa a los invitados que hay una figurita escondida, corta la rosca y sírvela con chocolate caliente. ¡Buen provecho, mijo! A quien le toque el monito, le toca invitar los tamales el 2 de febrero."
+ },
+ {
+  "codigo": "G-R03-T",
+  "ronda": "2",
+  "texto": "Tamales de la Candelaria. Tamales de pollo en salsa verde, envueltos en hoja de maíz y cocidos al vapor."
+ },
+ {
+  "codigo": "G-R03-P01",
+  "ronda": "2",
+  "texto": "Cubre las hojas de maíz con agua muy caliente, ponles un plato encima para que no floten y déjalas remojar hasta que estén suaves. Escúrrelas y sécalas con un trapo."
+ },
+ {
+  "codigo": "G-R03-P02",
+  "ronda": "2",
+  "texto": "Cuece la pechuga en el agua con un cuarto de cebolla, 1 diente de ajo y una cucharadita de sal, a fuego medio, hasta que ya no esté rosada por dentro. Guarda el caldo."
+ },
+ {
+  "codigo": "G-R03-P03",
+  "ronda": "2",
+  "texto": "Hierve los tomates y los chiles serranos en agua hasta que cambien de color. Lícualos con el resto de la cebolla, 2 dientes de ajo, el cilantro y un poco de sal. Deja enfriar un poco antes y pide ayuda a un adulto."
+ },
+ {
+  "codigo": "G-R03-P04",
+  "ronda": "2",
+  "texto": "Calienta el aceite en una sartén, vierte la salsa y cocínala hasta que espese un poco. Deshebra el pollo, mézclalo con la salsa y deja el relleno a un lado."
+ },
+ {
+  "codigo": "G-R03-P05",
+  "ronda": "2",
+  "texto": "Bate la manteca vegetal hasta que quede blanca y esponjosa."
+ },
+ {
+  "codigo": "G-R03-P06",
+  "ronda": "2",
+  "texto": "Agrega la masa harina, el polvo para hornear y la sal, alternando con el caldo tibio poco a poco. Bate hasta que la masa parezca crema espesa y una bolita flote en un vaso con agua fría."
+ },
+ {
+  "codigo": "G-R03-P07",
+  "ronda": "2",
+  "texto": "Arma los tamales: en una hoja extiende 3 cucharadas de masa, pon 2 cucharadas de relleno en el centro, dobla los lados y luego la punta hacia arriba."
+ },
+ {
+  "codigo": "G-R03-P08",
+  "ronda": "2",
+  "texto": "Pon hojas sobrantes en el fondo de la vaporera y agua sin que toque los tamales. Acomódalos parados, tápalos con un trapo y la tapa, y cuécelos a vapor a fuego medio. Agrega agua hirviendo si hace falta y pide ayuda a un adulto con el vapor."
+ },
+ {
+  "codigo": "G-R03-P09",
+  "ronda": "2",
+  "texto": "Apaga el fuego y déjalos reposar con la tapa puesta. Están listos cuando la masa se despega fácil de la hoja."
+ },
+ {
+  "codigo": "G-R03-P10",
+  "ronda": "2",
+  "texto": "Sírvelos calientitos, con su hoja abierta y un poco de salsa. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R04-T",
+  "ronda": "2",
+  "texto": "Chocolate caliente de la abuelita. Chocolate de mesa con leche y mucha espuma, para acompañar la rosca."
+ },
+ {
+  "codigo": "G-R04-P01",
+  "ronda": "2",
+  "texto": "Pica el chocolate en trozos pequeños para que se derrita parejo. Pide ayuda a un adulto con el cuchillo."
+ },
+ {
+  "codigo": "G-R04-P02",
+  "ronda": "2",
+  "texto": "Calienta la leche con la canela en una olla a fuego medio-bajo, hasta que suelte vapor y salgan burbujitas en el borde."
+ },
+ {
+  "codigo": "G-R04-P03",
+  "ronda": "2",
+  "texto": "Agrega el chocolate y el azúcar. Mueve con una cuchara de madera hasta que todo se disuelva."
+ },
+ {
+  "codigo": "G-R04-P04",
+  "ronda": "2",
+  "texto": "Deja que dé un hervor suave, sin dejar de moverlo, y apaga el fuego enseguida para que no se derrame."
+ },
+ {
+  "codigo": "G-R04-P05",
+  "ronda": "2",
+  "texto": "Quita la canela y bate con un molinillo (frótalo entre tus palmas) o con un batidor, hasta que haga mucha espuma."
+ },
+ {
+  "codigo": "G-R04-P06",
+  "ronda": "2",
+  "texto": "Déjalo reposar un poquito y sírvelo en tazas, con una rebanada de rosca. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R05-T",
+  "ronda": "2",
+  "texto": "Enchiladas rojas de fiesta. Tortillas bañadas en salsa de chile guajillo, rellenas de pollo y cubiertas de crema, queso y cebolla."
+ },
+ {
+  "codigo": "G-R05-P01",
+  "ronda": "2",
+  "texto": "Cuece la pechuga en el agua con un cuarto de cebolla y una cucharadita de sal, a fuego medio, hasta que ya no esté rosada por dentro. Déjala enfriar."
+ },
+ {
+  "codigo": "G-R05-P02",
+  "ronda": "2",
+  "texto": "Hierve los chiles guajillo en el agua hasta que estén suaves. Pide ayuda a un adulto con la olla caliente."
+ },
+ {
+  "codigo": "G-R05-P03",
+  "ronda": "2",
+  "texto": "Licúa los chiles con una taza del agua en que hirvieron, el ajo, un cuarto de cebolla, el comino y una cucharadita de sal. Deja enfriar un poco antes y cuela la salsa."
+ },
+ {
+  "codigo": "G-R05-P04",
+  "ronda": "2",
+  "texto": "Cocina la salsa en una olla a fuego bajo, moviendo, hasta que espese y cubra la cuchara."
+ },
+ {
+  "codigo": "G-R05-P05",
+  "ronda": "2",
+  "texto": "Deshebra el pollo y mézclalo con 4 cucharadas de la salsa para que quede jugoso."
+ },
+ {
+  "codigo": "G-R05-P06",
+  "ronda": "2",
+  "texto": "Calienta el aceite en una sartén. Fríe cada tortilla unos segundos por lado, hasta que se suavice sin dorarse, y pásala por la salsa tibia. Pon 2 cucharadas de pollo, enróllala y acomódala en un platón. Pide ayuda a un adulto con el aceite caliente."
+ },
+ {
+  "codigo": "G-R05-P07",
+  "ronda": "2",
+  "texto": "Baña las enchiladas con la salsa que sobró y calienta el platón en el horno a 180 °C, para que queden bien calientitas."
+ },
+ {
+  "codigo": "G-R05-P08",
+  "ronda": "2",
+  "texto": "Pica la media cebolla que queda. Sirve las enchiladas con crema, queso y cebolla encima. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R06-T",
+  "ronda": "2",
+  "texto": "Birria de fiesta. Carne de res adobada con chiles secos y cocida despacito hasta deshacerse, con su consomé. Es la que la abuelita de Granma preparó para sus quince años."
+ },
+ {
+  "codigo": "G-R06-P01",
+  "ronda": "2",
+  "texto": "Calienta un comal a fuego medio y tuesta los chiles 15 segundos por lado, sin que se quemen. Ponlos en un tazón con agua muy caliente y déjalos remojar."
+ },
+ {
+  "codigo": "G-R06-P02",
+  "ronda": "2",
+  "texto": "Con ayuda de un adulto, licúa los chiles escurridos con los jitomates, la media cebolla, el ajo, el vinagre, el orégano, el comino, la canela, los clavos, la pimienta, el jengibre y 1 taza del agua del remojo. Cuela el adobo."
+ },
+ {
+  "codigo": "G-R06-P03",
+  "ronda": "2",
+  "texto": "Mezcla la carne con la sal y el adobo, cubriéndola bien por todos lados. Déjala reposar para que tome sabor."
+ },
+ {
+  "codigo": "G-R06-P04",
+  "ronda": "2",
+  "texto": "Pon la carne con todo el adobo en una olla grande y agrega los 2.5 litros de agua y las hojas de laurel. Tapa y cuece a fuego bajo, sin que hierva fuerte, hasta que la carne se deshaga con un tenedor."
+ },
+ {
+  "codigo": "G-R06-P05",
+  "ronda": "2",
+  "texto": "Con ayuda de un adulto, saca la carne a un plato y deshébrala con dos tenedores. Retira el laurel y quita con una cuchara la grasa que flota en el consomé."
+ },
+ {
+  "codigo": "G-R06-P06",
+  "ronda": "2",
+  "texto": "Regresa la carne al consomé, caliéntalo a fuego bajo y prueba la sal."
+ },
+ {
+  "codigo": "G-R06-P07",
+  "ronda": "2",
+  "texto": "Mientras tanto, pica la cebolla y el cilantro, parte los limones y calienta las tortillas en el comal."
+ },
+ {
+  "codigo": "G-R06-P08",
+  "ronda": "2",
+  "texto": "Sirve la birria en tazones con su consomé caliente. Que cada quien le ponga cebolla, cilantro y limón, con tortillas calientitas. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R07-T",
+  "ronda": "2",
+  "texto": "Chiles en nogada. Chiles poblanos rellenos de picadillo con fruta, bañados en salsa de nuez y adornados con granada y perejil: verde, blanco y rojo. Son de Puebla y de septiembre."
+ },
+ {
+  "codigo": "G-R07-P01",
+  "ronda": "2",
+  "texto": "Remoja las nueces en la leche. Déjalas ahí mientras haces los siguientes pasos; así la salsa queda más suave y blanca."
+ },
+ {
+  "codigo": "G-R07-P02",
+  "ronda": "2",
+  "texto": "Con ayuda de un adulto, asa los chiles directo a la flama o en un comal caliente, dándoles vuelta con unas pinzas, hasta que la piel se ponga negra y con ampollas."
+ },
+ {
+  "codigo": "G-R07-P03",
+  "ronda": "2",
+  "texto": "Mete los chiles en una bolsa cerrada o en una olla tapada para que suden. Después pélalos con los dedos, hazles un corte a lo largo y quita con cuidado las semillas y las venas, sin romperlos ni quitarles el rabito. Lávate las manos."
+ },
+ {
+  "codigo": "G-R07-P04",
+  "ronda": "2",
+  "texto": "En una sartén con el aceite, sofríe la cebolla y el ajo 3 minutos. Agrega la carne de cerdo y la de res y cuécelas, moviendo, hasta que no quede nada rosa."
+ },
+ {
+  "codigo": "G-R07-P05",
+  "ronda": "2",
+  "texto": "Agrega el jitomate, la manzana, la pera, el durazno, las pasas, las almendras, el azúcar, la canela, el clavo y la sal. Cuece a fuego bajo hasta que la fruta esté suave y casi no quede caldo."
+ },
+ {
+  "codigo": "G-R07-P06",
+  "ronda": "2",
+  "texto": "Rellena cada chile con el picadillo sin apretarlo, y junta los bordes. Ponlos en una sartén ancha tapada a fuego muy bajo para que se calienten."
+ },
+ {
+  "codigo": "G-R07-P07",
+  "ronda": "2",
+  "texto": "Licúa las nueces con la leche donde se remojaron, el queso, la crema, 1 cucharada de azúcar y una pizca de sal hasta que quede muy suave. Si queda muy espesa, agrega un poco más de leche."
+ },
+ {
+  "codigo": "G-R07-P08",
+  "ronda": "2",
+  "texto": "Pon cada chile en un plato, báñalo con la salsa de nuez y adórnalo con granos de granada y hojitas de perejil. Se come tibio, con la salsa fría. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R08-T",
+  "ronda": "2",
+  "texto": "Chiles rellenos de queso. Chiles poblanos asados y rellenos de queso, cubiertos con huevo esponjoso y servidos en un caldillo de jitomate."
+ },
+ {
+  "codigo": "G-R08-P01",
+  "ronda": "2",
+  "texto": "Con ayuda de un adulto, asa los chiles directo a la flama o en un comal caliente, dándoles vuelta con unas pinzas, hasta que la piel se ponga negra y con ampollas."
+ },
+ {
+  "codigo": "G-R08-P02",
+  "ronda": "2",
+  "texto": "Mete los chiles en una bolsa cerrada o en una olla tapada para que suden. Después pélalos con los dedos, hazles un corte a lo largo y quita con cuidado las semillas y las venas, sin romperlos ni quitarles el rabito. Lávate las manos."
+ },
+ {
+  "codigo": "G-R08-P03",
+  "ronda": "2",
+  "texto": "Seca muy bien los chiles con papel de cocina. Mete una tira de queso en cada uno, junta los bordes y ciérralos con un palillo."
+ },
+ {
+  "codigo": "G-R08-P04",
+  "ronda": "2",
+  "texto": "Pon en una olla los jitomates con la cebolla y el ajo, cúbrelos con agua y hiérvelos a fuego medio hasta que los jitomates estén suaves y se les abra la piel."
+ },
+ {
+  "codigo": "G-R08-P05",
+  "ronda": "2",
+  "texto": "Deja enfriar 5 minutos. Con ayuda de un adulto, licúa los jitomates, la cebolla y el ajo con el agua o el caldo (llena la licuadora a la mitad y sujeta bien la tapa con un trapo)."
+ },
+ {
+  "codigo": "G-R08-P06",
+  "ronda": "2",
+  "texto": "Calienta las 2 cucharadas de aceite en una cazuela, vierte la salsa con cuidado, agrega la sal y el orégano y cuece a fuego bajo hasta que espese un poco."
+ },
+ {
+  "codigo": "G-R08-P07",
+  "ronda": "2",
+  "texto": "Bate las claras con la sal hasta que formen picos firmes y no se caigan al voltear el tazón. Agrega las yemas de una en una y mezcla suavecito."
+ },
+ {
+  "codigo": "G-R08-P08",
+  "ronda": "2",
+  "texto": "(Con un adulto) Calienta el aceite para freír en una sartén honda. Pasa cada chile por la harina y luego por el huevo, y fríelo 2 minutos por lado hasta que esté dorado. Escúrrelo en papel de cocina y quítale el palillo."
+ },
+ {
+  "codigo": "G-R08-P09",
+  "ronda": "2",
+  "texto": "Pasa los chiles al caldillo y déjalos 5 minutos a fuego bajo para que tomen sabor. Sirve calientitos con un poco de caldillo. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R09-T",
+  "ronda": "2",
+  "texto": "Pipián verde con pollo. Pollo en una salsa espesa de pepita de calabaza, tomate verde y chiles: cremosa, verde y con mucho sabor."
+ },
+ {
+  "codigo": "G-R09-P01",
+  "ronda": "2",
+  "texto": "Pon el pollo en una olla con el litro de agua, la media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Cuécelo a fuego medio hasta que esté suave. Guarda el caldo."
+ },
+ {
+  "codigo": "G-R09-P02",
+  "ronda": "2",
+  "texto": "Mientras tanto, hierve los tomates verdes con los chiles serranos en agua a fuego medio hasta que cambien de color y se vean suaves."
+ },
+ {
+  "codigo": "G-R09-P03",
+  "ronda": "2",
+  "texto": "Tuesta las pepitas en una sartén seca a fuego bajo, moviendo siempre y con la sartén tapada a medias, hasta que se inflen y suenen. Que no se pongan oscuras, o la salsa amarga."
+ },
+ {
+  "codigo": "G-R09-P04",
+  "ronda": "2",
+  "texto": "Deja enfriar los tomates 5 minutos. Con ayuda de un adulto, licúa las pepitas con 2 tazas del caldo, y luego agrega los tomates, los chiles, el cilantro, la lechuga, la cebolla, 2 dientes de ajo y el comino hasta que quede muy suave. Licúa en dos tandas y llena la licuadora solo a la mitad."
+ },
+ {
+  "codigo": "G-R09-P05",
+  "ronda": "2",
+  "texto": "Calienta el aceite en una cazuela y vierte la salsa con cuidado, porque salpica. Fríela a fuego bajo, moviendo sin parar, hasta que se oscurezca un poquito y espese."
+ },
+ {
+  "codigo": "G-R09-P06",
+  "ronda": "2",
+  "texto": "Agrega las piezas de pollo y 1 taza del caldo. Cuece a fuego bajo, moviendo de vez en cuando, y no dejes que hierva fuerte. Si queda muy espesa, agrega un poco más de caldo."
+ },
+ {
+  "codigo": "G-R09-P07",
+  "ronda": "2",
+  "texto": "Prueba y ajusta la sal. Apaga el fuego y deja reposar 5 minutos con la cazuela tapada."
+ },
+ {
+  "codigo": "G-R09-P08",
+  "ronda": "2",
+  "texto": "Sirve el pipián caliente con arroz y tortillas. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-C01",
+  "ronda": "3",
+  "texto": "Soy redonda y de maíz; con frijoles soy feliz. ¿Qué soy?"
+ },
+ {
+  "codigo": "G-C02",
+  "ronda": "3",
+  "texto": "¿Por qué la galleta fue al doctor? Porque se sentía hecha migas."
+ },
+ {
+  "codigo": "G-C03",
+  "ronda": "3",
+  "texto": "¿Cómo se llama un espagueti falso? ¡Un imPasta!"
+ },
+ {
+  "codigo": "G-C04",
+  "ronda": "3",
+  "texto": "Como poco coco como, poco coco compro."
+ },
+ {
+  "codigo": "G-C05",
+  "ronda": "3",
+  "texto": "Panza llena, corazón contento."
+ },
+ {
+  "codigo": "G-C06",
+  "ronda": "3",
+  "texto": "¿Por qué el panadero quiere ser rico? Porque ya sabe amasar fortuna."
+ },
+ {
+  "codigo": "G-C07",
+  "ronda": "3",
+  "texto": "¿Por qué la computadora fue al doctor? Porque tenía un virus."
+ },
+ {
+  "codigo": "G-C08",
+  "ronda": "3",
+  "texto": "Tiene manos y no aplaude; tiene cara y no sonríe. ¿Qué es?"
+ },
+ {
+  "codigo": "G-C09",
+  "ronda": "3",
+  "texto": "No dejes para mañana lo que puedes hacer hoy."
+ },
+ {
+  "codigo": "G-C10",
+  "ronda": "3",
+  "texto": "Pedro Pérez pintor pinta pinturas por poco precio."
+ },
+ {
+  "codigo": "G-C11",
+  "ronda": "3",
+  "texto": "¿Por qué estaba triste el libro de matemáticas? Porque tenía muchos problemas."
+ },
+ {
+  "codigo": "G-C12",
+  "ronda": "3",
+  "texto": "¿Por qué el espantapájaros ganó un premio? Porque era sobresaliente en su campo."
+ },
+ {
+  "codigo": "G-C13",
+  "ronda": "3",
+  "texto": "¿Qué le dijo un sombrero a otro? «Tú quédate aquí; yo me adelanto»."
+ },
+ {
+  "codigo": "G-C14",
+  "ronda": "3",
+  "texto": "Cuanto más la compartes, más grande se hace. ¿Qué es?"
+ },
+ {
+  "codigo": "G-C15",
+  "ronda": "3",
+  "texto": "Amigo en la necesidad es amigo de verdad."
+ },
+ {
+  "codigo": "G-C16",
+  "ronda": "3",
+  "texto": "Cuando cuentes cuentos, cuenta cuántos cuentos cuentas."
+ },
+ {
+  "codigo": "G-C17",
+  "ronda": "3",
+  "texto": "¿Qué le dice un semáforo a otro? «No me mires, que me estoy cambiando»."
+ },
+ {
+  "codigo": "G-C18",
+  "ronda": "3",
+  "texto": "¿Cuál es el animal más antiguo? La cebra, porque está en blanco y negro."
+ },
+ {
+  "codigo": "G-C19",
+  "ronda": "3",
+  "texto": "¿Qué se rompe cuando lo nombras?"
+ },
+ {
+  "codigo": "G-C20",
+  "ronda": "3",
+  "texto": "Ayúdate, que Dios te ayudará."
+ },
+ {
+  "codigo": "G-C21",
+  "ronda": "3",
+  "texto": "¿Qué le dijo la vela al fósforo? «¡Contigo me ilumino!»"
+ },
+ {
+  "codigo": "G-C22",
+  "ronda": "3",
+  "texto": "Con fe, uno es fe-liz."
+ },
+ {
+  "codigo": "G-C23",
+  "ronda": "3",
+  "texto": "Más vale dar que recibir."
+ },
+ {
+  "codigo": "G-C24",
+  "ronda": "3",
+  "texto": "Alumbra una cara sin ser fuego. ¿Qué es?"
+ },
+ {
+  "codigo": "G-C25",
+  "ronda": "3",
+  "texto": "¿Qué le dijo un avión a otro? «¡Nos vemos en las nubes!»"
+ },
+ {
+  "codigo": "G-C26",
+  "ronda": "3",
+  "texto": "Tengo ríos sin agua, ciudades sin gente y montañas sin tierra. ¿Qué soy?"
+ },
+ {
+  "codigo": "G-C27",
+  "ronda": "3",
+  "texto": "Camino largo, paso a paso."
+ },
+ {
+  "codigo": "G-C28",
+  "ronda": "3",
+  "texto": "El cielo está enladrillado, ¿quién lo desenladrillará?"
+ },
+ {
+  "codigo": "G-C29",
+  "ronda": "3",
+  "texto": "¿Por qué los pájaros vuelan al sur en invierno? Porque caminando tardarían mucho."
+ },
+ {
+  "codigo": "G-C30",
+  "ronda": "3",
+  "texto": "¿Qué le dijo el mar a la playa? Nada, solo la saludó con la ola."
+ },
+ {
+  "codigo": "G-C31",
+  "ronda": "3",
+  "texto": "Me doblas y me llenas y nunca me quejo; si me pones salsa, ¡me luzco! ¿Qué soy?"
+ },
+ {
+  "codigo": "G-C32",
+  "ronda": "3",
+  "texto": "¿Por qué el libro tenía tantos amigos? Porque siempre estaba abierto para todos."
+ },
+ {
+  "codigo": "G-C33",
+  "ronda": "3",
+  "texto": "Más vale tarde que nunca."
+ },
+ {
+  "codigo": "G-H101-01",
+  "ronda": "4",
+  "texto": "Mijo, cuando yo era niña, vivía en una casa pequeña en un rancho de Puebla."
+ },
+ {
+  "codigo": "G-H101-02",
+  "ronda": "4",
+  "texto": "Cada mañana, mi mamá prendía el fuego en la cocina. Yo me sentaba cerca, todavía con sueño."
+ },
+ {
+  "codigo": "G-H101-03",
+  "ronda": "4",
+  "texto": "Ella mezclaba maíz, leche y chocolate en una olla grande y movía todo con una cuchara de palo."
+ },
+ {
+  "codigo": "G-H101-04",
+  "ronda": "4",
+  "texto": "¡Qué rico olía! Mi familia tomaba el champurrado caliente, en tazas de barro, y todos platicábamos antes de salir a trabajar."
+ },
+ {
+  "codigo": "G-H102-01",
+  "ronda": "4",
+  "texto": "Mija, los domingos íbamos al mercado con mi abuela. Yo llevaba la canasta y ella llevaba la lista."
+ },
+ {
+  "codigo": "G-H102-02",
+  "ronda": "4",
+  "texto": "Comprábamos carne, cebolla, limones y rábanos. El vecino siempre nos regalaba un poco de orégano."
+ },
+ {
+  "codigo": "G-H102-03",
+  "ronda": "4",
+  "texto": "En casa, la olla grande cocinaba toda la tarde. ¡Era el pozole de la fiesta!"
+ },
+ {
+  "codigo": "G-H102-04",
+  "ronda": "4",
+  "texto": "Esa noche nos juntábamos todos, grandes y chiquitos, y nadie se levantaba de la mesa sin repetir."
+ },
+ {
+  "codigo": "G-H103-01",
+  "ronda": "4",
+  "texto": "Mijo, en diciembre hacía mucho frío en el rancho. Yo me ponía mi rebozo y ayudaba a mi mamá con los buñuelos."
+ },
+ {
+  "codigo": "G-H103-02",
+  "ronda": "4",
+  "texto": "Mezclábamos harina, azúcar y un poquito de sal. Después estirábamos la masa con las manos, bien delgadita."
+ },
+ {
+  "codigo": "G-H103-03",
+  "ronda": "4",
+  "texto": "Mi mamá los freía en aceite caliente y yo los bañaba con miel de piloncillo. ¡Qué dulce Navidad!"
+ },
+ {
+  "codigo": "G-H103-04",
+  "ronda": "4",
+  "texto": "Una vela en la ventana y un regalo para cada niño: así era nuestra noche buena."
+ },
+ {
+  "codigo": "G-H104-01",
+  "ronda": "4",
+  "texto": "A los diez años, mi mamá me enseñó su receta más importante: el mole."
+ },
+ {
+  "codigo": "G-H104-02",
+  "ronda": "4",
+  "texto": "Primero tostamos los chiles y las semillas. Después los molimos con paciencia en el molcajete. ¡Dos horas de brazo!"
+ },
+ {
+  "codigo": "G-H104-03",
+  "ronda": "4",
+  "texto": "Ella me dijo: «Mija, el mole no tiene prisa. El secreto es el cariño y una pizca de chocolate»."
+ },
+ {
+  "codigo": "G-H104-04",
+  "ronda": "4",
+  "texto": "Esa tarde probé la salsa por primera vez. Tenía mucho sabor, y yo me sentí muy grande."
+ },
+ {
+  "codigo": "G-H105-01",
+  "ronda": "4",
+  "texto": "En la fiesta del pueblo conocí a un joven muy serio, con sombrero de palma. No hablaba mucho, pero me miraba con una sonrisa tranquila."
+ },
+ {
+  "codigo": "G-H105-02",
+  "ronda": "4",
+  "texto": "Me invitó a bailar una pieza. Yo estaba tan nerviosa que casi se me cae la cuchara… ¡todavía la traía en la mano!"
+ },
+ {
+  "codigo": "G-H105-03",
+  "ronda": "4",
+  "texto": "Pasó el tiempo y nos casamos. En mi boda cociné mi mole para todos los invitados."
+ },
+ {
+  "codigo": "G-H105-04",
+  "ronda": "4",
+  "texto": "Aquel joven era tu abuelo, mija. Me hizo una promesa y la cumplió: estar juntos siempre, con el corazón."
+ },
+ {
+  "codigo": "G-H106-01",
+  "ronda": "4",
+  "texto": "Cada diciembre, mijo, mi casita se llenaba de gente para las posadas. Los vecinos llegaban con un farol en la mano y la nariz roja de frío."
+ },
+ {
+  "codigo": "G-H106-02",
+  "ronda": "4",
+  "texto": "Los niños cantaban un villancico afuera de la puerta, pidiendo posada como en la historia de José y María. Yo abría y les decía: «Pásenle, pásenle, aquí hay lugar para todos»."
+ },
+ {
+  "codigo": "G-H106-03",
+  "ronda": "4",
+  "texto": "Luego venía la piñata, con su estrella de colores. Tu abuelo, tan serio, le ponía el palo a cada niño con mucho cuidado, y todos reíamos cuando caían los dulces."
+ },
+ {
+  "codigo": "G-H106-04",
+  "ronda": "4",
+  "texto": "Y para el frío, una olla grande de ponche: guayaba, manzana y canela, bien calientito. Ándale, mijo, hoy también te toca prepararlo conmigo, con cobija o sin cobija."
+ },
+ {
+  "codigo": "G-H106-05",
+  "ronda": "4",
+  "texto": "Tu abuelo nunca decía mucho, pero en cada posada levantaba su taza y sonreía. Eso era su manera de decir «gracias por venir»."
+ },
+ {
+  "codigo": "G-H207-01",
+  "ronda": "4",
+  "texto": "Mijo, a mis veinticinco años me casé y nos mudamos a la ciudad, porque tu abuelo consiguió trabajo allá. La mudanza fue sencilla: pocas cajas y mi olla de barro."
+ },
+ {
+  "codigo": "G-H207-02",
+  "ronda": "4",
+  "texto": "Nuestro departamento era chico, con una ventana que daba a la esquina. Había mucho ruido y una escalera larga, pero yo estaba contenta de empezar mi vida con él."
+ },
+ {
+  "codigo": "G-H207-03",
+  "ronda": "4",
+  "texto": "Pero, mijo, ¡qué difícil era extrañar a mi mamá! Extrañaba su cocina, su voz y su champurrado de las mañanas. Los domingos preparaba uno en mi estufa chiquita, y el olor me traía el rancho."
+ },
+ {
+  "codigo": "G-H207-04",
+  "ronda": "4",
+  "texto": "Mi mamá siempre me decía: «Dios te cuida, hija». Yo sonreía por cariño, pero no podía creer eso. Pensaba que bastaba con trabajar duro y echarle ganas."
+ },
+ {
+  "codigo": "G-H207-05",
+  "ronda": "4",
+  "texto": "Así que trabajé y trabajé. Cada tarde, tu abuelo y yo tomábamos una taza de champurrado y platicábamos del día. Era poquito, pero era nuestro."
+ },
+ {
+  "codigo": "G-H208-01",
+  "ronda": "4",
+  "texto": "Cada mes, mijo, llegaba una carta de mi mamá. Yo corría al correo, abría el sobre con cuidado y desdoblaba el papel despacito."
+ },
+ {
+  "codigo": "G-H208-02",
+  "ronda": "4",
+  "texto": "Ella me contaba del rancho, de las gallinas y de los vecinos. Y siempre me hablaba de Dios y de Jesús como de alguien muy cercano, casi de la familia."
+ },
+ {
+  "codigo": "G-H208-03",
+  "ronda": "4",
+  "texto": "En una carta me copió un versículo de Mateo, con su letra grande y redonda. Lo leí dos veces. No dije nada, porque todavía no creía, pero me quedé pensando."
+ },
+ {
+  "codigo": "G-H208-04",
+  "ronda": "4",
+  "texto": "Eran tiempos difíciles. Había poco dinero y mucho trabajo, y yo llegaba tan cansada que casi me dormía sentada."
+ },
+ {
+  "codigo": "G-H208-05",
+  "ronda": "4",
+  "texto": "Aun así, decidí guardar cada carta en una caja de lata. Los domingos hacía buñuelos con la receta de mi mamá y leía una carta más. Ándale, mijo, así se sentía su abrazo."
+ },
+ {
+  "codigo": "G-H209-01",
+  "ronda": "4",
+  "texto": "Una noche, mijo, tu abuelo se quedó trabajando hasta tarde y yo me quedé sola en el departamento. Me senté en una silla de la cocina, en silencio."
+ },
+ {
+  "codigo": "G-H209-02",
+  "ronda": "4",
+  "texto": "De pronto me dio miedo el futuro. ¿Y si el dinero no alcanzaba? ¿Y si pasaba mucho tiempo sin ver a mi mamá? Sin darme cuenta, empecé a llorar."
+ },
+ {
+  "codigo": "G-H209-03",
+  "ronda": "4",
+  "texto": "Entonces, por primera vez, le hablé a Dios con mis propias palabras, bajito, como a alguien de confianza: «Aquí estoy. Me siento muy sola y tengo miedo. Ayúdame, por favor»."
+ },
+ {
+  "codigo": "G-H209-04",
+  "ronda": "4",
+  "texto": "No hubo un trueno ni una luz, mijo. Solo hubo paz: una paz tranquila en el pecho, como una mano suave. Me sequé la cara y me fui a dormir."
+ },
+ {
+  "codigo": "G-H209-05",
+  "ronda": "4",
+  "texto": "Al otro día mi problema seguía ahí. Pero yo ya no me sentía sola. Esa tarde preparé un ponche caliente y se lo serví a tu abuelo cuando llegó."
+ },
+ {
+  "codigo": "G-H210-01",
+  "ronda": "4",
+  "texto": "Mijo, a los veinticinco yo era muy callada con lo que me dolía. Me guardaba las penas para no preocupar a nadie. Pensaba que así no ponía una carga sobre las personas que quería."
+ },
+ {
+  "codigo": "G-H210-02",
+  "ronda": "4",
+  "texto": "Pero una tarde, mientras cocinaba pozole, tu abuelo me vio la cara. Dejó su sombrero en la mesa y me dijo con su voz pausada: «Cuéntame, aquí estoy». Yo le conté todo, poco a poco, y él me escuchó sin prisa."
+ },
+ {
+  "codigo": "G-H210-03",
+  "ronda": "4",
+  "texto": "Después le conté también a mi amiga, la de la esquina. Me abrazó y me dijo que a ella le pasaba parecido. Ese día entendí que mi amiga también tenía cosas muy pesadas, y que nadie se las había preguntado."
+ },
+ {
+  "codigo": "G-H210-04",
+  "ronda": "4",
+  "texto": "Y yo aprendí a escuchar, mijo. Cuando alguien te cuenta lo que le duele, no hace falta arreglarlo todo; basta con quedarse a su lado. Poder compartir lo difícil nos hace sentir acompañados."
+ },
+ {
+  "codigo": "G-H210-05",
+  "ronda": "4",
+  "texto": "Esa tarde el pozole nos supo mejor que nunca. Cuando las penas se comparten, mijo, pesan menos."
+ },
+ {
+  "codigo": "G-H211-01",
+  "ronda": "4",
+  "texto": "Mijo, en la ciudad teníamos una vecina que siempre andaba malhumorada. Casi no saludaba, y a veces cerraba la puerta con fuerza. Yo también sentí ganas de juzgar."
+ },
+ {
+  "codigo": "G-H211-02",
+  "ronda": "4",
+  "texto": "Pero un día supe que ella pasaba un mal momento y estaba muy cansada. Entonces pensé: en vez de juzgar, mejor voy a acompañarla. Hice mole con calma y decidí traerle un plato."
+ },
+ {
+  "codigo": "G-H211-03",
+  "ronda": "4",
+  "texto": "Fui a tocar a su puerta y ella abrió despacio. No dijo mucho, pero quiso sentarse conmigo. Comimos juntas, y al final me dio las gracias con los ojos mojados."
+ },
+ {
+  "codigo": "G-H211-04",
+  "ronda": "4",
+  "texto": "Su mal genio era solo una debilidad de ese día, mijo. Todos tenemos las nuestras. Yo recordé que conmigo también habían tenido paciencia, cuando todavía no creía."
+ },
+ {
+  "codigo": "G-H211-05",
+  "ronda": "4",
+  "texto": "Jesús nos amó con paciencia y nos enseñó a perdonar. Amar a los demás en sus debilidades, como Él nos amó, es de lo más bonito que he aprendido. Casi siempre empieza con un poco de amabilidad: un plato de comida y un rato de compañía."
+ },
+ {
+  "codigo": "G-H212-01",
+  "ronda": "4",
+  "texto": "Un día, mijo, mi mamá me regaló su Biblia. Tenía una página doblada y las orillas suaves de tanto usarla. La puse sobre la mesa de la cocina, junto a mi taza."
+ },
+ {
+  "codigo": "G-H212-02",
+  "ronda": "4",
+  "texto": "Desde entonces me gusta leer cada mañana, con mi café y sin prisa. No lo hago por obligación, sino porque ahí me encontré con Alguien que me quiere. Es un libro, sí, pero también es como una plática."
+ },
+ {
+  "codigo": "G-H212-03",
+  "ronda": "4",
+  "texto": "Ahí encontré consuelo cuando mi corazón estaba cansado. Jesús no me dio una lista de reglas; me ofreció su amistad. Para mí la sanidad fue eso: un corazón más tranquilo, aunque algunos problemas siguieran ahí."
+ },
+ {
+  "codigo": "G-H212-04",
+  "ronda": "4",
+  "texto": "Si un día quieres, mijo, puedes abrir esa Biblia. No hay prisa ni presión. Empieza por un salmo cortito y léelo despacio, como quien toma un champurrado calientito."
+ },
+ {
+  "codigo": "G-H212-05",
+  "ronda": "4",
+  "texto": "Y si quieres platicarlo, aquí estaré, con otra taza. Me encantaría invitar a todos a esa mesa, porque ahí siempre hay lugar para ti."
+ },
+ {
+  "codigo": "G-H313-01",
+  "ronda": "4",
+  "texto": "Mijo, cada seis de enero, el Día de Reyes, mi familia se juntaba en la casa de mi abuelita. Los tíos, los primos y los vecinos llegaban con frío en las manos y sonrisas en la cara."
+ },
+ {
+  "codigo": "G-H313-02",
+  "ronda": "4",
+  "texto": "Mi abuelita ponía la rosca en el centro de la mesa. Adentro había un monito escondido, una figura muy pequeña. Nadie sabía dónde estaba."
+ },
+ {
+  "codigo": "G-H313-03",
+  "ronda": "4",
+  "texto": "Mientras tanto, ella preparaba chocolate caliente y café en la cocina. El olor llenaba toda la casa. Los niños esperábamos con los ojos bien abiertos."
+ },
+ {
+  "codigo": "G-H313-04",
+  "ronda": "4",
+  "texto": "Mi tío cortaba cada rebanada con un cuchillo grande, despacito. Todos mirábamos y nadie hablaba. ¿A quién le tocaría la suerte?"
+ },
+ {
+  "codigo": "G-H313-05",
+  "ronda": "4",
+  "texto": "¡Zas! A mi primo le salió el monito. Qué sorpresa, todos aplaudimos y reímos. A él le tocaba hacer los tamales el día de la Candelaria. Mijo, lo más bonito no era la rosca, era estar todos juntos."
+ },
+ {
+  "codigo": "G-H314-01",
+  "ronda": "4",
+  "texto": "Mija, el dos de febrero era el día de la Candelaria. A mi primo le tocaba invitar los tamales, porque a él le salió el monito."
+ },
+ {
+  "codigo": "G-H314-02",
+  "ronda": "4",
+  "texto": "Pero en mi familia nadie cocinaba solo. Desde temprano, todos llegaban a la cocina de mi abuelita con muchas ganas de ayudar."
+ },
+ {
+  "codigo": "G-H314-03",
+  "ronda": "4",
+  "texto": "Unos amasaban la masa en una tina grande. Otros untaban la masa en las hojas, una por una. Mi tío contaba chistes y las risas llenaban la casa."
+ },
+ {
+  "codigo": "G-H314-04",
+  "ronda": "4",
+  "texto": "Después envolvíamos los tamales y los poníamos en la olla grande. El vapor subía y olía a maíz. Un adulto cuidaba el fuego."
+ },
+ {
+  "codigo": "G-H314-05",
+  "ronda": "4",
+  "texto": "Cuando estuvieron listos, comimos todos juntos con atole. Mija, los tamales estaban ricos, pero lo mejor era hacerlos entre todos."
+ },
+ {
+  "codigo": "G-H315-01",
+  "ronda": "4",
+  "texto": "Mijo, en las fiestas siempre había piñata. Mi papá la colgaba de una cuerda en el patio y los niños la mirábamos con muchas ganas."
+ },
+ {
+  "codigo": "G-H315-02",
+  "ronda": "4",
+  "texto": "Me tapaban los ojos con una venda y me daban el palo. Todos cantaban: «Dale, dale, dale, no pierdas el tino, porque si lo pierdes, pierdes el camino»."
+ },
+ {
+  "codigo": "G-H315-03",
+  "ronda": "4",
+  "texto": "Yo esperaba mi turno con el corazón contento. Le daba dos o tres golpes, pero nunca la rompía. ¡Ay, qué cerquita!"
+ },
+ {
+  "codigo": "G-H315-04",
+  "ronda": "4",
+  "texto": "Luego llegaba mi hermano mayor y, con un solo movimiento, ¡crac! La piñata se abría. Todos los niños corrían a agarrar los dulces."
+ },
+ {
+  "codigo": "G-H315-05",
+  "ronda": "4",
+  "texto": "Yo reía y corría con ellos. Mijo, nunca la rompí, pero para mí todo era perfecto: la música, las risas y toda mi familia."
+ },
+ {
+  "codigo": "G-H316-01",
+  "ronda": "4",
+  "texto": "Mijo, mi fiesta de cumpleaños número quince fue en Durango, porque ahí vivía mi abuelita. Toda la familia hizo un viaje largo desde Puebla."
+ },
+ {
+  "codigo": "G-H316-02",
+  "ronda": "4",
+  "texto": "Mi mamá cosió mi vestido blanco durante muchas noches. Yo me puse zapatos nuevos y me sentí como una reina."
+ },
+ {
+  "codigo": "G-H316-03",
+  "ronda": "4",
+  "texto": "Mi abuelita preparó birria para toda la gente de la fiesta. La olla grande olía a chile y a especias, y la casa se llenó de familia."
+ },
+ {
+  "codigo": "G-H316-04",
+  "ronda": "4",
+  "texto": "Después bailé el vals con mi papá. Yo temblaba un poquito, y él me dijo bajito: «Tranquila, hija, aquí todos te quieren»."
+ },
+ {
+  "codigo": "G-H316-05",
+  "ronda": "4",
+  "texto": "Mijo, no recuerdo cada regalo, pero recuerdo las caras de mi familia. Me sentí muy querida, y eso vale más que todo."
+ },
+ {
+  "codigo": "G-H317-01",
+  "ronda": "4",
+  "texto": "Mijo, en septiembre mi pueblo se llenaba de banderas. Había fiestas patrias, y en mi casa se hacía algo muy especial: chiles en nogada."
+ },
+ {
+  "codigo": "G-H317-02",
+  "ronda": "4",
+  "texto": "Los chiles en nogada son de Puebla. Se hacen en septiembre, cuando hay nueces frescas y granadas."
+ },
+ {
+  "codigo": "G-H317-03",
+  "ronda": "4",
+  "texto": "Toda la familia se sentaba a la mesa a pelar nueces. Mis hermanos y yo pelábamos y pelábamos, y siempre nos comíamos algunas."
+ },
+ {
+  "codigo": "G-H317-04",
+  "ronda": "4",
+  "texto": "El chile era verde, la nogada blanca y las granadas rojas, como la bandera. Mi mamá llenaba cada chile con el relleno, y todos decían: «¡Qué bonito!»"
+ },
+ {
+  "codigo": "G-H317-05",
+  "ronda": "4",
+  "texto": "Mijo, esa mesa llena de colores y de risas era nuestra propia bandera de familia."
+ },
+ {
+  "codigo": "G-H318-01",
+  "ronda": "4",
+  "texto": "Mijo, todos los domingos mi mamá hacía pipián. Lo molía con pepitas de calabaza y chile, y toda la casa olía a fiesta."
+ },
+ {
+  "codigo": "G-H318-02",
+  "ronda": "4",
+  "texto": "Mi mesa era larga, pero los domingos se hacía todavía más larga. Siempre llegaba un primo, un vecino o un amigo, y mi mamá decía: «Aquí siempre va a caber uno más»."
+ },
+ {
+  "codigo": "G-H318-03",
+  "ronda": "4",
+  "texto": "Nos sentábamos en sillas y en una banca, apretaditos y felices. Siempre había lugar y pipián suficiente para todos."
+ },
+ {
+  "codigo": "G-H318-04",
+  "ronda": "4",
+  "texto": "Las fiestas se acaban, mijo, pero la familia se queda. Siempre es bonito quedarse un rato más con la gente que uno quiere."
+ },
+ {
+  "codigo": "G-H318-05",
+  "ronda": "4",
+  "texto": "Ahora te toca a ti, mijo. Pronto vas a poner tu propia mesa, y yo sé que también vas a hacer lugar para uno más."
+ },
+ {
+  "codigo": "G-R10-T",
+  "ronda": "5",
+  "texto": "Pozole rojo. El caldo de fiesta de Granma, con maíz, chile guajillo y todo su acompañamiento."
+ },
+ {
+  "codigo": "G-R10-P01",
+  "ronda": "5",
+  "texto": "Pon la carne en una olla grande con el agua, la media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Cuece a fuego medio quitando la espuma."
+ },
+ {
+  "codigo": "G-R10-P02",
+  "ronda": "5",
+  "texto": "Mientras tanto, tuesta los chiles 15 segundos por lado y remójalos en agua caliente."
+ },
+ {
+  "codigo": "G-R10-P03",
+  "ronda": "5",
+  "texto": "Licúa los chiles escurridos con 2 dientes de ajo, el orégano y 1 taza de caldo. Cuela la salsa."
+ },
+ {
+  "codigo": "G-R10-P04",
+  "ronda": "5",
+  "texto": "Agrega la salsa y el maíz a la olla. Cuece a fuego bajo hasta que la carne esté suave y el maíz haya florecido."
+ },
+ {
+  "codigo": "G-R10-P05",
+  "ronda": "5",
+  "texto": "Prueba y ajusta la sal. Deja reposar 10 minutos con la olla tapada."
+ },
+ {
+  "codigo": "G-R10-P06",
+  "ronda": "5",
+  "texto": "Sirve en tazones y pon en la mesa lechuga, rábano, cebolla, limón, orégano y tostadas. ¡Cada quien arma su pozole!"
+ },
+ {
+  "codigo": "G-R11-T",
+  "ronda": "5",
+  "texto": "Champurrado de chocolate. La bebida espesa y calientita de las mañanas en el rancho."
+ },
+ {
+  "codigo": "G-R11-P01",
+  "ronda": "5",
+  "texto": "En una olla, calienta el agua con la canela, el piloncillo y el chocolate, moviendo hasta que todo se disuelva."
+ },
+ {
+  "codigo": "G-R11-P02",
+  "ronda": "5",
+  "texto": "Disuelve la masa harina en la leche fría con ayuda de un batidor, sin grumos."
+ },
+ {
+  "codigo": "G-R11-P03",
+  "ronda": "5",
+  "texto": "Vierte la mezcla de leche en la olla colándola, y agrega la pizca de sal."
+ },
+ {
+  "codigo": "G-R11-P04",
+  "ronda": "5",
+  "texto": "Cuece a fuego bajo moviendo siempre, hasta que espese y cubra la cuchara."
+ },
+ {
+  "codigo": "G-R11-P05",
+  "ronda": "5",
+  "texto": "Retira la canela y bátelo con un molinillo hasta que haga espuma. Sirve caliente en tazas."
+ },
+ {
+  "codigo": "G-R12-T",
+  "ronda": "5",
+  "texto": "Buñuelos con miel de piloncillo. Crujientes, delgaditos y dulces: la Navidad de la niñez de Granma."
+ },
+ {
+  "codigo": "G-R12-P01",
+  "ronda": "5",
+  "texto": "Mezcla la harina, el polvo para hornear, la sal y el azúcar. Haz un hueco en el centro."
+ },
+ {
+  "codigo": "G-R12-P02",
+  "ronda": "5",
+  "texto": "Agrega los huevos, la mantequilla y el agua de anís poco a poco. Amasa hasta que la masa quede suave y no se pegue."
+ },
+ {
+  "codigo": "G-R12-P03",
+  "ronda": "5",
+  "texto": "Tapa la masa con un trapo húmedo y déjala reposar."
+ },
+ {
+  "codigo": "G-R12-P04",
+  "ronda": "5",
+  "texto": "Mientras tanto, hierve el agua con el piloncillo y la canela hasta que se haga una miel ligera."
+ },
+ {
+  "codigo": "G-R12-P05",
+  "ronda": "5",
+  "texto": "Divide la masa en 12 bolitas y estíralas muy delgadas (del tamaño de un plato chico)."
+ },
+ {
+  "codigo": "G-R12-P06",
+  "ronda": "5",
+  "texto": "(Con un adulto) Fríe cada buñuelo en aceite caliente 1 minuto por lado, hasta que esté dorado. Escurre en papel absorbente."
+ },
+ {
+  "codigo": "G-R12-P07",
+  "ronda": "5",
+  "texto": "Báñalos con la miel tibia y sirve de inmediato."
+ },
+ {
+  "codigo": "G-R13-T",
+  "ronda": "5",
+  "texto": "Ponche navideño. La bebida calientita de frutas y canela de las posadas."
+ },
+ {
+  "codigo": "G-R13-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, lava la fruta y córtala: las guayabas en cuartos, las manzanas en trozos y las naranjas en rebanadas."
+ },
+ {
+  "codigo": "G-R13-P02",
+  "ronda": "5",
+  "texto": "En una olla grande, pon el agua con el piloncillo y la canela a fuego medio, moviendo hasta que el piloncillo se disuelva."
+ },
+ {
+  "codigo": "G-R13-P03",
+  "ronda": "5",
+  "texto": "Agrega la guayaba, la manzana, las ciruelas pasas y la naranja."
+ },
+ {
+  "codigo": "G-R13-P04",
+  "ronda": "5",
+  "texto": "Baja el fuego y cuece tapado hasta que la fruta esté suave y el aroma llene la cocina."
+ },
+ {
+  "codigo": "G-R13-P05",
+  "ronda": "5",
+  "texto": "Apaga el fuego y deja reposar para que se mezclen los sabores."
+ },
+ {
+  "codigo": "G-R13-P06",
+  "ronda": "5",
+  "texto": "Un adulto sirve el ponche caliente en tazas, con un poco de fruta en cada una."
+ },
+ {
+  "codigo": "G-R14-T",
+  "ronda": "5",
+  "texto": "Tejuino de Guadalajara. Bebida fría de masa de maíz fermentada con piloncillo, con limón, sal y nieve de limón. Solo para quien puede tomar alcohol."
+ },
+ {
+  "codigo": "G-R14-P01",
+  "ronda": "5",
+  "texto": "Lávate las manos con agua y jabón. Lava la olla, la cuchara, la jarra de vidrio y el cernidor con agua caliente y jabón, y enjuágalos con agua purificada. Todo debe quedar muy limpio."
+ },
+ {
+  "codigo": "G-R14-P02",
+  "ronda": "5",
+  "texto": "En la olla, disuelve la masa en 1 litro de agua purificada con las manos limpias, hasta que no queden grumos. Cuélala."
+ },
+ {
+  "codigo": "G-R14-P03",
+  "ronda": "5",
+  "texto": "Agrega el piloncillo y el litro y medio de agua que falta. Con ayuda de un adulto, cuece a fuego medio moviendo siempre hasta que hierva y quede como un atole ligero."
+ },
+ {
+  "codigo": "G-R14-P04",
+  "ronda": "5",
+  "texto": "Apaga el fuego, tapa la olla y deja enfriar hasta que esté a temperatura ambiente. No lo pases caliente al frasco."
+ },
+ {
+  "codigo": "G-R14-P05",
+  "ronda": "5",
+  "texto": "Pásalo a la jarra de vidrio limpia y tápala con una tela limpia sujeta con una liga. Déjala en un lugar fresco, a la sombra, 24 horas. Si hace calor, no pases de 48 horas."
+ },
+ {
+  "codigo": "G-R14-P06",
+  "ronda": "5",
+  "texto": "Revísalo con una cuchara limpia: debe oler agridulce y limpio, con burbujitas finas. Si huele a podrido, tiene moho, color gris, rosa o verde, mucha espuma o huele fuerte a alcohol, tíralo todo y empieza de nuevo."
+ },
+ {
+  "codigo": "G-R14-P07",
+  "ronda": "5",
+  "texto": "Cuando esté bien, pásalo al refrigerador, tapado, hasta que esté bien frío. Dura máximo 3 días en el refrigerador; después, tíralo."
+ },
+ {
+  "codigo": "G-R14-P08",
+  "ronda": "5",
+  "texto": "Sirve en vasos con un chorrito de jugo de limón, una pizca de sal y una bola de nieve de limón. Solo para quien puede tomar alcohol."
+ },
+ {
+  "codigo": "G-R15-T",
+  "ronda": "5",
+  "texto": "Torta ahogada. Birote salado relleno de carnitas y bañado en salsa de jitomate, con salsa de chile de árbol para quien aguanta el picante."
+ },
+ {
+  "codigo": "G-R15-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hierve los jitomates con 2 dientes de ajo y el cuarto de cebolla en agua que los cubra, hasta que se suavicen."
+ },
+ {
+  "codigo": "G-R15-P02",
+  "ronda": "5",
+  "texto": "Licúa los jitomates con el ajo, la cebolla, 250 ml de agua y 1 cucharadita de sal. Pasa la salsa a una cazuela y cuécela a fuego bajo, sin tapar."
+ },
+ {
+  "codigo": "G-R15-P03",
+  "ronda": "5",
+  "texto": "En otra olla pequeña, hierve los chiles de árbol con 2 dientes de ajo en un poco de agua hasta que se suavicen."
+ },
+ {
+  "codigo": "G-R15-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, licúa los chiles con el ajo, el vinagre, la sal y 250 ml de agua. Esta salsa es muy picante: déjala aparte."
+ },
+ {
+  "codigo": "G-R15-P05",
+  "ronda": "5",
+  "texto": "Calienta las carnitas en una sartén a fuego medio y los birotes en el horno o en el comal, hasta que estén calientitos y crujientes."
+ },
+ {
+  "codigo": "G-R15-P06",
+  "ronda": "5",
+  "texto": "Abre cada birote por un lado, sin separarlo, y rellénalo con carnitas."
+ },
+ {
+  "codigo": "G-R15-P07",
+  "ronda": "5",
+  "texto": "Baña cada torta con la salsa de jitomate hasta que quede bien cubierta. Sirve con cebolla, limón y la salsa de chile de árbol aparte, para que cada quien le ponga lo que aguante."
+ },
+ {
+  "codigo": "G-R16-T",
+  "ronda": "5",
+  "texto": "Carne en su jugo. Caldo tapatío de carne de res en trocitos con tocino dorado, tomate verde y frijoles, servido con cilantro, cebolla y limón."
+ },
+ {
+  "codigo": "G-R16-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hierve los tomates verdes con el ajo, la media cebolla y el chile serrano en 300 ml del agua hasta que cambien de color y se suavicen."
+ },
+ {
+  "codigo": "G-R16-P02",
+  "ronda": "5",
+  "texto": "Licúa todo con el agua de la cocción hasta que quede una salsa lisa. Pide ayuda a un adulto porque está caliente."
+ },
+ {
+  "codigo": "G-R16-P03",
+  "ronda": "5",
+  "texto": "En una olla grande, fríe el tocino a fuego medio, sin aceite extra, hasta que se dore y suelte su grasa."
+ },
+ {
+  "codigo": "G-R16-P04",
+  "ronda": "5",
+  "texto": "Agrega la carne en cubitos y la sal. Muévela hasta que cambie de color por todos lados."
+ },
+ {
+  "codigo": "G-R16-P05",
+  "ronda": "5",
+  "texto": "Vierte la salsa y los 700 ml de agua restantes. Tapa y cuece a fuego bajo hasta que la carne esté suave."
+ },
+ {
+  "codigo": "G-R16-P06",
+  "ronda": "5",
+  "texto": "Agrega los frijoles con su caldo y calienta todo junto. Prueba la sal."
+ },
+ {
+  "codigo": "G-R16-P07",
+  "ronda": "5",
+  "texto": "Sirve en tazones y pon encima cilantro y cebolla picada. Acompaña con limón y tortillas calientes."
+ },
+ {
+  "codigo": "G-R17-T",
+  "ronda": "5",
+  "texto": "Jericalla. Postre tapatío de leche, huevo, vainilla y canela, horneado hasta dorarse arriba."
+ },
+ {
+  "codigo": "G-R17-P01",
+  "ronda": "5",
+  "texto": "Calienta el horno a 180 °C. Con ayuda de un adulto, calienta la leche con la raja de canela a fuego bajo, sin que hierva, hasta que suelte aroma."
+ },
+ {
+  "codigo": "G-R17-P02",
+  "ronda": "5",
+  "texto": "Retira la canela y deja enfriar la leche hasta que esté tibia."
+ },
+ {
+  "codigo": "G-R17-P03",
+  "ronda": "5",
+  "texto": "Bate los huevos con el azúcar y la vainilla hasta que se mezclen bien, sin hacer mucha espuma."
+ },
+ {
+  "codigo": "G-R17-P04",
+  "ronda": "5",
+  "texto": "Agrega la leche tibia poco a poco, moviendo siempre. Cuela la mezcla y vierte en un refractario."
+ },
+ {
+  "codigo": "G-R17-P05",
+  "ronda": "5",
+  "texto": "Pon el refractario dentro de una charola honda y llénala con el agua caliente hasta la mitad. Espolvorea canela molida."
+ },
+ {
+  "codigo": "G-R17-P06",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hornea hasta que cuaje y la superficie esté dorada."
+ },
+ {
+  "codigo": "G-R17-P07",
+  "ronda": "5",
+  "texto": "Saca con cuidado, deja enfriar y sirve tibia o fría."
+ },
+ {
+  "codigo": "G-R18-T",
+  "ronda": "5",
+  "texto": "Agua de horchata. El agua fresca cremosa de arroz y canela que no falta en la mesa."
+ },
+ {
+  "codigo": "G-R18-P01",
+  "ronda": "5",
+  "texto": "Pon el arroz en un colador y lávalo bajo el chorro de agua purificada hasta que el agua salga casi clara."
+ },
+ {
+  "codigo": "G-R18-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, parte la canela en trozos de 2 cm. Pon el arroz y la canela en un tazón con los 500 ml de agua del remojo, tapa y deja reposar mínimo 4 horas (o toda la noche en el refrigerador) para que el arroz se ablande."
+ },
+ {
+  "codigo": "G-R18-P03",
+  "ronda": "5",
+  "texto": "Un adulto licúa todo, con el agua del remojo, hasta que quede muy fino y sin granitos. Si tu licuadora es pequeña, hazlo en dos tandas."
+ },
+ {
+  "codigo": "G-R18-P04",
+  "ronda": "5",
+  "texto": "Cuela la mezcla por un colador fino cubierto con una tela limpia, sobre una jarra, y exprime bien para sacar toda la leche del arroz. Tira la pasta que quede."
+ },
+ {
+  "codigo": "G-R18-P05",
+  "ronda": "5",
+  "texto": "Agrega el azúcar, la vainilla y los otros 500 ml de agua fría, y mueve hasta que el azúcar se disuelva. Si la quieres menos dulce, usa solo 60 g de azúcar."
+ },
+ {
+  "codigo": "G-R18-P06",
+  "ronda": "5",
+  "texto": "Tápala y deja enfriar en el refrigerador por lo menos 1 hora."
+ },
+ {
+  "codigo": "G-R18-P07",
+  "ronda": "5",
+  "texto": "Muévela bien antes de servir, porque el arroz se asienta. Sirve con hielo y una pizca de canela molida. ¡Salud, mijo!"
+ },
+ {
+  "codigo": "G-R19-T",
+  "ronda": "5",
+  "texto": "Horchata de fresa. La horchata de arroz y canela con fresas frescas, rosita y muy cremosa."
+ },
+ {
+  "codigo": "G-R19-P01",
+  "ronda": "5",
+  "texto": "Lava el arroz en un colador bajo el chorro de agua purificada hasta que el agua salga casi clara."
+ },
+ {
+  "codigo": "G-R19-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, parte la canela en trozos de 2 cm. Pon el arroz y la canela en un tazón con los 500 ml de agua del remojo, tapa y deja reposar mínimo 4 horas (o toda la noche en el refrigerador)."
+ },
+ {
+  "codigo": "G-R19-P03",
+  "ronda": "5",
+  "texto": "Lava las fresas con agua y déjalas en agua con desinfectante para frutas y verduras, siguiendo las instrucciones del envase. Enjuágalas bien, quítales el rabito y, con ayuda de un adulto, pártelas por la mitad."
+ },
+ {
+  "codigo": "G-R19-P04",
+  "ronda": "5",
+  "texto": "Un adulto licúa el arroz, la canela y el agua del remojo hasta que quede muy fino. Si tu licuadora es pequeña, hazlo en dos tandas."
+ },
+ {
+  "codigo": "G-R19-P05",
+  "ronda": "5",
+  "texto": "Cuela por un colador fino cubierto con una tela limpia, sobre una jarra, exprimiendo bien. Tira la pasta que quede."
+ },
+ {
+  "codigo": "G-R19-P06",
+  "ronda": "5",
+  "texto": "Un adulto licúa el líquido colado con las fresas, el azúcar y 250 ml de agua fría, hasta que quede parejo y rosita. Si la quieres menos dulce, usa solo 60 g de azúcar."
+ },
+ {
+  "codigo": "G-R19-P07",
+  "ronda": "5",
+  "texto": "Pásala por el colador otra vez para quitar las semillitas, agrega los otros 500 ml de agua fría y mueve. Tápala y deja enfriar en el refrigerador por lo menos 1 hora."
+ },
+ {
+  "codigo": "G-R19-P08",
+  "ronda": "5",
+  "texto": "Muévela bien antes de servir, porque el arroz se asienta. Sirve con hielo."
+ },
+ {
+  "codigo": "G-R20-T",
+  "ronda": "5",
+  "texto": "Agua de jamaica. El agua fresca roja y agridulce hecha con flor de jamaica."
+ },
+ {
+  "codigo": "G-R20-P01",
+  "ronda": "5",
+  "texto": "Pon la flor en un colador y enjuágala bien con agua limpia para quitarle el polvito."
+ },
+ {
+  "codigo": "G-R20-P02",
+  "ronda": "5",
+  "texto": "Un adulto hierve 1 L de agua en una olla. Agrega la flor, baja el fuego y cuece 10 minutos."
+ },
+ {
+  "codigo": "G-R20-P03",
+  "ronda": "5",
+  "texto": "Apaga el fuego, tapa la olla y deja reposar para que el color y el sabor salgan por completo."
+ },
+ {
+  "codigo": "G-R20-P04",
+  "ronda": "5",
+  "texto": "Un adulto cuela la infusión sobre una jarra grande, presionando la flor con una cuchara. Tira la flor."
+ },
+ {
+  "codigo": "G-R20-P05",
+  "ronda": "5",
+  "texto": "Agrega el azúcar mientras está tibia y mueve hasta que se disuelva. Si la quieres menos dulce, usa solo 80 g de azúcar."
+ },
+ {
+  "codigo": "G-R20-P06",
+  "ronda": "5",
+  "texto": "Agrega el litro de agua purificada fría, tapa la jarra y deja enfriar en el refrigerador por lo menos 1 hora."
+ },
+ {
+  "codigo": "G-R20-P07",
+  "ronda": "5",
+  "texto": "Mueve y sirve con hielo. ¡Qué refrescante!"
+ },
+ {
+  "codigo": "G-R21-T",
+  "ronda": "5",
+  "texto": "Agua de tamarindo. El agua fresca café, dulce y ácida, hecha con la pulpa de las vainas."
+ },
+ {
+  "codigo": "G-R21-P01",
+  "ronda": "5",
+  "texto": "Quita la cáscara quebradiza de las vainas y las hebritas que cubren la pulpa."
+ },
+ {
+  "codigo": "G-R21-P02",
+  "ronda": "5",
+  "texto": "Enjuaga la pulpa con agua limpia."
+ },
+ {
+  "codigo": "G-R21-P03",
+  "ronda": "5",
+  "texto": "Un adulto hierve la pulpa con los 500 ml de agua hasta que se ablande y se empiece a deshacer."
+ },
+ {
+  "codigo": "G-R21-P04",
+  "ronda": "5",
+  "texto": "Apaga el fuego y deja entibiar la mezcla."
+ },
+ {
+  "codigo": "G-R21-P05",
+  "ronda": "5",
+  "texto": "Deshaz la pulpa con el dorso de una cuchara y cuela sobre una jarra, presionando para separar las semillas. Tira las semillas."
+ },
+ {
+  "codigo": "G-R21-P06",
+  "ronda": "5",
+  "texto": "Agrega el azúcar y mueve hasta que se disuelva. Si la quieres menos dulce, usa solo 80 g. Añade el litro de agua purificada fría."
+ },
+ {
+  "codigo": "G-R21-P07",
+  "ronda": "5",
+  "texto": "Tapa la jarra y deja enfriar en el refrigerador por lo menos 1 hora."
+ },
+ {
+  "codigo": "G-R21-P08",
+  "ronda": "5",
+  "texto": "Mueve bien y sirve con hielo."
+ },
+ {
+  "codigo": "G-R22-T",
+  "ronda": "5",
+  "texto": "Agua de limón con chía. El agua fresca de limón con semillitas de chía que parecen gelatina."
+ },
+ {
+  "codigo": "G-R22-P01",
+  "ronda": "5",
+  "texto": "Pon la chía en un vaso con los 250 ml de agua y muévela. Al minuto vuelve a moverla para que no se pegue, y déjala reposar hasta que forme una capita de gel."
+ },
+ {
+  "codigo": "G-R22-P02",
+  "ronda": "5",
+  "texto": "Lava los limones tallándolos con las manos bajo el chorro de agua. Con ayuda de un adulto, pártelos por la mitad y exprímelos."
+ },
+ {
+  "codigo": "G-R22-P03",
+  "ronda": "5",
+  "texto": "Cuela el jugo para quitar las semillas y la pulpa."
+ },
+ {
+  "codigo": "G-R22-P04",
+  "ronda": "5",
+  "texto": "En una jarra, disuelve el azúcar en el litro de agua fría. Si la quieres menos dulce, usa solo 60 g de azúcar."
+ },
+ {
+  "codigo": "G-R22-P05",
+  "ronda": "5",
+  "texto": "Agrega el jugo de limón y la chía con su gel, y mezcla bien."
+ },
+ {
+  "codigo": "G-R22-P06",
+  "ronda": "5",
+  "texto": "Tapa la jarra y deja enfriar en el refrigerador por lo menos 30 minutos."
+ },
+ {
+  "codigo": "G-R22-P07",
+  "ronda": "5",
+  "texto": "Mueve bien antes de servir, porque la chía se asienta. Sirve con hielo."
+ },
+ {
+  "codigo": "G-R23-T",
+  "ronda": "5",
+  "texto": "Pozole blanco de cerdo. El caldo claro y sencillo de la fiesta: maíz que florece, cerdo suave y la mesa llena de acompañamientos."
+ },
+ {
+  "codigo": "G-R23-P01",
+  "ronda": "5",
+  "texto": "Pica la lechuga y la cebolla, corta los rábanos y los limones, y pon todo en platitos con el orégano y el chile piquín. Así la mesa queda lista."
+ },
+ {
+  "codigo": "G-R23-P02",
+  "ronda": "5",
+  "texto": "Pon la espaldilla y la costilla en una olla grande con el agua, la media cebolla, 4 dientes de ajo y 1 cucharadita de sal. Cuece a fuego medio y quita la espuma que salga."
+ },
+ {
+  "codigo": "G-R23-P03",
+  "ronda": "5",
+  "texto": "Agrega el maíz escurrido y los otros 2 dientes de ajo machacados. Cuece a fuego bajo, con la olla medio tapada, hasta que la carne esté suave y el maíz haya florecido."
+ },
+ {
+  "codigo": "G-R23-P04",
+  "ronda": "5",
+  "texto": "Prueba el caldo, ajusta la sal con la otra cucharadita y deja reposar con la olla tapada."
+ },
+ {
+  "codigo": "G-R23-P05",
+  "ronda": "5",
+  "texto": "Sirve en tazones con carne, maíz y mucho caldo. Pon la mesa y que cada quien arme su pozole, mijo: lechuga, rábanos, cebolla, orégano, limón, chile y tostadas."
+ },
+ {
+  "codigo": "G-R24-T",
+  "ronda": "5",
+  "texto": "Pozole verde estilo Guerrero. Caldo de cerdo y maíz con una salsa verde de pepita, tomate verde y hierbas, como se come en Guerrero."
+ },
+ {
+  "codigo": "G-R24-P01",
+  "ronda": "5",
+  "texto": "Pon la carne en una olla grande con el agua, la media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Cuece a fuego medio y quita la espuma."
+ },
+ {
+  "codigo": "G-R24-P02",
+  "ronda": "5",
+  "texto": "Mientras tanto, cuece en una olla chica con agua los tomates verdes, los chiles serranos y el chile poblano, hasta que los tomates cambien de color y se suavicen. Escúrrelos."
+ },
+ {
+  "codigo": "G-R24-P03",
+  "ronda": "5",
+  "texto": "Tuesta la pepita en un sartén seco a fuego bajo, moviéndola siempre y con el sartén tapado a ratos porque brinca, hasta que se infle y huela a tostado. Déjala enfriar un momento."
+ },
+ {
+  "codigo": "G-R24-P04",
+  "ronda": "5",
+  "texto": "Licúa la pepita, los tomates, los chiles, el cilantro, el epazote, 2 dientes de ajo y 1 taza del caldo caliente hasta tener una salsa espesa y verde. Pide ayuda a un adulto."
+ },
+ {
+  "codigo": "G-R24-P05",
+  "ronda": "5",
+  "texto": "(Con un adulto) Calienta el aceite en una cazuela y fríe la salsa moviendo sin parar hasta que cambie a un verde más oscuro y espese."
+ },
+ {
+  "codigo": "G-R24-P06",
+  "ronda": "5",
+  "texto": "Agrega la salsa y el maíz escurrido a la olla de la carne. Cuece a fuego bajo hasta que la carne esté suave y el caldo tome cuerpo. Ajusta la sal con la otra cucharadita."
+ },
+ {
+  "codigo": "G-R24-P07",
+  "ronda": "5",
+  "texto": "Sirve en tazones y pon en la mesa lechuga, rábanos, cebolla, limón, aguacate y tostadas. ¡Que cada quien arme su pozole!"
+ },
+ {
+  "codigo": "G-R25-T",
+  "ronda": "5",
+  "texto": "Arroz con leche con canela. Cremoso, tibio y con olor a canela: el postre que Granma hacía cuando el día pedía un abrazo."
+ },
+ {
+  "codigo": "G-R25-P01",
+  "ronda": "5",
+  "texto": "Lava el arroz en un colador con agua fría hasta que el agua salga casi clara. Escúrrelo bien."
+ },
+ {
+  "codigo": "G-R25-P02",
+  "ronda": "5",
+  "texto": "Pon el arroz en una olla con el agua y las rajas de canela. Cuece a fuego medio hasta que el agua casi se acabe y el arroz esté un poco suave."
+ },
+ {
+  "codigo": "G-R25-P03",
+  "ronda": "5",
+  "texto": "Agrega la leche, el azúcar y la sal. Cuece a fuego bajo moviendo seguido con la cuchara para que no se pegue, hasta que espese y se vea cremoso."
+ },
+ {
+  "codigo": "G-R25-P04",
+  "ronda": "5",
+  "texto": "Apaga el fuego, quita las rajas de canela y mezcla la vainilla y las pasas."
+ },
+ {
+  "codigo": "G-R25-P05",
+  "ronda": "5",
+  "texto": "Deja reposar, porque al enfriarse espesa un poco más. Sirve tibio o frío, con canela molida encima. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R26-T",
+  "ronda": "5",
+  "texto": "Capirotada de Cuaresma. Pan tostado, miel de piloncillo con canela, queso, cacahuate y pasas: el postre de la Cuaresma y la Semana Santa."
+ },
+ {
+  "codigo": "G-R26-P01",
+  "ronda": "5",
+  "texto": "Calienta el horno a 180 °C. Pon las rebanadas de pan en una charola y tuéstalas, volteándolas a la mitad, hasta que estén doradas y duras. Pide ayuda a un adulto."
+ },
+ {
+  "codigo": "G-R26-P02",
+  "ronda": "5",
+  "texto": "Mientras tanto, hierve el agua con el piloncillo, la canela y los clavos hasta que el piloncillo se deshaga y se haga una miel ligera. Cuélala."
+ },
+ {
+  "codigo": "G-R26-P03",
+  "ronda": "5",
+  "texto": "Engrasa un refractario con la mantequilla. Arma capas: pan, queso, cacahuate y pasas, y repite hasta terminar. Deja un poco de queso para la capa de arriba."
+ },
+ {
+  "codigo": "G-R26-P04",
+  "ronda": "5",
+  "texto": "Baña despacio con la miel tibia para que el pan la absorba. Tapa con papel aluminio y hornea."
+ },
+ {
+  "codigo": "G-R26-P05",
+  "ronda": "5",
+  "texto": "Destapa, pon el queso que guardaste y hornea hasta que se derrita y se dore ligeramente."
+ },
+ {
+  "codigo": "G-R26-P06",
+  "ronda": "5",
+  "texto": "Deja reposar antes de servir, para que la miel termine de repartirse. Sírvela tibia."
+ },
+ {
+  "codigo": "G-R27-T",
+  "ronda": "5",
+  "texto": "Flan casero con caramelo. Suave, brillante y con su caramelo encima: un flan de leche y huevo cocido a baño María."
+ },
+ {
+  "codigo": "G-R27-P01",
+  "ronda": "5",
+  "texto": "(Con un adulto) Pon el azúcar y el agua del caramelo en una cacerola a fuego medio, sin mover, hasta que tome un color dorado oscuro. Vierte enseguida en un molde de 22 cm y gíralo para cubrir el fondo."
+ },
+ {
+  "codigo": "G-R27-P02",
+  "ronda": "5",
+  "texto": "Calienta la leche con la vainilla y la sal a fuego bajo, hasta que salga vapor pero sin que hierva. Apaga y deja entibiar."
+ },
+ {
+  "codigo": "G-R27-P03",
+  "ronda": "5",
+  "texto": "Bate los huevos con el azúcar del flan, sin hacer espuma. Agrega la leche tibia poco a poco, mezclando, y cuela la mezcla para que quede lisa."
+ },
+ {
+  "codigo": "G-R27-P04",
+  "ronda": "5",
+  "texto": "Calienta el horno a 160 °C. Vierte la mezcla en el molde con caramelo, tapa con papel aluminio y mételo en una charola honda con agua caliente que le llegue a la mitad. Hornea a baño María hasta que el centro tiemble apenas. Pide ayuda a un adulto."
+ },
+ {
+  "codigo": "G-R27-P05",
+  "ronda": "5",
+  "texto": "Saca el molde del agua con cuidado, déjalo enfriar y luego mételo al refrigerador hasta que esté bien firme."
+ },
+ {
+  "codigo": "G-R27-P06",
+  "ronda": "5",
+  "texto": "Pasa un cuchillo por la orilla, pon un plato encima y voltea de un solo movimiento. Deja que el caramelo escurra por los lados y sirve."
+ },
+ {
+  "codigo": "G-R28-T",
+  "ronda": "5",
+  "texto": "Cocada de coco rallado. Montoncitos dorados de coco, leche y canela: un dulce de playa hecho en casa."
+ },
+ {
+  "codigo": "G-R28-P01",
+  "ronda": "5",
+  "texto": "(Con un adulto) En una cazuela pon la leche, el azúcar, la canela y la sal. Cuece a fuego medio, moviendo, hasta que el azúcar se disuelva y suelte el hervor."
+ },
+ {
+  "codigo": "G-R28-P02",
+  "ronda": "5",
+  "texto": "Baja el fuego, agrega el coco rallado y cuece moviendo sin parar hasta que la mezcla espese y se despegue del fondo."
+ },
+ {
+  "codigo": "G-R28-P03",
+  "ronda": "5",
+  "texto": "Revuelve las yemas con 3 cucharadas de la mezcla caliente, para que no se cuajen. Regresa todo a la cazuela con la vainilla y cuece a fuego bajo moviendo."
+ },
+ {
+  "codigo": "G-R28-P04",
+  "ronda": "5",
+  "texto": "Quita la canela y deja entibiar. Calienta el horno a 160 °C y forra una charola con papel para hornear. Con dos cucharas forma 12 montoncitos sobre la charola."
+ },
+ {
+  "codigo": "G-R28-P05",
+  "ronda": "5",
+  "texto": "Hornea hasta que las puntitas estén doradas. Saca la charola con guantes o pide ayuda a un adulto y deja enfriar antes de despegar las cocadas."
+ },
+ {
+  "codigo": "G-R29-T",
+  "ronda": "5",
+  "texto": "Discada lagunera. Carnes variadas, tocino, chorizo y verduras guisadas juntas en una sartén grande, como se hace en el campo de La Laguna. Se come en tortilla de harina."
+ },
+ {
+  "codigo": "G-R29-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta una sartén grande o un comal hondo a fuego medio-alto. Pon el tocino y fríelo hasta que suelte su aceite y se dore."
+ },
+ {
+  "codigo": "G-R29-P02",
+  "ronda": "5",
+  "texto": "Agrega el chorizo y deshazlo con una cuchara de madera. Muévelo hasta que se dore."
+ },
+ {
+  "codigo": "G-R29-P03",
+  "ronda": "5",
+  "texto": "Echa el cerdo y la res. Mueve de vez en cuando hasta que no quede nada rosado por dentro."
+ },
+ {
+  "codigo": "G-R29-P04",
+  "ronda": "5",
+  "texto": "Agrega la cebolla, el ajo y los chiles jalapeños. Guisa hasta que la cebolla se vea transparente."
+ },
+ {
+  "codigo": "G-R29-P05",
+  "ronda": "5",
+  "texto": "Suma el jamón, las salchichas, el jitomate y la sal. Vierte el caldo y deja que se cueza a fuego medio hasta que se seque casi todo el líquido."
+ },
+ {
+  "codigo": "G-R29-P06",
+  "ronda": "5",
+  "texto": "Apaga el fuego y revuelve el cilantro. Calienta las tortillas en otro comal."
+ },
+ {
+  "codigo": "G-R29-P07",
+  "ronda": "5",
+  "texto": "Sirve la discada bien caliente sobre tortillas de harina, con limón al lado. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R30-T",
+  "ronda": "5",
+  "texto": "Gorditas laguneras. Gorditas de masa de maíz, doradas en comal y rellenas de papas con chorizo o de frijoles con queso. En La Laguna se cuecen en horno de adobe."
+ },
+ {
+  "codigo": "G-R30-P01",
+  "ronda": "5",
+  "texto": "Mezcla la harina, la sal y la manteca. Agrega el agua tibia poco a poco y amasa hasta que la masa esté suave y no se pegue en las manos. Déjala reposar tapada."
+ },
+ {
+  "codigo": "G-R30-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, dora el chorizo en una sartén con el aceite hasta que no quede rosado. Agrega las papas y mezcla. Aparta."
+ },
+ {
+  "codigo": "G-R30-P03",
+  "ronda": "5",
+  "texto": "En un tazón, revuelve los frijoles machacados con el queso."
+ },
+ {
+  "codigo": "G-R30-P04",
+  "ronda": "5",
+  "texto": "Forma 10 bolitas de masa. Aplástalas con las palmas o en una prensa hasta que tengan unos 8 cm de ancho y 1 cm de grosor."
+ },
+ {
+  "codigo": "G-R30-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece las gorditas en un comal caliente a fuego medio, 5 minutos por lado, hasta que se doren y se inflen un poquito."
+ },
+ {
+  "codigo": "G-R30-P06",
+  "ronda": "5",
+  "texto": "Con cuidado, ábrelas por un lado con un cuchillo sin filo, como una bolsita. Rellena la mitad con papas con chorizo y la otra mitad con frijoles con queso."
+ },
+ {
+  "codigo": "G-R30-P07",
+  "ronda": "5",
+  "texto": "Sírvelas calientes con lechuga y salsa. ¡Buen provecho!"
+ },
+ {
+  "codigo": "G-R31-T",
+  "ronda": "5",
+  "texto": "Rollos de membrillo con nuez. Dulce lagunero de pasta de membrillo enrollada con nuez picada. Se corta en rebanadas y se come como golosina."
+ },
+ {
+  "codigo": "G-R31-P01",
+  "ronda": "5",
+  "texto": "Lava los membrillos y frota la pelusa con un trapo. Pélalos, quítales el centro con las semillas y pártelos en cubos. Un adulto debe ayudar a cortarlos, porque son duros."
+ },
+ {
+  "codigo": "G-R31-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece los cubos en el agua a fuego medio, tapados, hasta que se suavicen y cambien de color."
+ },
+ {
+  "codigo": "G-R31-P03",
+  "ronda": "5",
+  "texto": "Escurre y muele los membrillos con un prensapapas o licuadora hasta hacer un puré sin grumos."
+ },
+ {
+  "codigo": "G-R31-P04",
+  "ronda": "5",
+  "texto": "Regresa el puré a la olla con el azúcar y el limón. Con ayuda de un adulto, cocina a fuego bajo moviendo siempre, hasta que espese y se despegue del fondo."
+ },
+ {
+  "codigo": "G-R31-P05",
+  "ronda": "5",
+  "texto": "Extiende la pasta sobre papel encerado ligeramente engrasado, en un rectángulo de 1 cm de grosor. Déjala enfriar y que se firme."
+ },
+ {
+  "codigo": "G-R31-P06",
+  "ronda": "5",
+  "texto": "Esparce la nuez picada encima y enrolla con ayuda del papel, apretando suave. Pasa el rollo por el azúcar extra."
+ },
+ {
+  "codigo": "G-R31-P07",
+  "ronda": "5",
+  "texto": "Deja reposar el rollo envuelto y luego córtalo en rebanadas."
+ },
+ {
+  "codigo": "G-R32-T",
+  "ronda": "5",
+  "texto": "Cabrito al horno estilo Monterrey. Cabrito sazonado con ajo y limón, cocido despacio hasta que se separa del hueso y dorado al final. Es el platillo estrella de Monterrey."
+ },
+ {
+  "codigo": "G-R32-P01",
+  "ronda": "5",
+  "texto": "Mezcla el ajo, el limón, la sal, la pimienta, el orégano y el aceite. Unta el cabrito por todos lados con esa pasta y déjalo reposar en el refrigerador."
+ },
+ {
+  "codigo": "G-R32-P02",
+  "ronda": "5",
+  "texto": "Calienta el horno a 160 °C. Pon el cabrito en una charola honda, con las costillas hacia abajo, y vierte el agua en el fondo."
+ },
+ {
+  "codigo": "G-R32-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, tapa la charola con papel de aluminio y hornea hasta que la carne esté muy suave."
+ },
+ {
+  "codigo": "G-R32-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, quita el papel, sube el horno a 200 °C y hornea hasta que la piel se dore y la carne se separe del hueso."
+ },
+ {
+  "codigo": "G-R32-P05",
+  "ronda": "5",
+  "texto": "Deja reposar el cabrito para que suelte el calor y se asienten los jugos. Córtalo en trozos."
+ },
+ {
+  "codigo": "G-R32-P06",
+  "ronda": "5",
+  "texto": "Sirve con tortillas de harina calientes y salsa. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R33-T",
+  "ronda": "5",
+  "texto": "Machacado con huevo. Desayuno norteño de carne seca deshebrada guisada con huevo, jitomate, cebolla y chile. Se come en tortilla de harina."
+ },
+ {
+  "codigo": "G-R33-P01",
+  "ronda": "5",
+  "texto": "Remoja la machaca en agua tibia un ratito y escúrrela, apretando para sacar el exceso de sal."
+ },
+ {
+  "codigo": "G-R33-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el aceite en una sartén a fuego medio. Acitrona la cebolla y los chiles."
+ },
+ {
+  "codigo": "G-R33-P03",
+  "ronda": "5",
+  "texto": "Agrega los jitomates y cocina hasta que suelten su jugo."
+ },
+ {
+  "codigo": "G-R33-P04",
+  "ronda": "5",
+  "texto": "Suma la machaca y guisa, moviendo, hasta que se caliente bien."
+ },
+ {
+  "codigo": "G-R33-P05",
+  "ronda": "5",
+  "texto": "Bate los huevos, viértelos en la sartén y revuelve sin parar hasta que cuajen por completo. Prueba la sal."
+ },
+ {
+  "codigo": "G-R33-P06",
+  "ronda": "5",
+  "texto": "Calienta las tortillas en un comal y sirve el machacado bien caliente. ¡Buen provecho!"
+ },
+ {
+  "codigo": "G-R34-T",
+  "ronda": "5",
+  "texto": "Frijoles charros. Frijoles caldosos cocidos con tocino, chorizo y salchicha, con jitomate, cebolla y chile. Son del norte y se comen como plato fuerte o con carne asada."
+ },
+ {
+  "codigo": "G-R34-P01",
+  "ronda": "5",
+  "texto": "Pon los frijoles con el agua en una olla grande. Con ayuda de un adulto, cuécelos a fuego medio, tapados, hasta que estén suaves. Si se acaba el agua, agrega un poco más caliente."
+ },
+ {
+  "codigo": "G-R34-P02",
+  "ronda": "5",
+  "texto": "Mientras tanto, en una sartén, fríe el tocino hasta que suelte su aceite. Agrega el chorizo y la salchicha y cocínalos hasta que no queden rosados."
+ },
+ {
+  "codigo": "G-R34-P03",
+  "ronda": "5",
+  "texto": "Añade la cebolla, el ajo y los chiles. Cocina hasta que la cebolla se vea transparente y luego agrega los jitomates."
+ },
+ {
+  "codigo": "G-R34-P04",
+  "ronda": "5",
+  "texto": "Vierte ese guiso a la olla de frijoles, con la sal. Cocina a fuego bajo para que se unan los sabores."
+ },
+ {
+  "codigo": "G-R34-P05",
+  "ronda": "5",
+  "texto": "Apaga el fuego, revuelve el cilantro y prueba la sal. Sirve bien calientes."
+ },
+ {
+  "codigo": "G-R35-T",
+  "ronda": "5",
+  "texto": "Glorias de Linares. Dulces de leche quemada con nuez, de Linares, Nuevo León. Cremosos por dentro y con sabor a caramelo."
+ },
+ {
+  "codigo": "G-R35-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, pon la leche, el azúcar, la miel de maíz y el bicarbonato en una olla ancha. Calienta a fuego medio, moviendo hasta que el azúcar se disuelva."
+ },
+ {
+  "codigo": "G-R35-P02",
+  "ronda": "5",
+  "texto": "Baja a fuego medio-bajo y cocina sin dejar de mover con una cuchara de madera. La mezcla irá espesando y tomará color de caramelo."
+ },
+ {
+  "codigo": "G-R35-P03",
+  "ronda": "5",
+  "texto": "Cuando al mover se vea el fondo de la olla y la pasta se despegue, apaga el fuego. Agrega la vainilla y la nuez y mezcla."
+ },
+ {
+  "codigo": "G-R35-P04",
+  "ronda": "5",
+  "texto": "Deja que la pasta se enfríe un poco, hasta que ya no queme, en la misma olla."
+ },
+ {
+  "codigo": "G-R35-P05",
+  "ronda": "5",
+  "texto": "Engrasa tus manos y una charola con la mantequilla. Forma bolitas del tamaño de una nuez y ponlas sobre la charola."
+ },
+ {
+  "codigo": "G-R35-P06",
+  "ronda": "5",
+  "texto": "Deja enfriar por completo antes de comerlas. Guárdalas en un recipiente tapado."
+ },
+ {
+  "codigo": "G-R36-T",
+  "ronda": "5",
+  "texto": "Chilorio. Cerdo de Sinaloa cocido, deshebrado y frito en una salsa de chiles secos, para tacos y gorditas."
+ },
+ {
+  "codigo": "G-R36-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece el cerdo con el agua y la sal a fuego medio, tapado, hasta que esté muy suave."
+ },
+ {
+  "codigo": "G-R36-P02",
+  "ronda": "5",
+  "texto": "Mientras tanto, cubre los chiles con agua caliente y déjalos remojar. Lávate las manos después de tocarlos."
+ },
+ {
+  "codigo": "G-R36-P03",
+  "ronda": "5",
+  "texto": "Licúa los chiles escurridos con el ajo, el comino, el orégano, el vinagre, la sal y una taza del caldo de la carne hasta que no queden grumos."
+ },
+ {
+  "codigo": "G-R36-P04",
+  "ronda": "5",
+  "texto": "Escurre la carne y deshébrala con dos tenedores."
+ },
+ {
+  "codigo": "G-R36-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta la manteca en un sartén grande y fríe la carne deshebrada hasta que se dore en las orillas."
+ },
+ {
+  "codigo": "G-R36-P06",
+  "ronda": "5",
+  "texto": "Agrega la salsa y cocina a fuego bajo, moviendo de vez en cuando, hasta que espese y la carne quede jugosa."
+ },
+ {
+  "codigo": "G-R36-P07",
+  "ronda": "5",
+  "texto": "Sirve caliente en tortillas, en gorditas o con frijoles."
+ },
+ {
+  "codigo": "G-R37-T",
+  "ronda": "5",
+  "texto": "Aguachile de camarón cocido. Camarones hervidos y fríos, bañados en una salsa verde de limón, chile y cilantro, con pepino fresco."
+ },
+ {
+  "codigo": "G-R37-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hierve el agua con la sal. Echa los camarones y cuécelos hasta que estén rosados y firmes."
+ },
+ {
+  "codigo": "G-R37-P02",
+  "ronda": "5",
+  "texto": "Escúrrelos y pásalos a un tazón con hielo para que se enfríen rápido. Escúrrelos otra vez y sécalos."
+ },
+ {
+  "codigo": "G-R37-P03",
+  "ronda": "5",
+  "texto": "Licúa el jugo de limón con los chiles, el cilantro y la sal hasta tener una salsa verde. Lávate las manos después de tocar los chiles."
+ },
+ {
+  "codigo": "G-R37-P04",
+  "ronda": "5",
+  "texto": "Acomoda en un plato el pepino y la cebolla, y pon encima los camarones fríos."
+ },
+ {
+  "codigo": "G-R37-P05",
+  "ronda": "5",
+  "texto": "Baña todo con la salsa verde, déjalo reposar y sirve de inmediato con tostadas o galletas saladas."
+ },
+ {
+  "codigo": "G-R38-T",
+  "ronda": "5",
+  "texto": "Pescado zarandeado. Pescado abierto como mariposa, untado con chiles y limón y asado hasta quedar jugoso."
+ },
+ {
+  "codigo": "G-R38-P01",
+  "ronda": "5",
+  "texto": "Cubre los chiles con el agua caliente y déjalos remojar. Lávate las manos después de tocarlos."
+ },
+ {
+  "codigo": "G-R38-P02",
+  "ronda": "5",
+  "texto": "Licúa los chiles escurridos con el ajo, el jugo de limón, la salsa de soya, el aceite y la sal hasta que no queden grumos."
+ },
+ {
+  "codigo": "G-R38-P03",
+  "ronda": "5",
+  "texto": "Unta el pescado por dentro y por fuera con la salsa, y déjalo reposar en un lugar fresco."
+ },
+ {
+  "codigo": "G-R38-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el horno a 200 °C. Pon el pescado abierto sobre la charola, con la piel hacia abajo, y encima las rodajas de cebolla."
+ },
+ {
+  "codigo": "G-R38-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hornea hasta que la carne esté blanca y se separe fácil con un tenedor. Si hay parrilla con brasas, un adulto puede asarlo ahí, moviéndolo seguido."
+ },
+ {
+  "codigo": "G-R38-P06",
+  "ronda": "5",
+  "texto": "Sirve con gajos de limón, tortillas y salsa."
+ },
+ {
+  "codigo": "G-R39-T",
+  "ronda": "5",
+  "texto": "Asado de boda. Cerdo guisado en salsa roja de chiles secos, naranja y especias, el guiso de las fiestas de Zacatecas."
+ },
+ {
+  "codigo": "G-R39-P01",
+  "ronda": "5",
+  "texto": "Cubre los chiles con agua caliente y déjalos remojar. Lávate las manos después de tocarlos."
+ },
+ {
+  "codigo": "G-R39-P02",
+  "ronda": "5",
+  "texto": "Licúa los chiles escurridos con el ajo, la cebolla, el jugo de naranja, el vinagre, el comino, el clavo, la canela, la pimienta y un poco del agua hasta que quede una salsa lisa. Cuélala."
+ },
+ {
+  "codigo": "G-R39-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta la manteca en una olla y dora los cubos de cerdo por todos lados."
+ },
+ {
+  "codigo": "G-R39-P04",
+  "ronda": "5",
+  "texto": "Agrega la salsa colada, el resto del agua y la sal. Mezcla bien."
+ },
+ {
+  "codigo": "G-R39-P05",
+  "ronda": "5",
+  "texto": "Tapa y cuece a fuego bajo, moviendo de vez en cuando, hasta que la carne esté muy suave y la salsa espese."
+ },
+ {
+  "codigo": "G-R39-P06",
+  "ronda": "5",
+  "texto": "Prueba la sal y sirve caliente con tortillas, arroz o frijoles."
+ },
+ {
+  "codigo": "G-R40-T",
+  "ronda": "5",
+  "texto": "Gorditas de horno. Gorditas de masa de maíz horneadas, rellenas de frijol, chorizo y queso derretido."
+ },
+ {
+  "codigo": "G-R40-P01",
+  "ronda": "5",
+  "texto": "Mezcla la masa harina con la manteca, el polvo para hornear y la sal. Agrega el agua tibia poco a poco y amasa hasta que quede suave."
+ },
+ {
+  "codigo": "G-R40-P02",
+  "ronda": "5",
+  "texto": "Cocina el chorizo en un sartén hasta que esté bien cocido. Mézclalo con los frijoles refritos."
+ },
+ {
+  "codigo": "G-R40-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el horno a 200 °C. Divide la masa en 12 bolitas y aplánalas en discos gruesos."
+ },
+ {
+  "codigo": "G-R40-P04",
+  "ronda": "5",
+  "texto": "Pon una cucharada del relleno de frijol y chorizo sobre la mitad de los discos, agrega queso y tiras de chile, y tapa con otro disco. Sella las orillas."
+ },
+ {
+  "codigo": "G-R40-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hornea las gorditas hasta que estén doradas y firmes."
+ },
+ {
+  "codigo": "G-R40-P06",
+  "ronda": "5",
+  "texto": "Déjalas reposar y sirve calientes con salsa."
+ },
+ {
+  "codigo": "G-R41-T",
+  "ronda": "5",
+  "texto": "Caldillo duranguense. Caldo espeso de carne seca, papa y tomate con chile pasado, el platillo más querido de Durango."
+ },
+ {
+  "codigo": "G-R41-P01",
+  "ronda": "5",
+  "texto": "Cubre los chiles pasados con agua caliente y déjalos remojar. Lávate las manos después de tocarlos."
+ },
+ {
+  "codigo": "G-R41-P02",
+  "ronda": "5",
+  "texto": "Licúa los jitomates con la cebolla y el ajo hasta que no queden grumos."
+ },
+ {
+  "codigo": "G-R41-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el aceite en una olla y fríe la carne seca un momento."
+ },
+ {
+  "codigo": "G-R41-P04",
+  "ronda": "5",
+  "texto": "Agrega la salsa de jitomate y cocina hasta que cambie de color y espese un poco."
+ },
+ {
+  "codigo": "G-R41-P05",
+  "ronda": "5",
+  "texto": "Agrega el agua, las papas, las tiras de chile pasado y la sal. Tapa y cocina a fuego bajo."
+ },
+ {
+  "codigo": "G-R41-P06",
+  "ronda": "5",
+  "texto": "Prueba la sal, deja reposar tantito y sirve caliente con tortillas."
+ },
+ {
+  "codigo": "G-R42-T",
+  "ronda": "5",
+  "texto": "Ate de membrillo. Dulce firme de membrillo cocido con azúcar, que se corta en cuadritos y se come solo o con queso."
+ },
+ {
+  "codigo": "G-R42-P01",
+  "ronda": "5",
+  "texto": "Lava los membrillos, quítales la pelusa, pélalos y córtalos en trozos sin el corazón."
+ },
+ {
+  "codigo": "G-R42-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece los trozos con el agua en una olla tapada, hasta que estén muy suaves."
+ },
+ {
+  "codigo": "G-R42-P03",
+  "ronda": "5",
+  "texto": "Licúa o machaca los membrillos con su agua hasta tener un puré liso."
+ },
+ {
+  "codigo": "G-R42-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, regresa el puré a la olla y agrega el azúcar y el jugo de limón. Cocina a fuego bajo, moviendo siempre, hasta que se vea el fondo de la olla y el dulce se despegue."
+ },
+ {
+  "codigo": "G-R42-P05",
+  "ronda": "5",
+  "texto": "Vierte el dulce caliente en un molde engrasado y alísalo. Déjalo enfriar y secar hasta que esté firme."
+ },
+ {
+  "codigo": "G-R42-P06",
+  "ronda": "5",
+  "texto": "Desmolda y corta en cuadritos."
+ },
+ {
+  "codigo": "G-R43-T",
+  "ronda": "5",
+  "texto": "Patoles. Caldo de frijol blanco grande con chorizo, tocino y salchicha, servido con chiles en vinagre."
+ },
+ {
+  "codigo": "G-R43-P01",
+  "ronda": "5",
+  "texto": "Remoja el frijol en agua desde la noche anterior. Escúrrelo."
+ },
+ {
+  "codigo": "G-R43-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece el frijol con el agua, el ajo y la mitad de la cebolla a fuego bajo, tapado, hasta que esté muy suave."
+ },
+ {
+  "codigo": "G-R43-P03",
+  "ronda": "5",
+  "texto": "En un sartén, calienta la manteca y fríe la otra mitad de la cebolla picada, el chorizo y el tocino hasta que se doren."
+ },
+ {
+  "codigo": "G-R43-P04",
+  "ronda": "5",
+  "texto": "Agrega el sazón frito y las salchichas al frijol, con la sal. Cocina un rato más."
+ },
+ {
+  "codigo": "G-R43-P05",
+  "ronda": "5",
+  "texto": "Sirve caliente con los chiles güeros en vinagre y tortillas."
+ },
+ {
+  "codigo": "G-R44-T",
+  "ronda": "5",
+  "texto": "Cemitas poblanas. La torta de Puebla: pan con ajonjolí, milanesa, quesillo, aguacate, chipotle y pápalo."
+ },
+ {
+  "codigo": "G-R44-P01",
+  "ronda": "5",
+  "texto": "Sazona los bistecs con la sal. Bate los huevos en un plato hondo y pon el pan molido en otro. Pasa cada bistec por el huevo y luego por el pan, presionando para que se pegue."
+ },
+ {
+  "codigo": "G-R44-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el aceite en una sartén a fuego medio y fríe cada milanesa hasta que quede dorada y cocida por dentro. Escúrrelas sobre papel absorbente."
+ },
+ {
+  "codigo": "G-R44-P03",
+  "ronda": "5",
+  "texto": "Machaca los aguacates con un tenedor y mézclalos con una pizca de sal."
+ },
+ {
+  "codigo": "G-R44-P04",
+  "ronda": "5",
+  "texto": "Corta los panes por la mitad y caliéntalos un poco en un comal, solo hasta que se tuesten por dentro."
+ },
+ {
+  "codigo": "G-R44-P05",
+  "ronda": "5",
+  "texto": "Arma cada cemita: aguacate en el pan, la milanesa, el quesillo, la cebolla, el chipotle y varias hojas de pápalo. Tapa con la otra mitad."
+ },
+ {
+  "codigo": "G-R44-P06",
+  "ronda": "5",
+  "texto": "Presiona suavemente, corta por la mitad si quieres y come enseguida. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R45-T",
+  "ronda": "5",
+  "texto": "Chalupas poblanas. Tortillitas fritas bañadas con salsa verde o roja, cerdo deshebrado y cebolla."
+ },
+ {
+  "codigo": "G-R45-P01",
+  "ronda": "5",
+  "texto": "Pon el cerdo en una olla con agua que lo cubra, la media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Con ayuda de un adulto, cuécelo a fuego medio hasta que se deshaga con un tenedor."
+ },
+ {
+  "codigo": "G-R45-P02",
+  "ronda": "5",
+  "texto": "Saca la carne, deja que se enfríe un poco y deshébrala con las manos limpias. Guarda un poco del caldo."
+ },
+ {
+  "codigo": "G-R45-P03",
+  "ronda": "5",
+  "texto": "Salsa verde: cuece los tomates verdes con los serranos en agua hasta que cambien de color y queden suaves. Licúalos con medio diente de ajo y una pizca de sal."
+ },
+ {
+  "codigo": "G-R45-P04",
+  "ronda": "5",
+  "texto": "Salsa roja: remoja los guajillo en agua caliente hasta que ablanden. Cuece los jitomates. Licúa todo con medio diente de ajo, un poco de caldo y una pizca de sal."
+ },
+ {
+  "codigo": "G-R45-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, fríe las tortillas en el aceite poco a poco, de 1 minuto por lado, hasta que estén doradas y firmes. Escúrrelas sobre papel absorbente."
+ },
+ {
+  "codigo": "G-R45-P06",
+  "ronda": "5",
+  "texto": "Baña cada chalupa con salsa, pon encima carne deshebrada y cebolla. Haz la mitad con salsa verde y la mitad con roja. Come enseguida, mientras estén crujientes."
+ },
+ {
+  "codigo": "G-R46-T",
+  "ronda": "5",
+  "texto": "Tortitas de Santa Clara. Galletitas de mantequilla y vainilla cubiertas con dulce de pepita de calabaza. Un dulce poblano de convento."
+ },
+ {
+  "codigo": "G-R46-P01",
+  "ronda": "5",
+  "texto": "Calienta el horno a 180 °C. Bate la mantequilla con el azúcar glass hasta que quede cremosa. Agrega el huevo y la vainilla."
+ },
+ {
+  "codigo": "G-R46-P02",
+  "ronda": "5",
+  "texto": "Incorpora la harina y amasa solo hasta formar una masa suave. Si se pega, déjala 10 minutos en el refrigerador."
+ },
+ {
+  "codigo": "G-R46-P03",
+  "ronda": "5",
+  "texto": "Extiende la masa de 1 centímetro de grosor, corta círculos de unos 5 cm y ponlos en una charola sin engrasar."
+ },
+ {
+  "codigo": "G-R46-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hornéalas hasta que estén ligeramente doradas de las orillas. Déjalas enfriar."
+ },
+ {
+  "codigo": "G-R46-P05",
+  "ronda": "5",
+  "texto": "Tuesta las pepitas en un comal a fuego bajo, moviendo, hasta que suenen y se esponjen. Muélelas en la licuadora hasta formar un polvo grueso."
+ },
+ {
+  "codigo": "G-R46-P06",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece el piloncillo con el agua y la canela a fuego bajo hasta que forme un almíbar espeso. Retira la canela, agrega las pepitas molidas y mezcla hasta que se junte como pasta."
+ },
+ {
+  "codigo": "G-R46-P07",
+  "ronda": "5",
+  "texto": "Deja que la pasta se enfríe unos minutos y úntala con una cucharita sobre cada galleta. Deja reposar para que el dulce cuaje."
+ },
+ {
+  "codigo": "G-R47-T",
+  "ronda": "5",
+  "texto": "Tlayudas oaxaqueñas. Tortilla grande y crujiente con asiento, frijoles, quesillo, tasajo, aguacate y salsa."
+ },
+ {
+  "codigo": "G-R47-P01",
+  "ronda": "5",
+  "texto": "Remoja los chiles pasilla en agua caliente hasta que ablanden. Cuece los tomates verdes en agua. Licúa todo con el ajo, la sal y un poco del agua de remojar. Esa es tu salsa."
+ },
+ {
+  "codigo": "G-R47-P02",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, asa la carne en un comal bien caliente, 3 minutos por lado, hasta que esté cocida y con manchitas doradas. Córtala en tiras."
+ },
+ {
+  "codigo": "G-R47-P03",
+  "ronda": "5",
+  "texto": "Mezcla el asiento con los frijoles machacados y caliéntalos en una olla a fuego bajo, moviendo, hasta que se unten fácil."
+ },
+ {
+  "codigo": "G-R47-P04",
+  "ronda": "5",
+  "texto": "Tuesta cada tlayuda en el comal caliente, 1 minuto por lado, hasta que esté firme y con puntitos dorados."
+ },
+ {
+  "codigo": "G-R47-P05",
+  "ronda": "5",
+  "texto": "Unta los frijoles en la tlayuda, cubre con el quesillo y regrésala al comal hasta que el queso se derrita."
+ },
+ {
+  "codigo": "G-R47-P06",
+  "ronda": "5",
+  "texto": "Agrega la carne, el aguacate, la col y la salsa. Dóblala por la mitad o déjala abierta, y comparte. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R48-T",
+  "ronda": "5",
+  "texto": "Mole negro oaxaqueño. El mole oscuro de Oaxaca: chiles, chocolate, frutos secos y especias sobre pollo. Un platillo de fiesta."
+ },
+ {
+  "codigo": "G-R48-P01",
+  "ronda": "5",
+  "texto": "Pon el pollo en una olla con 3 litros de agua, la media cebolla, 2 dientes de ajo y 1 cucharadita de sal. Con ayuda de un adulto, cuécelo a fuego medio hasta que esté suave."
+ },
+ {
+  "codigo": "G-R48-P02",
+  "ronda": "5",
+  "texto": "Abre los chiles y quítales semillas y venas. Tuéstalos 10 segundos por lado en un comal, sin que se quemen, y remójalos en agua caliente."
+ },
+ {
+  "codigo": "G-R48-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, dora por separado en 1 cucharada de manteca: el ajonjolí, las almendras, los cacahuates, las pasas, el plátano y el bolillo, hasta que estén dorados."
+ },
+ {
+  "codigo": "G-R48-P04",
+  "ronda": "5",
+  "texto": "Asa los jitomates, los tomates verdes, la media cebolla y los 3 dientes de ajo hasta que estén suaves y con manchitas oscuras."
+ },
+ {
+  "codigo": "G-R48-P05",
+  "ronda": "5",
+  "texto": "Licúa en tandas los chiles escurridos, los frutos secos, el plátano, el pan, lo asado, la canela, los clavos, la pimienta y el orégano con 3 tazas de caldo, hasta que quede muy suave."
+ },
+ {
+  "codigo": "G-R48-P06",
+  "ronda": "5",
+  "texto": "Calienta 3 cucharadas de manteca en una cazuela grande y vierte la pasta con cuidado, porque salpica. Fríela moviendo sin parar hasta que oscurezca."
+ },
+ {
+  "codigo": "G-R48-P07",
+  "ronda": "5",
+  "texto": "Agrega el chocolate, el azúcar y el resto del caldo. Cuece a fuego bajo, moviendo de vez en cuando, hasta que espese y se vea brillante."
+ },
+ {
+  "codigo": "G-R48-P08",
+  "ronda": "5",
+  "texto": "Prueba y ajusta la sal. Mete el pollo al mole y déjalo hervir suavecito para que tome sabor. Sirve caliente con arroz y tortillas."
+ },
+ {
+  "codigo": "G-R49-T",
+  "ronda": "5",
+  "texto": "Tejate de Oaxaca. Bebida fría de maíz y cacao con una espuma de flores. Sin alcohol, dulce y espesita."
+ },
+ {
+  "codigo": "G-R49-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, tuesta el maíz en un comal a fuego bajo, moviendo, hasta que huela a tostado y se ponga dorado. Pásalo a un plato."
+ },
+ {
+  "codigo": "G-R49-P02",
+  "ronda": "5",
+  "texto": "Tuesta en el comal el cacao, el pixtle y la rosita, cada uno por separado, hasta que huelan fuerte, sin que se quemen."
+ },
+ {
+  "codigo": "G-R49-P03",
+  "ronda": "5",
+  "texto": "Muele el maíz, el cacao, el pixtle y la rosita en la licuadora con un poco de agua, en tandas, hasta que quede una pasta muy fina."
+ },
+ {
+  "codigo": "G-R49-P04",
+  "ronda": "5",
+  "texto": "En un recipiente grande con 2 litros de agua, deshaz la pasta con las manos limpias, apretándola y moviéndola, hasta que suba una espuma espesa a la superficie."
+ },
+ {
+  "codigo": "G-R49-P05",
+  "ronda": "5",
+  "texto": "Agrega el azúcar poco a poco y mezcla hasta que se disuelva. Prueba y ajusta el dulce."
+ },
+ {
+  "codigo": "G-R49-P06",
+  "ronda": "5",
+  "texto": "Sirve en jícaras o vasos con hielo, sin revolver la espuma de arriba. Tómalo enseguida."
+ },
+ {
+  "codigo": "G-R50-T",
+  "ronda": "5",
+  "texto": "Memelas oaxaqueñas. Tortillas gruesas de maíz con asiento, frijoles, quesillo y salsa. Un desayuno oaxaqueño."
+ },
+ {
+  "codigo": "G-R50-P01",
+  "ronda": "5",
+  "texto": "Cuece los tomates verdes con los serranos en agua hasta que estén suaves. Licúalos con el ajo y la sal para hacer la salsa."
+ },
+ {
+  "codigo": "G-R50-P02",
+  "ronda": "5",
+  "texto": "Divide la masa en 8 bolitas. Aplasta cada una con las manos o en una prensa hasta que tenga 1 centímetro de grosor y unos 10 cm de ancho."
+ },
+ {
+  "codigo": "G-R50-P03",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, cuece cada memela en un comal caliente, 3 minutos por lado, hasta que quede firme y con manchitas doradas."
+ },
+ {
+  "codigo": "G-R50-P04",
+  "ronda": "5",
+  "texto": "Mientras se cuecen, mezcla el asiento con los frijoles y caliéntalos a fuego bajo, moviendo, hasta que se unan fácil."
+ },
+ {
+  "codigo": "G-R50-P05",
+  "ronda": "5",
+  "texto": "Cuando estén calientes, pellizca un poquito las orillas de cada memela para hacer un borde. Unta los frijoles, pon el quesillo, la cebolla y la salsa. Caliéntalas un minuto más para que se derrita el queso."
+ },
+ {
+  "codigo": "G-R51-T",
+  "ronda": "5",
+  "texto": "Tacos al pastor en sartén. Cerdo en adobo rojo con piña, dorado en sartén y servido en tortillas con cebolla y cilantro."
+ },
+ {
+  "codigo": "G-R51-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, pon los chiles guajillo y ancho en el agua caliente y déjalos remojar hasta que estén suaves."
+ },
+ {
+  "codigo": "G-R51-P02",
+  "ronda": "5",
+  "texto": "Licúa los chiles con 100 ml del agua del remojo, el achiote, el vinagre, el ajo, el comino, el orégano y la sal, hasta que la salsa quede lisa. Es el adobo."
+ },
+ {
+  "codigo": "G-R51-P03",
+  "ronda": "5",
+  "texto": "Cubre bien los filetes con el adobo, tapa el recipiente y déjalo en el refrigerador para que la carne tome sabor."
+ },
+ {
+  "codigo": "G-R51-P04",
+  "ronda": "5",
+  "texto": "Calienta una cucharada de aceite en una sartén ancha a fuego medio-alto. Con ayuda de un adulto, dora la carne por tandas, sin amontonarla, hasta que esté bien cocida y con las orillas tostadas. Pide ayuda a un adulto con el aceite caliente."
+ },
+ {
+  "codigo": "G-R51-P05",
+  "ronda": "5",
+  "texto": "En la misma sartén, con el resto del aceite, dora la piña unos minutos hasta que suelte su jugo y se vea dorada."
+ },
+ {
+  "codigo": "G-R51-P06",
+  "ronda": "5",
+  "texto": "Pica la carne en trozos chicos y mézclala con la piña. Calienta las tortillas en un comal."
+ },
+ {
+  "codigo": "G-R51-P07",
+  "ronda": "5",
+  "texto": "Arma los tacos con carne, piña, cebolla y cilantro, y exprime limón encima. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R52-T",
+  "ronda": "5",
+  "texto": "Chilaquiles rojos. Totopos de tortilla en salsa roja de guajillo, con crema, queso, cebolla y un huevo estrellado."
+ },
+ {
+  "codigo": "G-R52-P01",
+  "ronda": "5",
+  "texto": "Hierve en agua los chiles y los jitomates hasta que estén suaves. Pide ayuda a un adulto con la olla caliente."
+ },
+ {
+  "codigo": "G-R52-P02",
+  "ronda": "5",
+  "texto": "Deja enfriar un poco y licúa los chiles, los jitomates, el ajo, el cuarto de cebolla, el agua o caldo y la sal. Cuela la salsa."
+ },
+ {
+  "codigo": "G-R52-P03",
+  "ronda": "5",
+  "texto": "Calienta el aceite en una sartén honda a fuego medio. Con ayuda de un adulto, fríe los triángulos por tandas hasta que estén dorados y crujientes. Escúrrelos en papel de cocina."
+ },
+ {
+  "codigo": "G-R52-P04",
+  "ronda": "5",
+  "texto": "En una sartén ancha, cuece la salsa a fuego medio hasta que hierva suavecito y espese un poco."
+ },
+ {
+  "codigo": "G-R52-P05",
+  "ronda": "5",
+  "texto": "Agrega los totopos a la salsa, mézclalos con cuidado unos segundos para que se cubran, sin dejar que se ablanden demasiado, y pásalos a los platos."
+ },
+ {
+  "codigo": "G-R52-P06",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, estrella los huevos en una sartén con poquito aceite hasta que la clara cuaje por completo."
+ },
+ {
+  "codigo": "G-R52-P07",
+  "ronda": "5",
+  "texto": "Sirve los chilaquiles con crema, queso, cebolla, cilantro y un huevo encima. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R53-T",
+  "ronda": "5",
+  "texto": "Esquites. Granos de elote cocidos con epazote y chile, servidos en vaso con mayonesa, queso y limón."
+ },
+ {
+  "codigo": "G-R53-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, desgrana los elotes con un cuchillo, cortando de arriba hacia abajo, sobre un tazón grande."
+ },
+ {
+  "codigo": "G-R53-P02",
+  "ronda": "5",
+  "texto": "En una olla, pon el agua, los granos, el epazote, el chile serrano entero, la mantequilla y la sal."
+ },
+ {
+  "codigo": "G-R53-P03",
+  "ronda": "5",
+  "texto": "Cuece a fuego medio, con la olla tapada a medias, hasta que los granos estén suaves. Pide ayuda a un adulto con la olla caliente."
+ },
+ {
+  "codigo": "G-R53-P04",
+  "ronda": "5",
+  "texto": "Retira el epazote y el chile. Sirve los granos con un poco de su caldo en vasos."
+ },
+ {
+  "codigo": "G-R53-P05",
+  "ronda": "5",
+  "texto": "Agrega a cada vaso mayonesa, queso, un poco de chile piquín y jugo de limón. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R54-T",
+  "ronda": "5",
+  "texto": "Churros con chocolate. Tiras de masa fritas, cubiertas de azúcar y canela, con una taza de chocolate caliente."
+ },
+ {
+  "codigo": "G-R54-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el agua con la mantequilla, la cucharada de azúcar y la sal hasta que hierva y la mantequilla se derrita. Baja el fuego."
+ },
+ {
+  "codigo": "G-R54-P02",
+  "ronda": "5",
+  "texto": "Agrega toda la harina de golpe y mezcla con fuerza con una cuchara de madera hasta que se forme una masa lisa que se despegue de la olla. Deja entibiar."
+ },
+ {
+  "codigo": "G-R54-P03",
+  "ronda": "5",
+  "texto": "Pasa la masa a una manga pastelera con boquilla de estrella."
+ },
+ {
+  "codigo": "G-R54-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta el aceite a fuego medio. Exprime tiras de masa de unos 10 cm directo al aceite, cortándolas con tijeras, y fríe hasta que estén doradas por todos lados. Escúrrelas en papel de cocina."
+ },
+ {
+  "codigo": "G-R54-P05",
+  "ronda": "5",
+  "texto": "Mezcla el azúcar con la canela en un plato y rueda los churros calientes en la mezcla."
+ },
+ {
+  "codigo": "G-R54-P06",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, calienta la leche, agrega el chocolate en trozos y mueve hasta que se disuelva y esté caliente, sin que hierva."
+ },
+ {
+  "codigo": "G-R54-P07",
+  "ronda": "5",
+  "texto": "Sirve los churros con el chocolate en tazas. Déjalo entibiar antes de tomarlo. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R55-T",
+  "ronda": "5",
+  "texto": "Barbacoa de borrego estilo Hidalgo, con consomé. Borrego cocido al vapor sobre garbanzos y arroz, que se vuelven consomé con los jugos de la carne."
+ },
+ {
+  "codigo": "G-R55-P01",
+  "ronda": "5",
+  "texto": "Remoja los garbanzos en agua fría que los cubra, toda la noche."
+ },
+ {
+  "codigo": "G-R55-P02",
+  "ronda": "5",
+  "texto": "Frota los trozos de borrego con la sal. Con ayuda de un adulto, pasa las hojas de plátano por la flama o un comal caliente unos segundos para que se suavicen, y envuelve cada trozo."
+ },
+ {
+  "codigo": "G-R55-P03",
+  "ronda": "5",
+  "texto": "En una olla grande, pon los garbanzos escurridos, el agua, la cebolla, el ajo y los chiles. Coloca encima una rejilla que no toque el líquido y acomoda sobre ella la carne envuelta."
+ },
+ {
+  "codigo": "G-R55-P04",
+  "ronda": "5",
+  "texto": "Tapa y cuece a fuego bajo, con ayuda de un adulto, hasta que la carne se separe fácil del hueso. Revisa el agua cada hora y agrega agua hirviendo si hace falta; los jugos caen al caldo."
+ },
+ {
+  "codigo": "G-R55-P05",
+  "ronda": "5",
+  "texto": "Saca la carne con cuidado, pide ayuda a un adulto, y déjala reposar envuelta."
+ },
+ {
+  "codigo": "G-R55-P06",
+  "ronda": "5",
+  "texto": "Agrega al caldo el arroz y la sal del consomé y cuece a fuego medio hasta que el arroz y los garbanzos estén suaves."
+ },
+ {
+  "codigo": "G-R55-P07",
+  "ronda": "5",
+  "texto": "Deshebra la carne con las manos limpias, quitando el hueso, y calienta las tortillas."
+ },
+ {
+  "codigo": "G-R55-P08",
+  "ronda": "5",
+  "texto": "Sirve la carne en tacos con cebolla, cilantro y limón, y el consomé aparte en tazones. Déjalo entibiar antes de tomarlo. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R56-T",
+  "ronda": "5",
+  "texto": "Barbacoa de res estilo norteño. Res cocida en olla con chiles secos y especias, desmenuzada para tacos de domingo."
+ },
+ {
+  "codigo": "G-R56-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, remoja los chiles guajillo y ancho en el agua caliente hasta que estén suaves."
+ },
+ {
+  "codigo": "G-R56-P02",
+  "ronda": "5",
+  "texto": "Licúa los chiles con 100 ml del agua del remojo, el ajo, el vinagre, el comino, el orégano, el clavo y la sal hasta que quede lisa."
+ },
+ {
+  "codigo": "G-R56-P03",
+  "ronda": "5",
+  "texto": "Unta la carne con el adobo por todos lados, tapa y déjala en el refrigerador para que tome sabor."
+ },
+ {
+  "codigo": "G-R56-P04",
+  "ronda": "5",
+  "texto": "En una olla grande, acomoda la cebolla y el laurel en el fondo, pon encima la carne con su adobo y agrega el agua de la olla. Tapa bien."
+ },
+ {
+  "codigo": "G-R56-P05",
+  "ronda": "5",
+  "texto": "Cuece a fuego bajo, con ayuda de un adulto, hasta que la carne se deshaga fácil con un tenedor. Revisa el agua cada hora y agrega agua hirviendo si hace falta."
+ },
+ {
+  "codigo": "G-R56-P06",
+  "ronda": "5",
+  "texto": "Saca la carne con cuidado, pide ayuda a un adulto, y desmenúzala con dos tenedores. Mezcla con un poco del caldo de la olla para que quede jugosa."
+ },
+ {
+  "codigo": "G-R56-P07",
+  "ronda": "5",
+  "texto": "Calienta las tortillas y sirve la carne en tacos con cilantro y limón. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R57-T",
+  "ronda": "5",
+  "texto": "Barbacoa de chivo estilo Oaxaca. Chivo adobado con guajillo y cocido en olla con hojas de aguacate, para tacos o para un plato con tortillas."
+ },
+ {
+  "codigo": "G-R57-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, remoja los chiles guajillo en el agua caliente hasta que estén suaves."
+ },
+ {
+  "codigo": "G-R57-P02",
+  "ronda": "5",
+  "texto": "Licúa los chiles con 100 ml del agua del remojo, el ajo, el tomillo, la pimienta y la sal hasta que quede lisa."
+ },
+ {
+  "codigo": "G-R57-P03",
+  "ronda": "5",
+  "texto": "Unta los trozos de chivo con el adobo, tapa y déjalos en el refrigerador para que tomen sabor."
+ },
+ {
+  "codigo": "G-R57-P04",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, pasa las hojas de aguacate por una flama o un comal unos segundos para que suelten su aroma."
+ },
+ {
+  "codigo": "G-R57-P05",
+  "ronda": "5",
+  "texto": "En una olla grande, pon en el fondo la cebolla, el laurel y la mitad de las hojas de aguacate, luego la carne con su adobo y las demás hojas encima. Agrega el agua y tapa bien."
+ },
+ {
+  "codigo": "G-R57-P06",
+  "ronda": "5",
+  "texto": "Cuece a fuego bajo, con ayuda de un adulto, hasta que la carne se separe fácil del hueso. Revisa el agua cada hora y agrega agua hirviendo si hace falta."
+ },
+ {
+  "codigo": "G-R57-P07",
+  "ronda": "5",
+  "texto": "Saca la carne con cuidado, pide ayuda a un adulto, y retira las hojas de aguacate. Deshebra la carne y mézclala con un poco del caldo."
+ },
+ {
+  "codigo": "G-R57-P08",
+  "ronda": "5",
+  "texto": "Calienta las tortillas y sirve la carne con cebolla y limón. ¡Buen provecho, mijo!"
+ }
+]

@@ -131,6 +131,13 @@ El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las to
 - **Secciones y compases:** A1 (compases 4 a 11) y A2 (12 a 19), ambas en 6/8, unidad de corchea, tempo de 120 por punto de negra (0,5 s). La vuelta dura 16 s.
 - **Límites:** versión incompleta del jarabe (el medley completo cambia a 3/4 y 2/4 en otros tramos que no se incluyeron por falta de una fuente fiable); nadie la ha escuchado; el tempo y el timbre no están afinados de oído.
 
+### La voz grabada de Granma (en preparación)
+Granma tendrá la **voz real de una persona** (la mamá del dueño) en lugar de la voz del teléfono, frase por frase y solo en español. Reglas:
+- **Permiso por escrito.** Quien graba firma la hoja de permiso de la guía (`Guion para grabar la voz de Granma`, PDF): acepta que su voz se use **solo dentro de la app Granma Sazón**, que se guarde sin su nombre y que puede pedir en cualquier momento que se quite. El dueño conserva esa hoja firmada; no se sube al repositorio.
+- **Es un dato personal de otra persona, no de quien usa la app.** Por eso no cambia el aviso de privacidad de las personas que juegan, pero sí exige este permiso y que la voz **nunca se use para crear otras voces ni se comparta**: ningún modelo de IA se entrena ni se ajusta con ella.
+- **Dónde vive:** `assets/audio/granma/<código>.m4a` (un archivo por frase; los códigos están en `data/frases-granma.json`) y viaja en un paquete opcional, «La voz de Granma». Solo se agrega al repositorio lo que la persona haya grabado y aprobado.
+- **Respaldo:** la frase sin grabación se oye con la voz del teléfono, como siempre. El nombre de la persona que juega no se graba: el saludo con nombre sigue con la voz del teléfono.
+
 ### Granma y su cocina
 Granma (rediseñada en dic 2026, `js/granma.js`) y las 16 escenas de Granma cocinando (`js/cocina.js`) son dibujos originales de Granma Sazón hechos con código (SVG). No copian a ningún personaje, ilustración, marca ni cocina real; los utensilios son objetos comunes (olla de barro, comal, molcajete, anafre, licuadora sin marca).
 

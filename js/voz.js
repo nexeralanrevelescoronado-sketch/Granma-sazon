@@ -45,13 +45,15 @@ export function hayVozPara(idioma) { try { return speechSynthesis.getVoices().so
 export const cancelarVoz = () => { serie++; try { speechSynthesis.cancel(); } catch { /* sin voz */ } };
 export const callar = () => { pararGrabacion(); cancelarVoz(); turno++; if (ultima.fin === Infinity) ultima = { ...ultima, fin: Date.now() }; };
 
-/* ---------- grabaciones (voz real del Abuelo) ----------
-   data/audios.json lo arma el build con lo que haya en assets/audio/: { abuelo: { es: { "<frase>": "ruta" } } }.
+/* ---------- grabaciones (voz real del Abuelo y de Granma) ----------
+   data/audios.json lo arma el build con lo que haya en assets/audio/: { abuelo: { es: { "<frase>": "ruta" } }, granma: { es: { "<frase sin signos>": "ruta" } } }.
    Si una frase tiene grabación, se oye esa; si falta o no carga (sin internet y sin el paquete), se usa la voz del dispositivo. */
 export const claveAudio = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+/** La llave de las grabaciones de Granma: solo letras y números, sin acentos de más ni mayúsculas, y «mijo/mija» cuentan igual (la persona escoge cómo le dice Granma, pero la voz grabada dice lo que dijo la grabadora). */
+export const claveGranma = (t) => String(t || '').toLowerCase().normalize('NFC').replace(/mij[oa]s?\b/g, 'mijo').replace(/[^\p{L}\p{N}]+/gu, '');
 let mapa = null, sonando = null;
 const cargarMapa = () => (mapa ||= fetch('data/audios.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
-export async function rutaGrabada(texto, idioma, quien) { return (await cargarMapa())?.[quien]?.[idioma]?.[claveAudio(texto)] || null; }
+export async function rutaGrabada(texto, idioma, quien) { return (await cargarMapa())?.[quien]?.[idioma]?.[quien === 'granma' ? claveGranma(texto) : claveAudio(texto)] || null; }
 function pararGrabacion() { if (sonando) { try { sonando.audio.pause(); } catch { /* ya paró */ } URL.revokeObjectURL(sonando.url); sonando = null; } }
 async function tocarGrabacion(ruta, lenta) {
   // Se baja completa y se toca desde memoria: así funciona igual con el paquete guardado y sin internet.

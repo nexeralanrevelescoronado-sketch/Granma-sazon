@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { historia } from './datos/historia.mjs';
 import { recetas } from './datos/recetas.mjs';
 import { accionDePaso } from '../js/cocina.js';
+import { claveGranma } from '../js/voz.js';
 import { consejos } from './datos/consejos.mjs';
 import { cotorreos } from './datos/cotorreo.mjs';
 import { rutaBiblia } from './datos/biblia.mjs';
@@ -96,13 +97,23 @@ ${r.cuento ? `<h2>Cuento de Granma <small>(inventado para ti)</small></h2><h3>${
 }
 
 // ---- grabaciones del Abuelo: assets/audio/abuelo/consejo-<id>.<es|en>.m4a y cap-<n>.<es|en>.m4a
-const audios = { abuelo: { es: {}, en: {} } }, audioFiles = [];
+const audios = { abuelo: { es: {}, en: {} }, granma: { es: {} } }, audioFiles = [], vozGranma = [];
 const claveAudio = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
 if (existsSync(j('assets', 'audio', 'abuelo'))) for (const f of readdirSync(j('assets', 'audio', 'abuelo')).sort()) {
   const m = /^(consejo|cap)-(\d+)\.(es|en)\.m4a$/.exec(f); if (!m) continue;
   const de = m[1] === 'consejo' ? consejos.find((c) => c.id === +m[2]) : [...historia.capitulos, ...historia2.capitulos, ...historia3.capitulos].find((c) => c.id === +m[2])?.consejo;
   if (!de) throw new Error(`Grabación sin consejo: ${f}`);
   audios.abuelo[m[3]][claveAudio(de[m[3]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
+}
+// Granma (voz real de una persona, solo en español): assets/audio/granma/<código>.m4a; cada código sale de data/frases-granma.json (scripts/frases-granma.mjs)
+if (existsSync(j('assets', 'audio', 'granma'))) {
+  const frases = new Map(JSON.parse(readFileSync(j('data', 'frases-granma.json'), 'utf8')).map((x) => [x.codigo, x]));
+  for (const f of readdirSync(j('assets', 'audio', 'granma')).sort()) {
+    const m = /^(G-[A-Z0-9-]+)\.m4a$/.exec(f); if (!m) continue;
+    const fr = frases.get(m[1]); if (!fr) throw new Error(`Grabación de Granma sin frase: ${f}`);
+    for (const t of [fr.texto, ...(fr.alias || [])]) audios.granma.es[claveGranma(t)] = `assets/audio/granma/${f}`;
+    vozGranma.push(`assets/audio/granma/${f}`);
+  }
 }
 escribir(j('data', 'audios.json'), audios);
 
@@ -122,6 +133,7 @@ const paquetes = [
   { id: 'historia', nombre: { es: 'Historia de Granma', en: 'Granma\'s story' }, icono: '📖', archivos: ['data/historia.json', 'data/historia2.json', 'data/historia3.json'] },
   { id: 'recetas', nombre: { es: 'Recetas mexicanas', en: 'Mexican recipes' }, icono: '🍲', archivos: ['data/recetas.json', ...recetas.map((r) => `recetas/${r.id}.html`)] },
   { id: 'cotorreo', nombre: { es: 'Cotorreo con Granma', en: 'Chat with Granma' }, icono: '😄', archivos: ['data/cotorreo.json'] },
+  ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma', en: 'Granma\'s voice' }, icono: '🎙️', nota: { es: 'Opcional · la voz grabada de Granma se oye sin internet', en: 'Optional · Granma\'s recorded voice plays offline' }, archivos: vozGranma }] : []),
   { id: 'consejos', nombre: { es: 'Consejos del Abuelo', en: 'Grandpa\'s advice' }, icono: '🎩', archivos: ['data/consejos.json', ...audioFiles] },
   { id: 'italianas', nombre: { es: 'Recetas italianas', en: 'Italian recipes' }, icono: '🍝', archivos: [], proximamente: true },
   { id: 'biblia', nombre: { es: 'Biblia (RV1909, KJV y WEB)', en: 'Bible (RV1909, KJV and WEB)' }, icono: '✝️', archivos: bibliaFiles },

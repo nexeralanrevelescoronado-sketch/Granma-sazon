@@ -1,0 +1,717 @@
+[
+  {
+    "id": "campeche",
+    "intro": {
+      "es": "Mijo, Campeche es una ciudad amurallada junto al Golfo de México, con casitas de colores y calles que invitan a caminar despacito. Sus murallas de piedra se recorren a pie. Hoy se pasea sin prisa y se come muy rico.",
+      "en": "Dear, Campeche is a walled city beside the Gulf of Mexico, with colorful little houses and streets that invite you to stroll slowly. Its stone walls can be walked on foot. Today you walk without hurry and eat very well."
+    },
+    "dato": {
+      "es": "Las murallas de Campeche se construyeron entre 1686 y 1704, y la Unesco la declaró Patrimonio Mundial en 1999.",
+      "en": "Campeche's walls were built between 1686 and 1704, and UNESCO named it a World Heritage Site in 1999."
+    },
+    "comer": [
+      {
+        "id": "pan-de-cazon-campeche",
+        "nombre": {
+          "es": "Pan de cazón",
+          "en": "Pan de cazón"
+        },
+        "receta": null,
+        "que": {
+          "es": "Capas de tortilla con frijoles y pescado cazón, bañadas en salsa de tomate con chile habanero.",
+          "en": "Layers of tortilla with beans and dogfish, covered in tomato sauce with habanero chile."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "panuchos-campeche",
+        "nombre": {
+          "es": "Panuchos",
+          "en": "Panuchos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortilla frita rellena de frijol, con pollo, tomate, cebolla morada y aguacate encima.",
+          "en": "A fried tortilla stuffed with beans, topped with chicken, tomato, pickled red onion and avocado."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "coctel-de-mariscos-campeche",
+        "nombre": {
+          "es": "Cóctel de mariscos",
+          "en": "Seafood cocktail"
+        },
+        "receta": null,
+        "que": {
+          "es": "Mariscos frescos en un vaso con salsa de jitomate y limón, para comer con galletas.",
+          "en": "Fresh seafood in a cup with tomato and lime sauce, eaten with crackers."
+        },
+        "emoji": "🦐"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "campechano",
+        "sig": {
+          "es": "Persona de Campeche.",
+          "en": "A person from Campeche."
+        },
+        "uso": {
+          "es": "Se dice «campechano» para un hombre y «campechana» para una mujer. En todo México «campechano» también quiere decir «sencillo y amable».",
+          "en": "People say «campechano» for a man and «campechana» for a woman. Across Mexico «campechano» also means «easygoing and friendly»."
+        },
+        "ejemplo": {
+          "es": "Mi vecino campechano nos invitó a comer pan de cazón.",
+          "en": "My Campeche neighbor invited us to eat pan de cazón."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "pan de cazón",
+        "sig": {
+          "es": "Platillo de tortillas, frijoles y pescado cazón con salsa de tomate.",
+          "en": "A dish of tortillas, beans and dogfish with tomato sauce."
+        },
+        "uso": {
+          "es": "Se pide en las fondas y restaurantes de Campeche.",
+          "en": "You order it at the eateries and restaurants of Campeche."
+        },
+        "ejemplo": {
+          "es": "Hoy pedí pan de cazón para la comida.",
+          "en": "Today I ordered pan de cazón for lunch."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "baluarte",
+        "sig": {
+          "es": "Torre de la muralla desde donde se vigilaba el mar.",
+          "en": "A tower of the wall from which people watched the sea."
+        },
+        "uso": {
+          "es": "En Campeche se recorren los baluartes que quedan de la muralla.",
+          "en": "In Campeche you visit the bulwarks that remain of the wall."
+        },
+        "ejemplo": {
+          "es": "Subimos al baluarte para ver el mar.",
+          "en": "We climbed the baluarte to see the sea."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-biosfera-los-petenes",
+        "nombre": {
+          "es": "Reserva de la Biosfera Los Petenes",
+          "en": "Los Petenes Biosphere Reserve"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Manglares e islitas de vegetación junto al Golfo, con más de 300 especies de aves; la ciudad queda justo al sur.",
+          "en": "Mangroves and small islands of vegetation by the Gulf, with over 300 bird species; the city lies just south."
+        },
+        "emoji": "🦩"
+      },
+      {
+        "id": "laguna-de-terminos",
+        "nombre": {
+          "es": "Laguna de Términos",
+          "en": "Laguna de Términos"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Gran laguna de agua salada y dulce en el estado de Campeche, lejos de la ciudad, rodeada de manglares, donde a veces se ven delfines.",
+          "en": "A big lagoon of salt and fresh water in the state of Campeche, far from the city, ringed by mangroves, where dolphins are sometimes seen."
+        },
+        "emoji": "🐬"
+      },
+      {
+        "id": "reserva-biosfera-calakmul",
+        "nombre": {
+          "es": "Reserva de la Biosfera Calakmul",
+          "en": "Calakmul Biosphere Reserve"
+        },
+        "tipo": "selva",
+        "desc": {
+          "es": "Una de las selvas más grandes y mejor conservadas de América, en el sur del estado, lejos de la ciudad, con monos araña y jaguares.",
+          "en": "One of the largest, best-preserved rainforests in the Americas, in the south of the state, far from the city, with spider monkeys and jaguars."
+        },
+        "emoji": "🌳"
+      }
+    ]
+  },
+  {
+    "id": "celestun",
+    "intro": {
+      "es": "Mijo, Celestún es un pueblo de pescadores en el Golfo, pegadito a una ría tranquila donde llegan los flamencos. Se oyen las gaviotas y se ve el cielo grande. Aquí uno se sienta a descansar, y el tiempo se hace chiquito.",
+      "en": "Dear, Celestún is a fishing town on the Gulf, right beside a calm estuary where flamingos arrive. You hear the gulls and see a big sky. Here you sit down to rest, and time gets small."
+    },
+    "dato": {
+      "es": "La Reserva de la Biosfera Ría Celestún es el refugio de invierno de enormes bandadas de flamencos.",
+      "en": "The Ría Celestún Biosphere Reserve is the winter home of huge flocks of flamingos."
+    },
+    "comer": [
+      {
+        "id": "pulpo-celestun",
+        "nombre": {
+          "es": "Pulpo",
+          "en": "Octopus"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pulpo del Golfo, cocido y servido frío con cebolla, limón y chile, o en cóctel.",
+          "en": "Octopus from the Gulf, cooked and served cold with onion, lime and chile, or as a cocktail."
+        },
+        "emoji": "🐙"
+      },
+      {
+        "id": "pescado-frito-celestun",
+        "nombre": {
+          "es": "Pescado frito",
+          "en": "Fried fish"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado fresco del día, frito entero y servido con tortillas, limón y salsa.",
+          "en": "Fresh fish of the day, fried whole and served with tortillas, lime and salsa."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "coctel-de-camaron-celestun",
+        "nombre": {
+          "es": "Cóctel de camarón",
+          "en": "Shrimp cocktail"
+        },
+        "receta": null,
+        "que": {
+          "es": "Camarones frescos en un vaso con salsa de jitomate, cebolla, cilantro y limón.",
+          "en": "Fresh shrimp in a cup with tomato sauce, onion, cilantro and lime."
+        },
+        "emoji": "🦐"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "ría",
+        "sig": {
+          "es": "Brazo de mar que entra en la tierra y se mezcla con agua dulce.",
+          "en": "An arm of the sea that enters the land and mixes with fresh water."
+        },
+        "uso": {
+          "es": "Cerca de Celestún se dice «la ría» al estero donde se ven los flamencos.",
+          "en": "Near Celestún people say «la ría» for the estuary where flamingos are seen."
+        },
+        "ejemplo": {
+          "es": "Fuimos en lancha por la ría.",
+          "en": "We went by boat along the ría."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "petén",
+        "sig": {
+          "es": "Isla de vegetación que crece en medio del manglar, alimentada por agua dulce.",
+          "en": "An island of vegetation growing amid the mangrove, fed by fresh water."
+        },
+        "uso": {
+          "es": "Se usa en las costas de Yucatán y Campeche, donde están los petenes.",
+          "en": "Used on the coasts of Yucatán and Campeche, where the petenes are."
+        },
+        "ejemplo": {
+          "es": "Entre los manglares vimos un petén.",
+          "en": "Among the mangroves we saw a petén."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "ojo de agua",
+        "sig": {
+          "es": "Lugar donde brota agua dulce de la tierra.",
+          "en": "A place where fresh water bubbles up from the ground."
+        },
+        "uso": {
+          "es": "Se oye en todo México para un manantial pequeño.",
+          "en": "You hear it all over Mexico for a small spring."
+        },
+        "ejemplo": {
+          "es": "Nos refrescamos en el ojo de agua.",
+          "en": "We cooled off at the ojo de agua."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-biosfera-ria-celestun",
+        "nombre": {
+          "es": "Reserva de la Biosfera Ría Celestún",
+          "en": "Ría Celestún Biosphere Reserve"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Humedal de unos 800 km² donde se mezclan agua dulce y salada; en invierno llegan los flamencos.",
+          "en": "A wetland of about 800 km² where fresh and salt water mix; flamingos arrive in winter."
+        },
+        "emoji": "🦩"
+      },
+      {
+        "id": "playa-de-celestun",
+        "nombre": {
+          "es": "Playa de Celestún",
+          "en": "Celestún Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa tranquila frente al Golfo de México, con aguas poco profundas y mucho cielo.",
+          "en": "A calm beach facing the Gulf of Mexico, with shallow water and lots of sky."
+        },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "tunel-de-manglar-celestun",
+        "nombre": {
+          "es": "Túnel de manglar de Celestún",
+          "en": "Celestún mangrove tunnel"
+        },
+        "tipo": "humedal",
+        "desc": {
+          "es": "Canal angosto entre raíces de mangle que se recorre en lancha, con aves y mucha sombra.",
+          "en": "A narrow channel among mangrove roots toured by boat, with birds and plenty of shade."
+        },
+        "emoji": "🌿"
+      }
+    ]
+  },
+  {
+    "id": "izamal",
+    "intro": {
+      "es": "Mijo, Izamal es el pueblo amarillo: casi todo está pintado del color del sol, con un gran convento en el centro. Se anda a pie o en calesa, con calma. Siéntate en una banquita y deja que el día pase.",
+      "en": "Dear, Izamal is the yellow town: almost everything is painted the color of the sun, with a great convent in the middle. You get around on foot or by carriage, calmly. Sit on a little bench and let the day go by."
+    },
+    "dato": {
+      "es": "Izamal es la «Ciudad Amarilla»: la mayoría de sus edificios son amarillos y desde 2002 es Pueblo Mágico.",
+      "en": "Izamal is the \"Yellow City\": most of its buildings are yellow, and it has been a Pueblo Mágico since 2002."
+    },
+    "comer": [
+      {
+        "id": "papadzules-izamal",
+        "nombre": {
+          "es": "Papadzules",
+          "en": "Papadzules"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortillas bañadas en salsa de semillas de calabaza, rellenas de huevo cocido y con salsa de tomate.",
+          "en": "Tortillas dipped in pumpkin-seed sauce, filled with boiled egg and topped with tomato sauce."
+        },
+        "emoji": "🥚"
+      },
+      {
+        "id": "sopa-de-lima-izamal",
+        "nombre": {
+          "es": "Sopa de lima",
+          "en": "Lime soup"
+        },
+        "receta": null,
+        "que": {
+          "es": "Caldo caliente de pollo con un toque de lima, jitomate y totopos encima.",
+          "en": "Hot chicken broth with a touch of lime, tomato and tortilla chips on top."
+        },
+        "emoji": "🍋"
+      },
+      {
+        "id": "panuchos-izamal",
+        "nombre": {
+          "es": "Panuchos",
+          "en": "Panuchos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortilla frita rellena de frijol y cubierta con pollo, lechuga, jitomate y aguacate.",
+          "en": "A fried bean-filled tortilla topped with chicken, lettuce, tomato and avocado."
+        },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "izamaleño",
+        "sig": {
+          "es": "Persona de Izamal.",
+          "en": "A person from Izamal."
+        },
+        "uso": {
+          "es": "Se dice «izamaleño» para un hombre y «izamaleña» para una mujer.",
+          "en": "People say «izamaleño» for a man and «izamaleña» for a woman."
+        },
+        "ejemplo": {
+          "es": "Un izamaleño nos enseñó el camino al convento.",
+          "en": "A man from Izamal showed us the way to the convent."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "calesa",
+        "sig": {
+          "es": "Carruaje de caballos para pasear por el pueblo.",
+          "en": "A horse-drawn carriage for touring the town."
+        },
+        "uso": {
+          "es": "En Yucatán se usa para pasear por los centros de los pueblos.",
+          "en": "In Yucatán it is used for touring the centers of towns."
+        },
+        "ejemplo": {
+          "es": "Dimos la vuelta al centro en calesa.",
+          "en": "We toured the center in a calesa."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "henequén",
+        "sig": {
+          "es": "Planta de hojas largas de la que se sacan fibras para cuerdas.",
+          "en": "A plant with long leaves whose fibers are made into rope."
+        },
+        "uso": {
+          "es": "En Yucatán fue el cultivo más importante durante muchos años.",
+          "en": "In Yucatán it was the most important crop for many years."
+        },
+        "ejemplo": {
+          "es": "Mi abuelo me contó del henequén que había por aquí.",
+          "en": "My grandpa told me about the henequén that used to grow around here."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cenotes-de-cuzama",
+        "nombre": {
+          "es": "Cenotes de Cuzamá",
+          "en": "Cuzamá Cenotes"
+        },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Pozos de agua clara bajo la tierra, a unos 50 km al sureste de Mérida, a los que se llega en carrito sobre rieles.",
+          "en": "Clear underground water pools about 50 km southeast of Mérida, reached by a little cart on rails."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "reserva-biosfera-ria-lagartos",
+        "nombre": {
+          "es": "Reserva de la Biosfera Ría Lagartos",
+          "en": "Ría Lagartos Biosphere Reserve"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Manglares, dunas y lagunas en la costa norte, donde viven flamencos, garzas y tortugas marinas.",
+          "en": "Mangroves, dunes and lagoons on the north coast, home to flamingos, herons and sea turtles."
+        },
+        "emoji": "🦩"
+      },
+      {
+        "id": "playa-de-sisal",
+        "nombre": {
+          "es": "Playa de Sisal",
+          "en": "Sisal Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa del Golfo en un pequeño pueblo de pescadores, antes el puerto principal de Yucatán.",
+          "en": "A Gulf beach in a small fishing village that was once the main port of Yucatán."
+        },
+        "emoji": "🌅"
+      }
+    ]
+  },
+  {
+    "id": "valladolid",
+    "intro": {
+      "es": "Mijo, Valladolid es un pueblo de casas de colores y calles anchas, con un cenote casi en el centro. Allí se come muy rico: cerdo guisado, longaniza y tortillas calientitas. Anda con calma y con ganas de explorar.",
+      "en": "Dear, Valladolid is a town of colorful houses and wide streets, with a cenote almost in the middle. People eat very well there: stewed pork, longaniza and hot tortillas. Go slowly and with a taste for exploring."
+    },
+    "dato": {
+      "es": "El convento de San Bernardino de Siena, en Valladolid, se construyó entre 1552 y 1560.",
+      "en": "The Convent of San Bernardino de Siena in Valladolid was built between 1552 and 1560."
+    },
+    "comer": [
+      {
+        "id": "lomitos-de-valladolid",
+        "nombre": {
+          "es": "Lomitos de Valladolid",
+          "en": "Valladolid lomitos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Cerdo guisado en salsa de jitomate fresco, que se come con tortillas.",
+          "en": "Pork stewed in fresh tomato sauce, eaten with tortillas."
+        },
+        "emoji": "🍅"
+      },
+      {
+        "id": "longaniza-de-valladolid",
+        "nombre": {
+          "es": "Longaniza de Valladolid",
+          "en": "Valladolid longaniza"
+        },
+        "receta": null,
+        "que": {
+          "es": "Embutido de cerdo con especias, asado y servido con tortillas y cebolla.",
+          "en": "A spiced pork sausage, grilled and served with tortillas and onion."
+        },
+        "emoji": "🌭"
+      },
+      {
+        "id": "relleno-negro-valladolid",
+        "nombre": {
+          "es": "Relleno negro",
+          "en": "Relleno negro"
+        },
+        "receta": null,
+        "que": {
+          "es": "Guiso yucateco de pavo y carne de cerdo en un caldo oscuro de chiles tostados, con huevo cocido.",
+          "en": "A Yucatecan stew of turkey and pork in a dark broth of toasted chiles, with boiled egg."
+        },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "vallisoletano",
+        "sig": {
+          "es": "Persona de Valladolid, Yucatán.",
+          "en": "A person from Valladolid, Yucatán."
+        },
+        "uso": {
+          "es": "Se dice «vallisoletano» para un hombre y «vallisoletana» para una mujer.",
+          "en": "People say «vallisoletano» for a man and «vallisoletana» for a woman."
+        },
+        "ejemplo": {
+          "es": "Mi amigo vallisoletano me enseñó el cenote.",
+          "en": "My friend from Valladolid showed me the cenote."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "relleno negro",
+        "sig": {
+          "es": "Guiso yucateco de pavo y cerdo en caldo oscuro de chiles tostados.",
+          "en": "A Yucatecan turkey and pork stew in a dark broth of toasted chiles."
+        },
+        "uso": {
+          "es": "Se pide en las fondas de Yucatán, sobre todo en fiestas.",
+          "en": "You ask for it at Yucatán eateries, especially at parties."
+        },
+        "ejemplo": {
+          "es": "Hoy cenamos relleno negro con tortillas.",
+          "en": "Today we had relleno negro with tortillas for dinner."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "cenote",
+        "sig": {
+          "es": "Pozo natural de agua dulce que se forma cuando se hunde la roca.",
+          "en": "A natural freshwater pit formed when the rock collapses."
+        },
+        "uso": {
+          "es": "La palabra viene del maya y se oye en toda la península de Yucatán.",
+          "en": "The word comes from Maya and is heard all over the Yucatán Peninsula."
+        },
+        "ejemplo": {
+          "es": "El cenote estaba fresquito y clarito.",
+          "en": "The cenote was cool and clear."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cenote-zaci",
+        "nombre": {
+          "es": "Cenote Zací",
+          "en": "Cenote Zací"
+        },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Cenote abierto cerca del centro del pueblo, donde se puede nadar y refrescarse.",
+          "en": "An open cenote near the town center, where you can swim and cool off."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "cenote-ik-kil",
+        "nombre": {
+          "es": "Cenote Ik Kil",
+          "en": "Ik Kil Cenote"
+        },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Cenote abierto al cielo, a unos 40 km de Valladolid; mide unos 60 m de ancho, el agua queda a 26 m bajo el suelo y se visita con entrada.",
+          "en": "A cenote open to the sky, about 40 km from Valladolid; it is about 60 m wide, the water lies 26 m below ground, and you pay to enter."
+        },
+        "emoji": "🌿"
+      },
+      {
+        "id": "cenote-xkeken-dzitnup",
+        "nombre": {
+          "es": "Cenote Xkeken (Dzitnup)",
+          "en": "Xkeken Cenote (Dzitnup)"
+        },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Cenote de cueva con estalactitas y agua clarita, a unos 7 km de Valladolid; se visita con entrada.",
+          "en": "A cave cenote with stalactites and clear water, about 7 km from Valladolid; you pay to enter."
+        },
+        "emoji": "💧"
+      }
+    ]
+  },
+  {
+    "id": "tulum",
+    "intro": {
+      "es": "Mijo, Tulum es un lugar frente al mar Caribe, donde la arena es blanquita y el agua cambia de azul a verde. Se mira el sol salir por el horizonte. Ven con sombrero y con ganas de caminar sin prisa.",
+      "en": "Dear, Tulum is a place by the Caribbean Sea, where the sand is white and the water shifts from blue to green. You watch the sun rise over the horizon. Come with a hat and a wish to walk without hurry."
+    },
+    "dato": {
+      "es": "Tulum es una palabra maya que significa cerca, muro o zanja; la ciudad maya está sobre un acantilado frente al Caribe.",
+      "en": "Tulum is a Maya word meaning fence, wall or trench; the Maya city sits on a cliff facing the Caribbean."
+    },
+    "comer": [
+      {
+        "id": "cochinita-pibil-tulum",
+        "nombre": {
+          "es": "Cochinita pibil",
+          "en": "Cochinita pibil"
+        },
+        "receta": null,
+        "que": {
+          "es": "Cerdo cocinado lentamente con achiote y jugo de naranja agria, para tacos o tortas.",
+          "en": "Pork slow-cooked with achiote and sour orange juice, for tacos or sandwiches."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "salbutes-tulum",
+        "nombre": {
+          "es": "Salbutes",
+          "en": "Salbutes"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortilla esponjada y frita, con pollo deshebrado, lechuga, jitomate y aguacate.",
+          "en": "A puffy fried tortilla with shredded chicken, lettuce, tomato and avocado."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "agua-de-chaya-tulum",
+        "nombre": {
+          "es": "Agua de chaya",
+          "en": "Chaya water"
+        },
+        "receta": null,
+        "que": {
+          "es": "Agua fresca verde hecha con hojas de chaya, limón y un poco de azúcar.",
+          "en": "Green agua fresca made with chaya leaves, lime and a little sugar."
+        },
+        "emoji": "🥤"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "Tulum",
+        "sig": {
+          "es": "En maya yucateco, cerca, muro o zanja.",
+          "en": "In Yucatec Maya, fence, wall or trench."
+        },
+        "uso": {
+          "es": "Es el nombre del pueblo y de la ciudad maya sobre el acantilado.",
+          "en": "It is the name of the town and of the Maya city on the cliff."
+        },
+        "ejemplo": {
+          "es": "Tulum quiere decir muro en maya.",
+          "en": "Tulum means wall in Maya."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Sian Ka'an",
+        "sig": {
+          "es": "En maya, «donde nace el cielo» o «regalo del cielo» (la traducción varía).",
+          "en": "In Maya, \"where the sky is born\" or \"gift of the sky\" (translations vary)."
+        },
+        "uso": {
+          "es": "Es el nombre de la reserva natural de la costa de Quintana Roo.",
+          "en": "It is the name of the nature reserve on the coast of Quintana Roo."
+        },
+        "ejemplo": {
+          "es": "En Sian Ka'an vimos tortugas y muchas aves.",
+          "en": "In Sian Ka'an we saw turtles and many birds."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "cenote",
+        "sig": {
+          "es": "Pozo natural de agua dulce que se forma cuando se hunde la roca.",
+          "en": "A natural freshwater pit formed when the rock collapses."
+        },
+        "uso": {
+          "es": "La palabra viene del maya y se oye en toda la península de Yucatán.",
+          "en": "The word comes from Maya and is heard all over the Yucatán Peninsula."
+        },
+        "ejemplo": {
+          "es": "Nadamos en un cenote de agua clarita.",
+          "en": "We swam in a cenote of clear water."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-biosfera-sian-kaan",
+        "nombre": {
+          "es": "Reserva de la Biosfera Sian Ka'an",
+          "en": "Sian Ka'an Biosphere Reserve"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Reserva Patrimonio Mundial con selva, manglar y arrecife; ahí viven jaguares, tapires y flamencos.",
+          "en": "A World Heritage reserve of jungle, mangrove and reef, home to jaguars, tapirs and flamingos."
+        },
+        "emoji": "🌴"
+      },
+      {
+        "id": "gran-cenote",
+        "nombre": {
+          "es": "Gran Cenote",
+          "en": "Gran Cenote"
+        },
+        "tipo": "cenote",
+        "desc": {
+          "es": "Cenote de agua cristalina cerca de Tulum, con luz que entra por la cueva y peces pequeños.",
+          "en": "A crystal-clear cenote near Tulum, with light streaming into the cave and small fish."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "playa-paraiso",
+        "nombre": {
+          "es": "Playa Paraíso",
+          "en": "Playa Paraíso"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa de arena blanca y mar turquesa en Tulum, de las más conocidas de la costa.",
+          "en": "A white-sand, turquoise-sea beach in Tulum, one of the best-known on the coast."
+        },
+        "emoji": "🏖️"
+      }
+    ]
+  }
+]

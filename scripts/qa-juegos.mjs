@@ -8,7 +8,7 @@ await new Promise((r) => srv.listen(0, r));
 const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const carpeta = process.argv[2]; if (carpeta) mkdirSync(carpeta, { recursive: true });
 const D = JSON.parse(readFileSync(join(R, 'data/juegos-calle.json'), 'utf8'));
-const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-11-28', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
+const estado = (extra = {}) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-03', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 10, fecha: '', agotada: false }, pruebas: {}, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, ...extra });
 const b = await chromium.launch(), errores = [];
 const abrir = async (ctx, ruta, espera, extra) => { const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errores.push(m.text()));
   await pg.goto(B); await pg.evaluate((e) => localStorage.setItem('granma:v1', e), estado(extra)); await pg.reload(); await pg.waitForSelector('.nav a'); await pg.goto(B + ruta); await pg.waitForSelector(espera); return pg; };
@@ -36,7 +36,7 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [
   await ctx.close();
 }
 { console.log('— En inglés');
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/juegos/canicas', '.jc-ficha', { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-11-28' } });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx, '#/juegos/canicas', '.jc-ficha', { perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Sam', listo: true, legal: '2026-12-03' } });
   const g = D.juegos.find((x) => x.id === 'canicas');
   ok(await pg.locator('h1').textContent() === `${g.icono} Marbles` && (await pg.locator('.jc-ficha').textContent()).includes('How to play') && (await pg.locator('.jc-ficha').textContent()).includes(g.pasos[0].en) && (await pg.locator('.jc-otro summary').textContent()) === 'See it in Spanish' && await pg.locator('.jc-otro [lang="es"]').count() === 1, 'en inglés: la ficha sale en inglés y el español queda en el desplegable');
   await ctx.close(); }

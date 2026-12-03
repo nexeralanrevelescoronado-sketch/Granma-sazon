@@ -1,0 +1,786 @@
+// Escena 3D del camino por México (SPEC §4.6, §8.3, §8.6): el pegamento entre el renderer, la cámara, el mundo, el monito y el juego.
+// Código propio, sin librerías. Dibujo con volumen hecho con código (no es una foto).
+//
+// QUÉ HACE CADA CUADRO (en este orden)
+//   1. Llama a los `alCuadro(fn)` que registró la vista (ahí la vista corre `juego.paso(dt, entrada)`: un solo bucle y una sola pausa).
+//   2. Lee `juego.jugador`, suaviza el giro y la altura del monito sobre el relieve, y mueve la cámara (seguir / mapa / parada).
+//   3. Arma la lista de objetos: capas del mundo, emblemas, monito, sombras de contacto, nubes, halos de resalte y las cintas de
+//      «navegar» (`juego.ruta()`) y «Mi viaje» (`juego.viaje.activo()`), que se reponen SOLO cuando cambia su trayecto.
+//   4. Coloca las ETIQUETAS HTML de cada parada (botones) proyectadas desde la cámara, sin que se encimen de forma ilegible.
+//
+// PRESUPUESTO DE DIBUJO (SPEC §1: ≤ 80 llamadas): todos los emblemas fijos van en UNA malla (otra para los atenuados por el filtro);
+// sus partes móviles se dibujan una por una solo cerca de la cámara (y con movimiento permitido); de lejos van fundidas en pose de reposo.
+//
+// MOVIMIENTO (SPEC §1): con `reducir` no se animan nubes, olas ni partes móviles de los emblemas, el halo no late y la cámara salta;
+// lo que la persona provoca (caminar, arrastrar la cámara) sí se mueve. Con la pestaña oculta o fuera de pantalla el bucle se pausa.
+// Con `reducir`, además, un cuadro idéntico al anterior no se vuelve a dibujar (nada se mueve solo: no hay nada que gastar).
+//
+// DESVIACIONES / EXTENSIONES respecto al SPEC (todas opcionales; no cambian nada de lo que otros módulos esperan):
+//   - `montarEscena(contenedor, { mundo, camino, monito, juego, opciones })`: `camino` (data/camino.json) da el nombre de cada ciudad
+//     y el orden de la ruta para las etiquetas; sin él se usan los ids. `opciones` admite además `alFallar(motivo)`, `hora`, `calidadAuto`.
+//   - API extra: `yaw()` (para el joystick), `reservar({abajo,arriba,izq,der})` (px que tapa una hoja: la escena corre el encuadre),
+//     `margenes({arriba,abajo})` (px que tapan las barras fijas del HUD: el monito se encuadra en el espacio libre),
+//     `cambiarMonito(m)` (al ganar un accesorio), `hora(h)`, `calidad(n)`, `reducirMovimiento(b)`, `estadisticas()`, `alFallar(fn)`.
+//   - El CSS de las etiquetas lo inyecta este módulo (clases `cm3d-*`) y lo quita al destruir; así no depende de css/camino.css.
+import { m4, clamp } from './mates.js';
+import { crearRenderer, mallaSombra } from './render.js';
+import { crearCamara, proyectarConMatriz } from './camara.js';
+import { unir, transformar, teñir, toro, cilindro } from './mallas.js';
+import { u } from '../state.js';
+import { ajustarZonasTactiles } from './plano.js';
+
+// ------------------------------------------------------------------ constantes de ajuste
+const COLOR_NAVEGAR = '#ff6f59', COLOR_VIAJE = '#7a5cd6';   // cinta de «navegar» (coral) y de «Mi viaje» (violeta); la ruta es dorada
+const COLOR_ATENUADO = '#d6dde3', K_ATENUADO = 0.58;          // cuánto se aclara y se desatura un emblema que no coincide con el filtro
+const D_MOVILES = 46;        // por debajo de esta distancia de cámara las partes móviles se animan una por una
+const MAX_MOVILES = 24;      // tope de partes móviles dibujadas por cuadro
+const MAX_SOMBRAS = 10;      // sombras de contacto de emblemas cercanos (la del monito va aparte)
+const D_NUBES = [22, 46];    // las nubes se funden entre estas distancias de cámara (cerca estorbarían la vista)
+const D_ETIQ_TODAS = 62;     // más cerca: etiquetas de todas las paradas cercanas; más lejos: solo las importantes
+const ALTURA_FOCO = 0.6;     // la cámara mira a la altura del pecho del monito
+const PX_MONO = 48;          // alto mínimo (px CSS) con el que se ve el monito: en pantallas verticales la cámara se aleja y sin esto sería un puntito
+const K_MONO_MAX = 3.2;      // cuánto puede crecer el monito para cumplirlo (más lejos, ya se ve el punto «tú estás aquí»)
+const PX_YO = 26;            // por debajo de este alto el monito se ve diminuto: sale la marca «tú estás aquí»
+const YAW_LADO = 1.2;        // rad (~69°): al enfocar un lugar donde está el monito, la cámara lo mira desde este ángulo y el monito no tapa el emblema
+const DT_MAX = 0.05;
+const MS_LENTO = 24, SEG_LENTO = 1.6;   // cuadros > 24 ms sostenidos durante este tiempo bajan la calidad un escalón
+const ESPERA_CONTEXTO = 3000;           // si el contexto perdido no vuelve en 3 s se avisa para pasar al plano
+const ID_ESTILO = 'cm3d-estilo';
+
+const CSS = `
+.cm3d-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;background:#bfe0f2;outline:none;touch-action:none}
+.cm3d-etiquetas{position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:layout paint}
+.cm3d-et{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
+.cm3d-et[data-m="0"]{display:none}
+.cm3d-caja{position:relative;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 3px;border-radius:13px;background:rgba(255,248,235,.96);color:#4A2E1B;border:1px solid rgba(74,46,27,.3);box-shadow:0 1px 0 rgba(74,46,27,.22),0 4px 10px rgba(30,20,10,.28);font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:auto;transform-origin:50% 100%}
+.cm3d-caja::before{content:"";position:absolute;inset:var(--zt,-10px) var(--zr,-6px) var(--zb,-10px) var(--zl,-6px)}
+.cm3d-caja::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:inherit;border:inherit;border-top:0;border-left:0;transform:rotate(45deg) scale(.85);border-radius:0 0 3px 0;z-index:-1}
+.cm3d-pin{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#A8412B;color:#fff;font-size:11px;font-weight:800}
+.cm3d-destino .cm3d-pin{background:#256F69}
+.cm3d-destino .cm3d-pin::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.cm3d-viaje .cm3d-pin{background:#6b4fc4}
+.cm3d-sello .cm3d-pin{background:#2F7D4F}
+.cm3d-et[data-m="1"]{z-index:1}
+.cm3d-et[data-m="1"] .cm3d-nom{display:none}
+.cm3d-et[data-m="1"] .cm3d-caja{padding:0;width:24px;height:24px;border-radius:50%;justify-content:center}
+.cm3d-et[data-m="1"] .cm3d-caja::before{inset:var(--zt,-11px) var(--zr,-11px) var(--zb,-11px) var(--zl,-11px)}
+.cm3d-et[data-m="1"] .cm3d-caja::after{display:none}
+.cm3d-res .cm3d-caja{background:#F2A93B;border-color:#8F3A27;transform:scale(1.14)}
+.cm3d-dim{opacity:.4}
+.cm3d-cerca .cm3d-caja,.cm3d-sel .cm3d-caja{box-shadow:0 0 0 3px rgba(46,139,131,.75),0 4px 10px rgba(30,20,10,.28)}
+.cm3d-res,.cm3d-cerca,.cm3d-sel{z-index:2}
+.cm3d-et:focus-visible .cm3d-caja{outline:3px solid #256F69;outline-offset:2px}
+.cm3d-yo{position:absolute;left:0;top:0;width:18px;height:18px;margin:0;border-radius:50%;background:#2E8B83;border:3px solid #fff;box-shadow:0 2px 6px rgba(30,20,10,.4);pointer-events:none;will-change:transform;display:none}
+@media (prefers-reduced-motion:no-preference){
+  .cm3d-et{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
+  .cm3d-caja{transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+  .cm3d-et:active .cm3d-caja{transition-duration:120ms}
+}
+@media (hover:hover) and (pointer:fine){.cm3d-et:hover .cm3d-caja{transform:scale(1.06)}.cm3d-res:hover .cm3d-caja{transform:scale(1.18)}}
+.cm3d-et:active .cm3d-caja{transform:scale(.96)}
+.cm3d-quieto .cm3d-et,.cm3d-quieto .cm3d-caja{transition:none!important}
+`;
+
+// ------------------------------------------------------------------ utilidades pequeñas
+const fin = (x, d) => (Number.isFinite(x) ? x : d);
+const ahora = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+const suave01 = (t) => { const k = t <= 0 ? 0 : t >= 1 ? 1 : t; return k * k * (3 - 2 * k); };
+const pausaCorta = () => new Promise((r) => setTimeout(r, 0));
+/** Ángulo más corto entre dos rumbos (−π, π]. */
+const difAng = (a, b) => { const d = (b - a) % (Math.PI * 2); return d > Math.PI ? d - Math.PI * 2 : d < -Math.PI ? d + Math.PI * 2 : d; };
+const bonito = (id) => String(id || '').replace(/-/g, ' ').replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+const vacia = (m) => !m || !m.pos || m.pos.length === 0 || !m.idx || m.idx.length === 0;
+
+/** Escribe T(x,y,z)·Ry(ry)·Rx(rx)·S(k) en `o` sin reservar memoria (la misma cuenta que m4.componer). */
+function matPose(o, x, y, z, ry, rx, k) {
+  const cy = Math.cos(ry), sy = Math.sin(ry), cx = Math.cos(rx), sx = Math.sin(rx);
+  o[0] = cy * k; o[1] = 0; o[2] = -sy * k; o[3] = 0;
+  o[4] = sy * sx * k; o[5] = cx * k; o[6] = cy * sx * k; o[7] = 0;
+  o[8] = sy * cx * k; o[9] = -sx * k; o[10] = cy * cx * k; o[11] = 0;
+  o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+  return o;
+}
+/** T(x,y,z)·S(sx,sy,sz) sin reservar memoria. */
+function matEsc(o, x, y, z, sx, sy, sz) {
+  o[0] = sx; o[1] = 0; o[2] = 0; o[3] = 0; o[4] = 0; o[5] = sy; o[6] = 0; o[7] = 0; o[8] = 0; o[9] = 0; o[10] = sz; o[11] = 0;
+  o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+  return o;
+}
+
+// ------------------------------------------------------------------ montaje
+/**
+ * @param contenedor  elemento donde vive la escena (se le pone `position:relative` si estaba estático)
+ * @param opciones    { reducir, ligero, hora, calidadAuto, alFallar }
+ * @returns la escena, o null si no hay WebGL
+ */
+export async function montarEscena(contenedor, { mundo, camino = null, monito, juego, opciones = {} } = {}) {
+  if (!contenedor || typeof contenedor.appendChild !== 'function') throw new TypeError('montarEscena: falta el contenedor');
+  if (!mundo || !Array.isArray(mundo.capas) || !Array.isArray(mundo.paradas)) throw new TypeError('montarEscena: falta el mundo');
+  if (!monito || typeof monito.pose !== 'function' || !Array.isArray(monito.partes)) throw new TypeError('montarEscena: falta el monito');
+  if (!juego || !juego.jugador || typeof juego.ruta !== 'function') throw new TypeError('montarEscena: falta el juego');
+  const op = opciones && typeof opciones === 'object' ? opciones : {};
+  const doc = contenedor.ownerDocument || document;
+  // Si algo lanza a medio armar, se deshace lo que ya existía (renderer y contexto WebGL, oyentes, <style>, nodos) y se relanza: no queda nada colgado.
+  const sobras = [];
+  try {
+
+  // ---------------------------------------------------------------- nodos
+  const lienzo = doc.createElement('canvas');
+  lienzo.className = 'cm3d-lienzo';
+  lienzo.setAttribute('role', 'img');
+  lienzo.setAttribute('aria-label', u('Mapa 3D de México con tu monito. Arrastra para girar, pellizca para acercar.', 'A 3D map of Mexico with your little traveler. Drag to turn, pinch to zoom.'));
+  const caja = doc.createElement('div');
+  caja.className = 'cm3d-etiquetas';
+  caja.setAttribute('role', 'group');
+  caja.setAttribute('aria-label', u('Lugares del mapa', 'Places on the map'));
+  const marcaYo = doc.createElement('div');
+  marcaYo.className = 'cm3d-yo';
+  marcaYo.setAttribute('aria-hidden', 'true');
+  let estilo = doc.getElementById(ID_ESTILO), estiloMio = false;
+  if (!estilo) { estilo = doc.createElement('style'); estilo.id = ID_ESTILO; estilo.textContent = CSS; doc.head.appendChild(estilo); estiloMio = true; }
+  const posPrevia = contenedor.style.position;
+  let posCambiada = false;
+  try { if ((doc.defaultView || window).getComputedStyle(contenedor).position === 'static') { contenedor.style.position = 'relative'; posCambiada = true; } } catch { /* sin estilos: se deja */ }
+  contenedor.appendChild(lienzo);
+  caja.appendChild(marcaYo);
+  contenedor.appendChild(caja);
+  const limpiarNodos = () => {
+    lienzo.remove(); caja.remove();
+    if (estiloMio && estilo.parentNode) estilo.remove();
+    if (posCambiada) contenedor.style.position = posPrevia;
+  };
+  sobras.push(limpiarNodos);
+
+  // ---------------------------------------------------------------- renderer
+  const ligero = !!op.ligero;
+  const r = crearRenderer(lienzo, { dpiMax: ligero ? 1.25 : 2, pixelesMax: ligero ? 1.1e6 : 2.2e6, antialias: !ligero });
+  if (!r) { limpiarNodos(); return null; }
+  sobras.push(() => r.destruir());
+
+  let destruido = false, pausado = false, enPantalla = true, raf = 0, ultTs = 0, tTotal = 0, tPose = 0;
+  let reducirOp = !!op.reducir, reducir = reducirOp;
+  const mql = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  if (mql && mql.matches) reducir = true;
+  caja.classList.toggle('cm3d-quieto', reducir);
+
+  const escuchas = [];     // [{ destino, tipo, fn, opc }] para quitarlos todos al destruir
+  const escuchar = (destino, tipo, fn, opc) => { if (!destino) return; destino.addEventListener(tipo, fn, opc); escuchas.push({ destino, tipo, fn, opc }); };
+  sobras.push(() => { for (const { destino, tipo, fn, opc } of escuchas) { try { destino.removeEventListener(tipo, fn, opc); } catch { /* ya no está */ } } escuchas.length = 0; });
+  const oyentesCuadro = [], oyentesFallo = [];
+  const avisarFallo = (motivo) => { for (const f of oyentesFallo.slice()) { try { f(motivo); } catch { /* un oyente que falla no tumba a los demás */ } } if (typeof op.alFallar === 'function') { try { op.alFallar(motivo); } catch { /* idem */ } } };
+
+  // ---------------------------------------------------------------- cámara (nace «saltada» sobre el monito: sin viaje desde el origen)
+  const T = mundo.terreno || {};
+  const alturaEn = (x, z) => fin(typeof T.alturaSuave === 'function' ? T.alturaSuave(x, z) : typeof T.altura === 'function' ? T.altura(x, z) : 0, 0);
+  const J = juego.jugador;
+  let rumboS = fin(J.rumbo, 0), yS = alturaEn(fin(J.x, 0), fin(J.z, 0));
+  const camara = crearCamara({ canvas: lienzo, mundo: { ancho: fin(mundo.ancho, 160), fondo: fin(mundo.fondo, 102.4) }, reducir: true });
+  sobras.push(() => camara.destruir());
+  camara.seguir(fin(J.x, 0), fin(J.z, 0), rumboS, yS + ALTURA_FOCO);
+  camara.reducirMovimiento(reducir);
+
+  // ---------------------------------------------------------------- escena (cielo, luz, niebla)
+  const fijarAmbiente = (a) => r.fijarEscena({ cielo: a.cielo, luz: a.luz, niebla: a.niebla });
+  fijarAmbiente({ cielo: mundo.cielo, luz: mundo.luz, niebla: mundo.niebla });
+
+  // ---------------------------------------------------------------- datos de las paradas
+  const paradas = mundo.paradas.filter((p) => p && typeof p.id === 'string' && Number.isFinite(p.x) && Number.isFinite(p.z));
+  const NP = paradas.length;
+  const datos = new Map(((camino && camino.paradas) || []).map((p) => [p.id, p]));
+  const idsRuta = Array.isArray(camino && camino.ruta) ? camino.ruta : paradas.filter((p) => p.nivel === 'ruta').map((p) => p.id);
+  const numRuta = new Map(idsRuta.map((id, i) => [id, i + 1]));
+  const porId = new Map(paradas.map((p, i) => [p.id, i]));
+
+  // Mallas de cada parada, ya colocadas en el mundo (se hacen una vez; el filtro solo las reparte en dos grupos).
+  const posEst = new Array(NP), posMov = new Array(NP), dimEst = new Array(NP), dimMov = new Array(NP);
+  const Tp = new Array(NP);
+  for (let i = 0; i < NP; i++) {
+    const p = paradas[i], em = p.emblema || { estatica: null, moviles: [], altura: 2 };
+    Tp[i] = m4.trasladar(p.x, fin(p.y, 0), p.z);
+    posEst[i] = em.estatica ? transformar(em.estatica, Tp[i]) : null;
+    posMov[i] = (em.moviles || []).map((mv) => transformar(mv.malla, m4.multiplicar(Tp[i], mv.anima(0))));
+  }
+  await pausaCorta();
+  if (destruido) return null;
+  const atenuar = (m) => teñir(m, COLOR_ATENUADO, K_ATENUADO);
+
+  // ---------------------------------------------------------------- subir mallas
+  const capasGL = [];
+  for (const c of mundo.capas) { if (vacia(c.malla)) continue; const id = r.subir(c.malla); if (id >= 0) capasGL.push({ id, programa: c.programa === 'agua' ? 'agua' : 'solido', nombre: c.id }); }
+  const subirVacia = () => r.subir({ pos: new Float32Array(9), nor: Float32Array.of(0, 1, 0, 0, 1, 0, 0, 1, 0), col: new Float32Array(9), idx: Uint16Array.of(0, 1, 2) }, { dinamica: true });
+  // Grupos de emblemas fijos: «normal» (todos, o los que coinciden con el filtro) y «atenuado» (el resto); lo mismo para las partes móviles en reposo.
+  const gr = { estN: subirVacia(), estA: subirVacia(), movN: subirVacia(), movA: subirVacia(), halo: subirVacia(), aro: subirVacia(), n: [0, 0, 0, 0, 0, 0] };
+  // Partes móviles: una malla por parte, en el origen de su emblema (se dibujan una por una solo cerca de la cámara).
+  const movOrigen = paradas.map((p) => ((p.emblema && p.emblema.moviles) || []).map((mv) => r.subir(mv.malla)));
+  const matMov = paradas.map((p) => ((p.emblema && p.emblema.moviles) || []).map(() => new Float32Array(16)));
+
+  // Sombras de contacto y marca del monito.
+  const idSombra = r.subir(mallaSombra());
+  const idAnillo = r.subir(toro(0.52, 0.05, 5, 28, '#fff8e7'));
+  const mMono = new Float32Array(16), mAnillo = new Float32Array(16), mSombraMono = new Float32Array(16);
+  const mSombraE = Array.from({ length: MAX_SOMBRAS }, () => new Float32Array(16));
+
+  // Monito.
+  let mono = monito, idsMono = [];
+  const bufMono = [];
+  let ordenPose = [];   // posición de cada parte de `pose()` dentro de `partes` (casi siempre la misma, pero no se asume)
+  const subirMonito = () => {
+    idsMono = mono.partes.map((pt) => r.subir(pt.malla));
+    bufMono.length = 0; for (let i = 0; i < mono.partes.length; i++) bufMono.push(new Float32Array(16));
+    const p0 = mono.pose(0, 0); ordenPose = p0.map((q, i) => { const k = mono.partes.findIndex((pt) => pt.id === q.id); return k >= 0 ? k : i; });
+  };
+  const quitarMonito = () => { for (const id of idsMono) r.quitar(id); idsMono = []; };
+  subirMonito();
+  if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+
+  // Nubes (las anima este módulo solo con movimiento permitido).
+  const nubes = (mundo.nubes || []).filter((n) => n && n.malla && !vacia(n.malla)).map((n) => ({ id: r.subir(n.malla), x: n.x, y: n.y, z: n.z, vel: fin(n.vel, 0.3), m: m4.trasladar(n.x, n.y, n.z) }));
+
+  // Cintas de «navegar» y de «Mi viaje»: una malla cada una que se REEMPLAZA solo al cambiar el trayecto.
+  const cinta = { nav: { id: -1, ref: null, k: 1, activa: false }, viaje: { id: -1, ref: null, k: 1, activa: false } };
+  let kCinta = 1;       // ancho de las cintas: más gruesas en el mapa de lejos (solo se reconstruyen al cambiar de modo)
+  let versionCintas = 0;
+
+  // ---------------------------------------------------------------- resalte por interés
+  let resalte = null, versionRes = 0, sucioEmblemas = true;
+  const esRes = (i) => !resalte || resalte.has(paradas[i].id);
+  function reconstruirEmblemas() {
+    sucioEmblemas = false;
+    const eN = [], eA = [], mN = [], mA = [], halos = [], aros = [];
+    for (let i = 0; i < NP; i++) {
+      const res = esRes(i);
+      if (posEst[i]) { if (res) eN.push(posEst[i]); else eA.push(dimEst[i] || (dimEst[i] = atenuar(posEst[i]))); }
+      if (posMov[i].length) { if (res) mN.push(...posMov[i]); else mA.push(...(dimMov[i] || (dimMov[i] = posMov[i].map(atenuar)))); }
+      if (resalte && res) {
+        const p = paradas[i], y = fin(p.y, 0);
+        halos.push(transformar(cilindro(1.45, 1.45, 0.03, 28, '#ffd86b'), m4.trasladar(p.x, y + 0.015, p.z)));
+        aros.push(transformar(toro(1.42, 0.06, 4, 28, '#fff3b0'), m4.trasladar(p.x, y + 0.02, p.z)));
+      }
+    }
+    const poner = (k, id, lista) => { const m = unir(lista); gr.n[k] = lista.length ? 1 : 0; if (lista.length) r.reemplazar(id, m); };
+    poner(0, gr.estN, eN); poner(1, gr.estA, eA); poner(2, gr.movN, mN); poner(3, gr.movA, mA); poner(4, gr.halo, halos); poner(5, gr.aro, aros);
+  }
+
+  // ---------------------------------------------------------------- etiquetas HTML
+  const et = new Array(NP);
+  const claseBase = (p) => `cm3d-et cm3d-${p.nivel === 'destino' ? 'destino' : 'ruta'}`;
+  let viajeSet = new Set(), viajeRef = null, viajeOrden = new Map();
+  function refrescarEtiqueta(i) {
+    const e = et[i], p = paradas[i];
+    let sello = false;
+    try { sello = !!juego.tieneSello(p.id); } catch { sello = false; }
+    const d = datos.get(p.id), nombre = (d && d.ciudad) || bonito(p.id);
+    const n = numRuta.get(p.id), v = viajeOrden.get(p.id);
+    const txt = sello ? '✓' : v ? String(v) : n ? String(n) : '';
+    if (e.pinTxt !== txt) { e.pinTxt = txt; e.pin.textContent = txt; }
+    if (e.nombre !== nombre) { e.nombre = nombre; e.nom.textContent = nombre; }
+    const cl = `${claseBase(p)}${sello ? ' cm3d-sello' : ''}${v ? ' cm3d-viaje' : ''}`;
+    e.clBase = cl;
+    const aria = [nombre];
+    if (n) aria.push(u(`parada ${n} de ${idsRuta.length}`, `stop ${n} of ${idsRuta.length}`));
+    if (v) aria.push(u(`en tu viaje, lugar ${v}`, `in your trip, place ${v}`));
+    if (sello) aria.push(u('con sello', 'stamped'));
+    aria.push(u('caminar hasta aquí', 'walk here'));
+    const a = aria.join(', ');
+    if (e.aria !== a) { e.aria = a; e.el.setAttribute('aria-label', a); }
+    e.clase = ''; // fuerza a reaplicar las clases en el próximo cuadro
+  }
+  for (let i = 0; i < NP; i++) {
+    const p = paradas[i], el = doc.createElement('button');
+    el.type = 'button'; el.className = claseBase(p); el.dataset.id = p.id; el.dataset.m = '0';
+    const cj = doc.createElement('span'); cj.className = 'cm3d-caja';
+    const pin = doc.createElement('span'); pin.className = 'cm3d-pin'; pin.setAttribute('aria-hidden', 'true');
+    const nom = doc.createElement('span'); nom.className = 'cm3d-nom'; nom.setAttribute('aria-hidden', 'true');
+    cj.append(pin, nom); el.appendChild(cj); caja.appendChild(el);
+    el.style.visibility = 'hidden'; el.dataset.m = '2';
+    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, marcas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0, ancla: fin(p.y, 0) + fin(p.emblema && p.emblema.altura, 2) + 0.25 };
+  }
+  function actualizarViaje() {
+    const ids = typeof juego.viaje?.activo === 'function' ? juego.viaje.activo() : null;
+    if (ids === viajeRef) return false;
+    viajeRef = ids; viajeSet = new Set(ids || []); viajeOrden = new Map((ids || []).map((id, k) => [id, k + 1]));
+    return true;
+  }
+  actualizarViaje();
+  for (let i = 0; i < NP; i++) refrescarEtiqueta(i);
+  // Se mide el ancho de cada etiqueta una vez (con el nombre puesto): después el cuadro no toca el layout.
+  for (let i = 0; i < NP; i++) { const b = et[i].cj.getBoundingClientRect(); if (b.width > 0) { et[i].w = Math.ceil(b.width); et[i].h = Math.ceil(b.height) || 26; } et[i].el.style.visibility = ''; et[i].el.dataset.m = '0'; }
+  const idBoton = (ev) => { const b = ev.target && ev.target.closest ? ev.target.closest('button[data-id]') : null; return b ? b.dataset.id : null; };
+  escuchar(caja, 'click', (ev) => { const id = idBoton(ev); if (id && !destruido) { try { juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ } } });
+
+  let seleccion = null, enPostal = false, asoma = 0;
+  let cercaId = null;
+
+  /* ---- tocar un lugar del mundo (el emblema o su rincón, no solo la etiqueta) manda al monito para allá ---- */
+  let alLugar = null; // lo pone la vista: la interfaz cierra hojas, sale del modo mapa y avisa «Rumbo a …»
+  const RADIO_TOQUE = 40; // px CSS: el dedo no es un punto
+  const tmpA = { x: 0, y: 0, visible: false, d: 0 }, tmpB = { x: 0, y: 0, visible: false, d: 0 };
+  /** El lugar cuyo emblema (del suelo a lo alto) queda más cerca del toque (x, y en px del canvas), si hay uno a menos de RADIO_TOQUE. */
+  function lugarEnPantalla(x, y) {
+    let mejor = null, md = RADIO_TOQUE * RADIO_TOQUE;
+    for (let i = 0; i < NP; i++) {
+      const p = paradas[i];
+      proyectarConMatriz(vpE, p.x, fin(p.y, 0), p.z, W, H, tmpA); // la matriz que se dibujó (con el corrimiento de encuadre), la misma de las etiquetas
+      proyectarConMatriz(vpE, p.x, et[i].ancla, p.z, W, H, tmpB);
+      if (!tmpA.visible && !tmpB.visible) continue;
+      const sx = tmpB.x - tmpA.x, sy = tmpB.y - tmpA.y, l2 = sx * sx + sy * sy;
+      const t = l2 > 1e-6 ? clamp(((x - tmpA.x) * sx + (y - tmpA.y) * sy) / l2, 0, 1) : 0;
+      const dx = x - (tmpA.x + sx * t), dy = y - (tmpA.y + sy * t), d2 = dx * dx + dy * dy;
+      if (d2 < md) { md = d2; mejor = p.id; }
+    }
+    return mejor;
+  }
+  const quitarToque = camara.alTocar((t) => {
+    if (destruido || enPostal || W <= 0 || H <= 0) return;
+    const b = lienzo.getBoundingClientRect(), id = lugarEnPantalla(t.x - b.left, t.y - b.top);
+    if (!id) return;
+    try { if (alLugar) alLugar(id); else juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ }
+  });
+  sobras.push(quitarToque);
+
+  // ---------------------------------------------------------------- tamaño, visibilidad y bucle
+  let W = 0, H = 0, forzar = true, ultMarco = 0;
+  function medir() {
+    const rect = contenedor.getBoundingClientRect();
+    const w = Math.floor(rect.width), h = Math.floor(rect.height);
+    if (w === W && h === H) return;
+    W = w; H = h;
+    aplicarReserva();
+    if (W > 0 && H > 0) r.redimensionar(W, H);
+    forzar = true;
+    evaluar();
+  }
+  let ro = null, io = null;
+  sobras.push(() => { if (ro) ro.disconnect(); if (io) io.disconnect(); });
+  if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(medir); ro.observe(contenedor); }
+  else escuchar(window, 'resize', medir);
+  if (typeof IntersectionObserver === 'function') { io = new IntersectionObserver((es) => { const v = es.length ? es[es.length - 1].isIntersecting : true; if (v !== enPantalla) { enPantalla = v; evaluar(); } }); io.observe(contenedor); }
+  escuchar(doc, 'visibilitychange', () => evaluar());
+  if (mql && typeof mql.addEventListener === 'function') escuchar(mql, 'change', () => fijarReducir(reducirOp || mql.matches));
+  const hayCuadroUtil = () => !destruido && !pausado && !doc.hidden && enPantalla && W > 0 && H > 0 && !r.perdido();
+  function evaluar() {
+    if (hayCuadroUtil()) { if (!raf) { ultTs = 0; raf = requestAnimationFrame(cuadro); } }
+    else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  }
+
+  // Contexto perdido: se espera hasta 3 s A QUE LA PESTAÑA SE VEA (con la pestaña oculta el plazo no corre: el navegador no devuelve el contexto
+  // hasta que vuelve); si pasan sin que regrese, se avisa a la vista para que pase al mapa plano. Al volver a verse, el plazo empieza de nuevo.
+  let temporizadorContexto = 0;
+  const armarPlazoContexto = () => {
+    clearTimeout(temporizadorContexto); temporizadorContexto = 0;
+    if (destruido || doc.hidden || !r.perdido()) return;
+    temporizadorContexto = setTimeout(() => { temporizadorContexto = 0; if (!destruido && !doc.hidden && r.perdido()) avisarFallo('contexto'); }, ESPERA_CONTEXTO);
+  };
+  sobras.push(() => clearTimeout(temporizadorContexto));
+  r.alPerder(() => { forzar = true; evaluar(); armarPlazoContexto(); });
+  r.alRecuperar(() => { clearTimeout(temporizadorContexto); temporizadorContexto = 0; forzar = true; sucioEmblemas = true; evaluar(); });
+  escuchar(doc, 'visibilitychange', armarPlazoContexto);
+
+  // ---------------------------------------------------------------- eventos del juego
+  let saludoHasta = 0, celebrarHasta = 0, relojEv = 0;
+  const quitarEvento = typeof juego.alEvento === 'function' ? juego.alEvento((ev) => {
+    if (!ev || destruido) return;
+    if (ev.tipo === 'llegar') saludoHasta = relojEv + 1.8;
+    if (ev.tipo === 'sello') { celebrarHasta = relojEv + 1.8; const i = porId.get(ev.id); if (i !== undefined) refrescarEtiqueta(i); }
+    if (ev.tipo === 'pasaporte') celebrarHasta = relojEv + 3.2;
+    forzar = true;
+  }) : () => {};
+  sobras.push(() => { try { quitarEvento(); } catch { /* ya no está */ } if (raf) cancelAnimationFrame(raf); raf = 0; });
+
+  // ---------------------------------------------------------------- calidad adaptable
+  let nivelCal = ligero ? 1 : 2, emaDt = 0, lentoAcum = 0, enfriar = 0, ahorro = false;
+  const calidadAuto = op.calidadAuto !== false;
+  if (ligero) r.calidad(1);
+  function bajarCalidad() {
+    if (nivelCal > 0) { nivelCal--; r.calidad(nivelCal); } else ahorro = true;
+    lentoAcum = 0; enfriar = 2.5; forzar = true;
+  }
+
+  // ---------------------------------------------------------------- piezas del cuadro (memoria de trabajo: nada se reserva por cuadro)
+  const pool = [], objetos = [];
+  let nPool = 0;
+  function ob(id, programa, modelo, tinte, alfa, decal) {
+    let o = pool[nPool];
+    if (!o) o = pool[nPool] = { id: 0, modelo: null, tinte: null, programa: 'solido', alfa: NaN, decal: false };
+    nPool++; o.id = id; o.programa = programa; o.modelo = modelo; o.tinte = tinte || null; o.alfa = alfa === undefined ? NaN : alfa; o.decal = !!decal;
+    objetos.push(o);
+  }
+  const Ps = new Float32Array(16), vpE = new Float32Array(16);
+  const off = { x: 0, y: 0, tx: 0, ty: 0 };           // corrimiento del encuadre (en NDC) cuando una hoja tapa parte de la pantalla
+  const tmpP = { x: 0, y: 0, visible: false, d: 0 }, tmpYo = { x: 0, y: 0, visible: false, d: 0 };
+  const colocadas = new Int16Array(Math.max(1, NP));
+  const orden = new Int16Array(Math.max(1, NP)), rx0 = new Float32Array(Math.max(1, NP)), ry0 = new Float32Array(Math.max(1, NP)), rx1 = new Float32Array(Math.max(1, NP)), ry1 = new Float32Array(Math.max(1, NP));
+  const firma = new Float64Array(48);
+  const firmaPrev = new Float64Array(48);
+  const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0 };
+
+  function ponerModo(e, modo) {
+    if (e.modo === modo) return;
+    e.modo = modo; e.el.dataset.m = String(modo);
+    if (modo !== 0) e.tx = e.ty = NaN;
+  }
+
+  // ---------------------------------------------------------------- el cuadro
+  /** Cinta de «navegar»: se reemplaza solo cuando cambia el trayecto (la referencia a `puntos`). */
+  function cintaNavegarAlDia() {
+    const rt = juego.ruta();
+    const c = cinta.nav;
+    if (!rt || !Array.isArray(rt.puntos) || rt.puntos.length < 2) { if (c.activa || c.ref) { c.activa = false; c.ref = null; versionCintas++; } return; }
+    if (rt.puntos !== c.ref || c.k !== kCinta) {
+      c.ref = rt.puntos; c.k = kCinta;
+      const m = mundo.cintaNavegar(rt.puntos, { color: COLOR_NAVEGAR, ancho: 0.26 * kCinta, alto: 0.035 });
+      if (vacia(m)) c.activa = false;
+      else { if (c.id < 0) c.id = r.subir(m, { dinamica: true }); else r.reemplazar(c.id, m); c.activa = true; }
+      versionCintas++;
+    }
+  }
+  /** Cinta de «Mi viaje»: une los destinos del viaje por tierra, en su orden. */
+  function cintaViajeAlDia(cambioViaje) {
+    const ids = viajeRef, c = cinta.viaje;
+    if (!cambioViaje && c.ref === ids && c.k === kCinta) return;
+    c.ref = ids; c.k = kCinta; versionCintas++;
+    if (!ids || ids.length < 2) { c.activa = false; return; }
+    const pts = [];
+    let prev = null;
+    for (const id of ids) {
+      const i = porId.get(id); if (i === undefined) continue;
+      const p = paradas[i];
+      if (prev) {
+        let seg = [];
+        try { seg = T.camino(prev.x, prev.z, p.x, p.z) || []; } catch { seg = []; }
+        for (const q of seg) { const ult = pts[pts.length - 1]; if (ult && !q.cruce && Math.hypot(ult[0] - q[0], ult[1] - q[1]) < 1e-6) continue; pts.push(q); }
+      } else pts.push([p.x, p.z]);
+      prev = p;
+    }
+    const m = pts.length >= 2 ? mundo.cintaNavegar(pts, { color: COLOR_VIAJE, ancho: 0.3 * kCinta, alto: 0.03 }) : null;
+    if (vacia(m)) { c.activa = false; return; }
+    if (c.id < 0) c.id = r.subir(m, { dinamica: true }); else r.reemplazar(c.id, m);
+    c.activa = true;
+  }
+
+  function dibujarCuadro(dtReal, dt) {
+    relojEv += dt;
+    const D0 = ahora();
+    for (let i = 0; i < oyentesCuadro.length; i++) { try { oyentesCuadro[i](dt, tTotal); } catch (e) { try { console.warn('escena3d: alCuadro falló', e); } catch { /* sin consola */ } } }
+    if (destruido) return;
+
+    // --- jugador: giro y altura suaves (con «reducir» saltan: la persona ya lo está moviendo ella)
+    const jx = fin(J.x, 0), jz = fin(J.z, 0), moviendo = !!J.moviendo, vel = clamp(fin(J.vel, 0), 0, 1);
+    const yObj = alturaEn(jx, jz);
+    if (reducir) { rumboS = fin(J.rumbo, rumboS); yS = yObj; }
+    else { rumboS += difAng(rumboS, fin(J.rumbo, rumboS)) * (1 - Math.exp(-dt * 16)); yS += (yObj - yS) * (1 - Math.exp(-dt * 14)); }
+    asoma += ((J.enAgua ? 1 : 0) - asoma) * (reducir ? 1 : 1 - Math.exp(-dt * 10));
+    cercaId = juego.cerca();
+
+    // --- cámara
+    camara.seguir(jx, jz, rumboS, yS + ALTURA_FOCO);
+    camara.actualizar(dt);
+    const M = camara.matrices(W / H);
+    const V = M.vista, P = M.proyeccion, foco = M.foco;
+    const sel = seleccion !== null && camara.modo === 'parada' ? paradas[porId.get(seleccion)] : null;
+    const fx = sel ? sel.x : jx, fz = sel ? sel.z : jz;      // el punto que mira la cámara (para dejar de dibujar lo lejano)
+    // corrimiento de encuadre cuando una hoja tapa parte de la pantalla
+    if (reducir) { off.x = off.tx; off.y = off.ty; }
+    else {
+      const k = 1 - Math.exp(-dt * 9);
+      off.x += (off.tx - off.x) * k; off.y += (off.ty - off.y) * k;
+      if (Math.abs(off.x - off.tx) < 1e-4) off.x = off.tx;
+      if (Math.abs(off.y - off.ty) < 1e-4) off.y = off.ty;
+    }
+    Ps.set(P); Ps[8] = -off.x; Ps[9] = -off.y;
+    m4.multiplicar(Ps, V, vpE);
+
+    // --- cintas, viaje y emblemas
+    kCinta = camara.modo === 'mapa' ? 2.4 : 1;
+    const cambioViaje = actualizarViaje();
+    if (cambioViaje) for (let i = 0; i < NP; i++) refrescarEtiqueta(i);
+    cintaViajeAlDia(cambioViaje);
+    cintaNavegarAlDia();
+    if (sucioEmblemas) reconstruirEmblemas();
+
+    // --- ¿cambió algo? Con «reducir» nada se mueve solo: un cuadro igual al anterior no se vuelve a dibujar.
+    const sal = saludoHasta > relojEv || enPostal, cel = celebrarHasta > relojEv;
+    if (reducir) {
+      let k = 0;
+      for (let i = 0; i < 16; i++) firma[k++] = V[i];
+      for (let i = 0; i < 16; i++) firma[k++] = Ps[i];
+      firma[k++] = jx; firma[k++] = jz; firma[k++] = rumboS; firma[k++] = vel; firma[k++] = asoma; firma[k++] = versionRes; firma[k++] = versionCintas;
+      firma[k++] = sal ? 1 : 0; firma[k++] = cel ? 1 : 0; firma[k++] = W; firma[k++] = H; firma[k++] = cercaId ? 1 : 0; firma[k++] = nivelCal; firma[k++] = sel ? 1 : 0;
+      let igual = !forzar;
+      for (let i = 0; igual && i < k; i++) if (firma[i] !== firmaPrev[i]) igual = false;
+      if (igual) { est.omitidos++; return; }
+      firmaPrev.set(firma);
+    }
+    forzar = false;
+    est.cuadros++;
+
+    // --- objetos del cuadro
+    objetos.length = 0; nPool = 0;
+    for (const c of capasGL) ob(c.id, c.programa, null, null);
+    if (gr.n[0]) ob(gr.estN, 'solido', null, null);
+    if (gr.n[1]) ob(gr.estA, 'solido', null, null);
+
+    // partes móviles: de cerca una por una y animadas (solo con movimiento permitido); de lejos, fundidas en su pose de reposo
+    const animarMov = !reducir && !ahorro && foco < D_MOVILES;
+    if (!animarMov) { if (gr.n[2]) ob(gr.movN, 'solido', null, null); }
+    else {
+      const R = Math.max(14, foco * 1.15), R2 = R * R;
+      let usados = 0;
+      for (let i = 0; i < NP && usados < MAX_MOVILES; i++) {
+        const p = paradas[i], dx = p.x - fx, dz = p.z - fz;
+        if (dx * dx + dz * dz > R2 || !esRes(i)) continue;
+        const lista = p.emblema.moviles, ids = movOrigen[i];
+        for (let k = 0; k < lista.length && usados < MAX_MOVILES; k++) {
+          const o = matMov[i][k];
+          o.set(lista[k].anima(tTotal)); o[12] += p.x; o[13] += fin(p.y, 0); o[14] += p.z;
+          ob(ids[k], 'solido', o, null); usados++;
+        }
+      }
+      // las que están fuera de ese radio (o atenuadas) no se animan: quedan en su pose de reposo, fundidas
+      if (usados < MAX_MOVILES && gr.n[2] && NP > 0) ob(gr.movN, 'solido', null, null);
+    }
+    if (gr.n[3]) ob(gr.movA, 'solido', null, null);
+
+    // halos del filtro por interés (laten despacio; con «reducir», quietos)
+    if (resalte) {
+      const late = reducir ? 1 : 0.84 + 0.16 * Math.sin(tTotal * 2.4);
+      if (gr.n[4]) ob(gr.halo, 'solido', null, null, 0.34 * late, true);
+      if (gr.n[5]) ob(gr.aro, 'solido', null, null, 0.85 * late, true);
+    }
+
+    // sombras de contacto: los emblemas más cercanos al foco
+    let ns = 0;
+    for (let i = 0; i < NP && ns < MAX_SOMBRAS; i++) {
+      const p = paradas[i];
+      if (Math.abs(p.x - fx) > 16 || Math.abs(p.z - fz) > 16) continue;
+      ob(idSombra, 'sombra', matEsc(mSombraE[ns], p.x, fin(p.y, 0) + 0.025, p.z, 1.1, 1, 1.1), null); ns++;
+    }
+
+    // cintas de «navegar» y «Mi viaje»
+    if (cinta.nav.activa) ob(cinta.nav.id, 'solido', null, null, undefined, true);
+    if (cinta.viaje.activa) ob(cinta.viaje.id, 'solido', null, null, undefined, true);
+
+    // nubes: se funden con la distancia de la cámara (de cerca taparían la vista)
+    const aN = suave01((foco - D_NUBES[0]) / (D_NUBES[1] - D_NUBES[0])) * (camara.modo === 'mapa' ? 0.6 : 1);
+    if (aN > 0.03 && !ahorro) {
+      const lim = fin(mundo.ancho, 160) / 2 + 24;
+      for (const n of nubes) {
+        if (!reducir) { n.x += n.vel * dt; if (n.x > lim) n.x -= lim * 2; }
+        n.m[12] = n.x; n.m[13] = n.y; n.m[14] = n.z;
+        ob(n.id, 'solido', n.m, null, aN >= 0.999 ? undefined : aN);
+      }
+    }
+
+    // monito: pose, escala según su tamaño en pantalla (de lejos o en pantalla vertical sería un puntito), marca en el piso y sombra.
+    // pxMono = alto aproximado (px CSS) con la escala 1 y el escorzo de la vista de arriba.
+    const pxMono = (0.7 * 1.1 * H) / (2 * Math.tan(M.fov / 2) * Math.max(foco, 1e-3));
+    const kM = clamp(PX_MONO / Math.max(pxMono, 1e-3), 1, K_MONO_MAX);
+    tPose += dt * (moviendo ? 1.7 : 1);
+    const pose = mono.pose(tPose, vel, { saludo: sal && !moviendo, celebrar: cel });
+    matPose(mMono, jx, yS, jz, -rumboS, -0.26 * asoma, kM);
+    for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
+    ob(idAnillo, 'solido', matEsc(mAnillo, jx, yS + 0.03, jz, kM, 1, kM), null, 0.92, true);
+    ob(idSombra, 'sombra', matEsc(mSombraMono, jx, yS + 0.025, jz, 0.46 * kM, 1, 0.46 * kM), null);
+
+    r.dibujar({ vista: V, proyeccion: Ps, ojo: M.ojo, tiempo: reducir ? 2.4 : tTotal, objetos, foco });
+    est.objetos = objetos.length;
+
+    // --- etiquetas y marca «tú estás aquí» (solo cuando el monito se ve diminuto: mapa o muy lejos)
+    actualizarEtiquetas(vpE, foco, jx, jz, fx, fz);
+    if (pxMono * kM < PX_YO) {
+      proyectarConMatriz(vpE, jx, yS + 0.9, jz, W, H, tmpYo);
+      if (tmpYo.visible) { marcaYo.style.display = 'block'; marcaYo.style.transform = `translate(${(tmpYo.x - 9).toFixed(1)}px,${(tmpYo.y - 9).toFixed(1)}px)`; } else marcaYo.style.display = 'none';
+    } else if (marcaYo.style.display !== 'none') marcaYo.style.display = 'none';
+
+    // --- calidad adaptable: cuadros lentos de forma sostenida bajan la resolución y, al final, el antialias
+    est.cpu = ahora() - D0;
+    if (dtReal > 0 && dtReal < 0.25) {
+      emaDt = emaDt ? emaDt * 0.9 + dtReal * 0.1 : dtReal;
+      est.fps = 1 / emaDt;
+      if (!calidadAuto) lentoAcum = 0;
+      else if (enfriar > 0) enfriar -= dt;
+      else if (emaDt * 1000 > MS_LENTO) { lentoAcum += dtReal; if (lentoAcum > SEG_LENTO) bajarCalidad(); }
+      else lentoAcum = Math.max(0, lentoAcum - dtReal);
+    }
+    est.nivel = nivelCal;
+  }
+
+  /**
+   * Coloca cada etiqueta: proyección, quién se ve y un reparto voraz por prioridad para que no se encimen.
+   * Cada una intenta primero el rótulo completo; si no cabe, queda como pin numerado (24 px) y, si ni el pin cabe, solo sigue visible si es importante
+   * (de la ruta, resaltada, elegida, cercana o de «Mi viaje»); las demás se esconden. Los pines van por encima de los rótulos (z-index) para que
+   * el número de una parada nunca quede tapado.
+   */
+  function actualizarEtiquetas(vp, foco, jx, jz, fx, fz) {
+    const mapaLejos = camara.modo === 'mapa' || foco > D_ETIQ_TODAS;
+    const Rcerca = clamp(foco * 3.2, 28, 72), Rc2 = Rcerca * Rcerca;
+    let nc = 0, masCercana = -1, mcd = Infinity;
+    for (let i = 0; i < NP; i++) { const p = paradas[i], d = (p.x - jx) ** 2 + (p.z - jz) ** 2; if (d < mcd) { mcd = d; masCercana = i; } }
+    for (let i = 0; i < NP; i++) {
+      const e = et[i], p = paradas[i];
+      const res = !!(resalte && resalte.has(p.id)), enViaje = viajeSet.has(p.id);
+      const importante = e.nivel === 'ruta' || res || enViaje || p.id === seleccion || p.id === cercaId || i === masCercana;
+      e.imp = importante;
+      proyectarConMatriz(vp, p.x, e.ancla, p.z, W, H, tmpP);
+      let ok = tmpP.visible;
+      if (ok && mapaLejos && !importante) ok = false;
+      if (ok && !mapaLejos && !importante) { const dx = p.x - fx, dz = p.z - fz; if (dx * dx + dz * dz > Rc2) ok = false; }
+      if (!ok) { ponerModo(e, 0); continue; }
+      e.sx = tmpP.x; e.sy = tmpP.y;
+      // clases: solo se arma el texto cuando cambia algo (nada de cadenas nuevas por cuadro)
+      const marcas = (res ? 1 : 0) | (resalte && !res ? 2 : 0) | (p.id === cercaId ? 4 : 0) | (p.id === seleccion ? 8 : 0);
+      if (marcas !== e.marcas || e.clase === '') {
+        e.marcas = marcas;
+        e.clase = `${e.clBase}${marcas & 1 ? ' cm3d-res' : ''}${marcas & 2 ? ' cm3d-dim' : ''}${marcas & 4 ? ' cm3d-cerca' : ''}${marcas & 8 ? ' cm3d-sel' : ''}`;
+        e.el.className = e.clase;
+      }
+      const dd = Math.hypot(p.x - jx, p.z - jz);
+      e.prio = (p.id === seleccion ? 1000 : p.id === cercaId ? 900 : res ? 500 : 0) + (enViaje ? 250 : 0) + (e.nivel === 'ruta' ? 120 : 40) - Math.min(dd, 200) * 0.2 + (e.modo === 2 ? 14 : 0);
+      let j = nc++;
+      while (j > 0 && et[orden[j - 1]].prio < e.prio) { orden[j] = orden[j - 1]; j--; }
+      orden[j] = i;
+    }
+    let np = 0, nColoc = 0;
+    const libre = (x0, y0, x1, y1) => { for (let q = 0; q < np; q++) if (x0 < rx1[q] && x1 > rx0[q] && y0 < ry1[q] && y1 > ry0[q]) return false; return true; };
+    for (let k = 0; k < nc; k++) {
+      const i = orden[k], e = et[i];
+      // rótulo completo: el recuadro ocupado lleva 3 px de aire a los lados
+      let modo = 0, ww = e.w, hh = e.h;
+      let x0 = e.sx - ww / 2 - 3, x1 = e.sx + ww / 2 + 3, y1 = e.sy - 4, y0 = y1 - hh - 2;
+      if (libre(x0, y0, x1, y1)) modo = 2;
+      else {
+        ww = 24; hh = 24; // pin: se reserva solo su núcleo (16 px) para que dos pines vecinos puedan convivir un poco encimados
+        x0 = e.sx - 8; x1 = e.sx + 8; y1 = e.sy - 9; y0 = y1 - 16;
+        modo = libre(x0, y0, x1, y1) || e.imp ? 1 : 0;
+      }
+      if (modo === 0) { ponerModo(e, 0); continue; }
+      if (modo === 2 || libre(x0, y0, x1, y1)) { rx0[np] = x0; rx1[np] = x1; ry0[np] = y0; ry1[np] = y1; np++; } // un pin importante que no cabe se queda encima sin reservar
+      ponerModo(e, modo);
+      const tx = Math.round((e.sx - ww / 2) * 2) / 2, ty = Math.round((e.sy - hh - 5) * 2) / 2;
+      if (tx !== e.tx || ty !== e.ty) { e.tx = tx; e.ty = ty; e.el.style.transform = `translate(${tx}px,${ty}px)`; }
+      e.vx = tx; e.vy = ty; e.vw = ww; e.vh = hh; e.vm = modo; colocadas[nColoc++] = i;
+    }
+    ajustarZonasTactiles(et, colocadas, nColoc); // los toques de dos etiquetas vecinas no se encimen
+  }
+
+  function cuadro(ts) {
+    raf = 0;
+    if (!hayCuadroUtil()) return;
+    raf = requestAnimationFrame(cuadro);
+    if (!ultTs) ultTs = ts;
+    const dtReal = (ts - ultTs) / 1000;
+    ultTs = ts;
+    const dt = clamp(dtReal, 0, DT_MAX);
+    tTotal += dt;
+    try { dibujarCuadro(dtReal, dt); fallos = 0; }
+    catch (err) {
+      try { console.warn('escena3d: error en el cuadro', err); } catch { /* sin consola */ }
+      if (++fallos >= 8) { pausado = true; evaluar(); avisarFallo('error'); }
+    }
+  }
+  let fallos = 0;
+
+  // ---------------------------------------------------------------- API
+  function fijarReducir(b) {
+    reducir = !!b;
+    caja.classList.toggle('cm3d-quieto', reducir);
+    camara.reducirMovimiento(reducir);
+    if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+    forzar = true;
+  }
+  function modoMapa(b = true) {
+    seleccion = b ? null : seleccion;
+    enPostal = false;
+    camara.fijarModo(b ? 'mapa' : 'seguir');
+    if (!b) seleccion = null;
+    forzar = true;
+  }
+  function enfocar(id) {
+    const i = porId.get(id);
+    if (i === undefined) return false;
+    const p = paradas[i];
+    seleccion = id;
+    // Si el monito está junto al emblema (acaba de llegar), la cámara lo mira desde un lado: así el monito no tapa el dibujo.
+    // Se elige el lado que menos gira la cámara; si el monito está lejos (p. ej. «Ver en el mapa») no se toca el rumbo.
+    const extra = { y: fin(p.y, 0) };
+    const mx = fin(J.x, 0) - p.x, mz = fin(J.z, 0) - p.z;
+    if (mx * mx + mz * mz < 2.4 * 2.4) {
+      const th = Math.atan2(mx, mz), actual = -camara.yaw();   // acimut del monito y de la cámara alrededor del lugar: (sin θ, cos θ) = (−sin yaw, cos yaw)
+      const a = th + YAW_LADO, b = th - YAW_LADO;
+      extra.yaw = -(Math.abs(difAng(actual, a)) <= Math.abs(difAng(actual, b)) ? a : b);
+    }
+    camara.fijarModo('parada', [p.x, p.z], 2.9, extra);
+    forzar = true;
+    return true;
+  }
+  function entrar(id) { const ok = enfocar(id); if (ok) enPostal = true; return ok; }
+  function salir() { enPostal = false; seleccion = null; camara.fijarModo('seguir'); forzar = true; }
+  function resaltar(ids) {
+    const lista = Array.isArray(ids) ? ids.filter((x) => typeof x === 'string') : null;
+    resalte = lista && lista.length ? new Set(lista) : null;
+    versionRes++; sucioEmblemas = true; forzar = true;
+  }
+  // Lo que tapan las barras fijas de la interfaz (arriba: estado y botones; abajo: «Entrar a…», el joystick y los dos botones) y lo que tapa una hoja:
+  // el encuadre se centra en el espacio que queda libre, así el monito nunca queda escondido detrás de un botón.
+  let reservaHoja = { abajo: 0, arriba: 0, izq: 0, der: 0 }, barraArriba = 0, barraAbajo = 0;
+  function aplicarReserva() {
+    const r = reservaHoja, ab = Math.max(fin(r.abajo, 0), barraAbajo), ar = Math.max(fin(r.arriba, 0), barraArriba);
+    off.ty = H > 0 ? clamp((ab - ar) / H, -0.9, 0.9) : 0;
+    off.tx = W > 0 ? clamp((fin(r.izq, 0) - fin(r.der, 0)) / W, -0.9, 0.9) : 0;
+    forzar = true;
+  }
+  function reservar({ abajo = 0, arriba = 0, izq = 0, der = 0 } = {}) { reservaHoja = { abajo, arriba, izq, der }; aplicarReserva(); }
+  function margenes({ arriba = 0, abajo = 0 } = {}) { barraArriba = Math.max(0, fin(arriba, 0)); barraAbajo = Math.max(0, fin(abajo, 0)); aplicarReserva(); }
+  function cambiarMonito(nuevo) {
+    if (!nuevo || typeof nuevo.pose !== 'function' || !Array.isArray(nuevo.partes)) return false;
+    quitarMonito(); mono = nuevo; subirMonito();
+    if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+    forzar = true;
+    return true;
+  }
+
+  function destruir() {
+    if (destruido) return;
+    destruido = true;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0; clearTimeout(temporizadorContexto);
+    try { quitarEvento(); } catch { /* ya no está */ }
+    for (const { destino, tipo, fn, opc } of escuchas) { try { destino.removeEventListener(tipo, fn, opc); } catch { /* ya no está */ } }
+    escuchas.length = 0;
+    if (ro) ro.disconnect();
+    if (io) io.disconnect();
+    camara.destruir();
+    r.destruir();
+    oyentesCuadro.length = 0; oyentesFallo.length = 0; objetos.length = 0; pool.length = 0;
+    limpiarNodos();
+  }
+
+  // ---------------------------------------------------------------- arranque: un primer cuadro ya (sin esperar a rAF) y después el bucle
+  medir();
+  reconstruirEmblemas();
+  if (W > 0 && H > 0) { try { dibujarCuadro(0, 0); } catch (err) { try { console.warn('escena3d: primer cuadro', err); } catch { /* sin consola */ } } }
+  evaluar();
+
+  return {
+    tipo: '3d', canvas: lienzo, etiquetas: caja, camara,
+    entrar, salir, modoMapa, enfocar, resaltar, reservar, margenes, cambiarMonito, reducirMovimiento: fijarReducir,
+    pausar(b = true) { pausado = !!b; if (!pausado) forzar = true; evaluar(); },
+    alCuadro(fn) { if (typeof fn !== 'function') return () => {}; oyentesCuadro.push(fn); return () => { const i = oyentesCuadro.indexOf(fn); if (i >= 0) oyentesCuadro.splice(i, 1); }; },
+    /** `fn(id)` se llama cuando la persona toca un lugar del mundo (su emblema); sin esto, el monito camina directo. */
+    alTocarLugar(fn) { alLugar = typeof fn === 'function' ? fn : null; return () => { if (alLugar === fn) alLugar = null; }; },
+    /** Solo para pruebas y la interfaz: el lugar que queda bajo un punto del canvas (px CSS del canvas), o null. */
+    lugarEn: lugarEnPantalla,
+    alFallar(fn) { if (typeof fn !== 'function') return () => {}; oyentesFallo.push(fn); return () => { const i = oyentesFallo.indexOf(fn); if (i >= 0) oyentesFallo.splice(i, 1); }; },
+    yaw: () => camara.yaw(),
+    modo: () => camara.modo,
+    hora(h) { const a = mundo.ambiente ? mundo.ambiente(h) : null; if (a) { fijarAmbiente(a); forzar = true; } },
+    calidad(n) { nivelCal = clamp(Math.round(fin(n, 2)), 0, 2); r.calidad(nivelCal); forzar = true; },
+    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, cpu: est.cpu || 0, ahorro }),
+    renderer: r,
+    destruir,
+  };
+  } catch (e) {
+    for (let i = sobras.length - 1; i >= 0; i--) { try { sobras[i](); } catch { /* ya no está */ } }
+    throw e;
+  }
+}

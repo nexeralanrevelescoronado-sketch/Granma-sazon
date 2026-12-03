@@ -2,7 +2,7 @@
 // Se entra con el flujo estándar de Google (OpenID Connect): la app manda a la persona a la página de Google y Google la regresa a
 // /cuenta.html con un token que revisa el servidor (functions/api/cuenta/). Solo se pide el permiso «openid»: ni correo ni nombre.
 // No se carga ningún programa de Google en la app.
-import { estado, guardar, alCambiar, adoptar } from './state.js';
+import { estado, guardar, alCambiar, adoptar, sumarSellos } from './state.js';
 
 const API = '/api/cuenta', GUARDA = 'granma:google';
 let clientId = null;
@@ -14,9 +14,12 @@ export async function configCuenta() {
 export const cuentaConectada = () => !!estado().cuenta?.conectada;
 const aleatorio = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** Lo que viaja a la cuenta: todo el avance menos lo que es solo de este teléfono (avisos, cuenta) y el nombre de la constancia. */
+/** Lo que viaja a la cuenta: todo el avance menos lo que es solo de este teléfono (avisos, cuenta), el nombre de la constancia y, del camino
+ *  por México, lo que le gusta a la persona para viajar (`intereses`) y el viaje que armó con eso (`viaje`): eso nunca sale del teléfono. */
 export function paraLaCuenta(S = estado()) {
-  const c = JSON.parse(JSON.stringify(S)); delete c.cuenta; if (c.ajustes) { delete c.ajustes.avisos; delete c.ajustes.recordatorio; } if (c.perfil) delete c.perfil.nombre; return c;
+  const c = JSON.parse(JSON.stringify(S)); delete c.cuenta; if (c.ajustes) { delete c.ajustes.avisos; delete c.ajustes.recordatorio; } if (c.perfil) delete c.perfil.nombre;
+  if (c.camino && typeof c.camino === 'object') { delete c.camino.intereses; delete c.camino.viaje; }
+  return c;
 }
 const peso = (p) => (p?.xp || 0) + Object.values(p?.caps || {}).filter((x) => x?.hecho).length * 100;
 /** ¿Este avance tiene algo? (para no preguntar cuando uno de los dos está vacío) */
@@ -71,7 +74,13 @@ export async function sincronizar() {
   const c = estado().cuenta;
   if (d.progreso && d.actualizado > (c.sincronizado || 0)) {
     // otro teléfono guardó después: si aquí también hubo cambios, se queda el avance más grande
-    if (!c.pendiente || peso(d.progreso) >= peso(paraLaCuenta())) { quieto = true; adoptar(d.progreso); estado().cuenta = { ...c, sincronizado: d.actualizado, pendiente: false }; guardar(); quieto = false; return 'bajo'; }
+    if (!c.pendiente || peso(d.progreso) >= peso(paraLaCuenta())) {
+      quieto = true; const mezclo = adoptar(d.progreso); estado().cuenta = { ...c, sincronizado: d.actualizado, pendiente: mezclo }; guardar(); quieto = false;
+      if (mezclo) await subirProgreso(); // aquí había sellos que la cuenta no tenía: se mezclaron y lo mezclado se sube
+      return 'bajo';
+    }
+    // gana el avance de este teléfono, pero los sellos que la cuenta tenga de más se suman antes de subir (que subir no los borre)
+    quieto = true; sumarSellos(d.progreso.camino); quieto = false;
   }
   if (c.pendiente || !d.progreso) return (await subirProgreso()) ? 'subio' : 'sin-red';
   return 'igual';

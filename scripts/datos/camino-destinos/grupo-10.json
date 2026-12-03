@@ -1,0 +1,127 @@
+[
+  {
+    "id": "cozumel",
+    "intro": {
+      "es": "Mijo, Cozumel es una isla en el mar Caribe, frente a Playa del Carmen. Aquí el agua es tan clara que se ven los peces desde la orilla. Es lugar para descansar, nadar despacito y mirar el mar. Ven, que te cuento qué se come.",
+      "en": "Dear, Cozumel is an island in the Caribbean Sea, right across from Playa del Carmen. The water is so clear that you can see the fish from the shore. It is a place to rest, swim slowly and watch the sea. Come, I'll tell you what people eat."
+    },
+    "dato": {
+      "es": "Cozumel es la isla habitada más grande de México y queda a unos 19 kilómetros de la costa de la península de Yucatán.",
+      "en": "Cozumel is Mexico's largest permanently inhabited island, about 19 kilometers off the coast of the Yucatán Peninsula."
+    },
+    "comer": [
+      {
+        "id": "cochinita-pibil-cozumel",
+        "nombre": { "es": "Cochinita pibil", "en": "Cochinita pibil" },
+        "receta": null,
+        "que": {
+          "es": "Cerdo en jugo de naranja agria y achiote, envuelto en hoja de plátano y cocido muy despacio.",
+          "en": "Pork in sour orange juice and achiote, wrapped in banana leaf and cooked very slowly."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "sopa-de-lima-cozumel",
+        "nombre": { "es": "Sopa de lima", "en": "Lime soup" },
+        "receta": null,
+        "que": {
+          "es": "Caldo de pollo con lima, jitomate y chile dulce, con tiritas de tortilla crujiente encima.",
+          "en": "Chicken broth with lime, tomato and sweet pepper, topped with crispy tortilla strips."
+        },
+        "emoji": "🍲"
+      },
+      {
+        "id": "panuchos-cozumel",
+        "nombre": { "es": "Panuchos", "en": "Panuchos" },
+        "receta": null,
+        "que": {
+          "es": "Tortilla frita rellena de frijol negro, con pollo deshebrado, repollo, jitomate y aguacate encima.",
+          "en": "A fried tortilla filled with black beans, topped with shredded chicken, cabbage, tomato and avocado."
+        },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "cozumeleño",
+        "sig": {
+          "es": "Persona de Cozumel, Quintana Roo.",
+          "en": "A person from Cozumel, Quintana Roo."
+        },
+        "uso": {
+          "es": "Se dice «cozumeleño» para un hombre y «cozumeleña» para una mujer.",
+          "en": "People say «cozumeleño» for a man and «cozumeleña» for a woman."
+        },
+        "ejemplo": {
+          "es": "Mi vecino cozumeleño me enseñó a mirar los peces.",
+          "en": "My neighbor from Cozumel taught me to watch the fish."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pibil",
+        "sig": {
+          "es": "Cocinado despacio en un horno hecho bajo la tierra, como se acostumbra en la península de Yucatán.",
+          "en": "Cooked slowly in an oven dug into the ground, as is traditional on the Yucatán Peninsula."
+        },
+        "uso": {
+          "es": "Viene de la lengua maya y se usa en el nombre de la cochinita pibil.",
+          "en": "It comes from the Maya language and is used in the name of cochinita pibil."
+        },
+        "ejemplo": {
+          "es": "Hoy comimos tacos de cochinita pibil.",
+          "en": "Today we ate cochinita pibil tacos."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "panucho",
+        "sig": {
+          "es": "Tortilla frita rellena de frijol y cubierta con pollo y verduras, típica de la península de Yucatán.",
+          "en": "A fried tortilla filled with beans and topped with chicken and vegetables, typical of the Yucatán Peninsula."
+        },
+        "uso": {
+          "es": "Se piden en puestos y fondas, que son pequeños lugares donde los hacen al momento.",
+          "en": "They are ordered at street stalls and small eateries where they are made fresh."
+        },
+        "ejemplo": {
+          "es": "Me pedí un panucho con mucho aguacate.",
+          "en": "I ordered a panucho with lots of avocado."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "arrecife-de-palancar",
+        "nombre": { "es": "Arrecife de Palancar", "en": "Palancar Reef" },
+        "tipo": "arrecife",
+        "desc": {
+          "es": "Gran arrecife de coral al suroeste de la isla, con túneles de coral y muchos peces de colores.",
+          "en": "A large coral reef on the island's southwest side, with coral tunnels and many colorful fish."
+        },
+        "emoji": "🪸"
+      },
+      {
+        "id": "parque-nacional-arrecifes-de-cozumel",
+        "nombre": { "es": "Parque Nacional Arrecifes de Cozumel", "en": "Cozumel Reefs National Park" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Área protegida que cuida buena parte de los arrecifes del sur de la isla, parte del Sistema Arrecifal Mesoamericano.",
+          "en": "A protected area that cares for much of the reefs on the south side of the island, part of the Mesoamerican Reef System."
+        },
+        "emoji": "🐠"
+      },
+      {
+        "id": "laguna-colombia",
+        "nombre": { "es": "Laguna Colombia", "en": "Colombia Lagoon" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna en la reserva de Punta Sur, al sur de la isla, donde se miran aves desde una lancha con guía.",
+          "en": "A lagoon in the Punta Sur reserve, at the island's southern end, where you watch birds from a guided boat."
+        },
+        "emoji": "🌊"
+      }
+    ]
+  }
+]

@@ -1,0 +1,717 @@
+[
+  {
+    "id": "mexcaltitan",
+    "intro": {
+      "es": "Mijo, Mexcaltitán es una isla casi redonda en medio del agua, tan chiquita que se cruza a pie en unos minutos. Se llega en lancha y, cuando llueve mucho, las calles se llenan de agua y la gente anda en bote. Por eso le dicen la Venecia mexicana.",
+      "en": "Dear, Mexcaltitán is an almost round island in the middle of the water, so small you can cross it on foot in a few minutes. You get there by boat, and when it rains a lot the streets fill with water and people get around in boats. That is why they call it the Mexican Venice."
+    },
+    "dato": {
+      "es": "Mexcaltitán es una isla casi redonda de unos 350 metros de ancho.",
+      "en": "Mexcaltitán is an almost round island about 350 meters across."
+    },
+    "comer": [
+      {
+        "id": "albondigas-de-camaron-mexcaltitan",
+        "nombre": {
+          "es": "Albóndigas de camarón",
+          "en": "Shrimp meatballs"
+        },
+        "receta": null,
+        "que": {
+          "es": "Bolitas de camarón en un caldo caliente, un platillo muy conocido en la isla y en Nayarit.",
+          "en": "Shrimp balls in a hot broth, a dish well known on the island and in Nayarit."
+        },
+        "emoji": "🍤"
+      },
+      {
+        "id": "pescado-zarandeado-mexcaltitan",
+        "nombre": {
+          "es": "Pescado zarandeado",
+          "en": "Zarandeado grilled fish"
+        },
+        "receta": "pescado-zarandeado",
+        "que": {
+          "es": "Pescado abierto y asado a las brasas en una parrilla, con salsa y limón.",
+          "en": "Fish opened flat and grilled over embers on a grill, with salsa and lime."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "tamales-de-camaron-mexcaltitan",
+        "nombre": {
+          "es": "Tamales de camarón",
+          "en": "Shrimp tamales"
+        },
+        "receta": null,
+        "que": {
+          "es": "Masa de maíz rellena de camarón, envuelta en hoja y cocida al vapor, como se come en Nayarit.",
+          "en": "Corn dough filled with shrimp, wrapped in a husk and steamed, as eaten in Nayarit."
+        },
+        "emoji": "🌽"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "mexcaltitánense",
+        "sig": {
+          "es": "Persona de Mexcaltitán, Nayarit.",
+          "en": "A person from Mexcaltitán, Nayarit."
+        },
+        "uso": {
+          "es": "Así se le dice a la gente de la isla, sea hombre o mujer.",
+          "en": "That is what people from the island are called, whether man or woman."
+        },
+        "ejemplo": {
+          "es": "Mi amiga mexcaltitánense me enseñó a pelar camarones.",
+          "en": "My friend from Mexcaltitán taught me to peel shrimp."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "la Venecia mexicana",
+        "sig": {
+          "es": "Apodo de Mexcaltitán, por sus calles que se llenan de agua.",
+          "en": "Nickname of Mexcaltitán, for its streets that fill with water."
+        },
+        "uso": {
+          "es": "Así se le dice a la isla en Nayarit, sobre todo en tiempo de lluvias.",
+          "en": "That is how the island is called in Nayarit, especially in the rainy season."
+        },
+        "ejemplo": {
+          "es": "Fuimos en lancha a la Venecia mexicana.",
+          "en": "We went by boat to the Mexican Venice."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Aztlán",
+        "sig": {
+          "es": "Lugar de origen de los mexicas según su tradición; algunos lo relacionan con la isla.",
+          "en": "The homeland of the Mexica people in their tradition; some link it to the island."
+        },
+        "uso": {
+          "es": "Se nombra en Mexcaltitán cuando se cuentan las historias del origen de los mexicas.",
+          "en": "It is mentioned in Mexcaltitán when people tell stories about the origin of the Mexica."
+        },
+        "ejemplo": {
+          "es": "Dicen que Mexcaltitán podría ser Aztlán.",
+          "en": "They say Mexcaltitán could be Aztlán."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "marismas-nacionales",
+        "nombre": {
+          "es": "Marismas Nacionales",
+          "en": "Marismas Nacionales wetlands"
+        },
+        "tipo": "humedal",
+        "desc": {
+          "es": "Lagunas y manglares entre Nayarit y Sinaloa, con más de 250 especies de aves.",
+          "en": "Lagoons and mangroves between Nayarit and Sinaloa, with over 250 bird species."
+        },
+        "emoji": "🌿"
+      },
+      {
+        "id": "laguna-de-santa-maria-del-oro",
+        "nombre": {
+          "es": "Laguna de Santa María del Oro",
+          "en": "Santa María del Oro Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna dentro de un cráter, al este del pueblo de Santa María del Oro, en Nayarit.",
+          "en": "A lake inside a crater, east of the town of Santa María del Oro, in Nayarit."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "parque-nacional-isla-isabel",
+        "nombre": {
+          "es": "Parque Nacional Isla Isabel",
+          "en": "Isla Isabel National Park"
+        },
+        "tipo": "isla",
+        "desc": {
+          "es": "Parque nacional en una islita frente a la costa de Nayarit, protegido desde 1980.",
+          "en": "A national park on a small island off the coast of Nayarit, protected since 1980."
+        },
+        "emoji": "🏝️"
+      }
+    ]
+  },
+  {
+    "id": "puerto-vallarta",
+    "intro": {
+      "es": "Mijo, Puerto Vallarta está en la Bahía de Banderas, donde la sierra verde baja hasta el mar. Hay un malecón para pasear por la tarde y playas para mojarse los pies. Ven, que te llevo a ver unas rocas con arcos en el agua.",
+      "en": "Dear, Puerto Vallarta sits on Banderas Bay, where the green mountains come down to the sea. There is a seaside walkway for evening strolls and beaches to wet your feet. Come, I will show you some rocks with arches in the water."
+    },
+    "dato": {
+      "es": "Los Arcos de Mismaloya, a unos 12 km al sur de Puerto Vallarta, son parque nacional marino desde 1984.",
+      "en": "Los Arcos de Mismaloya, about 12 km south of Puerto Vallarta, have been a national marine park since 1984."
+    },
+    "comer": [
+      {
+        "id": "pescado-zarandeado-vallarta",
+        "nombre": {
+          "es": "Pescado zarandeado",
+          "en": "Zarandeado grilled fish"
+        },
+        "receta": "pescado-zarandeado",
+        "que": {
+          "es": "Pescado asado a las brasas en una parrilla de canasta llamada zaranda, con limón.",
+          "en": "Fish grilled over embers in a basket grill called a zaranda, with lime."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "tacos-de-pescado-vallarta",
+        "nombre": {
+          "es": "Tacos de pescado",
+          "en": "Fish tacos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado frito o asado en tortilla, con repollo, salsa y limón.",
+          "en": "Fried or grilled fish in a tortilla, with cabbage, salsa and lime."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "birria-vallarta",
+        "nombre": {
+          "es": "Birria",
+          "en": "Birria"
+        },
+        "receta": "birria",
+        "que": {
+          "es": "Carne cocida despacio en caldo con chiles, muy típica de Jalisco.",
+          "en": "Meat cooked slowly in a chile broth, very typical of Jalisco."
+        },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "vallartense",
+        "sig": {
+          "es": "Persona de Puerto Vallarta, Jalisco.",
+          "en": "A person from Puerto Vallarta, Jalisco."
+        },
+        "uso": {
+          "es": "Sirve igual para hombre y para mujer: «vallartense».",
+          "en": "It works for both men and women: «vallartense»."
+        },
+        "ejemplo": {
+          "es": "Mi vecina vallartense nos invitó a la playa.",
+          "en": "My neighbor from Puerto Vallarta invited us to the beach."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "zaranda",
+        "sig": {
+          "es": "Parrilla de canasta donde se asa el pescado a las brasas.",
+          "en": "A basket grill where fish is cooked over embers."
+        },
+        "uso": {
+          "es": "Se oye en la costa del Pacífico, sobre todo en Nayarit, Sinaloa y Jalisco, al hablar del pescado zarandeado.",
+          "en": "It is heard on the Pacific coast, especially in Nayarit, Sinaloa and Jalisco, when talking about zarandeado fish."
+        },
+        "ejemplo": {
+          "es": "El pescado quedó rico en la zaranda.",
+          "en": "The fish turned out tasty on the zaranda."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "malecón",
+        "sig": {
+          "es": "Paseo junto al mar donde la gente camina y mira el atardecer.",
+          "en": "A seaside walkway where people stroll and watch the sunset."
+        },
+        "uso": {
+          "es": "En Puerto Vallarta es el paseo más conocido; en todo México se usa para cualquier paseo frente al mar.",
+          "en": "In Puerto Vallarta it is the best-known walk; all over Mexico it means any seaside promenade."
+        },
+        "ejemplo": {
+          "es": "Caminamos por el malecón al atardecer.",
+          "en": "We walked along the malecón at sunset."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-los-arcos",
+        "nombre": {
+          "es": "Parque Nacional Los Arcos",
+          "en": "Los Arcos National Marine Park"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Peñascos con arcos frente a Mismaloya; es parque marino protegido y se visita en lancha.",
+          "en": "Rocks with arches off Mismaloya; a protected marine park visited by boat."
+        },
+        "emoji": "🐠"
+      },
+      {
+        "id": "islas-marietas",
+        "nombre": {
+          "es": "Parque Nacional Islas Marietas",
+          "en": "Marietas Islands National Park"
+        },
+        "tipo": "isla",
+        "desc": {
+          "es": "Islas de roca a la entrada de la Bahía de Banderas; se visitan en lancha con guía.",
+          "en": "Rocky islands at the mouth of Banderas Bay; visited by boat with a guide."
+        },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "bahia-de-banderas",
+        "nombre": {
+          "es": "Bahía de Banderas",
+          "en": "Banderas Bay"
+        },
+        "tipo": "bahia",
+        "desc": {
+          "es": "Gran bahía del Pacífico entre Jalisco y Nayarit, con la sierra verde detrás de la costa.",
+          "en": "A big Pacific bay between Jalisco and Nayarit, with green mountains behind the coast."
+        },
+        "emoji": "🌊"
+      }
+    ]
+  },
+  {
+    "id": "comala",
+    "intro": {
+      "es": "Mijo, Comala es el Pueblo Blanco de América: casitas de paredes blancas y, allá al fondo, un volcán que se asoma. Es un pueblo tranquilo, de plaza y de pan dulce. Aquí uno se sienta a descansar sin prisa.",
+      "en": "Dear, Comala is the White Village of America: little houses with white walls and, far behind them, a volcano peeking out. It is a calm town of plazas and sweet bread. Here you can sit down and rest without any hurry."
+    },
+    "dato": {
+      "es": "Las fachadas de Comala se pintan de blanco desde 1961; su centro histórico es zona de monumentos desde 1988.",
+      "en": "Comala's facades have been painted white since 1961, and its historic center became a monuments zone in 1988."
+    },
+    "comer": [
+      {
+        "id": "pan-de-comala",
+        "nombre": {
+          "es": "Pan de Comala (picón)",
+          "en": "Comala bread (picón)"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pan dulce con una capa dorada de azúcar encima, que sabe a azúcar quemada; va muy bien con el café.",
+          "en": "Sweet bread with a golden sugar topping and a burnt-sugar taste; lovely with coffee."
+        },
+        "emoji": "🍞"
+      },
+      {
+        "id": "tatemado-de-colima",
+        "nombre": {
+          "es": "Tatemado de Colima",
+          "en": "Colima tatemado"
+        },
+        "receta": null,
+        "que": {
+          "es": "Puerco cocido despacio en una salsa roja de chile guajillo y vinagre.",
+          "en": "Pork slow-cooked in a red guajillo chile sauce with vinegar."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "cafe-de-comala",
+        "nombre": {
+          "es": "Café de Comala",
+          "en": "Comala coffee"
+        },
+        "receta": null,
+        "que": {
+          "es": "Café que se cultiva en huertas de los alrededores del pueblo.",
+          "en": "Coffee grown in orchards around the town."
+        },
+        "emoji": "☕"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "comalteco",
+        "sig": {
+          "es": "Persona o cosa de Comala, Colima.",
+          "en": "A person or thing from Comala, Colima."
+        },
+        "uso": {
+          "es": "Para una mujer se dice «comalteca»; también se usa para el café del lugar.",
+          "en": "For a woman people say «comalteca»; it is also used for the local coffee."
+        },
+        "ejemplo": {
+          "es": "El café comalteco huele delicioso.",
+          "en": "Comala coffee smells delicious."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Pueblo Blanco de América",
+        "sig": {
+          "es": "Apodo de Comala por sus casas pintadas de blanco.",
+          "en": "Nickname of Comala for its houses painted white."
+        },
+        "uso": {
+          "es": "Así lo llaman en Colima para presentarlo a quien lo visita.",
+          "en": "That is what it is called in Colima when introducing it to visitors."
+        },
+        "ejemplo": {
+          "es": "Visitamos el Pueblo Blanco de América.",
+          "en": "We visited the White Village of America."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "tatemado",
+        "sig": {
+          "es": "Platillo de puerco en salsa de chile guajillo, típico de Colima.",
+          "en": "A pork dish in guajillo chile sauce, typical of Colima."
+        },
+        "uso": {
+          "es": "Así se llama el guiso de puerco en salsa de chile que se come en Colima.",
+          "en": "That is the name of the pork stew in chile sauce eaten in Colima."
+        },
+        "ejemplo": {
+          "es": "Hoy comimos tatemado con arroz.",
+          "en": "Today we ate tatemado with rice."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "volcan-de-colima",
+        "nombre": {
+          "es": "Volcán de Colima",
+          "en": "Colima Volcano"
+        },
+        "tipo": "volcan",
+        "desc": {
+          "es": "Volcán muy activo, también llamado Volcán de Fuego; se mira desde lejos, no se sube, y es parque nacional.",
+          "en": "A very active volcano, also called Volcán de Fuego; it is watched from afar, not climbed, and is a national park."
+        },
+        "emoji": "🌋"
+      },
+      {
+        "id": "nevado-de-colima",
+        "nombre": {
+          "es": "Nevado de Colima",
+          "en": "Nevado de Colima"
+        },
+        "tipo": "volcan",
+        "desc": {
+          "es": "Vecino del Volcán de Colima, unos 5 km al norte y más alto que él.",
+          "en": "Neighbor of the Colima Volcano, about 5 km north and taller than it."
+        },
+        "emoji": "🏔️"
+      },
+      {
+        "id": "laguna-la-maria",
+        "nombre": {
+          "es": "Laguna La María",
+          "en": "La María Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna entre encinos y pinos, con cabañas y fondas en la orilla.",
+          "en": "A lagoon among oaks and pines, with cabins and little eateries by the shore."
+        },
+        "emoji": "💧"
+      }
+    ]
+  },
+  {
+    "id": "mazamitla",
+    "intro": {
+      "es": "Mijo, Mazamitla está en lo alto de la sierra, entre pinos y encinos, con un airecito fresco que invita a ponerse el suéter. Hay cabañas de madera, calles tranquilas y un bosque para caminar. Dicen que parece un pueblito de montaña de Suiza.",
+      "en": "Dear, Mazamitla sits high in the mountains among pines and oaks, with a cool little breeze that makes you want a sweater. There are wooden cabins, quiet streets and a forest to walk in. People say it looks like a little mountain village in Switzerland."
+    },
+    "dato": {
+      "es": "Mazamitla está a unos 2 200 metros de altura y a 124 km al sur de Guadalajara.",
+      "en": "Mazamitla sits about 2,200 meters high and 124 km south of Guadalajara."
+    },
+    "comer": [
+      {
+        "id": "ponche-de-frutas-mazamitla",
+        "nombre": {
+          "es": "Ponche de frutas",
+          "en": "Fruit punch"
+        },
+        "receta": null,
+        "que": {
+          "es": "Bebida caliente de frutas de la sierra, como zarzamora y ciruela, para los días fríos (sin alcohol, para toda la familia).",
+          "en": "A hot drink of mountain fruits, like blackberry and plum, for cold days (alcohol-free, for the whole family)."
+        },
+        "emoji": "🍹"
+      },
+      {
+        "id": "queso-adobera-con-ate-mazamitla",
+        "nombre": {
+          "es": "Queso adobera con ate",
+          "en": "Adobera cheese with ate"
+        },
+        "receta": "ate-de-membrillo",
+        "que": {
+          "es": "Queso firme que se come con un trozo de dulce de membrillo.",
+          "en": "A firm cheese eaten with a piece of quince paste."
+        },
+        "emoji": "🧀"
+      },
+      {
+        "id": "birria-mazamitla",
+        "nombre": {
+          "es": "Birria",
+          "en": "Birria"
+        },
+        "receta": "birria",
+        "que": {
+          "es": "Carne cocida despacio en caldo con chiles y especias, muy buena para el frío.",
+          "en": "Meat cooked slowly in a broth with chiles and spices, great for the cold."
+        },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "la Suiza mexicana",
+        "sig": {
+          "es": "Apodo de Mazamitla por su clima fresco, sus pinos y sus cabañas.",
+          "en": "Nickname of Mazamitla for its cool weather, pines and cabins."
+        },
+        "uso": {
+          "es": "Así le dicen en Jalisco a Mazamitla cuando hablan de pasar el fin de semana allá.",
+          "en": "That is what Mazamitla is called in Jalisco when people talk about a weekend there."
+        },
+        "ejemplo": {
+          "es": "Pasamos el fin de semana en la Suiza mexicana.",
+          "en": "We spent the weekend in the Mexican Switzerland."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "adobera",
+        "sig": {
+          "es": "Queso firme que se corta en rebanadas, típico de Jalisco.",
+          "en": "A firm cheese cut into slices, typical of Jalisco."
+        },
+        "uso": {
+          "es": "Se pide «queso adobera» en Jalisco para comerlo con dulce de membrillo.",
+          "en": "People ask for «queso adobera» in Jalisco to eat it with quince paste."
+        },
+        "ejemplo": {
+          "es": "Compramos adobera para la cena.",
+          "en": "We bought adobera cheese for dinner."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "Pueblo Mágico",
+        "sig": {
+          "es": "Título que da el país a pueblos de mucho encanto y tradición.",
+          "en": "A title the country gives to towns with lots of charm and tradition."
+        },
+        "uso": {
+          "es": "Mazamitla es uno; en todo México se oye esta expresión en las rutas de turismo.",
+          "en": "Mazamitla is one; all over Mexico this phrase is heard on tourist routes."
+        },
+        "ejemplo": {
+          "es": "Mazamitla es un Pueblo Mágico.",
+          "en": "Mazamitla is a Pueblo Mágico."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascada-el-salto-mazamitla",
+        "nombre": {
+          "es": "Cascada El Salto",
+          "en": "El Salto Waterfall"
+        },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascada de unos 30 a 35 metros, a pocos kilómetros del pueblo; se visita con entrada y rodeada de bosque.",
+          "en": "A waterfall about 30 to 35 meters high, a few kilometers from town; visited with an entry fee, surrounded by forest."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "bosque-el-tabardillo",
+        "nombre": {
+          "es": "Bosque El Tabardillo",
+          "en": "El Tabardillo Forest"
+        },
+        "tipo": "bosque",
+        "desc": {
+          "es": "Bosque de pinos con un mirador desde donde se ve el pueblo y la sierra.",
+          "en": "A pine forest with a lookout over the town and the mountains."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "sierra-del-tigre",
+        "nombre": {
+          "es": "Sierra del Tigre",
+          "en": "Sierra del Tigre"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Sierra que rodea Mazamitla, cubierta de pinos y encinos, con el Cerro del Tigre como el punto más alto del municipio.",
+          "en": "The mountain range around Mazamitla, covered in pines and oaks, with Cerro del Tigre as the municipality's highest point."
+        },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "aguascalientes",
+    "intro": {
+      "es": "Mijo, el nombre de Aguascalientes viene de los manantiales de agua caliente que había por aquí. Hoy es una ciudad con plazas y museos y una feria muy grande cada primavera. Y cerquita hay una sierra fría con bosque de pinos y encinos.",
+      "en": "Dear, the name Aguascalientes comes from the hot springs that were once all around here. Today it is a city of plazas and museums, with a big fair every spring. And nearby there is a chilly mountain range with pine and oak forest."
+    },
+    "dato": {
+      "es": "Calvillo, en el estado de Aguascalientes, es conocida como la capital de la guayaba.",
+      "en": "Calvillo, in the state of Aguascalientes, is known as the guava capital."
+    },
+    "comer": [
+      {
+        "id": "tacos-de-lechon-aguascalientes",
+        "nombre": {
+          "es": "Tacos de lechón",
+          "en": "Roast pork tacos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Lechón: carne de cerdo asada, un platillo muy típico del estado, que se come en tacos.",
+          "en": "Lechón: roast pork, a very typical dish of the state, eaten in tacos."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "gorditas-rellenas-aguascalientes",
+        "nombre": {
+          "es": "Gorditas rellenas",
+          "en": "Filled gorditas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Gorditas de maíz abiertas y rellenas de guisado, con salsa.",
+          "en": "Corn gorditas split open and filled with a stew, with salsa."
+        },
+        "emoji": "🫓"
+      },
+      {
+        "id": "dulces-de-guayaba-aguascalientes",
+        "nombre": {
+          "es": "Dulces de guayaba",
+          "en": "Guava sweets"
+        },
+        "receta": null,
+        "que": {
+          "es": "Dulce de guayaba, la fruta que da fama a Calvillo.",
+          "en": "A guava sweet, made with the fruit Calvillo is famous for."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "hidrocálido",
+        "sig": {
+          "es": "Persona de Aguascalientes; también se dice «aguascalentense».",
+          "en": "A person from Aguascalientes; «aguascalentense» is also used."
+        },
+        "uso": {
+          "es": "Es el gentilicio más usado; para una mujer, «hidrocálida».",
+          "en": "It is the most common demonym; for a woman, «hidrocálida»."
+        },
+        "ejemplo": {
+          "es": "Mi tío hidrocálido me regaló guayabas.",
+          "en": "My uncle from Aguascalientes gave me guavas."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Feria de San Marcos",
+        "sig": {
+          "es": "Gran feria anual de Aguascalientes que llena la ciudad de gente.",
+          "en": "The big yearly fair of Aguascalientes that fills the city with people."
+        },
+        "uso": {
+          "es": "Se menciona al hablar de las fiestas de primavera en Aguascalientes.",
+          "en": "It comes up when talking about the spring festivities in Aguascalientes."
+        },
+        "ejemplo": {
+          "es": "Este año iremos a la Feria de San Marcos.",
+          "en": "This year we will go to the San Marcos Fair."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "cuajada",
+        "sig": {
+          "es": "Queso fresco y suave que se hace con leche cuajada.",
+          "en": "A soft fresh cheese made from curdled milk."
+        },
+        "uso": {
+          "es": "Se usa en dulces y postres, como las gorditas de cuajada de Aguascalientes.",
+          "en": "It is used in sweets and desserts, like the cuajada gorditas of Aguascalientes."
+        },
+        "ejemplo": {
+          "es": "La cuajada de la gordita estaba dulce y rica.",
+          "en": "The cuajada in the gordita was sweet and tasty."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "sierra-fria",
+        "nombre": {
+          "es": "Sierra Fría",
+          "en": "Sierra Fría"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Montañas con pinos y encinos, venados y águilas; se puede acampar y caminar.",
+          "en": "Mountains with pines and oaks, deer and eagles; you can camp and hike."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "presa-plutarco-elias-calles",
+        "nombre": {
+          "es": "Presa Plutarco Elías Calles",
+          "en": "Plutarco Elías Calles Dam"
+        },
+        "tipo": "presa",
+        "desc": {
+          "es": "Gran presa inaugurada en 1928, con un lago tranquilo para pasear en el campo.",
+          "en": "A big dam opened in 1928, with a calm lake for a day in the countryside."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "sierra-del-laurel",
+        "nombre": {
+          "es": "Sierra del Laurel",
+          "en": "Sierra del Laurel"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Sierra protegida del estado, con rincones de bosque y mucha calma para caminar.",
+          "en": "A protected mountain range in the state, with forest corners and plenty of calm for walking."
+        },
+        "emoji": "⛰️"
+      }
+    ]
+  }
+]

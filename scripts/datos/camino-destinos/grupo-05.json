@@ -1,0 +1,717 @@
+[
+  {
+    "id": "tlalpujahua",
+    "intro": {
+      "es": "Mijo, Tlalpujahua es un pueblito de montaña, a más de dos mil quinientos metros de altura, donde el aire llega fresquecito entre los bosques. Allí se sopla vidrio para hacer esferas de Navidad y los talleres huelen a fiesta todo el año. Ponte tu suéter y camina despacito.",
+      "en": "Dear, Tlalpujahua is a little mountain town, more than two thousand five hundred meters up, where the air comes in cool among the forests. Glass is blown there to make Christmas ornaments, and the workshops feel like a party all year. Put on your sweater and walk slowly."
+    },
+    "dato": {
+      "es": "Las esferas de vidrio de Tlalpujahua se empezaron a fabricar en los años sesenta y hoy dan trabajo a miles de personas.",
+      "en": "Tlalpujahua's glass ornaments started to be made in the 1960s, and today they give work to thousands of people."
+    },
+    "comer": [
+      {
+        "id": "corundas-tlalpujahua",
+        "nombre": {
+          "es": "Corundas",
+          "en": "Corundas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tamales de masa de maíz en forma de triángulo, envueltos en hoja, que se comen con crema y salsa.",
+          "en": "Triangle-shaped corn dough tamales wrapped in a leaf, eaten with cream and salsa."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "uchepos-tlalpujahua",
+        "nombre": {
+          "es": "Uchepos",
+          "en": "Uchepos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tamales suaves de elote tierno, típicos de Michoacán; se comen con crema o con salsa.",
+          "en": "Soft tamales made with tender corn, typical of Michoacán; eaten with cream or with salsa."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "sopa-de-hongos-tlalpujahua",
+        "nombre": {
+          "es": "Sopa de hongos",
+          "en": "Mushroom soup"
+        },
+        "receta": null,
+        "que": {
+          "es": "Sopa calientita hecha con hongos del bosque de la región.",
+          "en": "A hot soup made with mushrooms from the forests of the region."
+        },
+        "emoji": "🍄"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "Tlalpujahua",
+        "sig": {
+          "es": "Nombre del pueblo; viene del náhuatl y quiere decir algo como «tierra esponjosa».",
+          "en": "The name of the town; it comes from Nahuatl and means something like \"spongy land\"."
+        },
+        "uso": {
+          "es": "Es el nombre propio del pueblo y de su municipio en Michoacán.",
+          "en": "It is the proper name of the town and its municipality in Michoacán."
+        },
+        "ejemplo": {
+          "es": "Tlalpujahua es famoso por sus esferas de Navidad.",
+          "en": "Tlalpujahua is famous for its Christmas ornaments."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "corunda",
+        "sig": {
+          "es": "Tamal triangular de maíz, casi siempre sin relleno.",
+          "en": "A triangular corn tamale, almost always without filling."
+        },
+        "uso": {
+          "es": "Se dice en Michoacán y en otras partes del centro y occidente del país.",
+          "en": "The word is used in Michoacán and other parts of central and western Mexico."
+        },
+        "ejemplo": {
+          "es": "Me comí dos corundas con crema y salsa roja.",
+          "en": "I ate two corundas with cream and red salsa."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "uchepo",
+        "sig": {
+          "es": "Tamal suave de elote tierno, típico de Michoacán.",
+          "en": "A soft tamale of tender corn, typical of Michoacán."
+        },
+        "uso": {
+          "es": "Se dice en Michoacán; se come con crema, salsa o queso fresco.",
+          "en": "It is said in Michoacán; it is eaten with cream, salsa or fresh cheese."
+        },
+        "ejemplo": {
+          "es": "Me comí un uchepo con crema y salsa.",
+          "en": "I ate an uchepo with cream and salsa."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "presa-brockman",
+        "nombre": {
+          "es": "Presa Brockman",
+          "en": "Brockman Dam"
+        },
+        "tipo": "presa",
+        "desc": {
+          "es": "Una presa a unos minutos del pueblo, entre cerros, buena para pasear, acampar y remar en canoa.",
+          "en": "A dam a few minutes from town, among hills, good for walking, camping and canoeing."
+        },
+        "emoji": "🛶"
+      },
+      {
+        "id": "santuario-sierra-chincua",
+        "nombre": {
+          "es": "Santuario Sierra Chincua",
+          "en": "Sierra Chincua Sanctuary"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Bosque de la Reserva de la Biosfera Mariposa Monarca; de noviembre a marzo se visita con guías para ver las mariposas.",
+          "en": "A forest in the Monarch Butterfly Biosphere Reserve; from November to March it is visited with guides to see the butterflies."
+        },
+        "emoji": "🦋"
+      },
+      {
+        "id": "santuario-el-rosario",
+        "nombre": {
+          "es": "Santuario El Rosario",
+          "en": "El Rosario Sanctuary"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Otro santuario de la mariposa monarca, en Ocampo, Michoacán, que se visita con guías en la temporada de invierno.",
+          "en": "Another monarch butterfly sanctuary, in Ocampo, Michoacán, visited with guides in the winter season."
+        },
+        "emoji": "🌲"
+      }
+    ]
+  },
+  {
+    "id": "guanajuato",
+    "intro": {
+      "es": "Mijo, Guanajuato es una ciudad de callecitas torcidas y casas de colores subiendo por los cerros. Algunas calles van por debajo de la tierra, y de noche se escucha la música de las callejoneadas. Camina con calma, que hay mucho que mirar.",
+      "en": "Dear, Guanajuato is a city of winding little streets and colorful houses climbing the hills. Some streets run under the ground, and at night you can hear the music of the callejoneadas. Walk slowly, there is a lot to see."
+    },
+    "dato": {
+      "es": "Bajo Guanajuato hay unos 9 kilómetros de túneles y calles subterráneas; la más conocida es la calle subterránea Miguel Hidalgo.",
+      "en": "Under Guanajuato there are about 9 kilometers of tunnels and underground streets; the best known is Miguel Hidalgo underground street."
+    },
+    "comer": [
+      {
+        "id": "enchiladas-mineras-guanajuato",
+        "nombre": {
+          "es": "Enchiladas mineras",
+          "en": "Enchiladas mineras"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortillas pasadas por salsa de chile guajillo, con papa y zanahoria fritas, lechuga y chiles en vinagre.",
+          "en": "Tortillas dipped in guajillo chile salsa, with fried potato and carrot, lettuce and pickled chiles."
+        },
+        "emoji": "🌶️"
+      },
+      {
+        "id": "guacamaya-guanajuato",
+        "nombre": {
+          "es": "Guacamaya",
+          "en": "Guacamaya sandwich"
+        },
+        "receta": null,
+        "que": {
+          "es": "Torta de bolillo con chicharrón, aguacate y salsa picosa, muy típica del estado de Guanajuato.",
+          "en": "A bolillo roll with chicharrón, avocado and spicy salsa, very typical of the state of Guanajuato."
+        },
+        "emoji": "🥖"
+      },
+      {
+        "id": "charamuscas-guanajuato",
+        "nombre": {
+          "es": "Charamuscas",
+          "en": "Charamuscas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Dulces tradicionales de piloncillo y mantequilla, a veces en figuras como un charro.",
+          "en": "Traditional candies made of piloncillo and butter, sometimes shaped like a charro."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "callejoneada",
+        "sig": {
+          "es": "Paseo con música por las callejuelas, con estudiantina y cantos.",
+          "en": "A walk with music through the little alleys, with a student band and singing."
+        },
+        "uso": {
+          "es": "Se hacen de noche, tradicionalmente con estudiantes de la universidad.",
+          "en": "They happen at night, traditionally with university students."
+        },
+        "ejemplo": {
+          "es": "Anoche fuimos a una callejoneada y cantamos todo el camino.",
+          "en": "Last night we went on a callejoneada and sang the whole way."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "guanajuatense",
+        "sig": {
+          "es": "Persona de Guanajuato o cosa de allá.",
+          "en": "A person from Guanajuato, or something from there."
+        },
+        "uso": {
+          "es": "Es la palabra que se usa para la gente y las cosas de la ciudad y del estado.",
+          "en": "It is the word used for the people and things of the city and the state."
+        },
+        "ejemplo": {
+          "es": "Mi maestra es guanajuatense y cocina riquísimo.",
+          "en": "My teacher is from Guanajuato and cooks deliciously."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "charamusca",
+        "sig": {
+          "es": "Dulce de piloncillo y mantequilla en forma de tira o figura.",
+          "en": "A piloncillo and butter candy in the shape of a strip or figure."
+        },
+        "uso": {
+          "es": "Es un dulce típico de Guanajuato que se vende en los mercados.",
+          "en": "It is a typical candy of Guanajuato sold in the markets."
+        },
+        "ejemplo": {
+          "es": "Me compré una charamusca en el mercado.",
+          "en": "I bought myself a charamusca at the market."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "presa-de-la-olla",
+        "nombre": {
+          "es": "Presa de la Olla",
+          "en": "Presa de la Olla"
+        },
+        "tipo": "presa",
+        "desc": {
+          "es": "Presa antigua dentro de la ciudad, con un parque de árboles grandes para pasear.",
+          "en": "An old dam inside the city, with a park of tall trees for strolling."
+        },
+        "emoji": "🌳"
+      },
+      {
+        "id": "cerro-del-cubilete",
+        "nombre": {
+          "es": "Cerro del Cubilete",
+          "en": "Cerro del Cubilete"
+        },
+        "tipo": "cerro",
+        "desc": {
+          "es": "Cerro entre Guanajuato y Silao, área natural protegida del estado, con vistas amplias.",
+          "en": "A hill between Guanajuato and Silao, a state-protected natural area, with wide views."
+        },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "la-alberca-valle-de-santiago",
+        "nombre": {
+          "es": "La Alberca de Valle de Santiago",
+          "en": "La Alberca, Valle de Santiago"
+        },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Cráter de un volcán apagado, una de las siete luminarias de Valle de Santiago; antes tenía una laguna y hoy el agua depende de las lluvias.",
+          "en": "Crater of an extinct volcano, one of the seven luminarias of Valle de Santiago; it once held a lake, and today the water depends on the rains."
+        },
+        "emoji": "🌋"
+      }
+    ]
+  },
+  {
+    "id": "real-de-catorce",
+    "intro": {
+      "es": "Mijo, para llegar a Real de Catorce se cruza un túnel larguísimo en la montaña, y del otro lado aparece un pueblo de piedra a más de dos mil setecientos metros de altura. Hace mucho tuvo muchísima gente por la plata y hoy vive en calma, con desierto, cerros y todo el cielo.",
+      "en": "Dear, to reach Real de Catorce you cross a very long tunnel through the mountain, and on the other side a stone town appears, more than two thousand seven hundred meters up. Long ago it had lots of people because of silver, and today it lives calmly, with desert, hills and the whole sky."
+    },
+    "dato": {
+      "es": "Para entrar al pueblo se cruza el túnel Ogarrio, de unos 2,4 kilómetros, por donde pasan los vehículos de un sentido a la vez.",
+      "en": "To enter the town you cross the Ogarrio Tunnel, about 2.4 kilometers long, where vehicles go one direction at a time."
+    },
+    "comer": [
+      {
+        "id": "gorditas-catorcenas",
+        "nombre": {
+          "es": "Gorditas catorceñas",
+          "en": "Catorce-style gorditas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Gorditas de maíz rellenas de chicharrón, de papa con chorizo o de barbacoa.",
+          "en": "Corn gorditas filled with chicharrón, potato with chorizo, or barbacoa."
+        },
+        "emoji": "🫓"
+      },
+      {
+        "id": "enchiladas-potosinas-real",
+        "nombre": {
+          "es": "Enchiladas potosinas",
+          "en": "Potosí-style enchiladas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Enchiladas típicas de San Luis Potosí, hechas con masa de maíz mezclada con chile y rellenas de queso.",
+          "en": "Enchiladas typical of San Luis Potosí, made with corn dough mixed with chile and filled with cheese."
+        },
+        "emoji": "🌶️"
+      },
+      {
+        "id": "queso-de-tuna-real",
+        "nombre": {
+          "es": "Queso de tuna",
+          "en": "Prickly pear paste"
+        },
+        "receta": null,
+        "que": {
+          "es": "Dulce artesanal hecho con tuna del altiplano potosino, de textura parecida al ate.",
+          "en": "A handmade sweet made from prickly pears of the San Luis Potosí plateau, with a texture like fruit paste."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "Wirikuta",
+        "sig": {
+          "es": "Desierto sagrado para el pueblo wixárika, cerca de Real de Catorce.",
+          "en": "A desert sacred to the Wixárika people, near Real de Catorce."
+        },
+        "uso": {
+          "es": "Así se le llama a esa región del altiplano potosino y a su reserva.",
+          "en": "That is what that region of the Potosí high plateau and its reserve are called."
+        },
+        "ejemplo": {
+          "es": "Cada año, familias wixárika viajan a Wirikuta.",
+          "en": "Every year, Wixárika families travel to Wirikuta."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "wixárika",
+        "sig": {
+          "es": "Nombre propio del pueblo que en español también se conoce como huichol.",
+          "en": "The own name of the people also known in Spanish as Huichol."
+        },
+        "uso": {
+          "es": "Se dice en Jalisco, Nayarit, Durango y San Luis Potosí, donde viven sus comunidades y hacen sus peregrinaciones.",
+          "en": "It is used in Jalisco, Nayarit, Durango and San Luis Potosí, where their communities live and make their pilgrimages."
+        },
+        "ejemplo": {
+          "es": "Las familias wixárika bordan con chaquira unos colores preciosos.",
+          "en": "Wixárika families bead beautiful colors."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "catorceño",
+        "sig": {
+          "es": "De Real de Catorce; la gente y las cosas del pueblo.",
+          "en": "From Real de Catorce; the people and things of the town."
+        },
+        "uso": {
+          "es": "Se usa, por ejemplo, en «gorditas catorceñas» y para la gente del lugar.",
+          "en": "It is used, for example, in \"gorditas catorceñas\" and for the people of the place."
+        },
+        "ejemplo": {
+          "es": "Un señor catorceño me enseñó a hacer gorditas.",
+          "en": "A man from Real de Catorce taught me how to make gorditas."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "wirikuta-sitio-natural-sagrado",
+        "nombre": {
+          "es": "Wirikuta",
+          "en": "Wirikuta"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Desierto del altiplano potosino, zona natural protegida y lugar sagrado del pueblo wixárika; se visita con mucho respeto.",
+          "en": "Desert of the Potosí high plateau, a protected natural area and sacred place of the Wixárika people; visited with great respect."
+        },
+        "emoji": "🏜️"
+      },
+      {
+        "id": "cerro-quemado",
+        "nombre": {
+          "es": "Cerro Quemado",
+          "en": "Cerro Quemado"
+        },
+        "tipo": "cerro",
+        "desc": {
+          "es": "Cerro de la Sierra de Catorce, sitio ceremonial muy importante para el pueblo wixárika.",
+          "en": "A hill in the Sierra de Catorce, a very important ceremonial site for the Wixárika people."
+        },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "sierra-de-catorce",
+        "nombre": {
+          "es": "Sierra de Catorce",
+          "en": "Sierra de Catorce"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Cadena de montañas del altiplano potosino, en el desierto chihuahuense, con cumbres que pasan los 3,000 metros.",
+          "en": "A mountain range on the Potosí plateau, in the Chihuahuan Desert, with peaks rising above 3,000 meters."
+        },
+        "emoji": "🏔️"
+      }
+    ]
+  },
+  {
+    "id": "san-miguel-de-allende",
+    "intro": {
+      "es": "Mijo, San Miguel de Allende es una ciudad de calles empedradas, jardines y patios con flores. En las fiestas salen a bailar unos muñecos gigantes que se llaman mojigangas, y en el centro siempre hay música. Es un buen sitio para caminar despacito y mirar todo.",
+      "en": "Dear, San Miguel de Allende is a city of cobblestone streets, gardens and patios full of flowers. At parties, giant puppets called mojigangas come out to dance, and there is always music downtown. It is a good place to walk slowly and look at everything."
+    },
+    "dato": {
+      "es": "El centro histórico de San Miguel de Allende y el Santuario de Atotonilco fueron declarados Patrimonio Mundial por la UNESCO en 2008.",
+      "en": "The historic center of San Miguel de Allende and the Sanctuary of Atotonilco were named a UNESCO World Heritage Site in 2008."
+    },
+    "comer": [
+      {
+        "id": "tumbagones-san-miguel",
+        "nombre": {
+          "es": "Tumbagones",
+          "en": "Tumbagones"
+        },
+        "receta": null,
+        "que": {
+          "es": "Dulce típico de San Miguel de Allende, con azúcar glass y canela.",
+          "en": "A traditional sweet of San Miguel de Allende, with powdered sugar and cinnamon."
+        },
+        "emoji": "🍪"
+      },
+      {
+        "id": "enchiladas-mineras-san-miguel",
+        "nombre": {
+          "es": "Enchiladas mineras",
+          "en": "Enchiladas mineras"
+        },
+        "receta": null,
+        "que": {
+          "es": "Enchiladas con salsa de chile guajillo, papa y zanahoria fritas y lechuga, muy comunes en el estado de Guanajuato.",
+          "en": "Enchiladas with guajillo chile salsa, fried potato and carrot and lettuce, very common in the state of Guanajuato."
+        },
+        "emoji": "🌶️"
+      },
+      {
+        "id": "charamuscas-san-miguel",
+        "nombre": {
+          "es": "Charamuscas",
+          "en": "Charamuscas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Dulces tradicionales de piloncillo y mantequilla, muy comunes en el estado de Guanajuato.",
+          "en": "Traditional piloncillo and butter candies, very common in the state of Guanajuato."
+        },
+        "emoji": "🍬"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "sanmiguelense",
+        "sig": {
+          "es": "Persona de San Miguel de Allende, o cosa de allá.",
+          "en": "A person from San Miguel de Allende, or something from there."
+        },
+        "uso": {
+          "es": "Así se le dice a la gente y a las cosas de la ciudad.",
+          "en": "That is what the people and things of the city are called."
+        },
+        "ejemplo": {
+          "es": "Mi vecina sanmiguelense nos regaló tumbagones.",
+          "en": "My neighbor from San Miguel gave us tumbagones."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "tumbagón",
+        "sig": {
+          "es": "Dulce típico de San Miguel de Allende, con azúcar glass y canela.",
+          "en": "A traditional sweet of San Miguel de Allende, with powdered sugar and cinnamon."
+        },
+        "uso": {
+          "es": "Es un dulce típico de San Miguel de Allende.",
+          "en": "It is a typical sweet of San Miguel de Allende."
+        },
+        "ejemplo": {
+          "es": "Me comí un tumbagón con canela.",
+          "en": "I ate a tumbagón with cinnamon."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "mojiganga",
+        "sig": {
+          "es": "Muñeco gigante de cartón y tela que baila en las fiestas.",
+          "en": "A giant paper-mache and cloth puppet that dances at parties."
+        },
+        "uso": {
+          "es": "Se oye en fiestas, bodas y desfiles de muchas partes de México.",
+          "en": "It is heard at parties, weddings and parades in many parts of Mexico."
+        },
+        "ejemplo": {
+          "es": "Las mojigangas bailaron por toda la calle.",
+          "en": "The mojigangas danced all down the street."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "charco-del-ingenio",
+        "nombre": {
+          "es": "El Charco del Ingenio",
+          "en": "El Charco del Ingenio"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Jardín botánico y reserva natural con cactus y plantas del lugar, un cañón y un manantial.",
+          "en": "A botanical garden and nature reserve with local cacti and plants, a canyon and a spring."
+        },
+        "emoji": "🌵"
+      },
+      {
+        "id": "presa-ignacio-allende",
+        "nombre": {
+          "es": "Presa Ignacio Allende",
+          "en": "Ignacio Allende Dam"
+        },
+        "tipo": "presa",
+        "desc": {
+          "es": "La presa más importante del municipio, con agua tranquila y aves, buena para mirar el atardecer.",
+          "en": "The most important dam in the municipality, with calm water and birds, good for watching the sunset."
+        },
+        "emoji": "🌅"
+      },
+      {
+        "id": "termales-atotonilco-san-miguel",
+        "nombre": {
+          "es": "Aguas termales de Atotonilco",
+          "en": "Atotonilco hot springs"
+        },
+        "tipo": "termales",
+        "desc": {
+          "es": "Aguas tibias que brotan cerca de Atotonilco, a unos 14 km del centro; se disfrutan en balnearios con entrada.",
+          "en": "Hot spring water that wells up near Atotonilco, about 14 km from downtown; enjoyed at spas with an entrance fee."
+        },
+        "emoji": "♨️"
+      }
+    ]
+  },
+  {
+    "id": "valle-de-bravo",
+    "intro": {
+      "es": "Mijo, Valle de Bravo es un pueblito junto a un lago grande, rodeado de cerros y bosques. Allí el cielo se llena de parapentes de colores y se come trucha bien fresquecita. Es un lugar para respirar hondo, descansar y mirar el agua.",
+      "en": "Dear, Valle de Bravo is a little town beside a big lake, surrounded by hills and forests. There the sky fills with colorful paragliders and people eat very fresh trout. It is a place to breathe deeply, rest and watch the water."
+    },
+    "dato": {
+      "es": "En 2009 Valle de Bravo fue sede del Campeonato Mundial de Parapente.",
+      "en": "In 2009 Valle de Bravo hosted the Paragliding World Championship."
+    },
+    "comer": [
+      {
+        "id": "trucha-valle-de-bravo",
+        "nombre": {
+          "es": "Trucha",
+          "en": "Trout"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado de agua fría que se prepara al mojo de ajo, frito o a la parrilla.",
+          "en": "A cold-water fish prepared with garlic, fried or grilled."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "barbacoa-de-borrego-valle",
+        "nombre": {
+          "es": "Barbacoa de borrego",
+          "en": "Lamb barbacoa"
+        },
+        "receta": null,
+        "que": {
+          "es": "Carne de borrego cocida lentamente, que se come en tacos con su consomé.",
+          "en": "Slow-cooked lamb, eaten in tacos with its consommé."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "pambazos-valle-de-bravo",
+        "nombre": {
+          "es": "Pambazos",
+          "en": "Pambazos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pan bañado en salsa de chile, relleno y dorado, que se vende en el jardín.",
+          "en": "Bread dipped in chile salsa, filled and fried, sold in the main square."
+        },
+        "emoji": "🥪"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "vallesano",
+        "sig": {
+          "es": "Persona de Valle de Bravo, o cosa de allá.",
+          "en": "A person from Valle de Bravo, or something from there."
+        },
+        "uso": {
+          "es": "Así se le dice a la gente y a las cosas del pueblo.",
+          "en": "That is what the people and things of the town are called."
+        },
+        "ejemplo": {
+          "es": "Mi tío vallesano me llevó a ver el lago.",
+          "en": "My uncle from Valle de Bravo took me to see the lake."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Velo de Novia",
+        "sig": {
+          "es": "Nombre de una cascada de unos 35 metros cerca de Avándaro.",
+          "en": "Name of a waterfall about 35 meters tall near Avándaro."
+        },
+        "uso": {
+          "es": "Es como la conocen en Valle de Bravo y se llega a ella caminando.",
+          "en": "It is how people in Valle de Bravo know it, and you reach it on foot."
+        },
+        "ejemplo": {
+          "es": "Caminamos hasta la cascada Velo de Novia.",
+          "en": "We walked to the Velo de Novia waterfall."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pambazo",
+        "sig": {
+          "es": "Pan bañado en salsa de chile, relleno y dorado.",
+          "en": "Bread dipped in chile salsa, filled and browned."
+        },
+        "uso": {
+          "es": "Se pide así en el centro de México, en puestos y fondas.",
+          "en": "That is how it is ordered in central Mexico, at stands and small eateries."
+        },
+        "ejemplo": {
+          "es": "En el jardín me comí un pambazo calientito.",
+          "en": "In the square I ate a hot pambazo."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "presa-miguel-aleman",
+        "nombre": {
+          "es": "Presa Miguel Alemán",
+          "en": "Miguel Alemán Dam"
+        },
+        "tipo": "presa",
+        "desc": {
+          "es": "El gran lago de Valle de Bravo, hecho con una presa, rodeado de cerros y bosque.",
+          "en": "The big lake of Valle de Bravo, made by a dam, surrounded by hills and forest."
+        },
+        "emoji": "⛵"
+      },
+      {
+        "id": "cascada-velo-de-novia",
+        "nombre": {
+          "es": "Cascada Velo de Novia",
+          "en": "Velo de Novia Waterfall"
+        },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascada de unos 35 metros en Avándaro, con un sendero entre el bosque; ojo con las piedras resbalosas.",
+          "en": "A waterfall about 35 meters tall in Avándaro, with a trail through the forest; watch the slippery rocks."
+        },
+        "emoji": "💦"
+      },
+      {
+        "id": "santuario-piedra-herrada",
+        "nombre": {
+          "es": "Santuario Piedra Herrada",
+          "en": "Piedra Herrada Sanctuary"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Reserva de la mariposa monarca a unos 25 kilómetros del pueblo, con paseos a caballo y guías en temporada.",
+          "en": "A monarch butterfly reserve about 25 kilometers from town, with horseback rides and guides in season."
+        },
+        "emoji": "🦋"
+      }
+    ]
+  }
+]

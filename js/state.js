@@ -1,5 +1,6 @@
 // Estado del juego: todo vive en el dispositivo (localStorage). Funciona 100% sin internet.
 import { fechaLocal, ayer, numeroDeDia } from './util.js';
+import { mezclarCamino, traeMas, esObj } from './camino/mezcla.js';
 const KEY = 'granma:v1';
 export const MAX_VIDAS = 10;   // energía del día: 10 tortillitas = 10 errores permitidos
 const bus = new EventTarget();
@@ -23,9 +24,44 @@ cargar();
 if (S.ajustes.vozV !== 2) { S.ajustes = { ...S.ajustes, voz: true, vozV: 2 }; }
 export const estado = () => S;
 export function guardar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* sin espacio o modo privado: el juego sigue en memoria */ } bus.dispatchEvent(new Event('cambio')); }
-export function reiniciar() { S = base(); guardar(); }
-/** Pone en este teléfono el avance que llegó de la cuenta (conserva lo que es solo de este teléfono: avisos, cuenta y nombre). */
-export function adoptar(datos) { const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }; S = { ...base(), ...datos, v: 1 }; S.ajustes = { ...S.ajustes, avisos: propio.avisos }; if (!S.ajustes.avisos) delete S.ajustes.avisos; S.cuenta = propio.cuenta; S.perfil = { ...S.perfil, nombre: propio.nombre || '' }; guardar(); }
+/** Cambia TODO el contenido del estado SIN cambiar el objeto: las pantallas abiertas (que guardaron `estado()` al montar) siguen viendo lo vigente. */
+function reemplazar(nuevo) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, nuevo); }
+export function reiniciar() { reemplazar(base()); guardar(); }
+/**
+ * Pone en este teléfono el avance que llegó de la cuenta (conserva lo que es solo de este teléfono: avisos, cuenta y nombre).
+ * El camino por México se MEZCLA (nunca se pierde un sello): gana la cuenta en lo demás y se suman los sellos de este teléfono.
+ * Devuelve true si aquí había algo de más que la cuenta no tiene (para que el que llama lo suba).
+ */
+export function adoptar(datos) {
+  const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }, caminoAqui = S.camino;
+  const nuevo = { ...base(), ...datos, v: 1 };
+  nuevo.ajustes = { ...nuevo.ajustes, avisos: propio.avisos }; if (!nuevo.ajustes.avisos) delete nuevo.ajustes.avisos;
+  nuevo.cuenta = propio.cuenta; nuevo.perfil = { ...nuevo.perfil, nombre: propio.nombre || '' };
+  let mezclo = false;
+  if (esObj(caminoAqui) || esObj(nuevo.camino)) {
+    nuevo.camino = mezclarCamino(nuevo.camino, caminoAqui); mezclo = traeMas(nuevo.camino, datos?.camino);
+    // Lo que le gusta a la persona para viajar (y el viaje que armó) es solo de este teléfono: la cuenta no lo trae y aquí no se pierde.
+    for (const k of ['intereses', 'viaje']) { if (esObj(caminoAqui) && k in caminoAqui) nuevo.camino[k] = caminoAqui[k]; else nuevo.camino[k] = k === 'intereses' ? [] : null; }
+  }
+  reemplazar(nuevo); guardar();
+  return mezclo;
+}
+/** Suma a este estado los sellos de otra copia del camino (de la cuenta o de otra pestaña) sin tocar lo demás. true si había algo nuevo. */
+export function sumarSellos(camino) {
+  if (!esObj(camino) || !traeMas(camino, S.camino)) return false;
+  const m = mezclarCamino(S.camino, camino);
+  if (esObj(S.camino)) { for (const k of Object.keys(S.camino)) delete S.camino[k]; Object.assign(S.camino, m); } else S.camino = m;
+  return true;
+}
+/** Otra pestaña guardó: se suman sus sellos (y el XP que ganó con ellos) a esta pestaña; así la que guarde después no pisa a la otra. No se guarda aquí: no hay bucle. */
+export function alGuardarOtraPestana(e) {
+  if (!e || e.key !== KEY || typeof e.newValue !== 'string') return false;
+  let r; try { r = JSON.parse(e.newValue); } catch { return false; }
+  if (!esObj(r) || r.v !== 1 || !sumarSellos(r.camino)) return false;
+  if (typeof r.xp === 'number' && Number.isFinite(r.xp) && r.xp > S.xp) S.xp = r.xp;
+  return true;
+}
+if (typeof addEventListener === 'function') addEventListener('storage', alGuardarOtraPestana);
 
 /* Idiomas: el usuario aprende `tgt`; la interfaz va en su idioma `nat`. */
 export const tgt = () => S.perfil.aprende || 'en';
@@ -99,6 +135,10 @@ export const INSIGNIAS = [
   { id: 'racha-7', emoji: '🔥', nombre: { es: 'Racha de 7 días', en: '7-day streak' }, desc: { es: 'Practica 7 días seguidos.', en: 'Practice 7 days in a row.' } },
   { id: 'rey-cotorreo', emoji: '👑', nombre: { es: 'Rey del cotorreo', en: 'Chat king' }, desc: { es: 'Acierta 10 cotorreos.', en: 'Get 10 chats right.' } },
   { id: 'alumno-abuelo', emoji: '🎩', nombre: { es: 'Alumno del Abuelo', en: 'Grandpa\'s pupil' }, desc: { es: 'Entiende 10 consejos del Abuelo.', en: 'Understand 10 pieces of advice.' } },
+  // El camino por México (#/camino): sellos del pasaporte
+  { id: 'viajero', emoji: '🧳', nombre: { es: 'Viajero', en: 'Traveler' }, desc: { es: 'Consigue 5 sellos en El camino por México.', en: 'Earn 5 stamps on The road through Mexico.' } },
+  { id: 'pasaporte', emoji: '🛂', nombre: { es: 'Pasaporte completo', en: 'Full passport' }, desc: { es: 'Sella las 20 paradas de la ruta por México.', en: 'Stamp all 20 stops on the route through Mexico.' } },
+  { id: 'explorador', emoji: '🧭', nombre: { es: 'Explorador', en: 'Explorer' }, desc: { es: 'Consigue 10 sellos en pueblos y ciudades fuera de la ruta.', en: 'Earn 10 stamps in towns and cities off the route.' } },
 ];
 export function darInsignia(id) {
   if (S.insignias[id]) return false;

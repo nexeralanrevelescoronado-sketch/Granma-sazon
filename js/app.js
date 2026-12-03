@@ -23,6 +23,7 @@ const rutas = {
   juegos: () => import('./vistas/juegos.js'),
   rondas: () => import('./vistas/rondas.js'),
   regiones: () => import('./vistas/regiones.js'),
+  camino: () => import('./vistas/camino.js'),
   loteria: () => import('./vistas/loteria.js'),
   consejos: () => import('./vistas/consejos.js'),
   consejo: () => import('./vistas/consejos.js'),
@@ -79,7 +80,7 @@ function pintarCromo() {
     </div>`;
   const items = [['', 'inicio', u('Inicio', 'Home')], ['historia', 'historia', u('Historia', 'Story')], ['recetas', 'recetas', u('Recetas', 'Recipes')], ['consejos', 'consejos', u('Abuelo', 'Grandpa')], ['cotorreo', 'cotorreo', u('Cotorreo', 'Chat')], ['loteria', 'loteria', u('Lotería', 'Lotería')], ['hablar', 'hablar', u('Hablar', 'Speak')], ['biblia', 'biblia', u('Biblia', 'Bible')]];
   const ruta = rutaActual().base;
-  nav.innerHTML = items.map(([r, ic, tx]) => `<a href="#/${r}" ${(r === ruta || (r === 'consejos' && ruta === 'consejo') || (r === 'recetas' && (ruta === 'receta' || ruta === 'regiones' || ruta === 'pelicula')) || (r === 'historia' && (ruta === 'leccion' || ruta === 'prueba')) || (r === 'hablar' && ['platica', 'asi', 'reglas'].includes(ruta))) ? 'aria-current="page"' : ''}>${icono(ic)}<span>${tx}</span></a>`).join('');
+  nav.innerHTML = items.map(([r, ic, tx]) => `<a href="#/${r}" ${(r === ruta || (r === 'consejos' && ruta === 'consejo') || (r === 'recetas' && (ruta === 'receta' || ruta === 'regiones' || ruta === 'camino' || ruta === 'pelicula')) || (r === 'historia' && (ruta === 'leccion' || ruta === 'prueba')) || (r === 'hablar' && ['platica', 'asi', 'reglas'].includes(ruta))) ? 'aria-current="page"' : ''}>${icono(ic)}<span>${tx}</span></a>`).join('');
 }
 $('#encabezado').addEventListener('click', (e) => {
   if (e.target.closest('#btn-sonido')) { sonido.alternar(); versionPintada = ''; pintarCromo(); }
@@ -91,7 +92,9 @@ function rutaActual() {
   return { base: p[0] || '', args: p.slice(1) };
 }
 
+let navegacion = 0; // cuenta de navegaciones: si llega otra mientras una se carga o se monta, la vieja se descarta (y se limpia lo que montó)
 async function navegar() {
+  const mi = ++navegacion;
   const { base, args } = rutaActual();
   const S = estado();
   const libre = base === 'onboarding' || base === 'privacidad' || base === 'terminos';      // se pueden leer antes de aceptar
@@ -108,8 +111,12 @@ async function navegar() {
   main.innerHTML = '';
   try {
     const mod = await carga();
-    limpiar = (await mod.montar(main, { ruta: base, args })) || null;
+    if (mi !== navegacion) return;                       // ya se fue a otra pantalla: no se monta esta
+    const alSalir = (await mod.montar(main, { ruta: base, args })) || null;
+    if (mi !== navegacion) { if (typeof alSalir === 'function') { try { alSalir(); } catch { /* ya no existe */ } } return; } // se montó tarde: se deshace y no pisa la limpieza de la vigente
+    limpiar = alSalir;
   } catch (e) {
+    if (mi !== navegacion) return;
     if (e instanceof SinDescargar) main.innerHTML = vistaSinDescargar(e.paquete);
     else { console.error(e); main.innerHTML = `<div class="vacio">${pj('granma', 'pensando')}<h1>${u('Ay, mijo…', 'Oh dear…')}</h1><p>${u('Algo no salió bien. Intenta de nuevo.', 'Something went wrong. Please try again.')}</p><a class="btn" href="#/">${u('Ir al inicio', 'Go home')}</a></div>`; }
   }

@@ -1,0 +1,630 @@
+[
+  {
+    "id": "guadalajara",
+    "intro": {
+      "es": "Mijo, mi primer viaje largo fue a Guadalajara, y todavía me acuerdo del olor de la torta bañada en salsa. Allá suena el mariachi en las plazas y la gente te invita a probar de todo. Ven, camina conmigo.",
+      "en": "Dear, my first long trip was to Guadalajara, and I still remember the smell of that sandwich bathed in sauce. Mariachis play in the plazas there and people invite you to taste everything. Come walk with me."
+    },
+    "dato": {
+      "es": "El Hospicio Cabañas, en Guadalajara, es Patrimonio Mundial de la UNESCO desde 1997 y guarda grandes murales pintados en sus paredes.",
+      "en": "The Hospicio Cabañas in Guadalajara has been a UNESCO World Heritage site since 1997 and holds huge murals painted on its walls."
+    },
+    "comer": [
+      {
+        "id": "torta-ahogada",
+        "nombre": { "es": "Torta ahogada", "en": "Torta ahogada (sauce-soaked sandwich)" },
+        "receta": "torta-ahogada",
+        "que": {
+          "es": "Pan birote relleno de carnitas, bañado en salsa de jitomate y con salsa picante para quien quiera.",
+          "en": "A birote roll filled with carnitas, bathed in tomato sauce, with a spicy sauce for anyone who wants it."
+        },
+        "emoji": "🥪"
+      },
+      {
+        "id": "carne-en-su-jugo",
+        "nombre": { "es": "Carne en su jugo", "en": "Carne en su jugo (beef in its broth)" },
+        "receta": "carne-en-su-jugo",
+        "que": {
+          "es": "Trocitos de carne de res en su caldo, con frijoles y tocino; se sirve con cebolla, cilantro y limón.",
+          "en": "Little pieces of beef in their broth, with beans and bacon, served with onion, cilantro and lime."
+        },
+        "emoji": "🥣"
+      },
+      {
+        "id": "jericalla",
+        "nombre": { "es": "Jericalla", "en": "Jericalla (Guadalajara baked custard)" },
+        "receta": "jericalla",
+        "que": {
+          "es": "Postre suave de leche, huevo y canela, con la parte de arriba dorada.",
+          "en": "A soft dessert of milk, egg and cinnamon, golden on top."
+        },
+        "emoji": "🍮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tapatío",
+        "sig": {
+          "es": "Persona de Guadalajara, o algo que viene de allá.",
+          "en": "A person from Guadalajara, or something from there."
+        },
+        "uso": {
+          "es": "Así se le dice con cariño a la gente de Guadalajara; también se usa para su música, su comida y sus costumbres.",
+          "en": "A fond name for the people of Guadalajara; it is also used for its music, food and customs."
+        },
+        "ejemplo": {
+          "es": "Conocí a un músico tapatío muy simpático.",
+          "en": "I met a very friendly musician from Guadalajara."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "birote",
+        "sig": {
+          "es": "Pan salado de corteza crujiente, parecido al bolillo; con él se hace la torta ahogada.",
+          "en": "A salty roll with a crunchy crust, like a bolillo; the torta ahogada is made with it."
+        },
+        "uso": {
+          "es": "Se dice en Guadalajara y en Jalisco; en otros lugares del país a un pan parecido le dicen bolillo.",
+          "en": "Said in Guadalajara and Jalisco; in other parts of the country a similar roll is called bolillo."
+        },
+        "ejemplo": {
+          "es": "Dame un birote para hacer mi torta.",
+          "en": "Give me a birote to make my sandwich."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "mariachi",
+        "sig": {
+          "es": "Grupo de músicos con violines, trompetas y guitarras, vestidos con traje de charro.",
+          "en": "A band of musicians with violins, trumpets and guitars, dressed in charro suits."
+        },
+        "uso": {
+          "es": "La música nació en el occidente de México y hoy se toca en fiestas, plazas y serenatas por todo el país.",
+          "en": "The music began in western Mexico and is now played at parties, plazas and serenades all over the country."
+        },
+        "ejemplo": {
+          "es": "En la plaza, el mariachi tocó una canción para mi abuelita.",
+          "en": "In the plaza, the mariachi played a song for my grandma."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "barranca-de-huentitan",
+        "nombre": { "es": "Barranca de Huentitán", "en": "Barranca de Huentitán (Huentitán Canyon)" },
+        "tipo": "barranca",
+        "desc": {
+          "es": "Un cañón de cientos de metros de hondo, tallado por el río Santiago, junto a Guadalajara.",
+          "en": "A canyon hundreds of meters deep, carved by the Santiago River, right next to Guadalajara."
+        },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "bosque-la-primavera",
+        "nombre": { "es": "Bosque La Primavera (Área de Protección de Flora y Fauna)", "en": "La Primavera Forest (Flora and Fauna Protection Area)" },
+        "tipo": "bosque",
+        "desc": {
+          "es": "Bosque de pinos y encinos al poniente de la ciudad, sobre una antigua región volcánica, con senderos para caminar.",
+          "en": "A forest of pines and oaks just west of the city, on an old volcanic region, with trails for walking."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "lago-de-chapala",
+        "nombre": { "es": "Lago de Chapala", "en": "Lake Chapala" },
+        "tipo": "lago",
+        "desc": {
+          "es": "El lago de agua dulce más grande de México, a unos 45 kilómetros de Guadalajara; llegan garzas y pelícanos.",
+          "en": "Mexico's largest freshwater lake, about 45 kilometers from Guadalajara; egrets and pelicans stop here."
+        },
+        "emoji": "🛶"
+      }
+    ]
+  },
+  {
+    "id": "michoacan",
+    "intro": {
+      "es": "Mijo, a Pátzcuaro se llega entre cerros, junto a un lago con islas. En los bosques de Michoacán pasan el invierno las mariposas monarca, y en la región viven los purépechas, con su idioma y sus canciones. Anda, que aquí todo invita a caminar despacio.",
+      "en": "Dear, you reach Pátzcuaro among hills, beside a lake with islands. In the forests of Michoacán the monarch butterflies spend the winter, and in the region live the Purépecha people, with their language and their songs. Come on, everything here invites you to walk slowly."
+    },
+    "dato": {
+      "es": "El refugio de la mariposa monarca, en los bosques de Michoacán y del Estado de México, es Patrimonio Mundial de la UNESCO desde 2008.",
+      "en": "The monarch butterfly refuge in the forests of Michoacán and the State of Mexico has been a UNESCO World Heritage site since 2008."
+    },
+    "comer": [
+      {
+        "id": "sopa-tarasca",
+        "nombre": { "es": "Sopa tarasca", "en": "Sopa tarasca (Tarascan soup)" },
+        "receta": null,
+        "que": {
+          "es": "Sopa cremosa de frijol con jitomate, con tiras de tortilla, crema, queso y chile pasilla frito.",
+          "en": "Creamy bean and tomato soup topped with tortilla strips, cream, cheese and fried pasilla chile."
+        },
+        "emoji": "🥣"
+      },
+      {
+        "id": "uchepos",
+        "nombre": { "es": "Uchepos", "en": "Uchepos (fresh corn tamales)" },
+        "receta": null,
+        "que": {
+          "es": "Tamales suaves y un poco dulces, hechos con maíz tierno, típicos de Michoacán.",
+          "en": "Soft, slightly sweet tamales made with fresh young corn, typical of Michoacán."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "carnitas-michoacanas",
+        "nombre": { "es": "Carnitas michoacanas", "en": "Michoacán carnitas" },
+        "receta": null,
+        "que": {
+          "es": "Cerdo cocido despacio en manteca hasta quedar suave y dorado; es un platillo clásico de Michoacán.",
+          "en": "Pork cooked slowly in lard until soft and golden; a classic dish of Michoacán."
+        },
+        "emoji": "🐖"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "michoacano",
+        "sig": {
+          "es": "Persona de Michoacán, o algo que viene de ese estado.",
+          "en": "A person from Michoacán, or something from that state."
+        },
+        "uso": {
+          "es": "Es el nombre de la gente de Michoacán; también se usa para su comida, su música y sus costumbres.",
+          "en": "The name for the people of Michoacán; it is also used for its food, music and customs."
+        },
+        "ejemplo": {
+          "es": "Mi vecino michoacano es muy buen cantante.",
+          "en": "My neighbor from Michoacán is a very good singer."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "corunda",
+        "sig": {
+          "es": "Tamal de masa de maíz, doblado en forma de triángulo y envuelto en hojas largas de la mata de maíz.",
+          "en": "A corn dough tamal folded into a triangle and wrapped in long leaves from the corn plant."
+        },
+        "uso": {
+          "es": "Es muy común en Michoacán; la palabra viene del purépecha, el idioma de los purépechas.",
+          "en": "Very common in Michoacán; the word comes from Purépecha, the language of the Purépecha people."
+        },
+        "ejemplo": {
+          "es": "Para la cena comimos corundas con salsa.",
+          "en": "For dinner we ate corundas with salsa."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pirekua",
+        "sig": {
+          "es": "Canción tradicional del pueblo purépecha, que se canta casi siempre en purépecha.",
+          "en": "A traditional song of the Purépecha people, usually sung in the Purépecha language."
+        },
+        "uso": {
+          "es": "Se canta en comunidades de Michoacán; la UNESCO la reconoció como patrimonio cultural inmaterial en 2010.",
+          "en": "It is sung in communities of Michoacán; UNESCO recognized it as intangible cultural heritage in 2010."
+        },
+        "ejemplo": {
+          "es": "En la fiesta, una señora cantó una pirekua muy bonita.",
+          "en": "At the party, a lady sang a very pretty pirekua."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-mariposa-monarca",
+        "nombre": { "es": "Reserva de la Biosfera Mariposa Monarca", "en": "Monarch Butterfly Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Bosques de oyamel donde las mariposas monarca pasan el invierno, de octubre a marzo.",
+          "en": "Fir forests where monarch butterflies spend the winter, from October to March."
+        },
+        "emoji": "🦋"
+      },
+      {
+        "id": "lago-de-patzcuaro",
+        "nombre": { "es": "Lago de Pátzcuaro", "en": "Lake Pátzcuaro" },
+        "tipo": "lago",
+        "desc": {
+          "es": "Lago de montaña rodeado de cerros volcánicos, con varias islas, entre ellas Janitzio.",
+          "en": "A mountain lake ringed by volcanic hills, with several islands, including Janitzio."
+        },
+        "emoji": "🛶"
+      },
+      {
+        "id": "volcan-paricutin",
+        "nombre": { "es": "Volcán Paricutín", "en": "Paricutín Volcano" },
+        "tipo": "volcan",
+        "desc": {
+          "es": "Un volcán joven que nació en 1943 en un maizal; se sube a caballo y a pie, con guía.",
+          "en": "A young volcano that was born in 1943 in a cornfield; you climb it on horseback and on foot, with a guide."
+        },
+        "emoji": "🌋"
+      }
+    ]
+  },
+  {
+    "id": "cdmx",
+    "intro": {
+      "es": "Mijo, la capital es enorme y a veces parece muy apurada. Pero si caminas por el Zócalo y por Coyoacán, hasta el ruido se calma, y siempre hay un taco que te hace sonreír. Ven, yo te llevo.",
+      "en": "Dear, the capital is huge and sometimes it seems very rushed. But if you walk around the Zócalo and Coyoacán, even the noise calms down, and there is always a taco that makes you smile. Come, I will take you."
+    },
+    "dato": {
+      "es": "La Ciudad de México está a 2 240 metros de altura y se levantó sobre el antiguo lago de Texcoco.",
+      "en": "Mexico City sits 2,240 meters above sea level and grew over the old Lake Texcoco."
+    },
+    "comer": [
+      {
+        "id": "tacos-al-pastor",
+        "nombre": { "es": "Tacos al pastor", "en": "Tacos al pastor" },
+        "receta": "tacos-al-pastor",
+        "que": {
+          "es": "Cerdo marinado con chiles y piña, cortado del trompo y servido en tortillitas con cebolla y cilantro.",
+          "en": "Pork marinated with chiles and pineapple, sliced from the spit and served on little tortillas with onion and cilantro."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "esquites",
+        "nombre": { "es": "Esquites", "en": "Esquites (corn in a cup)" },
+        "receta": "esquites",
+        "que": {
+          "es": "Granos de maíz tierno cocidos con epazote y servidos en vasito con limón y chile.",
+          "en": "Tender corn kernels cooked with epazote and served in a cup with lime and chile."
+        },
+        "emoji": "🌽"
+      },
+      {
+        "id": "tlacoyos",
+        "nombre": { "es": "Tlacoyos", "en": "Tlacoyos (stuffed corn cakes)" },
+        "receta": null,
+        "que": {
+          "es": "Antojito ovalado de masa de maíz, relleno de frijol, haba o queso y dorado en el comal.",
+          "en": "An oval corn dough snack filled with beans, fava beans or cheese and toasted on the griddle."
+        },
+        "emoji": "🫓"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "capitalino",
+        "sig": {
+          "es": "Persona de la Ciudad de México, la capital del país.",
+          "en": "A person from Mexico City, the capital of the country."
+        },
+        "uso": {
+          "es": "Es el nombre formal de quienes viven o nacieron en la capital; se oye mucho en las noticias.",
+          "en": "The formal name for people who live in or were born in the capital; you hear it a lot in the news."
+        },
+        "ejemplo": {
+          "es": "Mi amigo capitalino me enseñó el centro de la ciudad.",
+          "en": "My friend from the capital showed me the center of the city."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pesero",
+        "sig": {
+          "es": "Microbús o camioneta de transporte público que sigue una ruta fija.",
+          "en": "A public minibus or van that follows a set route."
+        },
+        "uso": {
+          "es": "Se dice en la Ciudad de México; el nombre viene de «peso», lo que costaba el pasaje al principio.",
+          "en": "Said in Mexico City; the name comes from «peso», what the fare first cost."
+        },
+        "ejemplo": {
+          "es": "Tomé un pesero para llegar al mercado.",
+          "en": "I took a pesero to get to the market."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "tianguis",
+        "sig": {
+          "es": "Mercado al aire libre que se pone en ciertos días de la semana.",
+          "en": "An open-air market that is set up on certain days of the week."
+        },
+        "uso": {
+          "es": "La palabra viene del náhuatl y se usa en casi todo México; ahí se vende fruta, verdura, ropa y comida.",
+          "en": "The word comes from Nahuatl and is used in most of Mexico; there they sell fruit, vegetables, clothes and food."
+        },
+        "ejemplo": {
+          "es": "Los sábados vamos al tianguis por frutas y verduras.",
+          "en": "On Saturdays we go to the tianguis for fruit and vegetables."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "desierto-de-los-leones",
+        "nombre": { "es": "Parque Nacional Desierto de los Leones", "en": "Desierto de los Leones National Park" },
+        "tipo": "bosque",
+        "desc": {
+          "es": "Bosque de pinos, oyameles y encinos dentro de la ciudad, con senderos para caminar y andar en bici.",
+          "en": "A forest of pines, firs and oaks inside the city, with trails for walking and cycling."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "volcan-ajusco",
+        "nombre": { "es": "Volcán Ajusco", "en": "Ajusco Volcano" },
+        "tipo": "volcan",
+        "desc": {
+          "es": "El punto más alto de la ciudad, a 3 930 metros; en invierno a veces cae nieve.",
+          "en": "The highest point in the city, at 3,930 meters; in winter it sometimes snows."
+        },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "lagunas-de-zempoala",
+        "nombre": { "es": "Parque Nacional Lagunas de Zempoala", "en": "Lagunas de Zempoala National Park" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Lagunas rodeadas de bosque de pinos, oyameles y encinos, a unos 50 kilómetros de la capital.",
+          "en": "Lagoons surrounded by pine, fir and oak forest, about 50 kilometers from the capital."
+        },
+        "emoji": "🏞️"
+      }
+    ]
+  },
+  {
+    "id": "hidalgo",
+    "intro": {
+      "es": "Mijo, en Hidalgo hay columnas de roca que parecen hechas con regla y escuadra, y unos pastes calientitos que nos dejaron los mineros de Inglaterra. Es tierra de montañas, de barrancas y de gente amable. Vámonos, que hay mucho que probar y que mirar.",
+      "en": "Dear, in Hidalgo there are rock columns that look made with a ruler and a square, and hot little pastes that the miners from England left us. It is a land of mountains, canyons and kind people. Let's go, there is a lot to taste and to see."
+    },
+    "dato": {
+      "es": "Desde 1824, una compañía contrató a mineros de Cornualles, en Inglaterra, para trabajar en Pachuca y Real del Monte; ellos trajeron la receta de los pastes.",
+      "en": "From 1824, a company hired miners from Cornwall, England, to work in Pachuca and Real del Monte; they brought the recipe for pastes."
+    },
+    "comer": [
+      {
+        "id": "barbacoa-de-borrego",
+        "nombre": { "es": "Barbacoa de borrego", "en": "Lamb barbacoa" },
+        "receta": "barbacoa-borrego-hidalgo",
+        "que": {
+          "es": "Borrego cocido en un horno de tierra con pencas de maguey; se come con su consomé caliente.",
+          "en": "Lamb cooked in an earth oven with maguey leaves; eaten with its hot broth."
+        },
+        "emoji": "🍖"
+      },
+      {
+        "id": "pastes",
+        "nombre": { "es": "Pastes", "en": "Pastes (Hidalgo pasties)" },
+        "receta": null,
+        "que": {
+          "es": "Empanadas de masa rellenas de carne, verduras o dulce; su receta llegó con los mineros de Cornualles.",
+          "en": "Dough pockets filled with meat, vegetables or sweets; the recipe came with the Cornish miners."
+        },
+        "emoji": "🥟"
+      },
+      {
+        "id": "mixiotes",
+        "nombre": { "es": "Mixiotes", "en": "Mixiotes (wrapped meat)" },
+        "receta": null,
+        "que": {
+          "es": "Carne con chiles envuelta en la piel de la penca del maguey, o en papel, y cocida despacio.",
+          "en": "Meat with chiles wrapped in maguey leaf skin, or in paper, and cooked slowly."
+        },
+        "emoji": "🥘"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "hidalguense",
+        "sig": {
+          "es": "Persona de Hidalgo, o algo que viene de ese estado.",
+          "en": "A person from Hidalgo, or something from that state."
+        },
+        "uso": {
+          "es": "Es el nombre de la gente de Hidalgo; también se usa para su comida, su música y sus costumbres.",
+          "en": "The name for the people of Hidalgo; it is also used for its food, music and customs."
+        },
+        "ejemplo": {
+          "es": "Mi compañera hidalguense nos invitó a probar pastes.",
+          "en": "My classmate from Hidalgo invited us to try pastes."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "Bella Airosa",
+        "sig": {
+          "es": "Apodo cariñoso de la ciudad de Pachuca.",
+          "en": "A fond nickname for the city of Pachuca."
+        },
+        "uso": {
+          "es": "Se oye en Hidalgo, en las noticias y en las pláticas de la gente, para hablar de Pachuca con cariño.",
+          "en": "You hear it in Hidalgo, in the news and in everyday chats, to talk about Pachuca fondly."
+        },
+        "ejemplo": {
+          "es": "Pasamos el fin de semana en Pachuca, la Bella Airosa.",
+          "en": "We spent the weekend in Pachuca, the Bella Airosa."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "otomí",
+        "sig": {
+          "es": "Pueblo originario que vive sobre todo en Hidalgo, el Estado de México y Querétaro; también es el nombre de su idioma.",
+          "en": "An Indigenous people who live mostly in Hidalgo, the State of Mexico and Querétaro; it is also the name of their language."
+        },
+        "uso": {
+          "es": "Es la palabra que usamos en español; en el Valle del Mezquital, en Hidalgo, ellos mismos se dicen hñähñu.",
+          "en": "It is the word we use in Spanish; in the Mezquital Valley, in Hidalgo, they call themselves hñähñu."
+        },
+        "ejemplo": {
+          "es": "Mi maestra nos enseñó unas palabras en otomí.",
+          "en": "My teacher taught us a few words in Otomí."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "prismas-basalticos",
+        "nombre": { "es": "Prismas Basálticos de Santa María Regla", "en": "Basaltic Prisms of Santa María Regla" },
+        "tipo": "formacion",
+        "desc": {
+          "es": "Columnas de roca de cinco o seis lados, formadas por lava enfriada, junto a cascadas en Huasca de Ocampo.",
+          "en": "Rock columns with five or six sides, formed by cooled lava, beside waterfalls near Huasca de Ocampo."
+        },
+        "emoji": "🪨"
+      },
+      {
+        "id": "parque-nacional-el-chico",
+        "nombre": { "es": "Parque Nacional El Chico", "en": "El Chico National Park" },
+        "tipo": "bosque",
+        "desc": {
+          "es": "Bosque de pinos, oyameles y cedros con grandes peñascos, como Las Ventanas, cerca de Mineral del Chico.",
+          "en": "A forest of pines, firs and cedars with great rock crags, like Las Ventanas, near Mineral del Chico."
+        },
+        "emoji": "🌲"
+      },
+      {
+        "id": "laguna-de-tecocomulco",
+        "nombre": {
+          "es": "Laguna de Tecocomulco",
+          "en": "Tecocomulco Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna de agua dulce del este de Hidalgo, protegida como humedal Ramsar; es lo que queda de los antiguos lagos del Valle de México.",
+          "en": "A freshwater lagoon in eastern Hidalgo, protected as a Ramsar wetland; it is what remains of the old lakes of the Valley of Mexico."
+        },
+        "emoji": "🦆"
+      }
+    ]
+  },
+  {
+    "id": "puebla",
+    "intro": {
+      "es": "Mijo, Puebla es una ciudad de calles de colores, iglesias de cantera y paredes con talavera. Desde ahí se ven los volcanes nevados, y la gente es tan amable que parece que te conoce de siempre. Ven, que un mole te espera.",
+      "en": "Dear, Puebla is a city of colorful streets, stone churches and walls covered with talavera tiles. From there you can see the snowy volcanoes, and people are so kind it feels like they have known you forever. Come, a mole is waiting for you."
+    },
+    "dato": {
+      "es": "El Centro Histórico de Puebla es Patrimonio Mundial de la UNESCO desde 1987.",
+      "en": "The Historic Center of Puebla has been a UNESCO World Heritage site since 1987."
+    },
+    "comer": [
+      {
+        "id": "mole-poblano",
+        "nombre": { "es": "Mole poblano", "en": "Mole poblano" },
+        "receta": "mole",
+        "que": {
+          "es": "Salsa oscura de chiles, especias y semillas, a veces con chocolate; se sirve sobre pollo o guajolote.",
+          "en": "A dark sauce of chiles, spices and seeds, sometimes with chocolate, served over chicken or turkey."
+        },
+        "emoji": "🥘"
+      },
+      {
+        "id": "cemitas",
+        "nombre": { "es": "Cemitas poblanas", "en": "Cemitas (Puebla sandwiches)" },
+        "receta": "cemitas",
+        "que": {
+          "es": "Torta de pan redondo con ajonjolí, con carne, quesillo, aguacate y chipotle.",
+          "en": "A sandwich on a round sesame roll with meat, string cheese, avocado and chipotle."
+        },
+        "emoji": "🥪"
+      },
+      {
+        "id": "chalupas-poblanas",
+        "nombre": { "es": "Chalupas poblanas", "en": "Chalupas poblanas (little fried tortillas)" },
+        "receta": "chalupas-poblanas",
+        "que": {
+          "es": "Tortillitas pequeñas y gruesas, fritas, cubiertas con salsa roja o verde.",
+          "en": "Small, thick, fried little tortillas topped with red or green salsa."
+        },
+        "emoji": "🌶️"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "poblano",
+        "sig": {
+          "es": "Persona de Puebla, o algo que viene de allá.",
+          "en": "A person from Puebla, or something from there."
+        },
+        "uso": {
+          "es": "Es el nombre de la gente de Puebla; también se usa para platillos como el mole poblano.",
+          "en": "The name for people from Puebla; also used for dishes like mole poblano."
+        },
+        "ejemplo": {
+          "es": "Mi maestro poblano nos contó historias de su ciudad.",
+          "en": "My teacher from Puebla told us stories about his city."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pápalo",
+        "sig": {
+          "es": "Hierba de hojas verdes y sabor fuerte que se pone fresca en las cemitas y en las salsas.",
+          "en": "A green herb with a strong flavor, used fresh on cemitas and in salsas."
+        },
+        "uso": {
+          "es": "Se usa en Puebla y en otros lugares del centro del país; las hojitas se comen crudas.",
+          "en": "Used in Puebla and other parts of central Mexico; the little leaves are eaten raw."
+        },
+        "ejemplo": {
+          "es": "La cemita lleva aguacate y unas hojitas de pápalo.",
+          "en": "The cemita comes with avocado and a few little leaves of pápalo."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "talavera",
+        "sig": {
+          "es": "Cerámica de Puebla hecha y pintada a mano, con colores como azul y amarillo.",
+          "en": "Pottery from Puebla made and painted by hand, in colors like blue and yellow."
+        },
+        "uso": {
+          "es": "Es el nombre de la loza y de los azulejos poblanos; la tradición viene de Talavera, un lugar de España.",
+          "en": "The name for Puebla's dishes and tiles; the tradition comes from Talavera, a place in Spain."
+        },
+        "ejemplo": {
+          "es": "En la cocina tenemos un plato de talavera muy bonito.",
+          "en": "In our kitchen we have a very pretty talavera plate."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-izta-popo",
+        "nombre": { "es": "Parque Nacional Iztaccíhuatl-Popocatépetl", "en": "Iztaccíhuatl–Popocatépetl National Park" },
+        "tipo": "volcan",
+        "desc": {
+          "es": "Dos grandes volcanes con nieve y bosques; el Popocatépetl está activo y se mira desde lejos, a unos 40 km de la ciudad de Puebla.",
+          "en": "Two great volcanoes with snow and forests; Popocatépetl is active and is watched from afar, about 40 km from the city of Puebla."
+        },
+        "emoji": "🌋"
+      },
+      {
+        "id": "laguna-de-alchichica",
+        "nombre": { "es": "Laguna de Alchichica", "en": "Lake Alchichica" },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna redonda en el cráter de un antiguo volcán, de agua salada y muy honda, en el oriente del estado.",
+          "en": "A round lake in the crater of an old volcano, with salty, very deep water, in the east of the state."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "cascada-las-brisas",
+        "nombre": { "es": "Cascada Las Brisas", "en": "Las Brisas Waterfall" },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Cascada entre selva y cafetales, cerca de Cuetzalan, en la Sierra Norte de Puebla.",
+          "en": "A waterfall among jungle and coffee plantations, near Cuetzalan, in the Sierra Norte of Puebla."
+        },
+        "emoji": "💦"
+      }
+    ]
+  }
+]

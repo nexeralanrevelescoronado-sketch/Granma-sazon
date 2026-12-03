@@ -1,0 +1,408 @@
+[
+  {
+    "id": "saltillo",
+    "intro": {
+      "es": "Mijo, Saltillo se fundó en 1577 y hoy es la capital de Coahuila, con sierras alrededor. Aquí se tejen sarapes de muchos colores y las casas lucen su loseta de barro. Camina por el centro y luego me cuentas qué te gustó.",
+      "en": "Dear, Saltillo was founded in 1577 and is now the capital of Coahuila, with mountains all around. Here people weave many-colored sarapes and houses show off their clay tile. Stroll through downtown and then tell me what you liked."
+    },
+    "dato": {
+      "es": "A Saltillo se le conoce como «la Atenas del Norte» por su tradición de estudio y de cultura.",
+      "en": "Saltillo is known as «the Athens of the North» for its tradition of study and culture."
+    },
+    "comer": [
+      {
+        "id": "cabrito-al-pastor-saltillo",
+        "nombre": { "es": "Cabrito al pastor", "en": "Cabrito al pastor (roast kid goat)" },
+        "receta": null,
+        "que": { "es": "Cabrito abierto y asado despacio sobre brasas de carbón, hasta quedar jugoso.", "en": "Young goat opened flat and roasted slowly over charcoal until juicy." },
+        "emoji": "🍖"
+      },
+      {
+        "id": "empanadas-de-piloncillo-saltillo",
+        "nombre": { "es": "Empanadas de piloncillo y nuez", "en": "Piloncillo and pecan turnovers" },
+        "receta": null,
+        "que": { "es": "Empanadas dulces rellenas de nuez con piloncillo, que es azúcar morena de caña.", "en": "Sweet turnovers filled with pecans and piloncillo, a brown cane sugar." },
+        "emoji": "🥟"
+      },
+      {
+        "id": "chorreadas-saltillo",
+        "nombre": { "es": "Chorreadas", "en": "Chorreadas (piloncillo-topped bread)" },
+        "receta": null,
+        "que": { "es": "Pan dulce tradicional de Saltillo, con una capa de piloncillo encima, ideal con el café.", "en": "A traditional sweet bread from Saltillo with a piloncillo topping, lovely with coffee." },
+        "emoji": "🍞"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "saltillense",
+        "sig": { "es": "Persona de Saltillo, Coahuila.", "en": "A person from Saltillo, Coahuila." },
+        "uso": { "es": "Se usa para hombres y mujeres por igual: «un saltillense», «una saltillense».", "en": "It is used for men and women alike: «un saltillense», «una saltillense»." },
+        "ejemplo": { "es": "Mi maestra saltillense nos enseñó a tejer.", "en": "My teacher from Saltillo taught us to weave." },
+        "alcance": "local"
+      },
+      {
+        "frase": "chorreada",
+        "sig": { "es": "Pan dulce tradicional de Saltillo y Ramos Arizpe.", "en": "A traditional sweet bread from Saltillo and Ramos Arizpe." },
+        "uso": { "es": "Se pide en las panaderías de la región, sobre todo para acompañar el café.", "en": "It is asked for in the region's bakeries, mostly to go with coffee." },
+        "ejemplo": { "es": "Con el café nos comimos una chorreada.", "en": "With our coffee we ate a chorreada." },
+        "alcance": "local"
+      },
+      {
+        "frase": "sarape",
+        "sig": { "es": "Cobija de lana de colores, que se usa de abrigo o de adorno.", "en": "A colorful wool blanket used as a wrap or as decoration." },
+        "uso": { "es": "Se oye en todo México; el sarape de Saltillo es de los más conocidos.", "en": "It is heard all over Mexico; the Saltillo sarape is one of the best known." },
+        "ejemplo": { "es": "Compré un sarape de muchos colores.", "en": "I bought a sarape of many colors." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "canon-de-san-lorenzo",
+        "nombre": { "es": "Cañón de San Lorenzo", "en": "San Lorenzo Canyon" },
+        "tipo": "canon",
+        "desc": { "es": "Cañón al sur de la ciudad, dentro de la Sierra de Zapalinamé, con paredes de roca para caminar, escalar y mirar aves.", "en": "A canyon south of the city, inside the Sierra de Zapalinamé, with rock walls for hiking, climbing and bird watching." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "serrania-de-zapaliname",
+        "nombre": { "es": "Serranía de Zapalinamé", "en": "Zapalinamé Mountains" },
+        "tipo": "sierra",
+        "desc": { "es": "Sierra protegida junto a Saltillo, con bosque de pino y encino arriba; de ahí viene agua para la ciudad.", "en": "A protected range beside Saltillo, with pine and oak forest up high; water for the city comes from there." },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "sierra-de-arteaga",
+        "nombre": {
+          "es": "Sierra de Arteaga",
+          "en": "Arteaga Mountains"
+        },
+        "tipo": "sierra",
+        "desc": {
+          "es": "Montañas de la Sierra Madre Oriental alrededor de Arteaga, a unos 14 km de Saltillo, con bosque de pino; allí queda el cerro El Coahuilón.",
+          "en": "Sierra Madre Oriental mountains around Arteaga, about 14 km from Saltillo, with pine forest; Cerro El Coahuilón rises there."
+        },
+        "emoji": "🌲"
+      }
+    ]
+  },
+  {
+    "id": "bustamante",
+    "intro": {
+      "es": "Mijo, Bustamante es un valle verde donde familias tlaxcaltecas fundaron un pueblo en 1686. Le dicen «el Jardín de Nuevo León», y cerca tiene grutas, cañones y sierra. Y ojo: es famoso por su pan, ven con hambre.",
+      "en": "Dear, Bustamante is a green valley where Tlaxcalan families founded a town in 1686. It is called «the Garden of Nuevo León», and nearby it has caves, canyons and mountains. And mind you, it is famous for its bread, so come hungry."
+    },
+    "dato": {
+      "es": "Bustamante es Pueblo Mágico desde 2018 y fue fundado por familias tlaxcaltecas en 1686.",
+      "en": "Bustamante has been a Magical Town since 2018 and was founded by Tlaxcalan families in 1686."
+    },
+    "comer": [
+      {
+        "id": "semitas-de-anis-bustamante",
+        "nombre": { "es": "Semitas de anís", "en": "Anise semitas (sweet bread)" },
+        "receta": null,
+        "que": { "es": "Pan dulce de harina con semillas de anís, de sabor suave, de las panaderías del pueblo.", "en": "Sweet wheat bread with anise seeds and a gentle flavor, from the town's bakeries." },
+        "emoji": "🍞"
+      },
+      {
+        "id": "empanadas-de-nuez-bustamante",
+        "nombre": { "es": "Empanadas de nuez con cajeta", "en": "Pecan and cajeta turnovers" },
+        "receta": null,
+        "que": { "es": "Empanadas rellenas de nuez con cajeta, una crema dulce de leche de cabra.", "en": "Turnovers filled with pecans and cajeta, a sweet goat's-milk caramel." },
+        "emoji": "🥟"
+      },
+      {
+        "id": "cabrito-bustamante",
+        "nombre": { "es": "Cabrito asado", "en": "Roast kid goat" },
+        "receta": null,
+        "que": { "es": "Cabrito asado despacio sobre brasas, un platillo muy norteño que se come en familia.", "en": "Young goat roasted slowly over embers, a very northern dish eaten with family." },
+        "emoji": "🍖"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "semita",
+        "sig": { "es": "Pan dulce de harina, a veces con anís.", "en": "A sweet wheat bread, sometimes with anise." },
+        "uso": { "es": "Se oye en el noreste de México, sobre todo en las panaderías de pueblo.", "en": "It is heard in northeastern Mexico, mostly in small-town bakeries." },
+        "ejemplo": { "es": "Mi abuela me guardó una semita calientita.", "en": "My grandma saved me a semita fresh from the oven." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "hojarasca",
+        "sig": { "es": "Galleta de mantequilla, dorada y tan suave que se deshace.", "en": "A golden butter cookie so tender it crumbles." },
+        "uso": { "es": "Se pide en las panaderías del norte, junto con otras galletas y pan dulce.", "en": "It is asked for in northern bakeries, along with other cookies and sweet bread." },
+        "ejemplo": { "es": "Para la merienda queremos una hojarasca.", "en": "For our snack we would like a hojarasca." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "tlaxcalteca",
+        "sig": { "es": "Persona o cosa de Tlaxcala; así se llamaban las familias que fundaron el pueblo.", "en": "A person or thing from Tlaxcala; that is what the founding families were called." },
+        "uso": { "es": "Se dice en todo México; en Bustamante recuerda a sus fundadores.", "en": "It is said all over Mexico; in Bustamante it recalls the town's founders." },
+        "ejemplo": { "es": "Los fundadores del pueblo eran de origen tlaxcalteca.", "en": "The town's founders were of Tlaxcalan origin." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "grutas-de-bustamante",
+        "nombre": { "es": "Grutas de Bustamante", "en": "Bustamante Caves" },
+        "tipo": "cueva",
+        "desc": { "es": "Cuevas en la Sierra de Gomas, cerca del pueblo, para ver las formaciones de roca.", "en": "Caves in the Sierra de Gomas, near the town, to see the rock formations." },
+        "emoji": "🕳️"
+      },
+      {
+        "id": "canon-ojo-de-agua-bustamante",
+        "nombre": { "es": "Cañón Ojo de Agua", "en": "Ojo de Agua Canyon" },
+        "tipo": "canon",
+        "desc": { "es": "Cañón con agua clara cerca del pueblo, para caminar; el parque cobra una pequeña entrada.", "en": "A canyon with clear water near the town, for walking; the park charges a small entrance fee." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "sierra-de-gomas",
+        "nombre": { "es": "Sierra de Gomas", "en": "Sierra de Gomas" },
+        "tipo": "sierra",
+        "desc": { "es": "Sierra al oeste del pueblo, con un pico llamado Cabeza de León que se ve desde el valle.", "en": "A mountain range west of town, with a peak called Cabeza de León that can be seen from the valley." },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "tula",
+    "intro": {
+      "es": "Mijo, Tula se fundó en 1617 y casi siempre se le tiene por la ciudad más antigua de Tamaulipas. Es Pueblo Mágico desde 2011, con calles de colores entre las sierras. Pasa a la plaza y prueba una nieve de fruto del desierto.",
+      "en": "Dear, Tula was founded in 1617 and is usually considered the oldest city in Tamaulipas. It has been a Magical Town since 2011, with colorful streets among the mountains. Stop by the plaza and try an ice cream made from a desert fruit."
+    },
+    "dato": {
+      "es": "Tula, fundada en 1617, suele considerarse la ciudad más antigua del estado de Tamaulipas.",
+      "en": "Tula, founded in 1617, is usually considered the oldest city in the state of Tamaulipas."
+    },
+    "comer": [
+      {
+        "id": "enchiladas-tultecas-tula",
+        "nombre": { "es": "Enchiladas tultecas", "en": "Tula-style enchiladas (enchiladas tultecas)" },
+        "receta": null,
+        "que": { "es": "Tortillas bañadas en salsa y servidas calientes; son el platillo más conocido de Tula.", "en": "Tortillas covered in sauce and served hot; they are Tula's best-known dish." },
+        "emoji": "🌮"
+      },
+      {
+        "id": "nieve-de-garambullo-tula",
+        "nombre": { "es": "Nieve de garambullo", "en": "Garambullo ice cream" },
+        "receta": null,
+        "que": { "es": "Helado artesanal hecho con el fruto del garambullo, un cactus del desierto.", "en": "Handmade ice cream made from the fruit of the garambullo, a desert cactus." },
+        "emoji": "🍨"
+      },
+      {
+        "id": "gorditas-huastecas-tula",
+        "nombre": { "es": "Gorditas huastecas", "en": "Huastecan gorditas" },
+        "receta": null,
+        "que": { "es": "Gorditas de masa rellenas de guisos caseros, como picadillo, nopales o asado de puerco.", "en": "Masa gorditas filled with homemade stews such as picadillo, nopales or roast pork." },
+        "emoji": "🫓"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tulteco",
+        "sig": { "es": "De Tula, Tamaulipas; así se dice en «sabores tultecos».", "en": "From Tula, Tamaulipas; that is how it is said in «sabores tultecos» (Tula flavors)." },
+        "uso": { "es": "Se oye en frases como «enchiladas tultecas», el platillo más famoso del pueblo.", "en": "It is heard in phrases like «enchiladas tultecas», the town's most famous dish." },
+        "ejemplo": { "es": "Los sabores tultecos incluyen unas enchiladas muy ricas.", "en": "Tula flavors, or sabores tultecos, include some very tasty enchiladas." },
+        "alcance": "local"
+      },
+      {
+        "frase": "cuera tamaulipeca",
+        "sig": { "es": "Chaleco o chaqueta de cuero, prenda típica de Tamaulipas.", "en": "A leather vest or jacket, a typical garment of Tamaulipas." },
+        "uso": { "es": "Se nombra en las fiestas y los desfiles del estado, donde la gente la luce.", "en": "It is named at the state's festivals and parades, where people wear it proudly." },
+        "ejemplo": { "es": "Mi tío se puso su cuera tamaulipeca para el desfile.", "en": "My uncle put on his leather vest for the parade." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "garambullo",
+        "sig": { "es": "Cactus de fruto pequeño y dulce, con el que se hacen nieves.", "en": "A cactus with small, sweet fruit, used to make ice cream." },
+        "uso": { "es": "Se oye en el centro y norte del país, donde crece en terrenos secos.", "en": "It is heard in central and northern Mexico, where it grows on dry land." },
+        "ejemplo": { "es": "En la plaza pedí una nieve de garambullo.", "en": "In the plaza I ordered a garambullo ice cream." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-de-la-biosfera-el-cielo",
+        "nombre": { "es": "Reserva de la Biosfera El Cielo", "en": "El Cielo Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Reserva de la Sierra Madre Oriental con bosque de niebla, el más norteño de México; está en el mismo estado, a varias horas de Tula.", "en": "A Sierra Madre Oriental reserve with cloud forest, the northernmost in Mexico; it is in the same state, several hours from Tula." },
+        "emoji": "🌳"
+      },
+      {
+        "id": "presa-vicente-guerrero",
+        "nombre": { "es": "Presa Vicente Guerrero", "en": "Vicente Guerrero Dam" },
+        "tipo": "presa",
+        "desc": { "es": "Gran presa en Padilla, Tamaulipas, en el mismo estado, a varias horas de Tula.", "en": "A large reservoir in Padilla, Tamaulipas, in the same state, several hours from Tula." },
+        "emoji": "🎣"
+      },
+      {
+        "id": "canon-de-la-peregrina",
+        "nombre": { "es": "Cañón de la Peregrina", "en": "La Peregrina Canyon" },
+        "tipo": "canon",
+        "desc": { "es": "Cañón de la Sierra Madre Oriental, buen lugar para caminar y mirar aves; está en el mismo estado, a varias horas de Tula.", "en": "A Sierra Madre Oriental canyon, a good place to hike and watch birds; it is in the same state, several hours from Tula." },
+        "emoji": "🏞️"
+      }
+    ]
+  },
+  {
+    "id": "linares",
+    "intro": {
+      "es": "Mijo, Linares es Pueblo Mágico de Nuevo León desde 2015 y es famoso por sus glorias. Son dulces de leche con nuez, que la gente se lleva a casa para compartir. Pasa a probar una y me dices si no es pura ternura.",
+      "en": "Dear, Linares has been a Magical Town in Nuevo León since 2015 and is famous for its glorias. They are milk and pecan candies that people take home to share. Stop by to try one and tell me if it isn't pure sweetness."
+    },
+    "dato": {
+      "es": "Linares se fundó en 1712 y lleva el nombre del duque de Linares, que entonces era virrey de Nueva España.",
+      "en": "Linares was founded in 1712 and is named after the Duke of Linares, who was then viceroy of New Spain."
+    },
+    "comer": [
+      {
+        "id": "glorias-de-linares",
+        "nombre": { "es": "Glorias de Linares", "en": "Linares glorias (milk and pecan candies)" },
+        "receta": "glorias-de-linares",
+        "que": { "es": "Dulces de leche cocida con nuez, cremosos por dentro y con sabor a caramelo.", "en": "Candies of cooked milk with pecans, creamy inside and tasting of caramel." },
+        "emoji": "🍬"
+      },
+      {
+        "id": "machacado-con-huevo-linares",
+        "nombre": { "es": "Machacado con huevo", "en": "Machacado with eggs" },
+        "receta": "machacado-con-huevo",
+        "que": { "es": "Carne seca desmenuzada, guisada con huevo, cebolla y chile, ideal para el desayuno.", "en": "Shredded dried beef cooked with egg, onion and chile, perfect for breakfast." },
+        "emoji": "🍳"
+      },
+      {
+        "id": "cabrito-linares",
+        "nombre": { "es": "Cabrito asado", "en": "Roast kid goat" },
+        "receta": null,
+        "que": { "es": "Cabrito asado despacio, uno de los platillos que más identifican a Nuevo León.", "en": "Slowly roasted young goat, one of the dishes that most identify Nuevo León." },
+        "emoji": "🍖"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "gloria",
+        "sig": { "es": "Dulce de leche cocida con nuez, típico de Linares.", "en": "A candy of cooked milk with pecans, typical of Linares." },
+        "uso": { "es": "En Nuevo León se dice «una gloria» o «unas glorias» y se regalan en cajitas.", "en": "In Nuevo León people say «una gloria» or «unas glorias» and give them in little boxes." },
+        "ejemplo": { "es": "Mi tía me trajo una gloria de Linares.", "en": "My aunt brought me a gloria from Linares." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "machacado",
+        "sig": { "es": "Carne seca desmenuzada que se guisa, casi siempre con huevo.", "en": "Shredded dried beef that is cooked, almost always with eggs." },
+        "uso": { "es": "Se oye en el norte y noreste de México, sobre todo a la hora del desayuno.", "en": "It is heard in northern and northeastern Mexico, especially at breakfast time." },
+        "ejemplo": { "es": "El domingo desayunamos machacado con tortillas.", "en": "On Sunday we had machacado with tortillas for breakfast." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "linarense",
+        "sig": { "es": "Persona o cosa de Linares, Nuevo León.", "en": "A person or thing from Linares, Nuevo León." },
+        "uso": { "es": "Se usa para hombres y mujeres: «un linarense», «una linarense».", "en": "It is used for men and women: «un linarense», «una linarense»." },
+        "ejemplo": { "es": "Mi compañero linarense nos regaló unos dulces.", "en": "My classmate from Linares gave us some candies." },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "presa-cerro-prieto",
+        "nombre": { "es": "Presa Cerro Prieto", "en": "Cerro Prieto Dam" },
+        "tipo": "presa",
+        "desc": { "es": "Presa en el valle del río Pablillo, cerca de Linares, rodeada de campo abierto.", "en": "A reservoir in the Pablillo River valley near Linares, surrounded by open country." },
+        "emoji": "💧"
+      },
+      {
+        "id": "cola-de-caballo",
+        "nombre": { "es": "Cascada Cola de Caballo", "en": "Cola de Caballo Waterfall" },
+        "tipo": "cascada",
+        "desc": { "es": "Cascada en forma de abanico, en Villa de Santiago, cerca de Monterrey, a un buen rato en carro desde Linares.", "en": "A fan-shaped waterfall in Villa de Santiago, near Monterrey, a good drive from Linares." },
+        "emoji": "💦"
+      },
+      {
+        "id": "parque-nacional-cumbres-de-monterrey-nl",
+        "nombre": { "es": "Parque Nacional Cumbres de Monterrey", "en": "Cumbres de Monterrey National Park" },
+        "tipo": "reserva",
+        "desc": { "es": "Parque de la Sierra Madre Oriental, decretado en 1939, con cascadas, cañones y senderos.", "en": "A Sierra Madre Oriental park, decreed in 1939, with waterfalls, canyons and trails." },
+        "emoji": "🌲"
+      }
+    ]
+  },
+  {
+    "id": "tampico",
+    "intro": {
+      "es": "Mijo, Tampico es un puerto sobre el río Pánuco, con edificios de colores. Su nombre viene del huasteco y quiere decir «lugar de nutrias», y a su gente le dicen «jaibas». Ven, caminamos por el centro y nos comemos una torta.",
+      "en": "Dear, Tampico is a port on the Pánuco River, with colorful buildings. Its name comes from Huastec and means «place of otters», and its people are nicknamed «jaibas» (crabs). Come, let's walk downtown and share a torta."
+    },
+    "dato": {
+      "es": "El nombre Tampico viene de una frase huasteca que significa «lugar de nutrias».",
+      "en": "The name Tampico comes from a Huastec phrase meaning «place of otters»."
+    },
+    "comer": [
+      {
+        "id": "torta-de-la-barda-tampico",
+        "nombre": { "es": "Torta de la barda", "en": "Torta de la barda (Tampico sandwich)" },
+        "receta": null,
+        "que": { "es": "Torta en pan francés con frijoles, chorizo, jamón, aguacate y más, nacida en el puerto.", "en": "A sandwich on pan francés with beans, chorizo, ham, avocado and more, born in the port." },
+        "emoji": "🥪"
+      },
+      {
+        "id": "carne-a-la-tampiquena-tampico",
+        "nombre": { "es": "Carne a la tampiqueña", "en": "Carne a la tampiqueña" },
+        "receta": null,
+        "que": { "es": "Filete delgado de res asado con frijoles y acompañamientos, que lleva el nombre del puerto.", "en": "A thin grilled beef steak with beans and sides, named after the port." },
+        "emoji": "🥩"
+      },
+      {
+        "id": "jaiba-tampico",
+        "nombre": { "es": "Platillos de jaiba", "en": "Crab dishes" },
+        "receta": null,
+        "que": { "es": "Jaiba, el cangrejo del puerto, guisada en caldos y otros platillos de mariscos.", "en": "Jaiba, the port's crab, cooked in broths and other seafood dishes." },
+        "emoji": "🦀"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tampiqueño",
+        "sig": { "es": "Persona de Tampico, Tamaulipas.", "en": "A person from Tampico, Tamaulipas." },
+        "uso": { "es": "Se dice «tampiqueño» para un hombre y «tampiqueña» para una mujer.", "en": "People say «tampiqueño» for a man and «tampiqueña» for a woman." },
+        "ejemplo": { "es": "Mi amigo tampiqueño nos invitó a comer.", "en": "My friend from Tampico invited us to eat." },
+        "alcance": "local"
+      },
+      {
+        "frase": "jaiba",
+        "sig": { "es": "Cangrejo; también apodo de la gente de Tampico.", "en": "A crab; also a nickname for the people of Tampico." },
+        "uso": { "es": "En el puerto se oye como apodo, y el equipo de futbol se llama «La Jaiba Brava».", "en": "In the port it is heard as a nickname, and the soccer team is called «La Jaiba Brava»." },
+        "ejemplo": { "es": "Vimos una jaiba caminando junto al muelle.", "en": "We saw a jaiba walking beside the dock." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "pan francés",
+        "sig": { "es": "Pan blanco de corteza dorada, parecido al bolillo, con el que se arman las tortas del puerto.", "en": "A white bread with a golden crust, similar to bolillo, used to make the port's tortas." },
+        "uso": { "es": "En Tampico se oye al pedir tortas, como la torta de la barda.", "en": "In Tampico it is heard when ordering tortas, like the torta de la barda." },
+        "ejemplo": { "es": "Quiero mi torta en pan francés, por favor.", "en": "I want my torta on pan francés, please." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "laguna-del-carpintero",
+        "nombre": { "es": "Laguna del Carpintero", "en": "Carpintero Lagoon" },
+        "tipo": "laguna",
+        "desc": { "es": "Laguna de agua salobre dentro de la ciudad, de unas 150 hectáreas, con caminos para pasear.", "en": "A brackish lagoon inside the city, about 150 hectares, with paths for strolling." },
+        "emoji": "🌿"
+      },
+      {
+        "id": "playa-miramar",
+        "nombre": { "es": "Playa Miramar", "en": "Miramar Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa de Ciudad Madero, junto a Tampico, de unos 2.5 kilómetros de arena, con malecón para pasear.", "en": "A beach in Ciudad Madero, next to Tampico, about 2.5 kilometers long, with a boardwalk for strolling." },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "laguna-del-champayan",
+        "nombre": { "es": "Laguna del Champayán", "en": "Champayán Lagoon" },
+        "tipo": "laguna",
+        "desc": { "es": "Laguna en Altamira, a unos 29 km de Tampico, para mirar aves y pasear en lancha.", "en": "A lagoon in Altamira, about 29 km from Tampico, for watching birds and boating." },
+        "emoji": "🦆"
+      }
+    ]
+  }
+]

@@ -1,0 +1,402 @@
+[
+  {
+    "id": "coatepec",
+    "intro": {
+      "es": "Mijo, Coatepec es un pueblito entre cerros donde huele a café recién hecho. Las calles son tranquilas, hay cafetales cerquita y flores por todos lados. Siéntate a tomar una taza conmigo y platicamos sin prisa.",
+      "en": "Dear, Coatepec is a little town among hills where it smells of freshly made coffee. The streets are calm, coffee farms are close by and there are flowers everywhere. Sit and have a cup with me, and we'll chat without any rush."
+    },
+    "dato": {
+      "es": "Coatepec es conocido como la Capital del Café y de las Orquídeas, y su centro está a unos 1,200 metros de altura.",
+      "en": "Coatepec is known as the Coffee and Orchid Capital, and its center sits about 1,200 meters above sea level."
+    },
+    "comer": [
+      {
+        "id": "cafe-de-coatepec",
+        "nombre": { "es": "Café de Coatepec", "en": "Coatepec coffee" },
+        "receta": null,
+        "que": { "es": "Café de la sierra cercana, tostado y molido, que se toma calientito por la tarde.", "en": "Coffee from the nearby hills, roasted and ground, served hot in the afternoon." },
+        "emoji": "☕"
+      },
+      {
+        "id": "tamales-canarios-coatepec",
+        "nombre": { "es": "Tamales canarios", "en": "Canarios tamales" },
+        "receta": null,
+        "que": { "es": "Tamalitos dulces de arroz envueltos en hoja de maíz, con piña, nuez y pasitas.", "en": "Little sweet rice tamales wrapped in corn husk, with pineapple, nuts and raisins." },
+        "emoji": "🫔"
+      },
+      {
+        "id": "mole-de-xico",
+        "nombre": { "es": "Mole de Xico", "en": "Xico mole" },
+        "receta": null,
+        "que": { "es": "Mole del pueblo vecino de Xico, más dulce que otros porque lleva mucha fruta.", "en": "Mole from the neighboring town of Xico, sweeter than others because it has lots of fruit." },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "coatepecano",
+        "sig": { "es": "Persona de Coatepec, Veracruz.", "en": "A person from Coatepec, Veracruz." },
+        "uso": { "es": "Se dice «coatepecano» para un hombre y «coatepecana» para una mujer.", "en": "People say «coatepecano» for a man and «coatepecana» for a woman." },
+        "ejemplo": { "es": "Mi amigo coatepecano nos invitó a su cafetal.", "en": "My friend from Coatepec invited us to his coffee farm." },
+        "alcance": "local"
+      },
+      {
+        "frase": "tamales canarios",
+        "sig": { "es": "Tamalitos dulces hechos con arroz, con fruta y nueces.", "en": "Little sweet tamales made with rice, fruit and nuts." },
+        "uso": { "es": "En Coatepec se piden en las panaderías y puestitos del centro, con un café.", "en": "In Coatepec people order them at the bakeries and little stands downtown, with a coffee." },
+        "ejemplo": { "es": "Con el café nos comimos unos tamales canarios.", "en": "With our coffee we ate some tamales canarios." },
+        "alcance": "local"
+      },
+      {
+        "frase": "cafetal",
+        "sig": { "es": "Terreno sembrado de matas de café.", "en": "A piece of land planted with coffee bushes." },
+        "uso": { "es": "Se usa en todo México, y en Coatepec se oye a diario porque hay muchos alrededor.", "en": "It is used all over Mexico, and in Coatepec you hear it daily because there are many around." },
+        "ejemplo": { "es": "Caminamos por el cafetal y olía riquísimo.", "en": "We walked through the coffee farm and it smelled wonderful." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascada-de-texolo",
+        "nombre": { "es": "Cascada de Texolo", "en": "Texolo Waterfall" },
+        "tipo": "cascada",
+        "desc": { "es": "Caída de unos 20 metros entre vegetación verde, a unos 3 km de Xico, un pueblito cerca de Coatepec.", "en": "A drop of about 20 meters amid green vegetation, about 3 km from Xico, a little town near Coatepec." },
+        "emoji": "💦"
+      },
+      {
+        "id": "cofre-de-perote",
+        "nombre": { "es": "Cofre de Perote", "en": "Cofre de Perote" },
+        "tipo": "volcan",
+        "desc": { "es": "Volcán de 4,220 metros dentro de un parque nacional; en invierno a veces se ve con nieve.", "en": "A 4,220-meter volcano inside a national park; in winter it is sometimes seen with snow." },
+        "emoji": "🌋"
+      },
+      {
+        "id": "pico-de-orizaba",
+        "nombre": { "es": "Pico de Orizaba", "en": "Pico de Orizaba" },
+        "tipo": "volcan",
+        "desc": { "es": "La montaña más alta de México, en el límite de Veracruz y Puebla, con glaciares en la cima.", "en": "Mexico's tallest mountain, on the Veracruz and Puebla border, with glaciers near the top." },
+        "emoji": "🏔️"
+      }
+    ]
+  },
+  {
+    "id": "tlacotalpan",
+    "intro": {
+      "es": "Mija, Tlacotalpan es un pueblo junto al río Papaloapan con casas pintadas de mil colores, portales con arcos y mucha música. A principios de febrero todo se llena de velas, flores y fandangos. Ven a pasear despacito.",
+      "en": "Sweetheart, Tlacotalpan is a town beside the Papaloapan River with houses painted a thousand colors, arched porches and lots of music. In early February everything fills with candles, flowers and fandangos. Come stroll slowly."
+    },
+    "dato": {
+      "es": "Tlacotalpan es Patrimonio Mundial de la UNESCO desde 1998, y Papaloapan significa «río de las mariposas» en náhuatl.",
+      "en": "Tlacotalpan has been a UNESCO World Heritage site since 1998, and Papaloapan means «river of the butterflies» in Nahuatl."
+    },
+    "comer": [
+      {
+        "id": "arroz-a-la-tumbada",
+        "nombre": { "es": "Arroz a la tumbada", "en": "Arroz a la tumbada" },
+        "receta": null,
+        "que": { "es": "Arroz caldoso con jitomate, ajo y mariscos, como camarones y almejas.", "en": "Soupy rice with tomato, garlic and seafood, such as shrimp and clams." },
+        "emoji": "🍚"
+      },
+      {
+        "id": "mojarra-del-papaloapan",
+        "nombre": { "es": "Mojarra del río", "en": "River mojarra" },
+        "receta": null,
+        "que": { "es": "Pescado de agua dulce del río que se cocina frito o asado y se come con limón.", "en": "A freshwater river fish cooked fried or grilled and eaten with lime." },
+        "emoji": "🐟"
+      },
+      {
+        "id": "acamayas-tlacotalpan",
+        "nombre": { "es": "Acamayas", "en": "Acamayas (river prawns)" },
+        "receta": null,
+        "que": { "es": "Crustáceos de río, parecidos a un camarón grande, que se pescan en la región.", "en": "River crustaceans, like a big shrimp, caught in the region." },
+        "emoji": "🦐"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tlacotalpeño",
+        "sig": { "es": "Persona de Tlacotalpan, Veracruz.", "en": "A person from Tlacotalpan, Veracruz." },
+        "uso": { "es": "Se dice «tlacotalpeño» para un hombre y «tlacotalpeña» para una mujer.", "en": "People say «tlacotalpeño» for a man and «tlacotalpeña» for a woman." },
+        "ejemplo": { "es": "Un vecino tlacotalpeño me enseñó a bailar.", "en": "A neighbor from Tlacotalpan taught me to dance." },
+        "alcance": "local"
+      },
+      {
+        "frase": "jaranero",
+        "sig": { "es": "Persona que toca la jarana, una guitarrita de la música veracruzana.", "en": "A person who plays the jarana, a small guitar of Veracruz music." },
+        "uso": { "es": "Se oye en las fiestas de Veracruz y, en febrero, en el encuentro de jaraneros de Tlacotalpan.", "en": "You hear it at Veracruz parties and, in February, at the jaraneros meeting in Tlacotalpan." },
+        "ejemplo": { "es": "Mi tío es jaranero y toca en todas las fiestas.", "en": "My uncle is a jaranero and plays at every party." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "fandango",
+        "sig": { "es": "Fiesta jarocha con música, versos y baile de zapateado.", "en": "A Veracruz party with music, verses and stomping dance." },
+        "uso": { "es": "Se usa en Veracruz para la fiesta en la que toda la gente baila y canta junta.", "en": "It is used in Veracruz for the party where everyone dances and sings together." },
+        "ejemplo": { "es": "Esta noche hay fandango en la plaza.", "en": "Tonight there is a fandango in the square." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "rio-papaloapan",
+        "nombre": { "es": "Río Papaloapan", "en": "Papaloapan River" },
+        "tipo": "rio",
+        "desc": { "es": "Río ancho de unos 354 km que pasa junto al pueblo; su nombre significa «río de las mariposas».", "en": "A wide river about 354 km long that runs beside the town; its name means «river of the butterflies»." },
+        "emoji": "🌊"
+      },
+      {
+        "id": "sistema-lagunar-de-alvarado",
+        "nombre": { "es": "Sistema Lagunar de Alvarado", "en": "Alvarado Lagoon System" },
+        "tipo": "humedal",
+        "desc": { "es": "Lagunas, manglares y pantanos donde llega el Papaloapan al mar; muchas aves lo visitan.", "en": "Lagoons, mangroves and wetlands where the Papaloapan meets the sea; many birds visit." },
+        "emoji": "🦆"
+      },
+      {
+        "id": "reserva-de-la-biosfera-los-tuxtlas",
+        "nombre": { "es": "Reserva de la Biosfera Los Tuxtlas", "en": "Los Tuxtlas Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Selva y sierra en el sur de Veracruz, protegidas como reserva de la biosfera, llenas de plantas y animales.", "en": "Rainforest and hills in southern Veracruz, protected as a biosphere reserve, full of plants and animals." },
+        "emoji": "🌿"
+      }
+    ]
+  },
+  {
+    "id": "catemaco",
+    "intro": {
+      "es": "Mijo, Catemaco es un pueblo a la orilla de un lago grande y tranquilo, rodeado de cerros verdes. Ahí se pesca, se pasea en lancha y se ven islitas con changuitos. Ven, que el aire de la selva te va a gustar.",
+      "en": "Dear, Catemaco is a town on the shore of a big, calm lake, surrounded by green hills. People fish there, ride boats and see little islands with monkeys. Come, you will love the jungle air."
+    },
+    "dato": {
+      "es": "El lago de Catemaco se formó cuando la lava del volcán San Martín Tuxtla tapó su orilla norte; mide unos 72 km².",
+      "en": "Lake Catemaco formed when lava from the San Martín Tuxtla volcano blocked its north end; it covers about 72 km²."
+    },
+    "comer": [
+      {
+        "id": "tegogolo",
+        "nombre": { "es": "Tegogolo", "en": "Tegogolo (lake snail)" },
+        "receta": null,
+        "que": { "es": "Caracol de agua dulce del lago que se cocina con jitomate, cebolla y chile, o se sirve con limón.", "en": "A freshwater snail from the lake cooked with tomato, onion and chile, or served with lime." },
+        "emoji": "🐌"
+      },
+      {
+        "id": "topotes-catemaco",
+        "nombre": { "es": "Topotes", "en": "Topotes (lake sardines)" },
+        "receta": null,
+        "que": { "es": "Pececitos parecidos a la sardina que se pescan en el lago y se comen fritos o ahumados.", "en": "Little sardine-like fish caught in the lake and eaten fried or smoked." },
+        "emoji": "🐟"
+      },
+      {
+        "id": "tilapia-del-lago",
+        "nombre": { "es": "Tilapia del lago", "en": "Lake tilapia" },
+        "receta": null,
+        "que": { "es": "Pescado de agua dulce que se pesca en el lago y se sirve frito o a la plancha con limón.", "en": "A freshwater fish caught in the lake and served fried or grilled with lime." },
+        "emoji": "🍽️"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tegogolo",
+        "sig": { "es": "Caracol de agua dulce del lago de Catemaco.", "en": "A freshwater snail from Lake Catemaco." },
+        "uso": { "es": "Así le dicen los pescadores y los cocineros de la región de Los Tuxtlas.", "en": "That is what fishers and cooks in the Los Tuxtlas region call it." },
+        "ejemplo": { "es": "Probé el tegogolo con limón y chile.", "en": "I tried the tegogolo with lime and chile." },
+        "alcance": "local"
+      },
+      {
+        "frase": "topote",
+        "sig": { "es": "Pez chiquito parecido a la sardina que vive en el lago.", "en": "A small sardine-like fish that lives in the lake." },
+        "uso": { "es": "Se oye entre pescadores y en los puestitos de la orilla del lago.", "en": "You hear it among fishers and at the little stands on the lakeshore." },
+        "ejemplo": { "es": "Los pescadores sacaron muchos topote en la red.", "en": "The fishers pulled many topote up in the net." },
+        "alcance": "local"
+      },
+      {
+        "frase": "tilapia",
+        "sig": { "es": "Pescado de agua dulce que se cría y se pesca en lagos y presas.", "en": "A freshwater fish raised and caught in lakes and reservoirs." },
+        "uso": { "es": "Se dice en todo México; en Catemaco es de lo que más se pesca.", "en": "It is said all over Mexico; in Catemaco it is among the most caught." },
+        "ejemplo": { "es": "Comimos tilapia frente al lago.", "en": "We ate tilapia in front of the lake." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "lago-de-catemaco",
+        "nombre": { "es": "Lago de Catemaco", "en": "Lake Catemaco" },
+        "tipo": "lago",
+        "desc": { "es": "Lago de origen volcánico con islas, garzas y paseos en lancha entre cerros verdes.", "en": "A lake of volcanic origin with islands, herons and boat rides among green hills." },
+        "emoji": "🛶"
+      },
+      {
+        "id": "isla-agaltepec",
+        "nombre": { "es": "Isla Agaltepec", "en": "Agaltepec Island" },
+        "tipo": "isla",
+        "desc": { "es": "Isla volcánica del lago donde viven monos que se ven desde la lancha.", "en": "A volcanic island in the lake where monkeys live that you can see from the boat." },
+        "emoji": "🐒"
+      },
+      {
+        "id": "salto-de-eyipantla",
+        "nombre": { "es": "Salto de Eyipantla", "en": "Eyipantla Falls" },
+        "tipo": "cascada",
+        "desc": { "es": "Cascada de unos 50 metros de alto y 40 de ancho, cerca de San Andrés Tuxtla.", "en": "A waterfall about 50 meters high and 40 wide, near San Andrés Tuxtla." },
+        "emoji": "💦"
+      }
+    ]
+  },
+  {
+    "id": "villahermosa",
+    "intro": {
+      "es": "Mija, Villahermosa es una ciudad verde y calurosa a la orilla del río Grijalva. Tabasco es tierra de cacao, ríos y lagunas, y ahí el chocolate es cosa de todos los días. Ven, que te invito una bebida bien fresca.",
+      "en": "Sweetheart, Villahermosa is a green, hot city on the banks of the Grijalva River. Tabasco is a land of cacao, rivers and lagoons, and chocolate is an everyday thing there. Come, I'll treat you to a nice cold drink."
+    },
+    "dato": {
+      "es": "Villahermosa nació a orillas del río Grijalva y en 1598 recibió el título de Villa Hermosa de San Juan Bautista.",
+      "en": "Villahermosa grew up on the banks of the Grijalva River and in 1598 received the title of Villa Hermosa de San Juan Bautista."
+    },
+    "comer": [
+      {
+        "id": "pejelagarto-asado",
+        "nombre": { "es": "Pejelagarto asado", "en": "Grilled pejelagarto (gar)" },
+        "receta": null,
+        "que": { "es": "Pez de río y laguna asado a las brasas, con salsa de chile, cebollín y limón.", "en": "A river and lagoon fish grilled over coals, with chile sauce, chives and lime." },
+        "emoji": "🐟"
+      },
+      {
+        "id": "pozol-de-cacao",
+        "nombre": { "es": "Pozol de cacao", "en": "Cacao pozol" },
+        "receta": null,
+        "que": { "es": "Bebida fría de maíz cocido y cacao molido, que se toma en jícara.", "en": "A cold drink of cooked corn and ground cacao, served in a gourd cup." },
+        "emoji": "🥤"
+      },
+      {
+        "id": "chocolate-tabasqueno",
+        "nombre": { "es": "Chocolate de Tabasco", "en": "Tabasco chocolate" },
+        "receta": "chocolate",
+        "que": { "es": "Bebida de cacao, el que se cultiva en Tabasco, que se toma caliente o bien fría.", "en": "A cacao drink, made with the cacao grown in Tabasco, served hot or ice cold." },
+        "emoji": "🍫"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "tabasqueño",
+        "sig": { "es": "Persona de Tabasco.", "en": "A person from Tabasco." },
+        "uso": { "es": "Se dice «tabasqueño» para un hombre y «tabasqueña» para una mujer.", "en": "People say «tabasqueño» for a man and «tabasqueña» for a woman." },
+        "ejemplo": { "es": "Mi vecino tabasqueño hace un chocolate delicioso.", "en": "My neighbor from Tabasco makes delicious chocolate." },
+        "alcance": "local"
+      },
+      {
+        "frase": "pejelagarto",
+        "sig": { "es": "Pez de río con hocico largo, típico de Tabasco.", "en": "A long-snouted river fish typical of Tabasco." },
+        "uso": { "es": "Es muy común en Tabasco, donde se pesca y se come asado.", "en": "It is very common in Tabasco, where it is caught and eaten grilled." },
+        "ejemplo": { "es": "En Villahermosa probé el pejelagarto asado.", "en": "In Villahermosa I tried grilled gar." },
+        "alcance": "local"
+      },
+      {
+        "frase": "pozol",
+        "sig": { "es": "Bebida de maíz cocido, a veces con cacao, que se toma fría.", "en": "A drink of cooked corn, sometimes with cacao, served cold." },
+        "uso": { "es": "Se oye en Tabasco y en el sureste de México, y se sirve en jícara.", "en": "You hear it in Tabasco and southeastern Mexico, and it is served in a gourd cup." },
+        "ejemplo": { "es": "Con este calor se antoja un pozol bien frío.", "en": "In this heat a very cold pozol sounds great." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "pantanos-de-centla",
+        "nombre": { "es": "Reserva de la Biosfera Pantanos de Centla", "en": "Pantanos de Centla Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Humedales del delta de los ríos Usumacinta y Grijalva, con aves, cocodrilos y monos aulladores.", "en": "Wetlands in the delta of the Usumacinta and Grijalva rivers, with birds, crocodiles and howler monkeys." },
+        "emoji": "🐊"
+      },
+      {
+        "id": "parque-estatal-agua-blanca",
+        "nombre": { "es": "Parque Estatal Agua Blanca", "en": "Agua Blanca State Park" },
+        "tipo": "cascada",
+        "desc": { "es": "Cascadas y pozas entre la selva, en el municipio de Macuspana, Tabasco.", "en": "Waterfalls and pools in the jungle, in the municipality of Macuspana, Tabasco." },
+        "emoji": "💦"
+      },
+      {
+        "id": "laguna-de-las-ilusiones",
+        "nombre": { "es": "Laguna de las Ilusiones", "en": "Laguna de las Ilusiones" },
+        "tipo": "laguna",
+        "desc": { "es": "Laguna con paseos y aves, dentro de Villahermosa, ideal para ver el atardecer.", "en": "A lagoon with walkways and birds, inside Villahermosa, ideal to watch the sunset." },
+        "emoji": "🦆"
+      }
+    ]
+  },
+  {
+    "id": "zihuatanejo",
+    "intro": {
+      "es": "Mijo, Zihuatanejo es un pueblito de pescadores en una bahía tranquila del Pacífico. Las lanchas llegan temprano, las olas son suaves y hay playas chiquitas para descansar. Ven, que aquí el tiempo corre despacito.",
+      "en": "Dear, Zihuatanejo is a little fishing town on a calm bay of the Pacific. The boats come in early, the waves are gentle and there are small beaches for resting. Come, time moves slowly here."
+    },
+    "dato": {
+      "es": "A la playa Las Gatas se llega fácil en lancha desde el muelle de Zihuatanejo, y su arrecife ayuda a calmar el oleaje.",
+      "en": "You can easily reach Las Gatas beach by boat from the Zihuatanejo pier, and its reef helps calm the waves."
+    },
+    "comer": [
+      {
+        "id": "huachinango-al-mojo-de-ajo",
+        "nombre": { "es": "Huachinango al mojo de ajo", "en": "Garlic red snapper" },
+        "receta": null,
+        "que": { "es": "Pescado huachinango entero, frito o asado y bañado con ajo dorado en aceite.", "en": "Whole red snapper, fried or grilled and topped with garlic browned in oil." },
+        "emoji": "🐟"
+      },
+      {
+        "id": "pozole-verde-guerrero",
+        "nombre": { "es": "Pozole verde", "en": "Green pozole" },
+        "receta": "pozole-verde",
+        "que": { "es": "Caldo de maíz y carne con salsa verde de pepita y chile; en Guerrero se come los jueves.", "en": "A corn and meat soup with a green pumpkin-seed and chile sauce; in Guerrero it is eaten on Thursdays." },
+        "emoji": "🍲"
+      },
+      {
+        "id": "tiritas-de-pescado",
+        "nombre": { "es": "Tiritas de pescado", "en": "Fish tiritas" },
+        "receta": null,
+        "que": { "es": "Tiras de pescado crudo curadas con limón, con cebolla y chile, que se comen con tostadas.", "en": "Strips of raw fish cured in lime, with onion and chile, eaten with crispy tostadas." },
+        "emoji": "🍋"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "zihuatanejense",
+        "sig": { "es": "Persona de Zihuatanejo, Guerrero.", "en": "A person from Zihuatanejo, Guerrero." },
+        "uso": { "es": "Sirve para hombres y mujeres: un zihuatanejense o una zihuatanejense.", "en": "It works for men and women: un zihuatanejense or una zihuatanejense." },
+        "ejemplo": { "es": "Un pescador zihuatanejense nos llevó en su lancha.", "en": "A fisher from Zihuatanejo took us in his boat." },
+        "alcance": "local"
+      },
+      {
+        "frase": "jueves pozolero",
+        "sig": { "es": "La costumbre de comer pozole los jueves.", "en": "The custom of eating pozole on Thursdays." },
+        "uso": { "es": "Se oye en Guerrero; en Zihuatanejo hay lugares que abren ese día para servir pozole.", "en": "You hear it in Guerrero; in Zihuatanejo some places open that day to serve pozole." },
+        "ejemplo": { "es": "Hoy es jueves pozolero, vamos por un plato.", "en": "Today is jueves pozolero, let's go get a bowl." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "huachinango",
+        "sig": { "es": "Pescado de carne blanca y piel rojiza, muy común en la costa.", "en": "A white-fleshed fish with reddish skin, very common on the coast." },
+        "uso": { "es": "Se dice en todo México, y en la costa del Pacífico se pide mucho en los restaurantes.", "en": "It is said all over Mexico, and on the Pacific coast it is ordered a lot in restaurants." },
+        "ejemplo": { "es": "Pedí un huachinango entero con arroz.", "en": "I ordered a whole snapper with rice." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "playa-la-ropa",
+        "nombre": { "es": "Playa La Ropa", "en": "La Ropa Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa larga de olas suaves, de las mejores de Zihuatanejo para nadar.", "en": "A long beach with gentle waves, one of the best in Zihuatanejo for swimming." },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "playa-las-gatas",
+        "nombre": { "es": "Playa Las Gatas", "en": "Las Gatas Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playita de aguas claras, ideal para ver peces con visor; se llega en lancha desde el muelle.", "en": "A little beach with clear water, great for watching fish with a mask; you get there by boat from the pier." },
+        "emoji": "🐠"
+      },
+      {
+        "id": "laguna-de-potosi",
+        "nombre": { "es": "Laguna de Potosí", "en": "Potosí Lagoon" },
+        "tipo": "laguna",
+        "desc": { "es": "Laguna con manglares junto al pueblo de Barra de Potosí, buena para ver aves.", "en": "A lagoon with mangroves beside the town of Barra de Potosí, good for watching birds." },
+        "emoji": "🦜"
+      }
+    ]
+  }
+]

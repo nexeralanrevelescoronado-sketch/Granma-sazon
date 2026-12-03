@@ -1,0 +1,402 @@
+[
+  {
+    "id": "el-fuerte",
+    "intro": {
+      "es": "Mijo, El Fuerte es un pueblito tranquilo de Sinaloa, junto al río que lleva su mismo nombre. Se llama así porque hace siglos le levantaron un fuerte para cuidarlo. Hoy huele a pescado de lobina y a machaca recién guisada, y cerquita sale el tren que va hacia las barrancas.",
+      "en": "Dear, El Fuerte is a quiet little town in Sinaloa, beside the river that shares its name. It got its name because a fort was built there long ago to look after it. Today it smells of freshly cooked bass and machaca, and the train to the canyons leaves from just nearby."
+    },
+    "dato": {
+      "es": "El Fuerte se llama así porque en 1610 se levantó allí un fuerte para proteger la zona.",
+      "en": "El Fuerte is named for the fort built there in 1610 to protect the area."
+    },
+    "comer": [
+      {
+        "id": "chilorio-el-fuerte",
+        "nombre": { "es": "Chilorio", "en": "Chilorio" },
+        "receta": "chilorio",
+        "que": { "es": "Carne de cerdo cocida y deshebrada con chile rojo, para comer en tortilla.", "en": "Pork cooked and shredded with red chile, to eat in a tortilla." },
+        "emoji": "🥘"
+      },
+      {
+        "id": "machaca-el-fuerte",
+        "nombre": { "es": "Machaca", "en": "Machaca" },
+        "receta": null,
+        "que": { "es": "Carne seca y deshebrada que se guisa con chile, tomate y cebolla.", "en": "Dried, shredded beef cooked with chile, tomato and onion." },
+        "emoji": "🍳"
+      },
+      {
+        "id": "coricos-el-fuerte",
+        "nombre": { "es": "Coricos", "en": "Coricos" },
+        "receta": null,
+        "que": { "es": "Galletitas duras de maíz con un toque dulce, típicas de Sinaloa.", "en": "Hard little corn cookies with a touch of sweetness, typical of Sinaloa." },
+        "emoji": "🍪"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "machaca",
+        "sig": { "es": "Carne de res seca y deshebrada que se guisa con chile o con huevo.", "en": "Dried, shredded beef cooked with chile or eggs." },
+        "uso": { "es": "Se oye mucho en el norte y el noroeste, donde es comida de todos los días.", "en": "Heard a lot in the north and northwest, where it is an everyday food." },
+        "ejemplo": { "es": "Desayunamos machaca con tortillas calientes.", "en": "We had machaca with hot tortillas for breakfast." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "chilorio",
+        "sig": { "es": "Guiso sinaloense de cerdo deshebrado con chile rojo.", "en": "A Sinaloa stew of shredded pork with red chile." },
+        "uso": { "es": "Se dice sobre todo en Sinaloa; fuera del noroeste mucha gente no lo conoce.", "en": "Said mostly in Sinaloa; outside the northwest many people do not know it." },
+        "ejemplo": { "es": "Mi tía preparó chilorio para los tacos.", "en": "My aunt made chilorio for the tacos." },
+        "alcance": "local"
+      },
+      {
+        "frase": "coricos",
+        "sig": { "es": "Galletas duras de maíz, un dulce tradicional de Sinaloa.", "en": "Hard corn cookies, a traditional sweet of Sinaloa." },
+        "uso": { "es": "Es palabra de Sinaloa; casi nadie fuera del noroeste la usa.", "en": "A Sinaloa word; hardly anyone outside the northwest uses it." },
+        "ejemplo": { "es": "Compré coricos para comer en el camino.", "en": "I bought coricos to eat on the road." },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "presa-miguel-hidalgo-y-costilla",
+        "nombre": { "es": "Presa Miguel Hidalgo y Costilla", "en": "Miguel Hidalgo y Costilla Dam" },
+        "tipo": "presa",
+        "desc": { "es": "Gran lago hecho en el río Fuerte, conocido también como «El Máhone»; ahí se pasea y se pesca lobina.", "en": "A big lake on the Fuerte river, also called «El Máhone»; people go there to stroll and fish for bass." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "barrancas-del-cobre",
+        "nombre": { "es": "Barrancas del Cobre", "en": "Copper Canyon" },
+        "tipo": "canon",
+        "desc": { "es": "Seis cañones enormes de la sierra de Chihuahua, de paredes verdes y cobrizas; el tren sale cerca de El Fuerte.", "en": "Six huge canyons in the Chihuahua mountains with green, copper-colored walls; the train leaves near El Fuerte." },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "rio-fuerte",
+        "nombre": { "es": "Río Fuerte", "en": "Fuerte River" },
+        "tipo": "rio",
+        "desc": { "es": "Junta el agua de los cañones de la sierra, pasa junto al pueblo y llega al Mar de Cortés.", "en": "It gathers water from the mountain canyons, passes beside the town and reaches the Sea of Cortez." },
+        "emoji": "🌊"
+      }
+    ]
+  },
+  {
+    "id": "casas-grandes",
+    "intro": {
+      "es": "Mijo, Casas Grandes es un pueblito de adobe en el desierto de Chihuahua, al pie de la sierra. Muy cerquita están las ruinas de Paquimé, una ciudad de barro de varios pisos que es Patrimonio de la Humanidad. Ven, que el sol pega fuerte pero el cuento es largo.",
+      "en": "Dear, Casas Grandes is a little adobe town in the Chihuahua desert, at the foot of the mountains. Very close are the ruins of Paquimé, a multi-story mud city that is a World Heritage Site. Come along, the sun is strong but the story is long."
+    },
+    "dato": {
+      "es": "En Paquimé se criaban guacamayas rojas traídas de lejos: ahí se hallaron los corrales donde las cuidaban.",
+      "en": "In Paquimé, scarlet macaws brought from far away were raised; the pens where they were kept have been found."
+    },
+    "comer": [
+      {
+        "id": "tostadas-de-lomo-casas-grandes",
+        "nombre": { "es": "Tostadas de lomo de cerdo", "en": "Pork loin tostadas" },
+        "receta": null,
+        "que": { "es": "Tostada crujiente con carne de lomo de cerdo encima.", "en": "A crunchy tostada topped with pork loin." },
+        "emoji": "🥙"
+      },
+      {
+        "id": "burritos-de-chile-colorado-casas-grandes",
+        "nombre": { "es": "Burritos de chile colorado", "en": "Red chile burritos" },
+        "receta": null,
+        "que": { "es": "Tortilla de harina rellena de carne guisada en salsa de chile rojo.", "en": "A flour tortilla filled with meat cooked in red chile sauce." },
+        "emoji": "🌯"
+      },
+      {
+        "id": "frijoles-con-queso-casas-grandes",
+        "nombre": { "es": "Frijoles con queso", "en": "Beans with cheese" },
+        "receta": null,
+        "que": { "es": "Frijoles cocidos con queso derretido, para comer con tortillas.", "en": "Cooked beans with melted cheese, to eat with tortillas." },
+        "emoji": "🫘"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "Paquimé",
+        "sig": { "es": "Nombre de la antigua ciudad de adobe que está junto a Casas Grandes.", "en": "Name of the ancient adobe city beside Casas Grandes." },
+        "uso": { "es": "Así se llaman las ruinas que visita la gente; ya no es un pueblo de hoy.", "en": "That is the name of the ruins people visit; it is no longer a living town." },
+        "ejemplo": { "es": "Visitamos Paquimé y vimos sus paredes de adobe.", "en": "We visited Paquimé and saw its adobe walls." },
+        "alcance": "local"
+      },
+      {
+        "frase": "chihuahuense",
+        "sig": { "es": "Persona de Chihuahua.", "en": "A person from Chihuahua." },
+        "uso": { "es": "Se usa en Chihuahua y se entiende en todo México; sirve para hombre o mujer: «el chihuahuense».", "en": "Used in Chihuahua and understood all over Mexico; works for a man or a woman: «el chihuahuense»." },
+        "ejemplo": { "es": "Mi amiga chihuahuense hace unas tortillas riquísimas.", "en": "My friend from Chihuahua makes delicious tortillas." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "cuajada",
+        "sig": { "es": "Queso fresco y suave, hecho con leche cuajada.", "en": "A soft fresh cheese made from curdled milk." },
+        "uso": { "es": "Se oye en el norte, donde se come fresquita con tortillas o con frijoles.", "en": "Heard in the north, where it is eaten fresh with tortillas or beans." },
+        "ejemplo": { "es": "Me dieron cuajada con tortillas calientitas.", "en": "They gave me cuajada with hot little tortillas." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "rio-casas-grandes",
+        "nombre": { "es": "Río Casas Grandes", "en": "Casas Grandes River" },
+        "tipo": "rio",
+        "desc": { "es": "El río que riega el valle fértil donde está el pueblo; con su agua vivió Paquimé.", "en": "The river that waters the fertile valley around the town; Paquimé lived off its water." },
+        "emoji": "🌾"
+      },
+      {
+        "id": "medanos-de-samalayuca",
+        "nombre": { "es": "Médanos de Samalayuca", "en": "Samalayuca Dunes" },
+        "tipo": "duna",
+        "desc": { "es": "Dunas doradas en el desierto del norte de Chihuahua, cerca de Ciudad Juárez; área natural protegida desde 2009.", "en": "Golden dunes in the desert of northern Chihuahua, near Ciudad Juárez; a protected natural area since 2009." },
+        "emoji": "🏜️"
+      },
+      {
+        "id": "sierra-madre-occidental-chihuahua",
+        "nombre": { "es": "Sierra Madre Occidental", "en": "Sierra Madre Occidental" },
+        "tipo": "sierra",
+        "desc": { "es": "La gran cordillera de bosques y cerros que se levanta junto al valle de Casas Grandes.", "en": "The great mountain range of forests and hills that rises beside the Casas Grandes valley." },
+        "emoji": "🌲"
+      }
+    ]
+  },
+  {
+    "id": "batopilas",
+    "intro": {
+      "es": "Mijo, Batopilas está en el fondo de una barranca, junto a un río y rodeado de cerros. Hace mucho fue un pueblo de plata, y hasta tuvo luz eléctrica antes que casi toda la gente del país. Hoy se camina despacito y se escucha el agua.",
+      "en": "Dear, Batopilas sits at the bottom of a canyon, beside a river and surrounded by hills. Long ago it was a silver town, and it even had electric light before almost everyone in the country. Today you walk slowly and listen to the water."
+    },
+    "dato": {
+      "es": "Batopilas fue la segunda ciudad de México con luz eléctrica, después de la Ciudad de México.",
+      "en": "Batopilas was the second city in Mexico to have electric light, after Mexico City."
+    },
+    "comer": [
+      {
+        "id": "machaca-con-tortillas-batopilas",
+        "nombre": { "es": "Machaca con tortillas de harina", "en": "Machaca with flour tortillas" },
+        "receta": null,
+        "que": { "es": "Carne seca deshebrada que se sirve con tortillas de harina calientitas.", "en": "Dried shredded beef served with hot flour tortillas." },
+        "emoji": "🌮"
+      },
+      {
+        "id": "sopa-de-papa-con-queso-batopilas",
+        "nombre": { "es": "Sopa de papa con queso", "en": "Potato soup with cheese" },
+        "receta": null,
+        "que": { "es": "Sopa caliente de papas con queso derretido, buena para el fresquito.", "en": "A hot potato soup with melted cheese, good for cool weather." },
+        "emoji": "🥣"
+      },
+      {
+        "id": "pinole-batopilas",
+        "nombre": { "es": "Pinole", "en": "Pinole" },
+        "receta": null,
+        "que": { "es": "Harina de maíz tostado que se come o se bebe mezclada con agua.", "en": "Toasted corn flour that is eaten or sipped mixed with water." },
+        "emoji": "🌽"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "rarámuri",
+        "sig": { "es": "Nombre del pueblo originario de la sierra de Chihuahua; también se le dice tarahumara.", "en": "Name of the native people of the Chihuahua mountains; also called Tarahumara." },
+        "uso": { "es": "Así se llaman ellos mismos; se oye mucho en toda la sierra.", "en": "It is what they call themselves; heard a lot across the mountains." },
+        "ejemplo": { "es": "Una familia rarámuri nos enseñó a tostar maíz.", "en": "A Rarámuri family showed us how to toast corn." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "rarajipari",
+        "sig": { "es": "Carrera rarámuri en la que se corre pateando una bolita de madera.", "en": "A Rarámuri race in which runners kick a wooden ball as they go." },
+        "uso": { "es": "Se dice en la sierra de Chihuahua, donde la gente corre mucho y por gusto.", "en": "Said in the Chihuahua mountains, where people run a lot and for the joy of it." },
+        "ejemplo": { "es": "Vimos el rarajipari y quedamos admirados.", "en": "We watched the rarajipari and were amazed." },
+        "alcance": "local"
+      },
+      {
+        "frase": "machaca",
+        "sig": { "es": "Carne de res seca y deshebrada que se guisa con chile o con huevo.", "en": "Dried, shredded beef cooked with chile or eggs." },
+        "uso": { "es": "Se oye mucho en Chihuahua y el norte, donde se come con tortillas de harina.", "en": "Heard a lot in Chihuahua and the north, where it is eaten with flour tortillas." },
+        "ejemplo": { "es": "En el pueblo probé machaca con tortillas de harina.", "en": "In town I tried machaca with flour tortillas." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "barranca-de-batopilas",
+        "nombre": { "es": "Barranca de Batopilas", "en": "Batopilas Canyon" },
+        "tipo": "barranca",
+        "desc": { "es": "Cañón profundo y verde de las Barrancas del Cobre, con el pueblo allá abajo y un río que lo recorre.", "en": "A deep green canyon of the Copper Canyon region, with the town down below and a river running through it." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "rio-batopilas",
+        "nombre": { "es": "Río Batopilas", "en": "Batopilas River" },
+        "tipo": "rio",
+        "desc": { "es": "Corre por el fondo de la barranca, junto al pueblo, y trae agua y frescura a todo el cañón.", "en": "It flows along the canyon floor beside the town and brings water and freshness to the whole canyon." },
+        "emoji": "🌊"
+      },
+      {
+        "id": "mirador-piedra-redonda",
+        "nombre": { "es": "Mirador Piedra Redonda", "en": "Piedra Redonda Lookout" },
+        "tipo": "mirador",
+        "desc": { "es": "Un mirador del pueblo con vista a la barranca de los Plátanos.", "en": "A lookout near the town with a view of the Plátanos canyon." },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "sombrerete",
+    "intro": {
+      "es": "Mijo, Sombrerete se llama así por un cerro que, de lado, parecía un sombrerito de los de antes. Es un pueblo de plata y de conventos viejos, rodeado de sierritas. Y tienes que probar las brujitas, unas empanadas fritas rellenas de frijol o carne.",
+      "en": "Dear, Sombrerete got its name from a hill that, seen from the side, looked like a little hat of long ago. It is a town of silver and old convents, ringed by small mountains. And you must try the brujitas, fried turnovers filled with beans or meat."
+    },
+    "dato": {
+      "es": "El nombre viene del cerro Sombreretillo, que visto de lado parece un sombrero.",
+      "en": "The name comes from Cerro Sombreretillo, which looks like a hat when seen from the side."
+    },
+    "comer": [
+      {
+        "id": "brujitas-sombrerete",
+        "nombre": { "es": "Brujitas", "en": "Brujitas" },
+        "receta": null,
+        "que": { "es": "Empanadas fritas de masa de maíz gruesa, rellenas de frijoles o carne deshebrada.", "en": "Fried turnovers of thick corn dough, filled with beans or shredded meat." },
+        "emoji": "🥟"
+      },
+      {
+        "id": "asado-de-boda-sombrerete",
+        "nombre": { "es": "Asado de boda", "en": "Asado de boda" },
+        "receta": "asado-de-boda",
+        "que": { "es": "Cerdo en salsa de chile rojo suave, guiso de fiestas y bodas de Zacatecas.", "en": "Pork in a mild red chile sauce, a stew for parties and weddings in Zacatecas." },
+        "emoji": "🍲"
+      },
+      {
+        "id": "pan-ranchero-sombrerete",
+        "nombre": { "es": "Pan ranchero", "en": "Ranch bread" },
+        "receta": null,
+        "que": { "es": "Pan de manteca que se hornea en horno de adobe, típico de Sombrerete.", "en": "A lard bread baked in an adobe oven, typical of Sombrerete." },
+        "emoji": "🍞"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "brujitas",
+        "sig": { "es": "Empanadas fritas de masa de maíz rellenas de frijol o carne.", "en": "Fried corn-dough turnovers filled with beans or meat." },
+        "uso": { "es": "Así les dicen en Sombrerete; es el nombre propio de este platillo del pueblo.", "en": "That is what they are called in Sombrerete; it is the proper name of this dish of the town." },
+        "ejemplo": { "es": "En el mercado compramos brujitas calientes.", "en": "At the market we bought hot brujitas." },
+        "alcance": "local"
+      },
+      {
+        "frase": "asado de boda",
+        "sig": { "es": "Guiso de cerdo en salsa de chile rojo, típico de las fiestas.", "en": "A pork stew in red chile sauce, typical of celebrations." },
+        "uso": { "es": "Se pide así en Zacatecas y estados cercanos; se servía en las bodas.", "en": "Ordered by that name in Zacatecas and nearby states; it used to be served at weddings." },
+        "ejemplo": { "es": "Para la fiesta hicimos asado de boda.", "en": "For the party we made asado de boda." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "zacatecano",
+        "sig": { "es": "Persona de Zacatecas.", "en": "A person from Zacatecas." },
+        "uso": { "es": "Se dice «zacatecano» para un hombre y «zacatecana» para una mujer.", "en": "People say «zacatecano» for a man and «zacatecana» for a woman." },
+        "ejemplo": { "es": "Un zacatecano me enseñó a hacer este guiso.", "en": "A man from Zacatecas taught me how to make this stew." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-sierra-de-organos",
+        "nombre": { "es": "Parque Nacional Sierra de Órganos", "en": "Sierra de Órganos National Park" },
+        "tipo": "formacion",
+        "desc": { "es": "Torres de roca que parecen los tubos de un órgano, a unos 25 a 30 km de Sombrerete.", "en": "Rock towers that look like the pipes of an organ, about 25 to 30 km from Sombrerete." },
+        "emoji": "🪨"
+      },
+      {
+        "id": "sierra-de-sombrerete",
+        "nombre": { "es": "Sierra de Sombrerete", "en": "Sierra de Sombrerete" },
+        "tipo": "sierra",
+        "desc": { "es": "Una de las sierras que rodean el valle donde está el pueblo.", "en": "One of the mountain ranges that ring the valley where the town sits." },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "cerro-sombreretillo",
+        "nombre": { "es": "Cerro Sombreretillo", "en": "Cerro Sombreretillo" },
+        "tipo": "cerro",
+        "desc": { "es": "El cerro que le dio nombre al pueblo, porque de lado parece un sombrerito.", "en": "The hill that gave the town its name, because from the side it looks like a little hat." },
+        "emoji": "🏔️"
+      }
+    ]
+  },
+  {
+    "id": "cuatro-cienegas",
+    "intro": {
+      "es": "Mijo, en Cuatro Ciénegas el desierto guarda pozas de agua azul que brotan de la tierra. Brotan junto a ciénegas verdes, y por eso se llama «cuatro ciénegas». Aquí nació el presidente Venustiano Carranza, y viven tortuguitas y pescaditos que solo se dan en este valle. Ven, que el agua está fresquita.",
+      "en": "Dear, in Cuatro Ciénegas the desert keeps pools of blue water that spring from the ground beside green marshes, which is why it is called «four marshes». President Venustiano Carranza was born here, and little turtles and fish live that are found only in this valley. Come, the water is cool."
+    },
+    "dato": {
+      "es": "En las pozas de Cuatro Ciénegas viven estromatolitos vivos: colonias de bacterias muy antiguas que en pocos lugares se ven vivas.",
+      "en": "The pools of Cuatro Ciénegas hold living stromatolites: very old bacteria colonies that are alive in very few places."
+    },
+    "comer": [
+      {
+        "id": "cortadillo-cuatro-cienegas",
+        "nombre": { "es": "Cortadillo", "en": "Cortadillo" },
+        "receta": null,
+        "que": { "es": "Carne de res en cuadritos guisada con chile, tomate y cebolla.", "en": "Small cubes of beef cooked with chile, tomato and onion." },
+        "emoji": "🥘"
+      },
+      {
+        "id": "carne-con-chile-cuatro-cienegas",
+        "nombre": { "es": "Carne con chile", "en": "Beef with chile" },
+        "receta": null,
+        "que": { "es": "Carne de res guisada en salsa de chile, que se come con tortillas de harina.", "en": "Beef stewed in chile sauce, eaten with flour tortillas." },
+        "emoji": "🍲"
+      },
+      {
+        "id": "tacos-de-harina-cuatro-cienegas",
+        "nombre": { "es": "Tacos de tortilla de harina", "en": "Flour tortilla tacos" },
+        "receta": null,
+        "que": { "es": "Tacos hechos con tortilla de harina, rellenos de carne y queso.", "en": "Tacos made with a flour tortilla, filled with meat and cheese." },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "poza",
+        "sig": { "es": "Charco hondo de agua clara que brota de la tierra.", "en": "A deep pool of clear water that wells up from the ground." },
+        "uso": { "es": "En Cuatro Ciénegas se les dice pozas a los manantiales azules que la gente va a ver.", "en": "In Cuatro Ciénegas the blue springs that people visit are called pozas." },
+        "ejemplo": { "es": "Fuimos a ver la poza de agua azul.", "en": "We went to see the blue-water poza." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "cortadillo",
+        "sig": { "es": "Guiso de carne de res cortada en cuadritos, con chile, tomate y cebolla.", "en": "A stew of beef cut in small cubes, with chile, tomato and onion." },
+        "uso": { "es": "Se oye en Coahuila y el norte, y es plato de casa y de fonda.", "en": "Heard in Coahuila and the north; it is a home and diner dish." },
+        "ejemplo": { "es": "Hoy comimos cortadillo con tortillas de harina.", "en": "Today we ate cortadillo with flour tortillas." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "ciénega",
+        "sig": { "es": "Terreno con agua poco honda y mucha planta, como un pantano chiquito.", "en": "Land with shallow water and many plants, like a small marsh." },
+        "uso": { "es": "Es la palabra del nombre del pueblo; se entiende en todo México.", "en": "It is the word in the town's name; it is understood all over Mexico." },
+        "ejemplo": { "es": "En la ciénega vimos tortuguitas tomando sol.", "en": "In the ciénega we saw little turtles sunbathing." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "poza-azul-cuatro-cienegas",
+        "nombre": { "es": "Poza Azul", "en": "Poza Azul" },
+        "tipo": "manantial",
+        "desc": { "es": "Poza de agua turquesa en medio del desierto, famosa por su color y por sus estromatolitos.", "en": "A turquoise pool in the middle of the desert, famous for its color and its stromatolites." },
+        "emoji": "💧"
+      },
+      {
+        "id": "la-poza-de-la-becerra",
+        "nombre": { "es": "La Poza de la Becerra", "en": "La Poza de la Becerra" },
+        "tipo": "laguna",
+        "desc": { "es": "Otra de las pozas conocidas del valle, para ver el agua clara y la vida que guarda.", "en": "Another well-known pool of the valley, to see the clear water and the life it holds." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "dunas-de-yeso-cuatro-cienegas",
+        "nombre": { "es": "Dunas de Yeso", "en": "Gypsum Dunes" },
+        "tipo": "duna",
+        "desc": { "es": "Dunas blancas hechas de yeso, que brillan bajo el sol del desierto.", "en": "White dunes made of gypsum that shine under the desert sun." },
+        "emoji": "🏜️"
+      }
+    ]
+  }
+]

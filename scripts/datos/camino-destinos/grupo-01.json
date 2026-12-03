@@ -1,0 +1,408 @@
+[
+  {
+    "id": "loreto",
+    "intro": {
+      "es": "Mijo, Loreto es un pueblito junto al Mar de Cortés donde nació la primera misión de la península, allá por 1697. Hoy se ven el agua azul, las islas y una sierra que lo abraza por detrás. Ven, que te cuento el resto en la orilla.",
+      "en": "Dear, Loreto is a little town beside the Sea of Cortez where the first mission of the peninsula began, back in 1697. Today you can see blue water, islands and a mountain range hugging it from behind. Come, I'll tell you the rest by the shore."
+    },
+    "dato": {
+      "es": "Loreto fue la primera capital de las Californias: su misión, fundada en 1697, fue el primer asentamiento español de la península.",
+      "en": "Loreto was the first capital of the Californias: its mission, founded in 1697, was the first Spanish settlement on the peninsula."
+    },
+    "comer": [
+      {
+        "id": "almeja-chocolata-tatemada-loreto",
+        "nombre": { "es": "Almeja chocolata tatemada", "en": "Fire-roasted chocolate clam" },
+        "receta": null,
+        "que": { "es": "Almeja de concha café que se asa al fuego y se come con limón y salsa.", "en": "A brown-shelled clam roasted over a fire and eaten with lime and salsa." },
+        "emoji": "🐚"
+      },
+      {
+        "id": "dorado-del-dia-loreto",
+        "nombre": { "es": "Dorado del día", "en": "Catch-of-the-day dorado" },
+        "receta": null,
+        "que": { "es": "Pescado dorado recién sacado del mar, que los restaurantes del pueblo preparan al momento.", "en": "Dorado fish fresh from the sea, which the town's restaurants prepare on the spot." },
+        "emoji": "🐟"
+      },
+      {
+        "id": "tacos-de-pescado-loreto",
+        "nombre": { "es": "Tacos de pescado", "en": "Fish tacos" },
+        "receta": null,
+        "que": { "es": "Pescado frito o asado en tortilla, con repollo, salsa y limón.", "en": "Fried or grilled fish in a tortilla, with cabbage, salsa and lime." },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "loretano",
+        "sig": { "es": "Persona de Loreto, Baja California Sur.", "en": "A person from Loreto, Baja California Sur." },
+        "uso": { "es": "Se dice «loretano» para un hombre y «loretana» para una mujer.", "en": "People say «loretano» for a man and «loretana» for a woman." },
+        "ejemplo": { "es": "Mi vecino loretano me enseñó a pescar.", "en": "My neighbor from Loreto taught me to fish." },
+        "alcance": "local"
+      },
+      {
+        "frase": "panga",
+        "sig": { "es": "Lancha abierta, chiquita y fuerte, que se usa para pescar.", "en": "A small, sturdy open boat used for fishing." },
+        "uso": { "es": "Se oye mucho en las costas del noroeste, donde la gente sale a pescar en panga.", "en": "It is heard a lot on the northwest coasts, where people go fishing in a panga." },
+        "ejemplo": { "es": "Salimos en panga a ver el amanecer en el mar.", "en": "We went out in a panga to watch the sunrise at sea." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "almeja chocolata",
+        "sig": { "es": "Almeja de concha oscura que se pesca en el Mar de Cortés.", "en": "A dark-shelled clam caught in the Sea of Cortez." },
+        "uso": { "es": "Así se le llama en Baja California Sur, donde se come asada o en ceviche.", "en": "That is its name in Baja California Sur, where it is eaten roasted or in ceviche." },
+        "ejemplo": { "es": "Hoy comimos almeja chocolata con limón.", "en": "Today we ate chocolate clam with lime." },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-bahia-de-loreto",
+        "nombre": { "es": "Parque Nacional Bahía de Loreto", "en": "Bay of Loreto National Park" },
+        "tipo": "reserva",
+        "desc": { "es": "Parque marino con cinco islas principales, mucha vida de mar y lobos marinos; es Patrimonio Mundial.", "en": "A marine park with five main islands, lots of sea life and sea lions; it is a World Heritage site." },
+        "emoji": "🌊"
+      },
+      {
+        "id": "isla-coronado-loreto",
+        "nombre": { "es": "Isla Coronado", "en": "Coronado Island" },
+        "tipo": "isla",
+        "desc": { "es": "Isla del parque marino frente a Loreto, donde descansan lobos marinos sobre las rocas.", "en": "An island of the marine park off Loreto, where sea lions rest on the rocks." },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "sierra-de-la-giganta",
+        "nombre": { "es": "Sierra de la Giganta", "en": "Sierra de la Giganta" },
+        "tipo": "sierra",
+        "desc": { "es": "Cadena de montañas que corre junto al mar; entre sus arroyos crecen oasis de palmeras.", "en": "A mountain range running beside the sea; palm oases grow along its streams." },
+        "emoji": "⛰️"
+      }
+    ]
+  },
+  {
+    "id": "san-carlos",
+    "intro": {
+      "es": "Mijo, San Carlos es un lugar de playas tranquilas junto al Mar de Cortés, con un cerro muy querido que se llama Tetakawi. El agua es calientita, ideal para asomarse a ver peces. Ven, vamos despacito a la orilla.",
+      "en": "Dear, San Carlos is a place of calm beaches beside the Sea of Cortez, with a well-loved hill called Tetakawi. The water is cozy, perfect for peeking at the fish. Come, let's go slowly down to the shore."
+    },
+    "dato": {
+      "es": "Cerca de San Carlos, la isla San Pedro Nolasco es famosa por los lobos marinos que descansan allí y por sus aguas buenas para el buceo.",
+      "en": "Near San Carlos, San Pedro Nolasco Island is known for the sea lions that rest there and for its waters good for diving."
+    },
+    "comer": [
+      {
+        "id": "callo-de-hacha-san-carlos",
+        "nombre": { "es": "Callo de hacha", "en": "Pen shell scallop (callo de hacha)" },
+        "receta": null,
+        "que": { "es": "Molusco de carne blanca y suavecita que se come en tostadas o en coctel con limón.", "en": "A soft, white-fleshed shellfish eaten on tostadas or in a cocktail with lime." },
+        "emoji": "🦪"
+      },
+      {
+        "id": "camaron-guaymas",
+        "nombre": { "es": "Camarón de Guaymas", "en": "Guaymas shrimp" },
+        "receta": null,
+        "que": { "es": "Camarón fresco de la costa, que se guisa de muchas formas; es una de las pescas del puerto.", "en": "Fresh shrimp from the coast, cooked in many ways; it is one of the port's main catches." },
+        "emoji": "🦐"
+      },
+      {
+        "id": "tacos-de-pescado-guaymas",
+        "nombre": { "es": "Tacos de pescado", "en": "Fish tacos" },
+        "receta": null,
+        "que": { "es": "Pescado en tortilla con repollo, salsa y limón, muy comunes en el puerto de Guaymas.", "en": "Fish in a tortilla with cabbage, salsa and lime, very common in the port of Guaymas." },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "guaymense",
+        "sig": { "es": "Persona de Guaymas, el municipio donde está San Carlos.", "en": "A person from Guaymas, the municipality where San Carlos is." },
+        "uso": { "es": "Se dice igual para hombres y para mujeres; San Carlos pertenece a Guaymas.", "en": "It is the same for men and women; San Carlos belongs to Guaymas." },
+        "ejemplo": { "es": "Un guaymense nos contó historias del puerto.", "en": "A person from Guaymas told us stories of the port." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Tetakawi",
+        "sig": { "es": "El cerro más conocido de San Carlos, con dos picos que se ven desde las bahías.", "en": "San Carlos's best-known hill, with two peaks seen from the bays." },
+        "uso": { "es": "Se nombra para ubicarse en el pueblo, por ejemplo «frente al Tetakawi».", "en": "It is named to say where things are in town, for example «in front of the Tetakawi»." },
+        "ejemplo": { "es": "Nos sentamos a ver el atardecer frente al Tetakawi.", "en": "We sat to watch the sunset in front of the Tetakawi." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Mar de Cortés",
+        "sig": { "es": "Otro nombre del Golfo de California, el mar entre la península y el continente.", "en": "Another name for the Gulf of California, the sea between the peninsula and the mainland." },
+        "uso": { "es": "Así le dice la gente del noroeste de México cuando habla de su mar.", "en": "That is what people in northwest Mexico call their sea." },
+        "ejemplo": { "es": "En el Mar de Cortés el agua está calientita.", "en": "In the Sea of Cortez the water is cozy." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cerro-tetakawi",
+        "nombre": { "es": "Cerro Tetakawi", "en": "Tetakawi Hill" },
+        "tipo": "cerro",
+        "desc": { "es": "El cerro símbolo de San Carlos; desde su cima se ven las bahías y las playas.", "en": "San Carlos's signature hill; from the top you see the bays and beaches." },
+        "emoji": "⛰️"
+      },
+      {
+        "id": "playa-los-algodones",
+        "nombre": { "es": "Playa Los Algodones", "en": "Los Algodones Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa de arena suave junto al mar, buena para ver peces cerquita de la orilla.", "en": "A beach of soft sand by the sea, good for spotting fish close to the shore." },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "isla-san-pedro-nolasco",
+        "nombre": { "es": "Isla San Pedro Nolasco", "en": "San Pedro Nolasco Island" },
+        "tipo": "isla",
+        "desc": { "es": "Isla rocosa en el Mar de Cortés, con lobos marinos y aves, buena para el buceo.", "en": "A rocky island in the Sea of Cortez with sea lions and seabirds, good for diving." },
+        "emoji": "🏝️"
+      }
+    ]
+  },
+  {
+    "id": "todos-santos",
+    "intro": {
+      "es": "Mijo, Todos Santos es un pueblito tranquilo al pie de la Sierra de la Laguna, cerquita del mar Pacífico. Sus huertas dan mangos, papayas y aguacates, y sus calles invitan a pasear sin prisa. Ven, descansa un ratito conmigo.",
+      "en": "Dear, Todos Santos is a quiet little town at the foot of the Sierra de la Laguna, close to the Pacific Ocean. Its orchards give mangoes, papayas and avocados, and its streets invite a slow stroll. Come, rest a little while with me."
+    },
+    "dato": {
+      "es": "Todos Santos tuvo ocho ingenios de caña de azúcar a fines del siglo XIX; el último cerró en 1965.",
+      "en": "Todos Santos had eight sugar mills at the end of the 19th century; the last one closed in 1965."
+    },
+    "comer": [
+      {
+        "id": "mango-todos-santos",
+        "nombre": { "es": "Mango de huerta", "en": "Orchard mango" },
+        "receta": null,
+        "que": { "es": "Fruta dulce y jugosa de las huertas del pueblo; hasta hay un festival del mango cada año.", "en": "Sweet, juicy fruit from the town's orchards; there is even a mango festival every year." },
+        "emoji": "🥭"
+      },
+      {
+        "id": "papaya-todos-santos",
+        "nombre": { "es": "Papaya fresca", "en": "Fresh papaya" },
+        "receta": null,
+        "que": { "es": "Fruta anaranjada y suave que se cultiva en la zona y se come en trozos, con limón.", "en": "A soft orange fruit grown in the area, eaten in pieces with lime." },
+        "emoji": "🍈"
+      },
+      {
+        "id": "aguacate-todos-santos",
+        "nombre": { "es": "Aguacate de la zona", "en": "Local avocado" },
+        "receta": null,
+        "que": { "es": "Fruta cremosa y verde que se cultiva en los alrededores; va en tostadas, tacos o guacamole.", "en": "A creamy green fruit grown around town; it goes in tostadas, tacos or guacamole." },
+        "emoji": "🥑"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "todosanteño",
+        "sig": { "es": "Persona que vive en Todos Santos o es de allí.", "en": "A person who lives in or comes from Todos Santos." },
+        "uso": { "es": "Para una mujer se dice «todosanteña»; así se nombra a la gente del pueblo.", "en": "For a woman people say «todosanteña»; it is how the people of the town are called." },
+        "ejemplo": { "es": "El señor todosanteño nos enseñó su huerta de mangos.", "en": "The gentleman from Todos Santos showed us his mango orchard." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Los Cerritos",
+        "sig": { "es": "Playa muy conocida a unos 15 km al sur de Todos Santos, en El Pescadero, donde llegan olas grandes.", "en": "A well-known beach about 15 km south of Todos Santos, in El Pescadero, where big waves arrive." },
+        "uso": { "es": "Se nombra para ir a ver el mar o a aprender a surfear.", "en": "It is named when going to watch the sea or to learn to surf." },
+        "ejemplo": { "es": "El domingo fuimos a Los Cerritos a ver las olas.", "en": "On Sunday we went to Los Cerritos to watch the waves." },
+        "alcance": "local"
+      },
+      {
+        "frase": "ingenio",
+        "sig": { "es": "Fábrica donde se saca el azúcar de la caña.", "en": "A factory where sugar is made from sugar cane." },
+        "uso": { "es": "En Todos Santos se habla de los viejos ingenios, porque allí hubo ocho.", "en": "In Todos Santos people speak of the old ingenios, because there were eight." },
+        "ejemplo": { "es": "En el pueblo todavía recuerdan el viejo ingenio.", "en": "In town they still remember the old sugar mill." },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-sierra-de-la-laguna",
+        "nombre": { "es": "Reserva de la Biosfera Sierra de la Laguna", "en": "Sierra de la Laguna Biosphere Reserve" },
+        "tipo": "reserva",
+        "desc": { "es": "Montañas con bosque de encinos y pinos al pie de las que está el pueblo; un bosque fresco en pleno desierto.", "en": "Mountains with oak and pine woods at whose foot the town sits; a cool forest in the middle of the desert." },
+        "emoji": "🌲"
+      },
+      {
+        "id": "playa-los-cerritos",
+        "nombre": { "es": "Playa Los Cerritos", "en": "Los Cerritos Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa del Pacífico con olas grandes, muy querida por quienes aprenden a surfear.", "en": "A Pacific beach with big waves, much loved by people learning to surf." },
+        "emoji": "🏄"
+      },
+      {
+        "id": "playa-san-pedrito",
+        "nombre": { "es": "Playa San Pedrito", "en": "San Pedrito Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playa tranquila del Pacífico, entre palmeras, cerca de Todos Santos.", "en": "A calm Pacific beach among palm trees, near Todos Santos." },
+        "emoji": "🏖️"
+      }
+    ]
+  },
+  {
+    "id": "cabo-san-lucas",
+    "intro": {
+      "es": "Mijo, en Cabo San Lucas termina la península de Baja California, y allí hay una roca con un arco enorme que se mete al mar. Por ese rincón se juntan el Océano Pacífico y el Mar de Cortés. Vamos a asomarnos, ¿sí?",
+      "en": "Dear, the Baja California peninsula ends at Cabo San Lucas, and there is a huge rock arch reaching into the sea. At that corner the Pacific Ocean and the Sea of Cortez meet. Let's go take a peek, shall we?"
+    },
+    "dato": {
+      "es": "El Arco de Cabo San Lucas es de granito, tallado por la erosión, justo donde el Pacífico se encuentra con el Mar de Cortés.",
+      "en": "The Arch of Cabo San Lucas is granite, carved by erosion, right where the Pacific meets the Sea of Cortez."
+    },
+    "comer": [
+      {
+        "id": "tacos-de-pescado-cabo",
+        "nombre": { "es": "Tacos de pescado", "en": "Fish tacos" },
+        "receta": null,
+        "que": { "es": "Pescado frito o asado en tortilla, con repollo, salsa y limón; un clásico de Baja California.", "en": "Fried or grilled fish in a tortilla with cabbage, salsa and lime; a Baja California classic." },
+        "emoji": "🌮"
+      },
+      {
+        "id": "ceviche-de-camaron-cabo",
+        "nombre": { "es": "Ceviche de camarón", "en": "Shrimp ceviche" },
+        "receta": null,
+        "que": { "es": "Camarón curado en jugo de limón con jitomate, cebolla y cilantro, que se come frío con tostadas.", "en": "Shrimp cured in lime juice with tomato, onion and cilantro, eaten cold with tostadas." },
+        "emoji": "🦐"
+      },
+      {
+        "id": "tacos-de-marlin-cabo",
+        "nombre": { "es": "Tacos de marlín", "en": "Marlin tacos" },
+        "receta": null,
+        "que": { "es": "Marlín ahumado en tortilla, con salsa y limón; un sabor muy de la costa de Baja California Sur.", "en": "Smoked marlin in a tortilla, with salsa and lime; a flavor very much of the Baja California Sur coast." },
+        "emoji": "🐟"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "sanluqueño",
+        "sig": { "es": "Persona de Cabo San Lucas.", "en": "A person from Cabo San Lucas." },
+        "uso": { "es": "Así se llama a la gente del puerto; a una mujer se le dice «sanluqueña».", "en": "That is what people of the port are called; a woman is called «sanluqueña»." },
+        "ejemplo": { "es": "Un pescador sanluqueño nos llevó a ver el Arco.", "en": "A fisherman from Cabo San Lucas took us to see the Arch." },
+        "alcance": "local"
+      },
+      {
+        "frase": "El Arco",
+        "sig": { "es": "La roca con forma de arco donde termina la península.", "en": "The arch-shaped rock where the peninsula ends." },
+        "uso": { "es": "Así le dicen a secas al arco de piedra de Cabo San Lucas; se visita en lancha.", "en": "That is simply what people call the stone arch of Cabo San Lucas; it is visited by boat." },
+        "ejemplo": { "es": "Desde el barco vimos El Arco y los lobos marinos.", "en": "From the boat we saw El Arco and the sea lions." },
+        "alcance": "local"
+      },
+      {
+        "frase": "Playa del Amor",
+        "sig": { "es": "Playita junto al Arco, del lado de la bahía.", "en": "A little beach next to the Arch, on the bay side." },
+        "uso": { "es": "Se llega en lancha desde la bahía; mucha gente la visita cuando va a ver el Arco.", "en": "You reach it by boat from the bay; many people visit it when they go to see the Arch." },
+        "ejemplo": { "es": "Nos bajamos del bote en la Playa del Amor.", "en": "We stepped off the boat at Playa del Amor." },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "el-arco-de-cabo-san-lucas",
+        "nombre": { "es": "El Arco de Cabo San Lucas", "en": "Arch of Cabo San Lucas" },
+        "tipo": "formacion",
+        "desc": { "es": "Arco de granito tallado por el mar, donde se juntan el Pacífico y el Mar de Cortés; hay lobos marinos.", "en": "A granite arch carved by the sea, where the Pacific and the Sea of Cortez meet; sea lions gather there." },
+        "emoji": "🪨"
+      },
+      {
+        "id": "playa-del-amor-cabo",
+        "nombre": { "es": "Playa del Amor", "en": "Lovers Beach" },
+        "tipo": "playa",
+        "desc": { "es": "Playita al pie del Arco, del lado de la bahía, a la que se llega en lancha.", "en": "A small beach at the foot of the Arch, on the bay side, reached by boat." },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "parque-nacional-cabo-pulmo",
+        "nombre": { "es": "Parque Nacional Cabo Pulmo", "en": "Cabo Pulmo National Park" },
+        "tipo": "arrecife",
+        "desc": { "es": "Arrecife de coral muy viejo, a unos 100 km al norte, lleno de peces; es el más norteño del Pacífico oriental.", "en": "A very old coral reef about 100 km north, full of fish; it is the northernmost in the eastern Pacific." },
+        "emoji": "🪸"
+      }
+    ]
+  },
+  {
+    "id": "alamos",
+    "intro": {
+      "es": "Mijo, Álamos es un pueblo de casonas viejas que nació en 1685, cuando se encontró plata en sus cerros. Alrededor hay una sierra con bosque seco, muchas aves y mucha calma. Ven a pasear por sus calles despacito.",
+      "en": "Dear, Álamos is a town of old mansions that began in 1685, when silver was found in its hills. All around there is a mountain range with dry forest, many birds and lots of calm. Come stroll its streets slowly."
+    },
+    "dato": {
+      "es": "Álamos se fundó en 1685 y fue un gran centro de minas de plata; con esa riqueza se levantaron sus casonas coloniales.",
+      "en": "Álamos was founded in 1685 and was a major silver-mining center; that wealth built its colonial mansions."
+    },
+    "comer": [
+      {
+        "id": "caldo-de-queso-alamos",
+        "nombre": { "es": "Caldo de queso", "en": "Cheese soup" },
+        "receta": null,
+        "que": { "es": "Caldo caliente donde el queso es el protagonista; se sirve en casas y restaurantes del pueblo.", "en": "A hot broth where cheese is the star; it is served in homes and restaurants in town." },
+        "emoji": "🧀"
+      },
+      {
+        "id": "machaca-alamos",
+        "nombre": { "es": "Carne machaca", "en": "Machaca (dried shredded beef)" },
+        "receta": null,
+        "que": { "es": "Carne seca y deshebrada que se guisa y se come con tortillas de harina.", "en": "Dried, shredded meat that is cooked and eaten with flour tortillas." },
+        "emoji": "🥩"
+      },
+      {
+        "id": "gallina-pinta-alamos",
+        "nombre": {
+          "es": "Gallina pinta",
+          "en": "Gallina pinta (corn and bean stew)"
+        },
+        "receta": null,
+        "que": {
+          "es": "Caldo sonorense de maíz nixtamalizado y frijol pinto con carne de res, que se sirve con limón.",
+          "en": "A Sonoran stew of nixtamalized corn and pinto beans with beef, served with lime."
+        },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "alamense",
+        "sig": { "es": "Persona de Álamos, Sonora.", "en": "A person from Álamos, Sonora." },
+        "uso": { "es": "Se dice igual para hombres y mujeres; así se nombra a la gente del pueblo.", "en": "It is the same for men and women; it is how the people of the town are called." },
+        "ejemplo": { "es": "Una señora alamense nos mostró su casona.", "en": "A lady from Álamos showed us her old mansion." },
+        "alcance": "local"
+      },
+      {
+        "frase": "yoreme",
+        "sig": { "es": "Nombre con que el pueblo mayo se llama a sí mismo en su lengua.", "en": "The name the Mayo people call themselves in their own language." },
+        "uso": { "es": "Los yoremes viven en el sur de Sonora y el norte de Sinaloa; su lengua es el mayo.", "en": "The Yoreme live in southern Sonora and northern Sinaloa; their language is Mayo." },
+        "ejemplo": { "es": "Un maestro yoreme nos enseñó palabras en mayo.", "en": "A Yoreme teacher taught us words in Mayo." },
+        "alcance": "regional"
+      },
+      {
+        "frase": "caldo de queso",
+        "sig": { "es": "Caldo caliente donde el queso es lo principal, muy casero en Sonora.", "en": "A hot broth where cheese is the main thing, very homey in Sonora." },
+        "uso": { "es": "Se pide por su nombre en las casas y fondas de Álamos y de otros pueblos de Sonora.", "en": "It is asked for by name in homes and eateries of Álamos and other Sonoran towns." },
+        "ejemplo": { "es": "En Álamos pedimos un caldo de queso bien calientito.", "en": "In Álamos we ordered a piping-hot caldo de queso." },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "reserva-sierra-de-alamos-rio-cuchujaqui",
+        "nombre": { "es": "Sierra de Álamos-Río Cuchujaqui", "en": "Sierra de Álamos-Río Cuchujaqui" },
+        "tipo": "reserva",
+        "desc": { "es": "Reserva con bosque tropical seco y arroyos; allí viven aves, pumas y jaguares, y es buena para observar aves.", "en": "A reserve with dry tropical forest and streams, home to birds, pumas and jaguars; great for birdwatching." },
+        "emoji": "🦜"
+      },
+      {
+        "id": "presa-adolfo-ruiz-cortines",
+        "nombre": { "es": "Presa Adolfo Ruiz Cortines (Mocúzari)", "en": "Adolfo Ruiz Cortines Dam (Mocúzari)" },
+        "tipo": "presa",
+        "desc": { "es": "Gran presa en el Río Mayo, dentro del municipio de Álamos, con un lago tranquilo entre cerros.", "en": "A big dam on the Mayo River, inside the Álamos municipality, with a calm lake among hills." },
+        "emoji": "🏞️"
+      },
+      {
+        "id": "rio-mayo",
+        "nombre": { "es": "Río Mayo", "en": "Mayo River" },
+        "tipo": "rio",
+        "desc": { "es": "Río del sur de Sonora que pasa por Navojoa y llega al Golfo de California; el pueblo mayo vive en su valle.", "en": "A river of southern Sonora that flows past Navojoa to the Gulf of California; the Mayo people live in its valley." },
+        "emoji": "🌊"
+      }
+    ]
+  }
+]

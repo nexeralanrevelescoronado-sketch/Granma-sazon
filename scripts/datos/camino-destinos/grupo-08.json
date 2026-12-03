@@ -1,0 +1,717 @@
+[
+  {
+    "id": "acapulco",
+    "intro": {
+      "es": "Mijo, Acapulco es un puerto con una bahía grande y redonda, de esas que se ven bonitas desde cualquier lado. Aquí hay playas, lagunas con manglar y mucho pescado fresco. Ven, que te cuento qué se come junto al mar.",
+      "en": "Dear, Acapulco is a port with a big, round bay, the kind that looks pretty from anywhere. There are beaches, lagoons with mangroves and plenty of fresh fish. Come, I'll tell you what people eat by the sea."
+    },
+    "dato": {
+      "es": "En La Quebrada, en Acapulco, hay una tradición de clavadistas que se lanzan desde los acantilados desde la década de 1930.",
+      "en": "At La Quebrada in Acapulco, there is a tradition of divers leaping from the cliffs that began in the 1930s."
+    },
+    "comer": [
+      {
+        "id": "pozole-verde-acapulco",
+        "nombre": {
+          "es": "Pozole verde",
+          "en": "Green pozole"
+        },
+        "receta": "pozole-verde",
+        "que": {
+          "es": "Caldo con maíz pozolero y una salsa verde de tomatillo, hierbas y semillas de calabaza.",
+          "en": "A broth with hominy corn and a green sauce of tomatillo, herbs and pumpkin seeds."
+        },
+        "emoji": "🍲"
+      },
+      {
+        "id": "pescado-a-la-talla-acapulco",
+        "nombre": {
+          "es": "Pescado a la talla",
+          "en": "Fish a la talla"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado abierto como mariposa, cubierto con una pasta roja de chile guajillo y asado al carbón.",
+          "en": "A fish opened like a butterfly, covered in a red guajillo chile paste and grilled over charcoal."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "relleno-acapulco",
+        "nombre": {
+          "es": "Relleno de cerdo al horno",
+          "en": "Baked pork relleno"
+        },
+        "receta": null,
+        "que": {
+          "es": "Carne de cerdo horneada con verduras y frutas, como papas, pasitas, zanahoria y chiles.",
+          "en": "Baked pork with vegetables and fruits, such as potatoes, raisins, carrots and chiles."
+        },
+        "emoji": "🍖"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "acapulqueño",
+        "sig": {
+          "es": "Persona de Acapulco, Guerrero.",
+          "en": "A person from Acapulco, Guerrero."
+        },
+        "uso": {
+          "es": "Se dice «acapulqueño» para un hombre y «acapulqueña» para una mujer.",
+          "en": "People say «acapulqueño» for a man and «acapulqueña» for a woman."
+        },
+        "ejemplo": {
+          "es": "Mi tío acapulqueño me enseñó a nadar.",
+          "en": "My uncle from Acapulco taught me to swim."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "porteño",
+        "sig": {
+          "es": "Persona que vive en una ciudad con puerto; en Acapulco también se usa para su gente.",
+          "en": "A person who lives in a port city; in Acapulco it is also used for its people."
+        },
+        "uso": {
+          "es": "Se dice «porteño» o «porteña» en las ciudades del mar.",
+          "en": "People say «porteño» or «porteña» in cities by the sea."
+        },
+        "ejemplo": {
+          "es": "Los porteños se levantan temprano a ver el mar.",
+          "en": "The porteños wake up early to look at the sea."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "pescado a la talla",
+        "sig": {
+          "es": "Pescado asado con chile rojo, un platillo típico de la costa de Guerrero.",
+          "en": "Grilled fish with red chile, a typical dish of the Guerrero coast."
+        },
+        "uso": {
+          "es": "Se pide en las enramadas de la playa, junto a Acapulco.",
+          "en": "It is ordered at the beachside palapa restaurants near Acapulco."
+        },
+        "ejemplo": {
+          "es": "Pedimos pescado a la talla con tortillas calientitas.",
+          "en": "We ordered pescado a la talla with hot tortillas."
+        },
+        "alcance": "local"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "laguna-de-tres-palos",
+        "nombre": {
+          "es": "Laguna de Tres Palos",
+          "en": "Tres Palos Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna con manglares cerca de Acapulco, donde se hacen paseos en lancha.",
+          "en": "A lagoon with mangroves near Acapulco, where boat rides are offered."
+        },
+        "emoji": "🌿"
+      },
+      {
+        "id": "laguna-de-coyuca",
+        "nombre": {
+          "es": "Laguna de Coyuca",
+          "en": "Coyuca Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna al noroeste de la bahía, con manglares y paseos en lancha.",
+          "en": "A lagoon northwest of the bay, with mangroves and boat tours."
+        },
+        "emoji": "🛶"
+      },
+      {
+        "id": "playa-caleta-acapulco",
+        "nombre": {
+          "es": "Playa Caleta",
+          "en": "Caleta Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa tranquila en una cala pequeña de la bahía de Acapulco.",
+          "en": "A calm beach in a small cove of Acapulco Bay."
+        },
+        "emoji": "🏖️"
+      }
+    ]
+  },
+  {
+    "id": "taxco",
+    "intro": {
+      "es": "Mijo, Taxco es un pueblito de calles empinadas y casas blancas con techos rojos, famoso por la plata que trabajan sus artesanos. Cerca hay unas cuevas enormes bajo la sierra. Anda, vamos a caminarlo despacito.",
+      "en": "Dear, Taxco is a little town of steep streets and white houses with red roofs, famous for the silver its artisans work. Nearby there are huge caves under the mountains. Come, let's walk it nice and slow."
+    },
+    "dato": {
+      "es": "El nombre Taxco viene, muy probablemente, del náhuatl Tlachco, que significa «lugar del juego de pelota».",
+      "en": "The name Taxco most likely comes from the Nahuatl Tlachco, which means «place of the ballgame»."
+    },
+    "comer": [
+      {
+        "id": "pozole-taxco",
+        "nombre": {
+          "es": "Pozole",
+          "en": "Pozole"
+        },
+        "receta": "pozole-verde",
+        "que": {
+          "es": "Caldo de maíz pozolero con carne y una salsa que le da su color; en Guerrero también se hace verde.",
+          "en": "A hominy corn broth with meat and a sauce that gives it its color; in Guerrero it is also made green."
+        },
+        "emoji": "🍲"
+      },
+      {
+        "id": "tamales-ciruela-frijol-taxco",
+        "nombre": {
+          "es": "Tamales de ciruela y frijol",
+          "en": "Plum and bean tamales"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tamales de masa con ciruela y frijol, un platillo que se cuenta entre los típicos de Taxco.",
+          "en": "Corn-dough tamales with plum and beans, counted among the typical dishes of Taxco."
+        },
+        "emoji": "🫔"
+      },
+      {
+        "id": "cecina-taxco",
+        "nombre": {
+          "es": "Cecina",
+          "en": "Cecina"
+        },
+        "receta": null,
+        "que": {
+          "es": "Carne seca y sazonada que se asa y se come en tacos o con tortillas.",
+          "en": "Dried, seasoned meat that is grilled and eaten in tacos or with tortillas."
+        },
+        "emoji": "🥩"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "taxqueño",
+        "sig": {
+          "es": "Persona de Taxco, Guerrero.",
+          "en": "A person from Taxco, Guerrero."
+        },
+        "uso": {
+          "es": "Se dice «taxqueño» para un hombre y «taxqueña» para una mujer.",
+          "en": "People say «taxqueño» for a man and «taxqueña» for a woman."
+        },
+        "ejemplo": {
+          "es": "Mi amigo taxqueño me regaló un anillo de plata.",
+          "en": "My friend from Taxco gave me a silver ring."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "jumil",
+        "sig": {
+          "es": "Insecto pequeño del cerro que en Taxco se come en tacos o en salsa.",
+          "en": "A small mountain insect that people in Taxco eat in tacos or in salsa."
+        },
+        "uso": {
+          "es": "Se oye en Guerrero y Morelos, sobre todo en temporada.",
+          "en": "It is heard in Guerrero and Morelos, mostly in season."
+        },
+        "ejemplo": {
+          "es": "En el mercado probé un taco de jumil.",
+          "en": "At the market I tried a jumil taco."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "platero",
+        "sig": {
+          "es": "Artesano que trabaja la plata.",
+          "en": "A craftsperson who works silver."
+        },
+        "uso": {
+          "es": "En Taxco hay muchos plateros y se les ve en sus talleres.",
+          "en": "In Taxco there are many plateros, and you can see them in their workshops."
+        },
+        "ejemplo": {
+          "es": "El platero pulió el anillo hasta que brilló.",
+          "en": "The platero polished the ring until it shone."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "grutas-de-cacahuamilpa",
+        "nombre": {
+          "es": "Grutas de Cacahuamilpa",
+          "en": "Cacahuamilpa Caves"
+        },
+        "tipo": "cueva",
+        "desc": {
+          "es": "Uno de los sistemas de cuevas más grandes del mundo; unos 2 km de salones enormes se visitan con guía.",
+          "en": "One of the largest cave systems in the world; about 2 km of huge chambers can be visited with a guide."
+        },
+        "emoji": "🦇"
+      },
+      {
+        "id": "grutas-de-carlos-pacheco",
+        "nombre": {
+          "es": "Grutas de Carlos Pacheco",
+          "en": "Carlos Pacheco Caves"
+        },
+        "tipo": "cueva",
+        "desc": {
+          "es": "Cueva casi seca, a unos 400 metros de la principal, que se visita en otro recorrido.",
+          "en": "A mostly dry cave about 400 meters from the main one, visited on a separate tour."
+        },
+        "emoji": "🔦"
+      },
+      {
+        "id": "parque-nacional-grutas-de-cacahuamilpa",
+        "nombre": {
+          "es": "Parque Nacional Grutas de Cacahuamilpa",
+          "en": "Grutas de Cacahuamilpa National Park"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Parque en la Sierra Madre del Sur, con jardín botánico, escalada y campamento, y ríos que corren bajo la tierra.",
+          "en": "A park in the Sierra Madre del Sur, with a botanical garden, climbing and camping, and rivers running underground."
+        },
+        "emoji": "🌿"
+      }
+    ]
+  },
+  {
+    "id": "puerto-escondido",
+    "intro": {
+      "es": "Mijo, Puerto Escondido está en la costa de Oaxaca y tiene playas para todos: unas con olas grandes y otras chiquitas y tranquilas. Hay lagunas llenas de pájaros y mucho pescado fresco. Ven, que el mar nos espera.",
+      "en": "Dear, Puerto Escondido is on the Oaxaca coast and has beaches for everyone: some with big waves and some small and calm. There are lagoons full of birds and plenty of fresh fish. Come, the sea is waiting for us."
+    },
+    "dato": {
+      "es": "A la ola de la playa Zicatela le dicen «Pipeline mexicano» por su parecido con una famosa ola de Hawái.",
+      "en": "The wave at Zicatela Beach is nicknamed the «Mexican Pipeline» because it looks like a famous wave in Hawaii."
+    },
+    "comer": [
+      {
+        "id": "tlayuda-puerto-escondido",
+        "nombre": {
+          "es": "Tlayuda",
+          "en": "Tlayuda"
+        },
+        "receta": "tlayudas",
+        "que": {
+          "es": "Tortilla grande y crujiente con frijoles, quesillo, verdura y carne, que se come doblada.",
+          "en": "A large, crispy tortilla with beans, cheese, vegetables and meat, eaten folded."
+        },
+        "emoji": "🫓"
+      },
+      {
+        "id": "pescado-fresco-puerto-escondido",
+        "nombre": {
+          "es": "Pescado fresco del día",
+          "en": "Fresh catch of the day"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado recién sacado del mar, asado o frito, con limón y tortillas.",
+          "en": "Fish fresh from the sea, grilled or fried, with lime and tortillas."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "chocolate-oaxaca-puerto-escondido",
+        "nombre": {
+          "es": "Chocolate caliente oaxaqueño",
+          "en": "Oaxacan hot chocolate"
+        },
+        "receta": null,
+        "que": {
+          "es": "Bebida caliente de cacao molido a mano, con canela, que se toma con pan.",
+          "en": "A hot drink of hand-ground cacao with cinnamon, taken with bread."
+        },
+        "emoji": "☕"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "oaxaqueño",
+        "sig": {
+          "es": "Persona o cosa de Oaxaca.",
+          "en": "A person or thing from Oaxaca."
+        },
+        "uso": {
+          "es": "Se dice «oaxaqueño» para un hombre y «oaxaqueña» para una mujer.",
+          "en": "People say «oaxaqueño» for a man and «oaxaqueña» for a woman."
+        },
+        "ejemplo": {
+          "es": "El chocolate oaxaqueño huele a canela.",
+          "en": "Oaxacan chocolate smells of cinnamon."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "tlayuda",
+        "sig": {
+          "es": "Tortilla grande y crujiente con ingredientes encima.",
+          "en": "A large, crispy tortilla with toppings."
+        },
+        "uso": {
+          "es": "Es un antojito típico de Oaxaca y se encuentra en la costa también.",
+          "en": "It is a typical snack of Oaxaca and is also found on the coast."
+        },
+        "ejemplo": {
+          "es": "Cenamos una tlayuda con quesillo.",
+          "en": "We had a tlayuda with cheese for dinner."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "costeño",
+        "sig": {
+          "es": "Persona que vive en la costa.",
+          "en": "A person who lives on the coast."
+        },
+        "uso": {
+          "es": "Se dice «costeño» o «costeña» para la gente de la costa de Oaxaca y del Pacífico.",
+          "en": "People say «costeño» or «costeña» for the people of the Oaxaca and Pacific coast."
+        },
+        "ejemplo": {
+          "es": "Mi abuelo costeño se levanta con el mar.",
+          "en": "My coastal grandfather wakes up with the sea."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "playa-carrizalillo",
+        "nombre": {
+          "es": "Playa Carrizalillo",
+          "en": "Carrizalillo Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Bahía chiquita de arena blanca y agua azul, a la que se baja por una escalera de piedra.",
+          "en": "A small bay of white sand and blue water, reached by a rock stairway."
+        },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "laguna-de-manialtepec",
+        "nombre": {
+          "es": "Laguna de Manialtepec",
+          "en": "Manialtepec Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna con manglares y muchas aves, a unos 10 km de Puerto Escondido.",
+          "en": "A lagoon with mangroves and many birds, about 10 km from Puerto Escondido."
+        },
+        "emoji": "🦩"
+      },
+      {
+        "id": "parque-nacional-lagunas-de-chacahua",
+        "nombre": {
+          "es": "Parque Nacional Lagunas de Chacahua",
+          "en": "Lagunas de Chacahua National Park"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Parque con lagunas, manglares y dunas donde viven garzas, pelícanos y cocodrilos de un criadero; se visita en lancha.",
+          "en": "A park with lagoons, mangroves and dunes where herons, pelicans and crocodiles at a nursery live; visited by boat."
+        },
+        "emoji": "🐊"
+      }
+    ]
+  },
+  {
+    "id": "huatulco",
+    "intro": {
+      "es": "Mijo, Huatulco es un rincón de la costa de Oaxaca con bahías de agua tranquila y selva que llega casi hasta la arena. Aquí todo se mira verde y azul. Vamos, que hay muchas playitas por descubrir.",
+      "en": "Dear, Huatulco is a corner of the Oaxaca coast with calm-water bays and jungle that reaches almost to the sand. Everything here looks green and blue. Come, there are many little beaches to discover."
+    },
+    "dato": {
+      "es": "La zona de Huatulco tiene nueve bahías y 36 playas de arena blanca a lo largo de la costa de Oaxaca.",
+      "en": "The Huatulco area has nine bays and 36 white-sand beaches along the coast of Oaxaca."
+    },
+    "comer": [
+      {
+        "id": "mole-oaxaqueno-huatulco",
+        "nombre": {
+          "es": "Mole oaxaqueño",
+          "en": "Oaxacan mole"
+        },
+        "receta": "mole-negro",
+        "que": {
+          "es": "Salsa oscura de chiles, cacao y especias, que se sirve con pollo y tortillas.",
+          "en": "A dark sauce of chiles, cacao and spices, served with chicken and tortillas."
+        },
+        "emoji": "🍛"
+      },
+      {
+        "id": "cecina-huatulco",
+        "nombre": {
+          "es": "Cecina",
+          "en": "Cecina"
+        },
+        "receta": null,
+        "que": {
+          "es": "Carne delgadita, seca y sazonada, que se asa y se come con tortillas.",
+          "en": "Thin, dried, seasoned meat that is grilled and eaten with tortillas."
+        },
+        "emoji": "🥩"
+      },
+      {
+        "id": "mariscos-la-entrega-huatulco",
+        "nombre": {
+          "es": "Mariscos frescos de La Entrega",
+          "en": "Fresh seafood from La Entrega"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado y mariscos recién pescados que se comen en las palapas cerca de la playa.",
+          "en": "Freshly caught fish and seafood eaten at the palapas near the beach."
+        },
+        "emoji": "🦐"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "huatulqueño",
+        "sig": {
+          "es": "Persona de Huatulco, Oaxaca.",
+          "en": "A person from Huatulco, Oaxaca."
+        },
+        "uso": {
+          "es": "Se dice «huatulqueño» para un hombre y «huatulqueña» para una mujer.",
+          "en": "People say «huatulqueño» for a man and «huatulqueña» for a woman."
+        },
+        "ejemplo": {
+          "es": "Mi vecino huatulqueño conoce todas las bahías.",
+          "en": "My neighbor from Huatulco knows every bay."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "quesillo",
+        "sig": {
+          "es": "Queso de hebras que se enrolla en bolitas.",
+          "en": "A stringy cheese that is rolled into balls."
+        },
+        "uso": {
+          "es": "Es un queso típico de Oaxaca que se derrite muy bien en las quesadillas.",
+          "en": "It is a typical cheese of Oaxaca that melts very well in quesadillas."
+        },
+        "ejemplo": {
+          "es": "Pusimos quesillo en la tortilla calientita.",
+          "en": "We put quesillo on the hot tortilla."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "chapulines",
+        "sig": {
+          "es": "Saltamontes pequeños, tostados y sazonados, que se comen como botana.",
+          "en": "Small grasshoppers, toasted and seasoned, eaten as a snack."
+        },
+        "uso": {
+          "es": "Son muy típicos de Oaxaca y se venden en los mercados.",
+          "en": "They are very typical of Oaxaca and are sold in the markets."
+        },
+        "ejemplo": {
+          "es": "Probé unos chapulines con limón y sal.",
+          "en": "I tried some chapulines with lime and salt."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-huatulco",
+        "nombre": {
+          "es": "Parque Nacional Huatulco",
+          "en": "Huatulco National Park"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Parque con selva baja seca y manglares junto al mar; desde 1998 es parque nacional.",
+          "en": "A park with dry tropical forest and mangroves beside the sea; a national park since 1998."
+        },
+        "emoji": "🌴"
+      },
+      {
+        "id": "bahia-cacaluta",
+        "nombre": {
+          "es": "Bahía Cacaluta",
+          "en": "Cacaluta Bay"
+        },
+        "tipo": "bahia",
+        "desc": {
+          "es": "Bahía a la que se llega mejor en lancha, sin hoteles ni restaurantes en el lugar.",
+          "en": "A bay best reached by boat, with no hotels or restaurants on site."
+        },
+        "emoji": "⛵"
+      },
+      {
+        "id": "bahia-maguey",
+        "nombre": {
+          "es": "Bahía Maguey",
+          "en": "Maguey Bay"
+        },
+        "tipo": "bahia",
+        "desc": {
+          "es": "Bahía de medio kilómetro de largo a la que se llega en coche, con agua tranquila.",
+          "en": "A bay half a kilometer long reachable by car, with calm water."
+        },
+        "emoji": "🏖️"
+      }
+    ]
+  },
+  {
+    "id": "palenque",
+    "intro": {
+      "es": "Mijo, Palenque está en la selva de Chiapas, donde llueve mucho y todo crece verde y grande. Cerca hay cascadas de agua azul y reservas llenas de pájaros. Ven, nos ponemos botas y vamos a mirar.",
+      "en": "Dear, Palenque is in the Chiapas jungle, where it rains a lot and everything grows green and tall. Nearby there are blue-water waterfalls and reserves full of birds. Come, let's put on boots and go see."
+    },
+    "dato": {
+      "es": "El nombre maya antiguo de Palenque, Lakamha', se traduce como «agua grande», quizá por las cascadas del río Otulum.",
+      "en": "The ancient Maya name of Palenque, Lakamha', translates as «big water», perhaps because of the waterfalls of the Otulum River."
+    },
+    "comer": [
+      {
+        "id": "tamales-chipilin-palenque",
+        "nombre": {
+          "es": "Tamales de chipilín",
+          "en": "Chipilín tamales"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tamales de masa con chipilín, una hierba verde de Chiapas, envueltos en hoja.",
+          "en": "Corn-dough tamales with chipilín, a green herb of Chiapas, wrapped in leaves."
+        },
+        "emoji": "🫔"
+      },
+      {
+        "id": "pozol-palenque",
+        "nombre": {
+          "es": "Pozol",
+          "en": "Pozol"
+        },
+        "receta": null,
+        "que": {
+          "es": "Bebida fría de masa de maíz disuelta en agua, que se toma al mediodía.",
+          "en": "A cold drink of corn dough dissolved in water, taken at midday."
+        },
+        "emoji": "🥤"
+      },
+      {
+        "id": "sopa-de-pan-palenque",
+        "nombre": {
+          "es": "Sopa de pan",
+          "en": "Bread soup"
+        },
+        "receta": null,
+        "que": {
+          "es": "Caldo de pollo con pan frito que se añade justo antes de comer; es platillo de fiesta.",
+          "en": "Chicken broth with fried bread added right before eating; a festive dish."
+        },
+        "emoji": "🍲"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "chipilín",
+        "sig": {
+          "es": "Hierba verde de hojas chiquitas que se usa en tamales y sopas.",
+          "en": "A green herb with tiny leaves used in tamales and soups."
+        },
+        "uso": {
+          "es": "Es muy propia de Chiapas y del sureste.",
+          "en": "It is very typical of Chiapas and the southeast."
+        },
+        "ejemplo": {
+          "es": "Los tamales de chipilín huelen a cocina de abuela.",
+          "en": "Chipilín tamales smell like Grandma's kitchen."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "pozol",
+        "sig": {
+          "es": "Bebida de masa de maíz disuelta en agua, a veces con cacao.",
+          "en": "A drink of corn dough dissolved in water, sometimes with cacao."
+        },
+        "uso": {
+          "es": "Se bebe en Chiapas, Tabasco y Campeche, de preferencia bien fría.",
+          "en": "It is enjoyed in Chiapas, Tabasco and Campeche, preferably ice cold."
+        },
+        "ejemplo": {
+          "es": "Tomamos un pozol bien frío después del paseo.",
+          "en": "We had a very cold pozol after the walk."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "chiapaneco",
+        "sig": {
+          "es": "Persona o cosa de Chiapas.",
+          "en": "A person or thing from Chiapas."
+        },
+        "uso": {
+          "es": "Se dice «chiapaneco» para un hombre y «chiapaneca» para una mujer.",
+          "en": "People say «chiapaneco» for a man and «chiapaneca» for a woman."
+        },
+        "ejemplo": {
+          "es": "El vecino chiapaneco toca la marimba en la plaza.",
+          "en": "My neighbor from Chiapas plays the marimba in the plaza."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cascadas-de-agua-azul",
+        "nombre": {
+          "es": "Cascadas de Agua Azul",
+          "en": "Agua Azul Waterfalls"
+        },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Serie de cascadas en el río Xanil, con agua llena de minerales; a unos 69 km de Palenque.",
+          "en": "A series of waterfalls on the Xanil River, with mineral-rich water; about 69 km from Palenque."
+        },
+        "emoji": "💧"
+      },
+      {
+        "id": "cascada-misol-ha",
+        "nombre": {
+          "es": "Cascada Misol-Ha",
+          "en": "Misol-Ha Waterfall"
+        },
+        "tipo": "cascada",
+        "desc": {
+          "es": "Caída de 35 metros hacia una poza casi redonda, con una cueva detrás; está a unos 20 km de Palenque.",
+          "en": "A 35-meter drop into an almost round pool, with a cave behind it; about 20 km from Palenque."
+        },
+        "emoji": "🌊"
+      },
+      {
+        "id": "reserva-montes-azules",
+        "nombre": {
+          "es": "Reserva de la Biosfera Montes Azules",
+          "en": "Montes Azules Biosphere Reserve"
+        },
+        "tipo": "selva",
+        "desc": {
+          "es": "Selva Lacandona con cientos de especies de aves y de árboles.",
+          "en": "Lacandon Jungle with hundreds of bird and tree species."
+        },
+        "emoji": "🦜"
+      }
+    ]
+  }
+]

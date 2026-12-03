@@ -61,6 +61,8 @@ const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8,
 /** «A4» → 440 Hz. */
 export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };
 const ACORDES = { Gm: ['G3', 'A#3', 'D4'], Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
+/** Las notas de un acorde por nombre («C» → G3, C4, E4), o undefined si no existe. Lo usa el revisor de las rondas para ver que la melodía no choque. */
+export const notasDelAcorde = (a) => ACORDES[a];
 const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));
 
 /** Unidades que caben en un compás: «6/8» con unidad de 1/8 = 6; «3/4» con unidad de 1/8 = 6; «2/4» con unidad de 1/8 = 4. Falla si no sale un entero. */

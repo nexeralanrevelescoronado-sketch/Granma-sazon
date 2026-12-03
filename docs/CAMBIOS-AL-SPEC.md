@@ -498,7 +498,6 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 ## La rayuela (dic 2026): sexta ficha de «Juegos de la calle»
 
 - El dueño contó cómo se juega en Guadalajara la «rayuela» (el «rayolita» del pedido): se tira una moneda y gana quien queda más cerca de la raya o de la pared. Se agregó como ficha `la-rayuela` con **tapita o piedrita plana, sin monedas ni dinero** (con dinero sería una apuesta), sus pasos, tres variantes (contra la pared, sin pasarse, por equipos), cuidados, y la aclaración de que en otros lugares «rayuela» es el avioncito. Sin dato de origen: no se comprobó.
-- Servirá de base al minijuego de la etapa 4.
 
 ## Rondas (dic 2026, etapa 3 de 5)
 
@@ -507,3 +506,11 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 - **Autoría con honestidad:** se buscó si alguna ronda tenía autor. Entraron nueve; **«A la orilla de un palmar»** no (canción de adultos, sin juego) y **«A pares y nones»** no como canción. Las páginas con letras completas no se pudieron abrir, así que cada ronda lleva solo sus renglones más conocidos (sin cotejar aún) y varias quedan «pendiente cotejar con cancioneros abiertos». Lo que agregó Granma Sazón (finales, cambios como «abriremos un pilar» y la forma de jugar) está dicho en «De dónde viene»; los recuerdos de Granma son parte del personaje.
 - **El muñeco propio se llama Remendín** (rima y melodía originales, sin parecerse a «Pin Pon»). «Retacito» se descartó por chocar con un proyecto de muñecos de trapo en México. **Remendín no es una revisión de marca:** hay que consultar el IMPI antes de vender o registrar el nombre.
 - **Límites, dichos claro:** nadie ha escuchado las melodías ni las ha probado en un teléfono real; no están afinadas de oído y una máquina no puede comprobar que no se parezcan a las tradicionales. Falta la etapa 4 (minijuegos de la rayuela, la pirinola y serpientes y escaleras) y la 5 (Sancho Panza y el dibujo de Remendín).
+
+## Etapa 4 descartada y melodías de las rondas afinadas (dic 2026)
+
+- **El dueño descartó la etapa 4** (minijuegos de la rayuela, la pirinola y serpientes y escaleras): no se hacen. La rayuela sigue como ficha en «Juegos de la calle». Se pasa directo a la etapa 5.
+- **El dueño escuchó las rondas** y le parecieron bien, pero pidió que sonaran más afinadas. La cuenta de las notas estaba bien (La = 440 Hz, temperamento igual); lo que se oía «desafinado» eran **choques de armonía**: en los tiempos fuertes caían notas que no eran del acorde (hasta 6 en el Lobo) y había tritonos o séptimas mayores contra el bajo (en 5 rondas).
+- Se cambiaron **solo las alturas** (el ritmo y las sílabas quedan igual), y en Aserrín y el Lobo un acorde. Ahora ninguna ronda tiene notas ajenas al acorde en tiempo fuerte ni intervalos duros contra el bajo.
+- El revisor (`choques` en `js/rondas.js`) lo vigila desde ahora y la prueba confirma que detecta los dos errores. El acorde se juzga completo por su nombre: la quinta de G7 cuenta aunque al tocarlo se omita.
+- Límite: sigue siendo síntesis del teléfono. Mejora la armonía, no el timbre; para un sonido más cálido haría falta grabar (por ejemplo, con la voz de la mamá del dueño).

@@ -14,7 +14,7 @@ al terminar cada etapa.
 | Sin Bandera ni Escudo | La app nunca los usó; el tricolor es solo confeti | Una prueba que lo vigile (hecha en la etapa 1) |
 | Registro de créditos | Solo el de la música, en el perfil | El registro completo y `CREDITS.md` (hecho en la etapa 1) |
 | Jugar en grupo | Lotería en familia (cada quien con su teléfono) | Pasa el teléfono, turnos, marcador, invitaciones, cierres (etapa 1) |
-| Juegos de la vida real, rondas, Rayolita, Pirinola, Serpientes y escaleras | Nada | Etapas 2 y 3 hechas; la 4 falta |
+| Juegos de la vida real, rondas, Rayolita, Pirinola, Serpientes y escaleras | Nada | Etapas 2 y 3 hechas; la 4 (minijuegos de Rayolita, Pirinola y Serpientes y escaleras) **la descartó el dueño** en dic 2026 |
 
 ## Etapas
 
@@ -23,7 +23,7 @@ al terminar cada etapa.
 | 1 | **Jugar juntos:** quiénes juegan, turnos, sorteo, marcador, cierre cálido de ronda, retos sin teléfono, preguntas para platicar, reglas de oro, invitaciones; registro de créditos; candado de símbolos patrios | Hecha |
 | 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo, las traes y la rayuela (recuerdo de Granma, qué se necesita, pasos, variantes, cuidados y modismos). «Rayolita» es la rayuela de Guadalajara, como la contó el dueño | Hecha |
 | 3 | Nueve rondas con letra, cómo se juegan y melodía propia validada compás por compás y sílaba por nota (incluye la rima de Remendín, el muñeco propio) | Hecha |
-| 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | Pendiente |
+| 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | **Descartada** por el dueño (dic 2026); la rayuela queda como ficha de la etapa 2 |
 | 5 | Sancho Panza y el muñeco original | Pendiente |
 
 ## Mapa de integración (etapa 1)
@@ -82,7 +82,7 @@ Decisiones:
 - **Sin apuestas.** El reto del trompo («reto del ruedo») se juega sin apuestas ni golpes entre trompos; en las canicas cada quien se lleva sus mismas canicas. No se explica cómo se «ganan» juguetes de otros. Los retos con nombres de barrio (como los que el pedido llama «huevos») no se pudieron comprobar en ninguna fuente, así que la ficha solo dice que los barrios les dan sus propios nombres.
 - **Historia solo la comprobada.** Escondidillas, canicas y trompo llevan un dato general; bote pateado y las traes **no** llevan dato de origen (no hay fuente). El trompo dice que de dónde llegó el de México «se discute». Una prueba lo vigila.
 - **Modismos prudentes.** Solo los nombres que se comprobaron; para el resto la ficha dice «si en tu barrio le dicen otra cosa, esa es la buena».
-- **La rayuela** (el «rayolita» del pedido): el dueño la describió así: es un juego de Guadalajara en el que se tira algo y gana quien quede más cerca de la raya o de la pared. Se escribió con **tapita o piedrita plana, sin monedas ni dinero** (con dinero sería una apuesta), sin dato de origen, y avisando que en otros lugares «rayuela» es el avioncito. Servirá de base al minijuego de la etapa 4.
+- **La rayuela** (el «rayolita» del pedido): el dueño la describió así: es un juego de Guadalajara en el que se tira algo y gana quien quede más cerca de la raya o de la pared. Se escribió con **tapita o piedrita plana, sin monedas ni dinero** (con dinero sería una apuesta), sin dato de origen, y avisando que en otros lugares «rayuela» es el avioncito. (El minijuego de la etapa 4 se descartó.)
 
 ### Fuentes de la historia
 - Escondidillas (la ficha dice «muy antiguo» y «se parece mucho», sin superlativos): Britannica («hide-and-seek game» y «apodidraskinda»): el escondite parece equivaler a la *apodidraskinda*, descrita por el escritor griego Julio Pólux en el siglo II. No se afirma que sea su origen directo.

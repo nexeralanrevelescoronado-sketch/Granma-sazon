@@ -28,6 +28,25 @@ export function renglones(r) {
   });
 }
 
+/** Topes para que una ronda se pueda cantar con niños: sílabas por segundo, salto entre dos notas y racha de saltos grandes seguidos. */
+export const TOPES = { silabasPorSegundo: 4.5, salto: 9, saltoGrande: 5, rachaDeSaltos: 2 };
+
+/** Cuántas sílabas puede tener una palabra en español, como (mínimo, máximo): sin contar la «u» muda de que/qui/gue/gui; dos vocales fuertes seguidas (a, e, o) son hiato y se separan. */
+export function silabasPosibles(palabra) {
+  const w = llano(palabra).replace(/q(u)(?=[eiéí])/g, 'q').replace(/g(u)(?=[eiéí])/g, 'g');
+  const grupos = w.match(/[aeiouáéíóúü]+/g) || [];
+  let min = 0, max = 0;
+  for (const g of grupos) {
+    const v = [...g]; max += v.length;
+    let n = 1; for (let i = 1; i < v.length; i++) if (/[aeoáéó]/.test(v[i - 1]) && /[aeoáéó]/.test(v[i]) || /[íú]/.test(v[i]) || /[íú]/.test(v[i - 1])) n++;      // hiato: fuerte+fuerte, o vocal débil acentuada
+    min += n;
+  }
+  return [Math.max(min, 1), Math.max(max, 1)];
+}
+
+/** Las notas de una ronda como semitonos, en orden (los silencios no cuentan). */
+const semitonosDe = (r) => compasesDe(r.tonada.melodia).flat().filter(([n]) => n !== '—').map(([n]) => 12 * Math.log2(hz(n) / 440)).map(Math.round);
+
 /** Revisa una ronda y devuelve la lista de problemas (vacía si está bien). No lanza: así la prueba dice TODO lo que falla. */
 export function revisar(r) {
   const malos = [], id = r?.id || '?', mal = (t) => malos.push(`${id}: ${t}`);
@@ -42,6 +61,24 @@ export function revisar(r) {
       for (const x of renglones(r)) {
         if (x.notas.length !== x.silabas.length) mal(`renglón ${x.i + 1} «${textoDe(x.l.s)}»: ${x.silabas.length} sílabas y ${x.notas.length} notas`);
         if (llano(textoDe(x.l.s)) !== llano(x.l.es)) mal(`renglón ${x.i + 1}: lo cantado «${textoDe(x.l.s)}» no es lo que se lee «${x.l.es}»`);
+      }
+    }
+    if (suma === comp.length && r.letra.length === t.lineas.length) {
+      const seg = t.pulso / t.u;
+      for (const x of renglones(r)) {
+        const dur = x.compases.flat().reduce((a, [, d]) => a + d, 0) * seg, sps = x.silabas.length / dur;
+        if (sps > TOPES.silabasPorSegundo) mal(`renglón ${x.i + 1} «${textoDe(x.l.s)}»: ${sps.toFixed(1)} sílabas por segundo (tope ${TOPES.silabasPorSegundo}); un niño no alcanza`);
+        for (const palabra of String(x.l.s).trim().split(/\s+/)) {
+          const partes = palabra.split('-').filter(Boolean).length, [mn, mx] = silabasPosibles(palabra);
+          if (partes < mn || partes > mx) mal(`renglón ${x.i + 1}: «${palabra}» se separa en ${partes} sílabas y en español puede tener de ${mn} a ${mx}`);
+        }
+      }
+      const ns = semitonosDe(r); let racha = 0;
+      for (let i = 1; i < ns.length; i++) {
+        const salto = Math.abs(ns[i] - ns[i - 1]);
+        if (salto > TOPES.salto) mal(`salto de ${salto} semitonos entre la nota ${i} y la ${i + 1} (tope ${TOPES.salto})`);
+        racha = salto >= TOPES.saltoGrande ? racha + 1 : 0;
+        if (racha > TOPES.rachaDeSaltos) mal(`${racha} saltos grandes seguidos en la nota ${i + 1} (tope ${TOPES.rachaDeSaltos}): se desafina al cantar`);
       }
     }
     armar(t);                                  // además, el armador propio verifica compás por compás melodía, bajo y acordes

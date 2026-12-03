@@ -24,8 +24,8 @@
         "en": "A comfy lap and lots of love"
       },
       "recuerdo": {
-        "es": "Mi abuelita me sentaba en sus rodillas y me mecía como si yo fuera la sierra del carpintero, mijo. Yo me moría de risa y pedía otra vez.",
-        "en": "My grandmother sat me on her knees and rocked me as if I were the carpenter's saw, mijo. I laughed and asked for it again."
+        "es": "Mi abuelita me sentaba en sus rodillas y me mecía como si yo fuera la sierra del carpintero, mijo. Yo me reía y reía y pedía otra vez.",
+        "en": "My grandmother sat me on her knees and rocked me as if I were the carpenter's saw, mijo. I laughed and laughed and asked for it again."
       },
       "letra": [
         {
@@ -61,7 +61,7 @@
           2,
           2
         ],
-        "melodia": "E5:2 G5:1 E5:3 | D5:2 F5:1 D5:3 | C5:1 E5:2 G5:1 C6:2 | A5:2 G5:1 E5:3 | D5:2 F5:1 A5:3 | G5:1 F5:2 E5:1 D5:2 | E5:1 G5:2 C6:1 G5:2 | E5:1 D5:1 E5:1 C5:3",
+        "melodia": "E5:2 G5:1 E5:3 | D5:2 F5:1 D5:3 | C5:2 E5:1 C6:2 G5:1 | A5:2 G5:1 E5:3 | D5:2 F5:1 A5:3 | G5:1 F5:2 E5:1 D5:2 | E5:1 G5:2 C6:1 G5:2 | E5:1 D5:2 E5:2 C5:1",
         "bajo": "C3:3 G2:3 | G2:3 D3:3 | C3:3 G2:3 | F2:3 C3:3 | G2:3 D3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:6",
         "acordes": "C G7 C F G7 G7 C C",
         "golpes": [
@@ -89,11 +89,11 @@
       "variantes": [
         {
           "nombre": {
-            "es": "Más rápido",
-            "en": "Faster"
+            "es": "Más animada",
+            "en": "Livelier"
           },
-          "es": "Cada vuelta, un poquito más rápido, hasta que se les acabe el aire de tanta risa.",
-          "en": "Each round a little faster, until you run out of breath from laughing."
+          "es": "Cada vuelta, un poquito más animada, solo con niños que ya se sientan solos y se sostienen bien. Con bebés, siempre despacito.",
+          "en": "Each round a little livelier, only with children who can already sit up on their own. With babies, always slowly."
         },
         {
           "nombre": {
@@ -113,8 +113,8 @@
         "en": "Let the grown-up make up a new line for the next round: «they ask for bread, they ask for cheese»… and what else?"
       },
       "origen": {
-        "es": "La rima es de tradición oral: se canta en muchos países de habla hispana y no se conoce quién la inventó. Hay muchas versiones; aquí va la más corta. El último renglón y la melodía son de Granma Sazón.",
-        "en": "The rhyme is oral tradition: it is sung in many Spanish-speaking countries and nobody knows who made it up. There are many versions; this is the shortest one. The last line and the tune are by Granma Sazón."
+        "es": "La rima es de tradición oral: se canta en muchos países de habla hispana y no se conoce quién la inventó. Los dos primeros renglones son los tradicionales; el tercero es una versión suavizada de Granma Sazón (la tradicional habla de que no les dan). El último renglón y la melodía también son de Granma Sazón.",
+        "en": "The rhyme is oral tradition: it is sung in many Spanish-speaking countries and nobody knows who made it up. The first two lines are the traditional ones; the third is a softened version by Granma Sazón (the traditional one says they are not given any). The last line and the tune are also by Granma Sazón."
       }
     },
     {
@@ -125,8 +125,8 @@
         "en": "Little white shoe"
       },
       "tambien": {
-        "es": "Es una rima para escoger a alguien. Algunos dicen «zapatito azul»; otros cambian el color.",
-        "en": "It is a rhyme to pick someone. Some say «blue little shoe»; others change the color."
+        "es": "Es una rima para escoger a alguien. Algunas familias cambian los colores: «zapatito rojo, zapatito verde».",
+        "en": "It is a rhyme to pick someone. Some families change the colors: «red little shoe, green little shoe»."
       },
       "cuantos": {
         "es": "3 o más",
@@ -281,7 +281,7 @@
           "en": "yes, no,"
         },
         {
-          "s": "que ca-i-ga un cha-pa-rrón",
+          "s": "que cai-ga un cha-pa-rrón",
           "es": "que caiga un chaparrón.",
           "en": "let a downpour fall."
         }
@@ -300,8 +300,8 @@
           2,
           2
         ],
-        "melodia": "E5:2 G5:2 E5:2 | D5:2 F5:2 D5:2 | A5:2 C6:2 A5:2 | G5:1 E5:1 D5:2 C5:2 | E5:1 A5:1 C6:2 B5:2 | A5:2 G5:2 F5:2 | F5:2 A5:2 C6:2 | C6:1 B5:1 A5:2 G5:2 | D5:3 G5:3 | F5:3 B5:3 | E5:1 G5:1 C6:2 G5:2 | A5:1 G5:1 E5:1 C5:3",
-        "bajo": "C3:3 G2:3 | G2:3 D3:3 | F2:3 C3:3 | C3:3 G2:3 | A2:3 E3:3 | G2:3 D3:3 | F2:3 C3:3 | C3:3 G2:3 | G2:3 D3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:6",
+        "melodia": "G5:2 E5:2 G5:2 | F5:2 D5:2 F5:2 | A5:2 C6:2 A5:2 | G5:1 E5:1 D5:2 C5:2 | E5:1 A5:1 C6:2 B5:2 | A5:2 G5:2 F5:2 | F5:2 A5:2 C6:2 | C6:1 B5:1 A5:2 G5:2 | D5:3 G5:3 | F5:3 G5:3 | G5:2 C6:2 G5:2 | A5:1 G5:1 E5:1 C5:3",
+        "bajo": "C3:6 | G2:6 | F2:6 | C3:6 | A2:6 | G2:6 | F2:6 | C3:6 | G2:6 | G2:6 | C3:6 | C3:6",
         "acordes": "C G7 F C Am G7 F C G7 G7 C C",
         "golpes": [
           2,
@@ -365,8 +365,8 @@
         "en": "The courtyard of my house"
       },
       "tambien": {
-        "es": "Es de las rondas más cantadas en escuelas y plazas. Cada lugar le pone su final.",
-        "en": "It is one of the most sung circle songs in schools and squares. Each place gives it its own ending."
+        "es": "Es de las rondas más cantadas en escuelas y plazas. Cada lugar le pone su final. El renglón de los agachaditos es una broma sana: ¡todos terminan bailando!",
+        "en": "It is one of the most sung circle songs in schools and squares. Each place gives it its own ending. The line about the squatters is a friendly joke: everybody ends up dancing!"
       },
       "cuantos": {
         "es": "4 o más",
@@ -399,7 +399,7 @@
         {
           "s": "que los a-ga-cha-di-tos no sa-ben bai-lar",
           "es": "que los agachaditos no saben bailar.",
-          "en": "because the squatters do not know how to dance."
+          "en": "because the ones crouching down do not know how to dance."
         },
         {
           "s": "To-dos jun-tos a bai-lar",
@@ -410,7 +410,7 @@
       "tonada": {
         "compas": "4/4",
         "unidadNota": "1/8",
-        "pulso": 0.3,
+        "pulso": 0.38,
         "u": 2,
         "voz": "trompeta",
         "lineas": [
@@ -420,7 +420,7 @@
           2,
           2
         ],
-        "melodia": "G5:1 G5:1 B5:2 A5:1 G5:1 E5:1 D5:1 | F#5:1 A5:1 C6:1 A5:1 D5:4 | B5:1 D6:1 D6:2 C6:1 B5:1 A5:1 G5:1 | E5:1 G5:1 C6:1 G5:1 E5:4 | A5:1 G5:1 F5:1 E5:1 D5:1 E5:1 F5:1 G5:1 | E5:2 C5:2 D5:2 E5:2 | D5:1 G5:1 B5:2 G5:1 D5:1 G5:1 B5:1 | A5:1 F#5:1 D5:1 F#5:1 A5:4 | G5:2 B5:2 D6:2 B5:2 | G5:2 D5:2 G5:4",
+        "melodia": "G5:1 G5:1 B5:2 A5:1 G5:1 E5:1 D5:1 | F#5:1 A5:1 C6:1 A5:1 D5:4 | B5:1 D6:1 D6:2 C6:1 B5:1 A5:1 G5:1 | E5:1 G5:1 C6:1 G5:1 E5:4 | A5:1 G5:1 F5:1 E5:1 D5:1 E5:1 F5:1 G5:1 | E5:2 C5:2 D5:2 E5:2 | D5:1 E5:1 G5:2 A5:1 B5:1 A5:1 G5:1 | F#5:1 G5:1 A5:1 F#5:1 D5:4 | B5:2 D6:2 B5:2 G5:2 | G5:2 D5:2 G5:4",
         "bajo": "G2:4 D3:4 | D3:4 A2:4 | G2:4 D3:4 | C3:4 G2:4 | F2:4 C3:4 | C3:4 G2:4 | G2:4 D3:4 | D3:4 A2:4 | G2:4 D3:4 | G2:8",
         "acordes": "G D7 G C F C G D7 G G",
         "golpes": [
@@ -439,7 +439,7 @@
         },
         {
           "es": "En «que los agachaditos no saben bailar», levántense y muevan los pies sin moverse del lugar.",
-          "en": "On «because the squatters do not know how to dance», stand up and move your feet without leaving your spot."
+          "en": "On «because the ones crouching down do not know how to dance», stand up and move your feet without leaving your spot."
         },
         {
           "es": "En el último renglón, vuelvan a tomarse de las manos y bailen en rueda hasta el final.",
@@ -479,7 +479,7 @@
     },
     {
       "id": "acitron",
-      "icono": "🥁",
+      "icono": "🎵",
       "nombre": {
         "es": "Acitrón de un fandango",
         "en": "Acitrón de un fandango"
@@ -512,15 +512,15 @@
           "en": "with its triqui, triqui, tran,"
         },
         {
-          "s": "pa-sa la pie-dri-ta ya",
-          "es": "pasa la piedrita ya.",
-          "en": "pass it along now."
+          "s": "pa-sa la ta-pi-ta ya",
+          "es": "pasa la tapita ya.",
+          "en": "pass the little cap now."
         }
       ],
       "tonada": {
         "compas": "2/4",
         "unidadNota": "1/8",
-        "pulso": 0.3,
+        "pulso": 0.48,
         "u": 2,
         "voz": "acordeon",
         "lineas": [
@@ -528,7 +528,7 @@
           2,
           2
         ],
-        "melodia": "C5:1 E5:1 G5:1 E5:1 | D5:1 F5:1 G5:1 B5:1 | E5:1 C6:1 G5:1 E5:1 | A5:1 F5:1 C5:2 | A5:1 C6:1 B5:1 A5:1 | G5:1 D5:1 C5:2",
+        "melodia": "C5:1 D5:1 E5:1 G5:1 | G5:1 F5:1 E5:1 D5:1 | E5:1 G5:1 A5:1 G5:1 | A5:1 G5:1 F5:2 | A5:1 C6:1 B5:1 A5:1 | G5:1 E5:1 C5:2",
         "bajo": "C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | A2:2 E3:2 | C3:2 G2:2",
         "acordes": "C G7 C F Am C",
         "golpes": [
@@ -573,16 +573,16 @@
         }
       ],
       "cuidado": {
-        "es": "Usen cosas suaves y sin esquinas: nada que pese ni que pueda lastimar si se cae.",
-        "en": "Use soft things with no sharp corners: nothing heavy or that could hurt if dropped."
+        "es": "Usen cosas suaves y sin esquinas: nada que pese ni que pueda lastimar si se cae. Con niños menores de tres años no usen tapitas ni cosas chiquitas que puedan tragarse: mejor una pelotita de tela.",
+        "en": "Use soft things with no sharp corners: nothing heavy or that could hurt if dropped. With children under three, do not use caps or small things they could swallow: a little cloth ball is better."
       },
       "juntos": {
         "es": "Si se les cae el objeto, que todos digan «¡otra vez!» y sigan: aquí nadie pierde.",
         "en": "If someone drops the object, everyone says «again!» and keeps going: nobody loses here."
       },
       "origen": {
-        "es": "Canción de juego de tradición oral que se juega en México; no se encontró autor. Aquí van solo dos renglones que las fuentes confirman; el último y la melodía son de Granma Sazón. No se pudo comprobar de dónde viene.",
-        "en": "A game song from oral tradition played in Mexico; no author was found. Only two lines confirmed by sources are here; the last one and the tune are by Granma Sazón. Where it comes from could not be checked."
+        "es": "Canción de juego de tradición oral que se juega en México; no se encontró autor y no se pudo comprobar de dónde viene. Los dos primeros renglones aparecen citados en las fuentes consultadas (solo en resúmenes: pendiente cotejarlos con cancioneros abiertos). El último renglón, la melodía y la forma de pasar el objeto sin eliminar a nadie son de Granma Sazón.",
+        "en": "A game song from oral tradition played in Mexico; no author was found and where it comes from could not be checked. The first two lines appear quoted in the sources consulted (only in summaries: still to be checked against open songbooks). The last line, the tune and the way of passing the object without eliminating anyone are by Granma Sazón."
       }
     },
     {
@@ -593,8 +593,8 @@
         "en": "Round and round, San Miguel"
       },
       "tambien": {
-        "es": "Es una ronda antigua; cada lugar le pone su final, y aquí le ponemos uno sin burlas.",
-        "en": "It is an old circle song; each place gives it its own ending, and here we give it one with no teasing."
+        "es": "Es una ronda de tradición oral; cada lugar le pone su final, y aquí le ponemos uno sin burlas.",
+        "en": "It is a circle song from oral tradition; each place gives it its own ending, and here we give it one with no teasing."
       },
       "cuantos": {
         "es": "6 o más, con una persona en el centro",
@@ -633,7 +633,7 @@
       "tonada": {
         "compas": "6/8",
         "unidadNota": "1/8",
-        "pulso": 0.5,
+        "pulso": 0.56,
         "u": 3,
         "voz": "arpa",
         "lineas": [
@@ -642,7 +642,7 @@
           2,
           2
         ],
-        "melodia": "D5:1 G5:2 B5:1 G5:2 | A5:1 F#5:1 D5:1 A5:3 | B5:1 D6:2 B5:1 G5:2 | E5:1 G5:1 C6:1 G5:1 E5:2 | D5:1 G5:1 B5:1 D6:1 B5:2 | E5:1 A5:1 C6:1 B5:1 A5:2 | F#5:1 A5:2 C6:1 A5:2 | B5:2 A5:1 G5:3",
+        "melodia": "G5:1 B5:2 D6:1 B5:2 | A5:1 B5:1 A5:1 F#5:3 | G5:1 B5:2 A5:1 G5:2 | E5:1 G5:1 E5:1 D5:1 C5:2 | D5:1 F#5:1 A5:1 B5:1 G5:2 | C6:1 B5:1 A5:1 G5:1 E5:2 | F#5:1 A5:2 C6:1 A5:2 | B5:2 A5:1 G5:3",
         "bajo": "G2:3 D3:3 | D3:3 A2:3 | G2:3 D3:3 | C3:3 G2:3 | G2:3 D3:3 | A2:3 E3:3 | D3:3 A2:3 | G2:6",
         "acordes": "G D7 G C G Am D7 G",
         "golpes": [
@@ -695,8 +695,8 @@
         "en": "Ask the person in the middle to invent a dance step for their spin, and have everyone else repeat it."
       },
       "origen": {
-        "es": "Ronda antigua de tradición oral hispana; las fuentes consultadas no mencionan autor. Aquí van sus renglones más conocidos; el último y la melodía son de Granma Sazón (se cambió el final tradicional para que no haya burlas). Pendiente: cotejar la letra con cancioneros abiertos.",
-        "en": "An old Spanish-speaking circle song from oral tradition; the sources consulted name no author. Its best-known lines are here; the last line and the tune are by Granma Sazón (the traditional ending was changed so there is no teasing). Pending: check the words against open songbooks."
+        "es": "Ronda de tradición oral que se canta en países de habla hispana; las fuentes consultadas no mencionan autor. Aquí van sus renglones más conocidos; el último y la melodía son de Granma Sazón (se cambió el final tradicional para que no haya burlas). La forma de jugarla con una persona al centro que da una vuelta también es una adaptación de Granma Sazón; en otros lugares la rueda gira y alguien se voltea. Pendiente: cotejar la letra con cancioneros abiertos.",
+        "en": "A circle song from oral tradition sung in Spanish-speaking countries; the sources consulted name no author. Its best-known lines are here; the last line and the tune are by Granma Sazón (the traditional ending was changed so there is no teasing). Playing it with one person in the middle who spins is also an adaptation by Granma Sazón; elsewhere the circle turns and someone turns around. Pending: check the words against open songbooks."
       }
     },
     {
@@ -734,8 +734,8 @@
           "en": "with pillars of gold and silver;"
         },
         {
-          "s": "rom-pe-re-mos un pi-lar",
-          "es": "romperemos un pilar",
+          "s": "a-bri-re-mos un pi-lar",
+          "es": "abriremos un pilar",
           "en": "we will open a pillar"
         },
         {
@@ -813,8 +813,8 @@
         "en": "If there are children of all ages, let the biggest ones be pillars and the smallest ones be the jicotillo."
       },
       "origen": {
-        "es": "Ronda de tradición oral de herencia española; no se conoce autor y no se pudo comprobar cuándo llegó a México. «Jicotillo» viene de jicote, la avispa o abeja. Para que no haya golpes, aquí el pilar «se abre» en vez de romperse. La melodía es de Granma Sazón.",
-        "en": "A circle song from Spanish oral tradition; no author is known and when it reached Mexico could not be checked. «Jicotillo» comes from jicote, a wasp or bee. To avoid rough play, here the pillar «opens» instead of breaking. The tune is by Granma Sazón."
+        "es": "Ronda de tradición oral que se canta en México y otros países de habla hispana; no se conoce autor y no se pudo comprobar de dónde viene ni cuándo llegó. La letra tradicional dice «romperemos un pilar»; aquí se canta «abriremos» para que no haya golpes (cambio de Granma Sazón). El diálogo de «¿De qué es el pilar?» y la forma de abrir un pilar son una adaptación para jugarla sin brusquedad; en otros lugares el diálogo es distinto. La melodía es de Granma Sazón.",
+        "en": "A circle song from oral tradition sung in Mexico and other Spanish-speaking countries; no author is known and where it comes from or when it arrived could not be checked. The traditional words say «we will break a pillar»; here it is sung «we will open» to avoid rough play (a change by Granma Sazón). The «What is the pillar made of?» exchange and the way a pillar opens are an adaptation to play it gently; elsewhere the dialogue is different. The tune is by Granma Sazón."
       }
     },
     {
@@ -837,19 +837,19 @@
         "en": "An open space and a «little house» where nobody can be caught"
       },
       "recuerdo": {
-        "es": "El lobo nunca daba miedo de verdad, mijo: era la persona más graciosa del grupo, porque se ponía hasta el sombrero de la abuela.",
-        "en": "The wolf was never really scary, mijo: it was the funniest person in the group, because they even put on grandma's hat."
+        "es": "El lobo era la persona más graciosa del grupo, mijo, porque se ponía hasta el sombrero de la abuela.",
+        "en": "The wolf was the funniest person in the group, mijo, because they even put on grandma's hat."
       },
       "letra": [
         {
-          "s": "Ju-ga-mos en la rue-da",
-          "es": "Jugamos en la rueda,",
-          "en": "We play in the circle,"
+          "s": "Gi-ra-mos, gi-ra-mos",
+          "es": "Giramos, giramos,",
+          "en": "We turn and turn,"
         },
         {
-          "s": "to-dos jun-tos a can-tar",
-          "es": "todos juntos a cantar.",
-          "en": "all together, singing."
+          "s": "con las ma-nos al can-tar",
+          "es": "con las manos al cantar.",
+          "en": "hands together as we sing."
         },
         {
           "s": "Lo-bo, es-tás",
@@ -859,13 +859,13 @@
         {
           "s": "Ya es-tás a-hí",
           "es": "¿Ya estás ahí?",
-          "en": "Are you ready yet?"
+          "en": "Are you there yet?"
         }
       ],
       "tonada": {
         "compas": "2/4",
         "unidadNota": "1/8",
-        "pulso": 0.34,
+        "pulso": 0.4,
         "u": 2,
         "voz": "arpa",
         "lineas": [
@@ -874,7 +874,7 @@
           2,
           2
         ],
-        "melodia": "E5:1 A5:1 C6:1 A5:1 | B5:1 G5:1 D5:2 | F5:1 A5:1 C6:1 A5:1 | E5:1 D5:1 C5:2 | E5:2 A5:2 | C6:2 B5:2 | G5:1 B5:1 C6:2 | C6:2 A5:2",
+        "melodia": "E5:1 F5:1 G5:1 A5:1 | B5:2 G5:2 | G5:1 F5:1 E5:1 A5:1 | E5:1 D5:1 C5:2 | F5:2 A5:2 | C6:2 B5:2 | G5:1 B5:1 C6:2 | C6:2 A5:2",
         "bajo": "A2:2 E3:2 | G2:2 D3:2 | F2:2 C3:2 | A2:2 E3:2 | A2:2 E3:2 | A2:2 E3:2 | G2:2 D3:2 | A2:4",
         "acordes": "Am G F Am Am Am G Am",
         "golpes": [
@@ -937,7 +937,7 @@
     },
     {
       "id": "remendin",
-      "icono": "🧸",
+      "icono": "🎀",
       "nombre": {
         "es": "Remendín",
         "en": "Remendín"
@@ -993,7 +993,7 @@
       "tonada": {
         "compas": "2/4",
         "unidadNota": "1/8",
-        "pulso": 0.32,
+        "pulso": 0.48,
         "u": 2,
         "voz": "arpa",
         "lineas": [
@@ -1004,7 +1004,7 @@
           2,
           2
         ],
-        "melodia": "C5:1 E5:1 G5:2 | A5:1 F5:1 D5:2 | E5:1 G5:1 C6:1 G5:1 | F5:1 A5:1 D6:1 B5:1 | F5:1 A5:1 C6:1 A5:1 | G5:1 F5:1 D5:1 C5:1 | E5:1 A5:1 C6:1 A5:1 | A5:1 C6:1 A5:1 F5:1 | D5:2 G5:2 | C6:1 C6:1 G5:1 G5:1 | D6:1 D6:1 B5:1 B5:1 | G5:1 E5:1 G5:1 C6:1 | G5:2 C5:2",
+        "melodia": "E5:1 F5:1 G5:2 | A5:1 G5:1 E5:2 | G5:1 A5:1 G5:1 E5:1 | F5:1 G5:1 A5:1 B5:1 | A5:1 G5:1 F5:1 A5:1 | G5:1 F5:1 E5:1 C5:1 | E5:1 F5:1 E5:1 A5:1 | A5:1 B5:1 C6:1 A5:1 | F5:2 G5:2 | C6:1 C6:1 G5:1 G5:1 | D6:1 D6:1 B5:1 B5:1 | G5:1 A5:1 G5:1 E5:1 | G5:2 C5:2",
         "bajo": "C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | G2:2 D3:2 | F2:2 C3:2 | C3:2 G2:2 | A2:2 E3:2 | F2:2 C3:2 | G2:2 D3:2 | C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | C3:4",
         "acordes": "C G7 C G7 F C Am F G7 C G7 C C",
         "golpes": [
@@ -1057,8 +1057,8 @@
         "en": "Each person sews Remendín a new imaginary patch and says what color it is."
       },
       "origen": {
-        "es": "Rima y melodía originales de Granma Sazón. Remendín es un muñeco inventado para la app: no copia ninguna canción ni personaje de nadie.",
-        "en": "Rhyme and tune are original to Granma Sazón. Remendín is a doll made up for the app: it copies no one's song or character."
+        "es": "Rima y melodía originales de Granma Sazón. Remendín es un muñeco inventado para la app: no copia ninguna canción ni personaje que conozcamos.",
+        "en": "Rhyme and tune are original to Granma Sazón. Remendín is a doll made up for the app: it copies no song or character that we know of."
       }
     }
   ]

@@ -164,13 +164,13 @@ Nueve rondas en `scripts/datos/rondas.json` (pantalla `#/rondas`). **Antes de es
 
 | Ronda | Qué se encontró | Qué se usa |
 |---|---|---|
-| Aserrín, aserrán | Tradición oral anónima, de origen hispano; sin autor (un poema de José Asunción Silva, muerto en 1896, se inspira en ella, pero no le da dueño) | Dos renglones tradicionales + un cierre de Granma Sazón (abrazo; las versiones largas hablan de hambre y rechazo, no se usan) |
+| Aserrín, aserrán | Tradición oral anónima, de origen hispano; sin autor (un poema de José Asunción Silva, muerto en 1896, se inspira en ella, pero no le da dueño) | Dos renglones tradicionales + un tercero suavizado y un cierre de Granma Sazón (abrazo; las versiones largas hablan de hambre y rechazo, no se usan) |
 | Zapatito blanco | Rima de conteo de folclor; sin autor; no se pudo comprobar su origen | Sus renglones más conocidos; lo dice el crédito |
 | Que llueva, que llueva | Tradición oral, atribuida a España, versiones distintas; hay discos con ese título, que **no** se usan | Primeros seis renglones; **pendiente cotejar** |
 | El patio de mi casa | Ronda tradicional (México y España); sin autor en las fuentes | Cuatro renglones + un cierre de Granma Sazón; **pendiente cotejar** |
-| Acitrón de un fandango | Juego de México de tradición oral; sin autor; las palabras casi no tienen significado | Dos renglones que las fuentes confirman + uno de Granma Sazón |
-| A la rueda de San Miguel | Ronda antigua hispana; sin autor | Tres renglones + un final de Granma Sazón (se cambió el tradicional para que no haya burlas); **pendiente cotejar** |
-| Doña Blanca | Tradición oral de herencia española; sin autor; no se comprobó cuándo llegó a México. No se demostró que sea una versión de «Sur le pont d\'Avignon» (son canciones distintas) | La letra tradicional de cuatro renglones; el pilar «se abre», no se rompe |
+| Acitrón de un fandango | Juego de México de tradición oral; sin autor; las palabras casi no tienen significado | Dos renglones que las fuentes citan (solo en resúmenes: **pendiente cotejar**) + uno de Granma Sazón |
+| A la rueda de San Miguel | Ronda de tradición oral hispana; sin autor | Tres renglones + un final de Granma Sazón (se cambió el tradicional para que no haya burlas); la forma de jugarla con una persona al centro es adaptación de Granma Sazón; **pendiente cotejar** |
+| Doña Blanca | Tradición oral; sin autor; no se comprobó de dónde viene ni cuándo llegó a México. No se demostró que sea una versión de «Sur le pont d\'Avignon» (son canciones distintas) | La letra de cuatro renglones con un cambio de Granma Sazón («abriremos» en vez de «romperemos»); el diálogo del pilar es una adaptación suya; **pendiente cotejar** |
 | ¿Lobo, estás? | El diálogo del juego es tradicional; la copla «Juguemos en el bosque…» aparece en grabaciones comerciales de grupos infantiles | **No se usa esa copla.** Copla y melodía propias de Granma Sazón; el diálogo del juego sí es tradicional |
 | Remendín (muñeco propio) | Ver abajo | Rima y melodía originales de Granma Sazón |
 

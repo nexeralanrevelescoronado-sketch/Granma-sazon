@@ -91,7 +91,7 @@ Decisiones:
 
 ## Etapa 3: rondas (`#/rondas`)
 
-Nueve rondas en `scripts/datos/rondas.json` → `data/rondas.json` (viaja en el núcleo), pantalla `js/vistas/rondas.js`, lógica y revisor en `js/rondas.js`, entrada desde «Jugar juntos». Cada ronda trae: recuerdo de Granma, la letra (siempre en español, con traducción en inglés), un botón para **escuchar la melodía**, cómo se juega, variantes, cuidados, una idea para jugar juntos y «De dónde viene» (qué es tradición y qué es de Granma Sazón).
+Nueve rondas en `scripts/datos/rondas.json` → `data/rondas.json` (viaja en el núcleo), pantalla `js/vistas/rondas.js`, lógica y revisor en `js/rondas.js`, entrada desde «Jugar juntos». Cada ronda trae: recuerdo de Granma, la letra (siempre en español; en inglés lleva su traducción debajo, y en el desplegable solo la traducción, sin repetir la letra), un botón para **escuchar la melodía**, cómo se juega, variantes, cuidados, una idea para jugar juntos y «De dónde viene» (qué es tradición y qué es de Granma Sazón).
 
 Rondas: Aserrín aserrán, Zapatito blanco, Que llueva, El patio de mi casa, Acitrón de un fandango, A la rueda de San Miguel, Doña Blanca, ¿Lobo, estás? y Remendín (rima propia). Quedaron fuera «A la orilla de un palmar» (canción de adultos, sin juego) y «A pares y nones» (como canción); ver `docs/DERECHOS-Y-LICENCIAS.md`.
 

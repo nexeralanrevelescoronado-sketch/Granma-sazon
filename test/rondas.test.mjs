@@ -5,14 +5,14 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { REGISTRO } from '../js/creditos.js';
 import { TONADAS, armar, hz, pico, MAESTRO } from '../js/musica.js';
-import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe } from '../js/rondas.js';
+import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES } from '../js/rondas.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
 const D = JSON.parse(lee('scripts/datos/rondas.json'));
 const pal = (lista) => new RegExp(`(?<!\\p{L})(${lista.replace(/\+/g, '\\p{L}*')})(?!\\p{L})`, 'iu');
-const FEO = pal('venen+|muert+|sangr+|guerra+|batalla+|soldado+|borrach+|diabl+|ahog+|droga+|poison+|blood+|war|battle+|soldier+|drunk+|devil+|drown+|drug+|devor+|me los voy a comer|te voy a comer|eat you|eat them');
+const FEO = pal('venen+|muert+|sangr+|guerra+|batalla+|soldado+|borrach+|diabl+|ahog+|droga+|poison+|blood+|war|battle+|soldier+|drunk+|devil+|drown+|drug+|devor+|mied+|susto+|asust+|terror+|scar+|fear+|fright+|me los voy a comer|te voy a comer|eat you|eat them');
 const APUESTA = pal('apuest+|apost+|dinero|pesos?|billetes?|monedas?|paga+|pagó|cobr+|bet|bets|betting|gambl+|money|cash|pay+|premio+|prize+');
 const CULPA = pal('tont+|burr+|inútil+|perdedor+|fracas+|vergüenza|arrepent+|castig+|stupid|dumb|loser+|shame+|punish+|regret+');
-const textos = []; (function junta(o, ruta) { if (o && typeof o === 'object' && typeof o.es === 'string' && typeof o.en === 'string') textos.push({ ruta, ...o }); else if (Array.isArray(o)) o.forEach((x, i) => junta(x, `${ruta}[${i}]`)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) junta(v, `${ruta}.${k}`); })(D, 'rondas');
+const textos = []; (function junta(o, ruta) { if (o && typeof o === 'object' && typeof o.es === 'string' && typeof o.en === 'string') { textos.push({ ruta, es: o.es, en: o.en }); for (const [k, v] of Object.entries(o)) if (k !== 'es' && k !== 'en') junta(v, `${ruta}.${k}`); } else if (Array.isArray(o)) o.forEach((x, i) => junta(x, `${ruta}[${i}]`)); else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) junta(v, `${ruta}.${k}`); })(D, 'rondas');
 const IDS = ['aserrin-aserran', 'zapatito-blanco', 'que-llueva', 'el-patio-de-mi-casa', 'acitron', 'a-la-rueda-de-san-miguel', 'dona-blanca', 'el-lobo', 'remendin'];
 const CLAVES = ['cuantos', 'cuidado', 'icono', 'id', 'juntos', 'letra', 'material', 'nombre', 'origen', 'pasos', 'recuerdo', 'tambien', 'tonada', 'variantes'];
 const semitonos = (a, b) => Math.round(12 * Math.log2(hz(b) / hz(a)));
@@ -50,13 +50,20 @@ test('rondas: el revisor muerde (cada tipo de error se detecta)', () => {
   const nota = copia(); nota.tonada.melodia = nota.tonada.melodia.replace('E5:2 G5:1', 'H5:2 G5:1'); assert.ok(revisar(nota).some((m) => /nota rara/.test(m)), 'una nota que no existe');
   const sinLetra = copia(); sinLetra.letra.pop(); assert.ok(revisar(sinLetra).some((m) => /renglones/.test(m)), 'faltó un renglón de letra');
   const acorde = copia(); acorde.tonada.acordes = acorde.tonada.acordes.replace('C G7', 'Z G7'); assert.ok(revisar(acorde).some((m) => /acorde desconocido/.test(m)), 'un acorde que no existe');
+  const x1 = copia(); x1.tonada.pulso = 0.2; assert.ok(revisar(x1).some((m) => /sílabas por segundo/.test(m)), 'demasiado rápido para cantar');
+  const x2 = copia(); x2.letra[0].s = 'Ase-rrín a-se-rrán'; assert.ok(revisar(x2).some((m) => /«Ase-rrín» se separa en 2/.test(m)), 'una palabra con sílabas de menos');
+  const x3 = copia(); x3.letra[1].s = 'los ma-de-ros de San Ju-an'; assert.ok(revisar(x3).some((m) => /sílabas y/.test(m)), 'una sílaba de más');
+  const x4 = copia(); x4.letra[1].s = 'los ma-de-ros de San Juan'; assert.deepEqual(revisar(x4).filter((m) => /renglón 2/.test(m)), [], 'la separación buena no da avisos');
+  const x5 = copia(); x5.tonada.melodia = x5.tonada.melodia.replace('E5:2 G5:1 E5:3', 'E5:2 B3:1 E5:3'); assert.ok(revisar(x5).some((m) => /salto de/.test(m)), 'un salto que no se canta');
+  const x6 = copia(); x6.tonada.melodia = 'C4:1 G4:1 C5:1 G5:1 C4:1 G4:1 | ' + x6.tonada.melodia.split('|').slice(1).join('|'); assert.ok(revisar(x6).some((m) => /saltos grandes seguidos|salto de/.test(m)), 'muchos saltos grandes seguidos');
+  assert.deepEqual(silabasPosibles('pilar'), [2, 2]); assert.deepEqual(silabasPosibles('que'), [1, 1]); assert.deepEqual(silabasPosibles('ahí'), [2, 2]); assert.ok(TOPES.silabasPorSegundo <= 4.5);
   assert.deepEqual(silabasDe('A-se-rrín a-se-rrán'), ['A', 'se', 'rrín', 'a', 'se', 'rrán']); assert.equal(textoDe('A-se-rrín a-se-rrán'), 'Aserrín aserrán');
 });
 test('rondas: las melodías se pueden cantar (rango corto, saltos chicos, terminan en su nota de casa) y se oyen sin saturar', () => {
   for (const r of D.rondas) {
     const ns = notasDe(r), hzs = ns.map(hz), alto = ns[hzs.indexOf(Math.max(...hzs))], bajo = ns[hzs.indexOf(Math.min(...hzs))];
     assert.ok(semitonos(bajo, alto) <= 14, `${r.id}: rango de ${semitonos(bajo, alto)} semitonos (${bajo} a ${alto})`);
-    assert.ok(hz(bajo) >= hz('A4') && hz(alto) <= hz('D6'), `${r.id}: entre La4 y Re6, donde canta una voz infantil (${bajo} a ${alto})`);
+    assert.ok(hz(bajo) >= hz('A4') && hz(alto) <= hz('D6'), `${r.id}: entre La4 y Re6, donde canta una un rango cómodo para cantar en familia (${bajo} a ${alto})`);
     for (let i = 1; i < ns.length; i++) assert.ok(Math.abs(semitonos(ns[i - 1], ns[i])) <= 9, `${r.id}: salto de ${ns[i - 1]} a ${ns[i]}`);
     const ultima = ns.at(-1), casa = r.tonada.acordes.split(/\s+/).at(-1), raiz = casa.replace(/m$|7$/g, '');
     assert.equal(ultima.replace(/\d/, ''), raiz, `${r.id}: termina en la nota de casa (${raiz}), no en ${ultima}`);
@@ -69,10 +76,10 @@ test('rondas: las melodías son propias (no se parecen entre sí ni a las demás
   const ventanas = (ns, k) => { const h = huella(ns), v = []; for (let i = 0; i + k <= h.length; i++) v.push(h.slice(i, i + k).join(',')); return v; };
   const propias = new Map(); for (const r of D.rondas) propias.set(r.id, notasDe(r));
   const ajenas = TONADAS.map((t) => ({ id: t.id, ns: armar(t).sonidos.filter((s) => s.voz !== 'bajo' && s.voz !== 'acorde').map((s) => s.f) }));
-  const K = 7;       // siete intervalos seguidos iguales = ocho notas con el mismo dibujo
+  const K = 7, K_RONDAS = 6;       // contra las demás melodías de la app: siete intervalos seguidos iguales (ocho notas); entre las propias rondas, más estricto: seis (siete notas; con cinco chocan hasta las escalas más simples)
   const ids = [...propias.keys()];
   for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
-    const A = new Set(ventanas(propias.get(ids[a]), K)); for (const v of ventanas(propias.get(ids[b]), K)) assert.ok(!A.has(v), `${ids[a]} y ${ids[b]} comparten un tramo`);
+    const A = new Set(ventanas(propias.get(ids[a]), K_RONDAS)); for (const v of ventanas(propias.get(ids[b]), K_RONDAS)) assert.ok(!A.has(v), `${ids[a]} y ${ids[b]} comparten un tramo`);
   }
   const semi = (f) => Math.round(12 * Math.log2(f / 440)), difs = (h) => h.slice(1).map((x, i) => x - h[i]);
   for (const [id, ns] of propias) {
@@ -122,6 +129,6 @@ test('rondas: conectadas (ruta, datos, núcleo sin internet, entrada desde «Jug
   const v = lee('js/vistas/rondas.js');
   assert.match(v, /return \(\) => \{[^}]*parar\(\)/, 'al salir de la pantalla la melodía se calla'); assert.match(v, /visibilitychange/, 'si se va de la app, se calla');
   assert.ok(!/new (window\.)?(AudioContext|webkitAudioContext)/.test(v + lee('js/rondas.js')), 'usa el gestor único de audio');
-  assert.match(v, /sinAudio = !tocar\(tonada\)/, 'si el teléfono no puede sonar, se dice (no se finge)'); assert.match(v, /aria-pressed/, 'el botón dice si está sonando');
-  const css = lee('css/app.css').split('\n').filter((l) => /^\.rr-/.test(l)).join('\n'); assert.ok(css.length > 50 && !/transition|animation|@keyframes/.test(css), 'las rondas no animan nada en pantalla (solo suenan)');
+  assert.match(v, /suena = tocar\(tonada\)[^;]*;\s*aviso = suena \? '' : SIN_AUDIO/, 'si el teléfono no puede sonar, se dice (no se finge)'); assert.match(v, /sonidoActivo\(\)/, 'respeta el 🔇 de la app'); assert.ok(!/aria-pressed/.test(v), 'una sola forma de decir si suena: el texto del botón'); assert.match(v, /<span aria-hidden="true">\$\{suena/, 'el símbolo del botón no se lee'); assert.match(v, /data-aviso role="status"/, 'la región viva está siempre en la pantalla');
+  const css = lee('css/app.css').split('\n').filter((l) => /\.rr-/.test(l)).join('\n'); assert.ok(css.length > 50 && !/transition|animation|@keyframes/.test(css), 'las rondas no animan nada en pantalla (solo suenan)');
 });

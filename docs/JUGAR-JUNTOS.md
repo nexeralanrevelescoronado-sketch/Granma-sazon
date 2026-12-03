@@ -14,7 +14,7 @@ al terminar cada etapa.
 | Sin Bandera ni Escudo | La app nunca los usó; el tricolor es solo confeti | Una prueba que lo vigile (hecha en la etapa 1) |
 | Registro de créditos | Solo el de la música, en el perfil | El registro completo y `CREDITS.md` (hecho en la etapa 1) |
 | Jugar en grupo | Lotería en familia (cada quien con su teléfono) | Pasa el teléfono, turnos, marcador, invitaciones, cierres (etapa 1) |
-| Juegos de la vida real, rondas, Rayolita, Pirinola, Serpientes y escaleras | Nada | Etapas 2, 3 y 4 |
+| Juegos de la vida real, rondas, Rayolita, Pirinola, Serpientes y escaleras | Nada | Etapas 2 y 3 hechas; la 4 falta |
 
 ## Etapas
 
@@ -22,7 +22,7 @@ al terminar cada etapa.
 |---|---|---|
 | 1 | **Jugar juntos:** quiénes juegan, turnos, sorteo, marcador, cierre cálido de ronda, retos sin teléfono, preguntas para platicar, reglas de oro, invitaciones; registro de créditos; candado de símbolos patrios | Hecha |
 | 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo, las traes y la rayuela (recuerdo de Granma, qué se necesita, pasos, variantes, cuidados y modismos). «Rayolita» es la rayuela de Guadalajara, como la contó el dueño | Hecha |
-| 3 | Rondas con letra, cómo se juegan y melodía propia validada compás por compás | Pendiente |
+| 3 | Nueve rondas con letra, cómo se juegan y melodía propia validada compás por compás y sílaba por nota (incluye la rima de Remendín, el muñeco propio) | Hecha |
 | 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | Pendiente |
 | 5 | Sancho Panza y el muñeco original | Pendiente |
 
@@ -60,7 +60,7 @@ Los juegos que lleguen en las etapas 2 a 4 se agregan a la lista `JUEGOS` de `js
   no en la lotería en familia (que también se juega cada quien desde su casa).
 - **El sorteo dura 150 ms** (brinca por tres nombres y cae). Es interfaz, así que respeta el tope de 300 ms; con «reducir movimiento» sale al instante.
 - **«Pin Pon»:** no se usa la canción ni el personaje de la televisión, ni su nombre. La rima y el muñeco de la app serán creación propia
-  (etapas 3 y 5). Motivo: no se pudo comprobar con fuentes que esa canción sea tradición oral sin autor, y el personaje sí tiene dueño.
+  (etapa 3: la rima y la melodía de **Remendín**; etapa 5: su dibujo). Motivo: no se pudo comprobar con fuentes que esa canción sea tradición oral sin autor, y el personaje sí tiene dueño.
 - **Rondas tradicionales:** las letras son tradición oral; la melodía que toque la app será composición propia (no se copia ninguna grabación ni arreglo).
 
 ## Probar en local
@@ -88,3 +88,30 @@ Decisiones:
 - Escondidillas (la ficha dice «muy antiguo» y «se parece mucho», sin superlativos): Britannica («hide-and-seek game» y «apodidraskinda»): el escondite parece equivaler a la *apodidraskinda*, descrita por el escritor griego Julio Pólux en el siglo II. No se afirma que sea su origen directo.
 - Trompo: fuentes de divulgación (México Desconocido, Aztecajalisco, UANL) coinciden en que es antiquísimo y se contradicen sobre cómo llegó a México; la ficha solo dice lo primero y que se discute lo segundo. Pendiente: confirmar con una fuente académica o de museo.
 - Canicas: la ficha solo dice que es un juego muy antiguo, jugado en muchísimos países, y que antes se hacían de barro o de piedra. Se quitó lo de Egipto y Roma: no se sabe que las bolitas halladas allá fueran juguetes. Pendiente: una fuente académica.
+
+## Etapa 3: rondas (`#/rondas`)
+
+Nueve rondas en `scripts/datos/rondas.json` → `data/rondas.json` (viaja en el núcleo), pantalla `js/vistas/rondas.js`, lógica y revisor en `js/rondas.js`, entrada desde «Jugar juntos». Cada ronda trae: recuerdo de Granma, la letra (siempre en español, con traducción en inglés), un botón para **escuchar la melodía**, cómo se juega, variantes, cuidados, una idea para jugar juntos y «De dónde viene» (qué es tradición y qué es de Granma Sazón).
+
+Rondas: Aserrín aserrán, Zapatito blanco, Que llueva, El patio de mi casa, Acitrón de un fandango, A la rueda de San Miguel, Doña Blanca, ¿Lobo, estás? y Remendín (rima propia). Quedaron fuera «A la orilla de un palmar» (canción de adultos, sin juego) y «A pares y nones» (como canción); ver `docs/DERECHOS-Y-LICENCIAS.md`.
+
+| Qué | Dónde |
+|---|---|
+| Datos (letra, sílabas, pasos, melodía, bajo y acordes) | `scripts/datos/rondas.json` |
+| Revisor: `revisar(ronda)` | `js/rondas.js`: cada renglón ocupa los compases que dice, trae **una nota por sílaba**, lo cantado es lo que se lee y cada compás suma lo que pide su indicador; además `armar` (de `js/musica.js`) revisa melodía, bajo y acordes |
+| Sonido | `js/musica.js` (`tocar`/`parar`), el gestor único de audio; la melodía se repite en vuelta mientras suene |
+| Pruebas | `test/rondas.test.mjs` (incluye un caso por cada tipo de error del revisor) y `scripts/qa-rondas.mjs` (navegador real, 390 y 1280 px) |
+
+Decisiones:
+- **Una nota por sílaba, escrita a mano.** La letra lleva sus sílabas cantadas (`A-se-rrín a-se-rrán`) y la prueba cuenta notas y sílabas por renglón. No se separan palabras con un programa: el que escribe dice cómo se canta.
+- **Solo renglones comprobados.** Cada ronda lleva sus renglones más conocidos; lo que agregó Granma Sazón (cierres, finales sin burlas) se dice en «De dónde viene». Pendiente: cotejar las letras con cancioneros abiertos (la sesión de trabajo no pudo abrir las páginas).
+- **Sin finales feos.** Aserrín no usa «piden pan, no les dan» (hambre y rechazo); San Miguel no usa el final con «burro»; el lobo no «se come» a nadie y quien es alcanzado pasa a ser el lobo; en Doña Blanca el pilar «se abre» en vez de romperse.
+- **El sonido es el único movimiento.** La pantalla no anima nada; el botón de escuchar usa `aria-pressed`; si el teléfono no puede sonar, se dice; al salir de la pantalla o ocultar la app, la melodía se calla (nunca dos a la vez).
+- **No hay letra que siga el compás en pantalla** (resaltar cada renglón mientras suena). Queda como mejora posible.
+
+### Probar en local
+
+```bash
+npm run build && npm test
+node scripts/qa-rondas.mjs     # navegador real a 390, 320 y 1280 px (carpeta opcional al final para capturas)
+```

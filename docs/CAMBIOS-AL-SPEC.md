@@ -499,3 +499,11 @@ Tres revisores (movimiento y accesibilidad, lógica, vista en navegador) hallaro
 
 - El dueño contó cómo se juega en Guadalajara la «rayuela» (el «rayolita» del pedido): se tira una moneda y gana quien queda más cerca de la raya o de la pared. Se agregó como ficha `la-rayuela` con **tapita o piedrita plana, sin monedas ni dinero** (con dinero sería una apuesta), sus pasos, tres variantes (contra la pared, sin pasarse, por equipos), cuidados, y la aclaración de que en otros lugares «rayuela» es el avioncito. Sin dato de origen: no se comprobó.
 - Servirá de base al minijuego de la etapa 4.
+
+## Rondas (dic 2026, etapa 3 de 5)
+
+- **Pantalla nueva `#/rondas`** (entrada desde «Jugar juntos»): nueve rondas con la letra (con su traducción), un botón para **escuchar la melodía**, cómo se juegan, variantes, cuidados y «De dónde viene». La melodía la toca el teléfono (sin grabaciones) y se calla al salir o al ocultar la app.
+- **Las melodías son propias** y se validan **sílaba por nota y compás por compás** (`js/rondas.js`, `test/rondas.test.mjs`): una nota por sílaba, cada compás suma lo que pide su indicador, rango cantable, sin saturar y sin compartir ocho notas seguidas con otra melodía de la app.
+- **Autoría con honestidad:** se buscó si alguna ronda tenía autor. Entraron nueve; **«A la orilla de un palmar»** no (canción de adultos, sin juego) y **«A pares y nones»** no como canción. Las páginas con letras completas no se pudieron abrir, así que cada ronda lleva solo sus renglones más conocidos y varias quedan «pendiente cotejar con cancioneros abiertos».
+- **El muñeco propio se llama Remendín** (rima y melodía originales, sin parecerse a «Pin Pon»). «Retacito» se descartó por chocar con un proyecto de muñecos de trapo en México. **Remendín no es una revisión de marca:** hay que consultar el IMPI antes de vender o registrar el nombre.
+- **Límites, dichos claro:** nadie ha escuchado las melodías ni las ha probado en un teléfono real; no están afinadas de oído y una máquina no puede comprobar que no se parezcan a las tradicionales. Falta la etapa 4 (minijuegos de la rayuela, la pirinola y serpientes y escaleras) y la 5 (Sancho Panza y el dibujo de Remendín).

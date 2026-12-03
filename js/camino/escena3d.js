@@ -320,8 +320,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     let mejor = null, md = RADIO_TOQUE * RADIO_TOQUE;
     for (let i = 0; i < NP; i++) {
       const p = paradas[i];
-      camara.proyectar(p.x, fin(p.y, 0), p.z, W, H, tmpA);
-      camara.proyectar(p.x, et[i].ancla, p.z, W, H, tmpB);
+      proyectarConMatriz(vpE, p.x, fin(p.y, 0), p.z, W, H, tmpA); // la matriz que se dibujó (con el corrimiento de encuadre), la misma de las etiquetas
+      proyectarConMatriz(vpE, p.x, et[i].ancla, p.z, W, H, tmpB);
       if (!tmpA.visible && !tmpB.visible) continue;
       const sx = tmpB.x - tmpA.x, sy = tmpB.y - tmpA.y, l2 = sx * sx + sy * sy;
       const t = l2 > 1e-6 ? clamp(((x - tmpA.x) * sx + (y - tmpA.y) * sy) / l2, 0, 1) : 0;

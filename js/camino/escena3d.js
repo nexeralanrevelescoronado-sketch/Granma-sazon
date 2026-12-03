@@ -51,7 +51,7 @@ const CSS = `
 .cm3d-et{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;pointer-events:none;cursor:pointer;-webkit-tap-highlight-color:transparent;will-change:transform}
 .cm3d-et[data-m="0"]{display:none}
 .cm3d-caja{position:relative;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 3px;border-radius:13px;background:rgba(255,248,235,.96);color:#4A2E1B;border:1px solid rgba(74,46,27,.3);box-shadow:0 1px 0 rgba(74,46,27,.22),0 4px 10px rgba(30,20,10,.28);font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:auto;transform-origin:50% 100%}
-.cm3d-caja::before{content:"";position:absolute;inset:-9px -6px}
+.cm3d-caja::before{content:"";position:absolute;inset:-10px -6px}
 .cm3d-caja::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:inherit;border:inherit;border-top:0;border-left:0;transform:rotate(45deg) scale(.85);border-radius:0 0 3px 0;z-index:-1}
 .cm3d-pin{flex:none;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#A8412B;color:#fff;font-size:11px;font-weight:800}
 .cm3d-destino .cm3d-pin{background:#256F69}
@@ -61,7 +61,7 @@ const CSS = `
 .cm3d-et[data-m="1"]{z-index:1}
 .cm3d-et[data-m="1"] .cm3d-nom{display:none}
 .cm3d-et[data-m="1"] .cm3d-caja{padding:0;width:24px;height:24px;border-radius:50%;justify-content:center}
-.cm3d-et[data-m="1"] .cm3d-caja::before{inset:-10px}
+.cm3d-et[data-m="1"] .cm3d-caja::before{inset:-11px}
 .cm3d-et[data-m="1"] .cm3d-caja::after{display:none}
 .cm3d-res .cm3d-caja{background:#F2A93B;border-color:#8F3A27;transform:scale(1.14)}
 .cm3d-dim{opacity:.4}

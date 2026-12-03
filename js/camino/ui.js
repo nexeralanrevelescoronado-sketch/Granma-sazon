@@ -500,7 +500,11 @@ export function montarUI(contenedor, o = {}) {
     const b = hoja.el.getBoundingClientRect(), c = contenedor.getBoundingClientRect();
     if (hoja.vistaPrevia) return e.reservar({});
     if (hojaLateral()) e.reservar({ der: Math.max(0, Math.round(c.right - b.left)) });
-    else e.reservar({ abajo: Math.max(0, Math.round(c.bottom - b.top)) });
+    else {
+      // si la hoja deja menos de ~200 px de mapa (destinos, viaje), el monito no se arrima bajo el encabezado: se queda donde está, tapado por la hoja
+      const abajo = Math.max(0, Math.round(c.bottom - b.top));
+      e.reservar(c.height - abajo < 200 ? {} : { abajo });
+    }
   }
   /** Abre una hoja con rol de diálogo: título, cuerpo, foco atrapado, Esc, foco devuelto. Reemplaza a la que hubiera. */
   function abrirHoja({ tipo, titulo, cuerpo, clase = '', alCerrar = null }) {

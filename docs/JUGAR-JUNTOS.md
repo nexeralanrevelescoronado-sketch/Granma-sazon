@@ -1,0 +1,75 @@
+# Jugar juntos: patrimonio de juegos y convivencia
+
+El dueño pidió (dic 2026) que la app **empuje a jugar con otras personas**: en la sala, en el patio, en la calle o con alguien que vive en
+otro país. Lo que se gana es pasarla bien. Este documento es el diagnóstico, el mapa de dónde vive cada cosa y cómo probarlo. Se actualiza
+al terminar cada etapa.
+
+## Diagnóstico (antes de empezar)
+
+| Lo que pedía el SPEC | Qué había ya | Qué faltaba |
+|---|---|---|
+| Música de dominio público («Sobre las olas», «La golondrina», «Jarabe Tapatío») con compases verificados | Las tres, en `js/musica.js`, tocadas por el teléfono (sin grabaciones) y con una prueba que suma cada compás | Nada |
+| Gestor de audio (tocar, pausar, bucle, fundidos, volumen de música y efectos, silencio, desbloqueo) | `js/audio.js` (un solo contexto de audio para toda la app) | Nada |
+| Don Quijote y La Catrina con dibujo propio | Disfraces de «Mi personaje» (`js/mipersonaje.js`); la Catrina no copia ningún mural | Sancho Panza y el muñeco propio (etapa 5) |
+| Sin Bandera ni Escudo | La app nunca los usó; el tricolor es solo confeti | Una prueba que lo vigile (hecha en la etapa 1) |
+| Registro de créditos | Solo el de la música, en el perfil | El registro completo y `CREDITS.md` (hecho en la etapa 1) |
+| Jugar en grupo | Lotería en familia (cada quien con su teléfono) | Pasa el teléfono, turnos, marcador, invitaciones, cierres (etapa 1) |
+| Juegos de la vida real, rondas, Rayolita, Pirinola, Serpientes y escaleras | Nada | Etapas 2, 3 y 4 |
+
+## Etapas
+
+| # | Qué trae | Estado |
+|---|---|---|
+| 1 | **Jugar juntos:** quiénes juegan, turnos, sorteo, marcador, cierre cálido de ronda, retos sin teléfono, preguntas para platicar, reglas de oro, invitaciones; registro de créditos; candado de símbolos patrios | Hecha |
+| 2 | Fichas de juegos de la vida real: escondidillas, bote pateado, canicas, trompo, las traes y rayolita (historia, qué se necesita, pasos, variantes y cómo se le dice en otros lados) | Pendiente |
+| 3 | Rondas con letra, cómo se juegan y melodía propia validada compás por compás | Pendiente |
+| 4 | Minijuego de Rayolita, Pirinola y Serpientes y escaleras, por turnos | Pendiente |
+| 5 | Sancho Panza y el muñeco original | Pendiente |
+
+## Mapa de integración (etapa 1)
+
+| Qué | Dónde |
+|---|---|
+| Pantalla | `#/juntos` → `js/vistas/juntos.js` (ruta en `js/app.js`) |
+| Turnos, marcador y guardado (sin pantalla, fácil de probar) | `js/juntos.js` |
+| Textos (español e inglés) | `scripts/datos/convivencia.json` → `data/convivencia.json` (lo copia `npm run build`; viaja en el núcleo: funciona sin internet) |
+| Estilos | `css/app.css` (clases `jj-*`) |
+| Movimiento | `assets/animaciones/animaciones.css` (clases `jj-*`): solo `transform` y `opacity`, 200 ms o menos, una vez; nada con «reducir movimiento» |
+| Entradas | Botón «Jugar juntos» del inicio (`js/vistas/inicio.js`) y el final de la lotería (`js/vistas/loteria.js`) |
+| Registro de créditos | `js/creditos.js` (fuente única) → `CREDITS.md` (lo genera el build) y Perfil → «Créditos y derechos» |
+| Pruebas | `test/juntos.test.mjs` (lógica, textos, privacidad, créditos, símbolos patrios) y `scripts/qa-juntos.mjs` (navegador real, 390 y 1280 px; a 320 px también comprueba que los botones no se muevan) |
+
+Los juegos que lleguen en las etapas 2 a 4 se agregan a la lista `JUEGOS` de `js/vistas/juntos.js` y usan la misma mesa de turnos y marcador.
+
+## Decisiones que conviene saber
+
+- **Los apodos no salen del teléfono.** Se guardan en una casilla aparte (`granma:juntos`), fuera del avance: así no viajan a la cuenta con
+  Google ni a ningún servidor (son apodos de otras personas). «Borrar mi progreso» también los borra. La invitación que se comparte lleva
+  solo el texto de Granma, sin apodos.
+- **El marcador no manda.** Si nadie lleva puntos no hay perdedores («¡Qué bonito jugaron!»), los empates se celebran como empates y cada
+  cierre de ronda recuerda que lo mejor fue el rato juntos. Nada de dinero ni apuestas: lo vigila la prueba de los textos.
+- **Dos idiomas a la vista.** Los retos, las preguntas, las reglas y las invitaciones salen en el idioma de la persona y, debajo, en el otro:
+  así juega junta la familia que habla español con la que habla inglés.
+- **Quién empieza.** El sorteo (o, sin sorteo, la primera persona de la lista) fija quién empezó la ronda; «Otra ronda» la empieza quien
+  le sigue, para que no empiece siempre la misma persona.
+- **El apodo se muestra tal cual.** No pasa por el cambio de «mijo» a «mija» que la app aplica a lo que dice Granma, así que alguien puede
+  apodarse «Mijo» o «Mija» sin que se le cambie. No entran apodos que no se ven (caracteres invisibles).
+- **Nada se mueve bajo el dedo.** Las variantes de cada texto (retos, preguntas, invitaciones, frases del turno) ocupan el mismo lugar y solo
+  una se ve; la tarjeta mide siempre lo de la más larga. Por eso a veces queda un poco de aire debajo de un texto corto: es a propósito.
+- **Cierres «de mesa».** En `convivencia.json`, los cierres con `"mesa": true` hablan del marcador o de soltar el teléfono: salen solo aquí,
+  no en la lotería en familia (que también se juega cada quien desde su casa).
+- **El sorteo dura 150 ms** (brinca por tres nombres y cae). Es interfaz, así que respeta el tope de 300 ms; con «reducir movimiento» sale al instante.
+- **«Pin Pon»:** no se usa la canción ni el personaje de la televisión, ni su nombre. La rima y el muñeco de la app serán creación propia
+  (etapas 3 y 5). Motivo: no se pudo comprobar con fuentes que esa canción sea tradición oral sin autor, y el personaje sí tiene dueño.
+- **Rondas tradicionales:** las letras son tradición oral; la melodía que toque la app será composición propia (no se copia ninguna grabación ni arreglo).
+
+## Probar en local
+
+```bash
+npm run build                      # genera data/, sw.js y CREDITS.md
+npm test                           # todas las pruebas (incluye test/juntos.test.mjs)
+node scripts/qa-juntos.mjs         # navegador real a 390 y 1280 px (agrega una carpeta al final para guardar capturas)
+node scripts/servidor.mjs 8080     # y abre http://localhost:8080/#/juntos
+```
+
+En el teléfono: Inicio → «Jugar juntos» → apunta dos apodos → «Siguiente turno», «Sortear», suma puntos y «Terminar la ronda».

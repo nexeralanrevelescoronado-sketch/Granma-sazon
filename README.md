@@ -73,7 +73,8 @@ api/biblia.js                                  proxy serverless para versiones c
 scripts/                                       generadores y pruebas con navegador real
 scripts/datos/*.mjs                            ★ FUENTE del contenido (se edita aquí)
 test/contenido.test.mjs                        pruebas del contenido y de las reglas del SPEC
-docs/                                          BIBLIA.md · EXTENDER.md · CAMBIOS-AL-SPEC.md · DERECHOS-Y-LICENCIAS.md · GUION-ABUELO.md/.pdf
+docs/                                          BIBLIA.md · EXTENDER.md · CAMBIOS-AL-SPEC.md · DERECHOS-Y-LICENCIAS.md · JUGAR-JUNTOS.md · GUION-ABUELO.md/.pdf
+CREDITS.md                                     créditos y procedencia de cada cosa (se genera desde js/creditos.js; no se edita a mano)
 ```
 
 ### Flujo de trabajo

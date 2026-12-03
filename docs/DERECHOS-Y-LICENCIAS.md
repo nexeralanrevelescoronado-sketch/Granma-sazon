@@ -82,8 +82,9 @@ su huella en `assets/oido/LICENCIAS.md` o equivalente. Fotos, audios y música: 
 ## Lotería de Granma: cartas propias
 
 El juego de la lotería es de todos, pero las imágenes y los versos de las barajas comerciales tienen dueño y marca. La Lotería de Granma usa
-42 cartas propias: el dibujo es el emoji del teléfono (cada sistema dibuja el suyo, de uso libre para mostrar texto) y la palabra, con versos
-inventados por Granma (`scripts/datos/loteria.json`). Una prueba vigila que no se cuelen versos conocidos de otras barajas.
+54 cartas propias, con ilustraciones generadas con IA a partir de descripciones propias (ver la tabla de arriba, «Ilustraciones de la Lotería»,
+con lo que falta confirmar) y versos inventados por Granma (`scripts/datos/loteria.json`). Si una ilustración no carga, la carta se dibuja con
+el emoji del teléfono (cada sistema dibuja el suyo; no se distribuye). Una prueba vigila que no se cuelen versos conocidos de otras barajas.
 
 ## Mi personaje
 Dibujo, peinados y prendas tradicionales: creación original de Granma Sazón, hecha con código (SVG). No usa personajes, marcas ni imágenes de terceros.
@@ -145,3 +146,15 @@ Granma (rediseñada en dic 2026, `js/granma.js`) y las 16 escenas de Granma coci
 El salón y la plaza de noche son dibujos originales de Granma Sazón hechos con código (SVG). No representan un lugar real ni usan fotos.
 - **El patio de Granma (dic 2026):** también es dibujo original hecho con código (`fondoPatio` en `js/escenarios.js`): una barda con tejas, un limonero, ropa tendida, un gato, macetas, una bugambilia, una ventana y un anafre con comal. No copia una foto, una ilustración ni una casa real, no lleva letreros ni marcas, y los objetos son cosas comunes de una casa (no son artesanías con denominación ni diseños de un autor).
 - **«Canción del patio»:** composición original de Granma Sazón (melodía, bajo y acordes escritos para la app, en `js/musica.js`), sin citar ninguna canción. No paga regalías. Igual que las demás: nadie la ha escuchado todavía y no está afinada de oído.
+
+### Jugar juntos (dic 2026)
+- **Textos** (`scripts/datos/convivencia.json`): invitaciones, cierres de ronda, reglas de oro, retos y preguntas escritos para la app. Los retos se apoyan en juegos populares de siempre (piedra, papel o tijera; las estatuas; palabras encadenadas), que no tienen autor. Sin dinero, sin apuestas y sin marcas (lo vigila `test/juntos.test.mjs`).
+- **Datos de las personas:** los apodos de quienes juegan y el marcador se guardan **solo en el teléfono**, en una casilla aparte del avance; no viajan a la cuenta con Google ni a ningún servidor, y se borran con «Borrar mi progreso». Por eso no cambia el aviso de privacidad. La invitación que se comparte no lleva apodos.
+- **Registro de créditos:** `CREDITS.md` (en la raíz) se genera desde `js/creditos.js` y es la lista corta de origen, autoría y estatus de cada cosa; este documento conserva el detalle y los límites de cada revisión. Regla: nada nuevo entra sin su renglón allá.
+- **Símbolos patrios:** una prueba vigila que no se dibuje ni se nombre la Bandera o el Escudo. Los colores verde, blanco y rojo se usan solo como adorno.
+
+### Lo que viene con los juegos y las rondas (decidido, todavía sin hacer)
+- **«Pin Pon»:** el dueño aceptó (dic 2026) que el muñeco y su rima sean **creación propia**, con otro nombre. No se usa la canción, el personaje de la televisión, su vestuario ni su nombre. Motivo: desde aquí no se pudo comprobar con fuentes que la canción sea tradición oral sin autor, y el personaje televisivo tiene dueño. Esto no es asesoría legal.
+- **Rondas tradicionales** («Zapatito blanco», «Aserrín, aserrán», «A pares y nones», «A la orilla de un palmar», «Que llueva, que llueva», «El patio de mi casa», «Acitrón de un fandango», «A la rueda de San Miguel», «Doña Blanca», «Jugaremos en el bosque»): se tratarán como tradición oral **solo** después de buscar si alguna tiene autor conocido; la que lo tenga y no esté en dominio público, no entra. La melodía que toque la app será composición propia: no se copia ninguna grabación ni arreglo.
+- **Don Quijote y Sancho Panza:** personajes de Miguel de Cervantes (murió en 1616), dominio público; el dibujo será propio y no copiará ilustraciones de ediciones ni películas.
+

@@ -509,3 +509,50 @@ a.modo{text-decoration:none;color:inherit}
 @media (min-width:720px){.fiesta-banda.cinco svg{width:96px;margin:0 -6px}}
 /* Lotería: las casillas que cuentan para el patrón elegido llevan un aro (sin movimiento). */
 .casilla.objetivo{outline:3px dashed var(--verde-ink);outline-offset:-3px;border-radius:8px}.casilla.objetivo.marcada{outline-style:solid}
+/* Jugar juntos: quiénes juegan, el turno, el marcador y las tarjetas de convivencia (el movimiento vive en animaciones.css, clases jj-*). */
+.jj-alta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+.jj-alta .campo{margin:0;min-width:0}.jj-alta input{width:100%;min-width:0}
+.jj-alta input:disabled,.jj-alta button:disabled{opacity:.5;cursor:default}
+.jj-aviso{min-height:1.55em;margin:.5rem 0 0;font-weight:700;color:var(--terra-osc)}
+.jj-lista{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.jj-lista li{display:inline-flex;align-items:center;max-width:100%;min-height:44px;padding-left:14px;border-radius:999px;background:var(--crema);border:2px solid var(--linea);font-weight:800}
+.jj-nombre{min-width:0;overflow-wrap:anywhere}
+.jj-quita{flex:none;width:44px;height:44px;border:0;border-radius:999px;background:none;color:var(--terra-ink);font-weight:800;cursor:pointer;touch-action:manipulation}
+.jj-toca{display:grid;gap:6px;align-content:center;text-align:center;min-height:8rem;padding:14px 12px;margin:8px 0 14px;background:var(--blanco);border:2px solid var(--linea);border-radius:var(--r)}
+/* Pilas: todas las variantes de un texto ocupan el mismo lugar y solo una se ve; así la tarjeta mide siempre lo de la más larga y los botones no se mueven. */
+.jj-pila{display:grid}.jj-pila>*{grid-area:1/1;min-width:0}
+.jj-toca .jj-pila{align-items:center;justify-items:center}
+.jj-medida,.jj-capa{visibility:hidden}.jj-capa.ve{visibility:visible}
+.jj-quien{font-family:var(--serif);font-size:2.3rem;line-height:1.1;color:var(--terra-osc);overflow-wrap:anywhere}
+.jj-ronda{margin:0;font-weight:700}
+.jj-marcador,.jj-final{list-style:none;padding:0;margin:0 0 10px;display:grid;gap:8px}
+.jj-marcador li{display:grid;grid-template-columns:minmax(0,1fr) 44px 2.6ch 44px;align-items:center;gap:8px;padding:6px 8px 6px 14px;border-radius:14px;background:var(--blanco);border:2px solid transparent;font-weight:700}
+.jj-marcador li.toca{border-color:var(--olla)}
+.jj-lider{margin-right:4px}
+.jj-punto{width:44px;height:44px;border-radius:12px;border:2px solid var(--linea);background:var(--blanco);color:var(--terra-ink);font-weight:800;font-size:1.35rem;line-height:1;cursor:pointer;touch-action:manipulation;transition:transform .12s var(--ease-out)}
+.jj-punto.mas{background:var(--olla);border-color:#C98511;color:var(--cafe)}
+.jj-punto:active{transform:scale(.94)}
+.jj-punto[aria-disabled="true"]{opacity:.4;cursor:default;transform:none}
+.jj-p{font-weight:800;font-size:1.35rem;text-align:center;font-variant-numeric:tabular-nums}
+.jj-final li{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;background:var(--blanco);font-weight:700}
+.jj-final li{border:2px solid transparent}.jj-final li.gana{border-color:var(--olla)}
+.jj-mesa .centro .pj{margin:0 auto 6px}
+.jj-final strong{font-variant-numeric:tabular-nums}
+.jj-juegos{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.jj-juego{display:grid;gap:2px;align-content:start;min-height:64px;padding:12px;border-radius:14px;border:2px solid var(--linea);background:var(--crema);color:var(--cafe);text-decoration:none;transition:transform .12s var(--ease-out)}
+.jj-juego:active{transform:scale(.98)}
+.jj-juego small{color:var(--muted);line-height:1.3}
+.jj-ico{font-size:1.6rem;line-height:1.2}
+.jj-texto{margin:.4rem 0 .8rem}
+.jj-uno{display:block;font-weight:700;font-size:1.08rem}
+.jj-dos{display:block;margin-top:2px;font-size:.92rem;color:var(--muted)}
+.jj-reglas{margin:0;padding-left:1.4rem;display:grid;gap:10px}
+.jj-reglas .jj-uno{font-size:1rem}
+.jj-invita{margin:10px 0 12px;padding:12px 14px;border-radius:14px;background:var(--crema);color:var(--cafe);border-left:6px solid var(--olla)}
+.jj-mesa{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 72px)}
+.mesa-juntos{margin:14px 0 0}
+details.creditos{margin-top:12px}
+details.creditos summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--terra-ink)}
+details.creditos h3{font-size:.95rem;margin:12px 0 4px}
+details.creditos ul{padding-left:1.1rem;margin:0}
+details.creditos li{margin-bottom:6px}

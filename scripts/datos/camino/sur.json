@@ -2,8 +2,8 @@
   {
     "id": "veracruz",
     "intro": {
-      "es": "Mijo, en el puerto de Veracruz el aire huele a mar y a café con leche. En el zócalo, por las noches, la gente baila danzón sin prisa. Y en el café se pide otro cafecito golpeando el vaso con la cucharita. ¡Ven a pasear conmigo!",
-      "en": "Dear, in the port of Veracruz the air smells of sea and café con leche. In the main square, in the evenings, people dance danzón without hurry. And in the café you ask for a refill by tapping your glass with a spoon. Come stroll with me!"
+      "es": "Mijo, en el puerto de Veracruz el aire huele a mar y a café con leche. En el zócalo, por las noches, la gente baila danzón sin prisa. Y en el café se llama al mesero golpeando el vaso con la cucharita, y llega con la leche caliente. ¡Ven a pasear conmigo!",
+      "en": "Dear, in the port of Veracruz the air smells of sea and café con leche. In the main square, in the evenings, people dance danzón without hurry. And in the café you call the waiter by tapping your glass with a spoon, and he arrives with the hot milk. Come stroll with me!"
     },
     "dato": {
       "es": "Los arrecifes frente al puerto de Veracruz son parque nacional y, desde 2004, sitio Ramsar: un humedal de importancia internacional.",
@@ -35,8 +35,8 @@
         "nombre": { "es": "Café con leche", "en": "Coffee with milk" },
         "receta": null,
         "que": {
-          "es": "Café fuerte con leche caliente; en los cafés del puerto se pide otro golpeando el vaso con la cucharita.",
-          "en": "Strong coffee with hot milk; in the port's coffeehouses you ask for another by tapping the glass with a spoon."
+          "es": "Café fuerte con leche caliente; en los cafés del puerto se llama al mesero golpeando el vaso con la cucharita.",
+          "en": "Strong coffee with hot milk; in the port's coffeehouses you call the waiter by tapping the glass with a spoon."
         },
         "emoji": "☕"
       }
@@ -186,8 +186,8 @@
       {
         "frase": "quesillo",
         "sig": {
-          "es": "Queso blanco de Oaxaca en tiras largas, enrolladas como una bola de estambre.",
-          "en": "White Oaxacan cheese in long strips, rolled up like a ball of yarn."
+          "es": "Queso blanco de Oaxaca que se estira en tiras suaves y se enrolla en bolitas.",
+          "en": "A white Oaxacan cheese stretched into soft strips and rolled into little balls."
         },
         "uso": {
           "es": "Así le dicen en Oaxaca al queso que va en las tlayudas, las memelas y las empanadas.",
@@ -245,7 +245,7 @@
           "es": "Lagunas y manglares en la costa, donde se ven garzas, pelícanos y otras aves en paseos en lancha.",
           "en": "Lagoons and mangroves on the coast, where you can see herons, pelicans and other birds on boat rides."
         },
-        "emoji": "🦩"
+        "emoji": "🐦"
       }
     ]
   },
@@ -275,8 +275,8 @@
         "nombre": { "es": "Sopa de pan", "en": "Bread soup" },
         "receta": null,
         "que": {
-          "es": "Caldo de pollo sazonado al que se le echa pan frito y seco justo antes de comer; es de ocasiones especiales.",
-          "en": "A seasoned chicken broth with dried, fried bread added just before eating; it is for special occasions."
+          "es": "Caldo de pollo con pan frito, verduras y a veces plátano; es un platillo de fiesta muy típico de San Cristóbal.",
+          "en": "A chicken broth with fried bread, vegetables and sometimes plantain; a festive dish, very typical of San Cristóbal."
         },
         "emoji": "🍲"
       },
@@ -378,11 +378,11 @@
     "id": "yucatan",
     "intro": {
       "es": "Mijo, Mérida es la Ciudad Blanca, de calles tranquilas y mucho solecito. Aquí la cochinita pibil se cocina despacito, envuelta en hoja de plátano. Y en el campo hay cenotes, unos pozos naturales de agua clarita. ¡Ven, que te invito a probar!",
-      "en": "Dear, Mérida is the White City, with quiet streets and lots of sunshine. Here the cochinita pibil is cooked slowly, wrapped in banana leaf. And in the countryside there are cenotes, natural wells of clear water. Come, I will treat you to a taste!"
+      "en": "Dear, Mérida is the White City, with quiet streets and lots of sunshine. Here the cochinita pibil is cooked slowly, wrapped in banana leaf. And in the countryside there are cenotes, natural wells of clear water. Come, let me treat you to a taste!"
     },
     "dato": {
-      "es": "En la península de Yucatán se calcula que hay entre 6,000 y 10,000 cenotes, pozos naturales que dejan ver el agua subterránea.",
-      "en": "The Yucatán Peninsula is estimated to have between 6,000 and 10,000 cenotes, natural wells that show the groundwater below."
+      "es": "En la península de Yucatán hay miles de cenotes, pozos naturales que dejan ver el agua subterránea; algunas cuentas llegan a unos 10,000.",
+      "en": "The Yucatán Peninsula has thousands of cenotes, natural wells that show the groundwater below; some estimates reach about 10,000."
     },
     "comer": [
       {
@@ -436,16 +436,16 @@
       {
         "frase": "pibil",
         "sig": {
-          "es": "Cocinado en un horno de hoyo bajo la tierra; viene de píib, «horno de tierra», en maya.",
-          "en": "Cooked in a pit oven under the ground; it comes from píib, «earth oven», in Mayan."
+          "es": "Cocinado en un horno de hoyo bajo la tierra; viene de píib, «horno de tierra», en maya yucateco.",
+          "en": "Cooked in a pit oven under the ground; it comes from píib, «earth oven», in Yucatec Maya."
         },
         "uso": {
           "es": "Se dice en Yucatán para los platillos que se cocinan envueltos en hojas, como la cochinita pibil.",
           "en": "It is said in Yucatán for dishes cooked wrapped in leaves, like cochinita pibil."
         },
         "ejemplo": {
-          "es": "La cochinita pibil se cocina despacito, envuelta en hoja de plátano.",
-          "en": "Cochinita pibil is cooked slowly, wrapped in banana leaf."
+          "es": "Hoy comimos tacos de cochinita pibil.",
+          "en": "Today we ate cochinita pibil tacos."
         },
         "alcance": "local"
       },
@@ -492,8 +492,8 @@
         "nombre": { "es": "Cenotes de Cuzamá", "en": "Cuzamá Cenotes" },
         "tipo": "cenote",
         "desc": {
-          "es": "Tres cenotes de agua azul cerca de Cuzamá, al sureste de Mérida, a los que se llega en un carrito de madera sobre vías antiguas.",
-          "en": "Three blue-water cenotes near Cuzamá, southeast of Mérida, reached by a small wooden cart on old rails."
+          "es": "Tres cenotes de agua azul cerca de Cuzamá, al sureste de Mérida, a los que se llega en un carrito de madera jalado por un caballo sobre vías antiguas.",
+          "en": "Three blue-water cenotes near Cuzamá, southeast of Mérida, reached by a small wooden cart pulled by a horse on old rails."
         },
         "emoji": "💧"
       }
@@ -502,7 +502,7 @@
   {
     "id": "quintana-roo",
     "intro": {
-      "es": "Mijo, Bacalar es un Pueblo Mágico junto a una laguna de agua dulce que se pinta de muchos azules; por eso le dicen la de los siete colores. El fondo es de piedra caliza blanca y el agua se ve clarita. Ven a asomarte conmigo, y cuidemos la laguna.",
+      "es": "Mijo, Bacalar es un Pueblo Mágico junto a una laguna de agua dulce que se pinta de muchos azules; por eso le dicen la de los siete colores. El fondo es de piedra caliza blanca y el agua se ve clarita. Ven a asomarte conmigo y cuidemos la laguna.",
       "en": "Dear, Bacalar is a Magical Town beside a freshwater lagoon that paints itself in many blues; that is why it is called the lagoon of seven colors. The bottom is white limestone and the water looks clear. Come take a peek with me, and let's take care of the lagoon."
     },
     "dato": {
@@ -525,8 +525,8 @@
         "nombre": { "es": "Marquesitas", "en": "Marquesitas" },
         "receta": null,
         "que": {
-          "es": "Crepa crujiente enrollada y rellena de queso de bola, cajeta o chocolate; se vende en plazas y parques.",
-          "en": "A crispy rolled crepe filled with edam cheese, cajeta or chocolate; it is sold in plazas and parks."
+          "es": "Crepa crujiente rellena de queso de bola, cajeta o chocolate; nació en Yucatán y se vende en plazas y parques de la península.",
+          "en": "A crispy rolled crepe filled with Edam cheese, cajeta (milk caramel) or chocolate; born in Yucatán, sold in plazas and parks."
         },
         "emoji": "🥞"
       },

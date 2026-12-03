@@ -79,6 +79,15 @@ html[data-oculta] *,html[data-oculta] *::before,html[data-oculta] *::after{anima
   @keyframes mp-vuelo{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
   @keyframes mp-ondea{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
   @keyframes mp-columpia{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+  /* Remendín (ficha de su ronda): solo mientras suena su melodía se mece como muñeco de trapo, al compás (--t = un tiempo; ida y vuelta = un compás).
+     El cuerpo va de un lado al otro, los brazos flojitos al revés y la cabeza un poquito después. Al parar, todo vuelve a su lugar. */
+  .rr-muneco.suena [data-g="todo"]{animation:rm-mece var(--t,.48s) var(--ease-in-out) .08s infinite alternate}
+  .rr-muneco.suena [data-g="brazo-i"]{animation:rm-brazo var(--t,.48s) var(--ease-in-out) .08s infinite alternate}
+  .rr-muneco.suena [data-g="brazo-d"]{animation:rm-brazo var(--t,.48s) var(--ease-in-out) .08s infinite alternate-reverse}
+  .rr-muneco.suena [data-g="cabeza"]{animation:rm-cabeza var(--t,.48s) var(--ease-in-out) .14s infinite alternate}
+  @keyframes rm-mece{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+  @keyframes rm-brazo{from{transform:rotate(-12deg)}to{transform:rotate(14deg)}}
+  @keyframes rm-cabeza{from{transform:rotate(3deg)}to{transform:rotate(-3deg)}}
   /* gestos (una pasada). Saludar: sube el brazo y mueve el antebrazo */
   .mp-svg.g-saluda [data-g="hombro-d"]{animation:mp-saluda-h 1.2s var(--ease-in-out) 1}
   .mp-svg.g-saluda [data-g="codo-d"]{animation:mp-saluda-c 1.2s var(--ease-in-out) 1}

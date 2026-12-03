@@ -15,8 +15,8 @@ test('al empezar solo está la blusa; cada prenda se gana con su logro y dice cu
   assert.equal(ganada(ROPAS.find((r) => r.id === 'mariachi'), { cotorreos: diez }, 0), true);
 });
 test('disfraces: charro, mariachi y cuentos de dominio público con su origen; nada de personajes o marcas con dueño', () => {
-  for (const id of ['charro', 'mariachi', 'china', 'caperucita', 'bosque', 'pirata', 'luchador', 'quijote', 'alicia', 'pinocho']) assert.ok(ROPAS.some((r) => r.id === id), id);
-  for (const id of ['caperucita', 'bosque', 'quijote', 'alicia', 'pinocho']) { const r = ROPAS.find((x) => x.id === id); assert.ok(r.de?.es && r.de?.en && /\d{4}/.test(r.de.es), `${id}: falta de qué cuento viene`); }
+  for (const id of ['charro', 'mariachi', 'china', 'caperucita', 'bosque', 'pirata', 'luchador', 'quijote', 'sancho', 'alicia', 'pinocho']) assert.ok(ROPAS.some((r) => r.id === id), id);
+  for (const id of ['caperucita', 'bosque', 'quijote', 'sancho', 'alicia', 'pinocho']) { const r = ROPAS.find((x) => x.id === id); assert.ok(r.de?.es && r.de?.en && /\d{4}/.test(r.de.es), `${id}: falta de qué cuento viene`); }
   for (const r of ROPAS) assert.ok(['ropa', 'disfraz'].includes(r.grupo), r.id);
   const todo = JSON.stringify(ROPAS) + readFileSync(new URL('../js/vistas/personaje.js', import.meta.url), 'utf8');
   assert.ok(!/disney|mickey|zorro|sherlock|peter pan|chavo|chespirito|santo|marvel|pixar/i.test(todo), 'nombre con dueño');

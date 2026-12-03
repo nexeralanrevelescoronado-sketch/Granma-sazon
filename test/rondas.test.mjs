@@ -4,6 +4,7 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
 import { REGISTRO } from '../js/creditos.js';
+import { svgRemendin } from '../js/remendin.js';
 import { TONADAS, armar, hz, pico, MAESTRO } from '../js/musica.js';
 import { revisar, renglones, silabasDe, textoDe, compasesDe, tonadaDe, duracionDe, silabasPosibles, TOPES, clasesDelAcorde } from '../js/rondas.js';
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), lee = (f) => readFileSync(join(R, f), 'utf8');
@@ -134,4 +135,21 @@ test('rondas: conectadas (ruta, datos, núcleo sin internet, entrada desde «Jug
   assert.ok(!/new (window\.)?(AudioContext|webkitAudioContext)/.test(v + lee('js/rondas.js')), 'usa el gestor único de audio');
   assert.match(v, /suena = tocar\(tonada\)[^;]*;\s*aviso = suena \? '' : SIN_AUDIO/, 'si el teléfono no puede sonar, se dice (no se finge)'); assert.match(v, /sonidoActivo\(\)/, 'respeta el 🔇 de la app'); assert.ok(!/aria-pressed/.test(v), 'una sola forma de decir si suena: el texto del botón'); assert.match(v, /<span aria-hidden="true">\$\{suena/, 'el símbolo del botón no se lee'); assert.match(v, /data-aviso role="status"/, 'la región viva está siempre en la pantalla');
   const css = lee('css/app.css').split('\n').filter((l) => /\.rr-/.test(l)).join('\n'); assert.ok(css.length > 50 && !/transition|animation|@keyframes/.test(css), 'las rondas no animan nada en pantalla (solo suenan)');
+});
+
+test('rondas: Remendín tiene su dibujo propio y baila solo mientras suena su melodía', () => {
+  const con = svgRemendin({ ancho: 132, etiqueta: 'Remendín' }), sin = svgRemendin();
+  assert.ok(con.startsWith('<svg') && con.endsWith('</svg>') && !/NaN|undefined/.test(con + sin), 'SVG completo, sin números rotos');
+  assert.match(con, /role="img" aria-label="Remendín"/); assert.match(sin, /aria-hidden="true"/); assert.ok(!/role="img"/.test(sin), 'sin nombre es adorno');
+  assert.match(con, /width="132" height="182"/);
+  for (const g of ['todo', 'cabeza', 'brazo-i', 'brazo-d']) assert.equal(con.split(`data-g="${g}"`).length - 1, 1, `una sola parte «${g}»`);
+  assert.equal((con.match(/<g/g) || []).length, (con.match(/<\/g>/g) || []).length, 'grupos bien cerrados');
+  assert.ok(!/<text|<image|href=|https?:/.test(con.replace('xmlns="http://www.w3.org/2000/svg"', '')), 'dibujado con figuras, sin imágenes ni textos ajenos');
+  const v = lee('js/vistas/rondas.js'); assert.match(v, /const muneco = r\.id === 'remendin'/, 'solo en su ronda'); assert.match(v, /fig\.classList\.toggle\('suena', suena\)/, 'se mueve solo mientras suena');
+  const css = lee('assets/animaciones/animaciones.css'), ini = css.indexOf('prefers-reduced-motion:no-preference'), fin = css.indexOf('@media (prefers-reduced-motion:reduce)');
+  const usos = [...css.matchAll(/\.rr-muneco/g)]; assert.ok(usos.length >= 4, 'tiene su movimiento');
+  for (const u of usos) { assert.ok(u.index > ini && u.index < fin, 'solo con movimiento permitido'); assert.equal(css.slice(u.index, u.index + 18), '.rr-muneco.suena [', 'solo mientras suena'); }
+  for (const k of ['rm-mece', 'rm-brazo', 'rm-cabeza']) { const cuerpo = new RegExp(`@keyframes ${k}\\{(.*?\\})\\}`).exec(css)[1]; for (const [, prop] of cuerpo.matchAll(/([a-z-]+):/g)) assert.equal(prop, 'transform', `${k}: solo transform`); }
+  assert.ok([...css.matchAll(/\.rr-muneco\.suena [^{]+\{animation:rm-[a-z]+ var\(--t,\.48s\)/g)].length === 4, 'al compás de la melodía (--t)');
+  const c = REGISTRO.find((x) => x.id === 'remendin'); assert.ok(c && c.grupo === 'dibujos' && /Propio/.test(c.estatus.es) && /Pin Pon/.test(c.estatus.es) && /registro de marcas/.test(c.estatus.es) && c.estatus.en, 'crédito honesto del dibujo');
 });

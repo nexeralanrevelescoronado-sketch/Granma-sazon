@@ -1,4 +1,4 @@
-// QA en navegador de «Rondas»: lista, las nueve rondas, el botón de la melodía (suena una sola vez, se calla al salir), idioma, 320/390/1280 px, zonas táctiles, enlaces y consola.
+// QA en navegador de «Rondas»: lista, las nueve rondas, Remendín (aparece y baila solo mientras suena), el botón de la melodía (suena una sola vez, se calla al salir), idioma, 320/390/1280 px, zonas táctiles, enlaces y consola.
 // Uso: node scripts/qa-rondas.mjs [carpeta de capturas]
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -29,6 +29,9 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [
     ok(await pg.locator('[data-tocar]').count() === 1 && await cabe(pg) && !(await chicos(pg)).length, `${nombre}: ${r.id}: un solo botón de melodía, nada se sale y todo mide 44 px o más`);
   }
   await pg.goto(B + '#/rondas/remendin'); await pg.waitForSelector('.jc-ficha');
+  const fig = await pg.evaluate(() => { const f = document.querySelector('[data-muneco]'), s = f?.querySelector('svg'), r = s?.getBoundingClientRect(); return f && { n: document.querySelectorAll('[data-muneco]').length, nombre: s.getAttribute('aria-label') || '', partes: ['todo', 'cabeza', 'brazo-i', 'brazo-d'].every((g) => s.querySelector(`[data-g="${g}"]`)), w: r.width, h: r.height, suena: f.classList.contains('suena') }; });
+  ok(fig && fig.n === 1 && fig.nombre.includes('Remendín') && fig.partes && fig.w >= 100 && fig.h > fig.w && !fig.suena, `${nombre}: Remendín aparece con su nombre y sus partes (${fig && Math.round(fig.w)}×${fig && Math.round(fig.h)} px), quieto mientras no suena`);
+  if (carpeta) await pg.locator('.rr-con-muneco').screenshot({ path: join(carpeta, `rondas-${nombre}-muneco.png`) });
   await pg.click('.jc-otro summary'); ok((await pg.locator('.jc-otro [lang="en"] > p strong').first().textContent()) === 'Remendín' && (await pg.locator('.jc-otro').textContent()).includes('What the words say') && await cabe(pg), `${nombre}: «Verlo en inglés» abre la ronda en inglés con lo que dice la letra`);
   ok(await pg.locator('.jc-otro .rr-es').count() === 0 && await pg.locator('.jc-otro .rr-trad li').count() === D.rondas.find((x) => x.id === 'remendin').letra.length && await pg.locator('h2').count() === await pg.locator('.jc-ficha h2').count(), `${nombre}: el desplegable no repite la letra ni agrega otro h2`);
   if (carpeta) await pg.screenshot({ path: join(carpeta, `rondas-${nombre}-remendin.png`), fullPage: true });
@@ -54,12 +57,30 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [320, 640, 'chico'], [
   await pg.goto(B + '#/rondas/zapatito-blanco'); await pg.waitForSelector('[data-tocar]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(300); await pg.goto(B + '#/rondas/el-lobo'); await pg.waitForSelector('[data-tocar]');
   const b1 = await pg.evaluate(() => window.__osc); await pg.waitForTimeout(700); const b2 = await pg.evaluate(() => window.__osc);
   ok(b2 - b1 <= 1 && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'al pasar a otra ronda no sigue la anterior ni empieza sola la nueva');
+  ok(await pg.locator('[data-muneco]').count() === 0, 'las demás rondas no traen el muñeco');
+  // Remendín baila solo mientras suena su melodía, al compás, y se queda quieto al parar o al ocultar la pestaña.
+  await pg.goto(B + '#/rondas/remendin'); await pg.waitForSelector('[data-muneco]');
+  const anim = () => pg.evaluate(() => ['todo', 'cabeza', 'brazo-i', 'brazo-d'].map((g) => { const c = getComputedStyle(document.querySelector(`[data-muneco] [data-g="${g}"]`)); return { n: c.animationName, d: parseFloat(c.animationDuration), it: c.animationIterationCount }; }));
+  ok((await anim()).every((a) => a.n === 'none'), 'Remendín no se mueve antes de tocar la melodía');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(300);
+  const a = await anim(), giro = await pg.evaluate(() => getComputedStyle(document.querySelector('[data-muneco] [data-g="todo"]')).transform);
+  ok(a.every((x) => x.n.startsWith('rm-') && x.d > 0.15 && x.d < 0.6 && x.it === 'infinite') && giro !== 'none', `mientras suena, Remendín se mece al compás (${a[0].d}s por vaivén) y la animación solo usa transform`);
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(100);
+  ok((await anim()).every((x) => x.n === 'none') && !(await pg.locator('[data-muneco]').evaluate((f) => f.classList.contains('suena'))), 'al parar la melodía Remendín se queda quieto');
+  await pg.click('[data-tocar]'); await pg.waitForTimeout(150);
+  await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  ok((await anim()).every((x) => x.n === 'none') && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'si se oculta la pestaña, la melodía se calla y el muñeco se queda quieto');
   await ctx.close(); }
 { console.log('— Sin audio y con «reducir movimiento»');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' }); await ctx.addInitScript(() => { delete window.AudioContext; delete window.webkitAudioContext; });
   const pg = await abrir(ctx, '#/rondas/acitron', '[data-tocar]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(200);
   ok((await pg.locator('[data-aviso]').textContent()).includes('no puede tocar') && (await pg.locator('[data-tocar]').getAttribute('data-suena')) === 'false', 'si el teléfono no puede sonar, la pantalla lo dice y la letra sigue ahí');
   ok(await pg.evaluate(() => [...document.querySelectorAll('#main *')].every((x) => { const c = getComputedStyle(x); return parseFloat(c.animationDuration) === 0 || c.animationName === 'none'; })), 'la pantalla no trae animaciones propias');
+  await ctx.close(); }
+{ console.log('— Remendín con «reducir movimiento»');
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const pg = await abrir(ctx, '#/rondas/remendin', '[data-muneco]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => document.querySelector('[data-muneco]').classList.contains('suena') && [...document.querySelectorAll('[data-muneco] *')].every((x) => getComputedStyle(x).animationName === 'none')), 'con «reducir movimiento» suena la melodía pero Remendín no se mueve (se ve completo y quieto)');
   await ctx.close(); }
 { console.log('— Con el sonido de la app apagado (🔇)');
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.addInitScript(espiaAudio);

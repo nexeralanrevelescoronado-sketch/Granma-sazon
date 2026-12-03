@@ -501,6 +501,9 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
     const p1 = await pos();
     ok(!!p0 && !!p1 && Math.hypot(p1.x - p0.x, p1.z - p0.z) > 0.3, `15a. al tocar el emblema de «${blanco.id}» el monito camina hacia allá (se movió ${p0 && p1 ? Math.hypot(p1.x - p0.x, p1.z - p0.z).toFixed(2) : '?'})`);
     ok(await pg.evaluate(() => !!document.querySelector('.cm-aviso:not([hidden]), .cm-estado, [data-r="rumbo"]')), '15a. y la interfaz sigue en pie (cinta o estado del camino)');
+    // el lugar queda cerca: al llegar se abre su postal (hoja modal, el HUD queda inerte); se cierra como lo haría la persona
+    await pg.evaluate(() => document.querySelector('.cm-hoja [data-a="cerrar"]')?.click()); await dormir(500);
+    ok(await pg.evaluate(() => !document.querySelector('.cm-hoja') && !document.querySelector('.cm-hud').inert), '15a. al cerrar la postal de llegada el HUD vuelve a responder');
   }
 
   // 15b) dos dedos que se tuercen giran la vista (eventos de puntero táctil reales sobre el lienzo)

@@ -99,6 +99,10 @@ export const INSIGNIAS = [
   { id: 'racha-7', emoji: '🔥', nombre: { es: 'Racha de 7 días', en: '7-day streak' }, desc: { es: 'Practica 7 días seguidos.', en: 'Practice 7 days in a row.' } },
   { id: 'rey-cotorreo', emoji: '👑', nombre: { es: 'Rey del cotorreo', en: 'Chat king' }, desc: { es: 'Acierta 10 cotorreos.', en: 'Get 10 chats right.' } },
   { id: 'alumno-abuelo', emoji: '🎩', nombre: { es: 'Alumno del Abuelo', en: 'Grandpa\'s pupil' }, desc: { es: 'Entiende 10 consejos del Abuelo.', en: 'Understand 10 pieces of advice.' } },
+  // El camino por México (#/camino): sellos del pasaporte
+  { id: 'viajero', emoji: '🧳', nombre: { es: 'Viajero', en: 'Traveler' }, desc: { es: 'Consigue 5 sellos en El camino por México.', en: 'Earn 5 stamps on The road through Mexico.' } },
+  { id: 'pasaporte', emoji: '🛂', nombre: { es: 'Pasaporte completo', en: 'Full passport' }, desc: { es: 'Sella las 20 paradas de la ruta por México.', en: 'Stamp all 20 stops on the route through Mexico.' } },
+  { id: 'explorador', emoji: '🧭', nombre: { es: 'Explorador', en: 'Explorer' }, desc: { es: 'Consigue 10 sellos en pueblos y ciudades fuera de la ruta.', en: 'Earn 10 stamps in towns and cities off the route.' } },
 ];
 export function darInsignia(id) {
   if (S.insignias[id]) return false;

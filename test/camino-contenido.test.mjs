@@ -1,0 +1,82 @@
+// El camino por México: el contenido armado (data/camino.json) cumple el contrato (SPEC §6 y §8), está al día con sus fuentes
+// (scripts/datos/camino*/) y cubre todas las zonas e intereses. Si falla «al día», corre `npm run build`.
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
+import { armarCamino, validarParadas, cargarContexto, textoDe } from '../scripts/validar-camino.mjs';
+
+const R = join(dirname(fileURLToPath(import.meta.url)), '..');
+const camino = armarCamino();
+const mapa = JSON.parse(readFileSync(join(R, 'data/mapa-mexico.json'), 'utf8'));
+const recetas = new Set(JSON.parse(readFileSync(join(R, 'data/recetas.json'), 'utf8')).map((r) => r.id));
+const norm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const ruta = camino.paradas.filter((p) => p.nivel === 'ruta'), destinos = camino.paradas.filter((p) => p.nivel === 'destino');
+
+test('data/camino.json está al día con sus fuentes (si falla: npm run build)', () => {
+  assert.ok(existsSync(join(R, 'data/camino.json')), 'falta data/camino.json: corre npm run build');
+  const hecho = JSON.parse(readFileSync(join(R, 'data/camino.json'), 'utf8'));
+  assert.deepEqual(hecho, JSON.parse(JSON.stringify(camino)), 'data/camino.json no coincide con scripts/datos/camino*/: corre npm run build');
+});
+
+test('la ruta de Granma: 20 paradas en orden, todas con su contenido', () => {
+  assert.equal(camino.fmt, 2);
+  assert.equal(camino.ruta.length, 20);
+  assert.deepEqual(ruta.map((p) => p.id).sort(), [...camino.ruta].sort());
+  for (const p of ruta) { assert.equal(p.comer.length, 3, p.id); assert.equal(p.palabras.length, 3, p.id); assert.equal(p.visitar.length, 3, p.id); }
+});
+
+test('destinos: de 44 a 48, ids únicos y sin repetir la ruta; Mazamitla está con su contenido completo', () => {
+  assert.ok(destinos.length >= 44 && destinos.length <= 48, `hay ${destinos.length}`);
+  const ids = camino.paradas.map((p) => p.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids repetidos entre ruta y destinos');
+  const m = destinos.find((p) => p.id === 'mazamitla');
+  assert.ok(m, 'falta Mazamitla');
+  assert.equal(m.ciudad, 'Mazamitla'); assert.equal(m.estado, 'jalisco'); assert.equal(m.tipo, 'pueblo-magico');
+  for (const l of ['es', 'en']) assert.ok(m.intro[l].length > 60);
+  assert.equal(m.comer.length, 3); assert.equal(m.palabras.length, 3); assert.equal(m.visitar.length, 3);
+  assert.ok(/mazamitla/i.test(textoDe(m)), 'el texto habla de Mazamitla');
+});
+
+test('cada parada (ruta y destino) pasa el validador de contenido sin errores', () => {
+  for (const [nombre, lista] of [['ruta', ruta], ['destinos', destinos]]) {
+    const ctx = cargarContexto(nombre === 'destinos' ? 'scripts/datos/camino-destinos/destinos.json' : undefined);
+    const crudas = lista.map((p) => ({ id: p.id, intro: p.intro, ...(p.dato ? { dato: p.dato } : {}), comer: p.comer, palabras: p.palabras, visitar: p.visitar }));
+    const { errores } = validarParadas(crudas, ctx);
+    assert.deepEqual(errores, [], nombre);
+  }
+});
+
+test('cobertura: cada zona tiene al menos 3 destinos y cada interés al menos 5 lugares (ruta y destinos juntos)', () => {
+  assert.equal(camino.zonas.length, 8); assert.equal(camino.intereses.length, 7);
+  for (const z of camino.zonas) assert.ok(camino.paradas.filter((p) => p.zona === z.id).length >= 3, `zona ${z.id}`);
+  for (const i of camino.intereses) assert.ok(camino.paradas.filter((p) => (p.intereses || []).includes(i.id)).length >= 5, `interés ${i.id}`);
+  for (const p of camino.paradas) { assert.ok(camino.zonas.some((z) => z.id === p.zona), `${p.id}: zona`); assert.ok(p.intereses?.length >= 1 && p.intereses.length <= 4, `${p.id}: intereses`); }
+});
+
+test('geografía: cada parada cae en un estado que existe y las coordenadas están dentro de México', () => {
+  const estados = new Set(mapa.estados.map((e) => e.id));
+  for (const p of camino.paradas) {
+    assert.ok(estados.has(p.estado), `${p.id}: estado ${p.estado}`);
+    assert.ok(p.lon > -118.5 && p.lon < -86.5 && p.lat > 14.4 && p.lat < 32.8, `${p.id}: fuera de México`);
+  }
+});
+
+test('las recetas enlazadas existen y los bilingües están completos', () => {
+  for (const p of camino.paradas) {
+    for (const c of p.comer) if (c.receta) assert.ok(recetas.has(c.receta), `${p.id}: receta ${c.receta}`);
+    for (const l of ['es', 'en']) {
+      assert.ok(p.intro[l].trim(), `${p.id}.intro.${l}`);
+      for (const w of p.palabras) { assert.ok(w.sig[l] && w.uso[l] && w.ejemplo[l], `${p.id}.palabras.${l}`); }
+    }
+  }
+});
+
+test('derechos: ningún texto menciona otras apps, redes sociales o marcas ajenas, y no hay fotos ni enlaces', () => {
+  const malo = /\b(instagram|tiktok|facebook|youtube|google maps|tripadvisor|airbnb|booking\.com|lonely planet|unsplash|shutterstock|wikipedia)\b/i;
+  for (const p of camino.paradas) {
+    const t = textoDe(p);
+    assert.ok(!malo.test(norm(t)) , `${p.id}: nombra algo ajeno`);
+    assert.ok(!/https?:\/\/|www\./i.test(t), `${p.id}: trae un enlace`);
+  }
+  assert.ok(!('imagenes' in camino) && camino.paradas.every((p) => !('foto' in p) && !('imagen' in p)), 'el camino no usa fotos ajenas: todo se dibuja con código');
+});

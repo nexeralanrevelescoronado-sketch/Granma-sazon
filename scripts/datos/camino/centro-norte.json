@@ -2,8 +2,8 @@
   {
     "id": "durango",
     "intro": {
-      "es": "Mijo, Durango es una ciudad tranquila, con plaza grande, catedral y calles con árboles. Aquí se han filmado muchas películas del oeste, porque los cerros y los llanos parecen de cine. Y cuando hace frío, nada como un caldillo calientito con tortillas.",
-      "en": "Sweetheart, Durango is a calm city with a big plaza, a cathedral and tree-lined streets. Many western movies were filmed here, because the hills and plains look like a movie set. And when it is chilly, nothing beats a steaming bowl of caldillo with tortillas."
+      "es": "Mijo, Durango es una ciudad tranquila, con plaza grande, catedral y calles con árboles. Alrededor hay cerros y llanos tan bonitos que parecen de cine. Y cuando hace frío, nada como un caldillo calientito con tortillas.",
+      "en": "Sweetheart, Durango is a calm city with a big plaza, a cathedral and tree-lined streets. All around, the hills and plains are so lovely they look like a movie set. And when it is chilly, nothing beats a steaming bowl of caldillo with tortillas."
     },
     "dato": {
       "es": "Se han filmado más de cien películas en Durango, y por eso lo llaman «Tierra del Cine».",
@@ -15,8 +15,8 @@
         "nombre": { "es": "Caldillo duranguense", "en": "Durango-style caldillo" },
         "receta": "caldillo-duranguense",
         "que": {
-          "es": "Caldo de res con papa, jitomate y chile pasado; sale humeante y se come con tortillas.",
-          "en": "Beef broth with potato, tomato and chile pasado, a roasted, sun-dried green chile."
+          "es": "Caldo de res, a menudo de carne seca, con jitomate, papa y chile pasado; sale humeante y se come con tortillas.",
+          "en": "Beef broth, often made with dried beef, plus potato, tomato and chile pasado, a roasted, sun-dried green chile."
         },
         "emoji": "🍲"
       },
@@ -124,8 +124,8 @@
   {
     "id": "torreon",
     "intro": {
-      "es": "Mijo, Torreón está en pleno desierto de La Laguna, donde el sol pega fuerte y el cielo se ve enorme. Aquí se cocina para muchos: con un disco grande de metal sobre el fuego sale la discada, y en la mesa siempre cabe uno más. Ven, que te toca probar.",
-      "en": "Sweetheart, Torreón sits in the middle of the La Laguna desert, where the sun hits hard and the sky looks huge. Here people cook for many: a big metal disc over the fire makes the discada, and there is always room for one more at the table. Come on, it is your turn to taste."
+      "es": "Mijo, Torreón está en pleno desierto, en la región de La Laguna, donde el sol pega fuerte y el cielo se ve enorme. Aquí se cocina para muchos: con un disco grande de metal sobre el fuego sale la discada, y en la mesa siempre cabe uno más. Ven, que te toca probar.",
+      "en": "Sweetheart, Torreón sits in the middle of the desert, in the La Laguna region, where the sun hits hard and the sky looks huge. Here people cook for many: a big metal disc over the fire makes the discada, and there is always room for one more at the table. Come on, it is your turn to taste."
     },
     "dato": {
       "es": "Torreón nació en 1893 y es la ciudad más grande de La Laguna, una región entre Coahuila y Durango.",
@@ -256,8 +256,8 @@
       "en": "Dear, in Monterrey the Cerro de la Silla greets you, a mountain shaped like a saddle, and more hills surround the city. On Sundays the family gathers to eat cabrito, and for dessert there are glorias from Linares."
     },
     "dato": {
-      "es": "Monterrey se fundó en 1596, y el Cerro de la Silla, con forma de silla de montar, es uno de sus símbolos.",
-      "en": "Monterrey was founded in 1596, and the Cerro de la Silla, shaped like a saddle, is one of its symbols."
+      "es": "Monterrey se fundó en 1596 y se le conoce como la «Ciudad de las Montañas».",
+      "en": "Monterrey was founded in 1596 and is known as the «City of the Mountains»."
     },
     "comer": [
       {
@@ -315,14 +315,14 @@
           "en": "Are you coming? Do you want to go?"
         },
         "uso": {
-          "es": "Es la forma de invitar a alguien a un paseo o a un plan; se oye mucho en Monterrey y en el norte.",
-          "en": "It is how you invite someone along to an outing or a plan; heard a lot in Monterrey and the north."
+          "es": "Es la forma de invitar a alguien a un paseo o a un plan; se oye en Monterrey y en muchas partes de México.",
+          "en": "It is how you invite someone along to an outing or a plan; heard in Monterrey and in many parts of Mexico."
         },
         "ejemplo": {
           "es": "Voy al parque a jugar, ¿jalas?",
           "en": "I am going to the park to play, are you coming?"
         },
-        "alcance": "regional"
+        "alcance": "nacional"
       },
       {
         "frase": "sobres",
@@ -331,8 +331,8 @@
           "en": "Yes, okay, sounds good."
         },
         "uso": {
-          "es": "Se responde cuando aceptas una invitación o un plan; es una palabra muy norteña y de amigos.",
-          "en": "You answer it when you accept an invitation or a plan; it is a very northern, friendly word."
+          "es": "Se responde cuando aceptas una invitación o un plan; se oye mucho en Monterrey, entre amigos.",
+          "en": "You answer it when you accept an invitation or a plan; heard a lot in Monterrey, among friends."
         },
         "ejemplo": {
           "es": "¿Vamos por una nieve? ¡Sobres, vamos!",
@@ -347,8 +347,8 @@
         "nombre": { "es": "Cascada Cola de Caballo", "en": "Cola de Caballo Waterfall" },
         "tipo": "cascada",
         "desc": {
-          "es": "Cascada de unos 25 metros en Santiago, Nuevo León, entre bosques de pino y encino; se llega por un sendero.",
-          "en": "A waterfall of about 25 meters in Santiago, Nuevo León, among pine and oak forests; reached by a trail."
+          "es": "Cascada de unos 25 metros en Santiago, Nuevo León, dentro del Parque Nacional Cumbres de Monterrey; se llega por un sendero corto.",
+          "en": "A waterfall of about 25 meters in Santiago, Nuevo León, inside Cumbres de Monterrey National Park; reached by a short trail."
         },
         "emoji": "💦"
       },
@@ -506,8 +506,8 @@
       "en": "Dear, Zacatecas sits up high and its pink stone buildings look painted at sunset. Here people walk singing in the callejoneadas, and go up Cerro de la Bufa to see the whole city. And at parties, asado de boda is a must."
     },
     "dato": {
-      "es": "Zacatecas está a 2,440 metros de altura y su centro histórico es Patrimonio Mundial de la UNESCO desde 1993.",
-      "en": "Zacatecas sits 2,440 meters above sea level, and its historic center has been a UNESCO World Heritage Site since 1993."
+      "es": "Zacatecas está a más de 2,400 metros de altura y su centro histórico es Patrimonio Mundial de la UNESCO desde 1993.",
+      "en": "Zacatecas sits more than 2,400 meters above sea level, and its historic center has been a UNESCO World Heritage Site since 1993."
     },
     "comer": [
       {
@@ -535,8 +535,8 @@
         "nombre": { "es": "Enchiladas zacatecanas", "en": "Zacatecas-style enchiladas" },
         "receta": null,
         "que": {
-          "es": "Tortillas de maíz bañadas en salsa de chile y rellenas de queso o cerdo, con papa y zanahoria al lado.",
-          "en": "Corn tortillas covered in chile sauce and filled with cheese or pork, with potato and carrot on the side."
+          "es": "Tortillas de maíz rellenas de queso y bañadas en salsa de chile; la salsa suele llevar chile poblano y crema.",
+          "en": "Corn tortillas filled with cheese and covered in a chile sauce; the sauce often has poblano chile and cream."
         },
         "emoji": "🌶️"
       }

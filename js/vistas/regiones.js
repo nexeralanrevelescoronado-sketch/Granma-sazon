@@ -24,6 +24,9 @@ export async function montar(main, { args }) {
     main.innerHTML = `<p><a class="volver" href="#/recetas">← ${u('Recetas', 'Recipes')}</a></p>
       <div class="dialogo">${pj('granma', 'contento', { ancho: 104 })}<div class="globo"><span class="quien">Granma</span><h1 style="font-size:1.3rem;margin:0">${u('¿De dónde cocinamos hoy, mijo?', 'Where shall we cook from today, mijo?')}</h1>
         <p>${u('Cada receta trae su historia: por qué se llama así, de dónde viene y datos curiosos. Y la aprendes en español y en inglés.', 'Each recipe comes with its story: why it is called that, where it comes from, and fun facts. And you learn it in Spanish and English.')}</p></div></div>
+      <a class="tarjeta enlace-tarjeta" href="#/camino"><span><span class="etiqueta">🧭 ${u('Nuevo · en 3D', 'New · in 3D')}</span></span>
+        <h2 style="margin:0">${u('El camino por México', 'The road through Mexico')}</h2>
+        <span>${u('Camina por el mapa con tu monito, elige a dónde ir según lo que te guste (playa, pueblos mágicos, comida, aventura…) y aprende palabras, platillos y lugares en español e inglés.', 'Walk the map with your little character, choose where to go by what you like (beach, magical towns, food, adventure…) and learn words, dishes and places in Spanish and English.')}</span></a>
       <h2>🗺️ ${u('Por región', 'By region')}</h2><div class="rejilla grupos">${datos.regiones.map(botonGrupo).join('')}</div>
       <h2 class="mt2">🍽️ ${u('Por tema', 'By topic')}</h2><div class="rejilla grupos">${datos.temas.map(botonGrupo).join('')}</div>`;
     return;

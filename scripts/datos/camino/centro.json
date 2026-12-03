@@ -104,7 +104,7 @@
       },
       {
         "id": "bosque-la-primavera",
-        "nombre": { "es": "Bosque La Primavera", "en": "La Primavera Forest" },
+        "nombre": { "es": "Bosque La Primavera (Área de Protección de Flora y Fauna)", "en": "La Primavera Forest (Flora and Fauna Protection Area)" },
         "tipo": "bosque",
         "desc": {
           "es": "Bosque de pinos y encinos al poniente de la ciudad, sobre una antigua región volcánica, con senderos para caminar.",
@@ -127,8 +127,8 @@
   {
     "id": "michoacan",
     "intro": {
-      "es": "Mijo, a Pátzcuaro se llega entre cerros, junto a un lago con islas. En los bosques de Michoacán pasan el invierno las mariposas monarca, y en la región viven los purépechas, con su idioma y sus canciones. Ven, aquí todo invita a caminar despacio.",
-      "en": "Dear, you reach Pátzcuaro among hills, beside a lake with islands. In the forests of Michoacán the monarch butterflies spend the winter, and in the region live the Purépecha people, with their language and their songs. Come, everything here invites you to walk slowly."
+      "es": "Mijo, a Pátzcuaro se llega entre cerros, junto a un lago con islas. En los bosques de Michoacán pasan el invierno las mariposas monarca, y en la región viven los purépechas, con su idioma y sus canciones. Anda, que aquí todo invita a caminar despacio.",
+      "en": "Dear, you reach Pátzcuaro among hills, beside a lake with islands. In the forests of Michoacán the monarch butterflies spend the winter, and in the region live the Purépecha people, with their language and their songs. Come on, everything here invites you to walk slowly."
     },
     "dato": {
       "es": "El refugio de la mariposa monarca, en los bosques de Michoacán y del Estado de México, es Patrimonio Mundial de la UNESCO desde 2008.",
@@ -206,8 +206,8 @@
           "en": "A traditional song of the Purépecha people, usually sung in the Purépecha language."
         },
         "uso": {
-          "es": "Se canta en comunidades de Michoacán; la UNESCO la reconoció como patrimonio cultural en 2010.",
-          "en": "It is sung in communities of Michoacán; UNESCO recognized it as cultural heritage in 2010."
+          "es": "Se canta en comunidades de Michoacán; la UNESCO la reconoció como patrimonio cultural inmaterial en 2010.",
+          "en": "It is sung in communities of Michoacán; UNESCO recognized it as intangible cultural heritage in 2010."
         },
         "ejemplo": {
           "es": "En la fiesta, una señora cantó una pirekua muy bonita.",
@@ -377,12 +377,12 @@
   {
     "id": "hidalgo",
     "intro": {
-      "es": "Mijo, en Hidalgo hay columnas de roca que parecen hechas con regla y escuadra, y unos pastes calientitos que nos dejaron los mineros de Inglaterra. Es tierra de montañas, de barrancas y de gente amable. Ven, que hay mucho que probar y que mirar.",
-      "en": "Dear, in Hidalgo there are rock columns that look made with a ruler and a square, and hot little pastes that the miners from England left us. It is a land of mountains, canyons and kind people. Come, there is a lot to taste and to see."
+      "es": "Mijo, en Hidalgo hay columnas de roca que parecen hechas con regla y escuadra, y unos pastes calientitos que nos dejaron los mineros de Inglaterra. Es tierra de montañas, de barrancas y de gente amable. Vámonos, que hay mucho que probar y que mirar.",
+      "en": "Dear, in Hidalgo there are rock columns that look made with a ruler and a square, and hot little pastes that the miners from England left us. It is a land of mountains, canyons and kind people. Let's go, there is a lot to taste and to see."
     },
     "dato": {
-      "es": "Los mineros de Cornualles, en Inglaterra, llegaron a Pachuca y Real del Monte en 1824 y trajeron la receta de los pastes.",
-      "en": "Miners from Cornwall, England, reached Pachuca and Real del Monte in 1824 and brought the recipe for pastes."
+      "es": "Desde 1824, una compañía contrató a mineros de Cornualles, en Inglaterra, para trabajar en Pachuca y Real del Monte; ellos trajeron la receta de los pastes.",
+      "en": "From 1824, a company hired miners from Cornwall, England, to work in Pachuca and Real del Monte; they brought the recipe for pastes."
     },
     "comer": [
       {
@@ -492,8 +492,8 @@
         "nombre": { "es": "Grutas de Tolantongo", "en": "Tolantongo Caves" },
         "tipo": "termales",
         "desc": {
-          "es": "Un cañón con cuevas y un río de agua tibia, calentada dentro de la montaña, en el Valle del Mezquital.",
-          "en": "A canyon with caves and a river of tepid water, heated inside the mountain, in the Mezquital Valley."
+          "es": "Un cañón con cuevas y un río de agua tibia que viene de manantiales termales, en el Valle del Mezquital.",
+          "en": "A canyon with caves and a river of tepid water that comes from hot springs, in the Mezquital Valley."
         },
         "emoji": "♨️"
       }
@@ -594,11 +594,11 @@
     "visitar": [
       {
         "id": "parque-nacional-izta-popo",
-        "nombre": { "es": "Parque Nacional Izta-Popo", "en": "Izta-Popo National Park" },
+        "nombre": { "es": "Parque Nacional Iztaccíhuatl-Popocatépetl", "en": "Iztaccíhuatl–Popocatépetl National Park" },
         "tipo": "volcan",
         "desc": {
-          "es": "Dos grandes volcanes con nieve y bosques de oyamel y pino, a unos 40 kilómetros de la ciudad de Puebla.",
-          "en": "Two great volcanoes with snow and forests of fir and pine, about 40 kilometers from the city of Puebla."
+          "es": "Dos grandes volcanes con nieve y bosques de oyamel y pino, al poniente de la ciudad de Puebla; del Popocatépetl a la ciudad hay unos 40 kilómetros.",
+          "en": "Two great volcanoes with snow and forests of fir and pine, west of the city of Puebla; from Popocatépetl to the city it is about 40 kilometers."
         },
         "emoji": "🌋"
       },

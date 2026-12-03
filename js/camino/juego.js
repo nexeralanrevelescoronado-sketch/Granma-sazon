@@ -26,6 +26,7 @@ const DT_MAX = 1;            // un cuadro más largo (pestaña dormida) se recor
 const ZONA_MUERTA = 0.02;    // el joystick temblando no cuenta como entrada
 const LLEGADA = 0.92;        // al caminar solo se frena a este tanto del radio: junto al emblema (huella ≤ 0,85), no encima
 const GUARDAR_CADA_MS = 1500;
+const MAX_HUERFANOS = 100;   // sellos de ids que ya no existen en el camino que se conservan (por si vuelven en otra versión)
 const AGUA_CADA_MS = 3000;
 const KM_POR_UNIDAD = 19.8;  // si no hay con qué calibrar: 1 unidad del mundo = 62,5 del mapa × 316,8 m
 const ACC_IDS = Object.keys(ACCESORIOS_SELLOS);
@@ -73,7 +74,14 @@ function normalizar(S, conocidas, hoy) {
   const antes = firma(S.camino);
   if (!esObj(S.camino)) S.camino = {};
   const c = S.camino, sellos = {};
-  if (esObj(c.sellos)) for (const id of Object.keys(c.sellos)) { if (id === '__proto__') continue; const s = limpiarSello(c.sellos[id], hoy); if (s) sellos[id] = s; }
+  if (esObj(c.sellos)) {
+    let sueltos = 0; // ids que no existen en el camino (de otra versión): se guardan a lo más MAX_HUERFANOS para que lo guardado no crezca sin tope
+    for (const id of Object.keys(c.sellos)) {
+      if (id === '__proto__') continue;
+      if (conocidas.size && !conocidas.has(id) && ++sueltos > MAX_HUERFANOS) continue;
+      const s = limpiarSello(c.sellos[id], hoy); if (s) sellos[id] = s;
+    }
+  }
   c.v = 1;
   c.sellos = sellos;
   c.pos = esObj(c.pos) && fin(c.pos.x) && fin(c.pos.z) ? { x: c.pos.x, z: c.pos.z, rumbo: num(c.pos.rumbo) } : null;
@@ -140,8 +148,12 @@ export function crearJuego(parametros) {
   /** Un lugar junto al emblema (al borde de su huella) que sea tierra: primero al sur (la cámara lo ve de frente), luego alrededor. */
   const DIRS = [[0, 1], [0.7071, 0.7071], [-0.7071, 0.7071], [1, 0], [-1, 0], [0.7071, -0.7071], [-0.7071, -0.7071], [0, -1]];
   function lugarJunto(p) {
-    const r = radioDe(p) * LLEGADA;
-    for (const [dx, dz] of DIRS) { const x = p.x + dx * r, z = p.z + dz * r; if (tierra(x, z)) return { x, z, rumbo: Math.atan2(-dx, dz) }; }
+    const r0 = radioDe(p) * LLEGADA;
+    // primero al borde de la huella; si ahí es mar (un islote), más cerca del emblema y, al final, su centro
+    for (const f of [1, 0.75, 0.5, 0.25]) {
+      const r = r0 * f;
+      for (const [dx, dz] of DIRS) { const x = p.x + dx * r, z = p.z + dz * r; if (tierra(x, z)) return { x, z, rumbo: Math.atan2(-dx, dz) }; }
+    }
     return { x: p.x, z: p.z, rumbo: 0 };
   }
   const poner = (q) => { jugador.x = ultX = q.x; jugador.z = ultZ = q.z; jugador.rumbo = ultR = q.rumbo; jugador.vel = 0; jugador.moviendo = false; jugador.enAgua = false; jugador.cruzando = false; };
@@ -172,6 +184,7 @@ export function crearJuego(parametros) {
     const cambio = !p || Math.abs(p.x - jugador.x) > 0.01 || Math.abs(p.z - jugador.z) > 0.01 || Math.abs(p.rumbo - jugador.rumbo) > 0.05;
     if (!cambio) return false;
     const t = tiempo();
+    if (t < ultGuardado) ultGuardado = -Infinity; // el reloj retrocedió (ajuste de hora): el límite empieza de nuevo
     if (!forzar && t - ultGuardado < GUARDAR_CADA_MS) return false;
     c.pos = { x: redondear(jugador.x), z: redondear(jugador.z), rumbo: redondear(jugador.rumbo) };
     ultGuardado = t;
@@ -219,6 +232,8 @@ export function crearJuego(parametros) {
   function llegarAMeta() {
     const id = meta;
     auto = false; meta = null; trayecto = null; jugador.cruzando = false;
+    // nunca se queda en el mar (un emblema en un islote): si donde se frenó no es tierra, junto al emblema
+    if (!tierra(jugador.x, jugador.z)) { const dest = porId.get(id); if (dest) poner(lugarJunto(dest)); else { jugador.x = ultX; jugador.z = ultZ; jugador.rumbo = ultR; } }
     emitir({ tipo: 'llegar', id });
   }
 
@@ -280,6 +295,7 @@ export function crearJuego(parametros) {
     else { jugador.vel = 0; jugador.moviendo = false; jugador.enAgua = false; jugador.cruzando = false; }
     aguaPrevia = jugador.enAgua;
     if (tierra(jugador.x, jugador.z)) { ultX = jugador.x; ultZ = jugador.z; ultR = jugador.rumbo; }
+    else if (!auto) { jugador.x = ultX; jugador.z = ultZ; jugador.rumbo = ultR; jugador.enAgua = true; } // red de seguridad: nunca queda en el mar
     // llegó a mano al destino que traía (la cinta de navegar ya no hace falta)
     if (meta && !auto && cerca() === meta) { const id = meta; meta = null; trayecto = null; emitir({ tipo: 'llegar', id }); }
   }

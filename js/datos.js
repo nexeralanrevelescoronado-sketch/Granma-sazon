@@ -19,8 +19,10 @@ export const historia = () => cargarJSON('data/historia.json', 'historia');
 export const historia2 = () => cargarJSON('data/historia2.json', 'historia');
 // Historia 3 («Las fiestas de mi familia»): capítulos 13 a 18.
 export const historia3 = () => cargarJSON('data/historia3.json', 'historia');
-const CARGAS = [historia, historia2, historia3];
-/** La historia número n (1, 2 o 3). */
+// Historia 4 («Granma viaja por México»): capítulos 19 a 30, uno por cada ciudad o zona con recetas.
+export const historia4 = () => cargarJSON('data/historia4.json', 'historia');
+const CARGAS = [historia, historia2, historia3, historia4];
+/** La historia número n (1, 2, 3 o 4). */
 export const historiaN = (n) => (CARGAS[n - 1] || historia)();
 export const historias = () => Promise.all(CARGAS.map((f) => f()));
 /** El número de una historia («historia-2» → 2) y la dirección de su mapa. */

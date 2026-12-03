@@ -118,8 +118,8 @@ for (const ap of ['en', 'es']) {
 console.log('7) Historia 3 (las fiestas) y las recetas de fiesta');
 { const h3 = J('data/historia3.json'), recs = J('data/recetas.json');
   pg = await abrir('en'); await ir(pg, '#/historia', '.otra-historia');
-  ok((await pg.locator('.otra-historia').count()) === 2 && /Las fiestas de mi familia/.test(await pg.locator('.otra-historia').last().textContent()), 'desde la Historia 1 se asoman las otras dos');
-  await pg.locator('.otra-historia').last().click(); await pg.waitForSelector('.mapa'); await pg.waitForTimeout(200);
+  ok((await pg.locator('.otra-historia').count()) === 3 && /Las fiestas de mi familia/.test(await pg.locator('.otra-historia').nth(1).textContent()), 'desde la Historia 1 se asoman las otras tres');
+  await pg.locator('.otra-historia').nth(1).click(); await pg.waitForSelector('.mapa'); await pg.waitForTimeout(200);
   const n3 = await pg.evaluate(() => [...document.querySelectorAll('.mapa > li:not(.li-prueba) .nodo')].map((n) => ({ a: n.tagName, h: n.getAttribute('href') })));
   ok(pg.url().endsWith('#/historia/3') && n3.length === 6 && n3[0].h === '#/leccion/13' && n3.slice(1).every((x) => x.a === 'SPAN') && await sinDesborde(pg), 'mapa de la Historia 3: seis capítulos, el primero abierto');
   await pg.screenshot({ path: join(CAPT, '56-historia3-mapa.png'), fullPage: true });
@@ -138,6 +138,22 @@ console.log('7) Historia 3 (las fiestas) y las recetas de fiesta');
     if (id === 'rosca') await pg.screenshot({ path: join(CAPT, '58-receta-rosca.png'), fullPage: true });
   }
   await pg.context().close(); }
+
+{ console.log('Historia 4: Granma viaja por México (12 capítulos, uno por ciudad o zona)');
+  const h4 = J('data/historia4.json'); pg = await abrir('en'); await ir(pg, '#/historia/4', '.mapa');
+  const n4 = await pg.evaluate(() => [...document.querySelectorAll('.mapa > li:not(.li-prueba) .nodo')].map((n) => ({ a: n.tagName, h: n.getAttribute('href') })));
+  ok(n4.length === 12 && n4[0].h === '#/leccion/19' && n4.slice(1).every((x) => x.a === 'SPAN') && await sinDesborde(pg), 'mapa de la Historia 4: doce capítulos, el primero abierto');
+  await pg.screenshot({ path: join(CAPT, '60-historia4-mapa.png'), fullPage: true });
+  await ir(pg, '#/leccion/19', '.pista-glosa');
+  ok((await pg.locator('.etiqueta').first().textContent()).includes('1 / 12') && (await pg.locator('h1').textContent()) === h4.capitulos[0].titulo.en && await sinDesborde(pg), 'abre «Tlaquepaque» como capítulo 1 de 12');
+  await pg.screenshot({ path: join(CAPT, '61-historia4-cap19.png'), fullPage: true });
+  await pg.context().close();
+  pg = await abrir('en', Object.fromEntries(h4.capitulos.map((c) => [c.id, { hecho: true }]))); await ir(pg, '#/historia/4', '.mapa');
+  ok(/Terminaste el viaje de Granma por México/.test(await pg.locator('main').textContent()) && await sinDesborde(pg), 'al terminar los doce sale el cierre del viaje');
+  await pg.context().close();
+  for (const id of ['torta-ahogada', 'aguachile-camaron-cocido']) { pg = await abrir('en'); await ir(pg, `#/receta/${id}`, '.pasos .paso'); const rr = J('data/recetas.json').find((x) => x.id === id);
+    ok((await pg.locator('main').textContent()).includes(`Para unas ${rr.porciones} personas`) && await sinDesborde(pg), `${id}: dice para cuántas personas rinde (${rr.porciones})`); await pg.context().close(); }
+  pg = await abrir('en'); await ir(pg, '#/regiones/guadalajara', '.enlace-tarjeta'); ok(/para \d+ personas/.test(await pg.locator('main').textContent()), 'las recetas por ciudad dicen para cuántas personas'); await pg.context().close(); }
 
 ok(errores.length === 0, 'sin errores de JS' + (errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close(); console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ HISTORIA 2, PLÁTICAS, FRASES Y REGLAS OK'); process.exit(fallas.length ? 1 : 0);

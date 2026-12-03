@@ -644,7 +644,7 @@ test('Historia 3 (las fiestas de mi familia): 6 capítulos alegres con sus tradi
   for (const id of ['chiles-en-nogada', 'chiles-rellenos', 'birria', 'pipian', 'enchiladas', 'tamales']) assert.ok(/no te toques los ojos/i.test(R[id].nota.es), `${id}: cuidado con los chiles`);
   // la app: tercera historia en el mapa y recetas agrupadas
   const d = leer('js/datos.js'); assert.ok(/historia3 = \(\) => cargarJSON\('data\/historia3\.json'/.test(d) && /mapaDe/.test(d));
-  assert.ok(/\[2, 3\]\.includes\(\+args\[0\]\)/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/3');
+  assert.ok(/\[2, 3, 4\]\.includes\(\+args\[0\]\)/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/3');
   assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia3.json'));
   assert.ok(/FIESTA/.test(leer('js/vistas/recetas.js')));
 });
@@ -876,4 +876,22 @@ test('Granma nueva (dic 2026): más llenita y tierna, una sola para toda la app;
   // tierna: cachetes grandes, hoyuelos, patitas de gallo y papada suave
   assert.ok((g.cabeza().match(/r="13" fill="#E88A8A"/g) || []).length === 2, 'cachetes'); assert.ok(g.CARAS.contenta.boca.includes('M100 136 q-3 3 -1 7'), 'hoyuelos'); assert.ok(g.CARAS.contenta.ojos.includes('M73 105 l-5 -2'), 'patitas de gallo'); assert.ok(g.cabeza().includes('M101 157 Q120 165 139 157'), 'papada');
   assert.ok(leer('scripts/gen-personajes.mjs').includes("from '../js/granma.js'") && !/const granmaCabeza = \(\) =>/.test(leer('scripts/gen-personajes.mjs')), 'el generador no trae otra Granma aparte');
+});
+
+test('Historia 4 (Granma viaja por México): 12 capítulos, uno por ciudad o zona, con su receta, sus cantidades y para cuántas personas', async () => {
+  const h4 = json('data/historia4.json'), R2 = Object.fromEntries(json('data/recetas.json').map((r) => [r.id, r])), reg = json('data/regiones.json').regiones;
+  assert.equal(h4.id, 'historia-4'); assert.deepEqual(h4.capitulos.map((c) => c.id), Array.from({ length: 12 }, (_, i) => 19 + i), 'siguen la numeración');
+  const deRegion = new Map(reg.flatMap((g) => g.recetas.map((r) => [r, g.id])));
+  for (const c of h4.capitulos) {
+    const r = R2[c.receta]; assert.ok(r, `${c.id}: la receta ${c.receta} existe`); assert.ok(deRegion.has(c.receta), `${c.id}: la receta es de una ciudad de «Recetas por ciudad»`);
+    assert.ok(r.porciones > 0 && r.ingredientes.length >= 3 && r.ingredientes.every((i) => i.cant > 0 && i.un), `${c.id}: cantidades exactas y para cuántas personas`);
+  }
+  assert.deepEqual([...new Set(h4.capitulos.map((c) => deRegion.get(c.receta)))].sort(), reg.map((g) => g.id).sort(), 'todas las ciudades tienen capítulo');
+  const texto = JSON.stringify(h4.capitulos.map((c) => c.relato)).toLowerCase();
+  assert.ok(!/\brob(ó|o|é|ar|aba)\b|\bladr/.test(texto), 'nadie roba nada: Granma prueba, pregunta y aprende');
+  assert.ok(/chapala/.test(texto) && /tlaquepaque/.test(texto), 'Guadalajara con el lago y el centro de Tlaquepaque');
+  const d = leer('js/datos.js'); assert.ok(/historia4 = \(\) => cargarJSON\('data\/historia4\.json'/.test(d) && /const CARGAS = \[historia, historia2, historia3, historia4\]/.test(d));
+  assert.ok(/\[2, 3, 4\]\.includes/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/4');
+  assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia4.json'));
+  for (const f of ['receta', 'recetas', 'regiones']) assert.ok(/personas/.test(leer(`js/vistas/${f}.js`)), `${f}: dice para cuántas personas rinde`);
 });

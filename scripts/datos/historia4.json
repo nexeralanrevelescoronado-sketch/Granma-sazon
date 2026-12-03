@@ -1,0 +1,3686 @@
+{
+ "id": "historia-4",
+ "titulo": {
+  "en": "Granma travels through Mexico",
+  "es": "Granma viaja por México"
+ },
+ "resumen": {
+  "en": "Tlaquepaque, Lake Chapala, Torreón, Sinaloa, Monterrey, Puebla, Oaxaca, Mexico City, Zacatecas and Durango: the dishes Granma tasted and the people who taught her.",
+  "es": "Tlaquepaque, el lago de Chapala, Torreón, Sinaloa, Monterrey, Puebla, Oaxaca, la Ciudad de México, Zacatecas y Durango: los platillos que Granma probó y la gente que se los enseñó."
+ },
+ "nivel": "A2",
+ "capitulos": [
+  {
+   "id": 19,
+   "receta": "torta-ahogada",
+   "titulo": {
+    "en": "Tlaquepaque and the sauce-soaked sandwich",
+    "es": "Tlaquepaque: la torta bañada en salsa"
+   },
+   "relato": {
+    "es": [
+     "Mijo, mi primer viaje largo fue a Guadalajara. Un camión me llevó, y yo iba pegada a la ventana mirando todo.",
+     "Mi tía me dijo: «Vamos a Tlaquepaque». Caminamos por una calle de piedra, llena de macetas, vidrio de colores y figuras de barro.",
+     "En una plaza tocaba un mariachi. Y de un puesto salía un olor tan rico que mis pies se pararon solos.",
+     "Era una torta ahogada: pan crujiente con carnitas, bañado en salsa de jitomate. Se llama «ahogada» porque va bañada en salsa, mijo. La señora me dejó probar la salsa suave y luego la picante, y se rio de mi cara.",
+     "Me quedé a mirar cómo la armaba y me explicó cada paso con paciencia. Esa tarde aprendí que, en Tlaquepaque, la gente te invita a probar y te cuenta cómo se hace."
+    ],
+    "en": [
+     "Mijo, my first long trip was to Guadalajara. A bus took me, and I sat glued to the window, looking at everything.",
+     "My aunt said: \"Let's go to Tlaquepaque.\" We walked down a stone street full of flowerpots, colored glass and clay figures.",
+     "A mariachi was playing in a plaza. And a smell so good came from a stall that my feet stopped by themselves.",
+     "It was a torta ahogada: crunchy bread with carnitas, covered in tomato sauce. It is called \"drowned\" because it is bathed in sauce, mijo. The lady let me taste the mild sauce and then the spicy one, and she laughed at my face.",
+     "I stayed to watch her build it and she explained every step patiently. That afternoon I learned that in Tlaquepaque people invite you to taste and tell you how it is made."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "street",
+     "es": "calle"
+    },
+    {
+     "en": "plaza",
+     "es": "plaza"
+    },
+    {
+     "en": "clay",
+     "es": "barro"
+    },
+    {
+     "en": "bread",
+     "es": "pan"
+    },
+    {
+     "en": "sauce",
+     "es": "salsa"
+    },
+    {
+     "en": "spicy",
+     "es": "picante"
+    },
+    {
+     "en": "walk",
+     "es": "caminar"
+    },
+    {
+     "en": "music",
+     "es": "música"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The office is on this street.",
+      "es": "La oficina está en esta calle.",
+      "we": "street",
+      "ws": "calle"
+     },
+     {
+      "en": "We walk to work together.",
+      "es": "Vamos a caminar juntos al trabajo.",
+      "we": "walk",
+      "ws": "caminar"
+     },
+     {
+      "en": "The meeting is in the plaza.",
+      "es": "La reunión es en la plaza.",
+      "we": "plaza",
+      "ws": "plaza"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "We eat in the plaza on Sundays.",
+      "es": "Comemos en la plaza los domingos.",
+      "we": "plaza",
+      "ws": "plaza"
+     },
+     {
+      "en": "I like music with my friends.",
+      "es": "Me gusta la música con mis amigos.",
+      "we": "music",
+      "ws": "música"
+     },
+     {
+      "en": "Do you want to walk with me?",
+      "es": "¿Quieres caminar conmigo?",
+      "we": "walk",
+      "ws": "caminar"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Man does not live on bread alone.",
+      "es": "No sólo de pan vive el hombre.",
+      "we": "bread",
+      "ws": "pan"
+     },
+     {
+      "en": "Sing with music to the Lord.",
+      "es": "Canta con música al Señor.",
+      "we": "music",
+      "ws": "música"
+     },
+     {
+      "en": "The clay is in the potter's hands.",
+      "es": "El barro está en las manos del alfarero.",
+      "we": "clay",
+      "ws": "barro"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "Which street goes to the center?",
+      "es": "¿Qué calle va al centro?",
+      "we": "street",
+      "ws": "calle"
+     },
+     {
+      "en": "The market is near the plaza.",
+      "es": "El mercado está cerca de la plaza.",
+      "we": "plaza",
+      "ws": "plaza"
+     },
+     {
+      "en": "I bought a clay pot as a gift.",
+      "es": "Compré una olla de barro de regalo.",
+      "we": "clay",
+      "ws": "barro"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "I want bread with beans.",
+      "es": "Quiero pan con frijoles.",
+      "we": "bread",
+      "ws": "pan"
+     },
+     {
+      "en": "This sauce is very spicy.",
+      "es": "Esta salsa es muy picante.",
+      "we": "spicy",
+      "ws": "picante"
+     },
+     {
+      "en": "Please add more sauce.",
+      "es": "Por favor, agrega más salsa.",
+      "we": "sauce",
+      "ws": "salsa"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "stall",
+      "es": "puesto",
+      "f": {
+       "en": "The stall opens at nine.",
+       "es": "El puesto abre a las nueve."
+      }
+     },
+     {
+      "en": "customer",
+      "es": "cliente",
+      "f": {
+       "en": "The customer is waiting.",
+       "es": "El cliente está esperando."
+      }
+     },
+     {
+      "en": "crowd",
+      "es": "multitud",
+      "f": {
+       "en": "A crowd came to the event.",
+       "es": "Una multitud llegó al evento."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "laugh",
+      "es": "reír",
+      "f": {
+       "en": "We love to laugh together.",
+       "es": "Nos encanta reír juntos."
+      }
+     },
+     {
+      "en": "invite",
+      "es": "invitar",
+      "f": {
+       "en": "I want to invite my friends to lunch.",
+       "es": "Quiero invitar a mis amigos a comer."
+      }
+     },
+     {
+      "en": "neighbor",
+      "es": "vecino",
+      "f": {
+       "en": "My neighbor plays the guitar.",
+       "es": "Mi vecino toca la guitarra."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "gift",
+      "es": "don",
+      "f": {
+       "en": "Every good gift comes from above.",
+       "es": "Todo buen don viene de lo alto."
+      }
+     },
+     {
+      "en": "share",
+      "es": "compartir",
+      "f": {
+       "en": "It is good to share what we have.",
+       "es": "Es bueno compartir lo que tenemos."
+      }
+     },
+     {
+      "en": "table",
+      "es": "mesa",
+      "f": {
+       "en": "He prepares a table for me.",
+       "es": "Él prepara una mesa para mí."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "bus",
+      "es": "camión",
+      "f": {
+       "en": "The bus leaves at noon.",
+       "es": "El camión sale al mediodía."
+      }
+     },
+     {
+      "en": "window",
+      "es": "ventana",
+      "f": {
+       "en": "I want a seat by the window.",
+       "es": "Quiero un asiento junto a la ventana."
+      }
+     },
+     {
+      "en": "souvenir",
+      "es": "recuerdo",
+      "f": {
+       "en": "This is a souvenir from Mexico.",
+       "es": "Este es un recuerdo de México."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "taste",
+      "es": "probar",
+      "f": {
+       "en": "I want to taste the sauce first.",
+       "es": "Quiero probar primero la salsa."
+      }
+     },
+     {
+      "en": "pork",
+      "es": "cerdo",
+      "f": {
+       "en": "The pork is already cooked.",
+       "es": "El cerdo ya está cocido."
+      }
+     },
+     {
+      "en": "crunchy",
+      "es": "crujiente",
+      "f": {
+       "en": "I like crunchy bread.",
+       "es": "Me gusta el pan crujiente."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Quien te enseña su receta te regala un pedacito de su casa.",
+    "en": "Whoever teaches you their recipe gives you a little piece of their home.",
+    "clave": [
+     {
+      "en": "recipe",
+      "es": "receta"
+     },
+     {
+      "en": "home",
+      "es": "casa"
+     }
+    ]
+   }
+  },
+  {
+   "id": 20,
+   "receta": "jericalla",
+   "titulo": {
+    "en": "Lake Chapala and a cinnamon dessert",
+    "es": "El lago de Chapala y un postre de canela"
+   },
+   "relato": {
+    "es": [
+     "Otro día mi tía me dijo: «Hoy te llevo al lago». Era el lago de Chapala, el más grande de México, mijo. Yo nunca había visto tanta agua junta.",
+     "Caminamos por el muelle y vimos los botes de los pescadores. El aire olía a agua fresca y las garzas volaban muy cerca.",
+     "Nos sentamos en una fonda a la orilla. Una señora llegó con un platito de jericalla, un postre de leche, huevo y canela, dorado arriba.",
+     "Era suave como una nube y olía a vainilla. Le pregunté cómo se hacía, y ella me dijo: «Despacio, mija. La leche no se apura».",
+     "Esa tarde comí mi postre mirando el lago y pensé que el agua también sabe a calma. Me traje la receta en la cabeza y un poco de sol en la cara."
+    ],
+    "en": [
+     "One day my aunt told me: \"Today I take you to the lake.\" It was Lake Chapala, the largest in Mexico, mijo. I had never seen so much water together.",
+     "We walked along the pier and saw the fishermen's boats. The air smelled of fresh water and herons flew very close.",
+     "We sat at a small restaurant on the shore. A lady came with a little dish of jericalla, a dessert of milk, egg and cinnamon, golden on top.",
+     "It was soft as a cloud and smelled of vanilla. I asked how it was made, and she told me: \"Slowly, mija. Milk does not hurry.\"",
+     "That afternoon I ate my dessert watching the lake and thought that water also tastes like calm. I brought the recipe home in my head and a little sun on my face."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "lake",
+     "es": "lago"
+    },
+    {
+     "en": "water",
+     "es": "agua"
+    },
+    {
+     "en": "boat",
+     "es": "bote"
+    },
+    {
+     "en": "shore",
+     "es": "orilla"
+    },
+    {
+     "en": "dessert",
+     "es": "postre"
+    },
+    {
+     "en": "milk",
+     "es": "leche"
+    },
+    {
+     "en": "cinnamon",
+     "es": "canela"
+    },
+    {
+     "en": "calm",
+     "es": "calma"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The lake is a quiet place to rest.",
+      "es": "El lago es un lugar tranquilo para descansar.",
+      "we": "lake",
+      "ws": "lago"
+     },
+     {
+      "en": "I need a glass of water.",
+      "es": "Necesito un vaso de agua.",
+      "we": "water",
+      "ws": "agua"
+     },
+     {
+      "en": "Keep calm and finish the report.",
+      "es": "Ten calma y termina el reporte.",
+      "we": "calm",
+      "ws": "calma"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Let's take a boat on Saturday.",
+      "es": "Vamos en un bote el sábado.",
+      "we": "boat",
+      "ws": "bote"
+     },
+     {
+      "en": "We sat on the shore and talked.",
+      "es": "Nos sentamos en la orilla y platicamos.",
+      "we": "shore",
+      "ws": "orilla"
+     },
+     {
+      "en": "I bring a dessert to share.",
+      "es": "Llevo un postre para compartir.",
+      "we": "dessert",
+      "ws": "postre"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "He leads me to quiet water.",
+      "es": "Me conduce a un agua de reposo.",
+      "we": "water",
+      "ws": "agua"
+     },
+     {
+      "en": "The disciples were in a boat.",
+      "es": "Los discípulos estaban en un bote.",
+      "we": "boat",
+      "ws": "bote"
+     },
+     {
+      "en": "The land has milk and honey.",
+      "es": "La tierra tiene leche y miel.",
+      "we": "milk",
+      "ws": "leche"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The lake is very big.",
+      "es": "El lago es muy grande.",
+      "we": "lake",
+      "ws": "lago"
+     },
+     {
+      "en": "The hotel is on the shore.",
+      "es": "El hotel está en la orilla.",
+      "we": "shore",
+      "ws": "orilla"
+     },
+     {
+      "en": "Please bring me more water.",
+      "es": "Por favor, tráigame más agua.",
+      "we": "water",
+      "ws": "agua"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Add the milk slowly.",
+      "es": "Agrega la leche despacio.",
+      "we": "milk",
+      "ws": "leche"
+     },
+     {
+      "en": "A pinch of cinnamon, please.",
+      "es": "Una pizca de canela, por favor.",
+      "we": "cinnamon",
+      "ws": "canela"
+     },
+     {
+      "en": "This dessert is my favorite.",
+      "es": "Este postre es mi favorito.",
+      "we": "dessert",
+      "ws": "postre"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "break",
+      "es": "descanso",
+      "f": {
+       "en": "My break is at eleven.",
+       "es": "Mi descanso es a las once."
+      }
+     },
+     {
+      "en": "patience",
+      "es": "paciencia",
+      "f": {
+       "en": "This job needs patience.",
+       "es": "Este trabajo necesita paciencia."
+      }
+     },
+     {
+      "en": "view",
+      "es": "vista",
+      "f": {
+       "en": "The office has a nice view.",
+       "es": "La oficina tiene una vista bonita."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "sunset",
+      "es": "atardecer",
+      "f": {
+       "en": "We watched the sunset together.",
+       "es": "Vimos el atardecer juntos."
+      }
+     },
+     {
+      "en": "photo",
+      "es": "foto",
+      "f": {
+       "en": "Take a photo of us.",
+       "es": "Tómanos una foto."
+      }
+     },
+     {
+      "en": "relax",
+      "es": "relajarse",
+      "f": {
+       "en": "It is good to relax with friends.",
+       "es": "Es bueno relajarse con amigos."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "peace",
+      "es": "paz",
+      "f": {
+       "en": "I give you my peace.",
+       "es": "Les doy mi paz."
+      }
+     },
+     {
+      "en": "rest",
+      "es": "reposo",
+      "f": {
+       "en": "He gives me rest.",
+       "es": "Él me da reposo."
+      }
+     },
+     {
+      "en": "storm",
+      "es": "tormenta",
+      "f": {
+       "en": "He calmed the storm.",
+       "es": "Él calmó la tormenta."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "pier",
+      "es": "muelle",
+      "f": {
+       "en": "The pier is very long.",
+       "es": "El muelle es muy largo."
+      }
+     },
+     {
+      "en": "fisherman",
+      "es": "pescador",
+      "f": {
+       "en": "The fisherman is mending his net.",
+       "es": "El pescador está arreglando su red."
+      }
+     },
+     {
+      "en": "breeze",
+      "es": "brisa",
+      "f": {
+       "en": "There is a fresh breeze.",
+       "es": "Hay una brisa fresca."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "egg",
+      "es": "huevo",
+      "f": {
+       "en": "Beat the egg well.",
+       "es": "Bate bien el huevo."
+      }
+     },
+     {
+      "en": "oven",
+      "es": "horno",
+      "f": {
+       "en": "Put it in the oven.",
+       "es": "Métela al horno."
+      }
+     },
+     {
+      "en": "golden",
+      "es": "dorado",
+      "f": {
+       "en": "It should be golden on top.",
+       "es": "Debe quedar dorado arriba."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "La leche no se apura: lo bueno se cocina con calma.",
+    "en": "Milk does not hurry: good things cook slowly.",
+    "clave": [
+     {
+      "en": "milk",
+      "es": "leche"
+     },
+     {
+      "en": "slowly",
+      "es": "calma"
+     }
+    ]
+   }
+  },
+  {
+   "id": 21,
+   "receta": "discada",
+   "titulo": {
+    "en": "Torreón, the heat and the discada",
+    "es": "Torreón, el calor y la discada"
+   },
+   "relato": {
+    "es": [
+     "Mijo, de Guadalajara me fui más al norte, a Torreón, en Coahuila. Allá el sol pega fuerte y el desierto se ve enorme y dorado.",
+     "Un señor muy amable, amigo de mi tía, me invitó a comer al patio de su casa. «Hoy hacemos discada», me dijo, con una sonrisa grande.",
+     "Puso al fuego un disco de metal muy grande, como una sartén gigante. Fue echando tocino, chorizo, carne, cebolla, jitomate y chile, uno por uno.",
+     "El olor se oía hasta la calle. Los vecinos asomaban la cabeza y él los invitaba a pasar: «Aquí cabe todo el que llega».",
+     "Comí la discada en tortilla de harina, bien calientita, y repetí dos veces. Aprendí que en Torreón se cocina para muchos y que la comida se disfruta con todos."
+    ],
+    "en": [
+     "Mijo, from Guadalajara I went farther north, to Torreón, in Coahuila. There the sun hits hard and the desert looks huge and golden.",
+     "A very kind man, a friend of my aunt, invited me to eat in his backyard. \"Today we make discada,\" he said with a big smile.",
+     "He put a very large metal disc over the fire, like a giant pan. He added bacon, chorizo, meat, onion, tomato and chili, one by one.",
+     "The smell reached the street. The neighbors peeked in and he invited them: \"There is room here for everyone who comes.\"",
+     "I ate the discada in a warm flour tortilla and had seconds twice. I learned that in Torreón they cook for many and enjoy the food with everybody."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "sun",
+     "es": "sol"
+    },
+    {
+     "en": "desert",
+     "es": "desierto"
+    },
+    {
+     "en": "hot",
+     "es": "caliente"
+    },
+    {
+     "en": "meat",
+     "es": "carne"
+    },
+    {
+     "en": "bacon",
+     "es": "tocino"
+    },
+    {
+     "en": "pan",
+     "es": "sartén"
+    },
+    {
+     "en": "patio",
+     "es": "patio"
+    },
+    {
+     "en": "neighbor",
+     "es": "vecino"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The sun is strong at noon.",
+      "es": "El sol está fuerte al mediodía.",
+      "we": "sun",
+      "ws": "sol"
+     },
+     {
+      "en": "Be careful, the pan is hot.",
+      "es": "Cuidado, la sartén está caliente.",
+      "we": "hot",
+      "ws": "caliente"
+     },
+     {
+      "en": "My neighbor works with me.",
+      "es": "Mi vecino trabaja conmigo.",
+      "we": "neighbor",
+      "ws": "vecino"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Come to my patio on Sunday.",
+      "es": "Ven a mi patio el domingo.",
+      "we": "patio",
+      "ws": "patio"
+     },
+     {
+      "en": "My neighbor is a good friend.",
+      "es": "Mi vecino es un buen amigo.",
+      "we": "neighbor",
+      "ws": "vecino"
+     },
+     {
+      "en": "We cook meat for everyone.",
+      "es": "Cocinamos carne para todos.",
+      "we": "meat",
+      "ws": "carne"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "The sun rises on everyone.",
+      "es": "El sol sale para todos.",
+      "we": "sun",
+      "ws": "sol"
+     },
+     {
+      "en": "Love your neighbor.",
+      "es": "Ama a tu vecino.",
+      "we": "neighbor",
+      "ws": "vecino"
+     },
+     {
+      "en": "The desert will bloom.",
+      "es": "El desierto florecerá.",
+      "we": "desert",
+      "ws": "desierto"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The desert is beautiful at sunset.",
+      "es": "El desierto es hermoso al atardecer.",
+      "we": "desert",
+      "ws": "desierto"
+     },
+     {
+      "en": "It is very hot today.",
+      "es": "Hoy hace mucho calor, todo está caliente.",
+      "we": "hot",
+      "ws": "caliente"
+     },
+     {
+      "en": "There is a nice patio at the hotel.",
+      "es": "Hay un patio bonito en el hotel.",
+      "we": "patio",
+      "ws": "patio"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Fry the bacon first.",
+      "es": "Fríe primero el tocino.",
+      "we": "bacon",
+      "ws": "tocino"
+     },
+     {
+      "en": "Put the meat in the pan.",
+      "es": "Pon la carne en la sartén.",
+      "we": "pan",
+      "ws": "sartén"
+     },
+     {
+      "en": "I do not eat meat today.",
+      "es": "Hoy no como carne.",
+      "we": "meat",
+      "ws": "carne"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "shade",
+      "es": "sombra",
+      "f": {
+       "en": "We rest in the shade.",
+       "es": "Descansamos en la sombra."
+      }
+     },
+     {
+      "en": "team",
+      "es": "equipo",
+      "f": {
+       "en": "Our team cooks together.",
+       "es": "Nuestro equipo cocina junto."
+      }
+     },
+     {
+      "en": "schedule",
+      "es": "horario",
+      "f": {
+       "en": "The schedule starts early.",
+       "es": "El horario empieza temprano."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "welcome",
+      "es": "bienvenido",
+      "f": {
+       "en": "You are always welcome here.",
+       "es": "Aquí siempre eres bienvenido."
+      }
+     },
+     {
+      "en": "guest",
+      "es": "invitado",
+      "f": {
+       "en": "Every guest brings something.",
+       "es": "Cada invitado trae algo."
+      }
+     },
+     {
+      "en": "smile",
+      "es": "sonrisa",
+      "f": {
+       "en": "She has a big smile.",
+       "es": "Ella tiene una sonrisa grande."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "generous",
+      "es": "generoso",
+      "f": {
+       "en": "God is generous.",
+       "es": "Dios es generoso."
+      }
+     },
+     {
+      "en": "host",
+      "es": "acoger",
+      "f": {
+       "en": "We must host the stranger.",
+       "es": "Debemos acoger al extranjero."
+      }
+     },
+     {
+      "en": "feast",
+      "es": "banquete",
+      "f": {
+       "en": "The king prepared a feast.",
+       "es": "El rey preparó un banquete."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "north",
+      "es": "norte",
+      "f": {
+       "en": "We are going to the north.",
+       "es": "Vamos al norte."
+      }
+     },
+     {
+      "en": "dry",
+      "es": "seco",
+      "f": {
+       "en": "The air is very dry.",
+       "es": "El aire está muy seco."
+      }
+     },
+     {
+      "en": "sand",
+      "es": "arena",
+      "f": {
+       "en": "The sand is warm.",
+       "es": "La arena está tibia."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "sausage",
+      "es": "chorizo",
+      "f": {
+       "en": "The sausage smells great.",
+       "es": "El chorizo huele muy bien."
+      }
+     },
+     {
+      "en": "flour",
+      "es": "harina",
+      "f": {
+       "en": "I use flour tortillas.",
+       "es": "Uso tortillas de harina."
+      }
+     },
+     {
+      "en": "stir",
+      "es": "mover",
+      "f": {
+       "en": "I need to stir everything with a spoon.",
+       "es": "Debo mover todo con una cuchara."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "En la mesa de una familia generosa siempre cabe uno más.",
+    "en": "At a generous family's table there is always room for one more.",
+    "clave": [
+     {
+      "en": "table",
+      "es": "mesa"
+     },
+     {
+      "en": "room",
+      "es": "cabe"
+     }
+    ]
+   }
+  },
+  {
+   "id": 22,
+   "receta": "aguachile-camaron-cocido",
+   "titulo": {
+    "en": "Sinaloa, the sea and the aguachile",
+    "es": "Sinaloa, el mar y el aguachile"
+   },
+   "relato": {
+    "es": [
+     "Mijo, luego llegué al Pacífico, a Sinaloa. Era la primera vez que veía el mar y me quedé callada un buen rato.",
+     "Caminé por el malecón con los zapatos en la mano. Había pescadores arreglando sus redes y niños corriendo con sus papalotes.",
+     "En una mesita frente al mar, una señora me sirvió aguachile: camarones con limón, chile, cilantro y pepino fresquecito. «Estos camarones ya van cocidos», me dijo, «para que comas tranquila».",
+     "Me explicó que el limón se exprime al final y que el pepino va en rebanadas bien finas. Yo apunté todo en mi memoria, porque no traía ni lápiz.",
+     "Esa tarde el mar estaba color naranja y la comida fresca me supo a vacaciones. Me dije: «Algún día le enseño esto a mis nietos»."
+    ],
+    "en": [
+     "Mijo, then I reached the Pacific, in Sinaloa. It was the first time I saw the sea and I stayed quiet for a good while.",
+     "I walked along the seafront with my shoes in my hand. Fishermen were mending their nets and children were running with their kites.",
+     "At a little table facing the sea, a lady served me aguachile: shrimp with lime, chili, cilantro and fresh cucumber. \"These shrimp are already cooked,\" she said, \"so you can eat with peace of mind.\"",
+     "She explained that the lime is squeezed at the end and the cucumber goes in very thin slices. I noted everything in my memory, because I did not even have a pencil.",
+     "That afternoon the sea was orange and the fresh food tasted like a vacation. I told myself: \"Someday I will teach this to my grandchildren.\""
+    ]
+   },
+   "palabras": [
+    {
+     "en": "sea",
+     "es": "mar"
+    },
+    {
+     "en": "shrimp",
+     "es": "camarón"
+    },
+    {
+     "en": "lime",
+     "es": "limón"
+    },
+    {
+     "en": "cucumber",
+     "es": "pepino"
+    },
+    {
+     "en": "fresh",
+     "es": "fresco"
+    },
+    {
+     "en": "net",
+     "es": "red"
+    },
+    {
+     "en": "kite",
+     "es": "papalote"
+    },
+    {
+     "en": "vacation",
+     "es": "vacaciones"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "I need a vacation soon.",
+      "es": "Necesito vacaciones pronto.",
+      "we": "vacation",
+      "ws": "vacaciones"
+     },
+     {
+      "en": "The net is down; call support.",
+      "es": "La red no funciona; llama a soporte.",
+      "we": "net",
+      "ws": "red"
+     },
+     {
+      "en": "The air is fresh in the morning.",
+      "es": "El aire está fresco por la mañana.",
+      "we": "fresh",
+      "ws": "fresco"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "We fly a kite on the beach.",
+      "es": "Volamos un papalote en la playa.",
+      "we": "kite",
+      "ws": "papalote"
+     },
+     {
+      "en": "Let's plan our vacation together.",
+      "es": "Vamos a planear las vacaciones juntos.",
+      "we": "vacation",
+      "ws": "vacaciones"
+     },
+     {
+      "en": "I love the sea with you.",
+      "es": "Me encanta el mar contigo.",
+      "we": "sea",
+      "ws": "mar"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "The sea obeys Him.",
+      "es": "El mar le obedece.",
+      "we": "sea",
+      "ws": "mar"
+     },
+     {
+      "en": "Cast the net on the right side.",
+      "es": "Echen la red al lado derecho.",
+      "we": "net",
+      "ws": "red"
+     },
+     {
+      "en": "Rest on your vacation.",
+      "es": "Descansa en tus vacaciones.",
+      "we": "vacation",
+      "ws": "vacaciones"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The sea is warm here.",
+      "es": "El mar está tibio aquí.",
+      "we": "sea",
+      "ws": "mar"
+     },
+     {
+      "en": "We are on vacation.",
+      "es": "Estamos de vacaciones.",
+      "we": "vacation",
+      "ws": "vacaciones"
+     },
+     {
+      "en": "The fish is fresh today.",
+      "es": "El pescado está fresco hoy.",
+      "we": "fresh",
+      "ws": "fresco"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Squeeze the lime at the end.",
+      "es": "Exprime el limón al final.",
+      "we": "lime",
+      "ws": "limón"
+     },
+     {
+      "en": "Cut the cucumber in thin slices.",
+      "es": "Corta el pepino en rebanadas finas.",
+      "we": "cucumber",
+      "ws": "pepino"
+     },
+     {
+      "en": "One shrimp is enough for a taste.",
+      "es": "Un camarón basta para probar.",
+      "we": "shrimp",
+      "ws": "camarón"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "deadline",
+      "es": "fecha límite",
+      "f": {
+       "en": "The deadline is Friday.",
+       "es": "La fecha límite es el viernes."
+      }
+     },
+     {
+      "en": "boss",
+      "es": "jefe",
+      "f": {
+       "en": "My boss is very kind.",
+       "es": "Mi jefe es muy amable."
+      }
+     },
+     {
+      "en": "report",
+      "es": "reporte",
+      "f": {
+       "en": "I send the report today.",
+       "es": "Hoy mando el reporte."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "beach",
+      "es": "playa",
+      "f": {
+       "en": "We go to the beach on Sunday.",
+       "es": "Vamos a la playa el domingo."
+      }
+     },
+     {
+      "en": "sunscreen",
+      "es": "bloqueador",
+      "f": {
+       "en": "Bring sunscreen, please.",
+       "es": "Trae bloqueador, por favor."
+      }
+     },
+     {
+      "en": "hug",
+      "es": "abrazo",
+      "f": {
+       "en": "She gave me a big hug.",
+       "es": "Ella me dio un gran abrazo."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "wave",
+      "es": "ola",
+      "f": {
+       "en": "The wave rose high.",
+       "es": "La ola se levantó muy alto."
+      }
+     },
+     {
+      "en": "fish",
+      "es": "pez",
+      "f": {
+       "en": "A big fish swallowed him.",
+       "es": "Un gran pez se lo tragó."
+      }
+     },
+     {
+      "en": "trust",
+      "es": "confiar",
+      "f": {
+       "en": "It is good to trust in the Lord.",
+       "es": "Es bueno confiar en el Señor."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "seafront",
+      "es": "malecón",
+      "f": {
+       "en": "We walked on the seafront.",
+       "es": "Caminamos por el malecón."
+      }
+     },
+     {
+      "en": "sunset",
+      "es": "puesta de sol",
+      "f": {
+       "en": "The sunset was orange.",
+       "es": "La puesta de sol fue naranja."
+      }
+     },
+     {
+      "en": "shell",
+      "es": "concha",
+      "f": {
+       "en": "I found a pretty shell.",
+       "es": "Encontré una concha bonita."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "herb",
+      "es": "hierba",
+      "f": {
+       "en": "Add a chopped herb.",
+       "es": "Agrega una hierba picada."
+      }
+     },
+     {
+      "en": "squeeze",
+      "es": "exprimir",
+      "f": {
+       "en": "You need to squeeze the lemons.",
+       "es": "Debes exprimir los limones."
+      }
+     },
+     {
+      "en": "chilled",
+      "es": "helado",
+      "f": {
+       "en": "Serve it chilled.",
+       "es": "Sírvelo helado."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Lo fresco se disfruta mejor cuando se comparte con calma.",
+    "en": "Fresh things are better enjoyed when shared slowly.",
+    "clave": [
+     {
+      "en": "fresh",
+      "es": "fresco"
+     },
+     {
+      "en": "slowly",
+      "es": "calma"
+     }
+    ]
+   }
+  },
+  {
+   "id": 23,
+   "receta": "cabrito-al-horno",
+   "titulo": {
+    "en": "Monterrey, the mountain and the cabrito",
+    "es": "Monterrey, la montaña y el cabrito"
+   },
+   "relato": {
+    "es": [
+     "Mijo, de Sinaloa llegué a Monterrey, en Nuevo León. Lo primero que vi fue una montaña con forma de silla de montar: el Cerro de la Silla.",
+     "Me hospedó una familia que me trató como a una hija. El señor de la casa me dijo: «Mañana, domingo, hay cabrito».",
+     "El cabrito se sazona con ajo, limón y sal, y se cocina despacito en el horno hasta que se separa del hueso. Lo sirven con tortillas de harina y frijoles.",
+     "Toda la familia se reunió: tíos, primos, vecinos. Yo ayudé a poner la mesa y a ponerle el limón. El señor me enseñó que la paciencia es el secreto de todo.",
+     "Comimos, platicamos y hasta cantamos. En Monterrey la gente habla fuerte y claro, pero abraza con ganas. Me despedí con el corazón lleno y la barriga también."
+    ],
+    "en": [
+     "Mijo, from Sinaloa I arrived in Monterrey, in Nuevo León. The first thing I saw was a mountain shaped like a saddle: the Cerro de la Silla.",
+     "A family took me in and treated me like a daughter. The man of the house said: \"Tomorrow, Sunday, we have cabrito.\"",
+     "The cabrito is seasoned with garlic, lime and salt, and cooked slowly in the oven until it falls off the bone. It is served with flour tortillas and beans.",
+     "The whole family got together: uncles, cousins, neighbors. I helped set the table and squeeze the lime. The man taught me that patience is the secret of everything.",
+     "We ate, talked and even sang. In Monterrey people speak loud and clear, but they hug with all their heart. I said goodbye with a full heart and a full belly."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "mountain",
+     "es": "montaña"
+    },
+    {
+     "en": "oven",
+     "es": "horno"
+    },
+    {
+     "en": "garlic",
+     "es": "ajo"
+    },
+    {
+     "en": "patience",
+     "es": "paciencia"
+    },
+    {
+     "en": "family",
+     "es": "familia"
+    },
+    {
+     "en": "table",
+     "es": "mesa"
+    },
+    {
+     "en": "uncle",
+     "es": "tío"
+    },
+    {
+     "en": "Sunday",
+     "es": "domingo"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The mountain is near my office.",
+      "es": "La montaña está cerca de mi oficina.",
+      "we": "mountain",
+      "ws": "montaña"
+     },
+     {
+      "en": "This job needs patience.",
+      "es": "Este trabajo necesita paciencia.",
+      "we": "patience",
+      "ws": "paciencia"
+     },
+     {
+      "en": "I do not work on Sunday.",
+      "es": "No trabajo el domingo.",
+      "we": "Sunday",
+      "ws": "domingo"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "My uncle invites us on Sunday.",
+      "es": "Mi tío nos invita el domingo.",
+      "we": "uncle",
+      "ws": "tío"
+     },
+     {
+      "en": "Set the table, please.",
+      "es": "Pon la mesa, por favor.",
+      "we": "table",
+      "ws": "mesa"
+     },
+     {
+      "en": "My family loves my friends.",
+      "es": "Mi familia quiere a mis amigos.",
+      "we": "family",
+      "ws": "familia"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Move the mountain by faith.",
+      "es": "Mueve la montaña con fe.",
+      "we": "mountain",
+      "ws": "montaña"
+     },
+     {
+      "en": "Rest on the seventh day, not only on Sunday.",
+      "es": "Descansa el séptimo día, no solo el domingo.",
+      "we": "Sunday",
+      "ws": "domingo"
+     },
+     {
+      "en": "Wait with patience.",
+      "es": "Espera con paciencia.",
+      "we": "patience",
+      "ws": "paciencia"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The mountain is beautiful.",
+      "es": "La montaña es hermosa.",
+      "we": "mountain",
+      "ws": "montaña"
+     },
+     {
+      "en": "A family took me in.",
+      "es": "Una familia me recibió.",
+      "we": "family",
+      "ws": "familia"
+     },
+     {
+      "en": "We arrive on Sunday.",
+      "es": "Llegamos el domingo.",
+      "we": "Sunday",
+      "ws": "domingo"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Put the cabrito in the oven.",
+      "es": "Pon el cabrito en el horno.",
+      "we": "oven",
+      "ws": "horno"
+     },
+     {
+      "en": "Crush the garlic well.",
+      "es": "Machaca bien el ajo.",
+      "we": "garlic",
+      "ws": "ajo"
+     },
+     {
+      "en": "Good food needs patience.",
+      "es": "La buena comida necesita paciencia.",
+      "we": "patience",
+      "ws": "paciencia"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "hill",
+      "es": "cerro",
+      "f": {
+       "en": "The office is near the hill.",
+       "es": "La oficina está cerca del cerro."
+      }
+     },
+     {
+      "en": "effort",
+      "es": "esfuerzo",
+      "f": {
+       "en": "Your effort is worth it.",
+       "es": "Tu esfuerzo vale la pena."
+      }
+     },
+     {
+      "en": "proud",
+      "es": "orgulloso",
+      "f": {
+       "en": "I am proud of my team.",
+       "es": "Estoy orgulloso de mi equipo."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "cousin",
+      "es": "primo",
+      "f": {
+       "en": "My cousin sings very well.",
+       "es": "Mi primo canta muy bien."
+      }
+     },
+     {
+      "en": "hug",
+      "es": "abrazar",
+      "f": {
+       "en": "I want to hug my family.",
+       "es": "Quiero abrazar a mi familia."
+      }
+     },
+     {
+      "en": "host",
+      "es": "anfitrión",
+      "f": {
+       "en": "The host is very kind.",
+       "es": "El anfitrión es muy amable."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "bless",
+      "es": "bendecir",
+      "f": {
+       "en": "Lord, please bless this table.",
+       "es": "Señor, por favor, ven a bendecir esta mesa."
+      }
+     },
+     {
+      "en": "gratitude",
+      "es": "gratitud",
+      "f": {
+       "en": "I give thanks with gratitude.",
+       "es": "Doy gracias con gratitud."
+      }
+     },
+     {
+      "en": "together",
+      "es": "juntos",
+      "f": {
+       "en": "We pray together.",
+       "es": "Oramos juntos."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "saddle",
+      "es": "silla de montar",
+      "f": {
+       "en": "The hill looks like a saddle.",
+       "es": "El cerro parece una silla de montar."
+      }
+     },
+     {
+      "en": "guest",
+      "es": "huésped",
+      "f": {
+       "en": "I am a guest in this house.",
+       "es": "Soy huésped en esta casa."
+      }
+     },
+     {
+      "en": "north",
+      "es": "norte",
+      "f": {
+       "en": "We drive to the north.",
+       "es": "Manejamos hacia el norte."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "season",
+      "es": "sazonar",
+      "f": {
+       "en": "Season the meat with salt.",
+       "es": "Hay que sazonar la carne con sal."
+      }
+     },
+     {
+      "en": "bone",
+      "es": "hueso",
+      "f": {
+       "en": "The meat falls off the bone.",
+       "es": "La carne se separa del hueso."
+      }
+     },
+     {
+      "en": "slowly",
+      "es": "despacio",
+      "f": {
+       "en": "Cook it slowly.",
+       "es": "Cocínalo despacio."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "La paciencia es el ingrediente que no se compra.",
+    "en": "Patience is the ingredient you cannot buy.",
+    "clave": [
+     {
+      "en": "patience",
+      "es": "paciencia"
+     },
+     {
+      "en": "ingredient",
+      "es": "ingrediente"
+     }
+    ]
+   }
+  },
+  {
+   "id": 24,
+   "receta": "glorias-de-linares",
+   "titulo": {
+    "en": "Linares and the burnt-milk glorias",
+    "es": "Linares y las glorias de leche quemada"
+   },
+   "relato": {
+    "es": [
+     "Mijo, antes de irme de Nuevo León, la familia me llevó a Linares, un pueblito al sur de Monterrey. Íbamos todos en la camioneta, cantando.",
+     "En una dulcería pequeña olía a leche quemada y a nuez. Una señora movía una olla grande con una cuchara de madera, sin parar.",
+     "«Esto son las glorias», me dijo. Son dulces de leche quemada con nuez, redonditos y cremosos por dentro, como caramelo suave.",
+     "Me dejó probar una calientita y se me cerraron los ojos. Me enseñó que el truco es mover la leche sin parar y esperar a que cambie de color.",
+     "Me compré una bolsita para el camino y la repartí con todos. Aprendí que un dulce compartido sabe el doble, mijo."
+    ],
+    "en": [
+     "Mijo, before leaving Nuevo León, the family took me to Linares, a little town south of Monterrey. We all rode in the truck, singing.",
+     "In a small candy shop it smelled of burnt milk and pecans. A lady was stirring a big pot with a wooden spoon, without stopping.",
+     "\"These are the glorias,\" she told me. They are candies of burnt milk with pecans, small and round, creamy inside, like soft caramel.",
+     "She let me taste a warm one and my eyes closed. She taught me that the trick is to keep stirring the milk and wait for it to change color.",
+     "I bought a little bag for the road and shared it with everyone. I learned that a shared sweet tastes twice as good, mijo."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "town",
+     "es": "pueblo"
+    },
+    {
+     "en": "truck",
+     "es": "camioneta"
+    },
+    {
+     "en": "candy",
+     "es": "dulce"
+    },
+    {
+     "en": "milk",
+     "es": "leche"
+    },
+    {
+     "en": "pecan",
+     "es": "nuez"
+    },
+    {
+     "en": "spoon",
+     "es": "cuchara"
+    },
+    {
+     "en": "color",
+     "es": "color"
+    },
+    {
+     "en": "bag",
+     "es": "bolsa"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The town has a small office.",
+      "es": "El pueblo tiene una oficina pequeña.",
+      "we": "town",
+      "ws": "pueblo"
+     },
+     {
+      "en": "Put the papers in the bag.",
+      "es": "Pon los papeles en la bolsa.",
+      "we": "bag",
+      "ws": "bolsa"
+     },
+     {
+      "en": "I drive the truck to work.",
+      "es": "Manejo la camioneta al trabajo.",
+      "we": "truck",
+      "ws": "camioneta"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "I bring candy for my friends.",
+      "es": "Llevo un dulce para mis amigos.",
+      "we": "candy",
+      "ws": "dulce"
+     },
+     {
+      "en": "What is your favorite color?",
+      "es": "¿Cuál es tu color favorito?",
+      "we": "color",
+      "ws": "color"
+     },
+     {
+      "en": "Our town is small and warm.",
+      "es": "Nuestro pueblo es pequeño y cálido.",
+      "we": "town",
+      "ws": "pueblo"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "The land has milk and honey.",
+      "es": "La tierra tiene leche y miel.",
+      "we": "milk",
+      "ws": "leche"
+     },
+     {
+      "en": "I bring a candy for the children.",
+      "es": "Llevo un dulce para los niños.",
+      "we": "candy",
+      "ws": "dulce"
+     },
+     {
+      "en": "Jesus came to a small town.",
+      "es": "Jesús llegó a un pueblo pequeño.",
+      "we": "town",
+      "ws": "pueblo"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "We go to a small town.",
+      "es": "Vamos a un pueblo pequeño.",
+      "we": "town",
+      "ws": "pueblo"
+     },
+     {
+      "en": "My bag is in the truck.",
+      "es": "Mi bolsa está en la camioneta.",
+      "we": "bag",
+      "ws": "bolsa"
+     },
+     {
+      "en": "I buy a candy for the road.",
+      "es": "Compro un dulce para el camino.",
+      "we": "candy",
+      "ws": "dulce"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Stir with a wooden spoon.",
+      "es": "Mueve con una cuchara de madera.",
+      "we": "spoon",
+      "ws": "cuchara"
+     },
+     {
+      "en": "Add a cup of milk.",
+      "es": "Agrega una taza de leche.",
+      "we": "milk",
+      "ws": "leche"
+     },
+     {
+      "en": "Chop the pecan.",
+      "es": "Pica la nuez.",
+      "we": "pecan",
+      "ws": "nuez"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "shift",
+      "es": "turno",
+      "f": {
+       "en": "My shift ends at five.",
+       "es": "Mi turno termina a las cinco."
+      }
+     },
+     {
+      "en": "order",
+      "es": "pedido",
+      "f": {
+       "en": "The order is ready.",
+       "es": "El pedido está listo."
+      }
+     },
+     {
+      "en": "detail",
+      "es": "detalle",
+      "f": {
+       "en": "Every detail matters.",
+       "es": "Cada detalle importa."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "craving",
+      "es": "antojo",
+      "f": {
+       "en": "I have a craving for something sweet.",
+       "es": "Tengo un antojo de algo dulce."
+      }
+     },
+     {
+      "en": "share",
+      "es": "compartir",
+      "f": {
+       "en": "Let's share the dessert.",
+       "es": "Vamos a compartir el postre."
+      }
+     },
+     {
+      "en": "gift",
+      "es": "regalo",
+      "f": {
+       "en": "This is a gift for you.",
+       "es": "Este es un regalo para ti."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "sweet",
+      "es": "dulce",
+      "f": {
+       "en": "Your words are sweet to me.",
+       "es": "Tu palabra es dulce para mí."
+      }
+     },
+     {
+      "en": "honey",
+      "es": "miel",
+      "f": {
+       "en": "It tastes like honey.",
+       "es": "Sabe a miel."
+      }
+     },
+     {
+      "en": "joy",
+      "es": "alegría",
+      "f": {
+       "en": "Joy fills my heart.",
+       "es": "La alegría llena mi corazón."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "road",
+      "es": "camino",
+      "f": {
+       "en": "The road is long.",
+       "es": "El camino es largo."
+      }
+     },
+     {
+      "en": "south",
+      "es": "sur",
+      "f": {
+       "en": "We drive to the south.",
+       "es": "Manejamos hacia el sur."
+      }
+     },
+     {
+      "en": "souvenir",
+      "es": "recuerdo",
+      "f": {
+       "en": "I bring you a souvenir.",
+       "es": "Te traigo un recuerdo."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "burnt",
+      "es": "quemada",
+      "f": {
+       "en": "The milk is burnt on purpose.",
+       "es": "La leche queda quemada a propósito."
+      }
+     },
+     {
+      "en": "caramel",
+      "es": "caramelo",
+      "f": {
+       "en": "It tastes like caramel.",
+       "es": "Sabe a caramelo."
+      }
+     },
+     {
+      "en": "creamy",
+      "es": "cremoso",
+      "f": {
+       "en": "The center is creamy.",
+       "es": "El centro es cremoso."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Un dulce compartido sabe el doble.",
+    "en": "A shared sweet tastes twice as good.",
+    "clave": [
+     {
+      "en": "sweet",
+      "es": "dulce"
+     },
+     {
+      "en": "twice",
+      "es": "doble"
+     }
+    ]
+   }
+  },
+  {
+   "id": 25,
+   "receta": "cemitas",
+   "titulo": {
+    "en": "Puebla, the talavera and the cemitas",
+    "es": "Puebla, la talavera y las cemitas"
+   },
+   "relato": {
+    "es": [
+     "Mijo, a Puebla volví de grande, y me pareció otra ciudad: calles de colores, iglesias de cantera y casas con azulejos de talavera en las paredes.",
+     "En el centro caminé hasta la catedral y compré una nieve en el zócalo. Los poblanos me hablaban con tanta amabilidad que parecía que me conocían de toda la vida.",
+     "Un joven vendía cemitas en un puesto. La cemita es una torta con pan de ajonjolí, carne, quesillo, aguacate, chipotle y pápalo, esa hojita de sabor fuerte.",
+     "Me dejó ver cómo la armaba: primero el aguacate, luego el quesillo, al final el pápalo. «Así se hace aquí», me dijo, muy orgulloso de su pan.",
+     "Me la comí despacio, sentada en una banca bajo los árboles. En Puebla me di cuenta de que cada ciudad cuida su comida como a una joya."
+    ],
+    "en": [
+     "Mijo, I went back to Puebla as an adult, and it seemed like a different city: colorful streets, stone churches and houses with talavera tiles on the walls.",
+     "In the center I walked to the cathedral and bought an ice cream in the main square. People from Puebla spoke to me so kindly it felt like they had known me forever.",
+     "A young man sold cemitas at a stand. A cemita is a sandwich with sesame bread, meat, string cheese, avocado, chipotle and pápalo, that little leaf with a strong flavor.",
+     "He let me watch him build it: first the avocado, then the cheese, last the pápalo. \"This is how we do it here,\" he said, very proud of his bread.",
+     "I ate it slowly, sitting on a bench under the trees. In Puebla I realized that every city takes care of its food like a jewel."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "church",
+     "es": "iglesia"
+    },
+    {
+     "en": "tile",
+     "es": "azulejo"
+    },
+    {
+     "en": "cathedral",
+     "es": "catedral"
+    },
+    {
+     "en": "ice cream",
+     "es": "nieve"
+    },
+    {
+     "en": "cheese",
+     "es": "queso"
+    },
+    {
+     "en": "avocado",
+     "es": "aguacate"
+    },
+    {
+     "en": "bench",
+     "es": "banca"
+    },
+    {
+     "en": "proud",
+     "es": "orgulloso"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "I am proud of my work.",
+      "es": "Estoy orgulloso de mi trabajo.",
+      "we": "proud",
+      "ws": "orgulloso"
+     },
+     {
+      "en": "Please put the cheese on the list.",
+      "es": "Por favor, pon el queso en la lista.",
+      "we": "cheese",
+      "ws": "queso"
+     },
+     {
+      "en": "The bank is next to the church.",
+      "es": "El banco está junto a la iglesia.",
+      "we": "church",
+      "ws": "iglesia"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Let's sit on the bench.",
+      "es": "Sentémonos en la banca.",
+      "we": "bench",
+      "ws": "banca"
+     },
+     {
+      "en": "We buy an ice cream together.",
+      "es": "Compramos una nieve juntos.",
+      "we": "ice cream",
+      "ws": "nieve"
+     },
+     {
+      "en": "My friend is proud of you.",
+      "es": "Mi amigo está orgulloso de ti.",
+      "we": "proud",
+      "ws": "orgulloso"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "We go to church on Sunday.",
+      "es": "Vamos a la iglesia el domingo.",
+      "we": "church",
+      "ws": "iglesia"
+     },
+     {
+      "en": "Be proud of the Lord, not of yourself.",
+      "es": "Sé orgulloso del Señor, no de ti mismo.",
+      "we": "proud",
+      "ws": "orgulloso"
+     },
+     {
+      "en": "Sing a prayer on the bench.",
+      "es": "Canta una oración en la banca.",
+      "we": "bench",
+      "ws": "banca"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The cathedral is in the center.",
+      "es": "La catedral está en el centro.",
+      "we": "cathedral",
+      "ws": "catedral"
+     },
+     {
+      "en": "Every tile is painted by hand.",
+      "es": "Cada azulejo está pintado a mano.",
+      "we": "tile",
+      "ws": "azulejo"
+     },
+     {
+      "en": "I take a photo on the bench.",
+      "es": "Me tomo una foto en la banca.",
+      "we": "bench",
+      "ws": "banca"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Slice the avocado.",
+      "es": "Rebana el aguacate.",
+      "we": "avocado",
+      "ws": "aguacate"
+     },
+     {
+      "en": "I want bread with cheese.",
+      "es": "Quiero pan con queso.",
+      "we": "cheese",
+      "ws": "queso"
+     },
+     {
+      "en": "This ice cream is lime flavored.",
+      "es": "Esta nieve es de limón.",
+      "we": "ice cream",
+      "ws": "nieve"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "stand",
+      "es": "puesto",
+      "f": {
+       "en": "He works at a stand.",
+       "es": "Él trabaja en un puesto."
+      }
+     },
+     {
+      "en": "skill",
+      "es": "habilidad",
+      "f": {
+       "en": "Cooking is a skill.",
+       "es": "Cocinar es una habilidad."
+      }
+     },
+     {
+      "en": "teach",
+      "es": "enseñar",
+      "f": {
+       "en": "She loves to teach new cooks.",
+       "es": "A ella le encanta enseñar a cocineros nuevos."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "kind",
+      "es": "amable",
+      "f": {
+       "en": "You are very kind.",
+       "es": "Eres muy amable."
+      }
+     },
+     {
+      "en": "square",
+      "es": "zócalo",
+      "f": {
+       "en": "We meet in the main square.",
+       "es": "Nos vemos en el zócalo."
+      }
+     },
+     {
+      "en": "laugh",
+      "es": "reír",
+      "f": {
+       "en": "We love to laugh.",
+       "es": "Nos encanta reír."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "humble",
+      "es": "humilde",
+      "f": {
+       "en": "Be humble and kind.",
+       "es": "Sé humilde y amable."
+      }
+     },
+     {
+      "en": "treasure",
+      "es": "tesoro",
+      "f": {
+       "en": "Faith is a treasure.",
+       "es": "La fe es un tesoro."
+      }
+     },
+     {
+      "en": "grace",
+      "es": "gracia",
+      "f": {
+       "en": "We receive grace each day.",
+       "es": "Recibimos gracia cada día."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "tower",
+      "es": "torre",
+      "f": {
+       "en": "The tower is very tall.",
+       "es": "La torre es muy alta."
+      }
+     },
+     {
+      "en": "colorful",
+      "es": "colorido",
+      "f": {
+       "en": "The street is colorful.",
+       "es": "El mercado es muy colorido."
+      }
+     },
+     {
+      "en": "postcard",
+      "es": "postal",
+      "f": {
+       "en": "I send a postcard to my mom.",
+       "es": "Mando una postal a mi mamá."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "sesame",
+      "es": "ajonjolí",
+      "f": {
+       "en": "The bread has sesame on top.",
+       "es": "El pan tiene ajonjolí encima."
+      }
+     },
+     {
+      "en": "leaf",
+      "es": "hoja",
+      "f": {
+       "en": "Add one fresh leaf.",
+       "es": "Agrega una hoja fresca."
+      }
+     },
+     {
+      "en": "slice",
+      "es": "rebanada",
+      "f": {
+       "en": "Give me a thin slice.",
+       "es": "Dame una rebanada fina."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Cada ciudad cuida su comida como a una joya.",
+    "en": "Every city takes care of its food like a jewel.",
+    "clave": [
+     {
+      "en": "city",
+      "es": "ciudad"
+     },
+     {
+      "en": "food",
+      "es": "comida"
+     }
+    ]
+   }
+  },
+  {
+   "id": 26,
+   "receta": "tlayudas",
+   "titulo": {
+    "en": "Oaxaca: the market and the tlayuda",
+    "es": "Oaxaca: el mercado y la tlayuda"
+   },
+   "relato": {
+    "es": [
+     "Mijo, Oaxaca me enamoró desde el primer día. Las calles son de cantera verde, los balcones tienen flores, y en el zócalo siempre hay música.",
+     "Fui al mercado temprano. Había montones de chiles, chocolate, quesillo, hierbas, tortillas enormes y artesanías de colores. Todo olía a lumbre y a canela.",
+     "Una señora me llamó: «Pase, güerita, pruebe la tlayuda». Es una tortilla grande y crujiente, con frijoles, asiento, quesillo, carne, aguacate y salsa.",
+     "Me explicó que la tlayuda se dobla como un libro para comerla con las manos. Me dio a probar la salsa de chile pasilla y yo me quedé encantada, aunque picaba rico.",
+     "Me despedí con una bolsa de chocolate y la promesa de volver. En Oaxaca aprendí que un mercado es el corazón de la ciudad."
+    ],
+    "en": [
+     "Mijo, Oaxaca made me fall in love from the first day. The streets are made of green stone, the balconies have flowers, and there is always music in the main square.",
+     "I went to the market early. There were piles of chilies, chocolate, string cheese, herbs, huge tortillas and colorful crafts. Everything smelled of wood fire and cinnamon.",
+     "A lady called me: \"Come in, güerita, try the tlayuda.\" It is a big, crunchy tortilla with beans, lard, string cheese, meat, avocado and sauce.",
+     "She explained that the tlayuda is folded like a book to eat it with your hands. She gave me a taste of the pasilla chili sauce and I was delighted, though it was deliciously spicy.",
+     "I left with a bag of chocolate and a promise to return. In Oaxaca I learned that a market is the heart of the city."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "market",
+     "es": "mercado"
+    },
+    {
+     "en": "balcony",
+     "es": "balcón"
+    },
+    {
+     "en": "flower",
+     "es": "flor"
+    },
+    {
+     "en": "bean",
+     "es": "frijol"
+    },
+    {
+     "en": "tortilla",
+     "es": "tortilla"
+    },
+    {
+     "en": "book",
+     "es": "libro"
+    },
+    {
+     "en": "heart",
+     "es": "corazón"
+    },
+    {
+     "en": "chocolate",
+     "es": "chocolate"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The market opens early.",
+      "es": "El mercado abre temprano.",
+      "we": "market",
+      "ws": "mercado"
+     },
+     {
+      "en": "This book is for the class.",
+      "es": "Este libro es para la clase.",
+      "we": "book",
+      "ws": "libro"
+     },
+     {
+      "en": "I love my work with all my heart.",
+      "es": "Amo mi trabajo con todo el corazón.",
+      "we": "heart",
+      "ws": "corazón"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "I bring a flower for my friend.",
+      "es": "Llevo una flor para mi amiga.",
+      "we": "flower",
+      "ws": "flor"
+     },
+     {
+      "en": "Let's go to the market together.",
+      "es": "Vamos juntos al mercado.",
+      "we": "market",
+      "ws": "mercado"
+     },
+     {
+      "en": "She has a big heart.",
+      "es": "Ella tiene un gran corazón.",
+      "we": "heart",
+      "ws": "corazón"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Create in me a clean heart.",
+      "es": "Crea en mí un corazón limpio.",
+      "we": "heart",
+      "ws": "corazón"
+     },
+     {
+      "en": "The flower fades, but the Word stays.",
+      "es": "La flor se seca, pero la Palabra permanece.",
+      "we": "flower",
+      "ws": "flor"
+     },
+     {
+      "en": "The Book of Psalms is beautiful.",
+      "es": "El libro de los Salmos es hermoso.",
+      "we": "book",
+      "ws": "libro"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The market is in the center.",
+      "es": "El mercado está en el centro.",
+      "we": "market",
+      "ws": "mercado"
+     },
+     {
+      "en": "My room has a balcony.",
+      "es": "Mi cuarto tiene un balcón.",
+      "we": "balcony",
+      "ws": "balcón"
+     },
+     {
+      "en": "I buy chocolate as a souvenir.",
+      "es": "Compro chocolate de recuerdo.",
+      "we": "chocolate",
+      "ws": "chocolate"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Add one more bean.",
+      "es": "Agrega un frijol más.",
+      "we": "bean",
+      "ws": "frijol"
+     },
+     {
+      "en": "Warm the tortilla first.",
+      "es": "Calienta primero la tortilla.",
+      "we": "tortilla",
+      "ws": "tortilla"
+     },
+     {
+      "en": "Melt the chocolate slowly.",
+      "es": "Derrite el chocolate despacio.",
+      "we": "chocolate",
+      "ws": "chocolate"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "vendor",
+      "es": "vendedor",
+      "f": {
+       "en": "The vendor knows everyone.",
+       "es": "El vendedor conoce a todos."
+      }
+     },
+     {
+      "en": "price",
+      "es": "precio",
+      "f": {
+       "en": "What is the price?",
+       "es": "¿Cuál es el precio?"
+      }
+     },
+     {
+      "en": "early",
+      "es": "temprano",
+      "f": {
+       "en": "I arrive early.",
+       "es": "Llego temprano."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "stroll",
+      "es": "pasear",
+      "f": {
+       "en": "Let's stroll in the square.",
+       "es": "Vamos a pasear por el zócalo."
+      }
+     },
+     {
+      "en": "tradition",
+      "es": "tradición",
+      "f": {
+       "en": "This is a family tradition.",
+       "es": "Esta es una tradición familiar."
+      }
+     },
+     {
+      "en": "music",
+      "es": "música",
+      "f": {
+       "en": "We love live music.",
+       "es": "Nos encanta la música en vivo."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "harvest",
+      "es": "cosecha",
+      "f": {
+       "en": "The harvest is plentiful.",
+       "es": "La cosecha es abundante."
+      }
+     },
+     {
+      "en": "bread",
+      "es": "pan",
+      "f": {
+       "en": "Give us today our daily bread.",
+       "es": "Danos hoy nuestro pan de cada día."
+      }
+     },
+     {
+      "en": "gather",
+      "es": "reunir",
+      "f": {
+       "en": "We want to gather the family.",
+       "es": "Queremos reunir a la familia."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "craft",
+      "es": "artesanía",
+      "f": {
+       "en": "I buy a craft for my sister.",
+       "es": "Compro una artesanía para mi hermana."
+      }
+     },
+     {
+      "en": "stone",
+      "es": "piedra",
+      "f": {
+       "en": "The street is made of stone.",
+       "es": "La calle es de piedra."
+      }
+     },
+     {
+      "en": "guide",
+      "es": "guía",
+      "f": {
+       "en": "Our guide is very friendly.",
+       "es": "Nuestra guía es muy amigable."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "herb",
+      "es": "hierba",
+      "f": {
+       "en": "Add a fresh herb.",
+       "es": "Agrega una hierba fresca."
+      }
+     },
+     {
+      "en": "crunchy",
+      "es": "crujiente",
+      "f": {
+       "en": "It is crunchy and warm.",
+       "es": "Está crujiente y calientita."
+      }
+     },
+     {
+      "en": "fold",
+      "es": "doblar",
+      "f": {
+       "en": "You have to fold the tortilla in half.",
+       "es": "Hay que doblar la tortilla por la mitad."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "El mercado es el corazón de la ciudad.",
+    "en": "The market is the heart of the city.",
+    "clave": [
+     {
+      "en": "market",
+      "es": "mercado"
+     },
+     {
+      "en": "heart",
+      "es": "corazón"
+     }
+    ]
+   }
+  },
+  {
+   "id": 27,
+   "receta": "mole-negro",
+   "titulo": {
+    "en": "Oaxaca and the festive black mole",
+    "es": "Oaxaca y el mole negro de la fiesta"
+   },
+   "relato": {
+    "es": [
+     "Mijo, en Oaxaca me invitaron a una fiesta familiar. Desde la calle se oía la banda y olía a chocolate, chile y canela.",
+     "En la cocina, varias mujeres trabajaban juntas: unas tostaban los chiles, otras molían el chocolate, otras movían la olla grande. Todas reían y platicaban.",
+     "Me dijeron que el mole negro es uno de los siete moles de Oaxaca y que lleva muchos ingredientes. Me pusieron a moler el ajonjolí y me dieron un delantal.",
+     "Cuando el mole estuvo listo, lo sirvieron sobre pollo, con arroz y tortillas. Era oscuro, brillante y con un sabor tan hondo que me dio ganas de cerrar los ojos.",
+     "Esa noche entendí que un mole no se hace sola: se hace en familia, con tiempo y con manos de todas. Me fui con un lugar en su mesa y en su corazón."
+    ],
+    "en": [
+     "Mijo, in Oaxaca I was invited to a family party. From the street I could hear the band and smell chocolate, chili and cinnamon.",
+     "In the kitchen, several women worked together: some toasted the chilies, others ground the chocolate, others stirred the big pot. They all laughed and chatted.",
+     "They told me that black mole is one of the seven moles of Oaxaca and that it has many ingredients. They put me to grind the sesame and gave me an apron.",
+     "When the mole was ready, they served it over chicken, with rice and tortillas. It was dark, shiny and with a flavor so deep that I wanted to close my eyes.",
+     "That night I understood that a mole is not made alone: it is made as a family, with time and with everyone's hands. I left with a place at their table and in their hearts."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "party",
+     "es": "fiesta"
+    },
+    {
+     "en": "band",
+     "es": "banda"
+    },
+    {
+     "en": "apron",
+     "es": "delantal"
+    },
+    {
+     "en": "chicken",
+     "es": "pollo"
+    },
+    {
+     "en": "rice",
+     "es": "arroz"
+    },
+    {
+     "en": "dark",
+     "es": "oscuro"
+    },
+    {
+     "en": "hands",
+     "es": "manos"
+    },
+    {
+     "en": "together",
+     "es": "juntos"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The party is for the team.",
+      "es": "La fiesta es para el equipo.",
+      "we": "party",
+      "ws": "fiesta"
+     },
+     {
+      "en": "We work together every day.",
+      "es": "Trabajamos juntos todos los días.",
+      "we": "together",
+      "ws": "juntos"
+     },
+     {
+      "en": "Wear your apron in the kitchen.",
+      "es": "Usa tu delantal en la cocina.",
+      "we": "apron",
+      "ws": "delantal"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Come to my party on Saturday.",
+      "es": "Ven a mi fiesta el sábado.",
+      "we": "party",
+      "ws": "fiesta"
+     },
+     {
+      "en": "The band plays for us.",
+      "es": "La banda toca para nosotros.",
+      "we": "band",
+      "ws": "banda"
+     },
+     {
+      "en": "We laugh together.",
+      "es": "Nos reímos juntos.",
+      "we": "together",
+      "ws": "juntos"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Let us pray together.",
+      "es": "Oremos juntos.",
+      "we": "together",
+      "ws": "juntos"
+     },
+     {
+      "en": "Work with your hands.",
+      "es": "Trabaja con tus manos.",
+      "we": "hands",
+      "ws": "manos"
+     },
+     {
+      "en": "There was a wedding party in Cana.",
+      "es": "Hubo una fiesta de bodas en Caná.",
+      "we": "party",
+      "ws": "fiesta"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The band plays in the plaza.",
+      "es": "La banda toca en la plaza.",
+      "we": "band",
+      "ws": "banda"
+     },
+     {
+      "en": "The room is dark and cool.",
+      "es": "El cuarto es oscuro y fresco.",
+      "we": "dark",
+      "ws": "oscuro"
+     },
+     {
+      "en": "We travel together.",
+      "es": "Viajamos juntos.",
+      "we": "together",
+      "ws": "juntos"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Serve the chicken with rice.",
+      "es": "Sirve el pollo con arroz.",
+      "we": "chicken",
+      "ws": "pollo"
+     },
+     {
+      "en": "Wash your hands first.",
+      "es": "Lávate primero las manos.",
+      "we": "hands",
+      "ws": "manos"
+     },
+     {
+      "en": "The sauce is dark and thick.",
+      "es": "El mole es oscuro y espeso.",
+      "we": "dark",
+      "ws": "oscuro"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "recipe",
+      "es": "receta",
+      "f": {
+       "en": "The recipe is in the drawer.",
+       "es": "La receta está en el cajón."
+      }
+     },
+     {
+      "en": "teamwork",
+      "es": "trabajo en equipo",
+      "f": {
+       "en": "Teamwork makes it easier.",
+       "es": "El trabajo en equipo lo hace más fácil."
+      }
+     },
+     {
+      "en": "apprentice",
+      "es": "aprendiz",
+      "f": {
+       "en": "The apprentice learns fast.",
+       "es": "El aprendiz aprende rápido."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "dance",
+      "es": "bailar",
+      "f": {
+       "en": "Let's dance all night.",
+       "es": "Vamos a bailar toda la noche."
+      }
+     },
+     {
+      "en": "hostess",
+      "es": "anfitriona",
+      "f": {
+       "en": "The hostess is very kind.",
+       "es": "La anfitriona es muy amable."
+      }
+     },
+     {
+      "en": "toast",
+      "es": "brindis",
+      "f": {
+       "en": "Let's make a toast.",
+       "es": "Hagamos un brindis."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "wedding",
+      "es": "boda",
+      "f": {
+       "en": "We go to a wedding.",
+       "es": "Vamos a una boda."
+      }
+     },
+     {
+      "en": "joy",
+      "es": "gozo",
+      "f": {
+       "en": "Our joy is complete.",
+       "es": "Nuestro gozo es completo."
+      }
+     },
+     {
+      "en": "blessing",
+      "es": "bendición",
+      "f": {
+       "en": "This is a blessing.",
+       "es": "Esto es una bendición."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "invitation",
+      "es": "invitación",
+      "f": {
+       "en": "I got an invitation to a party.",
+       "es": "Recibí una invitación a una fiesta."
+      }
+     },
+     {
+      "en": "souvenir",
+      "es": "recuerdo",
+      "f": {
+       "en": "I buy a souvenir for my mom.",
+       "es": "Compro un recuerdo para mi mamá."
+      }
+     },
+     {
+      "en": "street",
+      "es": "calle",
+      "f": {
+       "en": "The band is in the street.",
+       "es": "La banda está en la calle."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "grind",
+      "es": "moler",
+      "f": {
+       "en": "We need to grind the sesame seeds.",
+       "es": "Hay que moler el ajonjolí."
+      }
+     },
+     {
+      "en": "roast",
+      "es": "tostar",
+      "f": {
+       "en": "You must roast the chilies for a few seconds.",
+       "es": "Hay que tostar los chiles unos segundos."
+      }
+     },
+     {
+      "en": "thick",
+      "es": "espeso",
+      "f": {
+       "en": "The mole should be thick.",
+       "es": "El mole debe quedar espeso."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "El mole no se hace sola: se hace en familia.",
+    "en": "Mole is not made alone: it is made together as a family.",
+    "clave": [
+     {
+      "en": "family",
+      "es": "familia"
+     },
+     {
+      "en": "made",
+      "es": "hace"
+     }
+    ]
+   }
+  },
+  {
+   "id": 28,
+   "receta": "tacos-al-pastor",
+   "titulo": {
+    "en": "Mexico City: tacos at night",
+    "es": "Ciudad de México: tacos de noche"
+   },
+   "relato": {
+    "es": [
+     "Mijo, la Ciudad de México me pareció enorme: edificios, camiones, el metro lleno y mucha prisa. Me agarré fuerte de mi bolsa y de mi sombrero.",
+     "Pero en el centro encontré calma en el Zócalo, con su bandera gigante, y en Coyoacán, con sus plazas, sus árboles y su mercado de colores.",
+     "Esa noche mis primos me llevaron a una taquería. El taquero cortaba la carne de una torre que giraba con una piña arriba y la ponía en tortillitas con cebolla y cilantro.",
+     "«Son tacos al pastor», me dijeron. Les puse un poquito de salsa y me supieron a dulce, a chile y a humo, todo junto.",
+     "Comí cuatro, de pie, entre la gente y el ruido. En la capital aprendí que hasta en el lugar más apurado hay un taco que te hace sonreír."
+    ],
+    "en": [
+     "Mijo, Mexico City seemed huge to me: buildings, buses, the metro full and a lot of hurry. I held tight to my bag and my hat.",
+     "But in the center I found calm in the Zócalo, with its giant flag, and in Coyoacán, with its plazas, its trees and its colorful market.",
+     "That night my cousins took me to a taco shop. The taquero cut the meat from a spinning tower with a pineapple on top and put it on little tortillas with onion and cilantro.",
+     "\"These are tacos al pastor,\" they told me. I added a little sauce and they tasted sweet, spicy and smoky, all together.",
+     "I ate four, standing, among the people and the noise. In the capital I learned that even in the busiest place there is a taco that makes you smile."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "subway",
+     "es": "metro"
+    },
+    {
+     "en": "hurry",
+     "es": "prisa"
+    },
+    {
+     "en": "hat",
+     "es": "sombrero"
+    },
+    {
+     "en": "pineapple",
+     "es": "piña"
+    },
+    {
+     "en": "onion",
+     "es": "cebolla"
+    },
+    {
+     "en": "noise",
+     "es": "ruido"
+    },
+    {
+     "en": "night",
+     "es": "noche"
+    },
+    {
+     "en": "smile",
+     "es": "sonrisa"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "I take the subway to work.",
+      "es": "Tomo el metro al trabajo.",
+      "we": "subway",
+      "ws": "metro"
+     },
+     {
+      "en": "I am in a hurry today.",
+      "es": "Hoy tengo prisa.",
+      "we": "hurry",
+      "ws": "prisa"
+     },
+     {
+      "en": "The noise is loud in the office.",
+      "es": "Hay mucho ruido en la oficina.",
+      "we": "noise",
+      "ws": "ruido"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "We go out at night.",
+      "es": "Salimos de noche.",
+      "we": "night",
+      "ws": "noche"
+     },
+     {
+      "en": "Your smile is contagious.",
+      "es": "Tu sonrisa contagia.",
+      "we": "smile",
+      "ws": "sonrisa"
+     },
+     {
+      "en": "I like your hat.",
+      "es": "Me gusta tu sombrero.",
+      "we": "hat",
+      "ws": "sombrero"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Do not worry about tomorrow, only about the night.",
+      "es": "No te afanes por el mañana; descansa en la noche.",
+      "we": "night",
+      "ws": "noche"
+     },
+     {
+      "en": "Do not be in a hurry; wait on the Lord.",
+      "es": "No tengas prisa; espera en el Señor.",
+      "we": "hurry",
+      "ws": "prisa"
+     },
+     {
+      "en": "A kind smile heals.",
+      "es": "Una sonrisa amable sana.",
+      "we": "smile",
+      "ws": "sonrisa"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The subway is fast.",
+      "es": "El metro es rápido.",
+      "we": "subway",
+      "ws": "metro"
+     },
+     {
+      "en": "Wear a hat in the sun.",
+      "es": "Usa sombrero con el sol.",
+      "we": "hat",
+      "ws": "sombrero"
+     },
+     {
+      "en": "There is a lot of noise in the city.",
+      "es": "Hay mucho ruido en la ciudad.",
+      "we": "noise",
+      "ws": "ruido"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Chop the onion.",
+      "es": "Pica la cebolla.",
+      "we": "onion",
+      "ws": "cebolla"
+     },
+     {
+      "en": "The pineapple is sweet.",
+      "es": "La piña es dulce.",
+      "we": "pineapple",
+      "ws": "piña"
+     },
+     {
+      "en": "Eat it without hurry.",
+      "es": "Cómelo sin prisa.",
+      "we": "hurry",
+      "ws": "prisa"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "commute",
+      "es": "trayecto",
+      "f": {
+       "en": "My commute is one hour.",
+       "es": "Mi trayecto es de una hora."
+      }
+     },
+     {
+      "en": "rush",
+      "es": "hora pico",
+      "f": {
+       "en": "The rush hour is crowded.",
+       "es": "La hora pico está llena."
+      }
+     },
+     {
+      "en": "break",
+      "es": "pausa",
+      "f": {
+       "en": "I take a short break.",
+       "es": "Hago una pausa corta."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "cousin",
+      "es": "prima",
+      "f": {
+       "en": "My cousin knows the best taco shop.",
+       "es": "Mi prima conoce la mejor taquería."
+      }
+     },
+     {
+      "en": "stay",
+      "es": "quedarse",
+      "f": {
+       "en": "I want to stay here with you.",
+       "es": "Es bueno quedarse aquí contigo."
+      }
+     },
+     {
+      "en": "crowd",
+      "es": "gente",
+      "f": {
+       "en": "There is a big crowd here.",
+       "es": "Hay mucha gente aquí."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "rest",
+      "es": "descansar",
+      "f": {
+       "en": "Come here to rest.",
+       "es": "Ven aquí a descansar."
+      }
+     },
+     {
+      "en": "peace",
+      "es": "paz",
+      "f": {
+       "en": "Peace be with you.",
+       "es": "La paz sea contigo."
+      }
+     },
+     {
+      "en": "light",
+      "es": "luz",
+      "f": {
+       "en": "You are the light of the world.",
+       "es": "Ustedes son la luz del mundo."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "downtown",
+      "es": "centro",
+      "f": {
+       "en": "Downtown is huge.",
+       "es": "El centro es enorme."
+      }
+     },
+     {
+      "en": "flag",
+      "es": "bandera",
+      "f": {
+       "en": "The flag is on the plaza.",
+       "es": "La bandera está en la plaza."
+      }
+     },
+     {
+      "en": "crowded",
+      "es": "lleno",
+      "f": {
+       "en": "The subway is crowded.",
+       "es": "El metro va lleno."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "skewer",
+      "es": "trompo",
+      "f": {
+       "en": "The meat spins on the skewer.",
+       "es": "La carne gira en el trompo."
+      }
+     },
+     {
+      "en": "smoky",
+      "es": "ahumado",
+      "f": {
+       "en": "It has a smoky flavor.",
+       "es": "Tiene un sabor ahumado."
+      }
+     },
+     {
+      "en": "spicy",
+      "es": "enchilado",
+      "f": {
+       "en": "It is a little spicy.",
+       "es": "Está un poco enchilado."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Hasta en el lugar más apurado hay un momento para sonreír.",
+    "en": "Even in the busiest place there is a moment to smile.",
+    "clave": [
+     {
+      "en": "moment",
+      "es": "momento"
+     },
+     {
+      "en": "smile",
+      "es": "sonreír"
+     }
+    ]
+   }
+  },
+  {
+   "id": 29,
+   "receta": "asado-de-boda",
+   "titulo": {
+    "en": "Zacatecas, the pink stone and the asado",
+    "es": "Zacatecas, la cantera rosa y el asado"
+   },
+   "relato": {
+    "es": [
+     "Mijo, Zacatecas está en lo alto, rodeada de cerros. Sus edificios son de cantera rosa y por las tardes la ciudad parece pintada de color de rosa.",
+     "Subí al Cerro de la Bufa en el teleférico, flotando sobre los techos. Desde arriba vi toda la ciudad y se me olvidó hasta cómo hablar.",
+     "Por la noche me llevaron a una callejoneada: la gente camina por las callecitas cantando, con una banda y un burrito con vino... bueno, con jarritos de agua de frutas para los niños.",
+     "En una casa me dieron asado de boda: cerdo en salsa roja de chiles, naranja y canela. Lo llaman así porque se sirve en las bodas de allá. Pedí que me explicaran el guiso y la señora me contó paso a paso.",
+     "Me fui pensando que Zacatecas camina con orgullo y canta con alegría. Mi receta me la guardé en el delantal, y la de la señora en el corazón."
+    ],
+    "en": [
+     "Mijo, Zacatecas is up high, surrounded by hills. Its buildings are made of pink stone, and in the afternoons the city looks painted pink.",
+     "I rode the cable car up to Cerro de la Bufa, floating over the rooftops. From above I saw the whole city and I even forgot how to talk.",
+     "At night they took me to a callejoneada: people walk through the little streets singing, with a band and a little donkey carrying jugs of... well, jugs of fruit water for the kids.",
+     "In a house they gave me asado de boda: pork in a red sauce of chilies, orange and cinnamon. They call it that because it is served at weddings there. I asked her to explain the dish and the lady told me step by step.",
+     "I left thinking that Zacatecas walks with pride and sings with joy. I tucked my recipe in my apron, and the lady's kindness in my heart."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "hill",
+     "es": "cerro"
+    },
+    {
+     "en": "pink",
+     "es": "rosa"
+    },
+    {
+     "en": "cable car",
+     "es": "teleférico"
+    },
+    {
+     "en": "roof",
+     "es": "techo"
+    },
+    {
+     "en": "wedding",
+     "es": "boda"
+    },
+    {
+     "en": "orange",
+     "es": "naranja"
+    },
+    {
+     "en": "pork",
+     "es": "cerdo"
+    },
+    {
+     "en": "pride",
+     "es": "orgullo"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The roof of the office is new.",
+      "es": "El techo de la oficina es nuevo.",
+      "we": "roof",
+      "ws": "techo"
+     },
+     {
+      "en": "I have pride in my work.",
+      "es": "Tengo orgullo por mi trabajo.",
+      "we": "pride",
+      "ws": "orgullo"
+     },
+     {
+      "en": "The hill is near the factory.",
+      "es": "El cerro está cerca de la fábrica.",
+      "we": "hill",
+      "ws": "cerro"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Our friends have a wedding on Saturday.",
+      "es": "Nuestros amigos tienen una boda el sábado.",
+      "we": "wedding",
+      "ws": "boda"
+     },
+     {
+      "en": "She wears a pink dress.",
+      "es": "Ella usa un vestido rosa.",
+      "we": "pink",
+      "ws": "rosa"
+     },
+     {
+      "en": "We eat an orange together.",
+      "es": "Comemos una naranja juntos.",
+      "we": "orange",
+      "ws": "naranja"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "Jesus went to a wedding.",
+      "es": "Jesús fue a una boda.",
+      "we": "wedding",
+      "ws": "boda"
+     },
+     {
+      "en": "Pride goes before a fall.",
+      "es": "El orgullo precede a la caída.",
+      "we": "pride",
+      "ws": "orgullo"
+     },
+     {
+      "en": "I lift my eyes to the hill.",
+      "es": "Alzo mis ojos al cerro.",
+      "we": "hill",
+      "ws": "cerro"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The cable car goes up the hill.",
+      "es": "El teleférico sube al cerro.",
+      "we": "cable car",
+      "ws": "teleférico"
+     },
+     {
+      "en": "The city has pink buildings.",
+      "es": "La ciudad tiene edificios rosa.",
+      "we": "pink",
+      "ws": "rosa"
+     },
+     {
+      "en": "We see the roof from above.",
+      "es": "Vemos el techo desde arriba.",
+      "we": "roof",
+      "ws": "techo"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Add orange juice.",
+      "es": "Agrega jugo de naranja.",
+      "we": "orange",
+      "ws": "naranja"
+     },
+     {
+      "en": "Cook the pork slowly.",
+      "es": "Cocina el cerdo despacio.",
+      "we": "pork",
+      "ws": "cerdo"
+     },
+     {
+      "en": "This dish is served at a wedding.",
+      "es": "Este platillo se sirve en una boda.",
+      "we": "wedding",
+      "ws": "boda"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "stone",
+      "es": "cantera",
+      "f": {
+       "en": "The wall is made of stone.",
+       "es": "La pared es de cantera."
+      }
+     },
+     {
+      "en": "mine",
+      "es": "mina",
+      "f": {
+       "en": "My grandfather worked in a mine.",
+       "es": "Mi abuelo trabajó en una mina."
+      }
+     },
+     {
+      "en": "guide",
+      "es": "guía",
+      "f": {
+       "en": "The guide shows us the city.",
+       "es": "La guía nos muestra la ciudad."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "stroll",
+      "es": "recorrido",
+      "f": {
+       "en": "We take a stroll at night.",
+       "es": "Hacemos un recorrido de noche."
+      }
+     },
+     {
+      "en": "song",
+      "es": "canción",
+      "f": {
+       "en": "This song is for you.",
+       "es": "Esta canción es para ti."
+      }
+     },
+     {
+      "en": "sing",
+      "es": "cantar",
+      "f": {
+       "en": "I love to sing with you.",
+       "es": "Me encanta cantar contigo."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "praise",
+      "es": "alabanza",
+      "f": {
+       "en": "Sing a song of praise.",
+       "es": "Canta una alabanza."
+      }
+     },
+     {
+      "en": "hope",
+      "es": "esperanza",
+      "f": {
+       "en": "We have hope.",
+       "es": "Tenemos esperanza."
+      }
+     },
+     {
+      "en": "marriage",
+      "es": "matrimonio",
+      "f": {
+       "en": "Marriage is a promise.",
+       "es": "El matrimonio es una promesa."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "view",
+      "es": "vista",
+      "f": {
+       "en": "The view from the top is beautiful.",
+       "es": "La vista desde arriba es hermosa."
+      }
+     },
+     {
+      "en": "height",
+      "es": "altura",
+      "f": {
+       "en": "We are at a great height.",
+       "es": "Estamos a gran altura."
+      }
+     },
+     {
+      "en": "donkey",
+      "es": "burro",
+      "f": {
+       "en": "The donkey carries the bags.",
+       "es": "El burro carga las bolsas."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "dry",
+      "es": "seco",
+      "f": {
+       "en": "Use a dry chili.",
+       "es": "Usa un chile seco."
+      }
+     },
+     {
+      "en": "clove",
+      "es": "clavo",
+      "f": {
+       "en": "Add a whole clove.",
+       "es": "Agrega un clavo de olor."
+      }
+     },
+     {
+      "en": "stew",
+      "es": "guiso",
+      "f": {
+       "en": "The stew is ready.",
+       "es": "El guiso ya está listo."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Quien camina con orgullo y canta con alegría siempre tiene amigos.",
+    "en": "Whoever walks with pride and sings with joy always has friends.",
+    "clave": [
+     {
+      "en": "joy",
+      "es": "alegría"
+     },
+     {
+      "en": "friends",
+      "es": "amigos"
+     }
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "receta": "caldillo-duranguense",
+   "titulo": {
+    "en": "Durango and the afternoon caldillo",
+    "es": "Durango y el caldillo de la tarde"
+   },
+   "relato": {
+    "es": [
+     "Mijo, mi último pueblo de ese viaje fue Durango. Tiene una plaza grande, una catedral y calles con árboles. Se siente como una ciudad tranquila y amable.",
+     "En las afueras me dijeron que ahí se han filmado muchas películas del oeste, con sus cerros, sus llanos y sus cielos enormes. Yo me sentí por un rato en el cine.",
+     "Hacía frío esa tarde. Una señora me invitó a su cocina y me sirvió un plato humeante de caldillo: carne seca de res, papa, jitomate y chile pasado.",
+     "Me explicó que el chile pasado es un chile seco que se remoja antes de usarlo. Me puso a cortar las papas y me dio una cuchara para probar la sal.",
+     "Me tomé el caldillo con tortillas, calentita por dentro. Cerré mi viaje agradecida con cada ciudad, con cada persona y con cada plato que me recibió."
+    ],
+    "en": [
+     "Mijo, the last town of that trip was Durango. It has a big plaza, a cathedral and streets with trees. It feels like a calm and friendly city.",
+     "On the outskirts they told me that many western movies have been filmed there, with its hills, its plains and its huge skies. For a while I felt like I was in a film.",
+     "It was cold that afternoon. A lady invited me into her kitchen and served me a steaming bowl of caldillo: dried beef, potato, tomato and dried chili.",
+     "She explained that the dried chili is soaked before using it. She had me cut the potatoes and gave me a spoon to taste the salt.",
+     "I drank the caldillo with tortillas, warm inside. I ended my trip grateful for every city, every person and every dish that welcomed me."
+    ]
+   },
+   "palabras": [
+    {
+     "en": "plain",
+     "es": "llano"
+    },
+    {
+     "en": "sky",
+     "es": "cielo"
+    },
+    {
+     "en": "movie",
+     "es": "película"
+    },
+    {
+     "en": "cold",
+     "es": "frío"
+    },
+    {
+     "en": "bowl",
+     "es": "plato"
+    },
+    {
+     "en": "potato",
+     "es": "papa"
+    },
+    {
+     "en": "salt",
+     "es": "sal"
+    },
+    {
+     "en": "grateful",
+     "es": "agradecida"
+    }
+   ],
+   "ejemplos": {
+    "trabajo": [
+     {
+      "en": "The sky is gray today.",
+      "es": "Hoy el cielo está gris.",
+      "we": "sky",
+      "ws": "cielo"
+     },
+     {
+      "en": "I am grateful for my boss.",
+      "es": "Estoy agradecida con mi jefe.",
+      "we": "grateful",
+      "ws": "agradecida"
+     },
+     {
+      "en": "It is cold in the office.",
+      "es": "Hace frío en la oficina.",
+      "we": "cold",
+      "ws": "frío"
+     }
+    ],
+    "amigos": [
+     {
+      "en": "Let's watch a movie tonight.",
+      "es": "Veamos una película esta noche.",
+      "we": "movie",
+      "ws": "película"
+     },
+     {
+      "en": "I am grateful for your help.",
+      "es": "Estoy agradecida por tu ayuda.",
+      "we": "grateful",
+      "ws": "agradecida"
+     },
+     {
+      "en": "It is cold; take a jacket.",
+      "es": "Hace frío; lleva una chamarra.",
+      "we": "cold",
+      "ws": "frío"
+     }
+    ],
+    "biblia": [
+     {
+      "en": "The sky tells of His glory.",
+      "es": "El cielo cuenta su gloria.",
+      "we": "sky",
+      "ws": "cielo"
+     },
+     {
+      "en": "Give thanks; I am grateful.",
+      "es": "Da gracias; yo estoy agradecida.",
+      "we": "grateful",
+      "ws": "agradecida"
+     },
+     {
+      "en": "You are the salt of the earth.",
+      "es": "Ustedes son la sal de la tierra.",
+      "we": "salt",
+      "ws": "sal"
+     }
+    ],
+    "viajes": [
+     {
+      "en": "The plain is wide.",
+      "es": "El llano es muy ancho.",
+      "we": "plain",
+      "ws": "llano"
+     },
+     {
+      "en": "The sky is huge here.",
+      "es": "El cielo es enorme aquí.",
+      "we": "sky",
+      "ws": "cielo"
+     },
+     {
+      "en": "The movie was filmed in this town.",
+      "es": "La película se filmó en este pueblo.",
+      "we": "movie",
+      "ws": "película"
+     }
+    ],
+    "cocina": [
+     {
+      "en": "Pass me the salt, please.",
+      "es": "Pásame la sal, por favor.",
+      "we": "salt",
+      "ws": "sal"
+     },
+     {
+      "en": "Peel the potato.",
+      "es": "Pela la papa.",
+      "we": "potato",
+      "ws": "papa"
+     },
+     {
+      "en": "The bowl is hot.",
+      "es": "El plato está caliente.",
+      "we": "bowl",
+      "ws": "plato"
+     }
+    ]
+   },
+   "palabrasInteres": {
+    "trabajo": [
+     {
+      "en": "coat",
+      "es": "abrigo",
+      "f": {
+       "en": "I wear a coat at work.",
+       "es": "Uso abrigo en el trabajo."
+      }
+     },
+     {
+      "en": "steam",
+      "es": "vapor",
+      "f": {
+       "en": "The steam rises from the pot.",
+       "es": "El vapor sale de la olla."
+      }
+     },
+     {
+      "en": "lunch",
+      "es": "comida",
+      "f": {
+       "en": "Lunch is at two.",
+       "es": "La comida es a las dos."
+      }
+     }
+    ],
+    "amigos": [
+     {
+      "en": "blanket",
+      "es": "cobija",
+      "f": {
+       "en": "Bring a blanket for the night.",
+       "es": "Trae una cobija para la noche."
+      }
+     },
+     {
+      "en": "gather",
+      "es": "reunirse",
+      "f": {
+       "en": "We love to gather every week.",
+       "es": "Nos gusta reunirse cada semana."
+      }
+     },
+     {
+      "en": "warm",
+      "es": "cálido",
+      "f": {
+       "en": "Your home is warm.",
+       "es": "Tu hogar es cálido."
+      }
+     }
+    ],
+    "biblia": [
+     {
+      "en": "thanks",
+      "es": "gracias",
+      "f": {
+       "en": "We give thanks every day.",
+       "es": "Damos gracias cada día."
+      }
+     },
+     {
+      "en": "shelter",
+      "es": "refugio",
+      "f": {
+       "en": "He is my shelter.",
+       "es": "Él es mi refugio."
+      }
+     },
+     {
+      "en": "welcome",
+      "es": "recibir",
+      "f": {
+       "en": "They love to welcome the traveler.",
+       "es": "Les gusta recibir al viajero."
+      }
+     }
+    ],
+    "viajes": [
+     {
+      "en": "outskirts",
+      "es": "afueras",
+      "f": {
+       "en": "We live in the outskirts.",
+       "es": "Vivimos en las afueras."
+      }
+     },
+     {
+      "en": "film",
+      "es": "filmar",
+      "f": {
+       "en": "They come here to film a movie.",
+       "es": "Vienen aquí a filmar una película."
+      }
+     },
+     {
+      "en": "farewell",
+      "es": "despedida",
+      "f": {
+       "en": "The farewell was emotional.",
+       "es": "La despedida fue emotiva."
+      }
+     }
+    ],
+    "cocina": [
+     {
+      "en": "steaming",
+      "es": "humeante",
+      "f": {
+       "en": "A steaming bowl of soup.",
+       "es": "Un plato humeante de sopa."
+      }
+     },
+     {
+      "en": "soak",
+      "es": "remojar",
+      "f": {
+       "en": "First, soak the chilies.",
+       "es": "Primero hay que remojar los chiles."
+      }
+     },
+     {
+      "en": "dried beef",
+      "es": "carne seca",
+      "f": {
+       "en": "The dried beef is salty.",
+       "es": "La carne seca es salada."
+      }
+     }
+    ]
+   },
+   "consejo": {
+    "es": "Dar gracias por cada plato es la mejor forma de viajar.",
+    "en": "Giving thanks for every dish is the best way to travel.",
+    "clave": [
+     {
+      "en": "thanks",
+      "es": "gracias"
+     },
+     {
+      "en": "dish",
+      "es": "plato"
+     }
+    ]
+   }
+  }
+ ]
+}

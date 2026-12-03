@@ -14,7 +14,7 @@ function tarjeta(r, grupo, S) {
     <span>${r.historia ? `<span class="etiqueta">📜 ${u('Con su historia', 'With its story')}</span> ` : ''}${hecho ? `<span class="etiqueta">✓ ${u('Cocinada', 'Cooked')}</span>` : ''}</span>
     <h2 style="margin:0" lang="${u('en', 'es')}">${esc(Lt(r.nombre))}</h2><span class="muted" lang="${u('es', 'en')}">${esc(Ln(r.nombre))}</span>
     <span lang="${u('en', 'es')}">${esc(Lt(r.resumen))}</span>
-    <span class="muted">⏱ ${r.tiempoPrep + r.tiempoCoccion} min · 🍽 ${r.porciones} ${u('porciones', 'servings')}</span></a>`;
+    <span class="muted">⏱ ${r.tiempoPrep + r.tiempoCoccion} min · 🍽 ${u(`para ${r.porciones} personas`, `serves ${r.porciones}`)}</span></a>`;
 }
 
 export async function montar(main, { args }) {

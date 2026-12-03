@@ -15,6 +15,7 @@ import { rutaBiblia } from './datos/biblia.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { SITIO } from './sitio.mjs';
+import { escribirCreditos } from './creditos.mjs';
 const j = (...p) => join(RAIZ, ...p);
 const escribir = (ruta, obj) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const url = (ruta) => relative(RAIZ, ruta).split(sep).join('/');
@@ -30,7 +31,7 @@ escribir(j('data', 'historia.json'), historia);
 const fuente = (n) => JSON.parse(readFileSync(j('scripts', 'datos', `${n}.json`), 'utf8'));
 const historia2 = fuente('historia2');
 const historia3 = fuente('historia3');
-for (const n of ['historia2', 'historia3', 'coloquial', 'reglas', 'platicas', 'loteria']) escribir(j('data', `${n}.json`), n === 'historia2' ? historia2 : n === 'historia3' ? historia3 : fuente(n));
+for (const n of ['historia2', 'historia3', 'coloquial', 'reglas', 'platicas', 'loteria', 'convivencia']) escribir(j('data', `${n}.json`), n === 'historia2' ? historia2 : n === 'historia3' ? historia3 : fuente(n));
 // Lotería de Granma: si hay ilustración (assets/loteria/<id>.webp) la carta la usa; si no, se dibuja con CSS.
 { const l = fuente('loteria'); for (const c of l.cartas) if (existsSync(j('assets', 'loteria', `${c.id}.webp`))) c.img = `assets/loteria/${c.id}.webp`; escribir(j('data', 'loteria.json'), l); }
 escribir(j('data', 'recetas.json'), recetas);
@@ -149,7 +150,7 @@ escribir(j('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 
 // ---- 3) nucleo (cache de la app) + version por contenido
 const nucleo = [
-  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/loteria.json',
+  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/loteria.json', 'data/convivencia.json',
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),
@@ -173,3 +174,4 @@ console.log(`nucleo ${nucleo.length} archivos (${(peso(nucleo) / 1024).toFixed(0
 console.log(`lotería: ${loteria.length} ilustraciones fuera del núcleo (${(peso(loteria) / 1024).toFixed(0)} KB, se guardan al abrir la Lotería) v${LOT_VERSION}`);
 for (const p of paquetes) console.log(`  ${p.id.padEnd(10)} ${(p.bytes / 1048576).toFixed(2)} MB  ${p.archivos.length} archivos`);
 console.log(`TOTAL ${(total / 1048576).toFixed(2)} MB (meta < 50 MB)`);
+console.log(`CREDITS.md: ${escribirCreditos(RAIZ)} renglones de créditos y procedencia`);

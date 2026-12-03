@@ -12,6 +12,8 @@ import { confeti } from '../fx.js';
 import { alternarVoz, vozDisponible } from '../habla.js';
 import { leerVolumenes, ponerVolumen, sfx } from '../audio.js';
 import { CREDITOS } from '../musica.js';
+import { olvidar as olvidarJuntos } from '../juntos.js';
+import { GRUPOS, REGISTRO, NOTAS } from '../creditos.js';
 
 export async function montar(main) {
   const S = estado(), listaIns = INSIGNIAS;
@@ -57,7 +59,10 @@ export async function montar(main) {
     <div class="tarjeta"><p class="atrib">${u('Personajes, logo, textos, chistes y consejos: creación original de Granma Sazón.', 'Characters, logo, texts, jokes and advice: original creations of Granma Sazón.')}</p>
       <p class="atrib"><strong>${u('Música de la fiesta', 'Party music')}</strong> — ${u('el teléfono la toca con sonido generado, sin grabaciones.', 'your phone plays it with generated sound, no recordings.')}</p><ul class="atrib">${CREDITOS.map((c) => `<li>${esc(c.titulo[nat()])}: ${esc(c.origen[nat()])} ${esc(c.estatus[nat()])}</li>`).join('')}</ul>
       <p class="atrib"><strong>${u('Oído de Granma', 'Granma\'s ear')}</strong> — ${u('usa Vosk y sus modelos de voz (Alpha Cephei Inc.), con licencia Apache 2.0.', 'uses Vosk and its speech models (Alpha Cephei Inc.), under the Apache 2.0 license.')}</p>
-      ${VERSIONES.map((v) => `<p class="atrib"><strong>${esc(v.corto)}</strong> — ${esc(v.attribution[nat()])}${v.activa ? '' : ' (' + u('apagada', 'switched off') + ')'}</p>`).join('')}</div>`;
+      ${VERSIONES.map((v) => `<p class="atrib"><strong>${esc(v.corto)}</strong> — ${esc(v.attribution[nat()])}${v.activa ? '' : ' (' + u('apagada', 'switched off') + ')'}</p>`).join('')}
+      <details class="creditos" data-creditos><summary>${u('Ver el registro completo: de dónde viene cada cosa', 'See the full record: where each thing comes from')}</summary>
+        ${GRUPOS.map((g) => `<h3>${esc(g[nat()])}</h3><ul class="atrib">${REGISTRO.filter((c) => c.grupo === g.id).map((c) => `<li><strong>${esc(c.titulo[nat()])}</strong> — ${esc(c.origen[nat()])} <em>${u('Autoría', 'Authorship')}:</em> ${esc(c.autoria[nat()])} <em>${u('Estatus', 'Status')}:</em> ${esc(c.estatus[nat()])}</li>`).join('')}</ul>`).join('')}
+        ${NOTAS.map((n) => `<p class="atrib">${esc(n[nat()])}</p>`).join('')}</details></div>`;
   conectarPermisos(main.querySelector('[data-permisos]'));
   conectarCuenta(main.querySelector('[data-cuenta]'));
   main.oninput = (e) => { const r = e.target.closest('[data-volumen]'); if (!r) return; ponerVolumen(r.dataset.volumen, r.value / 100); };
@@ -81,7 +86,7 @@ export async function montar(main) {
         : instalada ? u('Aquí, con la app en la pantalla de inicio, tu teléfono no dejó usar el reconocimiento de voz. Practicarás grabándote; para que te escuche, abre la app en el navegador.', 'Here, with the app on the home screen, your phone did not allow speech recognition. You will practice by recording; to be listened to, open the app in the browser.')
         : u('Tu teléfono no dejó usar el reconocimiento de voz (revisa el permiso del micrófono y del dictado). Mientras, practicarás grabándote.', 'Your phone did not allow speech recognition (check the microphone and dictation permissions). Meanwhile you will practice by recording.');
     }
-    else if (b.hasAttribute('data-borrar')) { if (confirm(u('¿Seguro? Se borrará tu avance en este teléfono.', 'Sure? Your progress on this phone will be deleted.'))) { import('../recordatorios.js').then((m) => m.quitarRecordatorio()).catch(() => {}).finally(() => { reiniciar(); location.hash = '#/onboarding'; location.reload(); }); } }   // también se borra del servidor el recordatorio, si lo había
+    else if (b.hasAttribute('data-borrar')) { if (confirm(u('¿Seguro? Se borrará tu avance en este teléfono.', 'Sure? Your progress on this phone will be deleted.'))) { olvidarJuntos(); import('../recordatorios.js').then((m) => m.quitarRecordatorio()).catch(() => {}).finally(() => { reiniciar(); location.hash = '#/onboarding'; location.reload(); }); } }   // también se borra del servidor el recordatorio, si lo había; los apodos de «Jugar juntos» se borran primero, sin esperar a la red
     else if (b.hasAttribute('data-const')) {
       const nombre = main.querySelector('#nombre').value.trim(); if (!nombre) return void main.querySelector('#nombre').focus();
       S.perfil.nombre = nombre; S.constancia.fecha = fechaBonita(); guardar(); b.disabled = true;

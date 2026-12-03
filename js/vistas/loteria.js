@@ -3,7 +3,8 @@
 // En familia (#/loteria/<CÓDIGO>): todos oyen las mismas cartas a la misma hora, cada quien con su tabla; el servidor revisa
 // quién llenó primero de verdad. Del jugador solo se guarda un apodo, y todo se borra a las 24 horas.
 import { estado, guardar, u, tgt, nat, ganarXP } from '../state.js';
-import { loteria } from '../datos.js';
+import { loteria, convivencia } from '../datos.js';
+import { escoger } from '../juntos.js';
 import { pj } from '../personajes.js';
 import { esc, mmss } from '../util.js';
 import { sonido } from '../sound.js';
@@ -233,7 +234,11 @@ export async function montar(main, { args = [] } = {}) {
       ${sube ? `<p class="estrella">⬆ ${u(`¡Subiste al nivel ${S.loteria.nivel}! Voy a cantar más rápido.`, `You moved up to level ${S.loteria.nivel}! I will sing faster.`)}</p>` : ''}
       ${baja ? `<p class="muted">${u(`Bajamos al nivel ${S.loteria.nivel} para agarrar ritmo.`, `We went back to level ${S.loteria.nivel} to find the rhythm.`)}</p>` : ''}</div>
       ${familia ? `<button class="btn grande olla" data-familia>${u('Otra partida en familia', 'Another family game')}</button>` : `<button class="btn grande olla" data-jugar>${u('Otra tabla', 'Another board')}</button>`}
+      <p class="mesa-juntos centro" data-juntos style="min-height:3.2em">${familia ? '' : u('¿Y si la próxima la juegas con alguien? Jugar juntos es lo mejor del juego.', 'What if you play the next one with someone? Playing together is the best part of the game.')}</p>
+      <p class="centro"><a class="btn sec" href="#/juntos">🤝 ${u('Más para jugar juntos', 'More to play together')}</a></p>
       <p class="mt centro"><a href="#/loteria" data-portada>${u('Volver a la lotería', 'Back to lotería')}</a> · <a href="#/">${u('Ir al inicio', 'Go home')}</a></p>`;
+    // En familia, Granma cierra la partida recordando que lo mejor fue jugarla juntos (el texto llega aparte y tiene su lugar reservado).
+    if (familia) convivencia().then((c) => { const p = main.querySelector('[data-juntos]'); if (p) p.textContent = c.cierres[escoger(c.cierres)][nat()]; }).catch(() => {});
   }
 
   function detener() { clearInterval(reloj); clearInterval(sondeo); callar(); partida = null; }

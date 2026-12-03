@@ -1,0 +1,57 @@
+{
+  "lema": { "es": "Jugar juntos es lo mejor del juego.", "en": "Playing together is the best part of the game." },
+  "bienvenida": {
+    "es": "Mijo, lo más sabroso de un juego no es ganar: es reírse juntos. Llama a tus amigos, a tus primos o a quien tengas cerca, y pásenla bonito.",
+    "en": "Mijo, the tastiest part of a game is not winning: it is laughing together. Call your friends, your cousins, or whoever is nearby, and have a lovely time."
+  },
+  "reglasDeOro": [
+    { "id": "turnos", "es": "Cada quien su turno: el que espera también juega, porque echa porras.", "en": "Everyone gets a turn: whoever waits is playing too, by cheering." },
+    { "id": "picarse", "es": "Picarse, sí, pero sano: se vale presumir tantito y reírse mucho.", "en": "A little friendly rivalry is welcome: you may brag a bit and laugh a lot." },
+    { "id": "revancha", "es": "Si hoy no ganaste, pide la revancha con una sonrisa.", "en": "If you did not win today, ask for a rematch with a smile." },
+    { "id": "compartir", "es": "Si ganaste, comparte el gusto: enséñale tu truco a alguien.", "en": "If you won, share the joy: teach someone your trick." },
+    { "id": "todos", "es": "Aquí caben todos: los chiquitos, los abuelos y quien apenas va llegando.", "en": "There is room for everyone: the little ones, the grandparents, and whoever just arrived." },
+    { "id": "afuera", "es": "El teléfono es para empezar; el juego de verdad está en la sala, en el patio y en la calle.", "en": "The phone is only the start; the real game is in the living room, the yard, and the street." }
+  ],
+  "invitaciones": [
+    { "es": "¡Vente a jugar! Yo pongo el juego y tú pones las risas.", "en": "Come and play! I bring the game and you bring the laughs." },
+    { "es": "Hoy toca juego en mi casa. Trae a quien quieras: entre más, mejor.", "en": "It is game day at my place. Bring anyone you like: the more, the merrier." },
+    { "es": "Te reto a una ronda. El que pierda escoge el siguiente juego.", "en": "I challenge you to a round. Whoever loses picks the next game." },
+    { "es": "¿Te acuerdas a qué jugábamos de chiquitos? Vamos a jugarlo otra vez.", "en": "Remember what we played as kids? Let us play it again." },
+    { "es": "Granma dice que jugar solo es bueno, pero jugar juntos es mejor. ¿Le entras?", "en": "Granma says playing alone is good, but playing together is better. Are you in?" },
+    { "es": "Aunque estemos lejos, podemos jugar a la misma hora. ¿Qué día puedes?", "en": "Even far apart, we can play at the same time. What day works for you?" }
+  ],
+  "turnos": [
+    { "es": "Le toca a {nombre}. ¡Los demás, a echar porras!", "en": "It is {nombre}'s turn. Everyone else, cheer!" },
+    { "es": "Pásale el teléfono a {nombre}. ¡Ánimo!", "en": "Pass the phone to {nombre}. You can do it!" },
+    { "es": "Ahora va {nombre}. Con calma, que aquí nadie corre.", "en": "Now it is {nombre}'s go. Take it easy, nobody is in a hurry here." },
+    { "es": "Turno de {nombre}. ¡Tú puedes!", "en": "{nombre}'s turn. You can do it!" },
+    { "es": "Sigue {nombre}. A ver esa suerte.", "en": "{nombre} is next. Let us see that luck." }
+  ],
+  "cierres": [
+    { "es": "Lo mejor de esta ronda no fue el marcador: fueron las risas.", "en": "The best part of this round was not the score: it was the laughter." },
+    { "es": "Aquí ganamos todos, porque la pasamos juntos.", "en": "Everyone wins here, because we spent it together." },
+    { "es": "Un aplauso para todos: jugar bonito también es ganar.", "en": "A round of applause for everyone: playing nicely is winning too." },
+    { "es": "El marcador se borra, pero este rato se queda.", "en": "The score gets erased, but this moment stays." },
+    { "es": "¿Otra? La revancha siempre sabe más rica.", "en": "Another one? A rematch always tastes better." },
+    { "es": "Ya jugaron con el teléfono; ahora dejen el teléfono y sigan jugando.", "en": "You have played with the phone; now put the phone down and keep playing." },
+    { "es": "Qué bonito es verlos jugar juntos. Así se hacen los recuerdos.", "en": "How lovely to see you play together. That is how memories are made." },
+    { "es": "Quien ganó, que invite el agua fresca; quien no, que escoja el siguiente juego.", "en": "Whoever won brings the agua fresca; whoever did not picks the next game." }
+  ],
+  "retos": [
+    { "id": "serios", "es": "Mírense a los ojos sin reírse. Quien aguante más, gana la ronda.", "en": "Look into each other's eyes without laughing. Whoever lasts longest wins the round." },
+    { "id": "taco", "es": "Cuenten del 1 al 30 por turnos, pero en vez del 5 y sus múltiplos digan «¡taco!».", "en": "Count from 1 to 30 taking turns, but say \"taco!\" instead of 5 and its multiples." },
+    { "id": "mimica", "es": "Uno hace la mímica de cocinar un platillo y los demás adivinan cuál es.", "en": "One person mimes cooking a dish and the others guess which one it is." },
+    { "id": "vocales", "es": "Canten una canción que todos se sepan cambiando todas las vocales por la «a».", "en": "Sing a song everyone knows, swapping every vowel for \"a\"." },
+    { "id": "cadena", "es": "Palabras encadenadas: digo «mole» y tú dices una que empiece con «le».", "en": "Word chain: I say \"mole\" and you say a word that starts with its last letters." },
+    { "id": "manos", "es": "Piedra, papel o tijera, a tres caídas. Quien pierda escoge el siguiente juego.", "en": "Rock, paper, scissors, best of three. Whoever loses picks the next game." },
+    { "id": "estatuas", "es": "Bailen, y cuando alguien grite «¡estatuas!», quédense quietos. Quien se mueva, canta.", "en": "Dance, and when someone shouts \"statues!\", freeze. Whoever moves has to sing." },
+    { "id": "idiomas", "es": "Uno dice una palabra en español y el otro la dice en inglés. A ver cuántas llevan seguidas.", "en": "One says a word in Spanish and the other says it in English. See how many you get in a row." }
+  ],
+  "recuerdos": [
+    { "es": "¿A qué jugabas en el recreo?", "en": "What did you play at recess?" },
+    { "es": "¿Quién te enseñó tu juego favorito?", "en": "Who taught you your favorite game?" },
+    { "es": "¿Cuál fue el juego en el que más te reíste?", "en": "Which game made you laugh the most?" },
+    { "es": "¿A qué jugaban tus abuelos cuando eran niños?", "en": "What did your grandparents play when they were children?" },
+    { "es": "¿Qué juego de la calle te gustaría enseñarle a alguien?", "en": "Which street game would you like to teach someone?" }
+  ]
+}

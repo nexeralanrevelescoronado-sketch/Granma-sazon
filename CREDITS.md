@@ -1,0 +1,60 @@
+# Créditos y procedencia de Granma Sazón
+
+De dónde viene cada cosa de la app, quién la hizo y cuál es su estatus. **Este archivo se genera solo** (`npm run build`) desde `js/creditos.js`; no se edita a mano.
+La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Créditos y derechos». El detalle y los límites de cada revisión están en `docs/DERECHOS-Y-LICENCIAS.md`.
+
+## Personajes y dibujos
+
+| Qué | De dónde viene | Autoría | Estatus |
+|---|---|---|---|
+| Granma y el Abuelo | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Granma cocinando (16 escenas) | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Logo e íconos | Dibujo hecho con código (SVG) para la app. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Mi personaje: cuerpos, peinados, ropa tradicional e instrumentos | Dibujo hecho con código (SVG). El traje de charro, de mariachi o de china poblana es ropa tradicional, no una obra de nadie. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Disfraz: Catrina de fiesta | La dama elegante de las fiestas mexicanas, inspirada en la tradición que popularizó el grabador José Guadalupe Posada (murió en 1913); aquí es alegre, con flores, y el diseño es de Granma Sazón. | El dibujo es de Granma Sazón. | Tradición popular; el grabado que la inspiró es de dominio público. Dibujo propio: no copia ningún mural ni diseños modernos. |
+| Disfraz: Caperucita Roja | Cuento popular que escribió Charles Perrault (1697). | El dibujo es de Granma Sazón. | Personaje de dominio público (su autor murió hace más de 100 años). Dibujo propio: no copia películas ni ediciones ilustradas. |
+| Disfraz: Hansel y Gretel | Cuento popular que recogieron los hermanos Grimm (1812). | El dibujo es de Granma Sazón. | Personaje de dominio público (su autor murió hace más de 100 años). Dibujo propio: no copia películas ni ediciones ilustradas. |
+| Disfraz: Don Quijote | Novela de Miguel de Cervantes (1605). | El dibujo es de Granma Sazón. | Personaje de dominio público (su autor murió hace más de 100 años). Dibujo propio: no copia películas ni ediciones ilustradas. |
+| Disfraz: Alicia | «Alicia en el país de las maravillas», de Lewis Carroll (1865). | El dibujo es de Granma Sazón. | Personaje de dominio público (su autor murió hace más de 100 años). Dibujo propio: no copia películas ni ediciones ilustradas. |
+| Disfraz: Pinocho | «Las aventuras de Pinocho», de Carlo Collodi (1883). | El dibujo es de Granma Sazón. | Personaje de dominio público (su autor murió hace más de 100 años). Dibujo propio: no copia películas ni ediciones ilustradas. |
+| Lugar de la fiesta: El salón | Dibujo hecho con código (SVG). No representa un lugar real ni usa fotos. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Lugar de la fiesta: La plaza, de noche | Dibujo hecho con código (SVG). No representa un lugar real ni usa fotos. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Lugar de la fiesta: La feria, al atardecer | Dibujo hecho con código (SVG). No representa un lugar real ni usa fotos. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Lugar de la fiesta: El patio de Granma | Dibujo hecho con código (SVG). No representa un lugar real ni usa fotos. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Lotería de Granma: las 54 cartas | Ilustraciones generadas con inteligencia artificial a partir de descripciones propias; la del corazón la aportó el dueño de la app. | Granma Sazón (descripciones y selección). | Propias; no se parecen a ninguna baraja comercial. Pendiente: confirmar el uso comercial con los términos de la herramienta. |
+
+## Música y sonido
+
+| Qué | De dónde viene | Autoría | Estatus |
+|---|---|---|---|
+| Jarabe de la cocina | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
+| Polka del comal | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
+| Vals de la abuela | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
+| Son de la tarima | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
+| Canción del patio | Composición original de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Propia: no paga regalías. |
+| Sobre las Olas | Vals de Juventino Rosas (1888; murió en 1894). | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
+| La Golondrina | Canción de Narciso Serradell (1862; murió en 1910). | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
+| Jarabe Tapatío | Música tradicional de Jalisco, atribuida a Jesús González Rubio (murió en 1874); el arreglo es de Granma Sazón. | Arreglo y sonido: Granma Sazón. Sonido generado en el teléfono; sin grabaciones. | Dominio público (autor muerto antes de 1926). |
+| Efectos de sonido | Tonos que genera el teléfono; no hay archivos de audio. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+
+## Textos y juegos
+
+| Qué | De dónde viene | Autoría | Estatus |
+|---|---|---|---|
+| Relatos, capítulos, consejos, cotorreos y vocabulario | Escritos para la app. Los refranes son dichos populares de uso común, sin atribuir a nadie. | Granma Sazón. | Propio: creación original, no copia personajes, marcas ni obras de nadie. |
+| Recetas y su historia | Redacción propia de platillos tradicionales; lo que no está comprobado se marca como leyenda. | Granma Sazón. | Propio. La lista de ingredientes de un platillo tradicional no tiene dueño; la redacción sí es nuestra. |
+| Lotería de Granma: los versos | Inventados para la app. El juego de la lotería es tradición de todos. | Granma Sazón. | Propios; no se usan versos de barajas comerciales. |
+| Jugar juntos: invitaciones, cierres de ronda, reglas de oro y retos sin teléfono | Escritos para la app. Piedra, papel o tijera, las estatuas y las palabras encadenadas son juegos populares de siempre. | Granma Sazón. | Textos propios; los juegos son tradición popular, sin autor. |
+| Verso de la piñata («Dale, dale, dale…») | Canto tradicional mexicano. | Sin autor conocido. | Tradición oral. |
+| Biblia: Reina-Valera 1909, King James y World English Bible | Textos antiguos que se muestran sin cambios. | Sus traductores. | Dominio público. |
+
+## De terceros, con licencia abierta
+
+| Qué | De dónde viene | Autoría | Estatus |
+|---|---|---|---|
+| Oído de Granma (reconoce tu voz dentro del teléfono) | Vosk y sus modelos de voz en español e inglés. | Alpha Cephei Inc. | Licencia Apache 2.0. |
+
+## Notas
+
+- Símbolos patrios: la app no usa la Bandera ni el Escudo de México. El verde, el blanco y el rojo aparecen solo como colores de adorno.
+- No hay fotos, grabaciones ni música de otras personas. Este registro no es asesoría legal.

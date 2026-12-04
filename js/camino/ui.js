@@ -919,6 +919,7 @@ export function montarUI(contenedor, o = {}) {
           <button type="button" class="cm-btn cm-sec" data-a="mira-izq" aria-label="${esc(u('Girar a la izquierda', 'Turn left'))}"><span aria-hidden="true">⟲</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-der" aria-label="${esc(u('Girar a la derecha', 'Turn right'))}"><span aria-hidden="true">⟳</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
+          <button type="button" class="cm-btn cm-sec" data-a="mira-centrar" aria-label="${esc(u('Centrar la vista donde tienes el teléfono', 'Center the view where your phone is'))}" hidden><span aria-hidden="true">🎯</span></button>
           ${hist ? `<button type="button" class="cm-btn cm-sec" data-a="mira-hist" aria-expanded="false" aria-controls="cm-mira-hist">${esc(u('Su historia', 'Its story'))}</button>` : ''}
           ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
         </div>
@@ -979,7 +980,9 @@ export function montarUI(contenedor, o = {}) {
     const ok = await mira.V.giroscopio(si);
     if (!mira) return;
     b.setAttribute('aria-pressed', String(!!ok));
+    const bc = mira.raiz.querySelector('[data-a="mira-centrar"]'); if (bc) bc.hidden = !ok;
     if (si && !ok) anunciar(u('Este teléfono no dejó usar el movimiento. Puedes arrastrar con el dedo.', 'This phone did not allow motion. You can drag with your finger.'));
+    else if (si) anunciar(u('Listo: mueve el teléfono para mirar. Quedó centrado como lo tienes ahora, de pie, reclinado o acostado. Si cambias de postura, toca el botón de centrar.', 'Ready: move your phone to look around. It is centered the way you hold it now, standing, reclined or lying down. If you change posture, tap the center button.'));
   }
 
   function iniciarMision(m) {
@@ -1269,6 +1272,7 @@ export function montarUI(contenedor, o = {}) {
       case 'mira-izq': if (mira && mira.V) mira.V.girar(-45); break;
       case 'mira-der': if (mira && mira.V) mira.V.girar(45); break;
       case 'mira-giro': giroscopioMira(b); break;
+      case 'mira-centrar': if (mira && mira.V && mira.V.centrarGiroscopio()) anunciar(u('Vista centrada donde tienes el teléfono.', 'View centered where your phone is.')); break;
       case 'mira-hist': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true', h = mira.raiz.querySelector('#cm-mira-hist'); b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar historia', 'Hide story') : u('Su historia', 'Its story'); if (h) { h.hidden = !ab; mira.raiz.classList.toggle('cm-mira-con-hist', ab); if (ab) h.scrollTop = 0; } } break;
       case 'mira-texto': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar texto', 'Hide text') : u('Ver texto', 'Show text'); mira.raiz.classList.toggle('cm-mira-sin-texto', !ab); } break;
       case 'cerrar-previa': cerrarVistaPrevia(); break;

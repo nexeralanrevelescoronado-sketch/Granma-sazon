@@ -757,6 +757,52 @@ for (const ancho of [390, 1280]) {
   await ctx.close();
 }
 }
+console.log('\n— 20) Giroscopio: de pie, acostado, reclinado, recentrar y sin sensor (390 px, sensor simulado)');
+{
+  const snap = async (pg) => { await dormir(500); return pg.evaluate(() => [...document.querySelectorAll('.cm-mira-marca')].filter((e) => e.style.opacity === '1').map((e) => `${e.textContent}|${e.style.opacity}|${e.style.transform}`).join(';')); };
+  const enviar = async (pg, a, b, g, n = 14) => { for (let i = 0; i < n; i++) { await pg.evaluate(([x, y, z]) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: x, beta: y, gamma: z })), [a, b, g]); await dormir(45); } };
+  const abrirMira = async (nombre) => {
+    const { ctx, pg } = await abrir(390, { hash: '#/camino/guadalajara', nombre });
+    await esperarPostal(pg, 90000);
+    await pg.evaluate(() => { try { DeviceOrientationEvent.requestPermission = async () => 'granted'; } catch { /* sin API */ } }); // como un teléfono que sí deja usar el sensor
+    await pg.locator('.cm-hoja [data-a="mirar"]:not([data-id])').click(); await pg.waitForSelector('.cm-mira.cm-mira-lista', { timeout: 60000 }); await dormir(1500);
+    return { ctx, pg };
+  };
+  {
+    const { ctx, pg } = await abrirMira('20 acostado');
+    const antes = await snap(pg);
+    const bg = pg.locator('[data-a="mira-giro"]'), bc = pg.locator('[data-a="mira-centrar"]');
+    ok(await bg.isVisible(), '20. el botón 📱 está a la vista');
+    ok(!(await bc.isVisible()), '20. «Centrar» no se ve hasta encender el giroscopio');
+    // acostado en la cama, con el teléfono sobre la cara (mira al techo: beta ≈ 170)
+    const espera = bg.click(); await dormir(250); await enviar(pg, 0, 170, 0, 6); await espera; await dormir(300);
+    ok((await bg.getAttribute('aria-pressed')) === 'true', '20. acostado: el giroscopio queda encendido');
+    ok(await bc.isVisible(), '20. acostado: aparece el botón de centrar (🎯)');
+    ok((await bc.boundingBox()).height >= 43.5, '20. el botón de centrar mide ≥ 44 px');
+    ok((await snap(pg)) === antes, '20. acostado: al encender no hay salto, la vista queda centrada donde la tenías');
+    await enviar(pg, 60, 170, 0); const girada = await snap(pg);
+    ok(girada !== antes, '20. acostado: girar la cabeza gira la vista');
+    await enviar(pg, 0, 170, 0, 20); ok((await snap(pg)) === antes, '20. acostado: volver a la postura devuelve la vista');
+    await enviar(pg, 0, 150, 0, 20); const abajo = await snap(pg);
+    ok(abajo !== antes, '20. acostado: bajar el teléfono 20° baja la vista');
+    // se reclina: ahora el teléfono está a ~100° y se pide centrar
+    await enviar(pg, 0, 100, 0, 20); ok((await snap(pg)) !== antes, '20. reclinado sin centrar: la vista sigue la inclinación');
+    await bc.click(); await dormir(200); await enviar(pg, 0, 100, 0, 4);
+    ok((await snap(pg)) === antes, '20. reclinado: «Centrar» deja la vista al frente con la postura de ahora');
+    await captura(pg, 'giro-390'); ok(await sinDesborde(pg), '20. sin desborde horizontal');
+    await bg.click(); await dormir(300);
+    ok((await bg.getAttribute('aria-pressed')) === 'false' && !(await bc.isVisible()), '20. apagarlo esconde «Centrar»');
+    await ctx.close();
+  }
+  {
+    const { ctx, pg } = await abrirMira('20 sin sensor');
+    const bg = pg.locator('[data-a="mira-giro"]');
+    await bg.click(); await dormir(2200);
+    ok((await bg.getAttribute('aria-pressed')) === 'false', '20. sin lecturas del sensor: se apaga y no se queda «encendido»');
+    ok(/no dejó usar el movimiento|did not allow motion/i.test(await pg.locator('[role="status"], [aria-live]').allInnerTexts().then((t) => t.join(' '))), '20. sin sensor: avisa que se puede arrastrar con el dedo');
+    await ctx.close();
+  }
+}
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

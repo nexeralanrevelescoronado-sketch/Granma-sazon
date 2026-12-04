@@ -592,3 +592,11 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 ## Huaxtla con su precio y pirámides solo donde las hay (dic 2026)
 - **Cascada de Huaxtla:** la entrada cuesta $100 (dato del dueño); el texto, en la lista de «para visitar» y en la vista 360, dice «el costo puede variar sin previo aviso, según los propietarios». El chip sigue diciendo «Con entrada».
 - **Pirámides:** solo queda la del emblema de Yucatán (Chichén Itzá y las pirámides mayas, que sí existen). Los techos de las casas (vista 360 y emblemas) ahora son de dos aguas, las torres y la cúpula de los emblemas son conos redondeados de 8 lados, y los pinos tienen más lados (9 en la vista 360, 7 en el mapa) para leerse como árbol. Se quitó el ayudante `pir` de `emblemas.js`.
+
+## Giroscopio de «Mirar alrededor»: de pie, reclinado y acostado (dic 2026)
+- **La falla:** el visor usaba solo `alfa` (rumbo) y `beta` (inclinación) del sensor. Con el teléfono de pie (`beta` ≈ 90) `alfa` y `gamma` giran sobre el mismo eje, así que la vista saltaba o se quedaba corta; la inclinación se recortaba a ±35° y acostado o reclinado quedaba descentrada.
+- **Ahora** (`vistaDeOrientacion` en `js/camino/mirador-vista.js`): usa los tres ángulos como una rotación completa y mira «por la espalda» del teléfono, como una cámara. Cerca de la vertical (mirando al techo) el rumbo se saca de hacia dónde apunta la parte de arriba de la pantalla, sin saltos. Funciona con la pantalla de lado.
+- **Centrado:** al encender el 📱 la vista queda centrada con la postura que tiene el teléfono en ese momento (de pie, reclinado o acostado), sin salto. El botón 🎯 (aparece solo con el giroscopio encendido) vuelve a centrar si la persona cambia de postura; también se recentra al girar la pantalla.
+- **Suavizado** de ~70 ms contra el temblor de la mano; inclinación hasta ±70°.
+- **Sin sensor:** si en ~1,5 s no llega ninguna lectura (sin sensor o sin permiso) se apaga y avisa que se puede arrastrar con el dedo, en vez de quedarse «encendido» sin hacer nada.
+- Probado con el sensor simulado en `scripts/qa-camino.mjs` (sección 20) y en `test/camino-mirador.test.mjs`. Pendiente: probarlo con un teléfono real.

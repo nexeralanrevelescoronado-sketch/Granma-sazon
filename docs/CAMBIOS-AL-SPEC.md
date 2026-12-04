@@ -582,3 +582,9 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Nuevo `montana(radio, alto, color, {semilla, nieve, lados, anillos})` en `js/camino/mallas.js`:** laderas cóncavas (empinadas arriba, suaves abajo), contorno con lomos y barrancas, cumbre un poco descentrada, color que aclara con la altura y nieve opcional; determinista por semilla y de 15 a 100 caras. Probada en `test/camino-mallas.test.mjs`.
 - **Se mantiene:** la pirámide escalonada de Mérida (emblema `piramide()`) es el monumento real de ese lugar, no relieve.
 - **Cristo de las Noas:** conserva sus montañas de fondo (ahora de verdad). La historia ampliada del Cristo no se agregó: Milenio y Posta no abren desde esta sesión y Wikipedia da fechas que chocan con 1983; queda pendiente de una fuente que se pueda leer.
+
+## «Su historia» del Cristo de las Noas, con aviso de IA (dic 2026)
+- **Vista 360 de Torreón:** botón «Su historia» con la historia del Cristo (nombre, 1958, 1973, construcción, inauguración y complejo actual) en español e inglés. Dato: `paradas.torreon.historia` en `scripts/datos/camino-mirador.json` (opcional, validado en `validar-camino.mjs`).
+- **Tal cual, con aviso:** el texto lo pasó el dueño (salió de Gemini) y se puso sin cambiar datos. La app muestra arriba «Ojo: estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.» Las fuentes que pudimos leer chocan en fechas (Wikipedia en inglés dice 1973-2000; otras dicen inauguración en 1983 o 7 de abril), por eso el aviso. Si algún día se verifica, se puede quitar el aviso de esa historia.
+- **Regla permanente** (en `CLAUDE.md`): todo dato de internet o de IA sin verificar lleva ese aviso.
+- Sin voz en la historia por ahora (solo se lee «Lo que ves»).

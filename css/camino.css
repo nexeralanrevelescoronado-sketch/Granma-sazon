@@ -330,6 +330,15 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cm-mira-panel{position:relative;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));padding:12px 14px;border-radius:20px;background:var(--cm-papel);
   box-shadow:0 6px 22px rgba(74,46,27,.28);max-height:40%;overflow:auto;overscroll-behavior:contain}
 .cm-mira-que{margin:0 0 10px}
+.cm-mira-con-hist .cm-mira-panel{display:flex;flex-direction:column;max-height:64%;overflow:hidden}
+.cm-mira-con-hist .cm-mira-que{display:none}
+.cm-mira-con-hist .cm-mira-hist{flex:1 1 auto;min-height:0;max-height:none}
+.cm-mira-con-hist .cm-mira-acc,.cm-mira-con-hist .cm-mira-nota{flex:none}
+.cm-mira-hist{margin:0 0 10px;overflow-y:auto;overscroll-behavior:contain;font-size:.84rem;line-height:1.4;padding-right:4px}
+.cm-mira-hist[hidden]{display:none}
+.cm-mira-hist ul{margin:6px 0 0;padding-left:18px}.cm-mira-hist li{margin:0 0 6px}
+.cm-mira-hist-intro{margin:0;font-weight:600}
+.cm-mira-aviso{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fff3d6;color:#5b3b10;font-size:.8rem;line-height:1.35}
 .cm-mira-que .cm-l1{font-size:1rem;line-height:1.35}
 .cm-mira-que .cm-l2{font-size:.84rem;line-height:1.35}
 .cm-mira-sin-texto .cm-mira-que,.cm-mira-sin-texto .cm-mira-nota-mas{display:none}

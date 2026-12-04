@@ -118,6 +118,10 @@ export function validarMirador(m, ids) {
   for (const [id, v] of Object.entries(m.paradas)) {
     if (!ids.includes(id)) e.push(`mirador: parada desconocida «${id}»`);
     if (!txt(v.que, 220)) e.push(`mirador ${id}: «que» necesita es y en (≤ 220)`);
+    if (v.historia !== undefined) { // opcional: historia del lugar (dato del dueño; la app la rotula «sacado de internet / IA, puede tener errores»)
+      const h = v.historia;
+      if (!h || !txt(h.intro, 260) || !Array.isArray(h.items) || h.items.length < 1 || h.items.length > 8 || !h.items.every((x) => x && txt(x.t, 60) && txt(x.x, 420))) e.push(`mirador ${id}: «historia» necesita intro (≤ 260) y de 1 a 8 renglones con t (≤ 60) y x (≤ 420) en es y en`);
+    }
     for (const q of v.puntos || []) {
       const d = `mirador ${id}/${q.id}`;
       if (!/^[a-z0-9-]{3,40}$/.test(q.id || '') || vistos.has(q.id) || ids.includes(q.id)) e.push(`${d}: id inválido o repetido`);
@@ -153,7 +157,7 @@ export function armarCamino(dir = join(R, 'scripts/datos/camino'), dirDestinos =
   const mirador = existsSync(archivoMirador) ? JSON.parse(readFileSync(archivoMirador, 'utf8')) : null;
   if (mirador) errores = errores.concat(validarMirador(mirador, ids));
   if (errores.length) { const x = new Error('Contenido del camino con errores:\n  ' + errores.join('\n  ')); x.errores = errores; throw x; }
-  const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
+  const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.historia ? { historia: m.historia } : {}), ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
   const unir = (b, c, extra) => ({ ...b, ...extra, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar, ...vista(b.id) });
   const principales = catalogo?.principales || {};
   const paradas = ctx.base.paradas.map((b) => unir(b, ruta.contenido.find((x) => x.id === b.id), { nivel: 'ruta', ...(principales[b.id] ? { zona: principales[b.id].zona, intereses: principales[b.id].intereses } : {}) }))

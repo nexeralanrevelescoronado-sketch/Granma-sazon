@@ -42,6 +42,74 @@
       "que": {
         "es": "El Cristo de las Noas, de unos 22 metros, en el Cerro de las Noas, en Torreón, Coahuila. Se inauguró en 1983. El cerro lleva el nombre de una planta de la región, la noa.",
         "en": "The Cristo de las Noas, about 22 meters tall, on Cerro de las Noas in Torreón, Coahuila. It was inaugurated in 1983. The hill is named after a plant of the region, the noa."
+      },
+      "historia": {
+        "intro": {
+          "es": "La historia del Cristo de las Noas es el resultado de casi tres décadas de esfuerzo comunitario en Torreón.",
+          "en": "The story of the Cristo de las Noas is the result of almost three decades of community effort in Torreón."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "El origen del nombre",
+              "en": "Where the name comes from"
+            },
+            "x": {
+              "es": "El cerro debe su nombre a la noa, una especie de agave silvestre que crecía en abundancia en sus laderas.",
+              "en": "The hill gets its name from the noa, a kind of wild agave that grew abundantly on its slopes."
+            }
+          },
+          {
+            "t": {
+              "es": "1958 – El primer monumento",
+              "en": "1958 – The first monument"
+            },
+            "x": {
+              "es": "El presbítero Manuel Herrera Reynoso impulsó la colocación de una primera escultura pequeña en la cima. Sin embargo, los fuertes vientos y el clima extremo de la región terminaron por deteriorarla.",
+              "en": "Father Manuel Herrera Reynoso pushed for a first small sculpture to be placed on the summit. However, the strong winds and the region's extreme weather ended up wearing it down."
+            }
+          },
+          {
+            "t": {
+              "es": "1973 – El proyecto monumental",
+              "en": "1973 – The monumental project"
+            },
+            "x": {
+              "es": "El sacerdote José Rodríguez Tenorio retomó la idea con una visión más ambiciosa: construir una estatua gigante que simbolizara protección sobre la Comarca Lagunera y convirtiera el cerro en un punto de encuentro religioso y turístico.",
+              "en": "Priest José Rodríguez Tenorio took up the idea again with a more ambitious vision: to build a giant statue that would symbolize protection over the Comarca Lagunera and turn the hill into a religious and tourist meeting point."
+            }
+          },
+          {
+            "t": {
+              "es": "La construcción (1973–1983)",
+              "en": "The construction (1973–1983)"
+            },
+            "x": {
+              "es": "El diseño fue encomendado al escultor saltillense Vladimir Alvarado. La obra se levantó con 579 toneladas de hormigón armado hasta alcanzar 21.85 metros de altura, financiada en gran parte mediante colectas, rifas y donaciones de los propios habitantes de Torreón.",
+              "en": "The design was entrusted to Saltillo sculptor Vladimir Alvarado. The work was built with 579 tons of reinforced concrete up to a height of 21.85 meters, funded largely through collections, raffles and donations from the people of Torreón themselves."
+            }
+          },
+          {
+            "t": {
+              "es": "1 de abril de 1983 – La inauguración",
+              "en": "April 1, 1983 – The inauguration"
+            },
+            "x": {
+              "es": "Tras diez años de trabajo, el monumento fue inaugurado oficialmente durante el Viernes Santo.",
+              "en": "After ten years of work, the monument was officially inaugurated on Good Friday."
+            }
+          },
+          {
+            "t": {
+              "es": "El complejo actual",
+              "en": "The site today"
+            },
+            "x": {
+              "es": "Con el tiempo, el sitio creció alrededor de la estatua con la construcción del santuario, réplicas de lugares de Tierra Santa y, en 2017, la inauguración del Teleférico de Torreón, que conecta el centro de la ciudad con la cima del cerro.",
+              "en": "Over time, the site grew around the statue with the building of the sanctuary, replicas of Holy Land places and, in 2017, the opening of the Torreón Cable Car, which connects the city center with the top of the hill."
+            }
+          }
+        ]
       }
     },
     "monterrey": {

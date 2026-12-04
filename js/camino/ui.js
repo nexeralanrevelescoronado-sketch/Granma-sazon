@@ -919,8 +919,13 @@ export function montarUI(contenedor, o = {}) {
           <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
           ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
         </div>
-        <p class="cm-mira-nota">${esc(u('Imagen ilustrativa, dibujada con código. Arrastra para mirar alrededor. Los km son en línea recta.', 'Illustration drawn with code. Drag to look around. Distances are as the crow flies.'))}</p>
+        <p class="cm-mira-nota"><b>${esc(u('Imagen ilustrativa', 'Illustrative image'))}</b><span class="cm-mira-nota-mas">${esc(u('. Dibujada con código. Arrastra para mirar alrededor. Los km son en línea recta.', '. Drawn with code. Drag to look around. Distances are as the crow flies.'))}</span></p>
       </div>`;
+    // en celular abre con el texto plegado (la escena se ve completa; «Ver texto» y «Escuchar» siguen a la mano); el rótulo «Imagen ilustrativa» nunca se oculta
+    if (texto && win.matchMedia && win.matchMedia('(max-width:759px)').matches) {
+      raiz.classList.add('cm-mira-sin-texto');
+      const bt = raiz.querySelector('[data-a="mira-texto"]'); bt.setAttribute('aria-expanded', 'false'); bt.textContent = u('Ver texto', 'Show text');
+    }
     mira = { raiz, V: null, opener: doc.activeElement, historia: false, texto };
     hojas.append(raiz);
     raiz.addEventListener('keydown', trampaMira);

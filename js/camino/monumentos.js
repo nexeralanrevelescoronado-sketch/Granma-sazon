@@ -164,6 +164,7 @@ function angel() {
   return {
     piezas: [{ malla: unir([suelo, base, sentadas, columna, victoria]), programa: 'solido' }],
     moviles: [vuelo(14, 22, 0.25, 0), vuelo(18, 30, -0.2, 2)], alto: y0 + 7, radio: 12, distancia: 46, tipo: 'glorieta',
+    sol: { rumbo: 12, alto: 26 }, // el sol detrás y un poco a la derecha: el oro de la Victoria brilla contra el cielo
     nombre: { es: 'El Ángel de la Independencia', en: 'The Angel of Independence' },
   };
 }
@@ -196,6 +197,7 @@ function cristoNoas() {
     piezas: [{ malla: unir([plaza, cristo]), programa: 'solido' }],
     moviles: [movil(ave, (t, p) => { const a = t * 0.18; p.x = 20 * c(a); p.z = 20 * s(a); p.y = 26 + 1.5 * s(t * 0.9); p.ry = -a - PI / 2; })],
     alto: y0 + 17.4, radio: 8, distancia: 30, tipo: 'cerro',
+    sol: { rumbo: -14, alto: 24 }, // el sol detrás y un poco a la izquierda, sin tapar el brazo derecho
     nombre: { es: 'El Cristo de las Noas', en: 'The Christ of Las Noas' },
   };
 }

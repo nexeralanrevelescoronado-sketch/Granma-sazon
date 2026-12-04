@@ -22,7 +22,14 @@ test('la ruta de Granma: 20 paradas en orden, todas con su contenido', () => {
   assert.equal(camino.fmt, 2);
   assert.equal(camino.ruta.length, 20);
   assert.deepEqual(ruta.map((p) => p.id).sort(), [...camino.ruta].sort());
-  for (const p of ruta) { assert.equal(p.comer.length, 3, p.id); assert.equal(p.palabras.length, 3, p.id); assert.equal(p.visitar.length, 3, p.id); }
+  for (const p of ruta) { assert.equal(p.comer.length, 3, p.id); assert.equal(p.palabras.length, 3, p.id); assert.ok(p.visitar.length === 3 || (p.id === 'guadalajara' && p.visitar.length === 4), `${p.id}: 3 lugares para visitar (Guadalajara 4, con la Cascada de Huaxtla)`); }
+});
+
+test('Guadalajara lista 4 lugares para visitar: la Cascada de Huaxtla va con su chip de entrada y sin precio', () => {
+  const g = ruta.find((p) => p.id === 'guadalajara'), h = g.visitar.find((v) => v.id === 'cascada-de-huaxtla');
+  assert.equal(g.visitar.length, 4);
+  assert.ok(h && h.entrada === true && h.tipo === 'cascada');
+  assert.ok(!/\$|peso|mxn|\d{2,}/i.test(`${h.desc.es} ${h.desc.en}`), 'no se escribe un precio (cambia con el tiempo)');
 });
 
 test('destinos: de 44 a 48, ids únicos y sin repetir la ruta; Mazamitla está con su contenido completo', () => {

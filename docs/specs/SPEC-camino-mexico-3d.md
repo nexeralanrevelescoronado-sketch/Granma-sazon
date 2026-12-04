@@ -387,7 +387,8 @@ coordenada confiable, y no se pone el año del Cristo de las Noas porque las fue
 
 **Km.** «Cerca de aquí» en la postal (3 lugares: «a ~210 km al suroeste») y los letreros de la vista 360 dicen km **en línea recta**,
 no por carretera; la lista de destinos lo aclara junto al conteo. Los lugares para visitar dentro de cada parada todavía no traen
-coordenadas verificadas: sus km quedan pendientes.
+coordenadas verificadas: sus km quedan pendientes. Cada parada lista 3 lugares para visitar; **Guadalajara lista 4** (el dueño pidió sumar la
+Cascada de Huaxtla, con su chip «Con entrada (se paga)» y sin precio, porque cambia con el tiempo).
 
 **Movimiento y accesibilidad.** Solo se mueve solo el ambiente (agua, nubes, chorros, la caída de agua), como en el mapa. Con «reducir
 movimiento» nada se mueve solo y el lienzo solo se redibuja al girar; con la pestaña oculta no se dibuja. La vista entra con un fundido de

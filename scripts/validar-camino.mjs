@@ -72,7 +72,7 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
     }
     if (Array.isArray(p.palabras) && p.palabras.filter((x) => x.alcance === 'local' || x.alcance === 'regional').length < 2) a('palabras: lo ideal es que al menos 2 sean propias de la región (alcance local o regional)');
     // visitar
-    if (!Array.isArray(p.visitar) || p.visitar.length !== 3) e('visitar: exactamente 3 lugares NATURALES (cascada, barranca, playa, bosque, laguna, volcán…) en este estado o muy cerca');
+    if (!Array.isArray(p.visitar) || p.visitar.length < 3 || p.visitar.length > 4) e('visitar: 3 lugares NATURALES (cascada, barranca, playa, bosque, laguna, volcán…) en este estado o muy cerca (4 solo si el dueño pidió sumar uno)');
     else for (const [i, v] of p.visitar.entries()) {
       const w = `visitar[${i}]`;
       if (faltaTexto(v, 'id', 40, 3) || !/^[a-z0-9-]+$/.test(v.id)) e(`${w}.id: texto corto en minúsculas con guiones`);

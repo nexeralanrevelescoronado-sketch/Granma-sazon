@@ -151,6 +151,17 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
   assert.equal(armarMirador({ parada: cdmx, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wc.x, wc.z)), punto: null }).sol, null);
 });
 
+test('Huaxtla: vista extra con la coordenada del dueño, al norte de Guadalajara y con su escena de cascada', () => {
+  const gdl = porId.get('guadalajara'), hx = gdl.mirador.puntos.find((q) => q.id === 'cascada-de-huaxtla');
+  assert.ok(hx, 'Guadalajara trae la Cascada de Huaxtla');
+  assert.equal(hx.escena, 'cascada');
+  assert.equal(hx.lat, 20.936477); assert.equal(hx.lon, -103.396177);
+  assert.ok(hx.nombre.es && hx.nombre.en && hx.desc.es && hx.desc.en);
+  const km = distanciaKm(gdl, hx), r = rumboEntre(gdl, hx);
+  assert.ok(km > 20 && km < 40, `Huaxtla a ${km.toFixed(1)} km de Guadalajara`);
+  assert.ok(r > 330 || r < 20, `queda al norte (${r.toFixed(0)}°)`);
+});
+
 test('dirección del sol: rumbo y altura a un vector unitario que apunta hacia arriba', () => {
   const n = direccionSol({ rumbo: 0, alto: 20 });
   assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-9 && n[1] > 0 && n[2] < 0 && Math.abs(n[0]) < 1e-9, 'rumbo 0 = norte = −z');

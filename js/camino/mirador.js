@@ -316,24 +316,34 @@ function ladera(frente, rnd) {
   piezas.push(pon(cilindro(560, 560, 1, 28, '#c4b48a'), cx, -56, cz));
   return unir(piezas);
 }
-/** La cascada: una pared de roca al frente con la caída de agua, su poza y rocas. */
+/** La cascada: una pared de roca en peldaños con la caída de agua en una muesca, espuma al pie, su poza y rocas. */
 function cascada(frente, rnd) {
   const giro = -frente * RAD, [x, z] = haciaRumbo(frente, 42);
-  const roca = unir([
-    pon(caja(70, 32, 14, '#8f7a64'), 0, 0, 0), pon(caja(40, 10, 16, '#a48c72'), -12, 32, 2), pon(caja(30, 6, 12, '#7f6b56'), 16, 32, 0),
-    ...Array.from({ length: 10 }, (_, k) => pon(esfera(2 + rnd() * 3, 2, 6, ['#8a8d8f', '#9a8d84', '#7f8f84'][k % 3]), -22 + k * 5, 0, 12 + rnd() * 8, { e: [1.3, 0.7, 1.1] })),
-    pon(esfera(18, 2, 7, '#4f8a55'), -26, 36, 4, { e: [1.4, 0.6, 1] }), pon(esfera(16, 2, 7, '#5a9a5f'), 26, 34, 2, { e: [1.3, 0.6, 1] }),
-  ]);
-  const caida = pon(caja(8, 32, 1.2, '#dff4fb'), 0, 0, 7.6);
-  const poza = pon(cilindro(16, 16, 0.05, 24, '#3fb3c6'), 0, 0.05, 20);
+  const tierra = ['#8f7a64', '#9a8470', '#85705b'], verde = ['#4f8a55', '#5a9a5f', '#468050'];
+  const partes = [];
+  for (let i = -4; i <= 4; i++) {
+    const h = i === 0 ? 27 : 29 + rnd() * 9, cx = i * 9;
+    partes.push(pon(caja(9, h, 14, tierra[(i + 4) % 3]), cx, 0, 0));
+    if (i !== 0) for (const y of [6 + rnd() * 2, 13 + rnd() * 2, 21 + rnd() * 2]) if (y < h - 1) partes.push(pon(caja(9.1, 0.6, 0.3, '#6f5d4b'), cx, y, 7.1)); // vetas de la roca
+    partes.push(pon(esfera(4 + rnd() * 2.5, 2, 6, verde[(i + 4) % 3]), cx + (rnd() - 0.5) * 4, h + 0.4, rnd() * 3, { e: [1.5, 0.55, 1.1] })); // la vegetación de arriba
+  }
+  partes.push(pon(caja(34, 5, 10, '#7f6b56'), 0, 27, -3)); // el escalón de arriba, de donde llega el agua
+  for (let k = 0; k < 10; k++) partes.push(pon(esfera(2 + rnd() * 3, 2, 6, ['#8a8d8f', '#9a8d84', '#7f8f84'][k % 3]), -22 + k * 5, 0, 12 + rnd() * 8, { e: [1.3, 0.7, 1.1] })); // rocas en la orilla
+  for (let k = 0; k < 6; k++) partes.push(pon(esfera(1.4 + rnd() * 0.6, 2, 6, '#ffffff'), -3.2 + k * 1.3, 0.2, 9.4 + rnd() * 0.8, { e: [1.6, 0.55, 1.2] })); // la espuma al pie
+  const roca = unir(partes);
+  const caida = pon(caja(6, 27.5, 0.8, '#e6f6fb'), 0, 0, 7.2);
+  const poza = pon(cilindro(15, 15, 0.05, 28, '#3fb3c6'), 0, 0.05, 20);
   const M = m4.componer({ t: [x, 0, z], ry: giro });
   const piezas = [
-    { malla: transformar(roca, M), programa: 'solido' }, { malla: transformar(caida, M), programa: 'solido' }, { malla: transformar(poza, M), programa: 'agua' },
+    { malla: transformar(roca, M), programa: 'solido' }, { malla: transformar(poza, M), programa: 'agua' },
   ];
-  const tira = caja(1.6, 6, 1.3, '#ffffff'), moviles = [];
-  for (let k = 0; k < 4; k++) {
-    const buf = new Float32Array(16), local = new Float32Array(16), dx = -2.6 + k * 1.7;
-    moviles.push({ malla: tira, anima: (t) => { const f = ((t * 0.45 + k * 0.27) % 1); m4.componer({ t: [dx, 26 * (1 - f), 8.3], e: [1, 0.6 + 0.4 * Math.sin(PI * f), 1] }, local); return m4.multiplicar(M, local, buf); } });
+  // hilos de agua que bajan por la caída: finos y algo transparentes, para que el agua se vea correr
+  const velo = transformar(caida, M), fijo = new Float32Array(16); fijo[0] = fijo[5] = fijo[10] = fijo[15] = 1;
+  const moviles = [{ alfa: 0.92, tinte: [1.45, 1.5, 1.55], malla: velo, anima: () => fijo }]; // el agua que cae, clara como si la luz la atravesara
+  const tira = caja(0.7, 6, 0.9, '#ffffff');
+  for (let k = 0; k < 7; k++) {
+    const buf = new Float32Array(16), local = new Float32Array(16), dx = -2.4 + k * 0.8;
+    moviles.push({ alfa: 0.7, tinte: [1.5, 1.55, 1.6], malla: tira, anima: (t) => { const f = ((t * 0.5 + k * 0.23) % 1); m4.componer({ t: [dx, 27 * (1 - f), 7.9], e: [1, 0.7 + 0.5 * Math.sin(PI * f), 1] }, local); return m4.multiplicar(M, local, buf); } });
   }
   return { piezas, moviles };
 }

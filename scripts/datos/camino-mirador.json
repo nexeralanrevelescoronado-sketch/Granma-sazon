@@ -82,6 +82,21 @@
           "lat": 20.71,
           "lon": -103.27,
           "fuente": "https://en.wikipedia.org/wiki/Barranca_de_Huentit%C3%A1n"
+        },
+        {
+          "id": "cascada-de-huaxtla",
+          "nombre": {
+            "es": "Cascada de Huaxtla",
+            "en": "Huaxtla Waterfall"
+          },
+          "desc": {
+            "es": "Una cascada en el municipio de Zapopan, al norte de Guadalajara; se llega por el Camino a Huaxtla, donde está la zona de acceso y ecoturismo.",
+            "en": "A waterfall in the municipality of Zapopan, north of Guadalajara; you get there along the Camino a Huaxtla, where the access and ecotourism area is."
+          },
+          "escena": "cascada",
+          "lat": 20.936477,
+          "lon": -103.396177,
+          "fuente": "https://www.google.com/maps?q=20.936477,-103.396177"
         }
       ]
     },

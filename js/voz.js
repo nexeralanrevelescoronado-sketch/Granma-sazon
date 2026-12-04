@@ -12,7 +12,7 @@ export const PERFIL = {
 // para que dé tiempo de repetir cada una (lo pidió el dueño, nov 2026).
 export const LENTA = 0.27;      // un poco más lento que antes (0.31): Granma queda en 0.23 y el Abuelo en 0.21
 export const PISO_LENTA = 0.2;   // por debajo de esto las voces de los teléfonos ya se entrecortan
-export const PAUSA_LENTA = 2000; // ms de silencio entre una palabra y la siguiente
+export const PAUSA_LENTA = 1000; // ms de silencio entre una palabra y la siguiente (eran 2000: el dueño pidió 1 segundo más rápido, dic 2026)
 /** Las palabras de una frase, como se dicen en el modo perezoso (la puntuación se queda pegada a su palabra). Pura. */
 export const palabrasLentas = (t) => String(t || '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 let serie = 0;                   // cambia cada vez que se calla la voz: así una serie de palabras sabe que debe parar
@@ -90,7 +90,7 @@ export async function decirPreferido(versiones, quien, opciones) {
 async function decirSintetica(texto, idioma, quien, lenta = false) {
   const pals = lenta ? palabrasLentas(texto) : [];
   if (pals.length < 2) return decirUna(texto, idioma, quien, lenta);
-  // Modo perezoso: una palabra, pausa de 2 s, la siguiente… Si se toca otra bocina o se cambia de pantalla, se detiene.
+  // Modo perezoso: una palabra, pausa de 1 s (PAUSA_LENTA), la siguiente… Si se toca otra bocina o se cambia de pantalla, se detiene.
   if (!vozDisponible()) return false;
   cancelarVoz(); const mia = serie; let sono = false;
   for (let i = 0; i < pals.length; i++) {

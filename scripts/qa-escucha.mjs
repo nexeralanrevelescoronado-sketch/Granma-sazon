@@ -33,8 +33,8 @@ for (const ancho of [360, 390, 1280]) {
   const pg = await abrir('en', { ancho }); await pg.waitForSelector('.nav a');
   const nav = await pg.evaluate(() => [...document.querySelectorAll('.nav a')].map((a) => { const r = a.getBoundingClientRect(), s = a.querySelector('span'); return { t: a.textContent.trim(), w: r.width, h: r.height, corta: s.scrollWidth > a.clientWidth + 1 }; }));
   const i = nav.findIndex((x) => x.t === 'Hablar');
-  ok(nav.length === 7 && i === 5 && nav[6].t === 'Biblia', `${ancho}px: 7 botones y Hablar va justo antes de Biblia`);
-  ok(nav.every((x) => x.w >= 44 && x.h >= 44 && !x.corta), `${ancho}px: cada botón mide ≥ 44 px y su texto no se corta (${nav.map((x) => Math.round(x.w)).join(', ')})`);
+  ok(nav.length === 8 && i === 6 && nav[7].t === 'Biblia', `${ancho}px: 8 botones y Hablar va justo antes de Biblia`);
+  ok(nav.every((x) => x.w >= 44 && x.h >= 44 && !x.corta), `${ancho}px: cada botón mide ≥ 44 px y su texto no se corta (${nav.map((x) => Math.round(x.w)).join(', ')}${nav.some((x) => x.corta) ? ' · se corta: ' + nav.filter((x) => x.corta).map((x) => x.t).join(', ') : ''})`);
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${ancho}px: sin desborde horizontal`);
   if (ancho === 390) await pg.screenshot({ path: join(CAPT, '40-nav-hablar.png') });
   await pg.context().close();
@@ -50,7 +50,7 @@ await pg.locator('[data-voz="0"]').click(); await pg.waitForTimeout(120); const 
 let v = await voces(pg); const normal = v[nAntes - 1], lentas = v.slice(nAntes), pals = cap.relato.en[0].split(/\s+/);
 ok(normal.texto === cap.relato.en[0] && lentas.length >= 2 && lentas[0].texto === pals[0] && lentas[1].texto === pals[1], `el 🦥 la dice palabra por palabra: «${lentas[0]?.texto}», «${lentas[1]?.texto}»…`);
 const hueco = lentas[1].ini - lentas[0].fin;
-ok(hueco >= 1950 && hueco <= 2300, `entre palabra y palabra espera 2 s (${(hueco / 1000).toFixed(2)} s)`);
+ok(hueco >= 950 && hueco <= 1300, `entre palabra y palabra espera 1 s (${(hueco / 1000).toFixed(2)} s)`);
 ok(Math.abs(normal.rate - 0.84) < 0.01 && lentas.every((x) => x.rate <= normal.rate * 0.28 && x.rate >= 0.2), `normal a ${normal.rate.toFixed(2)} y despacio a ${lentas[0].rate.toFixed(2)} (un poco más lento que antes, 0.26)`);
 await pg.locator('[data-voz="0"]').click(); await pg.waitForTimeout(120); v = await voces(pg); const nAhora = v.length;
 ok(Math.abs(v.at(-1).rate - 0.84) < 0.01, 'después del 🦥, la bocina normal vuelve a su velocidad');

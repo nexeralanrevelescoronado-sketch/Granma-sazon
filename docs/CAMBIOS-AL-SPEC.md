@@ -206,6 +206,7 @@ Pedido y aprobado por el dueño («si quiero darle con Google me late»). Es **o
 - **Arreglo** (`js/oido-propio.js`, `js/ejercicios.js`): el toque abre el audio al instante (`audioDelToque`); ningún paso espera para siempre (micrófono 10 s, audio 1.5 s, grabadora 1.5 s y un reloj de respaldo); si el audio no despierta, dice «No se abrió el micrófono. Tócalo otra vez.»; un toque mientras prepara cancela, y nunca queda más de un micrófono abierto.
 - **Prueba:** `scripts/qa-oido-propio.mjs` sección 4 imita a Android (el audio solo despierta dentro del toque): tocar, pausar y volver a tocar tres veces, y dos toques seguidos. Con el código anterior fallan las 11 revisiones; con el arreglo pasan.
 - **Modo perezoso:** ahora dice la frase **palabra por palabra**, con **2 segundos** entre una y otra para que dé tiempo de repetirla, y un poco más lento (velocidad 0.27 en vez de 0.31: Granma 0.23, el Abuelo 0.21; el piso sigue en 0.2 porque más abajo las voces se entrecortan). Si se toca otra bocina o se cambia de pantalla, se calla. Las grabaciones reales (cuando existan) no se pueden partir por palabra: van completas, un poco más lentas (0.35).
+- **Modo perezoso 1 segundo más rápido (pedido del dueño, dic 2026):** la pausa entre palabra y palabra bajó de 2 segundos a **1 segundo** (`PAUSA_LENTA` en `js/voz.js`). Es un solo valor, así que cambia en todos los lugares donde hay perezoso. La velocidad de cada palabra no cambió.
 
 ## Recetas por región, con su historia (fase 1, 27 nov)
 

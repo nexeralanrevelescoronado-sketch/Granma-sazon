@@ -498,7 +498,7 @@ test('hablar y escuchar: sección propia, bocina lenta, parejas con voz, turnos 
   assert.ok(/usarVidas: false/.test(leer('js/vistas/hablar.js')), 'practicar aquí no gasta energía');
   // 2) bocina lenta junto a cada bocina, y voces pausadas
   const { PERFIL, LENTA, PISO_LENTA, PAUSA_LENTA, palabrasLentas } = await import('../js/voz.js');
-  assert.equal(PAUSA_LENTA, 2000, 'modo perezoso: 2 segundos entre palabra y palabra');
+  assert.equal(PAUSA_LENTA, 1000, 'modo perezoso: 1 segundo entre palabra y palabra (antes 2; el dueño pidió 1 segundo más rápido)');
   assert.deepEqual(palabrasLentas('Mija, ven — siéntate aquí.'), ['Mija,', 'ven', 'siéntate', 'aquí.'], 'palabra por palabra, sin decir los guiones sueltos');
   assert.ok(PERFIL.granma.rate <= 0.85 && PERFIL.abuelo.rate <= 0.78, 'voz normal pausada');
   assert.ok(LENTA < 0.31 && PERFIL.granma.rate * LENTA <= 0.235 && PERFIL.abuelo.rate * LENTA >= PISO_LENTA && PISO_LENTA >= 0.2, 'modo perezoso: un poco más lento que antes (0.31), sin bajar del piso en que la voz se entrecorta');

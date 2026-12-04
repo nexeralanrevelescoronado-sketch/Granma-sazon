@@ -116,6 +116,8 @@
       },
       {
         "id": "laguna-de-terminos",
+        "lat": 18.6586,
+        "lon": -91.5596,
         "nombre": {
           "es": "Laguna de Términos",
           "en": "Laguna de Términos"
@@ -129,6 +131,8 @@
       },
       {
         "id": "reserva-biosfera-calakmul",
+        "lat": 18.1059,
+        "lon": -89.8102,
         "nombre": {
           "es": "Reserva de la Biosfera Calakmul",
           "en": "Calakmul Biosphere Reserve"
@@ -246,6 +250,8 @@
     "visitar": [
       {
         "id": "reserva-biosfera-ria-celestun",
+        "lat": 20.9265,
+        "lon": -90.3184,
         "nombre": {
           "es": "Reserva de la Biosfera Ría Celestún",
           "en": "Ría Celestún Biosphere Reserve"
@@ -259,6 +265,8 @@
       },
       {
         "id": "playa-de-celestun",
+        "lat": 20.8611,
+        "lon": -90.401,
         "nombre": {
           "es": "Playa de Celestún",
           "en": "Celestún Beach"
@@ -272,6 +280,8 @@
       },
       {
         "id": "tunel-de-manglar-celestun",
+        "lat": 20.8818,
+        "lon": -90.3541,
         "nombre": {
           "es": "Túnel de manglar de Celestún",
           "en": "Celestún mangrove tunnel"
@@ -389,6 +399,8 @@
     "visitar": [
       {
         "id": "cenotes-de-cuzama",
+        "lat": 20.7232,
+        "lon": -89.3195,
         "nombre": {
           "es": "Cenotes de Cuzamá",
           "en": "Cuzamá Cenotes"
@@ -402,6 +414,8 @@
       },
       {
         "id": "reserva-biosfera-ria-lagartos",
+        "lat": 21.6001,
+        "lon": -88.1577,
         "nombre": {
           "es": "Reserva de la Biosfera Ría Lagartos",
           "en": "Ría Lagartos Biosphere Reserve"
@@ -415,6 +429,8 @@
       },
       {
         "id": "playa-de-sisal",
+        "lat": 21.1653,
+        "lon": -90.0402,
         "nombre": {
           "es": "Playa de Sisal",
           "en": "Sisal Beach"
@@ -532,6 +548,8 @@
     "visitar": [
       {
         "id": "cenote-zaci",
+        "lat": 20.6916,
+        "lon": -88.1973,
         "nombre": {
           "es": "Cenote Zací",
           "en": "Cenote Zací"
@@ -545,6 +563,8 @@
       },
       {
         "id": "cenote-ik-kil",
+        "lat": 20.661,
+        "lon": -88.5505,
         "nombre": {
           "es": "Cenote Ik Kil",
           "en": "Ik Kil Cenote"
@@ -559,6 +579,8 @@
       },
       {
         "id": "cenote-xkeken-dzitnup",
+        "lat": 20.6608,
+        "lon": -88.2427,
         "nombre": {
           "es": "Cenote Xkeken (Dzitnup)",
           "en": "Xkeken Cenote (Dzitnup)"
@@ -677,6 +699,8 @@
     "visitar": [
       {
         "id": "reserva-biosfera-sian-kaan",
+        "lat": 19.851,
+        "lon": -87.6393,
         "nombre": {
           "es": "Reserva de la Biosfera Sian Ka'an",
           "en": "Sian Ka'an Biosphere Reserve"
@@ -690,6 +714,8 @@
       },
       {
         "id": "gran-cenote",
+        "lat": 20.2466,
+        "lon": -87.4642,
         "nombre": {
           "es": "Gran Cenote",
           "en": "Gran Cenote"
@@ -704,6 +730,8 @@
       },
       {
         "id": "playa-paraiso",
+        "lat": 20.2017,
+        "lon": -87.4335,
         "nombre": {
           "es": "Playa Paraíso",
           "en": "Playa Paraíso"
@@ -821,6 +849,8 @@
     "visitar": [
       {
         "id": "parque-nacional-costa-occidental",
+        "lat": 21.2366,
+        "lon": -86.7346,
         "nombre": {
           "es": "Parque Nacional Costa Occidental de Isla Mujeres",
           "en": "Isla Mujeres West Coast National Park"
@@ -834,6 +864,8 @@
       },
       {
         "id": "laguna-nichupte",
+        "lat": 21.1718,
+        "lon": -86.8763,
         "nombre": {
           "es": "Laguna Nichupté",
           "en": "Nichupté Lagoon"
@@ -847,6 +879,8 @@
       },
       {
         "id": "isla-contoy",
+        "lat": 21.1602,
+        "lon": -86.8436,
         "nombre": {
           "es": "Isla Contoy",
           "en": "Contoy Island"

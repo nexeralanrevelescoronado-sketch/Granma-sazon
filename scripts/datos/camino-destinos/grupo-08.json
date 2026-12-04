@@ -103,6 +103,8 @@
     "visitar": [
       {
         "id": "laguna-de-tres-palos",
+        "lat": 16.8477,
+        "lon": -99.8153,
         "nombre": {
           "es": "Laguna de Tres Palos",
           "en": "Tres Palos Lagoon"
@@ -116,6 +118,8 @@
       },
       {
         "id": "laguna-de-coyuca",
+        "lat": 16.8877,
+        "lon": -99.8227,
         "nombre": {
           "es": "Laguna de Coyuca",
           "en": "Coyuca Lagoon"
@@ -129,6 +133,8 @@
       },
       {
         "id": "playa-caleta-acapulco",
+        "lat": 16.8738,
+        "lon": -99.8767,
         "nombre": {
           "es": "Playa Caleta",
           "en": "Caleta Beach"
@@ -246,6 +252,8 @@
     "visitar": [
       {
         "id": "grutas-de-cacahuamilpa",
+        "lat": 18.6697,
+        "lon": -99.5099,
         "nombre": {
           "es": "Grutas de Cacahuamilpa",
           "en": "Cacahuamilpa Caves"
@@ -272,6 +280,8 @@
       },
       {
         "id": "parque-nacional-grutas-de-cacahuamilpa",
+        "lat": 18.6697,
+        "lon": -99.5099,
         "nombre": {
           "es": "Parque Nacional Grutas de Cacahuamilpa",
           "en": "Grutas de Cacahuamilpa National Park"
@@ -389,6 +399,8 @@
     "visitar": [
       {
         "id": "playa-carrizalillo",
+        "lat": 15.8598,
+        "lon": -97.0787,
         "nombre": {
           "es": "Playa Carrizalillo",
           "en": "Carrizalillo Beach"
@@ -402,6 +414,8 @@
       },
       {
         "id": "laguna-de-manialtepec",
+        "lat": 15.9465,
+        "lon": -97.1866,
         "nombre": {
           "es": "Laguna de Manialtepec",
           "en": "Manialtepec Lagoon"
@@ -415,6 +429,8 @@
       },
       {
         "id": "parque-nacional-lagunas-de-chacahua",
+        "lat": 15.9986,
+        "lon": -97.6714,
         "nombre": {
           "es": "Parque Nacional Lagunas de Chacahua",
           "en": "Lagunas de Chacahua National Park"
@@ -532,6 +548,8 @@
     "visitar": [
       {
         "id": "parque-nacional-huatulco",
+        "lat": 15.7282,
+        "lon": -96.1846,
         "nombre": {
           "es": "Parque Nacional Huatulco",
           "en": "Huatulco National Park"
@@ -545,6 +563,8 @@
       },
       {
         "id": "bahia-cacaluta",
+        "lat": 15.7725,
+        "lon": -96.1421,
         "nombre": {
           "es": "Bahía Cacaluta",
           "en": "Cacaluta Bay"
@@ -558,6 +578,8 @@
       },
       {
         "id": "bahia-maguey",
+        "lat": 15.7718,
+        "lon": -96.1401,
         "nombre": {
           "es": "Bahía Maguey",
           "en": "Maguey Bay"
@@ -675,6 +697,8 @@
     "visitar": [
       {
         "id": "cascadas-de-agua-azul",
+        "lat": 17.2571,
+        "lon": -92.1152,
         "nombre": {
           "es": "Cascadas de Agua Azul",
           "en": "Agua Azul Waterfalls"
@@ -688,6 +712,8 @@
       },
       {
         "id": "cascada-misol-ha",
+        "lat": 17.3909,
+        "lon": -91.9988,
         "nombre": {
           "es": "Cascada Misol-Ha",
           "en": "Misol-Ha Waterfall"
@@ -701,6 +727,8 @@
       },
       {
         "id": "reserva-montes-azules",
+        "lat": 16.4894,
+        "lon": -91.1113,
         "nombre": {
           "es": "Reserva de la Biosfera Montes Azules",
           "en": "Montes Azules Biosphere Reserve"

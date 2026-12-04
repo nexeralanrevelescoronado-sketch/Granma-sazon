@@ -94,6 +94,8 @@
     "visitar": [
       {
         "id": "arrecife-de-palancar",
+        "lat": 20.3439,
+        "lon": -87.0261,
         "nombre": { "es": "Arrecife de Palancar", "en": "Palancar Reef" },
         "tipo": "arrecife",
         "desc": {
@@ -114,6 +116,8 @@
       },
       {
         "id": "laguna-colombia",
+        "lat": 20.2918,
+        "lon": -86.9912,
         "nombre": { "es": "Laguna Colombia", "en": "Colombia Lagoon" },
         "tipo": "laguna",
         "desc": {

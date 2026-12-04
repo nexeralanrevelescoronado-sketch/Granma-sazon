@@ -103,6 +103,8 @@
     "visitar": [
       {
         "id": "presa-brockman",
+        "lat": 19.764,
+        "lon": -100.1367,
         "nombre": {
           "es": "Presa Brockman",
           "en": "Brockman Dam"
@@ -116,6 +118,8 @@
       },
       {
         "id": "santuario-sierra-chincua",
+        "lat": 19.6706,
+        "lon": -100.2782,
         "nombre": {
           "es": "Santuario Sierra Chincua",
           "en": "Sierra Chincua Sanctuary"
@@ -129,6 +133,8 @@
       },
       {
         "id": "santuario-el-rosario",
+        "lat": 19.5882,
+        "lon": -100.2675,
         "nombre": {
           "es": "Santuario El Rosario",
           "en": "El Rosario Sanctuary"
@@ -246,6 +252,8 @@
     "visitar": [
       {
         "id": "presa-de-la-olla",
+        "lat": 21.002,
+        "lon": -101.2389,
         "nombre": {
           "es": "Presa de la Olla",
           "en": "Presa de la Olla"
@@ -259,6 +267,8 @@
       },
       {
         "id": "cerro-del-cubilete",
+        "lat": 21.012,
+        "lon": -101.369,
         "nombre": {
           "es": "Cerro del Cubilete",
           "en": "Cerro del Cubilete"
@@ -272,6 +282,8 @@
       },
       {
         "id": "la-alberca-valle-de-santiago",
+        "lat": 20.3854,
+        "lon": -101.2022,
         "nombre": {
           "es": "La Alberca de Valle de Santiago",
           "en": "La Alberca, Valle de Santiago"
@@ -402,6 +414,8 @@
       },
       {
         "id": "cerro-quemado",
+        "lat": 23.6734,
+        "lon": -100.9133,
         "nombre": {
           "es": "Cerro Quemado",
           "en": "Cerro Quemado"
@@ -532,6 +546,8 @@
     "visitar": [
       {
         "id": "charco-del-ingenio",
+        "lat": 20.9177,
+        "lon": -100.7275,
         "nombre": {
           "es": "El Charco del Ingenio",
           "en": "El Charco del Ingenio"
@@ -545,6 +561,8 @@
       },
       {
         "id": "presa-ignacio-allende",
+        "lat": 20.8484,
+        "lon": -100.8259,
         "nombre": {
           "es": "Presa Ignacio Allende",
           "en": "Ignacio Allende Dam"
@@ -558,6 +576,8 @@
       },
       {
         "id": "termales-atotonilco-san-miguel",
+        "lat": 21.0162,
+        "lon": -100.7876,
         "nombre": {
           "es": "Aguas termales de Atotonilco",
           "en": "Atotonilco hot springs"
@@ -689,6 +709,8 @@
       },
       {
         "id": "cascada-velo-de-novia",
+        "lat": 19.1641,
+        "lon": -100.1421,
         "nombre": {
           "es": "Cascada Velo de Novia",
           "en": "Velo de Novia Waterfall"
@@ -702,6 +724,8 @@
       },
       {
         "id": "santuario-piedra-herrada",
+        "lat": 19.1807,
+        "lon": -99.9595,
         "nombre": {
           "es": "Santuario Piedra Herrada",
           "en": "Piedra Herrada Sanctuary"

@@ -321,6 +321,8 @@
     "visitar": [
       {
         "id": "presa-cerro-prieto",
+        "lat": 24.9195,
+        "lon": -99.4284,
         "nombre": { "es": "Presa Cerro Prieto", "en": "Cerro Prieto Dam" },
         "tipo": "presa",
         "desc": { "es": "Presa en el valle del río Pablillo, cerca de Linares, rodeada de campo abierto.", "en": "A reservoir in the Pablillo River valley near Linares, surrounded by open country." },
@@ -412,6 +414,8 @@
       },
       {
         "id": "playa-miramar",
+        "lat": 22.2896,
+        "lon": -97.8035,
         "nombre": { "es": "Playa Miramar", "en": "Miramar Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa de Ciudad Madero, junto a Tampico, de unos 2.5 kilómetros de arena, con malecón para pasear.", "en": "A beach in Ciudad Madero, next to Tampico, about 2.5 kilometers long, with a boardwalk for strolling." },
@@ -419,6 +423,8 @@
       },
       {
         "id": "laguna-del-champayan",
+        "lat": 22.2984,
+        "lon": -97.8982,
         "nombre": { "es": "Laguna del Champayán", "en": "Champayán Lagoon" },
         "tipo": "laguna",
         "desc": { "es": "Laguna en Altamira, a unos 29 km de Tampico, para mirar aves y pasear en lancha.", "en": "A lagoon in Altamira, about 29 km from Tampico, for watching birds and boating." },

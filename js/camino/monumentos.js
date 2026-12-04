@@ -2,9 +2,11 @@
 // Independencia (Ciudad de México) y el Cristo de las Noas (Torreón). Dibujo con volumen hecho con código, sin fotos ni modelos de
 // nadie: es ILUSTRACIÓN (la interfaz lo rotula «Imagen ilustrativa»). Son obras que se ven desde la vía pública.
 //
-// Medidas en METROS aproximados (la vista 360 se dibuja a escala de persona: el ojo va a 1,6 m). Cada monumento mira a +z (hacia
-// quien lo ve cuando se coloca al norte); la vista 360 lo gira y lo pone en su lugar.
-// Devuelve { piezas:[{ malla, programa }], moviles:[{ malla, anima(t) → mat4 }], alto, radio, distancia, nombre:{es,en}, tipo }.
+// Medidas en METROS aproximados (la vista 360 se dibuja a escala de persona: el ojo va a 1,6 m). Cada monumento mira a +z: la vista
+// 360 lo gira y lo pone en su lugar de modo que su +z apunte a quien lo ve.
+// Devuelve { piezas:[{ malla, programa }], moviles:[{ malla, anima(t) → mat4, alfa?, tinte? }], alto, radio, distancia, nombre:{es,en}, tipo, sol?, ojo? }.
+//   ojo (opcional): a qué altura van los ojos de quien mira (m), si hace falta ver desde un poco más arriba.
+//   sol (opcional): { rumbo, alto } en grados, relativos a quien mira: el sol se pone ahí (a contraluz) en lugar de la luz del día.
 //   tipo 'glorieta': una fuente o glorieta en medio de la ciudad.  tipo 'cerro': en lo alto de un cerro, con la ciudad abajo.
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
@@ -37,16 +39,29 @@ function movil(malla, f) {
 const arbolito = (x, z, h = 6, verde = '#3f7f45') => unir([pon(cilindro(0.25, 0.32, h * 0.45, 6, '#6b4a2f'), x, 0, z), pon(esfera(h * 0.32, 2, 7, verde), x, h * 0.62, z, { e: [1, 0.85, 1] })]);
 
 // ------------------------------------------------------------------ Guadalajara: la Minerva
+// El agua a contraluz se ve clara (la luz la atraviesa): se aclara con un tinte mayor que 1.
+const BRILLO_AGUA = Object.freeze([1.7, 1.75, 1.8]);
 function minerva() {
   const piedra = '#e6d9bd', piedra2 = '#d4c4a2', bronce = '#56644f', bronce2 = '#6c7a63', bronce3 = '#48553f';
+  const R = 21; // la alberca grande: el agua queda casi a ras del suelo y se ve desde la calle
   const suelo = unir([
-    pon(cilindro(48, 48, 0.04, 40, '#6a6a68'), 0, 0, 0),                   // la glorieta (calle)
-    pon(cilindro(28, 28.4, 0.3, 40, '#7fb26a'), 0, 0, 0),                  // el jardín
-    pon(cilindro(17, 17.4, 0.55, 40, piedra), 0, 0, 0),                    // el borde de la fuente (bajo: desde la calle se ve el agua)
+    pon(cilindro(48, 48, 0.04, 36, '#6a6a68'), 0, 0, 0),                   // la glorieta (calle)
+    pon(cilindro(28, 28.4, 0.3, 36, '#7fb26a'), 0, 0, 0),                  // el jardín
+    pon(cilindro(R, R + 0.4, 0.42, 36, piedra), 0, 0, 0),                  // el borde bajo de la alberca (el agua va encima, un poco adentro)
     pon(cilindro(6, 6.6, 1.2, 20, piedra2), 0, 0, 0),
-    ...Array.from({ length: 12 }, (_, i) => (i / 12) * TAU + 0.13).filter((a) => s(a) > -0.6).map((a, i) => { return arbolito(22.5 * c(a), 22.5 * s(a), 5.5 + (i % 3), i % 2 ? '#3f7f45' : '#4a8c4f'); }),
+    pon(cilindro(0.2, 0.26, 3.6, 6, piedra2), 0, 0.4, 12.5),               // el tubo de la fuente de campana (se ve a través del agua)
+    // los árboles van detrás y a los lados: quien mira queda en +z y nada le tapa el agua
+    ...Array.from({ length: 12 }, (_, i) => (i / 12) * TAU + 0.13).filter((a) => s(a) < 0.6).map((a, i) => arbolito(25 * c(a), 25 * s(a), 5.5 + (i % 3), i % 2 ? '#3f7f45' : '#4a8c4f')),
   ]);
-  const agua = pon(cilindro(16.4, 16.4, 0.05, 40, '#4fb8d6'), 0, 0.45, 0);
+  // el muro curvo de piedra detrás de la estatua, con su inscripción (como en la glorieta real, dibujado con formas propias)
+  const muro = [];
+  const A0 = PI * 1.11, A1 = PI * 1.89, NM = 7, RM = R - 1.4;
+  for (let i = 0; i < NM; i++) {
+    const a = A0 + ((i + 0.5) / NM) * (A1 - A0), L = 2 * RM * s((A1 - A0) / NM / 2) + 0.15, x = RM * c(a), z = RM * s(a), ry = -a - PI / 2;
+    muro.push(pon(caja(L, 3.0, 0.7, piedra2), x, 0, z, { ry }), pon(caja(L + 0.1, 0.35, 0.9, '#efe4ca'), x, 3.0, z, { ry }));
+    if (i >= 2 && i <= 4) muro.push(pon(caja(L * 0.8, 0.5, 0.08, '#8f7c58'), x - 0.39 * c(a), 2.15, z - 0.39 * s(a), { ry }));
+  }
+  const agua = pon(cilindro(R - 0.45, R - 0.45, 0.04, 36, '#4fb8d6'), 0, 0.42, 0);
   const pedestal = unir([
     pon(caja(9, 1.2, 9, piedra), 0, 1.2, 0), pon(caja(7, 1.2, 7, '#efe4ca'), 0, 2.4, 0),
     pon(caja(4.6, 13, 4.6, piedra), 0, 3.6, 0),
@@ -70,8 +85,9 @@ function minerva() {
     pon(cilindro(1.45, 1.45, 0.2, 16, bronce), -1.9, y0 + 2.6, 0.4, { rx: PI / 2 }), // el escudo
     pon(cilindro(0.35, 0.35, 0.3, 10, bronce2), -1.9, y0 + 2.6, 0.55, { rx: PI / 2 }),
   ]);
-  // los chorros de la fuente: salen de la orilla del agua, suben en arco (~6 m) y caen hacia el pedestal
-  const arco = (t) => [14.5 - 7.5 * t, 0.45 + 0.6 * t + 22 * t * (1 - t)];
+  // los chorros grandes: salen de la orilla, suben en arco (~6 m) y caen hacia el pedestal. Ninguno sale del lado de quien mira (+z),
+  // donde va la campana.
+  const arco = (t) => [18.5 - 11.5 * t, 0.4 + 0.6 * t + 24 * t * (1 - t)];
   const tramos = [];
   for (let i = 0; i < 5; i++) {
     const [x1, y1] = arco(i / 5), [x2, y2] = arco((i + 1) / 5);
@@ -80,10 +96,31 @@ function minerva() {
   const [xf, yf] = arco(1);
   tramos.push(pon(esfera(0.5, 2, 5, '#ffffff'), xf, yf - 0.3, 0, { e: [1.4, 0.6, 1.4] })); // la espuma donde cae
   const chorro = unir(tramos);
-  const moviles = Array.from({ length: 10 }, (_, k) => ({ ...movil(chorro, (t, p) => { p.ry = -(k / 10) * TAU - 0.31; p.ey = 0.9 + 0.1 * s(t * 1.7 + k * 0.9); }), alfa: 0.72 })); // agua: algo transparente
+  const rumbos = Array.from({ length: 10 }, (_, k) => (k / 10) * TAU + 0.31).filter((a) => s(a) < 0.7);
+  const moviles = rumbos.map((a, k) => ({ ...movil(chorro, (t, p) => { p.ry = -a; p.ey = 0.9 + 0.1 * s(t * 1.7 + k * 0.9); }), alfa: 0.72, tinte: BRILLO_AGUA })); // agua: algo transparente
+  // la fuente de campana frente al pedestal: chorros finos que salen del agua y se juntan arriba, con el velo de agua que forman
+  const zc = 12.5, top = [0, 3.75, zc];
+  const campana = [
+    pon(cilindro(2.1, 3.3, 1.3, 14, '#cfeefb'), 0, 0.4, zc), pon(cilindro(0.35, 2.1, 1.95, 14, '#e6f7ff'), 0, 1.7, zc),
+    pon(cilindro(3.7, 4.0, 0.12, 14, '#ffffff'), 0, 0.4, zc),                          // la espuma donde cae
+  ];
+  for (let k = 0; k < 10; k++) {
+    const a = (k / 10) * TAU, A = [3.9 * c(a), 0.4, zc + 3.9 * s(a)], B = [2.7 * c(a), 2.9, zc + 2.7 * s(a)];
+    campana.push(hueso(A, B, 0.07, 0.07, 3, '#f4fcff'), hueso(B, top, 0.07, 0.06, 3, '#f4fcff'));
+  }
+  // las caídas de agua del muro: velos finos que bajan de la orilla de arriba hasta la alberca
+  for (let i = 1; i < NM; i += 1) {
+    if (i === 3 || i === 4) continue; // al centro queda la inscripción
+    const a = A0 + (i / NM) * (A1 - A0), x = (RM - 0.42) * c(a), z = (RM - 0.42) * s(a);
+    campana.push(pon(caja(1.0, 2.6, 0.05, '#eaf8ff'), x, 0.4, z, { ry: -a - PI / 2 }));
+  }
+  moviles.push({ ...movil(unir(campana), (t, p) => { p.ey = 1 + 0.025 * s(t * 2.6); }), alfa: 0.5, tinte: BRILLO_AGUA });
   return {
-    piezas: [{ malla: unir([suelo, pedestal, figura]), programa: 'solido' }, { malla: agua, programa: 'agua' }],
-    moviles, alto: y0 + 13.5, radio: 17.4, distancia: 40, tipo: 'glorieta',
+    piezas: [{ malla: unir([suelo, unir(muro), pedestal, figura]), programa: 'solido' }, { malla: agua, programa: 'agua' }],
+    moviles, alto: y0 + 13.5, radio: R + 0.4, distancia: 34, tipo: 'glorieta',
+    ojo: 5, // se mira un poco desde arriba (como desde la orilla alta de la glorieta) para que se vea el agua de la alberca
+    // el sol va detrás, un poco a un lado de la estatua (lejos de su etiqueta): el agua brilla a contraluz (rumbo y altura en grados, relativos a quien mira)
+    sol: { rumbo: -8, alto: 22 },
     nombre: { es: 'La Minerva', en: 'La Minerva' },
   };
 }

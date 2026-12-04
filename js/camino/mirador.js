@@ -195,7 +195,7 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
   let principal = null, sol = null;
   if (escena === 'lugar' || escena === 'mirador') {
     if (mon) {
-      const dist = Math.max(mon.distancia, mon.alto * (mon.tipo === 'cerro' ? 1.8 : 1.15)); // lo bastante lejos para verlo completo de pie
+      const dist = Math.max(mon.distancia, mon.alto * (mon.encuadre || (mon.tipo === 'cerro' ? 1.8 : 1.15))); // lo bastante lejos para verlo completo de pie
       const [x, z] = haciaRumbo(frente, dist);
       const giro = -frente * RAD; // su +z (el frente de la estatua) apunta a quien lo ve
       for (const p of mon.piezas) piezas.push({ malla: pon(p.malla, x, 0, z, { ry: giro }), programa: p.programa });

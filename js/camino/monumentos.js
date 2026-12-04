@@ -7,6 +7,7 @@
 // Devuelve { piezas:[{ malla, programa }], moviles:[{ malla, anima(t) → mat4, alfa?, tinte? }], alto, radio, distancia, nombre:{es,en}, tipo, sol?, ojo?, sinCerros? }.
 //   ojo (opcional): a qué altura van los ojos de quien mira (m), si hace falta ver desde un poco más arriba.
 //   sol (opcional): { rumbo, alto } en grados, relativos a quien mira: el sol se pone ahí (a contraluz) en lugar de la luz del día.
+//   encuadre (opcional): a cuántas veces su alto se pone quien mira (por omisión 1,8 en un cerro y 1,15 en una glorieta).
 //   sinCerros (opcional): true quita las montañas del horizonte detrás (La Minerva y el Ángel se recortan contra el cielo y el sol).
 //   tipo 'glorieta': una fuente o glorieta en medio de la ciudad.  tipo 'cerro': en lo alto de un cerro, con la ciudad abajo.
 import { m4 } from './mates.js';
@@ -173,34 +174,65 @@ function angel() {
 }
 
 // ------------------------------------------------------------------ Torreón: el Cristo de las Noas
+const BRILLO_CONCRETO = Object.freeze([1.85, 1.85, 1.8]); // realce del concreto blanco a contraluz
+// Medidas tomadas de una foto de referencia (que no se usa ni se sube): figura blanca de unos 21,8 m, brazos abiertos casi horizontales
+// (envergadura ≈ 17 m), túnica larga que se ensancha hacia la base con pliegues verticales, cabeza con cabello largo y barba, reja
+// negra alrededor del pie y, en la explanada, un muro bajo de piedra (quien mira no puede rodear la estatua, así que no lleva espalda detallada). Es ilustración: no una fotografía.
 function cristoNoas() {
-  const blanco = '#efeae0', blanco2 = '#ddd5c6', piedra = '#d8d0c0';
+  const blanco = '#f6f1e6', sombra = '#e0d7c6', piedra = '#d3cab7', hierro = '#262626', concreto = '#8f897c';
+  const H = 21.8, yb = 0.75;                                   // alto de la figura y dónde empieza (sobre la plataforma)
+  const espejo = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
+  /** Un polígono (x, altura sobre la base) con `grueso` de fondo, centrado en z = zc. */
+  const parado = (pts, grueso, color, zc = 0) => pon(lamina(pts, grueso, color), 0, yb, zc + grueso / 2);
+  // --- la explanada: plaza ancha, muro bajo de piedra a los lados y atrás, plataforma de dos escalones y la reja negra
+  const muro = [];
+  for (let i = 0; i < 36; i++) {
+    const a = (i / 36) * TAU;
+    if (s(a) > 0.45) continue;                                   // el frente (donde está quien mira) queda abierto
+    muro.push(pon(caja(7.8, 1.05, 0.95, piedra), 43 * c(a), 0.3, 43 * s(a), { ry: -a - PI / 2 }));
+  }
+  const reja = [], N = 20, R = 7.2, cuerda = 2 * R * s(PI / N), rr = R * c(PI / N);
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * TAU, b = ((i + 0.5) / N) * TAU;
+    reja.push(pon(caja(0.14, 1.6, 0.14, hierro), R * c(a), yb, R * s(a)));
+    for (const y of [0.45, 1.35]) reja.push(pon(caja(cuerda, 0.1, 0.1, hierro), rr * c(b), yb + y, rr * s(b), { ry: -b - PI / 2 }));
+  }
   const plaza = unir([
-    pon(cilindro(26, 27, 0.3, 36, '#d9cfbd'), 0, 0, 0),
-    pon(cilindro(4.2, 4.6, 3, 14, piedra), 0, 0.3, 0), pon(cilindro(3.3, 3.5, 1.3, 14, blanco2), 0, 3.3, 0),
-    ...[0, 1, 2, 3, 4, 5].map((i) => { const a = (i / 6) * TAU; return pon(cilindro(0.9, 1.1, 0.5, 8, '#c9a56a'), 12 * c(a), 0.3, 12 * s(a)); }),
+    pon(cilindro(44, 45, 0.3, 36, concreto), 0, 0, 0),
+    pon(cilindro(9.4, 9.9, 0.3, 28, '#bcb4a2'), 0, 0.3, 0), pon(cilindro(8.2, 8.5, 0.15, 28, '#b1a995'), 0, 0.6, 0),
+    ...muro, ...reja,
+    arbolito(-19, -5, 5, '#6a8a4f'), arbolito(20, -3, 5.5, '#5f7f4a'), arbolito(-27, 4, 4.5, '#6a8a4f'),
   ]);
-  const y0 = 4.6;
+  // --- el cuerpo: la túnica larga (un trapecio que se ensancha hacia abajo) y sus pliegues
+  const tunica = [[0.6, 20.0], [2.4, 19.35], [2.3, 17.6], [2.55, 12], [2.95, 6], [3.4, 0], [-3.4, 0], [-2.95, 6], [-2.55, 12], [-2.3, 17.6], [-2.4, 19.35], [-0.6, 20.0]];
+  const pliegues = [-0.78, -0.3, 0.3, 0.78].map((f) => parado([[f * 2.2 - 0.09, 17.2], [f * 2.2 + 0.09, 17.2], [f * 3.2 + 0.1, 0.6], [f * 3.2 - 0.1, 0.6]], 0.16, sombra, 1.1));
+  const cuello = parado([[-0.95, 19.95], [0.95, 19.95], [0, 17.7]], 0.12, sombra, 1.12);      // el escote en V
+  // --- los brazos abiertos: casi horizontales, anchos en el hombro y finos en la muñeca; la mano con los dedos
+  const brazo = [[1.8, 20.05], [6.9, 19.8], [7.7, 19.45], [7.7, 18.55], [6.9, 18.5], [2.2, 17.6], [1.8, 17.6]];
+  const mano = [[7.6, 19.5], [8.3, 19.15], [8.75, 18.75], [8.5, 18.3], [7.6, 18.55]];                 // la palma abierta, un poco caída
+  const manos = [parado(mano, 0.8, blanco), parado(espejo(mano), 0.8, blanco)];
+  const pulgares = [1, -1].map((sg) => hueso([sg * 7.7, 19.4, 0.25], [sg * 8.4, 19.65, 0.6], 0.17, 0.11, 5, blanco)); // el pulgar, un poco al frente
+  // --- la cabeza: rostro, barba, nariz y el cabello largo que cae sobre los hombros
+  const cabeza = unir([
+    pon(esfera(0.85, 3, 10, blanco), 0, yb + 20.95, 0.05, { e: [0.95, 1.1, 0.95] }),
+    pon(esfera(0.55, 2, 8, sombra), 0, yb + 20.2, 0.6, { e: [1, 1.15, 0.7] }),               // la barba
+    pon(cilindro(0, 0.13, 0.4, 5, blanco), 0, yb + 20.95, 0.75, { rx: PI / 2 }),                // la nariz
+    pon(esfera(1.0, 3, 10, sombra), 0, yb + 21.0, -0.3, { e: [1, 1.05, 0.9] }),                  // el cabello
+    parado([[-0.95, 20.9], [0.95, 20.9], [1.35, 19.3], [-1.35, 19.3]], 0.5, sombra, -0.6),
+    pon(cilindro(0.4, 0.46, 0.6, 8, blanco), 0, yb + 19.7, 0),
+  ]);
   const cristo = unir([
-    pon(cilindro(1.6, 2.7, 11, 14, blanco), 0, y0, 0),                          // la túnica
-    ...[-1.2, -0.4, 0.4, 1.2].map((x) => pon(caja(0.18, 10, 0.3, blanco2), x, y0 + 0.4, 1.55 + 0.35 * (1.4 - Math.abs(x)))),
-    pon(cilindro(1.3, 1.6, 3.2, 14, blanco), 0, y0 + 11, 0),                    // el torso
-    pon(caja(4.2, 1.1, 1.9, blanco), 0, y0 + 13.6, 0),                          // los hombros
-    pon(cilindro(0.5, 0.55, 0.8, 10, blanco), 0, y0 + 14.6, 0),
-    pon(esfera(1.0, 3, 10, blanco), 0, y0 + 16.2, 0),                          // la cabeza
-    pon(esfera(1.08, 3, 10, blanco2), 0, y0 + 16.35, -0.25, { e: [1, 1.05, 0.9] }), // el cabello
-    hueso([2.0, y0 + 14.1, 0], [7.0, y0 + 12.4, 0.6], 0.62, 0.5, 8, blanco),      // brazos abiertos
-    hueso([-2.0, y0 + 14.1, 0], [-7.0, y0 + 12.4, 0.6], 0.62, 0.5, 8, blanco),
-    pon(esfera(0.55, 2, 7, blanco), 7.3, y0 + 12.3, 0.7), pon(esfera(0.55, 2, 7, blanco), -7.3, y0 + 12.3, 0.7),
-    pon(lamina([[2.2, 0], [6.6, -1.5], [6.2, -2.4], [3.4, -3.6]], 0.3, blanco2), 0, y0 + 14.0, 0.45),  // las mangas que cuelgan
-    pon(lamina([[-2.2, 0], [-6.6, -1.5], [-6.2, -2.4], [-3.4, -3.6]], 0.3, blanco2), 0, y0 + 14.0, 0.45),
+    parado(tunica, 2.3, blanco), ...pliegues, cuello,
+    parado(brazo, 1.3, blanco), parado(espejo(brazo), 1.3, blanco), ...manos, ...pulgares,
+    cabeza,
   ]);
   const ave = unir([pon(esfera(0.3, 2, 6, '#5b4636'), 0, 0, 0, { e: [1.5, 0.7, 1] }), lamina([[0, 0], [1.4, 0.3], [0.2, 0.4]], 0.05, '#4a382b'), lamina([[0, 0], [-1.4, 0.3], [-0.2, 0.4]], 0.05, '#4a382b')]);
   return {
-    piezas: [{ malla: unir([plaza, cristo]), programa: 'solido' }],
-    moviles: [movil(ave, (t, p) => { const a = t * 0.18; p.x = 20 * c(a); p.z = 20 * s(a); p.y = 26 + 1.5 * s(t * 0.9); p.ry = -a - PI / 2; })],
-    alto: y0 + 17.4, radio: 8, distancia: 30, tipo: 'cerro',
-    sol: { rumbo: -14, alto: 24 }, // el sol detrás y un poco a la izquierda, sin tapar el brazo derecho
+    // la estatua va como pieza fija con `tinte` > 1: a contraluz el concreto blanco se vería gris, y así se ve blanco como el real
+    piezas: [{ malla: plaza, programa: 'solido' }],
+    moviles: [{ ...movil(cristo, () => {}), tinte: BRILLO_CONCRETO }, movil(ave, (t, p) => { const a = t * 0.18; p.x = 20 * c(a); p.z = 20 * s(a); p.y = 28 + 1.5 * s(t * 0.9); p.ry = -a - PI / 2; })],
+    alto: yb + H + 0.1, radio: 9, distancia: 28, tipo: 'cerro', encuadre: 1.3, // se ve más de cerca, como desde la explanada
+    sol: { rumbo: -32, alto: 34 }, // el sol detrás, arriba a la izquierda de la mano (que no la tape)
     nombre: { es: 'El Cristo de las Noas', en: 'The Christ of Las Noas' },
   };
 }

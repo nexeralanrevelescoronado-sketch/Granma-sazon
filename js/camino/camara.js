@@ -315,6 +315,19 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
 
   // ---------------------------------------------------------------- mover el mapa (solo en modo mapa)
   /** Cuánto se puede correr el mapa: con todo el mapa a la vista casi nada; cuanto más se acerca, más se puede recorrer (sin salirse del país). */
+  /**
+   * En «Todo el mapa»: acerca a un punto del suelo (`x`, `z`) con el factor de zoom `factor` (0,4 = lo más cerca; 1 = el país entero), sin
+   * salir del modo mapa. Lo usa el globito de un grupo de lugares amontonados. Devuelve false si no está en modo mapa.
+   */
+  function acercarMapa(x, z, factor) {
+    if (modo !== 'mapa' || !Number.isFinite(x) || !Number.isFinite(z)) return false;
+    const e = encuadreMapa();
+    usuario.factor = clamp(fin(factor, usuario.factor), 0.4, 1.3);
+    usuario.px = x - e.ox; usuario.pz = z - e.oz;
+    limitarDesplazamiento(); inercia = 0;
+    if (reducirMov) { calcularMetas(0); saltar(); }
+    return true;
+  }
   function limitarDesplazamiento() {
     const k = clamp(1 - usuario.factor, 0, 0.75), lx = (W / 2) * k + 3, lz = (F / 2) * k + 3;
     usuario.px = clamp(fin(usuario.px, 0), -lx, lx); usuario.pz = clamp(fin(usuario.pz, 0), -lz, lz);
@@ -495,7 +508,9 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
 
   return {
     get modo() { return modo; },
-    fijarModo, seguir, actualizar, matrices, proyectar, reencuadrar,
+    fijarModo, seguir, actualizar, matrices, proyectar, reencuadrar, acercarMapa,
+    /** El zoom de «Todo el mapa» o de una parada (1 = sin acercar; menos = más cerca). Sin reservar memoria. */
+    factor: () => usuario.factor,
     /** Rumbo de la mirada (rad, (−π, π]); sirve para pasar el joystick a dirección de mundo. */
     yaw: () => envolver(syaw.x),
     /** Foto de la cámara (para pruebas e interfaz). `dist` es la distancia efectiva y `zoom` la nominal del modo seguir. */

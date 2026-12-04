@@ -614,6 +614,73 @@ console.log('\n— 16) Rendimiento en teléfonos modestos: tope de cuadros, repo
   await ctx.close();
 }
 
+console.log('\n— 17) «Todo el mapa» agrupa pines, la hoja se desliza, «atrás» la cierra y los lugares con entrada lo dicen');
+{
+  const { ctx, pg } = await abrir(390, { nombre: '17' });
+  await dormir(2500); await cerrarHoja(pg); await dormir(800);
+  await pg.locator('.cm-hud [data-a="mapa"]').click(); await dormir(2500);
+  // 17a) en «Todo el mapa» los pines que se enciman se juntan en un globito «+N» que se puede tocar
+  const encimados = () => pg.evaluate(() => { const v = [...document.querySelectorAll('.cm3d-et[data-m="1"] .cm3d-caja')].map((e) => e.getBoundingClientRect()); let n = 0; for (let i = 0; i < v.length; i++) for (let j = i + 1; j < v.length; j++) if (Math.abs(v[i].x - v[j].x) < 14 && Math.abs(v[i].y - v[j].y) < 14) n++; return n; });
+  const g0 = await pg.evaluate(() => [...document.querySelectorAll('.cm3d-grupo[data-v="1"]')].map((b) => ({ t: b.textContent, a: b.getAttribute('aria-label') || '', r: b.getBoundingClientRect().toJSON() })));
+  ok(g0.length >= 1 && g0.every((g) => /^\+\d+$/.test(g.t) && /^Acercar el mapa: .+ más aquí/.test(g.a)), `17a. hay globitos «+N» con su nombre para lector (${g0.map((g) => g.t).join(' ')})`);
+  ok((await encimados()) === 0, '17a. ningún pin queda encimado sobre otro');
+  ok(g0.every((g) => g.r.left >= 0 && g.r.right <= 390), '17a. los globitos quedan dentro de la pantalla');
+  await captura(pg, 'grupos-mapa-390');
+  const visibles = () => pg.evaluate(() => document.querySelectorAll('.cm3d-et[data-m="1"]').length);
+  const v0 = await visibles();
+  await pg.locator('.cm3d-grupo[data-v="1"]').first().click(); await dormir(2500);
+  const g1 = await pg.locator('.cm3d-grupo[data-v="1"]').count();
+  ok(g1 < g0.length, `17a. tocar un globito acerca el mapa y separa los lugares (globitos ${g0.length} → ${g1}; pines a la vista ${v0} → ${await visibles()})`);
+  ok((await encimados()) === 0, '17a. y ya acercado tampoco se enciman');
+  // 17b) la postal se cierra deslizándola hacia abajo
+  await pg.evaluate(() => { location.hash = '#/camino/cdmx'; });
+  ok(await esperarPostal(pg, 90000), '17b. llega a la postal de Ciudad de México');
+  await dormir(600);
+  const marca = () => pg.evaluate(() => !!(history.state && history.state.cmHoja));
+  ok(await marca(), '17c. abrir la hoja deja un paso en el historial (para que «atrás» la cierre)');
+  const cab = await pg.locator('.cm-hoja-cab').boundingBox();
+  const cdp = await ctx.newCDPSession(pg); // toques de dedo de verdad (no ratón): así llegan como en el teléfono
+  const deslizar = async (dy) => { const x = cab.x + 60, y = cab.y + 20, tp = (yy) => [{ x, y: yy, id: 1 }];
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: tp(y) });
+    for (let k = 1; k <= 10; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: tp(y + (dy * k) / 10) }); await dormir(30); }
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await dormir(500); };
+  await deslizar(30);
+  ok((await pg.locator('.cm-hoja').count()) === 1, '17b. un deslizamiento corto la regresa a su lugar');
+  const t = await pg.locator('.cm-hoja').evaluate((e) => getComputedStyle(e).transform);
+  ok(t === 'none' || /matrix\(1, 0, 0, 1, 0, 0\)/.test(t), `17b. y queda sin moverse (${t})`);
+  await deslizar(220);
+  ok((await pg.locator('.cm-hoja').count()) === 0, '17b. deslizarla hacia abajo la cierra');
+  ok(!(await marca()) && (await pg.evaluate(() => location.hash)) === '#/camino/cdmx', '17c. al cerrarla se va su paso del historial y sigue en el mapa');
+  // 17c) «atrás» del teléfono cierra la hoja sin salir del mapa
+  await pg.locator('.cm-hud [data-a="entrar"]').click(); await dormir(900);
+  ok((await pg.locator('.cm-hoja-postal').count()) === 1, '17c. «Entrar» vuelve a abrir la postal');
+  await pg.goBack(); await dormir(800);
+  ok((await pg.locator('.cm-hoja').count()) === 0 && (await pg.locator('.cm-hud').count()) === 1 && (await pg.evaluate(() => location.hash)) === '#/camino/cdmx', '17c. «atrás» cierra la hoja y deja el mapa como estaba');
+  await pg.locator('.cm-hud [data-a="entrar"]').click(); await dormir(900);
+  await pg.locator('.cm-hoja [data-a="cerrar"]').first().click(); await dormir(500);
+  ok((await pg.locator('.cm-hoja').count()) === 0 && !(await marca()), '17c. cerrar con ✕ no deja pasos de más en el historial');
+  await pg.locator('.cm-hud [data-a="entrar"]').click(); await dormir(900);
+  await pg.keyboard.press('Escape'); await dormir(500);
+  ok((await pg.locator('.cm-hoja').count()) === 0 && !(await marca()), '17c. Esc también la cierra sin pasos de más');
+  await ctx.close();
+  // 17d) los lugares que cobran entrada lo dicen con su chip
+  const { ctx: c2, pg: p2 } = await abrir(390, { hash: '#/camino/tolantongo', nombre: '17d' });
+  ok(await esperarPostal(p2, 90000), '17d. llega a la postal de Tolantongo');
+  await p2.locator('.cm-hoja [data-a="mision"][data-m="visitar"]').click(); await dormir(900);
+  const chips = await p2.evaluate(() => [...document.querySelectorAll('.cm-hoja .cm-chip-entrada')].map((c) => c.closest('li').innerText));
+  ok(chips.length === 1 && /Tolantongo/.test(chips[0]) && /Con entrada \(se paga\)/.test(chips[0]), '17d. las Grutas de Tolantongo llevan «🎟️ Con entrada (se paga)»');
+  ok((await cortados(p2)).length === 0 && (await sinDesborde(p2)), '17d. sin textos cortados ni desborde');
+  await captura(p2, 'tolantongo-visitar-390');
+  await c2.close();
+  // 17e) a 1280 px la hoja va de lado: no se arrastra ni deja pasos raros
+  const { ctx: c3, pg: p3 } = await abrir(1280, { hash: '#/camino/cdmx', nombre: '17e' });
+  ok(await esperarPostal(p3, 90000), '17e. a 1280 px llega a la postal');
+  await p3.goBack(); await dormir(800);
+  ok((await p3.locator('.cm-hoja').count()) === 0 && (await p3.locator('.cm-hud').count()) === 1, '17e. «atrás» la cierra también en escritorio');
+  await dormir(1200); await captura(p3, 'cdmx-angel-1280');
+  await c3.close();
+}
+
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

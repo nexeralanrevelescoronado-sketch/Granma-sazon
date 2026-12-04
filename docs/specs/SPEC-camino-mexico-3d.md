@@ -346,3 +346,11 @@ Deterministas con `semilla` (sin Math.random en la lógica). Ningún interés el
 - `juego.js`: totales dinámicos, `viajar`, `ruta()`, `viaje`, insignias `explorador`; `S.camino` ampliado (§4.10).
 - `ui.js`: HUD con «Destinos»; el resto de la postal igual; la postal de un destino muestra sus chips de interés.
 - Pruebas: las paradas son datos; nada del código asume 20.
+
+## 9. Mejoras del mapa (pedido del dueño, dic 2026)
+
+- **Pines agrupados en «Todo el mapa»** (`escena3d.js`): cuando un lugar no cabe sin encimarse, se suma al pin que le ganó el espacio y ese pin muestra un globito «+N» (botón de 26 px con área táctil de 44, `aria-label` «Acercar el mapa: X y N lugares más aquí (…)»). Tocarlo llama `camara.acercarMapa(x, z, factor)` (solo en modo mapa; factor entre 0,4 y 1,3) hacia el centro del grupo, y los lugares se separan. No se agrupan la parada actual, la elegida ni la cercana, ni con el mapa ya muy acercado (`FACTOR_GRUPO`). El respaldo sin 3D (`plano.js`) no agrupa.
+- **Hoja que se desliza** (`ui.js`, solo la hoja de abajo; la lateral no): se arrastra desde el agarre o el encabezado (que no se selecciona al arrastrar); sigue al dedo, hacia arriba resiste (máx. 16 px); al soltar se cierra si bajó más de `min(120 px, 25 % del alto)` o con un movimiento rápido, si no vuelve en 200 ms. Solo `transform`/`opacity`.
+- **«Atrás» cierra la hoja** (Android y navegador): abrir una hoja agrega un paso al historial con la misma dirección; «atrás» la cierra sin salir del mapa, y cerrarla con ✕, Esc o deslizando quita ese paso (no quedan pasos de más).
+- **Lugares con entrada**: `"entrada": true` en un lugar de `visitar` pinta el chip «🎟️ Con entrada (se paga)». El validador exige que el texto lo diga («se visita con entrada» / «you pay to enter») y que todo texto que lo diga lleve el chip.
+- QA: sección 17 de `scripts/qa-camino.mjs` (globitos sin pines encimados, tocar acerca, deslizar con toques reales, atrás/✕/Esc sin pasos de más, chip de Tolantongo, atrás a 1280 px).

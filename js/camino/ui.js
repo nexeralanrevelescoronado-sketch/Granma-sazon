@@ -535,6 +535,73 @@ export function montarUI(contenedor, o = {}) {
       e.reservar(c.height - abajo < 200 ? {} : { abajo });
     }
   }
+  /*
+   * «Atrás» del teléfono (Android, y el botón atrás del navegador) cierra la hoja en vez de salir del mapa. Al abrir una hoja se agrega
+   * un paso al historial con la MISMA dirección (no cambia la ruta, así que la app no se vuelve a pintar); «atrás» lo quita y cierra la hoja.
+   * Si la hoja se cierra de otra forma (✕, Esc, deslizar), ese paso se quita con history.back() y su aviso se ignora.
+   */
+  const MARCA_ATRAS = 'cmHoja';
+  let enHistoria = false, ignorarPop = 0;
+  const conMarca = () => { try { const st = win.history && win.history.state; return !!(st && st[MARCA_ATRAS]); } catch { return false; } };
+  function marcarHistoria() {
+    if (enHistoria || !win.history || typeof win.history.pushState !== 'function') return;
+    try { const st = win.history.state; win.history.pushState({ ...(st && typeof st === 'object' ? st : {}), [MARCA_ATRAS]: true }, ''); enHistoria = true; } catch { /* sin historial: el ✕ y Esc siguen cerrando */ }
+  }
+  function soltarHistoria() {
+    if (!enHistoria) return;
+    enHistoria = false;
+    if (!conMarca()) return; // ya se navegó a otra parte: ese paso no se toca
+    try { ignorarPop++; win.history.back(); } catch { ignorarPop = Math.max(0, ignorarPop - 1); }
+  }
+  escuchar(win, 'popstate', () => {
+    if (ignorarPop > 0) { ignorarPop--; return; }
+    if (!enHistoria) return;
+    enHistoria = false;
+    if (hoja) cerrarHoja({ desdeAtras: true });
+  });
+
+  /*
+   * Deslizar la hoja hacia abajo (desde el agarre o el encabezado) la cierra, como en el teléfono. La hoja sigue al dedo 1:1; hacia arriba
+   * cede poco (resiste). Al soltar: si bajó más de un cuarto de su alto (máximo 120 px) o se soltó con impulso, se cierra; si no, vuelve.
+   * En pantallas anchas la hoja va de lado y no se desliza.
+   */
+  function arrastreHoja(el) {
+    let a = null;
+    const fin = (e, cancelado) => {
+      if (!a || e.pointerId !== a.id) return;
+      const { dy, v } = a; a = null;
+      if (!hoja || hoja.el !== el) return;
+      const alto = el.getBoundingClientRect().height || 1;
+      if (!cancelado && (dy > Math.min(120, alto * 0.25) || (v > 0.5 && dy > 12))) { cerrarHoja({ deslizada: true }); return; }
+      el.style.transition = reducirMovimiento() ? 'none' : 'transform 200ms var(--cm-drawer)';
+      el.style.transform = '';
+    };
+    const bajar = (e) => {
+      if (a || hojaLateral() || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea')) return; // el ✕ sigue siendo un botón
+      a = { id: e.pointerId, y0: e.clientY, dy: 0, v: 0, yy: e.clientY, ty: e.timeStamp };
+      try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* sin captura: igual sigue */ }
+      el.style.transition = 'none';
+    };
+    const mover = (e) => {
+      if (!a || e.pointerId !== a.id) return;
+      const crudo = e.clientY - a.y0;
+      a.dy = crudo >= 0 ? crudo : -Math.min(16, Math.sqrt(-crudo) * 1.6);
+      const dt = e.timeStamp - a.ty;
+      if (dt > 0) { a.v = a.v * 0.4 + ((e.clientY - a.yy) / dt) * 0.6; a.yy = e.clientY; a.ty = e.timeStamp; }
+      el.style.transform = `translateY(${a.dy.toFixed(1)}px)`;
+      e.preventDefault();
+    };
+    for (const z of [el.querySelector('.cm-agarre'), el.querySelector('.cm-hoja-cab')]) {
+      if (!z) continue;
+      z.addEventListener('pointerdown', bajar);
+      z.addEventListener('pointermove', mover);
+      z.addEventListener('pointerup', (e) => fin(e, false));
+      z.addEventListener('pointercancel', (e) => fin(e, true));
+      z.addEventListener('lostpointercapture', (e) => fin(e, false));
+    }
+  }
+
   /** Abre una hoja con rol de diálogo: título, cuerpo, foco atrapado, Esc, foco devuelto. Reemplaza a la que hubiera. */
   function abrirHoja({ tipo, titulo, cuerpo, clase = '', alCerrar = null }) {
     if (destruido) return null;
@@ -556,6 +623,8 @@ export function montarUI(contenedor, o = {}) {
     reservarEscena();
     abajo.clear(); joy = { activo: false, id: null, x: 0, y: 0 };
     el.addEventListener('keydown', trampaFoco);
+    arrastreHoja(el);
+    marcarHistoria();
     const t = el.querySelector(`#${id}`);
     despues(() => { if (hoja && hoja.el === el) enfocarEl(t); }, 0);
     return el;
@@ -579,15 +648,21 @@ export function montarUI(contenedor, o = {}) {
     const i = f.indexOf(doc.activeElement), k = cicloEnfoque(f.length, i, e.shiftKey);
     if (i < 0 || (e.shiftKey && i === 0) || (!e.shiftKey && i === f.length - 1)) { e.preventDefault(); enfocarEl(f[k]); }
   }
-  function cerrarHoja({ devolverFoco = true } = {}) {
+  function cerrarHoja({ devolverFoco = true, deslizada = false, desdeAtras = false } = {}) {
     if (!hoja || hoja.cerrando) return;
     const h = hoja;
     h.cerrando = true;
     hoja = null;
     h.ro && h.ro.disconnect();
     inertar(false);
+    if (!desdeAtras) soltarHistoria();
     const quitar = () => h.el.remove();
-    if (reducirMovimiento()) quitar(); else { h.el.classList.add('cm-sale'); despues(quitar, 190); }
+    if (reducirMovimiento()) quitar();
+    else if (deslizada) { // sigue desde donde la dejó el dedo, hacia abajo, sin volver a empezar
+      h.el.style.transition = 'transform 180ms var(--cm-ease), opacity 180ms var(--cm-ease)';
+      h.el.style.transform = 'translateY(100%)'; h.el.style.opacity = '0';
+      despues(quitar, 190);
+    } else { h.el.classList.add('cm-sale'); despues(quitar, 190); }
     if (h.alCerrar) { try { h.alCerrar(false); } catch { /* sin más */ } }
     const e = escena();
     if (e && typeof e.reservar === 'function') e.reservar({});
@@ -688,7 +763,7 @@ export function montarUI(contenedor, o = {}) {
     return lista(p.visitar).map((l) => `<li class="cm-ficha">
       <span class="cm-ficha-e" aria-hidden="true">${esc(l.emoji || '🏞️')}</span>
       <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(Lt(l.nombre))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(Lt(l.nombre))}">${bilHTML(l.nombre, 'cm-grande')}<span class="cm-oir" aria-hidden="true">🔊</span></button>
-        ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(u(nombreTipo(l.tipo).es, nombreTipo(l.tipo).en))}</span>` : ''}
+        ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(u(nombreTipo(l.tipo).es, nombreTipo(l.tipo).en))}</span>` : ''}${l.entrada === true ? ` <span class="cm-chip cm-chip-q cm-chip-entrada"><span aria-hidden="true">🎟️</span> ${esc(u('Con entrada (se paga)', 'Entrance fee'))}</span>` : ''}
         <p>${bilHTML(l.desc)}</p></div></li>`).join('');
   }
   function htmlConocer(p, m) {
@@ -1249,6 +1324,8 @@ export function montarUI(contenedor, o = {}) {
     for (const [d, t, f, op] of escuchas) { try { d.removeEventListener(t, f, op); } catch { /* ya no está */ } }
     escuchas.length = 0;
     if (hoja && hoja.ro) hoja.ro.disconnect();
+    if (enHistoria && conMarca()) { try { win.history.back(); } catch { /* sin historial */ } } // se salió del mapa con la hoja abierta sin cambiar de dirección
+    enHistoria = false;
     inertar(false);
     hud.remove(); hojas.remove(); viva.remove(); fundido.remove();
     hoja = null; P = null; V = null; vistaPrevia = null;

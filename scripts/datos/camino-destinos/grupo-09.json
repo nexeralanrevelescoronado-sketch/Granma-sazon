@@ -554,7 +554,8 @@
           "es": "Cenote abierto al cielo, a unos 40 km de Valladolid; mide unos 60 m de ancho, el agua queda a 26 m bajo el suelo y se visita con entrada.",
           "en": "A cenote open to the sky, about 40 km from Valladolid; it is about 60 m wide, the water lies 26 m below ground, and you pay to enter."
         },
-        "emoji": "🌿"
+        "emoji": "🌿",
+        "entrada": true
       },
       {
         "id": "cenote-xkeken-dzitnup",
@@ -567,7 +568,8 @@
           "es": "Cenote de cueva con estalactitas y agua clarita, a unos 7 km de Valladolid; se visita con entrada.",
           "en": "A cave cenote with stalactites and clear water, about 7 km from Valladolid; you pay to enter."
         },
-        "emoji": "💧"
+        "emoji": "💧",
+        "entrada": true
       }
     ]
   },
@@ -694,10 +696,11 @@
         },
         "tipo": "cenote",
         "desc": {
-          "es": "Cenote de agua cristalina cerca de Tulum, con luz que entra por la cueva y peces pequeños.",
-          "en": "A crystal-clear cenote near Tulum, with light streaming into the cave and small fish."
+          "es": "Cenote de agua cristalina cerca de Tulum, con luz que entra por la cueva y peces pequeños; se visita con entrada.",
+          "en": "A crystal-clear cenote near Tulum, with light streaming into the cave and small fish; you pay to enter."
         },
-        "emoji": "💧"
+        "emoji": "💧",
+        "entrada": true
       },
       {
         "id": "playa-paraiso",

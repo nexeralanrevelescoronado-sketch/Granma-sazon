@@ -80,3 +80,20 @@ test('derechos: ningún texto menciona otras apps, redes sociales o marcas ajena
   }
   assert.ok(!('imagenes' in camino) && camino.paradas.every((p) => !('foto' in p) && !('imagen' in p)), 'el camino no usa fotos ajenas: todo se dibuja con código');
 });
+
+test('«entrada»: el chip sale solo si el texto dice que se paga, y el texto que lo dice exige el chip', () => {
+  const ctx = cargarContexto('scripts/datos/camino-destinos/destinos.json');
+  const base = destinos.find((p) => p.visitar.some((v) => v.entrada === true));
+  assert.ok(base, 'hay al menos un destino con entrada');
+  const cruda = (visitar) => [{ id: base.id, intro: base.intro, ...(base.dato ? { dato: base.dato } : {}), comer: base.comer, palabras: base.palabras, visitar }];
+  const i = base.visitar.findIndex((v) => v.entrada === true), con = base.visitar[i];
+  assert.deepEqual(validarParadas(cruda(base.visitar), ctx).errores, [], 'tal cual está, pasa');
+  const sinChip = base.visitar.map((v, k) => { if (k !== i) return v; const { entrada, ...resto } = v; return resto; });
+  assert.ok(validarParadas(cruda(sinChip), ctx).errores.some((x) => /falta "entrada": true/.test(x)), 'texto que cobra sin chip → error');
+  const sinTexto = base.visitar.map((v, k) => (k === i ? { ...v, desc: { es: 'Un lugar muy bonito para pasear.', en: 'A lovely place for a walk.' } } : v));
+  assert.ok(validarParadas(cruda(sinTexto), ctx).errores.some((x) => /el texto no lo dice/.test(x)), 'chip sin texto → error');
+  const falso = base.visitar.map((v, k) => (k === i ? { ...con, entrada: false } : v));
+  assert.ok(validarParadas(cruda(falso), ctx).errores.some((x) => /solo puede ser true/.test(x)), '"entrada": false no se usa');
+  const nombres = destinos.flatMap((p) => p.visitar.filter((v) => v.entrada === true).map((v) => v.id));
+  for (const id of ['grutas-de-tolantongo', 'cenote-ik-kil', 'gran-cenote']) assert.ok(nombres.includes(id), `${id} va marcado con entrada`);
+});

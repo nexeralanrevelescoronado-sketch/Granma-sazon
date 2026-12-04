@@ -44,6 +44,7 @@ const K_MONO_MAX = 3.2;      // cuánto puede crecer el monito para cumplirlo (m
 const PX_YO = 26;            // por debajo de este alto el monito se ve diminuto: sale la marca «tú estás aquí»
 const YAW_LADO = 1.2;        // rad (~69°): al enfocar un lugar donde está el monito, la cámara lo mira desde este ángulo y el monito no tapa el emblema
 const DT_MAX = 0.05;
+const FACTOR_GRUPO = 0.41;     // en «Todo el mapa» los pines amontonados se agrupan mientras se pueda acercar más (0,4 es lo más cerca)
 const UMBRAL_ACTIVIDAD = 1e-4; // un cambio menor que esto entre dos cuadros (la cola de un resorte de la cámara) no cuenta como movimiento
 let recordada = null;          // { n, tope, techo }: la calidad que aguantó este aparato en la última visita (memoria de la sesión, no se guarda)
 const MS_LENTO = 24, SEG_LENTO = 1.6;   // cuadros > 24 ms sostenidos durante este tiempo bajan la calidad un escalón
@@ -73,15 +74,21 @@ const CSS = `
 .cm3d-cerca .cm3d-caja,.cm3d-sel .cm3d-caja{box-shadow:0 0 0 3px rgba(46,139,131,.75),0 4px 10px rgba(30,20,10,.28)}
 .cm3d-res,.cm3d-cerca,.cm3d-sel{z-index:2}
 .cm3d-et:focus-visible .cm3d-caja{outline:3px solid #256F69;outline-offset:2px}
+/* globito de un grupo de lugares amontonados en «Todo el mapa»: tocarlo acerca el mapa ahí */
+.cm3d-grupo{position:absolute;left:0;top:0;display:none;min-width:26px;height:26px;margin:0;padding:0 7px;border:2px solid #fff;border-radius:13px;background:#256F69;color:#fff;font:800 12px/22px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center;white-space:nowrap;pointer-events:auto;cursor:pointer;z-index:3;box-shadow:0 2px 6px rgba(30,20,10,.35);-webkit-tap-highlight-color:transparent;touch-action:manipulation;will-change:transform}
+.cm3d-grupo::before{content:"";position:absolute;inset:-9px}
+.cm3d-grupo[data-v="1"]{display:block}
+.cm3d-grupo:focus-visible{outline:3px solid #A8412B;outline-offset:2px}
 .cm3d-yo{position:absolute;left:0;top:0;width:18px;height:18px;margin:0;border-radius:50%;background:#2E8B83;border:3px solid #fff;box-shadow:0 2px 6px rgba(30,20,10,.4);pointer-events:none;will-change:transform;display:none}
 @media (prefers-reduced-motion:no-preference){
   .cm3d-et{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
   .cm3d-caja{transition:transform 200ms cubic-bezier(.23,1,.32,1)}
   .cm3d-et:active .cm3d-caja{transition-duration:120ms}
 }
+@media (prefers-reduced-motion:no-preference){.cm3d-grupo{transition:scale 120ms cubic-bezier(.23,1,.32,1)}.cm3d-grupo:active{scale:.94}}
 @media (hover:hover) and (pointer:fine){.cm3d-et:hover .cm3d-caja{transform:scale(1.06)}.cm3d-res:hover .cm3d-caja{transform:scale(1.18)}}
 .cm3d-et:active .cm3d-caja{transform:scale(.96)}
-.cm3d-quieto .cm3d-et,.cm3d-quieto .cm3d-caja{transition:none!important}
+.cm3d-quieto .cm3d-et,.cm3d-quieto .cm3d-caja,.cm3d-quieto .cm3d-grupo{transition:none!important}
 `;
 
 // ------------------------------------------------------------------ utilidades pequeñas
@@ -296,7 +303,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     const nom = doc.createElement('span'); nom.className = 'cm3d-nom'; nom.setAttribute('aria-hidden', 'true');
     cj.append(pin, nom); el.appendChild(cj); caja.appendChild(el);
     el.style.visibility = 'hidden'; el.dataset.m = '2';
-    et[i] = { el, cj, pin, nom, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, marcas: -1, imp: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0, ancla: fin(p.y, 0) + fin(p.emblema && p.emblema.altura, 2) + 0.25 };
+    const gr = doc.createElement('button'); gr.type = 'button'; gr.className = 'cm3d-grupo'; gr.dataset.grupo = String(i); gr.dataset.v = '0'; caja.appendChild(gr);
+    et[i] = { el, cj, pin, nom, gr, id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', w: 80, h: 26, modo: 0, marcas: -1, imp: false, fijo: false, clase: '', clBase: '', pinTxt: null, nombre: null, aria: null, tx: NaN, ty: NaN, sx: 0, sy: 0, prio: 0, ancla: fin(p.y, 0) + fin(p.emblema && p.emblema.altura, 2) + 0.25,
+      gN: 0, gx: 0, gz: 0, gFirma: 0, gAria: -1, gDe: -1, gVis: false, gTx: NaN, gTy: NaN, gTxt: '', gcx: 0, gcz: 0 };
   }
   function actualizarViaje() {
     const ids = typeof juego.viaje?.activo === 'function' ? juego.viaje.activo() : null;
@@ -309,7 +318,19 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   // Se mide el ancho de cada etiqueta una vez (con el nombre puesto): después el cuadro no toca el layout.
   for (let i = 0; i < NP; i++) { const b = et[i].cj.getBoundingClientRect(); if (b.width > 0) { et[i].w = Math.ceil(b.width); et[i].h = Math.ceil(b.height) || 26; } et[i].el.style.visibility = ''; et[i].el.dataset.m = '0'; }
   const idBoton = (ev) => { const b = ev.target && ev.target.closest ? ev.target.closest('button[data-id]') : null; return b ? b.dataset.id : null; };
-  escuchar(caja, 'click', (ev) => { const id = idBoton(ev); if (id && !destruido) { try { juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ } } });
+  escuchar(caja, 'click', (ev) => {
+    if (destruido) return;
+    const g = ev.target && ev.target.closest ? ev.target.closest('button[data-grupo]') : null;
+    if (g) { abrirGrupo(+g.dataset.grupo); return; }
+    const id = idBoton(ev); if (id) { try { juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ } }
+  });
+  /** Tocar el globito «+N»: el mapa se acerca al centro del grupo (la mitad de lejos cada vez), y ahí los lugares ya se separan. */
+  function abrirGrupo(i) {
+    const e = et[i];
+    if (!e || !e.gN || camara.modo !== 'mapa' || typeof camara.acercarMapa !== 'function') return;
+    camara.acercarMapa(e.gcx, e.gcz, Math.max(0.4, fin(camara.factor && camara.factor(), 1) * 0.5));
+    est.gruposAbiertos++; forzar = true;
+  }
 
   let seleccion = null, enPostal = false, asoma = 0;
   let cercaId = null;
@@ -431,7 +452,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const orden = new Int16Array(Math.max(1, NP)), rx0 = new Float32Array(Math.max(1, NP)), ry0 = new Float32Array(Math.max(1, NP)), rx1 = new Float32Array(Math.max(1, NP)), ry1 = new Float32Array(Math.max(1, NP));
   const firma = new Float64Array(48);
   const firmaPrev = new Float64Array(48);
-  const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0, saltados: 0 };
+  const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0, saltados: 0, grupos: 0, gruposAbiertos: 0 };
+  const dueno = new Int16Array(Math.max(1, NP)); // de quién es cada recuadro reservado (para saber a qué lugar se suma un pin amontonado)
 
   function ponerModo(e, modo) {
     if (e.modo === modo) return;
@@ -640,6 +662,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       const res = !!(resalte && resalte.has(p.id)), enViaje = viajeSet.has(p.id);
       const importante = e.nivel === 'ruta' || res || enViaje || p.id === seleccion || p.id === cercaId || i === masCercana;
       e.imp = importante;
+      e.fijo = res || p.id === seleccion || p.id === cercaId; // estos nunca se esconden en un grupo
+      e.gN = 0; e.gx = p.x; e.gz = p.z; e.gFirma = 0; e.gDe = -1;
       proyectarConMatriz(vp, p.x, e.ancla, p.z, W, H, tmpP);
       let ok = tmpP.visible;
       if (ok && mapaLejos && !importante) ok = false;
@@ -660,7 +684,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       orden[j] = i;
     }
     let np = 0, nColoc = 0;
-    const libre = (x0, y0, x1, y1) => { for (let q = 0; q < np; q++) if (x0 < rx1[q] && x1 > rx0[q] && y0 < ry1[q] && y1 > ry0[q]) return false; return true; };
+    const choca = (x0, y0, x1, y1) => { for (let q = 0; q < np; q++) if (x0 < rx1[q] && x1 > rx0[q] && y0 < ry1[q] && y1 > ry0[q]) return q; return -1; };
+    const libre = (x0, y0, x1, y1) => choca(x0, y0, x1, y1) < 0;
+    // En «Todo el mapa», un pin que no cabe se suma al lugar que lo tapa (globito «+N») en vez de encimarse; ya acercado del todo, no.
+    const agrupar = camara.modo === 'mapa' && fin(typeof camara.factor === 'function' ? camara.factor() : 1, 1) > FACTOR_GRUPO;
     for (let k = 0; k < nc; k++) {
       const i = orden[k], e = et[i];
       // rótulo completo: el recuadro ocupado lleva 3 px de aire a los lados
@@ -670,16 +697,46 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       else {
         ww = 24; hh = 24; // pin: se reserva solo su núcleo (16 px) para que dos pines vecinos puedan convivir un poco encimados
         x0 = e.sx - 8; x1 = e.sx + 8; y1 = e.sy - 9; y0 = y1 - 16;
-        modo = libre(x0, y0, x1, y1) || e.imp ? 1 : 0;
+        const q = choca(x0, y0, x1, y1);
+        if (q >= 0 && agrupar && !e.fijo) {
+          const d = et[dueno[q]], p = paradas[i];
+          d.gN++; d.gx += p.x; d.gz += p.z; d.gFirma = (d.gFirma * 31 + i + 1) % 1000003; e.gDe = dueno[q];
+          ponerModo(e, 0); continue;
+        }
+        modo = q < 0 || e.imp ? 1 : 0;
       }
       if (modo === 0) { ponerModo(e, 0); continue; }
-      if (modo === 2 || libre(x0, y0, x1, y1)) { rx0[np] = x0; rx1[np] = x1; ry0[np] = y0; ry1[np] = y1; np++; } // un pin importante que no cabe se queda encima sin reservar
+      if (modo === 2 || libre(x0, y0, x1, y1)) { rx0[np] = x0; rx1[np] = x1; ry0[np] = y0; ry1[np] = y1; dueno[np] = i; np++; } // un pin importante que no cabe se queda encima sin reservar
       ponerModo(e, modo);
       const tx = Math.round((e.sx - ww / 2) * 2) / 2, ty = Math.round((e.sy - hh - 5) * 2) / 2;
       if (tx !== e.tx || ty !== e.ty) { e.tx = tx; e.ty = ty; e.el.style.transform = `translate(${tx}px,${ty}px)`; }
       e.vx = tx; e.vy = ty; e.vw = ww; e.vh = hh; e.vm = modo; colocadas[nColoc++] = i;
     }
     ajustarZonasTactiles(et, colocadas, nColoc); // los toques de dos etiquetas vecinas no se encimen
+    ponerGrupos();
+  }
+  /** Los globitos «+N»: en la esquina de arriba del lugar que se quedó con el grupo. Solo se toca el DOM cuando algo cambia. */
+  function ponerGrupos() {
+    let vis = 0;
+    for (let i = 0; i < NP; i++) {
+      const e = et[i], con = e.gN > 0 && e.modo !== 0;
+      if (!con) { if (e.gVis) { e.gVis = false; e.gr.dataset.v = '0'; } continue; }
+      vis++;
+      e.gcx = e.gx / (e.gN + 1); e.gcz = e.gz / (e.gN + 1);
+      const txt = `+${e.gN}`;
+      if (txt !== e.gTxt) { e.gTxt = txt; e.gr.textContent = txt; }
+      if (e.gFirma !== e.gAria) {
+        e.gAria = e.gFirma;
+        const nombres = [];
+        for (let k = 0; k < NP && nombres.length < 3; k++) if (k !== i && et[k].gDe === i) nombres.push(et[k].nombre || bonito(et[k].id));
+        const resto = e.gN - nombres.length;
+        e.gr.setAttribute('aria-label', u(`Acercar el mapa: ${e.nombre} y ${e.gN} lugar${e.gN === 1 ? '' : 'es'} más aquí (${nombres.join(', ')}${resto > 0 ? '…' : ''})`, `Zoom in: ${e.nombre} and ${e.gN} more place${e.gN === 1 ? '' : 's'} here (${nombres.join(', ')}${resto > 0 ? '…' : ''})`));
+      }
+      const tx = Math.round(e.vx + e.vw - 12), ty = Math.round(e.vy - 14);
+      if (!e.gVis) { e.gVis = true; e.gr.dataset.v = '1'; e.gTx = e.gTy = NaN; }
+      if (tx !== e.gTx || ty !== e.gTy) { e.gTx = tx; e.gTy = ty; e.gr.style.transform = `translate(${tx}px,${ty}px)`; }
+    }
+    est.grupos = vis;
   }
 
   function cuadro(ts) {
@@ -804,7 +861,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     modo: () => camara.modo,
     hora(h) { const a = mundo.ambiente ? mundo.ambiente(h) : null; if (a) { fijarAmbiente(a); forzar = true; } },
     calidad(n) { gob.fijar(clamp(Math.round(fin(n, 2)), 0, techoCal)); nivelCal = gob.nivel; ahorro = gob.ahorro; r.calidad(nivelCal); forzar = true; },
-    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope }),
+    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope, grupos: est.grupos, gruposAbiertos: est.gruposAbiertos }),
     renderer: r,
     destruir,
   };

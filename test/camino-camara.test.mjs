@@ -606,3 +606,20 @@ test('celular: alTocar avisa de un toque corto (con dónde fue) y NO de un arras
   canvas.disparar('pointerdown', puntero('pointerdown', 1, 50, 50, 6000)); assert.doesNotThrow(() => canvas.disparar('pointerup', puntero('pointerup', 1, 50, 50, 6060)), 'un oyente que falla no rompe la cámara');
   cam.destruir();
 });
+
+test('acercarMapa: solo en «Todo el mapa», acerca hacia el punto pedido y respeta los topes del acercamiento', () => {
+  const cam = crearCamara({ canvas: canvasFalso(), mundo: MUNDO, reducir: true });
+  cam.seguir(0, 0, 0); cam.fijarModo('seguir'); cam.actualizar(0.016);
+  const antes = cam.estado();
+  cam.acercarMapa(30, 10, 0.5); cam.actualizar(0.016);
+  assert.equal(cam.modo, 'seguir'); cerca(cam.estado().dist, antes.dist, 1e-9, 'fuera del mapa no hace nada');
+  cam.fijarModo('mapa'); cam.actualizar(0.016);
+  const lejos = cam.estado().dist; cerca(cam.factor(), 1, 1e-9);
+  cam.acercarMapa(30, 10, 0.5); for (let k = 0; k < 5; k++) cam.actualizar(0.016);
+  cerca(cam.factor(), 0.5, 1e-9);
+  const e = cam.estado();
+  assert.ok(e.dist < lejos * 0.6, `se acerca (${e.dist.toFixed(1)} < ${lejos.toFixed(1)})`);
+  assert.ok(Math.hypot(e.objetivo[0] - 30, e.objetivo[2] - 10) < 1e-6, `mira al punto pedido (${e.objetivo[0].toFixed(2)}, ${e.objetivo[2].toFixed(2)})`);
+  cam.acercarMapa(0, 0, 0.01); cerca(cam.factor(), 0.4, 1e-9, 'tope de cerca');
+  cam.acercarMapa(0, 0, 9); cerca(cam.factor(), 1.3, 1e-9, 'tope de lejos');
+});

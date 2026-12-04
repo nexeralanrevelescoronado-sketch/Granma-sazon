@@ -353,3 +353,14 @@ test('la entrada al mapa está a la vista: el inicio, Recetas y Regiones pintan 
   const inicio = lee('js/vistas/inicio.js');
   assert.ok(inicio.indexOf('${tarjetaCamino(') > 0 && inicio.indexOf('${tarjetaCamino(') < inicio.indexOf('id="h-regiones"'), 'antes de las recetas por región');
 });
+
+test('mejoras del mapa: chip «con entrada», globitos «+N», hoja que se desliza y «atrás» que la cierra', () => {
+  const lee = (f) => readFileSync(join(R, f), 'utf8');
+  const ui = lee('js/camino/ui.js'), esc3 = lee('js/camino/escena3d.js'), css = lee('css/camino.css');
+  assert.ok(/l\.entrada === true \?[^:]*cm-chip-entrada[^:]*Con entrada \(se paga\)[^:]*Entrance fee/.test(ui), 'el chip sale solo con entrada === true, en los dos idiomas');
+  assert.ok(/history\.pushState\(/.test(ui) && /'popstate'/.test(ui) && /desdeAtras: true/.test(ui), '«atrás» cierra la hoja');
+  assert.ok(/function arrastreHoja/.test(ui) && /hojaLateral\(\)/.test(ui.slice(ui.indexOf('function arrastreHoja'), ui.indexOf('function abrirHoja'))), 'deslizar solo en la hoja de abajo (no en la lateral)');
+  assert.ok(/\.cm-hoja-cab\{touch-action:none;[^}]*user-select:none/.test(css), 'el título no se selecciona al arrastrar');
+  assert.ok(/className = 'cm3d-grupo'/.test(esc3) && /Acercar el mapa/.test(esc3) && /acercarMapa\(/.test(esc3), 'los globitos acercan el mapa');
+  assert.ok(/<h2 id="h-regiones">🗺️/.test(lee('js/vistas/inicio.js')), '«Recetas por región» vuelve a llevar el mapa 🗺️');
+});

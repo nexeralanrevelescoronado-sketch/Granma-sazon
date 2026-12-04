@@ -541,7 +541,8 @@
           "es": "Cascada de unos 30 a 35 metros, a pocos kilómetros del pueblo; se visita con entrada y rodeada de bosque.",
           "en": "A waterfall about 30 to 35 meters high, a few kilometers from town; visited with an entry fee, surrounded by forest."
         },
-        "emoji": "💦"
+        "emoji": "💦",
+        "entrada": true
       },
       {
         "id": "bosque-el-tabardillo",

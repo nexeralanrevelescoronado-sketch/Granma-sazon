@@ -434,7 +434,24 @@
       "que": {
         "es": "Playa de la zona hotelera, una franja de unos 22 km en forma de 7 entre el mar Caribe y la laguna Nichupté. Cancún viene del maya y suele traducirse «nido de serpientes».",
         "en": "A beach of the hotel zone, a strip about 22 km long shaped like a 7, between the Caribbean Sea and Nichupté Lagoon. Cancún comes from Maya and is often translated «nest of snakes»."
-      }
+      },
+      "puntos": [
+        {
+          "id": "playa-delfines",
+          "nombre": {
+            "es": "Playa Delfines",
+            "en": "Delfines Beach"
+          },
+          "desc": {
+            "es": "Una playa pública de la zona hotelera de Cancún, en el kilómetro 17.5 del Boulevard Kukulcán, frente al mar Caribe.",
+            "en": "A public beach in Cancún's hotel zone, at kilometer 17.5 of Boulevard Kukulcán, facing the Caribbean Sea."
+          },
+          "escena": "playa",
+          "lat": 21.060822,
+          "lon": -86.779555,
+          "fuente": "https://www.google.com/maps?q=21.060822,-86.779555"
+        }
+      ]
     }
   }
 }

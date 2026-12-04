@@ -1,17 +1,17 @@
 # Graph Report - granma-sazon  (2026-12-04)
 
 ## Corpus Check
-- 252 files · ~614,960 words
+- 252 files · ~615,448 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 3, .css 3, .webmanifest 1)
 
 ## Summary
-- 2891 nodes · 7663 edges · 139 communities (126 shown, 13 thin omitted)
+- 2891 nodes · 7664 edges · 139 communities (126 shown, 13 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 240 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d8942438`
+- Built from commit: `a45a0b23`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -188,7 +188,7 @@ Nodes (45): atender(), avisar(), b64u(), cuerpo(), DIAS_DE_FALLO, endpointValido
 
 ### Community 1 - "mirador.js"
 Cohesion: 0.12
-Nodes (43): reconstruirEmblemas(), cilindro(), unir(), validar(), abanico(), arbusto(), armarMirador(), azar() (+35 more)
+Nodes (43): disco(), cilindro(), unir(), validar(), abanico(), arbusto(), armarMirador(), azar() (+35 more)
 
 ### Community 2 - "js/descargas.js"
 Cohesion: 0.16
@@ -476,7 +476,7 @@ Nodes (37): ahora(), bonito(), D_NUBES, difAng(), fin(), matEsc(), matPose(), mo
 
 ### Community 78 - "emblemas.js"
 Cohesion: 0.12
-Nodes (32): arbol(), arco(), ave(), bola(), cajaDe(), casa(), disco(), dosAguas() (+24 more)
+Nodes (32): arbol(), arco(), ave(), bola(), cajaDe(), casa(), dosAguas(), emblema() (+24 more)
 
 ### Community 79 - "Créditos y procedencia de Granma Sazón"
 Cohesion: 0.29
@@ -695,16 +695,16 @@ Nodes (5): distanciaKm(), cercanos(), coordOk(), ROSA, rumboEntre()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `vistas/loteria.js` to `tgt`, `js/descargas.js`, `montarUI`, `ejercicios.js`, `montar`, `cuenta.js`, `pj`, `datos.js`, `montarPlano`, `estado`, `vistas/fiesta.js`, `vistas/juntos.js`, `ui.js`, `estado`, `nat`, `montarEscena`, `mezclar`, `htmlLista`, `permisos.js`, `vistas/rondas.js`, `vistas/pelicula.js`, `onboarding.js`, `habla.js`, `lista`, `js/personajes.js`, `actualizar.js`, `camino.js`?**
-  _High betweenness centrality (0.116) - this node is a cross-community bridge._
+  _High betweenness centrality (0.102) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `montarUI()` (e.g. with `abrirViaje()` and `actualizar()`) actually correct?**
   _`montarUI()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./js/oido-propio.js`, `./vistas/pelicula.js`, `avisos` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cuenta/[[ruta]].js` be split into smaller, more focused modules?**
   _Cohesion score 0.06464646464646465 - nodes in this community are weakly interconnected._
-- **Why does `montarPlano()` connect `montarPlano` to `estado`, `camino.js`, `4. Contratos de los módulos`, `vistas/loteria.js`?**
-  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `svgCocina`, `ejercicios.js`, `Granma Sazón`, `Cuentos de Granma (27 nov)`, `gen-personajes.mjs`, `vistas/rondas.js`, `Recetas por región, con su historia (fase 1, 27 nov)`, `Recordatorio diario con servidor propio (26 nov)`, `Voz de los abuelos`, `datos.js`, `Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026)`, `rondas.test.mjs`, `vistas/fiesta.js`, `voz.js`?**
+  _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `mirador.js` be split into smaller, more focused modules?**
   _Cohesion score 0.1178743961352657 - nodes in this community are weakly interconnected._
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `svgCocina`, `ejercicios.js`, `Granma Sazón`, `Cuentos de Granma (27 nov)`, `gen-personajes.mjs`, `vistas/rondas.js`, `Recetas por región, con su historia (fase 1, 27 nov)`, `Recordatorio diario con servidor propio (26 nov)`, `Voz de los abuelos`, `datos.js`, `Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026)`, `rondas.test.mjs`, `vistas/fiesta.js`, `voz.js`?**
-  _High betweenness centrality (0.037) - this node is a cross-community bridge._
+- **Why does `crearJuego()` connect `crearJuego` to `distanciaKm`, `destinos.js`, `4. Contratos de los módulos`, `camino-juego.test.mjs`, `camino-persistencia.test.mjs`, `camino.js`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._

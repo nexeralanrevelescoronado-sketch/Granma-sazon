@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-04)
 
 ## Corpus Check
-- 252 files · ~614,503 words
+- 252 files · ~614,490 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 3, .css 3, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1ddc3e94`
+- Built from commit: `af31f32e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -169,16 +169,16 @@
 10. `$$` - 60 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `4.4 `render.js` (A2) — renderer WebGL propio` --references--> `dibujar()`  [INFERRED]
-  docs/specs/SPEC-camino-mexico-3d.md → js/camino/render.js
-- `4.12 `ui.js` (A4b) — interfaz DOM sobre el mundo` --references--> `armarMision()`  [INFERRED]
-  docs/specs/SPEC-camino-mexico-3d.md → js/camino/preguntas.js
-- `4.13 `plano.js` (A4b) — respaldo sin 3D (mismo juego)` --references--> `svgPersonaje()`  [INFERRED]
-  docs/specs/SPEC-camino-mexico-3d.md → js/mipersonaje.js
 - `Jarabe Tapatío y motor por secciones` --references--> `unidadesPorCompas()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/musica.js
+- `4.12 `ui.js` (A4b) — interfaz DOM sobre el mundo` --references--> `armarMision()`  [INFERRED]
+  docs/specs/SPEC-camino-mexico-3d.md → js/camino/preguntas.js
 - `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
+- `Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)` --references--> `recetas()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/datos.js
+- `4.4 `render.js` (A2) — renderer WebGL propio` --references--> `dibujar()`  [INFERRED]
+  docs/specs/SPEC-camino-mexico-3d.md → js/camino/render.js
 
 ## Import Cycles
 - None detected.
@@ -702,7 +702,7 @@ Nodes (4): darVida(), GESTOS, programarParpadeo(), sinMovimiento()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `u` to `tgt`, `lento.js`, `js/descargas.js`, `ponerEscena`, `montarUI`, `ejercicios.js`, `montar`, `cuenta.js`, `pj`, `hablar.js`, `montarPlano`, `estado`, `vistas/fiesta.js`, `vistas/juntos.js`, `vistas/loteria.js`, `ui.js`, `app.js`, `nat`, `montarEscena`, `mezclar`, `vistas/fiesta.js`, `contenido.test.mjs`, `vistas/rondas.js`, `vistas/pelicula.js`, `SPEC · El camino por México (mapa 3D jugable)`, `habla.js`, `montar`, `datos.js`?**
-  _High betweenness centrality (0.096) - this node is a cross-community bridge._
+  _High betweenness centrality (0.115) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `montarUI()` (e.g. with `abrirViaje()` and `actualizar()`) actually correct?**
   _`montarUI()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./js/oido-propio.js`, `./vistas/pelicula.js`, `avisos` to the rest of the system?**
@@ -713,5 +713,5 @@ _Questions this graph is uniquely positioned to answer:_
   _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `mirador.js` be split into smaller, more focused modules?**
   _Cohesion score 0.10588235294117647 - nodes in this community are weakly interconnected._
-- **Why does `pj()` connect `estado` to `ui.js`, `tgt`, `js/descargas.js`, `ejercicios.js`, `contenido.test.mjs`, `montarUI`, `montar`, `app.js`, `vistas/pelicula.js`, `vistas/rondas.js`, `montar`, `nat`, `pj`, `hablar.js`, `vistas/juntos.js`, `vistas/loteria.js`, `u`, `datos.js`?**
-  _High betweenness centrality (0.031) - this node is a cross-community bridge._
+- **Why does `crearJuego()` connect `crearJuego` to `destinos.js`, `4. Contratos de los módulos`, `camino-juego.test.mjs`, `camino-persistencia.test.mjs`, `datos.js`?**
+  _High betweenness centrality (0.035) - this node is a cross-community bridge._

@@ -91,6 +91,8 @@
     "visitar": [
       {
         "id": "mexiquillo",
+        "lat": 23.721,
+        "lon": -105.6788,
         "nombre": { "es": "Parque Natural Mexiquillo", "en": "Mexiquillo Natural Park" },
         "tipo": "formacion",
         "desc": {
@@ -101,6 +103,8 @@
       },
       {
         "id": "la-michilia",
+        "lat": 23.4398,
+        "lon": -104.2171,
         "nombre": { "es": "Reserva de la Biosfera La Michilía", "en": "La Michilía Biosphere Reserve" },
         "tipo": "reserva",
         "desc": {
@@ -111,6 +115,8 @@
       },
       {
         "id": "mapimi-reserva",
+        "lat": 26.6232,
+        "lon": -103.7387,
         "nombre": { "es": "Reserva de la Biosfera de Mapimí", "en": "Mapimí Biosphere Reserve" },
         "tipo": "desierto",
         "desc": {
@@ -216,6 +222,8 @@
     "visitar": [
       {
         "id": "dunas-de-bilbao",
+        "lat": 25.512,
+        "lon": -103.3788,
         "nombre": { "es": "Dunas de Bilbao", "en": "Bilbao Dunes" },
         "tipo": "duna",
         "desc": {
@@ -226,6 +234,8 @@
       },
       {
         "id": "canon-de-fernandez",
+        "lat": 25.3203,
+        "lon": -103.7521,
         "nombre": { "es": "Parque Estatal Cañón de Fernández", "en": "Cañón de Fernández State Park" },
         "tipo": "canon",
         "desc": {
@@ -236,6 +246,8 @@
       },
       {
         "id": "cuatrocienegas",
+        "lat": 26.9521,
+        "lon": -102.1404,
         "nombre": {
           "es": "Área de Protección de Flora y Fauna Cuatrociénegas",
           "en": "Cuatrociénegas Flora and Fauna Protection Area"
@@ -344,6 +356,8 @@
     "visitar": [
       {
         "id": "cola-de-caballo",
+        "lat": 25.3653,
+        "lon": -100.1631,
         "nombre": { "es": "Cascada Cola de Caballo", "en": "Cola de Caballo Waterfall" },
         "tipo": "cascada",
         "desc": {
@@ -354,6 +368,8 @@
       },
       {
         "id": "canon-de-la-huasteca",
+        "lat": 25.6494,
+        "lon": -100.451,
         "nombre": { "es": "Cañón de La Huasteca", "en": "La Huasteca Canyon" },
         "tipo": "canon",
         "desc": {
@@ -364,6 +380,8 @@
       },
       {
         "id": "grutas-de-garcia",
+        "lat": 25.5951,
+        "lon": -100.2648,
         "nombre": { "es": "Grutas de García", "en": "García Caves" },
         "tipo": "cueva",
         "desc": {
@@ -469,6 +487,8 @@
     "visitar": [
       {
         "id": "cascada-de-tamul",
+        "lat": 21.8016,
+        "lon": -99.1797,
         "nombre": { "es": "Cascada de Tamul", "en": "Tamul Waterfall" },
         "tipo": "cascada",
         "desc": {
@@ -479,6 +499,8 @@
       },
       {
         "id": "sotano-de-las-golondrinas",
+        "lat": 21.6,
+        "lon": -99.0989,
         "nombre": { "es": "Sótano de las Golondrinas", "en": "Cave of the Swallows" },
         "tipo": "cueva",
         "desc": {
@@ -489,6 +511,8 @@
       },
       {
         "id": "cascadas-de-tamasopo",
+        "lat": 21.9402,
+        "lon": -99.3954,
         "nombre": { "es": "Cascadas de Tamasopo", "en": "Tamasopo Waterfalls" },
         "tipo": "cascada",
         "desc": {
@@ -594,6 +618,8 @@
     "visitar": [
       {
         "id": "sierra-de-organos",
+        "lat": 23.7879,
+        "lon": -103.8018,
         "nombre": { "es": "Parque Nacional Sierra de Órganos", "en": "Sierra de Órganos National Park" },
         "tipo": "formacion",
         "desc": {
@@ -604,6 +630,8 @@
       },
       {
         "id": "cerro-de-la-bufa",
+        "lat": 22.7772,
+        "lon": -102.5625,
         "nombre": { "es": "Cerro de la Bufa", "en": "Cerro de la Bufa" },
         "tipo": "cerro",
         "desc": {
@@ -614,6 +642,8 @@
       },
       {
         "id": "canon-de-juchipila",
+        "lat": 21.4119,
+        "lon": -103.1176,
         "nombre": { "es": "Cañón de Juchipila", "en": "Juchipila Canyon" },
         "tipo": "canon",
         "desc": {

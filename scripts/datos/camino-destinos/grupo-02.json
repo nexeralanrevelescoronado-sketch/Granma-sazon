@@ -58,6 +58,8 @@
     "visitar": [
       {
         "id": "presa-miguel-hidalgo-y-costilla",
+        "lat": 26.5093,
+        "lon": -108.5801,
         "nombre": { "es": "Presa Miguel Hidalgo y Costilla", "en": "Miguel Hidalgo y Costilla Dam" },
         "tipo": "presa",
         "desc": { "es": "Gran lago hecho en el río Fuerte, conocido también como «El Máhone»; ahí se pasea y se pesca lobina.", "en": "A big lake on the Fuerte river, also called «El Máhone»; people go there to stroll and fish for bass." },
@@ -65,6 +67,8 @@
       },
       {
         "id": "barrancas-del-cobre",
+        "lat": 27.534,
+        "lon": -107.8253,
         "nombre": { "es": "Barrancas del Cobre", "en": "Copper Canyon" },
         "tipo": "canon",
         "desc": { "es": "Seis cañones enormes de la sierra de Chihuahua, de paredes verdes y cobrizas; el tren sale cerca de El Fuerte.", "en": "Six huge canyons in the Chihuahua mountains with green, copper-colored walls; the train leaves near El Fuerte." },
@@ -72,6 +76,8 @@
       },
       {
         "id": "rio-fuerte",
+        "lat": 26.4151,
+        "lon": -108.6155,
         "nombre": { "es": "Río Fuerte", "en": "Fuerte River" },
         "tipo": "rio",
         "desc": { "es": "Junta el agua de los cañones de la sierra, pasa junto al pueblo y llega al Mar de Cortés.", "en": "It gathers water from the mountain canyons, passes beside the town and reaches the Sea of Cortez." },
@@ -138,6 +144,8 @@
     "visitar": [
       {
         "id": "rio-casas-grandes",
+        "lat": 30.3752,
+        "lon": -107.9384,
         "nombre": { "es": "Río Casas Grandes", "en": "Casas Grandes River" },
         "tipo": "rio",
         "desc": { "es": "El río que riega el valle fértil donde está el pueblo; con su agua vivió Paquimé.", "en": "The river that waters the fertile valley around the town; Paquimé lived off its water." },
@@ -145,6 +153,8 @@
       },
       {
         "id": "medanos-de-samalayuca",
+        "lat": 31.14,
+        "lon": -106.9,
         "nombre": { "es": "Médanos de Samalayuca", "en": "Samalayuca Dunes" },
         "tipo": "duna",
         "desc": { "es": "Dunas doradas en el desierto del norte de Chihuahua, cerca de Ciudad Juárez; área natural protegida desde 2009.", "en": "Golden dunes in the desert of northern Chihuahua, near Ciudad Juárez; a protected natural area since 2009." },
@@ -218,6 +228,8 @@
     "visitar": [
       {
         "id": "barranca-de-batopilas",
+        "lat": 27.0351,
+        "lon": -107.7256,
         "nombre": { "es": "Barranca de Batopilas", "en": "Batopilas Canyon" },
         "tipo": "barranca",
         "desc": { "es": "Cañón profundo y verde de las Barrancas del Cobre, con el pueblo allá abajo y un río que lo recorre.", "en": "A deep green canyon of the Copper Canyon region, with the town down below and a river running through it." },
@@ -225,6 +237,8 @@
       },
       {
         "id": "rio-batopilas",
+        "lat": 27.1192,
+        "lon": -107.596,
         "nombre": { "es": "Río Batopilas", "en": "Batopilas River" },
         "tipo": "rio",
         "desc": { "es": "Corre por el fondo de la barranca, junto al pueblo, y trae agua y frescura a todo el cañón.", "en": "It flows along the canyon floor beside the town and brings water and freshness to the whole canyon." },
@@ -232,6 +246,8 @@
       },
       {
         "id": "mirador-piedra-redonda",
+        "lat": 27.0489,
+        "lon": -107.766,
         "nombre": { "es": "Mirador Piedra Redonda", "en": "Piedra Redonda Lookout" },
         "tipo": "mirador",
         "desc": { "es": "Un mirador del pueblo con vista a la barranca de los Plátanos.", "en": "A lookout near the town with a view of the Plátanos canyon." },
@@ -298,6 +314,8 @@
     "visitar": [
       {
         "id": "parque-nacional-sierra-de-organos",
+        "lat": 23.7879,
+        "lon": -103.8018,
         "nombre": { "es": "Parque Nacional Sierra de Órganos", "en": "Sierra de Órganos National Park" },
         "tipo": "formacion",
         "desc": { "es": "Torres de roca que parecen los tubos de un órgano, a unos 25 a 30 km de Sombrerete.", "en": "Rock towers that look like the pipes of an organ, about 25 to 30 km from Sombrerete." },
@@ -305,6 +323,8 @@
       },
       {
         "id": "sierra-de-sombrerete",
+        "lat": 23.6167,
+        "lon": -103.7833,
         "nombre": { "es": "Sierra de Sombrerete", "en": "Sierra de Sombrerete" },
         "tipo": "sierra",
         "desc": { "es": "Una de las sierras que rodean el valle donde está el pueblo.", "en": "One of the mountain ranges that ring the valley where the town sits." },
@@ -312,6 +332,8 @@
       },
       {
         "id": "cerro-sombreretillo",
+        "lat": 23.6562,
+        "lon": -103.6161,
         "nombre": { "es": "Cerro Sombreretillo", "en": "Cerro Sombreretillo" },
         "tipo": "cerro",
         "desc": { "es": "El cerro que le dio nombre al pueblo, porque de lado parece un sombrerito.", "en": "The hill that gave the town its name, because from the side it looks like a little hat." },
@@ -378,6 +400,8 @@
     "visitar": [
       {
         "id": "poza-azul-cuatro-cienegas",
+        "lat": 26.9226,
+        "lon": -102.1224,
         "nombre": { "es": "Poza Azul", "en": "Poza Azul" },
         "tipo": "manantial",
         "desc": { "es": "Poza de agua turquesa en medio del desierto, famosa por su color y por sus estromatolitos.", "en": "A turquoise pool in the middle of the desert, famous for its color and its stromatolites." },
@@ -385,6 +409,8 @@
       },
       {
         "id": "la-poza-de-la-becerra",
+        "lat": 26.8784,
+        "lon": -102.1382,
         "nombre": { "es": "La Poza de la Becerra", "en": "La Poza de la Becerra" },
         "tipo": "laguna",
         "desc": { "es": "Otra de las pozas conocidas del valle, para ver el agua clara y la vida que guarda.", "en": "Another well-known pool of the valley, to see the clear water and the life it holds." },
@@ -392,6 +418,8 @@
       },
       {
         "id": "dunas-de-yeso-cuatro-cienegas",
+        "lat": 26.8775,
+        "lon": -102.1376,
         "nombre": { "es": "Dunas de Yeso", "en": "Gypsum Dunes" },
         "tipo": "duna",
         "desc": { "es": "Dunas blancas hechas de yeso, que brillan bajo el sol del desierto.", "en": "White dunes made of gypsum that shine under the desert sun." },

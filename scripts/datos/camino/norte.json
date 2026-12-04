@@ -94,6 +94,8 @@
     "visitar": [
       {
         "id": "playa-balandra",
+        "lat": 24.3216,
+        "lon": -110.3238,
         "nombre": { "es": "Playa Balandra", "en": "Balandra Beach" },
         "tipo": "playa",
         "desc": {
@@ -104,6 +106,8 @@
       },
       {
         "id": "isla-espiritu-santo",
+        "lat": 24.4674,
+        "lon": -110.3428,
         "nombre": { "es": "Isla Espíritu Santo", "en": "Espíritu Santo Island" },
         "tipo": "isla",
         "desc": {
@@ -114,6 +118,8 @@
       },
       {
         "id": "laguna-san-ignacio",
+        "lat": 26.8559,
+        "lon": -113.1591,
         "nombre": { "es": "Laguna San Ignacio", "en": "San Ignacio Lagoon" },
         "tipo": "laguna",
         "desc": {
@@ -219,6 +225,8 @@
     "visitar": [
       {
         "id": "la-bufadora",
+        "lat": 31.7261,
+        "lon": -116.7135,
         "nombre": { "es": "La Bufadora", "en": "La Bufadora (the blowhole)" },
         "tipo": "formacion",
         "desc": {
@@ -229,6 +237,8 @@
       },
       {
         "id": "parque-constitucion-1857",
+        "lat": 32.0665,
+        "lon": -115.89,
         "nombre": { "es": "Parque Nacional Constitución de 1857", "en": "Constitución de 1857 National Park" },
         "tipo": "bosque",
         "desc": {
@@ -239,6 +249,8 @@
       },
       {
         "id": "valle-de-los-cirios",
+        "lat": 30.0304,
+        "lon": -115.17,
         "nombre": { "es": "Área de Protección de Flora y Fauna Valle de los Cirios", "en": "Valle de los Cirios Flora and Fauna Protection Area" },
         "tipo": "reserva",
         "desc": {
@@ -344,6 +356,8 @@
     "visitar": [
       {
         "id": "reserva-pinacate-altar",
+        "lat": 31.9027,
+        "lon": -113.8585,
         "nombre": { "es": "Reserva de la Biosfera El Pinacate y Gran Desierto de Altar", "en": "El Pinacate and Gran Desierto de Altar Biosphere Reserve" },
         "tipo": "reserva",
         "desc": {
@@ -354,6 +368,8 @@
       },
       {
         "id": "isla-tiburon",
+        "lat": 29.0004,
+        "lon": -112.3815,
         "nombre": { "es": "Isla Tiburón", "en": "Tiburón Island" },
         "tipo": "isla",
         "desc": {
@@ -364,6 +380,8 @@
       },
       {
         "id": "canon-del-nacapule",
+        "lat": 28.0158,
+        "lon": -111.0494,
         "nombre": { "es": "Cañón del Nacapule", "en": "Nacapule Canyon" },
         "tipo": "canon",
         "desc": {
@@ -469,6 +487,8 @@
     "visitar": [
       {
         "id": "barrancas-del-cobre",
+        "lat": 27.534,
+        "lon": -107.8253,
         "nombre": { "es": "Barrancas del Cobre", "en": "Copper Canyon (Barrancas del Cobre)" },
         "tipo": "barranca",
         "desc": {
@@ -479,6 +499,8 @@
       },
       {
         "id": "cascada-de-basaseachi",
+        "lat": 28.1749,
+        "lon": -108.2126,
         "nombre": { "es": "Cascada de Basaseachi", "en": "Basaseachi Falls" },
         "tipo": "cascada",
         "desc": {
@@ -489,6 +511,8 @@
       },
       {
         "id": "lago-de-arareko",
+        "lat": 27.7117,
+        "lon": -107.5919,
         "nombre": { "es": "Lago de Arareko", "en": "Arareko Lake" },
         "tipo": "lago",
         "desc": {
@@ -594,6 +618,8 @@
     "visitar": [
       {
         "id": "isla-de-venados",
+        "lat": 23.2745,
+        "lon": -106.4102,
         "nombre": { "es": "Isla de Venados", "en": "Deer Island (Isla de Venados)" },
         "tipo": "isla",
         "desc": {
@@ -604,6 +630,8 @@
       },
       {
         "id": "meseta-de-cacaxtla",
+        "lat": 23.6539,
+        "lon": -106.6763,
         "nombre": { "es": "Área de Protección de Flora y Fauna Meseta de Cacaxtla", "en": "Meseta de Cacaxtla Flora and Fauna Protection Area" },
         "tipo": "reserva",
         "desc": {
@@ -614,6 +642,8 @@
       },
       {
         "id": "playa-isla-de-la-piedra",
+        "lat": 23.187,
+        "lon": -106.4054,
         "nombre": { "es": "Playa Isla de la Piedra", "en": "Isla de la Piedra Beach (Stone Island)" },
         "tipo": "playa",
         "desc": {

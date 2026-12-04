@@ -58,6 +58,8 @@
     "visitar": [
       {
         "id": "canon-de-san-lorenzo",
+        "lat": 25.3578,
+        "lon": -101.0099,
         "nombre": { "es": "Cañón de San Lorenzo", "en": "San Lorenzo Canyon" },
         "tipo": "canon",
         "desc": { "es": "Cañón al sur de la ciudad, dentro de la Sierra de Zapalinamé, con paredes de roca para caminar, escalar y mirar aves.", "en": "A canyon south of the city, inside the Sierra de Zapalinamé, with rock walls for hiking, climbing and bird watching." },
@@ -65,6 +67,8 @@
       },
       {
         "id": "serrania-de-zapaliname",
+        "lat": 25.3699,
+        "lon": -101.0192,
         "nombre": { "es": "Serranía de Zapalinamé", "en": "Zapalinamé Mountains" },
         "tipo": "sierra",
         "desc": { "es": "Sierra protegida junto a Saltillo, con bosque de pino y encino arriba; de ahí viene agua para la ciudad.", "en": "A protected range beside Saltillo, with pine and oak forest up high; water for the city comes from there." },
@@ -144,6 +148,8 @@
     "visitar": [
       {
         "id": "grutas-de-bustamante",
+        "lat": 26.5068,
+        "lon": -100.52,
         "nombre": { "es": "Grutas de Bustamante", "en": "Bustamante Caves" },
         "tipo": "cueva",
         "desc": { "es": "Cuevas en la Sierra de Gomas, cerca del pueblo, para ver las formaciones de roca.", "en": "Caves in the Sierra de Gomas, near the town, to see the rock formations." },
@@ -151,6 +157,8 @@
       },
       {
         "id": "canon-ojo-de-agua-bustamante",
+        "lat": 26.5537,
+        "lon": -100.5754,
         "nombre": { "es": "Cañón Ojo de Agua", "en": "Ojo de Agua Canyon" },
         "tipo": "canon",
         "desc": { "es": "Cañón con agua clara cerca del pueblo, para caminar; el parque cobra una pequeña entrada.", "en": "A canyon with clear water near the town, for walking; the park charges a small entrance fee." },
@@ -159,6 +167,8 @@
       },
       {
         "id": "sierra-de-gomas",
+        "lat": 26.5266,
+        "lon": -100.5007,
         "nombre": { "es": "Sierra de Gomas", "en": "Sierra de Gomas" },
         "tipo": "sierra",
         "desc": { "es": "Sierra al oeste del pueblo, con un pico llamado Cabeza de León que se ve desde el valle.", "en": "A mountain range west of town, with a peak called Cabeza de León that can be seen from the valley." },
@@ -225,6 +235,8 @@
     "visitar": [
       {
         "id": "reserva-de-la-biosfera-el-cielo",
+        "lat": 23.0633,
+        "lon": -99.1689,
         "nombre": { "es": "Reserva de la Biosfera El Cielo", "en": "El Cielo Biosphere Reserve" },
         "tipo": "reserva",
         "desc": { "es": "Reserva de la Sierra Madre Oriental con bosque de niebla, el más norteño de México; está en el mismo estado, a varias horas de Tula.", "en": "A Sierra Madre Oriental reserve with cloud forest, the northernmost in Mexico; it is in the same state, several hours from Tula." },
@@ -232,6 +244,8 @@
       },
       {
         "id": "presa-vicente-guerrero",
+        "lat": 23.9595,
+        "lon": -98.6658,
         "nombre": { "es": "Presa Vicente Guerrero", "en": "Vicente Guerrero Dam" },
         "tipo": "presa",
         "desc": { "es": "Gran presa en Padilla, Tamaulipas, en el mismo estado, a varias horas de Tula.", "en": "A large reservoir in Padilla, Tamaulipas, in the same state, several hours from Tula." },
@@ -239,6 +253,8 @@
       },
       {
         "id": "canon-de-la-peregrina",
+        "lat": 23.748,
+        "lon": -99.2251,
         "nombre": { "es": "Cañón de la Peregrina", "en": "La Peregrina Canyon" },
         "tipo": "canon",
         "desc": { "es": "Cañón de la Sierra Madre Oriental, buen lugar para caminar y mirar aves; está en el mismo estado, a varias horas de Tula.", "en": "A Sierra Madre Oriental canyon, a good place to hike and watch birds; it is in the same state, several hours from Tula." },
@@ -312,6 +328,8 @@
       },
       {
         "id": "cola-de-caballo",
+        "lat": 25.3653,
+        "lon": -100.1631,
         "nombre": { "es": "Cascada Cola de Caballo", "en": "Cola de Caballo Waterfall" },
         "tipo": "cascada",
         "desc": { "es": "Cascada en forma de abanico, en Villa de Santiago, cerca de Monterrey, a un buen rato en carro desde Linares.", "en": "A fan-shaped waterfall in Villa de Santiago, near Monterrey, a good drive from Linares." },
@@ -385,6 +403,8 @@
     "visitar": [
       {
         "id": "laguna-del-carpintero",
+        "lat": 22.2288,
+        "lon": -97.8572,
         "nombre": { "es": "Laguna del Carpintero", "en": "Carpintero Lagoon" },
         "tipo": "laguna",
         "desc": { "es": "Laguna de agua salobre dentro de la ciudad, de unas 150 hectáreas, con caminos para pasear.", "en": "A brackish lagoon inside the city, about 150 hectares, with paths for strolling." },

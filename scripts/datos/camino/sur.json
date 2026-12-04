@@ -94,6 +94,8 @@
     "visitar": [
       {
         "id": "sistema-arrecifal-veracruzano",
+        "lat": 19.1735,
+        "lon": -96.1246,
         "nombre": { "es": "Sistema Arrecifal Veracruzano", "en": "Veracruz Reef System" },
         "tipo": "arrecife",
         "desc": {
@@ -104,6 +106,8 @@
       },
       {
         "id": "cascada-de-texolo",
+        "lat": 19.4015,
+        "lon": -96.9943,
         "nombre": { "es": "Cascada de Texolo", "en": "Texolo Waterfall" },
         "tipo": "cascada",
         "desc": {
@@ -114,6 +118,8 @@
       },
       {
         "id": "laguna-de-catemaco",
+        "lat": 18.4008,
+        "lon": -95.0647,
         "nombre": { "es": "Laguna de Catemaco", "en": "Lake Catemaco" },
         "tipo": "laguna",
         "desc": {
@@ -219,6 +225,8 @@
     "visitar": [
       {
         "id": "hierve-el-agua",
+        "lat": 16.8657,
+        "lon": -96.276,
         "nombre": { "es": "Hierve el Agua", "en": "Hierve el Agua" },
         "tipo": "formacion",
         "desc": {
@@ -229,6 +237,8 @@
       },
       {
         "id": "parque-nacional-huatulco",
+        "lat": 15.7282,
+        "lon": -96.1846,
         "nombre": { "es": "Parque Nacional Huatulco", "en": "Huatulco National Park" },
         "tipo": "reserva",
         "desc": {
@@ -239,6 +249,8 @@
       },
       {
         "id": "lagunas-de-chacahua",
+        "lat": 15.9986,
+        "lon": -97.6714,
         "nombre": { "es": "Parque Nacional Lagunas de Chacahua", "en": "Lagunas de Chacahua National Park" },
         "tipo": "laguna",
         "desc": {
@@ -344,6 +356,8 @@
     "visitar": [
       {
         "id": "canon-del-sumidero",
+        "lat": 16.8338,
+        "lon": -93.0665,
         "nombre": { "es": "Cañón del Sumidero", "en": "Sumidero Canyon" },
         "tipo": "canon",
         "desc": {
@@ -354,6 +368,8 @@
       },
       {
         "id": "cascadas-de-agua-azul",
+        "lat": 16.7125,
+        "lon": -92.6313,
         "nombre": { "es": "Cascadas de Agua Azul", "en": "Agua Azul Waterfalls" },
         "tipo": "cascada",
         "desc": {
@@ -364,6 +380,8 @@
       },
       {
         "id": "lagunas-de-montebello",
+        "lat": 16.1078,
+        "lon": -91.7135,
         "nombre": { "es": "Lagunas de Montebello", "en": "Montebello Lakes" },
         "tipo": "laguna",
         "desc": {
@@ -469,6 +487,8 @@
     "visitar": [
       {
         "id": "reserva-ria-celestun",
+        "lat": 20.9265,
+        "lon": -90.3184,
         "nombre": { "es": "Reserva de la Biosfera Ría Celestún", "en": "Ría Celestún Biosphere Reserve" },
         "tipo": "reserva",
         "desc": {
@@ -479,6 +499,8 @@
       },
       {
         "id": "reserva-ria-lagartos",
+        "lat": 21.6001,
+        "lon": -88.1577,
         "nombre": { "es": "Reserva de la Biosfera Ría Lagartos", "en": "Ría Lagartos Biosphere Reserve" },
         "tipo": "laguna",
         "desc": {
@@ -489,6 +511,8 @@
       },
       {
         "id": "cenotes-de-cuzama",
+        "lat": 20.7232,
+        "lon": -89.3195,
         "nombre": { "es": "Cenotes de Cuzamá", "en": "Cuzamá Cenotes" },
         "tipo": "cenote",
         "desc": {
@@ -594,6 +618,8 @@
     "visitar": [
       {
         "id": "laguna-de-bacalar",
+        "lat": 18.6779,
+        "lon": -88.3901,
         "nombre": { "es": "Laguna de Bacalar", "en": "Bacalar Lagoon" },
         "tipo": "laguna",
         "desc": {
@@ -604,6 +630,8 @@
       },
       {
         "id": "cenote-azul",
+        "lat": 18.6471,
+        "lon": -88.4137,
         "nombre": { "es": "Cenote Azul", "en": "Cenote Azul" },
         "tipo": "cenote",
         "desc": {
@@ -614,6 +642,8 @@
       },
       {
         "id": "reserva-sian-kaan",
+        "lat": 19.851,
+        "lon": -87.6393,
         "nombre": { "es": "Reserva de la Biosfera de Sian Ka'an", "en": "Sian Ka'an Biosphere Reserve" },
         "tipo": "reserva",
         "desc": {

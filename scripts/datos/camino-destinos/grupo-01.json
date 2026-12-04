@@ -58,6 +58,8 @@
     "visitar": [
       {
         "id": "parque-nacional-bahia-de-loreto",
+        "lat": 25.8554,
+        "lon": -111.09,
         "nombre": { "es": "Parque Nacional Bahía de Loreto", "en": "Bay of Loreto National Park" },
         "tipo": "reserva",
         "desc": { "es": "Parque marino con cinco islas principales, mucha vida de mar y lobos marinos; es Patrimonio Mundial.", "en": "A marine park with five main islands, lots of sea life and sea lions; it is a World Heritage site." },
@@ -65,6 +67,8 @@
       },
       {
         "id": "isla-coronado-loreto",
+        "lat": 26.0255,
+        "lon": -111.3463,
         "nombre": { "es": "Isla Coronado", "en": "Coronado Island" },
         "tipo": "isla",
         "desc": { "es": "Isla del parque marino frente a Loreto, donde descansan lobos marinos sobre las rocas.", "en": "An island of the marine park off Loreto, where sea lions rest on the rocks." },
@@ -72,6 +76,8 @@
       },
       {
         "id": "sierra-de-la-giganta",
+        "lat": 26.2067,
+        "lon": -111.6175,
         "nombre": { "es": "Sierra de la Giganta", "en": "Sierra de la Giganta" },
         "tipo": "sierra",
         "desc": { "es": "Cadena de montañas que corre junto al mar; entre sus arroyos crecen oasis de palmeras.", "en": "A mountain range running beside the sea; palm oases grow along its streams." },
@@ -138,6 +144,8 @@
     "visitar": [
       {
         "id": "cerro-tetakawi",
+        "lat": 27.9434,
+        "lon": -111.0783,
         "nombre": { "es": "Cerro Tetakawi", "en": "Tetakawi Hill" },
         "tipo": "cerro",
         "desc": { "es": "El cerro símbolo de San Carlos; desde su cima se ven las bahías y las playas.", "en": "San Carlos's signature hill; from the top you see the bays and beaches." },
@@ -145,6 +153,8 @@
       },
       {
         "id": "playa-los-algodones",
+        "lat": 27.9621,
+        "lon": -111.0997,
         "nombre": { "es": "Playa Los Algodones", "en": "Los Algodones Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa de arena suave junto al mar, buena para ver peces cerquita de la orilla.", "en": "A beach of soft sand by the sea, good for spotting fish close to the shore." },
@@ -152,6 +162,8 @@
       },
       {
         "id": "isla-san-pedro-nolasco",
+        "lat": 27.963,
+        "lon": -111.3769,
         "nombre": { "es": "Isla San Pedro Nolasco", "en": "San Pedro Nolasco Island" },
         "tipo": "isla",
         "desc": { "es": "Isla rocosa en el Mar de Cortés, con lobos marinos y aves, buena para el buceo.", "en": "A rocky island in the Sea of Cortez with sea lions and seabirds, good for diving." },
@@ -225,6 +237,8 @@
       },
       {
         "id": "playa-los-cerritos",
+        "lat": 23.3395,
+        "lon": -110.1842,
         "nombre": { "es": "Playa Los Cerritos", "en": "Los Cerritos Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa del Pacífico con olas grandes, muy querida por quienes aprenden a surfear.", "en": "A Pacific beach with big waves, much loved by people learning to surf." },
@@ -232,6 +246,8 @@
       },
       {
         "id": "playa-san-pedrito",
+        "lat": 23.3688,
+        "lon": -110.203,
         "nombre": { "es": "Playa San Pedrito", "en": "San Pedrito Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa tranquila del Pacífico, entre palmeras, cerca de Todos Santos.", "en": "A calm Pacific beach among palm trees, near Todos Santos." },
@@ -298,6 +314,8 @@
     "visitar": [
       {
         "id": "el-arco-de-cabo-san-lucas",
+        "lat": 22.876,
+        "lon": -109.8945,
         "nombre": { "es": "El Arco de Cabo San Lucas", "en": "Arch of Cabo San Lucas" },
         "tipo": "formacion",
         "desc": { "es": "Arco de granito tallado por el mar, donde se juntan el Pacífico y el Mar de Cortés; hay lobos marinos.", "en": "A granite arch carved by the sea, where the Pacific and the Sea of Cortez meet; sea lions gather there." },
@@ -305,6 +323,8 @@
       },
       {
         "id": "playa-del-amor-cabo",
+        "lat": 22.886,
+        "lon": -109.9244,
         "nombre": { "es": "Playa del Amor", "en": "Lovers Beach" },
         "tipo": "playa",
         "desc": { "es": "Playita al pie del Arco, del lado de la bahía, a la que se llega en lancha.", "en": "A small beach at the foot of the Arch, on the bay side, reached by boat." },
@@ -312,6 +332,8 @@
       },
       {
         "id": "parque-nacional-cabo-pulmo",
+        "lat": 23.436,
+        "lon": -109.4272,
         "nombre": { "es": "Parque Nacional Cabo Pulmo", "en": "Cabo Pulmo National Park" },
         "tipo": "arrecife",
         "desc": { "es": "Arrecife de coral muy viejo, a unos 100 km al norte, lleno de peces; es el más norteño del Pacífico oriental.", "en": "A very old coral reef about 100 km north, full of fish; it is the northernmost in the eastern Pacific." },
@@ -384,6 +406,8 @@
     "visitar": [
       {
         "id": "reserva-sierra-de-alamos-rio-cuchujaqui",
+        "lat": 27.0274,
+        "lon": -108.9427,
         "nombre": { "es": "Sierra de Álamos-Río Cuchujaqui", "en": "Sierra de Álamos-Río Cuchujaqui" },
         "tipo": "reserva",
         "desc": { "es": "Reserva con bosque tropical seco y arroyos; allí viven aves, pumas y jaguares, y es buena para observar aves.", "en": "A reserve with dry tropical forest and streams, home to birds, pumas and jaguars; great for birdwatching." },
@@ -391,6 +415,8 @@
       },
       {
         "id": "presa-adolfo-ruiz-cortines",
+        "lat": 27.2167,
+        "lon": -109.1,
         "nombre": { "es": "Presa Adolfo Ruiz Cortines (Mocúzari)", "en": "Adolfo Ruiz Cortines Dam (Mocúzari)" },
         "tipo": "presa",
         "desc": { "es": "Gran presa en el Río Mayo, dentro del municipio de Álamos, con un lago tranquilo entre cerros.", "en": "A big dam on the Mayo River, inside the Álamos municipality, with a calm lake among hills." },

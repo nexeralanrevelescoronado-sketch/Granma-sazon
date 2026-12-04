@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { m4 } from '../js/camino/mates.js';
 import { areaConSigno } from '../js/camino/triangular.js';
 import { puntoEnAnillo } from '../js/camino/geo.js';
-import { color, caja, cilindro, esfera, prisma, plano, toro, cinta, extruirAnillo, unir, transformar, teñir, conteos, validar } from '../js/camino/mallas.js';
+import { color, caja, cilindro, esfera, prisma, plano, toro, cinta, extruirAnillo, unir, transformar, teñir, conteos, validar, montana } from '../js/camino/mallas.js';
 
 const cerca = (a, b, tol = 1e-5, msg = '') => assert.ok(Math.abs(a - b) <= tol, `${msg} ${a} ≠ ${b}`);
 const vcerca = (a, b, tol = 1e-5) => { assert.equal(a.length, b.length); a.forEach((x, i) => cerca(x, b[i], tol, `[${i}]`)); };
@@ -462,4 +462,18 @@ test('presupuesto de los dioramas: las primitivas típicas de un emblema (≤ 40
   const pieza = unir([cilindro(0.7, 0.85, 0.2, 16, '#c96'), cilindro(0.1, 0.3, 1, 8, '#a63'), esfera(0.35, 6, 10, '#3a6'), caja(0.5, 0.4, 0.5, '#e87'), toro(0.5, 0.06, 4, 16, '#4cc')]);
   revisar(pieza, { plana: true, nombre: 'pieza' });
   assert.ok(conteos(pieza).triangulos <= 400, `${conteos(pieza).triangulos} triángulos`);
+});
+
+test('montana: malla válida, cumbre en su alto, contorno irregular (no es cono ni pirámide) y pocas caras', () => {
+  const m = montana(100, 120, '#8a7d72', { semilla: 3, nieve: 0.75 });
+  assert.deepEqual(validar(m), []);
+  assert.ok(conteos(m).triangulos <= 100, `${conteos(m).triangulos} triángulos`);
+  let maxY = 0, rmin = Infinity, rmax = 0;
+  for (let i = 0; i < m.pos.length; i += 3) { maxY = Math.max(maxY, m.pos[i + 1]); if (m.pos[i + 1] === 0) { const r = Math.hypot(m.pos[i], m.pos[i + 2]); rmin = Math.min(rmin, r); rmax = Math.max(rmax, r); } }
+  assert.ok(Math.abs(maxY - 120) < 1e-3, 'la cumbre llega al alto pedido');
+  assert.ok(rmax / rmin > 1.25, `el contorno de la base es irregular (${(rmax / rmin).toFixed(2)})`);
+  const otra = montana(100, 120, '#8a7d72', { semilla: 4, nieve: 0.75 });
+  assert.notDeepEqual(Array.from(m.pos), Array.from(otra.pos), 'otra semilla, otra montaña');
+  assert.deepEqual(Array.from(montana(100, 120, '#8a7d72', { semilla: 3, nieve: 0.75 }).pos), Array.from(m.pos), 'misma semilla, misma montaña');
+  for (let i = 0; i < m.pos.length / 3; i++) if (m.pos[3 * i + 1] > 20 && m.pos[3 * i + 1] < 110) assert.ok(m.nor[3 * i] * m.pos[3 * i] + m.nor[3 * i + 2] * m.pos[3 * i + 2] > -1e-6, 'las laderas miran hacia afuera');
 });

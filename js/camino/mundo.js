@@ -5,7 +5,7 @@
 // Convenciones: x_mundo = x_mapa·ESCALA − 80, z_mundo = y_mapa·ESCALA − 51,2; +y arriba, norte = −z, este = +x (mano derecha, como WebGL).
 // Todo se calcula una sola vez al crear el mundo (≈ 0,2 s). Lo que se llama seguido (tierra, altura, estado) no reserva memoria.
 import { m4 } from './mates.js';
-import { color, cinta, cilindro, esfera, prisma, caja, plano, unir, transformar, extruirAnillo } from './mallas.js';
+import { color, cinta, cilindro, esfera, prisma, caja, plano, unir, transformar, extruirAnillo, montana } from './mallas.js';
 import { crearProyector, puntoEnAnillo } from './geo.js';
 import { emblemaDe, sinFondo } from './emblemas.js';
 
@@ -248,16 +248,13 @@ function piezas() {
   ]));
   const agave = () => sinFondo(unir([0, 1, 2, 3, 4, 5].map((i) => transformar(cilindro(0, 0.045, 0.24, 4, i % 2 ? '#5e9f8a' : '#6aae98'), m4.componer({ t: [0, 0.02, 0], ry: (i * Math.PI) / 3, rx: 0.0 })))
     .map((m, i) => transformar(m, m4.componer({ t: [Math.sin((i * Math.PI) / 3) * 0.05, 0, Math.cos((i * Math.PI) / 3) * 0.05], rx: 0, rz: 0, e: [1, 1, 1] })))));
-  const roca = () => transformar(esfera(0.1, 2, 5, '#9a8f84'), m4.componer({ t: [0, 0.03, 0], e: [1.2, 0.6, 1] }));
+  const roca = () => transformar(montana(0.13, 0.11, '#9a8f84', { semilla: 6, lados: 7, anillos: 2 }), m4.componer({ t: [0, 0.0, 0] }));
   const cerro = (c1, c2) => sinFondo(unir([
-    cilindro(0.1, 0.5, 0.62, 6, c1),
-    transformar(cilindro(0, 0.15, 0.22, 6, '#f4f6f8'), m4.trasladar(0, 0.5, 0)),
-    transformar(cilindro(0.05, 0.28, 0.3, 6, c2), m4.componer({ t: [0.32, 0, 0.08], ry: 0.5 })),
+    montana(0.5, 0.7, c1, { semilla: 3, nieve: 0.84 }),
+    transformar(montana(0.28, 0.38, c2, { semilla: 4 }), m4.trasladar(0.32, 0, 0.08)),
   ]));
   const volcan = () => sinFondo(unir([
-    cilindro(0.1, 0.62, 0.75, 8, '#7d6a5e'),
-    transformar(cilindro(0.06, 0.13, 0.12, 8, '#f4f6f8'), m4.trasladar(0, 0.66, 0)),
-    transformar(cilindro(0.05, 0.06, 0.02, 8, '#4a3d36'), m4.trasladar(0, 0.78, 0)),
+    montana(0.62, 0.82, '#7d6a5e', { semilla: 9, nieve: 0.78, lados: 14 }),
   ]));
   return {
     pino: [pino('#2f6b43', '#3a7d4d'), pino('#285c52', '#33766a'), pino('#4a8a4a', '#5a9a52')],

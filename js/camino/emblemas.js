@@ -9,7 +9,7 @@
 //     llamada): léela antes de la siguiente. No reserva memoria por cuadro.
 //   - los móviles se dibujan alrededor de su propio origen (el centro del emblema) y `anima` los coloca y los mueve.
 import { m4 } from './mates.js';
-import { color, caja, cilindro, esfera, prisma, toro, cinta, unir, transformar } from './mallas.js';
+import { color, caja, cilindro, esfera, prisma, toro, cinta, unir, transformar, montana } from './mallas.js';
 
 const H = color.hex, mezcla = color.mezclar, acl = color.aclarar, osc = color.oscurecer;
 const TAU = Math.PI * 2, PI = Math.PI, s = Math.sin, c = Math.cos;
@@ -96,7 +96,7 @@ function emblema(fijos, moviles = []) {
 /** Base de diorama: un disco bajo (el borde un poco más ancho abajo). */
 const disco = (r, c1, h = 0.12, n = 14) => cilindro(r, r * 1.05, h, n, c1);
 /** Roca baja y facetada (esfera chata) que se apoya en el piso y. */
-const roca = (x, z, r, c1, y = 0.1, sy = 0.7, giro = 0) => pon(esfera(r, r >= 0.24 ? 3 : 2, 6, c1), x, y + r * sy * 0.55, z, { e: [1, sy, 1], ry: giro || x * 7 + z * 3 });
+const roca = (x, z, r, c1, y = 0.1, sy = 0.7, giro = 0) => pon(montana(r * 1.15, r * 1.5 * sy, c1, { semilla: Math.round(Math.abs(x * 97 + z * 53 + r * 311)) + 1, lados: 5, anillos: 2 }), x, y, z, { ry: giro || x * 7 + z * 3 });
 /** Pino de dos pisos con tronco (la base del terreno en `base`). */
 const pino = (x, z, h, verde, verde2, base = 0.12) => unir([
   pon(caja(0.07, h * 0.3, 0.07, '#6b4426'), x, base, z),
@@ -261,8 +261,7 @@ export const EMBLEMAS = {
   'cerro-silla'() {
     const base = disco(0.84, H('#86b35f'), 0.12, 14);
     const cerro = unir([
-      pon(cilindro(0, 0.8, 0.85, 8, '#5f9e5a'), 0, 0.12, -0.08), pon(cilindro(0.1, 0.38, 0.95, 7, '#9a8678'), -0.3, 0.55, -0.1), pon(cilindro(0, 0.36, 1.45, 7, '#8b7768'), 0.3, 0.5, -0.12, { ry: 0.4 }),
-      pon(cilindro(0, 0.14, 0.2, 6, '#c9bcae'), 0.3, 1.78, -0.12), pon(cilindro(0, 0.17, 0.15, 6, '#b8a99b'), -0.3, 1.42, -0.1, { e: [1, 0.6, 1] }),
+      pon(montana(0.8, 0.85, '#5f9e5a', { semilla: 11, lados: 9, anillos: 3 }), 0, 0.12, -0.08), pon(montana(0.4, 1.0, '#9a8678', { semilla: 5, nieve: 0.86, lados: 10, anillos: 3 }), -0.3, 0.5, -0.1), pon(montana(0.4, 1.5, '#8b7768', { semilla: 7, nieve: 0.8, lados: 10, anillos: 3 }), 0.3, 0.5, -0.12),
     ]);
     const ciudad = unir([[-0.4, 0.55, '#e7d3a9'], [-0.15, 0.62, '#d9a091'], [0.1, 0.55, '#c8d4a3'], [0.35, 0.6, '#e8c58a'], [0.55, 0.45, '#d9a091']].map(([x, z, c1], i) => pon(caja(0.14, 0.12 + (i % 3) * 0.07, 0.12, c1), x, 0.12, z)));
     return emblema([base, cerro, ciudad], [movil(nube('#ffffff'), (t, p) => { p.x = 0.7 * s(t * 0.25); p.y = 1.55; p.z = 0.25; })]);
@@ -369,8 +368,7 @@ export const EMBLEMAS = {
       pon(cilindro(0.2, 0.42, 0.3, 8, '#6aa05e'), -0.3, 0.12, 0.05),
     ]);
     const izta = unir([
-      pon(cilindro(0, 0.3, 0.9, 7, '#9a7f6c'), 0.3, 0.12, -0.05, { e: [1.5, 1, 0.8] }), pon(cilindro(0, 0.2, 0.7, 6, '#8a6f5e'), 0.58, 0.12, -0.1, { e: [1.3, 1, 0.8] }), pon(cilindro(0, 0.22, 0.55, 6, '#9a7f6c'), 0.05, 0.12, -0.1, { e: [1.4, 1, 0.8] }),
-      pon(cilindro(0, 0.16, 0.26, 7, '#ffffff'), 0.3, 0.76, -0.05, { e: [1.5, 1, 0.8] }), pon(cilindro(0, 0.11, 0.16, 6, '#ffffff'), 0.58, 0.66, -0.1, { e: [1.3, 1, 0.8] }),
+      pon(montana(0.3, 0.9, '#9a7f6c', { semilla: 81, nieve: 0.7, lados: 9, anillos: 3 }), 0.3, 0.12, -0.05, { e: [1.5, 1, 0.8] }), pon(montana(0.2, 0.7, '#8a6f5e', { semilla: 82, nieve: 0.72, lados: 9, anillos: 3 }), 0.58, 0.12, -0.1, { e: [1.3, 1, 0.8] }), pon(montana(0.22, 0.55, '#9a7f6c', { semilla: 83, lados: 9, anillos: 3 }), 0.05, 0.12, -0.1, { e: [1.4, 1, 0.8] }),
     ]);
     const verde = unir([pino(0.45, 0.45, 0.4, '#3a7d4d', '#478d58'), pino(0.0, 0.5, 0.34, '#2f6b43', '#3a7d4d'), pino(-0.55, 0.45, 0.3, '#478d58', '#3a7d4d')]);
     return emblema([base, popo, izta, verde], [movil(humo(4, 0.1, '#d4d0cc', 0.6), (t, p) => { p.x = -0.3 + 0.06 * s(t * 0.9); p.y = 1.6; p.z = 0.05; p.ey = 0.85 + 0.2 * s(t * 1.3); p.rz = 0.08 * s(t * 0.8); })]);
@@ -576,8 +574,7 @@ export const FAMILIAS_FN = {
     const base = disco(0.84, H(['#7ab35c', '#a8b05a', '#6fa860', '#8aa86a'][v]), 0.12, 14);
     const lago = pon(cilindro(0.6, 0.6, 0.03, 12, agua), 0.05 * e, 0.12, 0.18);
     const montes = unir([
-      pon(cilindro(0, 0.5, 1.3, 7, mon[0]), -0.3 * e, 0.12, -0.5), pon(cilindro(0, 0.42, 1.0, 7, mon[1]), 0.3 * e, 0.12, -0.55, { ry: 0.5 }), pon(cilindro(0, 0.32, 0.7, 6, mon[0]), 0.65 * e, 0.12, -0.2),
-      pon(cilindro(0, 0.17, 0.3, 7, '#ffffff'), -0.3 * e, 1.12, -0.5), pon(cilindro(0, 0.14, 0.24, 7, '#ffffff'), 0.3 * e, 0.88, -0.55, { ry: 0.5 }),
+      pon(montana(0.5, 1.3, mon[0], { semilla: 21 + v, nieve: 0.78, lados: 9, anillos: 3 }), -0.3 * e, 0.12, -0.5), pon(montana(0.42, 1.0, mon[1], { semilla: 31 + v, nieve: 0.8, lados: 9, anillos: 3 }), 0.3 * e, 0.12, -0.55), pon(montana(0.32, 0.7, mon[0], { semilla: 41 + v, lados: 9, anillos: 3 }), 0.65 * e, 0.12, -0.2),
     ]);
     const pinos = unir([pino(-0.7 * e, 0.4, 0.55, '#2f6b43', '#3a7d4d'), pino(-0.62 * e, 0.0, 0.46, '#3a7d4d', '#478d58'), pino(0.62 * e, 0.55, 0.4, '#2f6b43', '#3a7d4d')]);
     const barca = unir([prisma([[-0.07, 0.14], [0.07, 0.14], [0.08, -0.04], [0, -0.16], [-0.08, -0.04]], 0.05, ['#e8553d', '#3a6fb5', '#f6c445', '#ffffff'][v]), pon(cilindro(0.01, 0.012, 0.4, 4, '#6b4a2e'), 0, 0.05, 0), pon(vela(0.36, '#fffaf0'), 0, 0.08, 0.0)]);
@@ -626,8 +623,7 @@ export const FAMILIAS_FN = {
     const mon = [['#7f8fa3', '#6f7f93', '#ffffff'], ['#b0623a', '#9a5230', '#e6c9a0'], ['#5f8a6a', '#4f7a5a', '#e9f0e6'], ['#8a78a8', '#7a6898', '#f1e6f4']][v], pi = [['#2f6b43', '#3a7d4d'], ['#4f7a3f', '#5f8a4a'], ['#2a5f4b', '#347a60'], ['#3a6a55', '#4a7a65']][v], e = v % 2 ? -1 : 1;
     const base = disco(0.84, H(['#7aa35b', '#c2a572', '#6fa060', '#8a9d70'][v]), 0.12, 14);
     const montes = unir([
-      pon(cilindro(0, 0.55, 1.5, 7, mon[0]), -0.15 * e, 0.12, -0.2), pon(cilindro(0, 0.46, 1.15, 7, mon[1]), 0.4 * e, 0.12, -0.3, { ry: 0.5 }), pon(cilindro(0, 0.4, 0.85, 6, mon[0]), -0.55 * e, 0.12, 0.05, { ry: 1 }),
-      pon(cilindro(0, 0.2, 0.38, 7, mon[2]), -0.15 * e, 1.24, -0.2), pon(cilindro(0, 0.16, 0.3, 7, mon[2]), 0.4 * e, 0.97, -0.3, { ry: 0.5 }), pon(cilindro(0, 0.12, 0.2, 6, mon[2]), -0.55 * e, 0.77, 0.05, { ry: 1 }),
+      pon(montana(0.55, 1.5, mon[0], { semilla: 51 + v, nieve: 0.74, lados: 9, anillos: 3 }), -0.15 * e, 0.12, -0.2), pon(montana(0.46, 1.15, mon[1], { semilla: 61 + v, nieve: 0.76, lados: 9, anillos: 3 }), 0.4 * e, 0.12, -0.3), pon(montana(0.4, 0.85, mon[0], { semilla: 71 + v, nieve: 0.8, lados: 9, anillos: 3 }), -0.55 * e, 0.12, 0.05),
     ]);
     const bosque = unir([pino(0.1 * e, 0.4, 0.55, pi[0], pi[1]), pino(0.35 * e, 0.55, 0.45, pi[1], pi[0]), pino(-0.2 * e, 0.6, 0.4, pi[0], pi[1]), pino(0.6 * e, 0.2, 0.36, pi[1], pi[0])]);
     return emblema([base, montes, bosque], [movil(nube(['#ffffff', '#f6e3d0', '#e9f0f5', '#f1e1f0'][v]), (t, p) => { p.x = 0.65 * s(t * 0.2 + v); p.y = 1.7; p.z = 0.1; })]);

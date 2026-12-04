@@ -700,7 +700,7 @@ console.log('\n— 18) Vista 360 «Mirar alrededor» y «Cerca de aquí» (390 y
     ok(m0.length >= 1, `18. ${n}: marcas a la vista (${m0.map((x) => x.split('@')[0]).join(' | ')})`);
     const png = await captura(pg, `360-${n}`);
     ok(png.length > 25000, `18. ${n}: el lienzo dibujó la escena (${Math.round(png.length / 1024)} KB)`);
-    ok((await pequenos(pg)).length === 0 && (await pg.evaluate(() => [...document.querySelectorAll('.cm-mira button:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }))), `18. ${n}: botones de ≥ 44 px`);
+    ok((await pequenos(pg)).length === 0 && (await pg.evaluate(() => [...document.querySelectorAll('.cm-mira button:not([hidden])')].filter((e) => !e.closest('[hidden]')).every((e) => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }))), `18. ${n}: botones de ≥ 44 px`);
     ok(await sinDesborde(pg), `18. ${n}: sin desborde horizontal`);
     await pg.keyboard.press('ArrowRight'); await dormir(400);
     ok(JSON.stringify(await vis()) !== JSON.stringify(m0), `18. ${n}: la flecha gira la vista`);

@@ -6,7 +6,7 @@ import { rumboEntre, puntoCardinal, cercanos } from '../js/camino/distancias.js'
 import { distanciaKm } from '../js/camino/destinos.js';
 import { monumento, MONUMENTOS, MONUMENTO_DE } from '../js/camino/monumentos.js';
 import { armarMirador, marAlrededor, rumboMar, rumboTierra, haciaRumbo, rumboDe, abanico, ESCENAS, SECTORES, orillaMetros } from '../js/camino/mirador.js';
-import { gradosPorPixel, rumboGiroscopio, inclinacionGiroscopio, inclinacionInicial, direccionSol } from '../js/camino/mirador-vista.js';
+import { gradosPorPixel, vistaDeOrientacion, diferenciaRumbo, inclinacionInicial, direccionSol } from '../js/camino/mirador-vista.js';
 import { crearMundo, infoEstado } from '../js/camino/mundo.js';
 import { validar } from '../js/camino/mallas.js';
 import { textoCerca, textoMarca } from '../js/camino/ui.js';
@@ -119,11 +119,8 @@ test('la escena 360 de cada parada: válida, ligera, igual cada vez y con sus ci
 test('visor: cuentas puras del arrastre, el giroscopio y el encuadre', () => {
   assert.ok(gradosPorPixel(70, 700) > gradosPorPixel(40, 700));
   assert.ok(Number.isFinite(gradosPorPixel(70, 0)));
-  assert.equal(rumboGiroscopio(90, 10, 10), 90);
-  assert.equal(rumboGiroscopio(10, 0, 30), 340);
-  assert.equal(inclinacionGiroscopio(90), 0);
-  assert.equal(inclinacionGiroscopio(180), 35);
-  assert.equal(inclinacionGiroscopio(undefined), 0);
+  assert.equal(diferenciaRumbo(350, 10), 20);
+  assert.equal(diferenciaRumbo(10, 350), -20);
   assert.equal(inclinacionInicial({ escena: 'barranca' }), -20);
   const alto = inclinacionInicial({ escena: 'lugar', ojoY: 1.6, principal: { alto: 47.8, distancia: 55 } });
   assert.ok(alto > 10 && alto <= 20);
@@ -257,4 +254,27 @@ test('Torreón: la historia del Cristo de las Noas viene completa en es y en (da
   assert.match(h.items[3].x.es, /Vladimir Alvarado/);
   assert.match(h.items[4].t.es, /1 de abril de 1983/);
   assert.match(readFileSync('js/camino/ui.js', 'utf8'), /La IA puede cometer errores/, 'la interfaz lleva el aviso de que la IA puede cometer errores');
+});
+
+test('giroscopio: usa los tres ángulos (sin saltos de pie), y sirve reclinado y acostado', () => {
+  const cerca = (a, b, tol = 1e-6) => assert.ok(Math.abs(diferenciaRumbo(a, b)) < tol, `${a} ≠ ${b}`);
+  // de pie mirando al norte, y girando a la izquierda 90°
+  let v = vistaDeOrientacion(0, 90, 0); cerca(v.rumbo, 0); assert.ok(Math.abs(v.inclinacion) < 1e-9);
+  cerca(vistaDeOrientacion(90, 90, 0).rumbo, 270);
+  // el fallo de antes: de pie alfa y gamma giran sobre el mismo eje; el mismo giro da el mismo rumbo con cualquiera de los dos
+  cerca(vistaDeOrientacion(30, 90, 0).rumbo, 330); cerca(vistaDeOrientacion(0, 90, 30).rumbo, 330); cerca(vistaDeOrientacion(15, 90, 15).rumbo, 330);
+  // mirar hacia arriba 45° (beta pasa de 90) y hacia abajo 45°
+  v = vistaDeOrientacion(0, 135, 0); assert.ok(Math.abs(v.inclinacion - 45) < 1e-6); cerca(v.rumbo, 0);
+  v = vistaDeOrientacion(0, 45, 0); assert.ok(Math.abs(v.inclinacion + 45) < 1e-6);
+  // acostado con el teléfono sobre la cara (mira al techo): el rumbo sigue el giro de la cabeza y no se vuelve loco en la vertical
+  v = vistaDeOrientacion(0, 180, 0); assert.ok(Math.abs(v.inclinacion - 90) < 1e-6); cerca(v.rumbo, 0);
+  cerca(vistaDeOrientacion(90, 180, 0).rumbo, 270);
+  for (let beta = 90; beta <= 180; beta += 5) cerca(vistaDeOrientacion(0, beta, 0).rumbo, 0, 1e-6); // sin saltos al pasar de reclinado a acostado
+  let previo = vistaDeOrientacion(40, 90, 0).rumbo;
+  for (let beta = 95; beta <= 180; beta += 5) { const r = vistaDeOrientacion(40, beta, 0).rumbo; assert.ok(Math.abs(diferenciaRumbo(previo, r)) < 1e-6, `salto en beta ${beta}`); previo = r; }
+  // el teléfono de lado (horizontal): mira al horizonte y el rumbo no depende de la pantalla lejos de la vertical
+  v = vistaDeOrientacion(0, 0, -90, 90); assert.ok(Math.abs(v.inclinacion) < 1e-6); cerca(v.rumbo, 90);
+  cerca(vistaDeOrientacion(0, 0, -90, 0).rumbo, 90);
+  // valores raros no rompen nada
+  v = vistaDeOrientacion(NaN, undefined, null); assert.ok(Number.isFinite(v.rumbo) && Number.isFinite(v.inclinacion));
 });

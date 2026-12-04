@@ -13,12 +13,34 @@ import { armarMirador } from './mirador.js';
 const RAD = Math.PI / 180;
 const FOV_MIN = 38, FOV_MAX = 82;
 const PITCH_MAX = 35;
+const PITCH_GIRO = 70;                    // con el teléfono en la mano se puede mirar más arriba y más abajo que arrastrando
 /** Grados por píxel al arrastrar (más campo de visión = gira más por píxel, como en una foto 360). */
 export const gradosPorPixel = (fov, alto) => (Math.max(1, fov) / Math.max(120, alto || 600)) * 1.05;
-/** Rumbo de la cámara a partir del giroscopio: `alfa` crece al girar a la izquierda; base es el rumbo al activarlo. */
-export const rumboGiroscopio = (base, alfa0, alfa) => (((base - (alfa - alfa0)) % 360) + 360) % 360;
-/** Inclinación (grados, + = arriba) con el teléfono de pie: beta 90 es mirar al frente. */
-export const inclinacionGiroscopio = (beta) => clamp((Number.isFinite(beta) ? beta : 90) - 90, -PITCH_MAX, PITCH_MAX);
+/** Diferencia más corta entre dos rumbos (grados, de -180 a 180): cuánto hay que girar de `a` a `b`. */
+export const diferenciaRumbo = (a, b) => ((((b - a) % 360) + 540) % 360) - 180;
+const norm360 = (g) => ((g % 360) + 360) % 360;
+const suave = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+/**
+ * Hacia dónde «mira» el teléfono, como una cámara que mira por su espalda: { rumbo (0 = norte, 90 = este), inclinacion (grados, + = arriba) }.
+ * Usa los TRES ángulos del sensor (alfa, beta, gamma) como una rotación completa, no `alfa` y `beta` sueltos: con el teléfono de pie (beta ≈ 90)
+ * alfa y gamma giran sobre el mismo eje y, tomados por separado, la vista salta o se queda corta. Funciona de pie, reclinado o acostado
+ * (mirando al techo, `beta` pasa de 90): cerca de la vertical el rumbo se saca de hacia dónde apunta la parte de arriba de la pantalla.
+ * `pantalla` = ángulo de la pantalla (0, 90, 180, 270) para cuando se usa el teléfono de lado.
+ */
+export function vistaDeOrientacion(alfa, beta, gamma, pantalla = 0) {
+  const a = (Number.isFinite(alfa) ? alfa : 0) * RAD, b = (Number.isFinite(beta) ? beta : 90) * RAD, g = (Number.isFinite(gamma) ? gamma : 0) * RAD, th = (Number.isFinite(pantalla) ? pantalla : 0) * RAD;
+  const sa = Math.sin(a), ca = Math.cos(a), sb = Math.sin(b), cb = Math.cos(b), sg = Math.sin(g), cg = Math.cos(g);
+  // ejes del teléfono vistos desde el mundo (x este, y norte, z arriba): z sale de la pantalla hacia quien mira; y es «arriba» de la pantalla; x, su derecha
+  const zx = ca * sg + sa * sb * cg, zy = sa * sg - ca * sb * cg, zz = cb * cg;
+  const xx = ca * cg - sa * sb * sg, xy = sa * cg + ca * sb * sg;
+  const yx = -sa * cb, yy = ca * cb;
+  const ux = Math.cos(th) * yx + Math.sin(th) * xx, uy = Math.cos(th) * yy + Math.sin(th) * xy; // la parte de arriba de la pantalla, girada si está de lado
+  const mira = -zz; // altura de la dirección en que mira la espalda: 1 = al cielo, -1 = al suelo
+  const rumboMira = Math.atan2(-zx, -zy) / RAD;
+  const rumboArriba = Math.atan2(ux, uy) / RAD + (mira > 0 ? 180 : 0); // al mirar al cielo la parte de arriba de la pantalla apunta hacia atrás
+  const w = suave(Math.abs(mira), 0.75, 0.93);
+  return { rumbo: norm360(rumboMira + w * diferenciaRumbo(rumboMira, rumboArriba)), inclinacion: Math.asin(clamp(mira, -1, 1)) / RAD };
+}
 
 /** Hacia dónde mira al abrir: un poco hacia arriba si hay un monumento alto (para verlo completo), hacia abajo en la barranca. */
 export function inclinacionInicial(esc) {
@@ -163,12 +185,35 @@ export function abrirVisor(raiz, o) {
   lienzo.addEventListener('wheel', rueda, { passive: false });
 
   // --- giroscopio (solo cuando se activa desde un botón)
-  const alOrientar = (e) => {
-    if (!giro || !Number.isFinite(e.alpha)) return;
-    if (giro.alfa0 === null) giro.alfa0 = e.alpha;
-    cam.yaw = rumboGiroscopio(giro.base, giro.alfa0, e.alpha);
-    cam.pitch = inclinacionGiroscopio(e.beta);
+  const anguloPantalla = () => { const s = win.screen; return s && s.orientation && Number.isFinite(s.orientation.angle) ? s.orientation.angle : Number.isFinite(win.orientation) ? win.orientation : 0; };
+  /** Deja la vista donde está y toma la postura actual del teléfono como el «frente»: sirve de pie, reclinado o acostado. */
+  const centrarGiro = () => {
+    if (!giro || !giro.liso) return false;
+    giro.ref = { rumbo: giro.liso.rumbo, inclinacion: giro.liso.inclinacion };
+    giro.baseYaw = cam.yaw; giro.basePitch = inclinacionInicial(esc); cam.pitch = giro.basePitch;
     pedir();
+    return true;
+  };
+  const alOrientar = (e) => {
+    if (!giro || !Number.isFinite(e.alpha) || !Number.isFinite(e.beta) || !Number.isFinite(e.gamma)) return; // Android manda un primer aviso vacío
+    const v = vistaDeOrientacion(e.alpha, e.beta, e.gamma, anguloPantalla()), ahora = performance.now();
+    if (!giro.liso) { giro.liso = { ...v }; if (giro.listo) giro.listo(); }
+    else { // suaviza el temblor de la mano (constante de ~70 ms) sin retrasar el giro de verdad
+      const k = 1 - Math.exp(-Math.min(200, Math.max(1, ahora - giro.t)) / 70);
+      giro.liso.rumbo = norm360(giro.liso.rumbo + diferenciaRumbo(giro.liso.rumbo, v.rumbo) * k);
+      giro.liso.inclinacion += (v.inclinacion - giro.liso.inclinacion) * k;
+    }
+    giro.t = ahora;
+    if (!giro.ref) centrarGiro(); // la primera lectura es el frente: no hay salto al activarlo
+    cam.yaw = norm360(giro.baseYaw + diferenciaRumbo(giro.ref.rumbo, giro.liso.rumbo));
+    cam.pitch = clamp(giro.basePitch + (giro.liso.inclinacion - giro.ref.inclinacion), -PITCH_GIRO, PITCH_GIRO);
+    pedir();
+  };
+  const alGirarPantalla = () => { centrarGiro(); }; // al pasar de vertical a horizontal el sensor cambia de referencia: se vuelve a centrar
+  const apagarGiro = () => {
+    win.removeEventListener('deviceorientation', alOrientar);
+    try { if (win.screen && win.screen.orientation) win.screen.orientation.removeEventListener('change', alGirarPantalla); } catch { /* sin API */ }
+    giro = null;
   };
   const visible = () => { if (!doc.hidden) { t0 = performance.now() - 0; pedir(); } };
   doc.addEventListener('visibilitychange', visible);
@@ -196,23 +241,31 @@ export function abrirVisor(raiz, o) {
     textos() { pintarTextos(); pedir(); },
     /** Enciende o apaga el giroscopio. Devuelve una promesa con true si quedó encendido (iOS pide permiso; debe llamarse en un toque). */
     async giroscopio(si) {
-      if (!si) { if (giro) { win.removeEventListener('deviceorientation', alOrientar); giro = null; } return false; }
+      if (!si) { if (giro) apagarGiro(); return false; }
       const D = win.DeviceOrientationEvent;
       if (!D) return false;
       try { if (typeof D.requestPermission === 'function' && (await D.requestPermission()) !== 'granted') return false; } catch { return false; }
       if (cerrado) return false;
-      giro = { base: cam.yaw, alfa0: null };
+      if (giro) apagarGiro();
+      giro = { baseYaw: cam.yaw, basePitch: inclinacionInicial(esc), ref: null, liso: null, t: 0, listo: null };
+      const g0 = giro, primera = new Promise((res) => { g0.listo = () => res(true); });
       win.addEventListener('deviceorientation', alOrientar);
+      try { if (win.screen && win.screen.orientation) win.screen.orientation.addEventListener('change', alGirarPantalla); } catch { /* sin API */ }
+      // si en ~1,5 s no llega ninguna lectura real (sin sensor, permiso negado en silencio o página sin https), se apaga y se avisa
+      const llego = await Promise.race([primera, new Promise((res) => win.setTimeout(() => res(false), 1500))]);
+      if (!llego || cerrado || giro !== g0) { if (giro === g0) apagarGiro(); return false; }
       pedir();
       return true;
     },
     giroscopioActivo: () => !!giro,
+    /** Toma como «frente» la postura actual del teléfono (acostado, reclinado o de pie). Devuelve true si había giroscopio encendido. */
+    centrarGiroscopio: () => centrarGiro(),
     estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length, yaw: cam.yaw, pitch: cam.pitch, fov: cam.fov, animando: !!raf }),
     cerrar() {
       if (cerrado) return;
       cerrado = true;
       if (raf) win.cancelAnimationFrame(raf);
-      if (giro) win.removeEventListener('deviceorientation', alOrientar);
+      if (giro) apagarGiro();
       doc.removeEventListener('visibilitychange', visible);
       if (ro) ro.disconnect(); else win.removeEventListener('resize', medir);
       offPerder(); offRecuperar();

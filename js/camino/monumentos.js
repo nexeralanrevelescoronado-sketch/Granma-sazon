@@ -42,11 +42,11 @@ function minerva() {
   const suelo = unir([
     pon(cilindro(48, 48, 0.04, 40, '#6a6a68'), 0, 0, 0),                   // la glorieta (calle)
     pon(cilindro(28, 28.4, 0.3, 40, '#7fb26a'), 0, 0, 0),                  // el jardín
-    pon(cilindro(17, 17.4, 1.0, 40, piedra), 0, 0, 0),                     // el borde de la fuente
+    pon(cilindro(17, 17.4, 0.55, 40, piedra), 0, 0, 0),                    // el borde de la fuente (bajo: desde la calle se ve el agua)
     pon(cilindro(6, 6.6, 1.2, 20, piedra2), 0, 0, 0),
-    ...Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * TAU + 0.13; return arbolito(22.5 * c(a), 22.5 * s(a), 5.5 + (i % 3), i % 2 ? '#3f7f45' : '#4a8c4f'); }),
+    ...Array.from({ length: 12 }, (_, i) => (i / 12) * TAU + 0.13).filter((a) => s(a) > -0.6).map((a, i) => { return arbolito(22.5 * c(a), 22.5 * s(a), 5.5 + (i % 3), i % 2 ? '#3f7f45' : '#4a8c4f'); }),
   ]);
-  const agua = pon(cilindro(16.4, 16.4, 0.05, 40, '#3f9fc6'), 0, 0.85, 0);
+  const agua = pon(cilindro(16.4, 16.4, 0.05, 40, '#4fb8d6'), 0, 0.45, 0);
   const pedestal = unir([
     pon(caja(9, 1.2, 9, piedra), 0, 1.2, 0), pon(caja(7, 1.2, 7, '#efe4ca'), 0, 2.4, 0),
     pon(caja(4.6, 13, 4.6, piedra), 0, 3.6, 0),
@@ -70,8 +70,17 @@ function minerva() {
     pon(cilindro(1.45, 1.45, 0.2, 16, bronce), -1.9, y0 + 2.6, 0.4, { rx: PI / 2 }), // el escudo
     pon(cilindro(0.35, 0.35, 0.3, 10, bronce2), -1.9, y0 + 2.6, 0.55, { rx: PI / 2 }),
   ]);
-  const chorro = unir([pon(cilindro(0.12, 0.25, 3.2, 6, '#e6f6fb'), 0, 0, 0), pon(esfera(0.45, 2, 6, '#ffffff'), 0, 3.2, 0)]);
-  const moviles = Array.from({ length: 8 }, (_, k) => movil(chorro, (t, p) => { const a = (k / 8) * TAU; p.x = 11.5 * c(a); p.z = 11.5 * s(a); p.y = 0.85; p.ey = 0.8 + 0.2 * s(t * 1.9 + k * 0.8); }));
+  // los chorros de la fuente: salen de la orilla del agua, suben en arco (~6 m) y caen hacia el pedestal
+  const arco = (t) => [14.5 - 7.5 * t, 0.45 + 0.6 * t + 22 * t * (1 - t)];
+  const tramos = [];
+  for (let i = 0; i < 5; i++) {
+    const [x1, y1] = arco(i / 5), [x2, y2] = arco((i + 1) / 5);
+    tramos.push(hueso([x1, y1, 0], [x2, y2, 0], 0.27 - i * 0.025, 0.25 - i * 0.025, 5, i % 2 ? '#dff4ff' : '#c4e9fb'));
+  }
+  const [xf, yf] = arco(1);
+  tramos.push(pon(esfera(0.5, 2, 5, '#ffffff'), xf, yf - 0.3, 0, { e: [1.4, 0.6, 1.4] })); // la espuma donde cae
+  const chorro = unir(tramos);
+  const moviles = Array.from({ length: 10 }, (_, k) => ({ ...movil(chorro, (t, p) => { p.ry = -(k / 10) * TAU - 0.31; p.ey = 0.9 + 0.1 * s(t * 1.7 + k * 0.9); }), alfa: 0.72 })); // agua: algo transparente
   return {
     piezas: [{ malla: unir([suelo, pedestal, figura]), programa: 'solido' }, { malla: agua, programa: 'agua' }],
     moviles, alto: y0 + 13.5, radio: 17.4, distancia: 40, tipo: 'glorieta',

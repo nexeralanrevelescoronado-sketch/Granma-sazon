@@ -366,7 +366,8 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 - Suelo del color del estado y vegetación de su bioma (`infoEstado`: altiplano, costa, desierto, selva, sierra); cerros en el horizonte.
 - El **mar del lado donde de verdad está la costa**: se lee de la máscara real del mapa (`terreno.tierra`) en 32 rumbos hasta 24 km.
 - Lo principal al frente: un **monumento a escala de persona** (`js/camino/monumentos.js`: la Minerva en Guadalajara, el Ángel de la
-  Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno) o el emblema del lugar como
+  Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno; la Minerva con su fuente:
+  borde bajo para que se vea el agua y 10 chorros en arco hacia el pedestal, algo transparentes, sin árboles delante de quien mira) o el emblema del lugar como
   maqueta grande. Cancún abre en su playa mirando al mar real.
 - **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
   y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.

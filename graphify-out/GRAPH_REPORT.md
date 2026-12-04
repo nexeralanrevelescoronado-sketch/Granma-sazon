@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-04)
 
 ## Corpus Check
-- 252 files · ~614,082 words
+- 252 files · ~614,503 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: (none) 3, .css 3, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c882a075`
+- Built from commit: `1ddc3e94`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -702,7 +702,7 @@ Nodes (4): darVida(), GESTOS, programarParpadeo(), sinMovimiento()
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `u` to `tgt`, `lento.js`, `js/descargas.js`, `ponerEscena`, `montarUI`, `ejercicios.js`, `montar`, `cuenta.js`, `pj`, `hablar.js`, `montarPlano`, `estado`, `vistas/fiesta.js`, `vistas/juntos.js`, `vistas/loteria.js`, `ui.js`, `app.js`, `nat`, `montarEscena`, `mezclar`, `vistas/fiesta.js`, `contenido.test.mjs`, `vistas/rondas.js`, `vistas/pelicula.js`, `SPEC · El camino por México (mapa 3D jugable)`, `habla.js`, `montar`, `datos.js`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Are the 8 inferred relationships involving `montarUI()` (e.g. with `abrirViaje()` and `actualizar()`) actually correct?**
   _`montarUI()` has 8 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./js/oido-propio.js`, `./vistas/pelicula.js`, `avisos` to the rest of the system?**
@@ -710,8 +710,8 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `cuenta/[[ruta]].js` be split into smaller, more focused modules?**
   _Cohesion score 0.06464646464646465 - nodes in this community are weakly interconnected._
 - **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `svgCocina`, `ejercicios.js`, `Granma Sazón`, `Cuentos de Granma (27 nov)`, `gen-personajes.mjs`, `Recetas por región, con su historia (fase 1, 27 nov)`, `SPEC · El camino por México (mapa 3D jugable)`, `Recordatorio diario con servidor propio (26 nov)`, `Voz de los abuelos`, `Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026)`, `rondas.test.mjs`, `vistas/fiesta.js`, `voz.js`, `datos.js`?**
-  _High betweenness centrality (0.040) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `mirador.js` be split into smaller, more focused modules?**
   _Cohesion score 0.10588235294117647 - nodes in this community are weakly interconnected._
-- **Why does `montarEscena()` connect `montarEscena` to `mirador.js`, `ponerEscena`, `camino-mallas.test.mjs`, `montarPlano`, `crearRenderer`, `mirador-vista.js`, `mallas.js`, `crearCamara`, `u`, `datos.js`?**
-  _High betweenness centrality (0.030) - this node is a cross-community bridge._
+- **Why does `pj()` connect `estado` to `ui.js`, `tgt`, `js/descargas.js`, `ejercicios.js`, `contenido.test.mjs`, `montarUI`, `montar`, `app.js`, `vistas/pelicula.js`, `vistas/rondas.js`, `montar`, `nat`, `pj`, `hablar.js`, `vistas/juntos.js`, `vistas/loteria.js`, `u`, `datos.js`?**
+  _High betweenness centrality (0.031) - this node is a cross-community bridge._

@@ -375,13 +375,14 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 - **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
   y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.
 - Vistas extra con coordenada verificada y fuente (`puntos` en `scripts/datos/camino-mirador.json`): hoy la **Barranca de Huentitán**
-  (escena «barranca», el cañón de ilustración visto desde la orilla con barandal). Las escenas «cascada», «playa» y «mirador» ya existen
-  para cuando haya más puntos verificados.
+  (escena «barranca», el cañón de ilustración visto desde la orilla con barandal) y la **Cascada de Huaxtla** en Zapopan (escena «cascada»:
+  pared de roca con la caída de agua y su poza; coordenada 20,936477 / −103,396177 en el Camino a Huaxtla, dada por el dueño, con enlace a
+  Google Maps como fuente). Las escenas «playa» y «mirador» ya existen para cuando haya más puntos verificados.
 
 **Contenido.** `scripts/datos/camino-mirador.json` trae para cada parada `que` (qué se ve y un dato, ≤ 220 caracteres, español e
 inglés) y sus `puntos`. Lo valida `validarMirador` (`scripts/validar-camino.mjs`) dentro de `armarCamino`: toda parada lleva `que`,
 cada punto trae escena conocida, coordenada dentro de México y `fuente` https (la fuente no se copia a `data/camino.json`).
-Lo que no se pudo verificar **no se agrega**: las Cascadas de Huaxtla y un punto de playa de Cancún quedaron fuera por falta de una
+Lo que no se pudo verificar **no se agrega**: un punto de playa de Cancún quedó fuera por falta de una
 coordenada confiable, y no se pone el año del Cristo de las Noas porque las fuentes no coinciden.
 
 **Km.** «Cerca de aquí» en la postal (3 lugares: «a ~210 km al suroeste») y los letreros de la vista 360 dicen km **en línea recta**,

@@ -151,17 +151,19 @@ export function proyectarConMatriz(vp, x, y, z, anchoCss, altoCss, salida = {}) 
  * @param reducir  true = sin movimiento automático (la cámara salta a su destino)
  * @param teclas   dónde escuchar el teclado (por defecto `window`; en Node, un objeto con addEventListener o nada)
  */
-export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
+export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicial } = {}) {
+  // `zoomInicial` (opcional): la distancia de «seguir» con la que nace la cámara y a la que vuelve el doble toque (por omisión, 14).
+  const ZOOM0 = clamp(fin(zoomInicial, DIST_SEGUIR), DIST_MIN, DIST_MAX);
   const W = Math.max(1, fin(mundo && mundo.ancho, 160)), F = Math.max(1, fin(mundo && mundo.fondo, 102.4));
   const diagonal = Math.hypot(W, F);
   let reducirMov = !!reducir, modo = 'seguir', aspectoUlt = 1.6;
 
   // Resortes (estado actual + velocidad) y destinos.
   const sx = { x: 0, v: 0 }, sy = { x: ALTURA_FOCO, v: 0 }, sz = { x: 0, v: 0 };
-  const syaw = { x: 0, v: 0 }, spitch = { x: PITCH_SEGUIR, v: 0 }, slnd = { x: Math.log(DIST_SEGUIR), v: 0 };
-  const meta = { x: 0, y: ALTURA_FOCO, z: 0, yaw: 0, pitch: PITCH_SEGUIR, lnd: Math.log(DIST_SEGUIR) };
+  const syaw = { x: 0, v: 0 }, spitch = { x: PITCH_SEGUIR, v: 0 }, slnd = { x: Math.log(ZOOM0), v: 0 };
+  const meta = { x: 0, y: ALTURA_FOCO, z: 0, yaw: 0, pitch: PITCH_SEGUIR, lnd: Math.log(ZOOM0) };
   // Lo que pide la persona: zoom nominal (modo seguir), factor de zoom (mapa y parada) y lo de cada modo.
-  const usuario = { zoomSeguir: DIST_SEGUIR, factor: 1, px: 0, pz: 0 }; // px, pz: cuánto se corrió el mapa (solo en modo mapa)
+  const usuario = { zoomSeguir: ZOOM0, factor: 1, px: 0, pz: 0 }; // px, pz: cuánto se corrió el mapa (solo en modo mapa)
   const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, seMueve: false, previo: null, lead: 0 };
   const par = { x: 0, z: 0, y: 0, radio: 6 };   // y = altura del suelo en el lugar (los estados tienen relieve)
   let guardado = null;       // vista de «seguir» que se restaura al volver de «mapa» o «parada»
@@ -257,7 +259,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas } = {}) {
   /** Vuelve a «seguir» con la vista inicial (lo que hace el doble toque). */
   function reencuadrar() {
     guardado = null;
-    modo = 'seguir'; meta.yaw = 0; meta.pitch = PITCH_SEGUIR; usuario.zoomSeguir = DIST_SEGUIR; usuario.factor = 1; usuario.px = usuario.pz = 0; inercia = 0; transicion = 1.4;
+    modo = 'seguir'; meta.yaw = 0; meta.pitch = PITCH_SEGUIR; usuario.zoomSeguir = ZOOM0; usuario.factor = 1; usuario.px = usuario.pz = 0; inercia = 0; transicion = 1.4;
     if (reducirMov) { calcularMetas(0); saltar(); }
   }
   function seguir(x, z, rumbo, y) {

@@ -17,6 +17,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { SITIO } from './sitio.mjs';
 import { escribirCreditos } from './creditos.mjs';
 import { armarCamino } from './validar-camino.mjs';
+import { armarEscrituras } from './validar-escrituras.mjs';
 const j = (...p) => join(RAIZ, ...p);
 const escribir = (ruta, obj) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const url = (ruta) => relative(RAIZ, ruta).split(sep).join('/');
@@ -43,6 +44,9 @@ for (const g of [...regiones.regiones, ...regiones.temas]) for (const id of g.re
 escribir(j('data', 'regiones.json'), regiones);
 // El camino por México: la ruta (scripts/datos/camino/) y los destinos (scripts/datos/camino-destinos/) con todo su contenido, validados (lanza si algo no cumple).
 escribir(j('data', 'camino.json'), armarCamino());
+// El Camino de las Escrituras: lugares (nombre antiguo y de hoy), la ruta de los 66 libros y las fichas de estudio, validados (lanza si algo no cumple).
+// El mapa (data/mapa-escrituras.json) se genera aparte con scripts/mapa-escrituras.mjs: no cambia con el contenido.
+escribir(j('data', 'escrituras.json'), armarEscrituras().datos);
 escribir(j('data', 'consejos.json'), consejos);
 escribir(j('data', 'cotorreo.json'), cotorreos);
 escribir(j('data', 'biblia', 'ruta.json'), rutaBiblia);
@@ -162,7 +166,7 @@ escribir(j('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 
 // ---- 3) nucleo (cache de la app) + version por contenido
 const nucleo = [
-  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/loteria.json', 'data/convivencia.json', 'data/juegos-calle.json', 'data/rondas.json',
+  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/escrituras.json', 'data/mapa-escrituras.json', 'data/loteria.json', 'data/convivencia.json', 'data/juegos-calle.json', 'data/rondas.json',
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),

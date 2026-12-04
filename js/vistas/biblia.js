@@ -8,6 +8,7 @@ import { pj } from '../personajes.js';
 import { esc, resaltar, mezclar, sinAcentos } from '../util.js';
 import { sonido } from '../sound.js';
 import { confeti } from '../fx.js';
+import { leerAvance } from '../escrituras/plan.js';
 
 const LLAVE = 'granma:biblia';
 const leerPref = () => { try { return JSON.parse(localStorage.getItem(LLAVE)) || {}; } catch { return {}; } };
@@ -15,6 +16,8 @@ const vistos = new Set();
 
 export async function montar(main, { args }) {
   if (args[0] === 'ruta' && args[1]) return pasajeRuta(main, args[1]);
+  // El Camino de las Escrituras: toda la Biblia en 6, 9 o 12 meses, con el pastor por el mapa 3D (su código se pide solo al entrar).
+  if (args[0] === 'camino') return (await import('./escrituras.js')).montar(main, { args: args.slice(1) });
   const libros = await listBooks('rv1909');
   const pref = { es: 'rv1909', en: 'kjv', modo: 'lado', libro: 'jua', cap: 3, ...leerPref() };
   if (pref.modo === 'lado' && matchMedia('(max-width:560px)').matches && !leerPref().modo) pref.modo = tgt() === 'es' ? 'es' : 'en';
@@ -24,6 +27,12 @@ export async function montar(main, { args }) {
 
   const opcionesVersion = (idioma) => versionesDe(idioma).map((v) => `<option value="${v.id}" ${pref[idioma] === v.id ? 'selected' : ''} ${v.activa ? '' : 'disabled'}>${esc(v.corto)} — ${esc(v.nombre)}${v.activa ? '' : ' (' + u('Próximamente', 'Coming soon') + ')'}</option>`).join('');
   const libroActual = () => libros.find((l) => l.id === pref.libro) || libros[0];
+  // La tarjeta de entrada al Camino dice por dónde va la persona (su avance vive solo en el teléfono).
+  const avanceCamino = () => {
+    const a = leerAvance(), total = libros.reduce((n, l) => n + l.caps.length, 0);
+    if (!a.meses) return u('Lee toda la Biblia en 6, 9 o 12 meses caminando con un pastor y su rebaño por el mapa en 3D, de Génesis a Apocalipsis.', 'Read the whole Bible in 6, 9 or 12 months, walking with a shepherd and his flock across the 3D map, from Genesis to Revelation.');
+    return a.hechos >= total ? u('Camino completo: de Génesis a Apocalipsis.', 'Path complete: from Genesis to Revelation.') : u(`Tu plan de ${a.meses} meses: llevas ${a.hechos} de ${total} capítulos. Sigue caminando.`, `Your ${a.meses}-month plan: ${a.hechos} of ${total} chapters read. Keep walking.`);
+  };
 
   async function columna(idioma) {
     const v = pref[idioma];
@@ -53,6 +62,7 @@ export async function montar(main, { args }) {
   function pintar() {
     const L = libroActual();
     main.innerHTML = `<div class="dialogo">${pj('granma', 'contento', { ancho: 100 })}<div class="globo"><span class="quien">Granma</span><h1 style="font-size:1.3rem;margin:0">${u('Biblia en español e inglés', 'Bible in Spanish and English')}</h1></div></div>
+      <a class="tarjeta enlace-tarjeta entrada-camino" href="#/biblia/camino"><span class="etiqueta">${u('Nuevo', 'New')}</span><strong>${u('El Camino de las Escrituras', 'The Path of the Scriptures')}</strong><span class="muted">${avanceCamino()}</span></a>
       <div class="segmentos" role="group" aria-label="${u('Cómo verla', 'How to view')}"><button data-modo="lado" aria-pressed="${pref.modo === 'lado'}">${u('Lado a lado', 'Side by side')}</button><button data-modo="es" aria-pressed="${pref.modo === 'es'}">Español</button><button data-modo="en" aria-pressed="${pref.modo === 'en'}">English</button></div>
       <div class="biblia-barra mt">
         <label>Español<select id="v-es">${opcionesVersion('es')}</select></label><label>English<select id="v-en">${opcionesVersion('en')}</select></label>

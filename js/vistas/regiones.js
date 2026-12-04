@@ -8,6 +8,15 @@ import { esc } from '../util.js';
 /** Botón de un grupo (región o tema). Lo usan esta pantalla y el inicio. */
 export const botonGrupo = (g) => `<a class="btn sec grupo" href="#/regiones/${g.id}"><span aria-hidden="true">${g.icono}</span><span>${esc(Ln(g.nombre))}</span><small>${g.recetas.length ? u(`${g.recetas.length} receta${g.recetas.length === 1 ? '' : 's'}`, `${g.recetas.length} recipe${g.recetas.length === 1 ? '' : 's'}`) : u('Muy pronto', 'Coming soon')}</small></a>`;
 
+/**
+ * La entrada a «El camino por México» (el mapa en 3D). Va en el inicio, en Recetas y en esta pantalla: es la única puerta al mapa, así que
+ * tiene que verse sin buscarla (antes solo estaba aquí, a dos toques del inicio, y no se encontraba).
+ */
+export const tarjetaCamino = (clase = '') => `<a class="tarjeta enlace-tarjeta${clase ? ' ' + clase : ''}" href="#/camino" data-entrada-camino><span><span class="etiqueta">🧭 ${u('Nuevo · en 3D', 'New · in 3D')}</span></span>
+        <h2 style="margin:0">🗺️ ${u('El camino por México', 'The road through Mexico')}</h2>
+        <span>${u('Camina por el mapa con tu monito, elige a dónde ir según lo que te guste (playa, pueblos con encanto, comida, aventura…) y aprende palabras, platillos y lugares en español e inglés.', 'Walk the map with your little character, choose where to go by what you like (beach, charming towns, food, adventure…) and learn words, dishes and places in Spanish and English.')}</span>
+        <strong>${u('Abrir el mapa', 'Open the map')} →</strong></a>`;
+
 function tarjeta(r, grupo, S) {
   const hecho = S.recetas[r.id]?.hecha;
   return `<a class="tarjeta enlace-tarjeta" href="#/receta/${r.id}/${grupo}">
@@ -24,9 +33,7 @@ export async function montar(main, { args }) {
     main.innerHTML = `<p><a class="volver" href="#/recetas">← ${u('Recetas', 'Recipes')}</a></p>
       <div class="dialogo">${pj('granma', 'contento', { ancho: 104 })}<div class="globo"><span class="quien">Granma</span><h1 style="font-size:1.3rem;margin:0">${u('¿De dónde cocinamos hoy, mijo?', 'Where shall we cook from today, mijo?')}</h1>
         <p>${u('Cada receta trae su historia: por qué se llama así, de dónde viene y datos curiosos. Y la aprendes en español y en inglés.', 'Each recipe comes with its story: why it is called that, where it comes from, and fun facts. And you learn it in Spanish and English.')}</p></div></div>
-      <a class="tarjeta enlace-tarjeta" href="#/camino"><span><span class="etiqueta">🧭 ${u('Nuevo · en 3D', 'New · in 3D')}</span></span>
-        <h2 style="margin:0">${u('El camino por México', 'The road through Mexico')}</h2>
-        <span>${u('Camina por el mapa con tu monito, elige a dónde ir según lo que te guste (playa, pueblos con encanto, comida, aventura…) y aprende palabras, platillos y lugares en español e inglés.', 'Walk the map with your little character, choose where to go by what you like (beach, charming towns, food, adventure…) and learn words, dishes and places in Spanish and English.')}</span></a>
+      ${tarjetaCamino()}
       <h2>🗺️ ${u('Por región', 'By region')}</h2><div class="rejilla grupos">${datos.regiones.map(botonGrupo).join('')}</div>
       <h2 class="mt2">🍽️ ${u('Por tema', 'By topic')}</h2><div class="rejilla grupos">${datos.temas.map(botonGrupo).join('')}</div>`;
     return;

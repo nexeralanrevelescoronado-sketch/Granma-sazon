@@ -338,3 +338,18 @@ test('zonas táctiles de las etiquetas: sin vecinos conservan la zona completa; 
   const vis = (a, b) => Math.min(a.vx + a.vw, b.vx + b.vw) - Math.max(a.vx, b.vx) > 0 && Math.min(a.vy + a.vh, b.vy + b.vh) - Math.max(a.vy, b.vy) > 0;
   for (let i = 0; i < rejilla.length; i++) for (let j = i + 1; j < rejilla.length; j++) if (!vis(rejilla[i], rejilla[j])) assert.ok(!toca(rejilla[i], rejilla[j]), `zonas ${i} y ${j} se encaman`);
 });
+
+test('la entrada al mapa está a la vista: el inicio, Recetas y Regiones pintan la misma tarjeta que lleva a #/camino', () => {
+  const lee = (f) => readFileSync(join(R, f), 'utf8');
+  const regiones = lee('js/vistas/regiones.js');
+  const def = regiones.slice(regiones.indexOf('export const tarjetaCamino'), regiones.indexOf('function tarjeta('));
+  assert.ok(def.includes('href="#/camino"') && def.includes('data-entrada-camino'), 'la tarjeta compartida enlaza a #/camino');
+  assert.ok(/El camino por México/.test(def) && /The road through Mexico/.test(def), 'en los dos idiomas');
+  for (const f of ['js/vistas/inicio.js', 'js/vistas/recetas.js', 'js/vistas/regiones.js']) {
+    const s = lee(f), usos = s.split('${tarjetaCamino(').length - 1;
+    assert.equal(usos, 1, `${f} pinta la tarjeta del camino una vez (${usos})`);
+  }
+  // en el inicio va antes de «Recetas por región», que es donde la gente busca el mapa
+  const inicio = lee('js/vistas/inicio.js');
+  assert.ok(inicio.indexOf('${tarjetaCamino(') > 0 && inicio.indexOf('${tarjetaCamino(') < inicio.indexOf('id="h-regiones"'), 'antes de las recetas por región');
+});

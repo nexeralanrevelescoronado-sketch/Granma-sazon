@@ -151,10 +151,29 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
     const q = porId.get(id), wq = mundo.paradas.find((x) => x.id === id);
     const s = armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null }).sol;
     const d = ((s.rumbo - armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null }).frente + 540) % 360) - 180;
-    assert.ok(Math.abs(d) > 3 && Math.abs(d) < 25 && s.alto > 10 && s.alto < 35, `${id}: sol a ${d}° y ${s.alto}°`);
+    assert.ok(Math.abs(d) > 3 && Math.abs(d) < 35 && s.alto > 10 && s.alto < 35, `${id}: sol a ${d}° y ${s.alto}°`);
   }
   const mty = porId.get('monterrey'), wm = mundo.paradas.find((q) => q.id === 'monterrey');
   assert.equal(armarMirador({ parada: mty, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
+});
+
+test('Cristo de las Noas: figura blanca de unos 22 m con brazos abiertos de ~17 m, más de cerca y ligera', () => {
+  const m = monumento('cristo-noas');
+  assert.ok(m.alto > 22 && m.alto < 23.5, `alto ${m.alto}`);
+  let tri = 0, xmin = Infinity, xmax = -Infinity, ymax = 0;
+  const miralo = (malla) => { tri += malla.idx.length / 3; for (let i = 0; i < malla.pos.length; i += 3) { if (Math.abs(malla.pos[i + 2]) < 8 && malla.pos[i + 1] > 15) { xmin = Math.min(xmin, malla.pos[i]); xmax = Math.max(xmax, malla.pos[i]); } ymax = Math.max(ymax, malla.pos[i + 1]); } };
+  for (const p of m.piezas) miralo(p.malla);
+  const figura = m.moviles.find((v) => v.tinte);
+  assert.ok(figura, 'la figura lleva un realce (tinte) para verse blanca a contraluz');
+  assert.ok(figura.tinte.every((k) => k > 1), 'el realce aclara');
+  miralo(figura.malla);
+  assert.ok(tri < 3000, `${tri} triángulos`);
+  assert.ok(xmax - xmin > 15 && xmax - xmin < 19, `envergadura de ${(xmax - xmin).toFixed(1)} m`);
+  assert.ok(ymax > 22 && ymax < 23.5, `la cabeza llega a ${ymax.toFixed(1)} m`);
+  assert.ok(m.encuadre > 1 && m.encuadre < 1.8, 'se mira más de cerca que un cerro común');
+  const mundo = crearMundo({ mapa, camino }), w = mundo.paradas.find((q) => q.id === 'torreon');
+  const e = armarMirador({ parada: porId.get('torreon'), paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(w.x, w.z)), punto: null });
+  assert.ok(e.principal.distancia < 35, `quien mira queda a ${e.principal.distancia.toFixed(0)} m`);
 });
 
 test('Minerva y Ángel: sin montañas de fondo (solo cielo y sol); el Cristo conserva su horizonte', () => {

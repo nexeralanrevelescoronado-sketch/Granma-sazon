@@ -371,7 +371,10 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
   alberca grande con el agua casi a ras del suelo, fuente de campana adelante (chorros finos que se juntan arriba), 7 chorros en arco,
   muro curvo detrás con su inscripción y caídas de agua, sin árboles delante. Se mira desde 5 m (`ojo`) para que se vea la alberca, y el
   **sol va detrás** (`sol`: 8° a un lado, 22° de alto): el agua brilla a contraluz, el agua en movimiento se aclara con `tinte` y un resplandor
-  HTML decorativo (`.cm-mira-sol`, sin animación) marca el sol. El Ángel de la Independencia (`sol`: 12° a la derecha, 26° de alto) y el Cristo de las Noas (−14°, 24°) también tienen su sol detrás y su resplandor; una parada sin monumento conserva la luz de día. O el emblema del lugar como maqueta grande. Cancún abre en su playa mirando al mar real.
+  HTML decorativo (`.cm-mira-sol`, sin animación) marca el sol. El **Cristo de las Noas** se dibujó con las medidas de una foto de referencia (que no se usa ni se sube):
+  figura blanca de ~21,8 m con brazos abiertos de ~17 m casi horizontales, túnica larga que se ensancha hacia la base con pliegues, cabeza con cabello
+  largo y barba, reja negra al pie y muro bajo de piedra en una explanada de concreto; se ve **de cerca** (`encuadre` 1,3 veces su alto) y, como el
+  sol va detrás, la figura lleva `tinte` > 1 para verse blanca y no gris. Quien mira no puede rodear la estatua, así que no tiene espalda detallada. El Ángel de la Independencia (`sol`: 12° a la derecha, 26° de alto) y el Cristo de las Noas (−14°, 24°) también tienen su sol detrás y su resplandor; una parada sin monumento conserva la luz de día. O el emblema del lugar como maqueta grande. Cancún abre en su playa mirando al mar real.
 - **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
   y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.
 - Vistas extra con coordenada verificada y fuente (`puntos` en `scripts/datos/camino-mirador.json`): hoy la **Barranca de Huentitán**

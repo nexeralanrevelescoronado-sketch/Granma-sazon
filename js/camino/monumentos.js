@@ -4,9 +4,10 @@
 //
 // Medidas en METROS aproximados (la vista 360 se dibuja a escala de persona: el ojo va a 1,6 m). Cada monumento mira a +z: la vista
 // 360 lo gira y lo pone en su lugar de modo que su +z apunte a quien lo ve.
-// Devuelve { piezas:[{ malla, programa }], moviles:[{ malla, anima(t) → mat4, alfa?, tinte? }], alto, radio, distancia, nombre:{es,en}, tipo, sol?, ojo? }.
+// Devuelve { piezas:[{ malla, programa }], moviles:[{ malla, anima(t) → mat4, alfa?, tinte? }], alto, radio, distancia, nombre:{es,en}, tipo, sol?, ojo?, sinCerros? }.
 //   ojo (opcional): a qué altura van los ojos de quien mira (m), si hace falta ver desde un poco más arriba.
 //   sol (opcional): { rumbo, alto } en grados, relativos a quien mira: el sol se pone ahí (a contraluz) en lugar de la luz del día.
+//   sinCerros (opcional): true quita las montañas del horizonte detrás (La Minerva y el Ángel se recortan contra el cielo y el sol).
 //   tipo 'glorieta': una fuente o glorieta en medio de la ciudad.  tipo 'cerro': en lo alto de un cerro, con la ciudad abajo.
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
@@ -121,6 +122,7 @@ function minerva() {
     ojo: 5, // se mira un poco desde arriba (como desde la orilla alta de la glorieta) para que se vea el agua de la alberca
     // el sol va detrás, un poco a un lado de la estatua (lejos de su etiqueta): el agua brilla a contraluz (rumbo y altura en grados, relativos a quien mira)
     sol: { rumbo: -8, alto: 22 },
+    sinCerros: true, // sin montañas de fondo: detrás solo el cielo y el sol
     nombre: { es: 'La Minerva', en: 'La Minerva' },
   };
 }
@@ -165,6 +167,7 @@ function angel() {
     piezas: [{ malla: unir([suelo, base, sentadas, columna, victoria]), programa: 'solido' }],
     moviles: [vuelo(14, 22, 0.25, 0), vuelo(18, 30, -0.2, 2)], alto: y0 + 7, radio: 12, distancia: 46, tipo: 'glorieta',
     sol: { rumbo: 12, alto: 26 }, // el sol detrás y un poco a la derecha: el oro de la Victoria brilla contra el cielo
+    sinCerros: true, // sin montañas de fondo: la Victoria se recorta contra el cielo
     nombre: { es: 'El Ángel de la Independencia', en: 'The Angel of Independence' },
   };
 }

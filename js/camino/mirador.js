@@ -187,7 +187,8 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
 
   // --- horizonte
   const saltaHorizonte = (g) => Number.isFinite(mar[sector(g)]) || ((escena === 'playa' || escena === 'barranca') && !libre(g, 80));
-  const hz = escena === 'cascada' ? null : cerros(b, rnd, saltaHorizonte); // en la cascada no hay cerros en pirámide: la pared de roca llena el fondo
+  const sinCerros = escena === 'cascada' || (mon && mon.sinCerros); // cascada: la pared de roca llena el fondo; Minerva y Ángel: solo cielo detrás
+  const hz = sinCerros ? null : cerros(b, rnd, saltaHorizonte);
   if (hz) piezas.push({ malla: hz, programa: 'solido' });
 
   // --- lo principal

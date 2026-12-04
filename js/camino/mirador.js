@@ -199,7 +199,7 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
       const giro = -frente * RAD + PI; // el monumento mira a quien lo ve
       for (const p of mon.piezas) piezas.push({ malla: pon(p.malla, x, 0, z, { ry: giro }), programa: p.programa });
       const M = m4.componer({ t: [x, 0, z], ry: giro });
-      for (const mv of mon.moviles) moviles.push({ malla: mv.malla, anima: (t) => m4.multiplicar(M, mv.anima(t), mv.buf || (mv.buf = new Float32Array(16))) });
+      for (const mv of mon.moviles) moviles.push({ malla: mv.malla, alfa: mv.alfa, anima: (t) => m4.multiplicar(M, mv.anima(t), mv.buf || (mv.buf = new Float32Array(16))) });
       principal = { nombre: mon.nombre, rumbo: frente, distancia: dist, alto: mon.alto, tipo: mon.tipo };
       if (mon.tipo === 'cerro') piezas.push({ malla: ladera(frente, rnd), programa: 'solido' });
     } else {

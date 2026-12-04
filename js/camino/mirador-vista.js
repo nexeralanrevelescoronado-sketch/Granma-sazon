@@ -49,7 +49,7 @@ export function abrirVisor(raiz, o) {
   const esc = armarMirador(o);
   const ids = esc.piezas.map((p) => ({ id: r.subir(p.malla), programa: p.programa }));
   const idMovil = new Map();
-  const movs = esc.moviles.map((m) => { if (!idMovil.has(m.malla)) idMovil.set(m.malla, r.subir(m.malla)); return { id: idMovil.get(m.malla), anima: m.anima }; });
+  const movs = esc.moviles.map((m) => { if (!idMovil.has(m.malla)) idMovil.set(m.malla, r.subir(m.malla)); return { id: idMovil.get(m.malla), anima: m.anima, alfa: m.alfa }; });
   const amb = o.ambiente || {};
   r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: amb.niebla && amb.niebla.color, inicio: esc.niebla.inicio, fin: esc.niebla.fin } });
 
@@ -67,7 +67,7 @@ export function abrirVisor(raiz, o) {
   // --- cámara
   const cam = { yaw: esc.frente, pitch: inclinacionInicial(esc), fov: 70, vYaw: 0 };
   const ojo = [0, esc.ojoY, 0], obj = [0, 0, 0], V = new Float32Array(16), P = new Float32Array(16), VP = new Float32Array(16), proy = {};
-  const objetos = ids.map((x) => ({ id: x.id, programa: x.programa, modelo: null })).concat(movs.map((x) => ({ id: x.id, programa: 'solido', modelo: null })));
+  const objetos = ids.map((x) => ({ id: x.id, programa: x.programa, modelo: null })).concat(movs.map((x) => ({ id: x.id, programa: 'solido', modelo: null, ...(Number.isFinite(x.alfa) ? { alfa: x.alfa } : {}) })));
   let W = 0, H = 0, sucio = true, raf = 0, t0 = performance.now(), cerrado = false, reducir = !!o.reducir, giro = null;
 
   const medir = () => {

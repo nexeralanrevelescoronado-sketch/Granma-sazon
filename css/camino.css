@@ -337,6 +337,7 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cm-mira-hist{margin:0 0 10px;overflow-y:auto;overscroll-behavior:contain;font-size:.84rem;line-height:1.4;padding-right:4px}
 .cm-mira-hist[hidden]{display:none}
 .cm-mira-hist ul{margin:6px 0 0;padding-left:18px}.cm-mira-hist li{margin:0 0 6px}
+.cm-mira-hist-oir{margin:0 0 8px}
 .cm-mira-hist-intro{margin:0;font-weight:600}
 .cm-mira-aviso{margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#fff3d6;color:#5b3b10;font-size:.8rem;line-height:1.35}
 .cm-mira-que .cm-l1{font-size:1rem;line-height:1.35}

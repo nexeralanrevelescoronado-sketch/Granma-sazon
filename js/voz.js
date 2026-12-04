@@ -74,7 +74,10 @@ export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLent
   const cerrar = (sono) => { if (mio === turno) ultima = { quien: sono ? quien : null, fin: Date.now() }; return sono; };
   try {
     pararGrabacion();
-    const ruta = typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
+    // Modo perezoso con varias palabras: la grabación no se puede partir por palabra (saldría de corrido, sin la pausa de 1 s para repetir),
+    // así que ahí se usa la voz del dispositivo palabra por palabra. Una sola palabra sí usa su grabación, lenta.
+    const porPalabras = lenta && palabrasLentas(texto).length >= 2;
+    const ruta = !porPalabras && typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
     if (mio !== turno) return false;      // mientras se buscaba la grabación alguien la calló (pausa, otra pantalla): ya no se dice
     if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta)) return cerrar(true); }
   } catch { /* sin grabación: sigue la voz del dispositivo */ }

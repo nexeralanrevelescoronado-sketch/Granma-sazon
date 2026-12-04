@@ -16,6 +16,7 @@ import { montarEscena } from '../camino/escena3d.js';
 import { montarPlano, crearMiniMapa } from '../camino/plano.js';
 import { montarUI, entradaAMundo } from '../camino/ui.js';
 import { hablar, confeti } from '../fx.js';
+import { decir as decirVoz, callar as callarVoz, vozDisponible } from '../voz.js';
 import { sonido } from '../sound.js';
 import { pj } from '../personajes.js';
 import { svgPersonaje } from '../mipersonaje.js';
@@ -190,6 +191,7 @@ export async function montar(main, { args }) {
       },
       miniMapa: crearMiniMapa(mapa),
       hablar, confeti, sonido, guardar,
+      decir: vozDisponible() ? decirVoz : null, callar: callarVoz,
     });
     alSalir(() => ui.destruir());
     // los márgenes de la cámara se recalculan cuando la barra de arriba o la de abajo cambian de alto (aparece «Entrar a…», se acomoda el HUD)

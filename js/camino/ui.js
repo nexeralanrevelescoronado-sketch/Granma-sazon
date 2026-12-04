@@ -14,7 +14,7 @@ import { u, Lt, Ln, tgt, nat } from '../state.js';
 import { esc, reducirMovimiento } from '../util.js';
 import { pj } from '../personajes.js';
 import { INTERESES, ZONAS, filtrar, ordenar, distanciaKm } from './destinos.js';
-import { cercanos, puntoCardinal } from './distancias.js';
+import { cercanos, puntoCardinal, rumboEntre } from './distancias.js';
 import { armarMision, MISIONES } from './preguntas.js';
 import { ACCESORIOS } from './monito.js';
 
@@ -397,6 +397,8 @@ export function montarUI(contenedor, o = {}) {
   const win = doc.defaultView || window;
   const escena = typeof o.escena === 'function' ? o.escena : () => null;
   const hablar = typeof o.hablar === 'function' ? o.hablar : () => {};
+  const decirSeguido = typeof o.decir === 'function' ? o.decir : null;      // dice y avisa cuando termina (para leer una historia larga frase por frase)
+  const callarVoz = typeof o.callar === 'function' ? o.callar : () => {};
   const guardar = typeof o.guardar === 'function' ? o.guardar : () => {};
   const confeti = typeof o.confeti === 'function' ? o.confeti : () => {};
   const sonido = o.sonido && typeof o.sonido === 'object' ? o.sonido : {};
@@ -784,10 +786,18 @@ export function montarUI(contenedor, o = {}) {
           ${w.uso ? `<p class="cm-uso">${bilHTML(w.uso)}</p>` : ''}
           ${w.ejemplo ? `<button type="button" class="cm-palabra cm-ejemplo" data-a="voz" data-texto="${esc(Lt(w.ejemplo))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar el ejemplo', 'Listen to the example'))}">“${bilHTML(w.ejemplo)}”<span class="cm-oir" aria-hidden="true">🔊</span></button>` : ''}</div></li>`).join('');
     }
+    // «a ~120 km al noreste de Durango»: km en línea recta desde la ciudad de la parada hasta el lugar (coordenada confirmada en Google)
+    const chipKm = (par, l) => {
+      if (!Number.isFinite(l.lat) || !Number.isFinite(l.lon) || !Number.isFinite(par.lat) || !Number.isFinite(par.lon)) return '';
+      const t = textoCerca(distanciaKm(par, l), rumboEntre(par, l)); if (!t) return '';
+      const aqui = t.es === 'aquí mismo', c = ciudadDe(par.id);
+      return `<p class="cm-km"><span class="cm-chip cm-chip-q" title="${esc(u('Km en línea recta', 'Straight-line km'))}"><span aria-hidden="true">📍</span> ${esc(u(t.es, t.en))}${aqui ? '' : ` ${esc(u('de', 'of'))} ${esc(c)}`}</span></p>`;
+    };
     return lista(p.visitar).map((l) => `<li class="cm-ficha">
       <span class="cm-ficha-e" aria-hidden="true">${esc(l.emoji || '🏞️')}</span>
       <div class="cm-ficha-t"><button type="button" class="cm-palabra" data-a="voz" data-texto="${esc(Lt(l.nombre))}" data-idioma="${idiomaAprende()}" aria-label="${esc(u('Escuchar', 'Listen'))}: ${esc(Lt(l.nombre))}">${bilHTML(l.nombre, 'cm-grande')}<span class="cm-oir" aria-hidden="true">🔊</span></button>
         ${l.tipo ? `<span class="cm-chip cm-chip-q">${esc(u(nombreTipo(l.tipo).es, nombreTipo(l.tipo).en))}</span>` : ''}${l.entrada === true ? ` <span class="cm-chip cm-chip-q cm-chip-entrada"><span aria-hidden="true">🎟️</span> ${esc(u('Con entrada (se paga)', 'Entrance fee'))}</span>` : ''}
+        ${chipKm(p, l)}
         <p>${bilHTML(l.desc)}</p></div></li>`).join('');
   }
   function htmlConocer(p, m) {
@@ -897,6 +907,29 @@ export function montarUI(contenedor, o = {}) {
     if (e.shiftKey && i <= 0) { e.preventDefault(); enfocarEl(f[f.length - 1]); }
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); enfocarEl(f[0]); }
   }
+  // «Su historia» en voz alta: primero el aviso de que sale de internet y de una IA, luego la introducción y cada dato, frase por frase
+  // (una frase larga de corrido se corta en algunos teléfonos). El mismo botón la detiene; también se calla al ocultar la historia o cerrar la vista.
+  const AVISO_IA = { es: 'Ojo: estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', en: 'Heads up: this information came from the internet and an AI. The AI can make mistakes and the information may not be fully verified.' };
+  const enFrases = (t) => (String(t || '').match(/[^.!?…]+[.!?…]+[»"”)]*|[^.!?…]+$/g) || []).map((x) => x.trim()).filter(Boolean);
+  let leyendo = 0;
+  const pintaHistVoz = (suena) => {
+    const b = mira && mira.raiz.querySelector('[data-a="mira-hist-voz"]'); if (!b) return;
+    b.setAttribute('aria-pressed', String(suena));
+    b.innerHTML = `<span aria-hidden="true">${suena ? '⏹' : '🔊'}</span> ${esc(suena ? u('Detener', 'Stop') : u('Escuchar la historia', 'Listen to the story'))}`;
+  };
+  function pararHistoria() { if (!leyendo) return; leyendo = 0; callarVoz(); pintaHistVoz(false); }
+  async function leerHistoria() {
+    if (leyendo) { pararHistoria(); return; }
+    const h = mira && mira.hist; if (!h || !decirSeguido) return;
+    const mio = leyendo = Date.now(), L = idiomaAprende();
+    pintaHistVoz(true);
+    const partes = [AVISO_IA[L], Lt(h.intro), ...h.items.map((x) => `${Lt(x.t)}. ${Lt(x.x)}`)];
+    for (const frase of partes.flatMap(enFrases)) {
+      const sono = await decirSeguido(frase, L, 'granma').catch(() => false);
+      if (!sono || leyendo !== mio) break;
+    }
+    if (leyendo === mio) { leyendo = 0; pintaHistVoz(false); }
+  }
   async function abrirMirador(puntoId) {
     if (mira || !P || destruido || !hay360()) return;
     const p = P.parada, e = escena();
@@ -913,7 +946,7 @@ export function montarUI(contenedor, o = {}) {
       <p class="cm-mira-cargando" role="status">${esc(u('Preparando la vista…', 'Getting the view ready…'))}</p>
       <div class="cm-mira-panel">
         ${texto ? `<p class="cm-mira-que" id="cm-mira-que"><b>${esc(u('Lo que ves', 'What you see'))}:</b> ${bilHTML(texto)}</p>` : ''}
-        ${hist ? `<div class="cm-mira-hist" id="cm-mira-hist" hidden><p class="cm-mira-aviso" role="note"><b>${esc(u('Ojo', 'Heads up'))}:</b> ${esc(u('estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'this information came from the internet and an AI. The AI can make mistakes and the information may not be fully verified.'))}</p><p class="cm-mira-hist-intro">${bilHTML(hist.intro)}</p><ul>${hist.items.map((x) => `<li><b>${esc(Lt(x.t))}.</b> ${bilHTML(x.x)}</li>`).join('')}</ul></div>` : ''}
+        ${hist ? `<div class="cm-mira-hist" id="cm-mira-hist" hidden><p class="cm-mira-aviso" role="note"><b>${esc(u('Ojo', 'Heads up'))}:</b> ${esc(u('estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'this information came from the internet and an AI. The AI can make mistakes and the information may not be fully verified.'))}</p>${decirSeguido ? `<p class="cm-mira-hist-oir"><button type="button" class="cm-btn cm-sec" data-a="mira-hist-voz" aria-pressed="false"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar la historia', 'Listen to the story'))}</button></p>` : ''}<p class="cm-mira-hist-intro">${bilHTML(hist.intro)}</p><ul>${hist.items.map((x) => `<li><b>${esc(Lt(x.t))}.</b> ${bilHTML(x.x)}</li>`).join('')}</ul></div>` : ''}
         <div class="cm-mira-acc">
           ${texto ? `<button type="button" class="cm-btn cm-sec" data-a="mira-voz"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar', 'Listen'))}</button>` : ''}
           <button type="button" class="cm-btn cm-sec" data-a="mira-izq" aria-label="${esc(u('Girar a la izquierda', 'Turn left'))}"><span aria-hidden="true">⟲</span></button>
@@ -930,7 +963,7 @@ export function montarUI(contenedor, o = {}) {
       raiz.classList.add('cm-mira-sin-texto');
       const bt = raiz.querySelector('[data-a="mira-texto"]'); bt.setAttribute('aria-expanded', 'false'); bt.textContent = u('Ver texto', 'Show text');
     }
-    mira = { raiz, V: null, opener: doc.activeElement, historia: false, texto };
+    mira = { raiz, V: null, opener: doc.activeElement, historia: false, texto, hist };
     hojas.append(raiz);
     raiz.addEventListener('keydown', trampaMira);
     if (win.history && typeof win.history.pushState === 'function') {
@@ -966,6 +999,7 @@ export function montarUI(contenedor, o = {}) {
   function cerrarMirador({ desdeAtras = false } = {}) {
     if (!mira) return;
     const m = mira;
+    pararHistoria();
     mira = null;
     try { if (m.V) m.V.cerrar(); } catch { /* ya estaba cerrado */ }
     m.raiz.remove();
@@ -1273,7 +1307,8 @@ export function montarUI(contenedor, o = {}) {
       case 'mira-der': if (mira && mira.V) mira.V.girar(45); break;
       case 'mira-giro': giroscopioMira(b); break;
       case 'mira-centrar': if (mira && mira.V && mira.V.centrarGiroscopio()) anunciar(u('Vista centrada donde tienes el teléfono.', 'View centered where your phone is.')); break;
-      case 'mira-hist': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true', h = mira.raiz.querySelector('#cm-mira-hist'); b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar historia', 'Hide story') : u('Su historia', 'Its story'); if (h) { h.hidden = !ab; mira.raiz.classList.toggle('cm-mira-con-hist', ab); if (ab) h.scrollTop = 0; } } break;
+      case 'mira-hist-voz': leerHistoria(); break;
+      case 'mira-hist': if (mira) { if (b.getAttribute('aria-expanded') === 'true') pararHistoria(); const ab = b.getAttribute('aria-expanded') !== 'true', h = mira.raiz.querySelector('#cm-mira-hist'); b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar historia', 'Hide story') : u('Su historia', 'Its story'); if (h) { h.hidden = !ab; mira.raiz.classList.toggle('cm-mira-con-hist', ab); if (ab) h.scrollTop = 0; } } break;
       case 'mira-texto': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar texto', 'Hide text') : u('Ver texto', 'Show text'); mira.raiz.classList.toggle('cm-mira-sin-texto', !ab); } break;
       case 'cerrar-previa': cerrarVistaPrevia(); break;
       case 'lista-destinos': ocultarVistaPrevia(); { const e = escena(); if (e && typeof e.salir === 'function') e.salir(); } abrirDestinos(); break;

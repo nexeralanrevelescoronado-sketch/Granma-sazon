@@ -80,6 +80,12 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
       if (!bil(v.desc, 150, 25)) e(`${w}.desc: es y en (25 a 150 caracteres: qué se ve y por qué es bonito)`);
       if (!TIPOS.includes(v.tipo)) e(`${w}.tipo: uno de ${TIPOS.join(', ')}`);
       if (faltaTexto(v, 'emoji', 8, 1)) e(`${w}.emoji: uno`);
+      // coordenada confirmada en Google (Places): de ahí salen los km en línea recta de la tarjeta; ni lejos de México ni a más de 450 km de la ciudad de la parada
+      if (!(Number.isFinite(v.lat) && Number.isFinite(v.lon) && v.lat >= 14 && v.lat <= 33 && v.lon >= -118 && v.lon <= -86)) e(`${w}: faltan «lat» y «lon» (coordenada real del lugar, dentro de México)`);
+      else if (Number.isFinite(base.lat) && Number.isFinite(base.lon)) {
+        const R = Math.PI / 180, dl = (v.lon - base.lon) * R, f1 = base.lat * R, f2 = v.lat * R, h = Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2;
+        if (2 * 6371 * Math.asin(Math.sqrt(h)) > 450) e(`${w}: la coordenada queda a más de 450 km de ${base.ciudad}; revísala`);
+      }
       // los lugares que cobran entrada lo dicen en su texto Y llevan la marca (la app la muestra igual en todos: «Con entrada»)
       if ('entrada' in v && v.entrada !== true) e(`${w}.entrada: solo puede ser true (si no cobra, no se pone)`);
       const cobra = /se visita con entrada|cobra (una )?(peque[ñn]a )?entrada|balnearios? con entrada/.test(norm(v.desc && v.desc.es)) || /pay to enter|entr(y|ance) fee/.test(String(v.desc && v.desc.en).toLowerCase());

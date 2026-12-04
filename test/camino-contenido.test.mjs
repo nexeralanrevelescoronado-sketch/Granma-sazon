@@ -104,3 +104,17 @@ test('«entrada»: el chip sale solo si el texto dice que se paga, y el texto qu
   const nombres = destinos.flatMap((p) => p.visitar.filter((v) => v.entrada === true).map((v) => v.id));
   for (const id of ['grutas-de-tolantongo', 'cenote-ik-kil', 'gran-cenote']) assert.ok(nombres.includes(id), `${id} va marcado con entrada`);
 });
+
+test('lugares para visitar: los 61 traen coordenada real (dentro de México y a menos de 450 km de su ciudad) para mostrar los km en línea recta', async () => {
+  const { readFileSync } = await import('node:fs');
+  const ley = (f) => JSON.parse(readFileSync(new URL(`../scripts/datos/camino/${f}`, import.meta.url), 'utf8'));
+  const base = new Map(ley('base.json').paradas.map((p) => [p.id, p])); let n = 0;
+  const { distanciaKm } = await import('../js/camino/destinos.js');
+  for (const f of ['centro.json', 'centro-norte.json', 'norte.json', 'sur.json']) {
+    const d = ley(f); for (const p of Array.isArray(d) ? d : d.paradas) for (const v of p.visitar) {
+      n++; assert.ok(Number.isFinite(v.lat) && v.lat >= 14 && v.lat <= 33 && Number.isFinite(v.lon) && v.lon >= -118 && v.lon <= -86, `${p.id}/${v.id}: coordenada`);
+      assert.ok(distanciaKm(base.get(p.id), v) <= 450, `${p.id}/${v.id}: a más de 450 km de su ciudad`);
+    }
+  }
+  assert.equal(n, 61);
+});

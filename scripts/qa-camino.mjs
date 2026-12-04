@@ -751,9 +751,35 @@ for (const ancho of [390, 1280]) {
   await bt.click(); await dormir(300);
   ok(await pg.locator('#cm-mira-hist').isVisible(), `${ancho}: la historia se abre`);
   ok(/IA puede cometer errores|AI can make mistakes/.test(await pg.locator('.cm-mira-aviso').innerText()), `${ancho}: el aviso de IA se ve`);
+  // «Escuchar la historia»: solo si el navegador trae voz; se enciende, y el mismo botón la detiene (sin voces en el contenedor se apaga sola)
+  const hayVoz = await pg.evaluate(() => 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window);
+  const bv = pg.locator('[data-a="mira-hist-voz"]');
+  ok((await bv.count()) === (hayVoz ? 1 : 0), `${ancho}: botón «Escuchar la historia» ${hayVoz ? 'presente' : 'ausente (sin voz en este navegador)'}`);
+  if (hayVoz) {
+    const rv = await bv.boundingBox(); ok(rv.height >= 43.5 && rv.width >= 43.5, `${ancho}: «Escuchar la historia» ≥ 44 px (${Math.round(rv.width)}×${Math.round(rv.height)})`);
+    await bv.click(); await dormir(100);
+    const durante = await bv.getAttribute('aria-pressed'); await dormir(2500);
+    ok(durante === 'true' || (await bv.getAttribute('aria-pressed')) === 'false', `${ancho}: al tocarlo empieza a leer (o se apaga si no hay voz)`);
+    if ((await bv.getAttribute('aria-pressed')) === 'true') { await bv.click(); await dormir(150); }
+    ok((await bv.getAttribute('aria-pressed')) === 'false', `${ancho}: el botón vuelve a «Escuchar»`);
+    ok(await sinDesborde(pg), `${ancho}: sin desborde con el botón de voz`);
+  }
   ok(await sinDesborde(pg), `${ancho}: sin desborde horizontal`);
   await captura(pg, `hist-${ancho}`); const rb = await pg.locator('[data-a="mira-hist"]').boundingBox(), vh = pg.viewportSize().height; ok(rb.y + rb.height <= vh - 60, `${ancho}: con la historia abierta, el botón sigue a la vista (y=${Math.round(rb.y)})`);
   await bt.click(); await dormir(200); ok(!(await pg.locator('#cm-mira-hist').isVisible()), `${ancho}: se vuelve a cerrar`);
+  await ctx.close();
+}
+}
+console.log('\n— 21) Lugares para visitar: km en línea recta desde la ciudad (390 y 1280 px)');
+{
+for (const ancho of [390, 1280]) {
+  const { ctx, pg } = await abrir(ancho, { hash: '#/camino/durango', nombre: `km-${ancho}` });
+  if (!(await esperarPostal(pg, 90000))) { console.log('sin postal'); await ctx.close(); continue; }
+  await pg.click('.cm-hoja-postal [data-a="mision"][data-m="visitar"]'); await dormir(300);
+  const chips = await pg.locator('.cm-km .cm-chip').allInnerTexts();
+  ok(chips.length >= 3, `${ancho}: cada lugar para visitar muestra su distancia (${chips.length})`);
+  ok(chips.every((t) => /~\d[\d,]* km|aquí mismo|right here/.test(t) && /Durango/.test(t)), `${ancho}: dice «a ~N km al … de Durango» (${chips[0] || ''})`);
+  ok(await sinDesborde(pg), `${ancho}: sin desborde horizontal`); await captura(pg, `km-${ancho}`);
   await ctx.close();
 }
 }

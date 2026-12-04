@@ -94,6 +94,8 @@
     "visitar": [
       {
         "id": "barranca-de-huentitan",
+        "lat": 20.7246,
+        "lon": -103.2922,
         "nombre": { "es": "Barranca de Huentitán", "en": "Barranca de Huentitán (Huentitán Canyon)" },
         "tipo": "barranca",
         "desc": {
@@ -104,6 +106,8 @@
       },
       {
         "id": "bosque-la-primavera",
+        "lat": 20.6455,
+        "lon": -103.5697,
         "nombre": { "es": "Bosque La Primavera (Área de Protección de Flora y Fauna)", "en": "La Primavera Forest (Flora and Fauna Protection Area)" },
         "tipo": "bosque",
         "desc": {
@@ -114,6 +118,8 @@
       },
       {
         "id": "lago-de-chapala",
+        "lat": 20.6247,
+        "lon": -103.3888,
         "nombre": { "es": "Lago de Chapala", "en": "Lake Chapala" },
         "tipo": "lago",
         "desc": {
@@ -124,6 +130,8 @@
       },
       {
         "id": "cascada-de-huaxtla",
+        "lat": 20.9365,
+        "lon": -103.3962,
         "nombre": { "es": "Cascada de Huaxtla", "en": "Huaxtla Waterfall" },
         "tipo": "cascada",
         "desc": {
@@ -230,6 +238,8 @@
     "visitar": [
       {
         "id": "reserva-mariposa-monarca",
+        "lat": 19.5638,
+        "lon": -100.2969,
         "nombre": { "es": "Reserva de la Biosfera Mariposa Monarca", "en": "Monarch Butterfly Biosphere Reserve" },
         "tipo": "reserva",
         "desc": {
@@ -240,6 +250,8 @@
       },
       {
         "id": "lago-de-patzcuaro",
+        "lat": 19.6288,
+        "lon": -101.6378,
         "nombre": { "es": "Lago de Pátzcuaro", "en": "Lake Pátzcuaro" },
         "tipo": "lago",
         "desc": {
@@ -250,6 +262,8 @@
       },
       {
         "id": "volcan-paricutin",
+        "lat": 19.4934,
+        "lon": -102.2513,
         "nombre": { "es": "Volcán Paricutín", "en": "Paricutín Volcano" },
         "tipo": "volcan",
         "desc": {
@@ -355,6 +369,8 @@
     "visitar": [
       {
         "id": "desierto-de-los-leones",
+        "lat": 19.2955,
+        "lon": -99.3158,
         "nombre": { "es": "Parque Nacional Desierto de los Leones", "en": "Desierto de los Leones National Park" },
         "tipo": "bosque",
         "desc": {
@@ -365,6 +381,8 @@
       },
       {
         "id": "volcan-ajusco",
+        "lat": 19.2114,
+        "lon": -99.2589,
         "nombre": { "es": "Volcán Ajusco", "en": "Ajusco Volcano" },
         "tipo": "volcan",
         "desc": {
@@ -375,6 +393,8 @@
       },
       {
         "id": "lagunas-de-zempoala",
+        "lat": 19.0294,
+        "lon": -99.3199,
         "nombre": { "es": "Parque Nacional Lagunas de Zempoala", "en": "Lagunas de Zempoala National Park" },
         "tipo": "laguna",
         "desc": {
@@ -480,6 +500,8 @@
     "visitar": [
       {
         "id": "prismas-basalticos",
+        "lat": 20.2346,
+        "lon": -98.5641,
         "nombre": { "es": "Prismas Basálticos de Santa María Regla", "en": "Basaltic Prisms of Santa María Regla" },
         "tipo": "formacion",
         "desc": {
@@ -490,6 +512,8 @@
       },
       {
         "id": "parque-nacional-el-chico",
+        "lat": 20.1994,
+        "lon": -98.722,
         "nombre": { "es": "Parque Nacional El Chico", "en": "El Chico National Park" },
         "tipo": "bosque",
         "desc": {
@@ -500,6 +524,8 @@
       },
       {
         "id": "laguna-de-tecocomulco",
+        "lat": 19.8746,
+        "lon": -98.406,
         "nombre": {
           "es": "Laguna de Tecocomulco",
           "en": "Tecocomulco Lagoon"
@@ -608,6 +634,8 @@
     "visitar": [
       {
         "id": "parque-nacional-izta-popo",
+        "lat": 19.2084,
+        "lon": -98.6612,
         "nombre": { "es": "Parque Nacional Iztaccíhuatl-Popocatépetl", "en": "Iztaccíhuatl–Popocatépetl National Park" },
         "tipo": "volcan",
         "desc": {
@@ -618,6 +646,8 @@
       },
       {
         "id": "laguna-de-alchichica",
+        "lat": 19.4149,
+        "lon": -97.403,
         "nombre": { "es": "Laguna de Alchichica", "en": "Lake Alchichica" },
         "tipo": "laguna",
         "desc": {
@@ -628,6 +658,8 @@
       },
       {
         "id": "cascada-las-brisas",
+        "lat": 19.8727,
+        "lon": -97.982,
         "nombre": { "es": "Cascada Las Brisas", "en": "Las Brisas Waterfall" },
         "tipo": "cascada",
         "desc": {

@@ -154,7 +154,8 @@
         "nombre": { "es": "Cañón Ojo de Agua", "en": "Ojo de Agua Canyon" },
         "tipo": "canon",
         "desc": { "es": "Cañón con agua clara cerca del pueblo, para caminar; el parque cobra una pequeña entrada.", "en": "A canyon with clear water near the town, for walking; the park charges a small entrance fee." },
-        "emoji": "🏞️"
+        "emoji": "🏞️",
+        "entrada": true
       },
       {
         "id": "sierra-de-gomas",

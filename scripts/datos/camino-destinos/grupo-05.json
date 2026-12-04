@@ -567,7 +567,8 @@
           "es": "Aguas tibias que brotan cerca de Atotonilco, a unos 14 km del centro; se disfrutan en balnearios con entrada.",
           "en": "Hot spring water that wells up near Atotonilco, about 14 km from downtown; enjoyed at spas with an entrance fee."
         },
-        "emoji": "♨️"
+        "emoji": "♨️",
+        "entrada": true
       }
     ]
   },

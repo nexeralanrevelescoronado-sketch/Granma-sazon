@@ -221,7 +221,8 @@
         "nombre": { "es": "Grutas de Tolantongo", "en": "Tolantongo Caves" },
         "tipo": "termales",
         "desc": { "es": "Cuevas, túnel y río de agua tibia entre paredes de roca, en Cardonal; lo cuida una cooperativa y se visita con entrada.", "en": "Caves, a tunnel and a river of thermal water between rock walls, in Cardonal; a co-op runs it and you pay to enter." },
-        "emoji": "♨️"
+        "emoji": "♨️",
+        "entrada": true
       },
       {
         "id": "prismas-basalticos-de-santa-maria-regla",

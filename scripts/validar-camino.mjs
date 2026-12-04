@@ -80,6 +80,11 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
       if (!bil(v.desc, 150, 25)) e(`${w}.desc: es y en (25 a 150 caracteres: qué se ve y por qué es bonito)`);
       if (!TIPOS.includes(v.tipo)) e(`${w}.tipo: uno de ${TIPOS.join(', ')}`);
       if (faltaTexto(v, 'emoji', 8, 1)) e(`${w}.emoji: uno`);
+      // los lugares que cobran entrada lo dicen en su texto Y llevan la marca (la app la muestra igual en todos: «Con entrada»)
+      if ('entrada' in v && v.entrada !== true) e(`${w}.entrada: solo puede ser true (si no cobra, no se pone)`);
+      const cobra = /se visita con entrada|cobra (una )?(peque[ñn]a )?entrada|balnearios? con entrada/.test(norm(v.desc && v.desc.es)) || /pay to enter|entr(y|ance) fee/.test(String(v.desc && v.desc.en).toLowerCase());
+      if (cobra && v.entrada !== true) e(`${w}: el texto dice que cobra entrada; falta "entrada": true`);
+      if (v.entrada === true && !cobra) e(`${w}: lleva "entrada": true pero el texto no lo dice (en es: «se visita con entrada»; en en: «you pay to enter»)`);
     }
     // palabras que no van (en todo el texto de la parada)
     const todo = norm(textoDe(p));

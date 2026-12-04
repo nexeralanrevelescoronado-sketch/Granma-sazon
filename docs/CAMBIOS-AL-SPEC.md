@@ -588,3 +588,7 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Tal cual, con aviso:** el texto lo pasó el dueño (salió de Gemini) y se puso sin cambiar datos. La app muestra arriba «Ojo: estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.» Las fuentes que pudimos leer chocan en fechas (Wikipedia en inglés dice 1973-2000; otras dicen inauguración en 1983 o 7 de abril), por eso el aviso. Si algún día se verifica, se puede quitar el aviso de esa historia.
 - **Regla permanente** (en `CLAUDE.md`): todo dato de internet o de IA sin verificar lleva ese aviso.
 - Sin voz en la historia por ahora (solo se lee «Lo que ves»).
+
+## Huaxtla con su precio y pirámides solo donde las hay (dic 2026)
+- **Cascada de Huaxtla:** la entrada cuesta $100 (dato del dueño); el texto, en la lista de «para visitar» y en la vista 360, dice «el costo puede variar sin previo aviso, según los propietarios». El chip sigue diciendo «Con entrada».
+- **Pirámides:** solo queda la del emblema de Yucatán (Chichén Itzá y las pirámides mayas, que sí existen). Los techos de las casas (vista 360 y emblemas) ahora son de dos aguas, las torres y la cúpula de los emblemas son conos redondeados de 8 lados, y los pinos tienen más lados (9 en la vista 360, 7 en el mapa) para leerse como árbol. Se quitó el ayudante `pir` de `emblemas.js`.

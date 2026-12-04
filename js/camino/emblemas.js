@@ -115,11 +115,9 @@ function palma(x, z, h, giro = 0, inclina = 0.16, verde = '#3f9a4f', tronco = '#
   for (let i = 0; i < hojas; i++) partes.push(pon(hoja(h * 0.5, h * 0.2, i % 2 ? acl(verde, 0.14) : verde), x + dx, base + h * 1.0, z + dz, { ry: (i * TAU) / hojas + giro, rx: 0.55 }));
   return unir(partes);
 }
-/** Pirámide de base rectangular w × d (techo de cuatro aguas). */
-const pir = (w, d, h, c1) => pon(pon(cilindro(0, Math.SQRT1_2, h, 4, c1), 0, 0, 0, { ry: PI / 4 }), 0, 0, 0, { e: [w, 1, d] });
-/** Casita de paredes lisas y techo de cuatro aguas, con su puerta; el frente mira a +z. */
+/** Casita de paredes lisas y techo de dos aguas, con su puerta; el frente mira a +z. */
 const casa = (w, h, d, pared, techo, th = 0.2, puerta = '#5a3a22') => unir([
-  caja(w, h, d, pared), pon(pir(w + 0.07, d + 0.07, th, techo), 0, h, 0), pon(caja(w * 0.22, h * 0.55, 0.02, puerta), 0, 0, d / 2),
+  caja(w, h, d, pared), pon(dosAguas(w, d, th, techo), 0, h, 0), pon(caja(w * 0.22, h * 0.55, 0.02, puerta), 0, 0, d / 2),
 ]);
 /** Techo de dos aguas (cumbrera a lo largo de z). */
 const dosAguas = (w, d, h, c1, v = 0.04) => pon(prisma([[-w / 2 - v, 0], [w / 2 + v, 0], [0, h]], d + 2 * v, c1), 0, 0, d / 2 + v, { rx: -PI / 2 });
@@ -294,7 +292,7 @@ export const EMBLEMAS = {
     const edificio = unir([
       pon(caja(0.62, 0.78, 0.5, rosa), 0, 0.12, 0), pon(dosAguas(0.64, 0.5, 0.2, '#b05a6a'), 0, 0.9, 0),
       pon(caja(0.2, 1.1, 0.24, rosa), -0.37, 0.12, 0.08), pon(caja(0.2, 1.1, 0.24, rosa), 0.37, 0.12, 0.08),
-      pon(pir(0.24, 0.28, 0.34, '#a8485a'), -0.37, 1.22, 0.08), pon(pir(0.24, 0.28, 0.34, '#a8485a'), 0.37, 1.22, 0.08),
+      pon(cilindro(0, 0.15, 0.34, 8, '#a8485a'), -0.37, 1.22, 0.08), pon(cilindro(0, 0.15, 0.34, 8, '#a8485a'), 0.37, 1.22, 0.08),
       pon(caja(0.02, 0.1, 0.02, '#e9b53f'), -0.37, 1.56, 0.08), pon(caja(0.07, 0.02, 0.02, '#e9b53f'), -0.37, 1.6, 0.08), pon(caja(0.02, 0.1, 0.02, '#e9b53f'), 0.37, 1.56, 0.08), pon(caja(0.07, 0.02, 0.02, '#e9b53f'), 0.37, 1.6, 0.08),
       pon(caja(0.2, 0.34, 0.03, '#4a3228'), 0, 0.12, 0.26), pon(cilindro(0.1, 0.1, 0.03, 8, '#4a3228'), 0, 0.46, 0.26, { rx: PI / 2 }),
       pon(cilindro(0.08, 0.08, 0.03, 8, cr), 0, 0.72, 0.26, { rx: PI / 2 }), pon(caja(0.1, 0.16, 0.025, rosaOsc), -0.37, 0.7, 0.21), pon(caja(0.1, 0.16, 0.025, rosaOsc), 0.37, 0.7, 0.21),
@@ -455,7 +453,7 @@ export const FAMILIAS_FN = {
     const e = v % 2 ? -1 : 1;
     const base = disco(0.84, H(su), 0.12, 14);
     const igl = unir([
-      pon(caja(0.36, 0.42, 0.44, acl(pa[0], 0.05)), -0.05 * e, 0.12, -0.3), pon(dosAguas(0.38, 0.44, 0.14, te), -0.05 * e, 0.54, -0.3), pon(caja(0.16, 0.8, 0.16, pa[0]), 0.17 * e, 0.12, -0.4), pon(pir(0.2, 0.2, 0.26, te), 0.17 * e, 0.92, -0.4),
+      pon(caja(0.36, 0.42, 0.44, acl(pa[0], 0.05)), -0.05 * e, 0.12, -0.3), pon(dosAguas(0.38, 0.44, 0.14, te), -0.05 * e, 0.54, -0.3), pon(caja(0.16, 0.8, 0.16, pa[0]), 0.17 * e, 0.12, -0.4), pon(cilindro(0, 0.12, 0.26, 8, te), 0.17 * e, 0.92, -0.4),
       pon(caja(0.02, 0.12, 0.02, '#e9b53f'), 0.17 * e, 1.17, -0.4), pon(caja(0.07, 0.02, 0.02, '#e9b53f'), 0.17 * e, 1.22, -0.4), pon(caja(0.07, 0.1, 0.02, '#4a3228'), 0.17 * e, 0.78, -0.31),
     ]);
     const casas = unir([[-0.45, 0.12, 0.3, 0.24, 0.28, 0.3], [0.4, 0.28, 0.28, 0.2, 0.26, -0.3], [-0.05, 0.6, 0.3, 0.22, 0.26, 0.1]].map(([x, z, w, h, d, ry], i) => pon(casa(w, h, d, pa[i], te, 0.18), x * e, 0.12, z, { ry: ry * e + v * 0.1 })));
@@ -546,7 +544,7 @@ export const FAMILIAS_FN = {
     const base = disco(0.84, H(['#d9cdb0', '#cfd6bd', '#d6c8b6', '#d4d0bc'][v]), 0.12, 14);
     const iglesia = unir([
       pon(caja(0.5, 0.42, 0.42, pa), 0, 0.12, -0.35), pon(cilindro(0.2, 0.2, 0.14, 8, acl(pa, 0.06)), 0, 0.54, -0.35), pon(esfera(0.2, 3, 8, cu), 0, 0.66, -0.35, { e: [1, 0.9, 1] }), pon(cilindro(0.04, 0.05, 0.12, 6, acl(pa, 0.2)), 0, 0.84, -0.35), pon(esfera(0.04, 2, 5, '#e9b53f'), 0, 0.98, -0.35),
-      pon(caja(0.14, 0.7, 0.14, pa), 0.34 * e, 0.12, -0.2), pon(pir(0.18, 0.18, 0.22, cu), 0.34 * e, 0.82, -0.2), pon(caja(0.08, 0.1, 0.02, '#4a3228'), 0, 0.12, -0.13),
+      pon(caja(0.14, 0.7, 0.14, pa), 0.34 * e, 0.12, -0.2), pon(cilindro(0, 0.12, 0.22, 8, cu), 0.34 * e, 0.82, -0.2), pon(caja(0.08, 0.1, 0.02, '#4a3228'), 0, 0.12, -0.13),
     ]);
     const portal = unir([...[-0.42, -0.21, 0, 0.21, 0.42].map((x) => pon(caja(0.045, 0.3, 0.07, '#f6efe2'), x * e - 0.1 * e, 0.12, 0.28)), pon(caja(0.95, 0.06, 0.12, cu), -0.1 * e, 0.42, 0.28)]);
     const casas = unir([[-0.55, -0.1, 0.2, 0.2, 0.22, 0.3], [0.58, 0.05, 0.2, 0.26, 0.22, -0.3]].map(([x, z, w, h, d, ry], i) => pon(casa(w, h, d, cs[i], ['#c8553d', '#9f3f2c', '#b6482f', '#8c3a2a'][(v + i) % 4], 0.16), x * e, 0.12, z, { ry })));

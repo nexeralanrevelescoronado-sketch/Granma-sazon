@@ -226,8 +226,8 @@ const H = color.hex;
 function piezas() {
   const pino = (v1, v2) => sinFondo(unir([
     transformar(caja(0.04, 0.12, 0.04, '#6b4426'), m4.trasladar(0, 0, 0)),
-    transformar(cilindro(0, 0.17, 0.34, 5, v1), m4.trasladar(0, 0.08, 0)),
-    transformar(cilindro(0, 0.125, 0.3, 5, v2), m4.componer({ t: [0, 0.27, 0], ry: 0.5 })),
+    transformar(cilindro(0, 0.17, 0.34, 7, v1), m4.trasladar(0, 0.08, 0)),
+    transformar(cilindro(0, 0.125, 0.3, 7, v2), m4.componer({ t: [0, 0.27, 0], ry: 0.5 })),
   ]));
   const copa = (v1, v2) => sinFondo(unir([
     cilindro(0.025, 0.04, 0.2, 5, '#6b4426'),

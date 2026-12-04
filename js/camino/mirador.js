@@ -94,7 +94,7 @@ export function abanico(radios, c1, y = 0) {
   }
   return { pos, nor, col, idx: Uint16Array.from(idx) };
 }
-const pino = (x, z, h, rnd) => unir([pon(cilindro(0.18 * h / 8, 0.25 * h / 8, h * 0.3, 5, '#6b4a2f'), x, 0, z), pon(cilindro(0, h * 0.2, h * 0.55, 6, rnd() < 0.5 ? '#2f6b43' : '#3a7d4d'), x, h * 0.22, z), pon(cilindro(0, h * 0.14, h * 0.4, 6, '#478d58'), x, h * 0.55, z)]);
+const pino = (x, z, h, rnd) => unir([pon(cilindro(0.18 * h / 8, 0.25 * h / 8, h * 0.3, 5, '#6b4a2f'), x, 0, z), pon(cilindro(0, h * 0.2, h * 0.55, 9, rnd() < 0.5 ? '#2f6b43' : '#3a7d4d'), x, h * 0.22, z), pon(cilindro(0, h * 0.14, h * 0.4, 9, '#478d58'), x, h * 0.55, z)]);
 const frondoso = (x, z, h, rnd) => unir([pon(cilindro(0.22, 0.3, h * 0.45, 5, '#6b4a2f'), x, 0, z), pon(esfera(h * 0.3, 2, 6, ['#3f7f45', '#4a8c4f', '#5a9a50'][Math.floor(rnd() * 3)]), x, h * 0.6, z, { e: [1.1, 0.85, 1.1] })]);
 const palma = (x, z, h, rnd) => {
   const inc = (rnd() - 0.5) * 0.4, piezas = [pon(cilindro(0.16, 0.24, h, 5, '#9a6b3d'), x, 0, z, { rz: inc })];
@@ -111,7 +111,7 @@ const VEGETACION = {
   costa: [[palma, 0.55, 6, 11], [frondoso, 1, 5, 9]],
   selva: [[frondoso, 0.7, 8, 15], [palma, 1, 7, 12]],
 };
-const casa = (x, z, w, h, d, pared, techo, giro) => unir([pon(caja(w, h, d, pared), x, 0, z, { ry: giro }), pon(cilindro(0, Math.SQRT1_2 * Math.max(w, d), h * 0.45, 4, techo), x, h, z, { ry: giro + PI / 4, e: [w / Math.max(w, d), 1, d / Math.max(w, d)] })]);
+const casa = (x, z, w, h, d, pared, techo, giro) => unir([pon(caja(w, h, d, pared), x, 0, z, { ry: giro }), pon(pon(prisma([[-w / 2 - 0.1, 0], [w / 2 + 0.1, 0], [0, h * 0.45]], d + 0.2, techo), 0, 0, d / 2 + 0.1, { rx: -PI / 2 }), x, h, z, { ry: giro })]);
 const edificio = (x, z, w, h, d, pared, giro) => unir([pon(caja(w, h, d, pared), x, 0, z, { ry: giro }), pon(caja(w * 1.04, 0.6, d * 1.04, color.oscurecer ? pared : pared), x, h, z, { ry: giro }),
   ...Array.from({ length: Math.max(1, Math.floor(h / 4)) }, (_, k) => pon(caja(w * 1.01, 0.5, d * 1.01, '#8fb3c9'), x, 2 + k * 4, z, { ry: giro }))]);
 const PAREDES = ['#f2d08a', '#e8a0a8', '#f6efe2', '#9fc9d9', '#f4b183', '#cfe3b4', '#e9d8c4'];

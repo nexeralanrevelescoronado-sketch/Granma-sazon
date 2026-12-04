@@ -303,6 +303,41 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cmp-yo-dibujo{position:relative;width:40px;height:64px;transform-origin:50% 100%}
 .cmp-yo-dibujo>svg{display:block;width:40px;height:64px;max-width:none;overflow:visible}
 
+/* ------------------------------------------------------------------ «Mirar alrededor»: la vista 360 (js/camino/mirador-vista.js) y «Cerca de aquí» */
+.cm-mirar{margin:14px 0 6px;display:flex;flex-direction:column;gap:10px}
+.cm-mirar-acc{display:flex;flex-wrap:wrap;gap:8px}
+.cm-mirar-acc .cm-btn{flex:1 1 auto;min-height:48px}
+.cm-cerca-t{margin:2px 0 0}
+.cm-cerca{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cm-cerca li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;line-height:1.35}
+.cm-mira{position:absolute;inset:0;z-index:5;pointer-events:auto;overflow:hidden;background:#bfe0f2;display:flex;flex-direction:column;justify-content:space-between}
+.cm-mira-vista{position:absolute;inset:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cm-mira-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.cm-mira-lienzo:active{cursor:grabbing}
+.cm-mira-marcas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cm-mira-marca{position:absolute;left:0;top:0;white-space:nowrap;font-weight:700;font-size:14px;line-height:1.2;padding:5px 10px;border-radius:999px;background:var(--cm-papel);
+  color:var(--cafe,#4A2E1B);box-shadow:0 2px 8px rgba(74,46,27,.22);opacity:0;will-change:transform}
+.cm-mira-principal{font-size:15px;background:#4A2E1B;color:#FFF1DC}
+.cm-mira-cardinal{font-size:13px;padding:3px 9px;background:#4A2E1B;color:#FFF1DC}
+.cm-mira-cab{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:10px 12px 0;pointer-events:none}
+.cm-mira-cab h2{margin:0;min-width:0;font-size:1.05rem;line-height:1.25;padding:10px 14px;border-radius:22px;background:var(--cm-papel);box-shadow:0 2px 8px rgba(74,46,27,.2);overflow-wrap:anywhere}
+.cm-mira-cab .cm-btn{pointer-events:auto;flex:none;background:var(--cm-papel)}
+.cm-mira-cargando{position:absolute;left:0;right:0;top:45%;margin:0;text-align:center;font-weight:700}
+.cm-mira-lista .cm-mira-cargando{display:none}
+.cm-mira-panel{position:relative;margin:0 10px calc(10px + env(safe-area-inset-bottom,0px));padding:12px 14px;border-radius:20px;background:var(--cm-papel);
+  box-shadow:0 6px 22px rgba(74,46,27,.28);max-height:40%;overflow:auto;overscroll-behavior:contain}
+.cm-mira-que{margin:0 0 10px}
+.cm-mira-que .cm-l1{font-size:1rem;line-height:1.35}
+.cm-mira-que .cm-l2{font-size:.84rem;line-height:1.35}
+.cm-mira-sin-texto .cm-mira-que,.cm-mira-sin-texto .cm-mira-nota{display:none}
+.cm-mira-ocultar{margin-left:auto}
+.cm-mira-acc{display:flex;flex-wrap:wrap;gap:8px}
+.cm-mira-acc .cm-btn{box-shadow:none}
+.cm-mira-acc .cm-btn[aria-pressed="true"]{background:#2B8078;color:#fff;border-color:#2B8078}
+.cm-mira-nota{margin:10px 0 0;font-size:.82rem;color:var(--muted,#7A5B45)}
+@media (min-width:760px){.cm-mira-panel{width:min(520px,calc(100% - 20px))}.cm-mira-cab h2{font-size:1.2rem}}
+@media (prefers-reduced-motion:no-preference){.cm-mira{animation:cm-aparece 200ms var(--cm-ease) both}}
+
 /* ------------------------------------------------------------------ movimiento (solo con movimiento permitido; todo ≤ 300 ms) */
 @media (prefers-reduced-motion:no-preference){
   /* la hoja entra desde abajo (o desde la derecha) y sale por el mismo lado */

@@ -716,5 +716,148 @@
         "emoji": "🏖️"
       }
     ]
+  },
+  {
+    "id": "cancun",
+    "intro": {
+      "es": "Mijo, Cancún es una ciudad frente al mar Caribe, con una franja larga de playas y una laguna al lado. El agua es de un azul clarito y la arena se siente suave. Ven con sombrero, que aquí se descansa y se mira el mar.",
+      "en": "Dear, Cancún is a city facing the Caribbean Sea, with a long strip of beaches and a lagoon beside it. The water is a light blue and the sand feels soft. Come with a hat, because here we rest and watch the sea."
+    },
+    "dato": {
+      "es": "Cancún viene del maya y suele traducirse «nido de serpientes»; antes de que empezara a construirse, en 1970, su isla tenía solo tres habitantes.",
+      "en": "Cancún comes from Maya and is often translated «nest of snakes»; before building began in 1970, its island had only three residents."
+    },
+    "comer": [
+      {
+        "id": "ceviche-de-pescado-cancun",
+        "nombre": {
+          "es": "Ceviche de pescado",
+          "en": "Fish ceviche"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado en trocitos con jugo de limón, cebolla, cilantro y jitomate, servido frío.",
+          "en": "Fish in small pieces with lime juice, onion, cilantro and tomato, served cold."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "queso-relleno-cancun",
+        "nombre": {
+          "es": "Queso relleno",
+          "en": "Queso relleno"
+        },
+        "receta": null,
+        "que": {
+          "es": "Queso de bola relleno de carne sazonada y con salsa de jitomate, típico de la península.",
+          "en": "Ball-shaped cheese stuffed with seasoned meat and tomato sauce, typical of the peninsula."
+        },
+        "emoji": "🧀"
+      },
+      {
+        "id": "agua-de-coco-cancun",
+        "nombre": {
+          "es": "Agua de coco",
+          "en": "Coconut water"
+        },
+        "receta": null,
+        "que": {
+          "es": "Bebida fresca y dulce que se toma directo del coco, ideal para el calor de la playa.",
+          "en": "A fresh, sweet drink taken straight from the coconut, ideal for the beach heat."
+        },
+        "emoji": "🥥"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "cancunense",
+        "sig": {
+          "es": "Persona de Cancún, Quintana Roo.",
+          "en": "A person from Cancún, Quintana Roo."
+        },
+        "uso": {
+          "es": "Se dice «cancunense» para un hombre o una mujer, y también para lo que es de Cancún.",
+          "en": "People say «cancunense» for a man or a woman, and also for things from Cancún."
+        },
+        "ejemplo": {
+          "es": "Mi amiga cancunense me enseñó a ver el amanecer en la playa.",
+          "en": "My friend from Cancún taught me to watch the sunrise at the beach."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "queso relleno",
+        "sig": {
+          "es": "Queso de bola relleno de carne y salsa, típico de la península de Yucatán.",
+          "en": "Ball-shaped cheese filled with meat and sauce, typical of the Yucatán Peninsula."
+        },
+        "uso": {
+          "es": "Se pide en fondas y restaurantes de la región para compartir.",
+          "en": "It is ordered at small eateries and restaurants of the region to share."
+        },
+        "ejemplo": {
+          "es": "Hoy pedimos queso relleno para compartir.",
+          "en": "Today we ordered queso relleno to share."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "palapa",
+        "sig": {
+          "es": "Techo de hojas de palma sobre postes, que da sombra.",
+          "en": "A roof of palm leaves on posts that gives shade."
+        },
+        "uso": {
+          "es": "En las playas es común comer o descansar bajo una palapa.",
+          "en": "On beaches it is common to eat or rest under a palapa."
+        },
+        "ejemplo": {
+          "es": "Comimos bajo una palapa frente al mar.",
+          "en": "We ate under a palapa facing the sea."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "parque-nacional-costa-occidental",
+        "nombre": {
+          "es": "Parque Nacional Costa Occidental de Isla Mujeres",
+          "en": "Isla Mujeres West Coast National Park"
+        },
+        "tipo": "arrecife",
+        "desc": {
+          "es": "Parque marino frente a la costa de Cancún y de Isla Mujeres, con arrecifes de coral y mucha vida de mar.",
+          "en": "A marine park off the coast of Cancún and Isla Mujeres, with coral reefs and lots of sea life."
+        },
+        "emoji": "🪸"
+      },
+      {
+        "id": "laguna-nichupte",
+        "nombre": {
+          "es": "Laguna Nichupté",
+          "en": "Nichupté Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Gran laguna que queda entre la zona hotelera y la tierra firme; se ve desde la franja de playas.",
+          "en": "A large lagoon between the hotel zone and the mainland; it can be seen from the strip of beaches."
+        },
+        "emoji": "🌊"
+      },
+      {
+        "id": "isla-contoy",
+        "nombre": {
+          "es": "Isla Contoy",
+          "en": "Contoy Island"
+        },
+        "tipo": "isla",
+        "desc": {
+          "es": "Isla parque nacional unos 30 km al norte de Isla Mujeres; entran pocos visitantes y con permiso.",
+          "en": "A national park island about 30 km north of Isla Mujeres; only a few visitors enter, with a permit."
+        },
+        "emoji": "🏝️"
+      }
+    ]
   }
 ]

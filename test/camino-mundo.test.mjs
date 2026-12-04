@@ -276,7 +276,7 @@ test('mundo: nubes, spawn y un mundo sin paradas no truenan; sin mapa avisa en e
 });
 
 // ------------------------------------------------------------------ emblemas
-const ESPERADOS = ['ballena', 'bufadora', 'saguaro', 'barranca', 'faro', 'pinos', 'dunas', 'cerro-silla', 'cascada', 'catedral', 'arcos', 'mariposas', 'angel', 'prismas', 'volcanes', 'velero', 'tule', 'piramide', 'canon', 'laguna'];
+const ESPERADOS = ['ballena', 'bufadora', 'saguaro', 'barranca', 'faro', 'pinos', 'cristo-noas', 'cerro-silla', 'cascada', 'catedral', 'minerva', 'mariposas', 'angel', 'prismas', 'volcanes', 'velero', 'tule', 'piramide', 'canon', 'laguna'];
 
 /** Mide un emblema: triángulos (fijo + móviles), huella (radio horizontal) y altura, contando los móviles en 60 instantes. */
 function medir(e) {

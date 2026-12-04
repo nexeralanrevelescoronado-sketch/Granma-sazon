@@ -903,6 +903,7 @@ export function montarUI(contenedor, o = {}) {
     const punto = puntoId ? lista(p.mirador && p.mirador.puntos).find((q) => q.id === puntoId) || null : null;
     const nombre = punto ? u(punto.nombre.es, punto.nombre.en) : ciudadDe(p.id);
     const texto = punto ? punto.desc : p.mirador && p.mirador.que;
+    const hist = !punto && p.mirador && p.mirador.historia && Array.isArray(p.mirador.historia.items) ? p.mirador.historia : null;
     const raiz = doc.createElement('div');
     raiz.className = 'cm-mira';
     raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-labelledby', 'cm-mira-t');
@@ -912,11 +913,13 @@ export function montarUI(contenedor, o = {}) {
       <p class="cm-mira-cargando" role="status">${esc(u('Preparando la vista…', 'Getting the view ready…'))}</p>
       <div class="cm-mira-panel">
         ${texto ? `<p class="cm-mira-que" id="cm-mira-que"><b>${esc(u('Lo que ves', 'What you see'))}:</b> ${bilHTML(texto)}</p>` : ''}
+        ${hist ? `<div class="cm-mira-hist" id="cm-mira-hist" hidden><p class="cm-mira-aviso" role="note"><b>${esc(u('Ojo', 'Heads up'))}:</b> ${esc(u('estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'this information came from the internet and an AI. The AI can make mistakes and the information may not be fully verified.'))}</p><p class="cm-mira-hist-intro">${bilHTML(hist.intro)}</p><ul>${hist.items.map((x) => `<li><b>${esc(Lt(x.t))}.</b> ${bilHTML(x.x)}</li>`).join('')}</ul></div>` : ''}
         <div class="cm-mira-acc">
           ${texto ? `<button type="button" class="cm-btn cm-sec" data-a="mira-voz"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar', 'Listen'))}</button>` : ''}
           <button type="button" class="cm-btn cm-sec" data-a="mira-izq" aria-label="${esc(u('Girar a la izquierda', 'Turn left'))}"><span aria-hidden="true">⟲</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-der" aria-label="${esc(u('Girar a la derecha', 'Turn right'))}"><span aria-hidden="true">⟳</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
+          ${hist ? `<button type="button" class="cm-btn cm-sec" data-a="mira-hist" aria-expanded="false" aria-controls="cm-mira-hist">${esc(u('Su historia', 'Its story'))}</button>` : ''}
           ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
         </div>
         <p class="cm-mira-nota"><b>${esc(u('Imagen ilustrativa', 'Illustrative image'))}</b><span class="cm-mira-nota-mas">${esc(u('. Dibujada con código. Arrastra para mirar alrededor. Los km son en línea recta.', '. Drawn with code. Drag to look around. Distances are as the crow flies.'))}</span></p>
@@ -1266,6 +1269,7 @@ export function montarUI(contenedor, o = {}) {
       case 'mira-izq': if (mira && mira.V) mira.V.girar(-45); break;
       case 'mira-der': if (mira && mira.V) mira.V.girar(45); break;
       case 'mira-giro': giroscopioMira(b); break;
+      case 'mira-hist': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true', h = mira.raiz.querySelector('#cm-mira-hist'); b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar historia', 'Hide story') : u('Su historia', 'Its story'); if (h) { h.hidden = !ab; mira.raiz.classList.toggle('cm-mira-con-hist', ab); if (ab) h.scrollTop = 0; } } break;
       case 'mira-texto': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar texto', 'Hide text') : u('Ver texto', 'Show text'); mira.raiz.classList.toggle('cm-mira-sin-texto', !ab); } break;
       case 'cerrar-previa': cerrarVistaPrevia(); break;
       case 'lista-destinos': ocultarVistaPrevia(); { const e = escena(); if (e && typeof e.salir === 'function') e.salir(); } abrirDestinos(); break;

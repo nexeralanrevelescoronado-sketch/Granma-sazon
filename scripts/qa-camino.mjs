@@ -740,6 +740,23 @@ console.log('\n— 18) Vista 360 «Mirar alrededor» y «Cerca de aquí» (390 y
   await c4.close();
 }
 
+console.log('\n— 19) Torreón: «Su historia» del Cristo de las Noas, con su aviso de IA (390 y 1280 px)');
+{
+for (const ancho of [390, 1280]) {
+  const { ctx, pg } = await abrir(ancho, { hash: '#/camino/torreon', nombre: `h-${ancho}` });
+  if (!(await esperarPostal(pg, 90000))) { console.log('sin postal'); await ctx.close(); continue; }
+  await pg.locator('.cm-hoja [data-a="mirar"]:not([data-id])').click(); await pg.waitForSelector('.cm-mira.cm-mira-lista', { timeout: 60000 }); await dormir(1500);
+  const bt = pg.locator('[data-a="mira-hist"]'); ok(await bt.isVisible(), `${ancho}: botón «Su historia» visible`);
+  const r = await bt.boundingBox(); ok(r.height >= 43.5 && r.width >= 43.5, `${ancho}: botón ≥ 44 px (${Math.round(r.width)}×${Math.round(r.height)})`);
+  await bt.click(); await dormir(300);
+  ok(await pg.locator('#cm-mira-hist').isVisible(), `${ancho}: la historia se abre`);
+  ok(/IA puede cometer errores|AI can make mistakes/.test(await pg.locator('.cm-mira-aviso').innerText()), `${ancho}: el aviso de IA se ve`);
+  ok(await sinDesborde(pg), `${ancho}: sin desborde horizontal`);
+  await captura(pg, `hist-${ancho}`); const rb = await pg.locator('[data-a="mira-hist"]').boundingBox(), vh = pg.viewportSize().height; ok(rb.y + rb.height <= vh - 60, `${ancho}: con la historia abierta, el botón sigue a la vista (y=${Math.round(rb.y)})`);
+  await bt.click(); await dormir(200); ok(!(await pg.locator('#cm-mira-hist').isVisible()), `${ancho}: se vuelve a cerrar`);
+  await ctx.close();
+}
+}
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

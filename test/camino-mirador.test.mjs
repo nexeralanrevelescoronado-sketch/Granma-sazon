@@ -249,3 +249,12 @@ test('contenido de la vista 360: cada parada dice qué se ve, en los dos idiomas
   const e = validarMirador(malo, ids).join('\n');
   assert.match(e, /escena «volcan»/); assert.match(e, /fuente/); assert.match(e, /fuera de México/); assert.match(e, /falta «que» de cdmx/);
 });
+
+test('Torreón: la historia del Cristo de las Noas viene completa en es y en (dato del dueño; la app la rotula con aviso de IA)', () => {
+  const h = porId.get('torreon').mirador.historia;
+  assert.equal(h.items.length, 6);
+  for (const x of [h.intro, ...h.items.flatMap((i) => [i.t, i.x])]) assert.ok(x.es && x.en, 'cada texto en español e inglés');
+  assert.match(h.items[3].x.es, /Vladimir Alvarado/);
+  assert.match(h.items[4].t.es, /1 de abril de 1983/);
+  assert.match(readFileSync('js/camino/ui.js', 'utf8'), /La IA puede cometer errores/, 'la interfaz lleva el aviso de que la IA puede cometer errores');
+});

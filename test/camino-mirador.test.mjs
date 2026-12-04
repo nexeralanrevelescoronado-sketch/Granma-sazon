@@ -157,6 +157,18 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
   assert.equal(armarMirador({ parada: mty, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
 });
 
+test('Minerva y Ángel: sin montañas de fondo (solo cielo y sol); el Cristo conserva su horizonte', () => {
+  assert.equal(monumento('minerva').sinCerros, true);
+  assert.equal(monumento('angel').sinCerros, true);
+  assert.ok(!monumento('cristo-noas').sinCerros);
+  const mundo = crearMundo({ mapa, camino });
+  // el anillo de cerros es la pieza cuyos vértices están todos lejos (≈ 780 m) y con altura
+  const cerros = (id) => { const p = porId.get(id), w = mundo.paradas.find((q) => q.id === id); return armarMirador({ parada: p, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(w.x, w.z)), punto: null }).piezas.filter(({ malla: m }) => { let lejos = true, alto = false; for (let i = 0; i < m.pos.length; i += 3) { if (Math.hypot(m.pos[i], m.pos[i + 2]) < 500) lejos = false; if (m.pos[i + 1] > 20) alto = true; } return lejos && alto; }).length; };
+  assert.equal(cerros('guadalajara'), 0);
+  assert.equal(cerros('cdmx'), 0);
+  assert.ok(cerros('torreon') >= 1);
+});
+
 test('Huaxtla: vista extra con la coordenada del dueño, al norte de Guadalajara y con su escena de cascada', () => {
   const gdl = porId.get('guadalajara'), hx = gdl.mirador.puntos.find((q) => q.id === 'cascada-de-huaxtla');
   assert.ok(hx, 'Guadalajara trae la Cascada de Huaxtla');

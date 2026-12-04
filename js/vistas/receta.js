@@ -8,6 +8,7 @@ import { confeti } from '../fx.js';
 import { porraHTML, fiesta } from '../porras.js';
 import { timers, nuevo, restante, alternar, reiniciar, pedirPermisoDeAviso, avisosDisponibles } from '../cronometros.js';
 import { ACCIONES, accionDePaso, svgCocina } from '../cocina.js';
+import { decir, callar, vozDisponible } from '../voz.js';
 
 /** Cuánto dura cada paso cuando se ve toda la receta seguida (ms). */
 export const MS_POR_PASO = 4500;
@@ -21,11 +22,27 @@ function jsonld(r) {
   s.textContent = JSON.stringify(d);
 }
 
+/** Lo que se lee en voz alta de «Su historia», por partes (una frase larga de corrido se corta en algunos teléfonos): cada título con su
+ *  texto, en el idioma en que se está viendo la receta. La leyenda siempre se anuncia como leyenda no comprobada. */
+export function textoHistoria(r, L) {
+  const h = r && r.historia; if (!h) return [];
+  const es = L === 'es', partes = [];
+  partes.push(`${es ? '¿Por qué se llama así?' : 'Why is it called that?'} ${h.nombre[L]}`);
+  partes.push(`${es ? '¿De dónde viene?' : 'Where does it come from?'} ${h.origen[L]}`);
+  if (h.leyenda) partes.push(`${es ? 'Leyenda: no está comprobada.' : 'Legend: not proven.'} ${h.leyenda[L]}`);
+  (h.curiosos || []).forEach((c, i) => partes.push(`${i === 0 ? (es ? 'Datos curiosos. ' : 'Fun facts. ') : ''}${c[L]}`));
+  return partes.map((x) => x.trim()).filter(Boolean);
+}
+/** Parte un texto en frases cortas: la voz del teléfono se corta en textos largos, y la app no espera más de 25 s por lectura. */
+export const enFrases = (t) => (String(t || '').match(/[^.!?…]+[.!?…]+[»"”)]*|[^.!?…]+$/g) || []).map((x) => x.trim()).filter(Boolean);
+const botonOir = (L, sonando) => `<span aria-hidden="true">${sonando ? '⏹' : '🔊'}</span> ${sonando ? (L === 'es' ? 'Detener' : 'Stop') : (L === 'es' ? 'Escuchar' : 'Listen')}`;
+
 /** «Su historia»: por qué se llama así, de dónde viene, la leyenda (siempre marcada como leyenda), datos curiosos y palabras para aprender. */
 function historiaHTML(r, L, otro) {
   const h = r.historia; if (!h) return '';
   const es = L === 'es', par = (o) => `<p lang="${L}">${esc(o[L])}</p><p class="muted" lang="${otro}">${esc(o[otro])}</p>`;
   return `<details class="tarjeta historia-receta" open><summary><h2>📜 ${es ? 'Su historia' : 'Its story'}</h2></summary>
+    ${vozDisponible() ? `<p class="historia-oir"><button type="button" class="btn sec" data-historia-oir aria-pressed="false" lang="${L}">${botonOir(L, false)}</button></p>` : ''}
     <h3 lang="${L}">${es ? '¿Por qué se llama así?' : 'Why is it called that?'}</h3>${par(h.nombre)}
     <h3 lang="${L}">${es ? '¿De dónde viene?' : 'Where does it come from?'}</h3>${par(h.origen)}
     ${h.leyenda ? `<div class="leyenda"><span class="etiqueta">📖 ${es ? 'Leyenda: no está comprobada' : 'Legend: not proven'}</span>${par(h.leyenda)}</div>` : ''}
@@ -41,6 +58,16 @@ export async function montar(main, { args }) {
   jsonld(r); document.title = `${r.nombre.es} — Granma Sazón`;
   let bloqueo = null; try { bloqueo = await navigator.wakeLock?.request('screen'); } catch { /* sin bloqueo de pantalla */ }
   let tic;
+  // «Escuchar» de «Su historia»: lee parte por parte; el mismo botón la detiene. `oyendo` cambia cada vez que empieza o se detiene.
+  let oyendo = 0;
+  const pintaOir = (sonando) => { const b = main.querySelector('[data-historia-oir]'); if (b) { b.innerHTML = botonOir(idioma, sonando); b.setAttribute('aria-pressed', String(sonando)); } };
+  const callaHistoria = () => { if (!oyendo) return; oyendo = 0; callar(); pintaOir(false); };
+  async function oirHistoria() {
+    if (oyendo) { callaHistoria(); return; }
+    const mio = oyendo = Date.now(), L = idioma; pintaOir(true);
+    for (const frase of textoHistoria(r, L).flatMap(enFrases)) { if (!(await decir(frase, L, 'granma').catch(() => false)) || oyendo !== mio) break; }
+    if (oyendo === mio) { oyendo = 0; pintaOir(false); }
+  }
   // Granma cocinando: la escena del paso que se está viendo. Empieza en el primer paso sin marcar.
   let viendo = Math.max(0, r.pasos.findIndex((_, k) => !reg.pasos[k])), quieta = !!S.ajustes.cocinaQuieta, peli = null, aLaVista = true, ojo = null;
   const accionDe = (i) => ACCIONES.find((a) => a.id === accionDePaso(r.pasos[i].es));
@@ -96,6 +123,7 @@ export async function montar(main, { args }) {
       ${reg.hecha ? `<div class="tarjeta verde"><h2>✓ ${u('¡Receta cocinada!', 'Recipe cooked!')}</h2></div>` : `<button class="btn grande verde" data-terminar>${u('¡Terminé de cocinar!', 'I finished cooking!')}</button>`}
       <p class="muted mt"><a href="recetas/${r.id}.html">${u('Versión de página web de la receta', 'Web-page version of this recipe')}</a></p>`;
     r.pasos.forEach((p, i) => { if (p.min) cron(i); });
+    pintaOir(!!oyendo);      // si se repinta mientras lee (al terminar la receta), el botón sigue diciendo «Detener»
     pintaEscena(); vigila();
   }
   function cron(i) {
@@ -120,7 +148,8 @@ export async function montar(main, { args }) {
   }
   main.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.l) { idioma = b.dataset.l; pintar(); main.querySelector(`[data-l="${idioma}"]`).focus(); }
+    if (b.dataset.l) { callaHistoria(); idioma = b.dataset.l; pintar(); main.querySelector(`[data-l="${idioma}"]`).focus(); }
+    else if (b.hasAttribute('data-historia-oir')) oirHistoria();
     else if (b.dataset.cocinaIr) { detener(); irA(viendo + +b.dataset.cocinaIr); }
     else if (b.hasAttribute('data-cocina-peli')) verTodo();
     else if (b.hasAttribute('data-cocina-quieta')) { quieta = !quieta; S.ajustes = { ...S.ajustes, cocinaQuieta: quieta }; guardar(); pintaEscena(); }
@@ -143,8 +172,8 @@ export async function montar(main, { args }) {
   // cuando un cronómetro termina (lo vigila cronometros.js, también fuera de esta pantalla) se repinta su paso
   const alTerminar = (e) => { const [id, i] = e.detail.k.split(':'); if (id === r.id) cron(+i); };
   addEventListener('cronometro-fin', alTerminar);
-  const alOcultar = () => { if (document.hidden && peli) { detener(); pintaEscena(); } ajusta(); };      // si se va de la app, la receta seguida se detiene; al volver, Granma se mueve otra vez
+  const alOcultar = () => { if (document.hidden) callaHistoria(); if (document.hidden && peli) { detener(); pintaEscena(); } ajusta(); };      // si se va de la app, la receta seguida se detiene; al volver, Granma se mueve otra vez
   document.addEventListener('visibilitychange', alOcultar); pideCalma.addEventListener?.('change', ajusta);
   pintar(); tic = setInterval(tick, 500);
-  return () => { clearInterval(tic); detener(); ojo?.disconnect(); document.removeEventListener('visibilitychange', alOcultar); pideCalma.removeEventListener?.('change', ajusta); removeEventListener('cronometro-fin', alTerminar); main.onclick = main.onchange = null; bloqueo?.release?.().catch(() => {}); document.getElementById('ld-receta')?.remove(); };
+  return () => { callaHistoria(); clearInterval(tic); detener(); ojo?.disconnect(); document.removeEventListener('visibilitychange', alOcultar); pideCalma.removeEventListener?.('change', ajusta); removeEventListener('cronometro-fin', alTerminar); main.onclick = main.onchange = null; bloqueo?.release?.().catch(() => {}); document.getElementById('ld-receta')?.remove(); };
 }

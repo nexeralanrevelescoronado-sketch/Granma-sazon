@@ -103,6 +103,8 @@
     "visitar": [
       {
         "id": "marismas-nacionales",
+        "lat": 22.1132,
+        "lon": -105.5141,
         "nombre": {
           "es": "Marismas Nacionales",
           "en": "Marismas Nacionales wetlands"
@@ -116,6 +118,8 @@
       },
       {
         "id": "laguna-de-santa-maria-del-oro",
+        "lat": 21.3669,
+        "lon": -104.5702,
         "nombre": {
           "es": "Laguna de Santa María del Oro",
           "en": "Santa María del Oro Lagoon"
@@ -129,6 +133,8 @@
       },
       {
         "id": "parque-nacional-isla-isabel",
+        "lat": 21.8487,
+        "lon": -105.8847,
         "nombre": {
           "es": "Parque Nacional Isla Isabel",
           "en": "Isla Isabel National Park"
@@ -246,6 +252,8 @@
     "visitar": [
       {
         "id": "parque-nacional-los-arcos",
+        "lat": 20.5451,
+        "lon": -105.2923,
         "nombre": {
           "es": "Parque Nacional Los Arcos",
           "en": "Los Arcos National Marine Park"
@@ -259,6 +267,8 @@
       },
       {
         "id": "islas-marietas",
+        "lat": 20.6996,
+        "lon": -105.5702,
         "nombre": {
           "es": "Parque Nacional Islas Marietas",
           "en": "Marietas Islands National Park"
@@ -272,6 +282,8 @@
       },
       {
         "id": "bahia-de-banderas",
+        "lat": 20.6118,
+        "lon": -105.2261,
         "nombre": {
           "es": "Bahía de Banderas",
           "en": "Banderas Bay"
@@ -389,6 +401,8 @@
     "visitar": [
       {
         "id": "volcan-de-colima",
+        "lat": 19.5124,
+        "lon": -103.617,
         "nombre": {
           "es": "Volcán de Colima",
           "en": "Colima Volcano"
@@ -402,6 +416,8 @@
       },
       {
         "id": "nevado-de-colima",
+        "lat": 19.5633,
+        "lon": -103.6083,
         "nombre": {
           "es": "Nevado de Colima",
           "en": "Nevado de Colima"
@@ -415,6 +431,8 @@
       },
       {
         "id": "laguna-la-maria",
+        "lat": 19.3257,
+        "lon": -103.7451,
         "nombre": {
           "es": "Laguna La María",
           "en": "La María Lagoon"
@@ -532,6 +550,8 @@
     "visitar": [
       {
         "id": "cascada-el-salto-mazamitla",
+        "lat": 19.8935,
+        "lon": -103.042,
         "nombre": {
           "es": "Cascada El Salto",
           "en": "El Salto Waterfall"
@@ -546,6 +566,8 @@
       },
       {
         "id": "bosque-el-tabardillo",
+        "lat": 19.9124,
+        "lon": -103.0461,
         "nombre": {
           "es": "Bosque El Tabardillo",
           "en": "El Tabardillo Forest"
@@ -559,6 +581,8 @@
       },
       {
         "id": "sierra-del-tigre",
+        "lat": 19.8936,
+        "lon": -102.9758,
         "nombre": {
           "es": "Sierra del Tigre",
           "en": "Sierra del Tigre"
@@ -676,6 +700,8 @@
     "visitar": [
       {
         "id": "sierra-fria",
+        "lat": 21.9181,
+        "lon": -102.31,
         "nombre": {
           "es": "Sierra Fría",
           "en": "Sierra Fría"
@@ -689,6 +715,8 @@
       },
       {
         "id": "presa-plutarco-elias-calles",
+        "lat": 22.1411,
+        "lon": -102.4174,
         "nombre": {
           "es": "Presa Plutarco Elías Calles",
           "en": "Plutarco Elías Calles Dam"
@@ -702,6 +730,8 @@
       },
       {
         "id": "sierra-del-laurel",
+        "lat": 21.9166,
+        "lon": -102.3061,
         "nombre": {
           "es": "Sierra del Laurel",
           "en": "Sierra del Laurel"

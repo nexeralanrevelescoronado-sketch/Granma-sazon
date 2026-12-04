@@ -58,6 +58,8 @@
     "visitar": [
       {
         "id": "cascada-de-texolo",
+        "lat": 19.4015,
+        "lon": -96.9943,
         "nombre": { "es": "Cascada de Texolo", "en": "Texolo Waterfall" },
         "tipo": "cascada",
         "desc": { "es": "Caída de unos 20 metros entre vegetación verde, a unos 3 km de Xico, un pueblito cerca de Coatepec.", "en": "A drop of about 20 meters amid green vegetation, about 3 km from Xico, a little town near Coatepec." },
@@ -72,6 +74,8 @@
       },
       {
         "id": "pico-de-orizaba",
+        "lat": 19.0449,
+        "lon": -97.2804,
         "nombre": { "es": "Pico de Orizaba", "en": "Pico de Orizaba" },
         "tipo": "volcan",
         "desc": { "es": "La montaña más alta de México, en el límite de Veracruz y Puebla, con glaciares en la cima.", "en": "Mexico's tallest mountain, on the Veracruz and Puebla border, with glaciers near the top." },
@@ -145,6 +149,8 @@
       },
       {
         "id": "sistema-lagunar-de-alvarado",
+        "lat": 18.7592,
+        "lon": -95.809,
         "nombre": { "es": "Sistema Lagunar de Alvarado", "en": "Alvarado Lagoon System" },
         "tipo": "humedal",
         "desc": { "es": "Lagunas, manglares y pantanos donde llega el Papaloapan al mar; muchas aves lo visitan.", "en": "Lagoons, mangroves and wetlands where the Papaloapan meets the sea; many birds visit." },
@@ -152,6 +158,8 @@
       },
       {
         "id": "reserva-de-la-biosfera-los-tuxtlas",
+        "lat": 18.583,
+        "lon": -95.0763,
         "nombre": { "es": "Reserva de la Biosfera Los Tuxtlas", "en": "Los Tuxtlas Biosphere Reserve" },
         "tipo": "reserva",
         "desc": { "es": "Selva y sierra en el sur de Veracruz, protegidas como reserva de la biosfera, llenas de plantas y animales.", "en": "Rainforest and hills in southern Veracruz, protected as a biosphere reserve, full of plants and animals." },
@@ -218,6 +226,8 @@
     "visitar": [
       {
         "id": "lago-de-catemaco",
+        "lat": 18.4008,
+        "lon": -95.0647,
         "nombre": { "es": "Lago de Catemaco", "en": "Lake Catemaco" },
         "tipo": "lago",
         "desc": { "es": "Lago de origen volcánico con islas, garzas y paseos en lancha entre cerros verdes.", "en": "A lake of volcanic origin with islands, herons and boat rides among green hills." },
@@ -225,6 +235,8 @@
       },
       {
         "id": "isla-agaltepec",
+        "lat": 18.4145,
+        "lon": -95.0934,
         "nombre": { "es": "Isla Agaltepec", "en": "Agaltepec Island" },
         "tipo": "isla",
         "desc": { "es": "Isla volcánica del lago donde viven monos que se ven desde la lancha.", "en": "A volcanic island in the lake where monkeys live that you can see from the boat." },
@@ -232,6 +244,8 @@
       },
       {
         "id": "salto-de-eyipantla",
+        "lat": 18.3842,
+        "lon": -95.2067,
         "nombre": { "es": "Salto de Eyipantla", "en": "Eyipantla Falls" },
         "tipo": "cascada",
         "desc": { "es": "Cascada de unos 50 metros de alto y 40 de ancho, cerca de San Andrés Tuxtla.", "en": "A waterfall about 50 meters high and 40 wide, near San Andrés Tuxtla." },
@@ -298,6 +312,8 @@
     "visitar": [
       {
         "id": "pantanos-de-centla",
+        "lat": 18.4071,
+        "lon": -92.6473,
         "nombre": { "es": "Reserva de la Biosfera Pantanos de Centla", "en": "Pantanos de Centla Biosphere Reserve" },
         "tipo": "reserva",
         "desc": { "es": "Humedales del delta de los ríos Usumacinta y Grijalva, con aves, cocodrilos y monos aulladores.", "en": "Wetlands in the delta of the Usumacinta and Grijalva rivers, with birds, crocodiles and howler monkeys." },
@@ -305,6 +321,8 @@
       },
       {
         "id": "parque-estatal-agua-blanca",
+        "lat": 17.6216,
+        "lon": -92.4728,
         "nombre": { "es": "Parque Estatal Agua Blanca", "en": "Agua Blanca State Park" },
         "tipo": "cascada",
         "desc": { "es": "Cascadas y pozas entre la selva, en el municipio de Macuspana, Tabasco.", "en": "Waterfalls and pools in the jungle, in the municipality of Macuspana, Tabasco." },
@@ -312,6 +330,8 @@
       },
       {
         "id": "laguna-de-las-ilusiones",
+        "lat": 18.0119,
+        "lon": -92.932,
         "nombre": { "es": "Laguna de las Ilusiones", "en": "Laguna de las Ilusiones" },
         "tipo": "laguna",
         "desc": { "es": "Laguna con paseos y aves, dentro de Villahermosa, ideal para ver el atardecer.", "en": "A lagoon with walkways and birds, inside Villahermosa, ideal to watch the sunset." },
@@ -378,6 +398,8 @@
     "visitar": [
       {
         "id": "playa-la-ropa",
+        "lat": 17.6287,
+        "lon": -101.5433,
         "nombre": { "es": "Playa La Ropa", "en": "La Ropa Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa larga de olas suaves, de las mejores de Zihuatanejo para nadar.", "en": "A long beach with gentle waves, one of the best in Zihuatanejo for swimming." },
@@ -385,6 +407,8 @@
       },
       {
         "id": "playa-las-gatas",
+        "lat": 17.6198,
+        "lon": -101.553,
         "nombre": { "es": "Playa Las Gatas", "en": "Las Gatas Beach" },
         "tipo": "playa",
         "desc": { "es": "Playita de aguas claras, ideal para ver peces con visor; se llega en lancha desde el muelle.", "en": "A little beach with clear water, great for watching fish with a mask; you get there by boat from the pier." },
@@ -392,6 +416,8 @@
       },
       {
         "id": "laguna-de-potosi",
+        "lat": 17.5334,
+        "lon": -101.4299,
         "nombre": { "es": "Laguna de Potosí", "en": "Potosí Lagoon" },
         "tipo": "laguna",
         "desc": { "es": "Laguna con manglares junto al pueblo de Barra de Potosí, buena para ver aves.", "en": "A lagoon with mangroves beside the town of Barra de Potosí, good for watching birds." },

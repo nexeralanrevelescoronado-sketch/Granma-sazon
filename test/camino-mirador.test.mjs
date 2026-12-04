@@ -1,0 +1,158 @@
+// Vista 360 «Mirar alrededor», monumentos, km en línea recta y su contenido (js/camino/mirador.js, monumentos.js, distancias.js).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { rumboEntre, puntoCardinal, cercanos } from '../js/camino/distancias.js';
+import { distanciaKm } from '../js/camino/destinos.js';
+import { monumento, MONUMENTOS, MONUMENTO_DE } from '../js/camino/monumentos.js';
+import { armarMirador, marAlrededor, rumboMar, rumboTierra, haciaRumbo, rumboDe, abanico, ESCENAS, SECTORES, orillaMetros } from '../js/camino/mirador.js';
+import { gradosPorPixel, rumboGiroscopio, inclinacionGiroscopio, inclinacionInicial } from '../js/camino/mirador-vista.js';
+import { crearMundo, infoEstado } from '../js/camino/mundo.js';
+import { validar } from '../js/camino/mallas.js';
+import { textoCerca, textoMarca } from '../js/camino/ui.js';
+import { validarMirador } from '../scripts/validar-camino.mjs';
+
+const camino = JSON.parse(readFileSync(new URL('../data/camino.json', import.meta.url)));
+const mapa = JSON.parse(readFileSync(new URL('../data/mapa-mexico.json', import.meta.url)));
+const porId = new Map(camino.paradas.map((p) => [p.id, p]));
+const tri = (m) => m.idx.length / 3;
+const esValida = (m) => { const v = validar(m); return v === true || (Array.isArray(v) && v.length === 0) || (v && v.ok === true); };
+
+test('rumbo entre dos puntos y punto cardinal', () => {
+  const gdl = porId.get('guadalajara'), cdmx = porId.get('cdmx');
+  const r = rumboEntre(gdl, cdmx);
+  assert.ok(r > 80 && r < 110, `GDL → CDMX va al este (${r})`);
+  assert.ok(Math.abs(((rumboEntre(cdmx, gdl) - r + 360) % 360) - 180) < 10, 'la vuelta es al revés');
+  assert.ok(Number.isNaN(rumboEntre({ lat: 1 }, cdmx)));
+  assert.deepEqual(puntoCardinal(0), { es: 'norte', en: 'north', corto: 'N' });
+  assert.deepEqual(puntoCardinal(225), { es: 'suroeste', en: 'southwest', corto: 'SO' });
+  assert.equal(puntoCardinal(359).es, 'norte');
+  assert.equal(puntoCardinal(NaN).es, '');
+});
+
+test('cercanos: ordenados por km reales en línea recta, sin sí mismo y con tope', () => {
+  const gdl = porId.get('guadalajara');
+  const c = cercanos(gdl, camino.paradas, 5);
+  assert.equal(c.length, 5);
+  assert.ok(c.every((x) => x.p.id !== 'guadalajara'));
+  for (let i = 1; i < c.length; i++) assert.ok(c[i].km >= c[i - 1].km);
+  assert.ok(Math.abs(c[0].km - distanciaKm(gdl, c[0].p)) < 1e-9);
+  assert.equal(cercanos(gdl, camino.paradas, 50, { max: 100 }).every((x) => x.km <= 100), true);
+  assert.deepEqual(cercanos({ id: 'x' }, camino.paradas), []);
+  // un dato real: Guadalajara y Ciudad de México están a unos 460 km en línea recta
+  const k = distanciaKm(gdl, porId.get('cdmx'));
+  assert.ok(k > 430 && k < 490, `GDL–CDMX ${k} km`);
+});
+
+test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van', () => {
+  assert.deepEqual(Object.keys(MONUMENTO_DE).sort(), ['cdmx', 'guadalajara', 'torreon']);
+  for (const [id, nombre] of Object.entries(MONUMENTO_DE)) {
+    assert.ok(porId.has(id), `${id} existe en el camino`);
+    assert.ok(MONUMENTOS.includes(nombre));
+    const m = monumento(nombre);
+    let t = 0;
+    for (const p of m.piezas) { assert.ok(esValida(p.malla), `${nombre}: malla válida`); assert.ok(['solido', 'agua'].includes(p.programa)); t += tri(p.malla); }
+    for (const mv of m.moviles) { const M = mv.anima(2.5); assert.equal(M.length, 16); assert.ok([...M].every(Number.isFinite)); t += tri(mv.malla); }
+    assert.ok(t < 3000, `${nombre}: ${t} triángulos (< 3000)`);
+    assert.ok(m.alto > 10 && m.alto < 60 && m.distancia > m.radio, `${nombre}: medidas razonables`);
+    assert.ok(m.nombre.es && m.nombre.en);
+  }
+  assert.equal(monumento('no-existe'), null);
+  assert.equal(monumento('__proto__'), null);
+});
+
+test('mar alrededor: se encuentra del lado donde está y el monumento va del lado de la tierra', () => {
+  const terreno = { tierra: (x) => x < 1 }; // mar al este, a 1 unidad (≈ 20 km)
+  const mar = marAlrededor(terreno, 0, 0, 19.8);
+  assert.equal(mar.length, SECTORES);
+  const r = rumboMar(mar);
+  assert.ok(r >= 45 && r <= 135, `el mar queda al este (${r})`);
+  assert.ok(Number.isFinite(mar[SECTORES / 4]) && !Number.isFinite(mar[(SECTORES * 3) / 4]));
+  const t = rumboTierra(mar, 270);
+  assert.ok(t > 180 && t < 360, `lo principal va hacia la tierra (${t})`);
+  assert.equal(rumboMar(new Array(SECTORES).fill(Infinity)), null);
+  assert.equal(marAlrededor(null, 0, 0, 19.8).every((x) => x === Infinity), true);
+  assert.equal(orillaMetros(Infinity), Infinity);
+  assert.ok(orillaMetros(1) < orillaMetros(10) && orillaMetros(1000) === 560);
+  const [x, z] = haciaRumbo(90, 10); assert.ok(Math.abs(x - 10) < 1e-9 && Math.abs(z) < 1e-9);
+  assert.ok(Math.abs(rumboDe(0, -5)) < 1e-9 && Math.abs(rumboDe(-5, 0) - 270) < 1e-9);
+  const a = abanico(new Array(8).fill(100), '#c9b873');
+  assert.ok(esValida(a) && tri(a) === 8);
+});
+
+test('la escena 360 de cada parada: válida, ligera, igual cada vez y con sus ciudades cercanas en su rumbo real', () => {
+  const mundo = crearMundo({ mapa, camino });
+  let max = 0;
+  for (const p of camino.paradas) {
+    const w = mundo.paradas.find((q) => q.id === p.id);
+    const bioma = w ? infoEstado(mundo.terreno.estado(w.x, w.z)) : null;
+    for (const punto of [null, ...((p.mirador && p.mirador.puntos) || [])]) {
+      const e = armarMirador({ parada: p, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma, punto });
+      assert.ok(ESCENAS.includes(e.escena));
+      assert.ok(e.frente >= 0 && e.frente < 360);
+      let t = 0;
+      for (const x of e.piezas) { assert.ok(esValida(x.malla), `${p.id}: malla válida`); t += tri(x.malla); }
+      for (const m of e.moviles) { assert.ok([...m.anima(3)].every(Number.isFinite)); t += tri(m.malla); }
+      max = Math.max(max, t);
+      const ciudades = e.marcas.filter((m) => m.tipo === 'ciudad' && Number.isFinite(m.km));
+      assert.ok(ciudades.length >= 3, `${p.id}: al menos 3 ciudades cercanas`);
+      for (const c of ciudades) {
+        const q = porId.get(c.id), o = punto || p;
+        assert.ok(Math.abs(c.km - distanciaKm(o, q)) < 1e-6, 'km en línea recta');
+        assert.ok(Math.abs(c.rumbo - rumboEntre(o, q)) < 1e-6, 'en su rumbo real');
+      }
+      assert.equal(e.marcas.filter((m) => m.tipo === 'cardinal').length, 4);
+    }
+  }
+  assert.ok(max < 9000, `la escena más pesada tiene ${max} triángulos (< 9000)`);
+  const g = porId.get('guadalajara');
+  const a = armarMirador({ parada: g, paradas: camino.paradas, mundo, kmPorUnidad: 19.8 }), b = armarMirador({ parada: g, paradas: camino.paradas, mundo, kmPorUnidad: 19.8 });
+  assert.equal(a.frente, b.frente); assert.deepEqual(a.marcas, b.marcas);
+  assert.match(a.principal.nombre.es, /Minerva/);
+  assert.equal(armarMirador({ parada: porId.get('cdmx'), paradas: camino.paradas, mundo }).principal.tipo, 'glorieta');
+  const cancun = armarMirador({ parada: porId.get('cancun'), paradas: camino.paradas, mundo, kmPorUnidad: 19.8 });
+  assert.equal(cancun.escena, 'playa');
+  assert.ok(Math.abs(((cancun.frente - rumboMar(cancun.mar) + 540) % 360) - 180) < 1, 'en Cancún se mira al mar de verdad');
+  assert.throws(() => armarMirador({}), TypeError);
+});
+
+test('visor: cuentas puras del arrastre, el giroscopio y el encuadre', () => {
+  assert.ok(gradosPorPixel(70, 700) > gradosPorPixel(40, 700));
+  assert.ok(Number.isFinite(gradosPorPixel(70, 0)));
+  assert.equal(rumboGiroscopio(90, 10, 10), 90);
+  assert.equal(rumboGiroscopio(10, 0, 30), 340);
+  assert.equal(inclinacionGiroscopio(90), 0);
+  assert.equal(inclinacionGiroscopio(180), 35);
+  assert.equal(inclinacionGiroscopio(undefined), 0);
+  assert.equal(inclinacionInicial({ escena: 'barranca' }), -20);
+  const alto = inclinacionInicial({ escena: 'lugar', ojoY: 1.6, principal: { alto: 47.8, distancia: 55 } });
+  assert.ok(alto > 10 && alto <= 20);
+  assert.equal(inclinacionInicial({ escena: 'lugar', principal: null }), 2);
+});
+
+test('textos: «Cerca de aquí» y las marcas en los dos idiomas', () => {
+  assert.deepEqual(textoCerca(212, 217), { es: 'a ~210 km al suroeste', en: '~210 km away to the southwest' });
+  assert.deepEqual(textoCerca(0.3, 90), { es: 'aquí mismo', en: 'right here' });
+  assert.equal(textoCerca(null, 0), null);
+  assert.equal(textoMarca({ tipo: 'ciudad', nombre: 'Durango', km: 1212 }), 'Durango · 1,210 km');
+  assert.equal(textoMarca({ tipo: 'principal', nombre: { es: 'El Ángel', en: 'The Angel' } }, 'en'), 'The Angel');
+  assert.equal(textoMarca({ tipo: 'cardinal', nombre: { es: 'O', en: 'W' } }, 'es'), 'O');
+  assert.equal(textoMarca(null), '');
+});
+
+test('contenido de la vista 360: cada parada dice qué se ve, en los dos idiomas, y las vistas extra traen coordenada y fuente', () => {
+  for (const p of camino.paradas) {
+    assert.ok(p.mirador && p.mirador.que && p.mirador.que.es && p.mirador.que.en, `${p.id}: «que» bilingüe`);
+    for (const q of p.mirador.puntos || []) { assert.ok(ESCENAS.includes(q.escena)); assert.ok(Number.isFinite(q.lat) && Number.isFinite(q.lon)); assert.equal(q.fuente, undefined, 'la fuente se queda en los datos de origen'); }
+  }
+  const ids = camino.paradas.map((p) => p.id);
+  const fuente = JSON.parse(readFileSync(new URL('../scripts/datos/camino-mirador.json', import.meta.url)));
+  assert.deepEqual(validarMirador(fuente, ids), []);
+  const malo = structuredClone(fuente);
+  malo.paradas.guadalajara.puntos[0].escena = 'volcan';
+  delete malo.paradas.guadalajara.puntos[0].fuente;
+  malo.paradas.guadalajara.puntos[0].lat = 40;
+  delete malo.paradas.cdmx;
+  const e = validarMirador(malo, ids).join('\n');
+  assert.match(e, /escena «volcan»/); assert.match(e, /fuente/); assert.match(e, /fuera de México/); assert.match(e, /falta «que» de cdmx/);
+});

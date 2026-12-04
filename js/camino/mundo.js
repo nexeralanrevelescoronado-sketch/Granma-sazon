@@ -57,6 +57,8 @@ const ESTADOS_INFO = {
 };
 const INFO_DEFECTO = { h: 0.4, b: 'altiplano', c: '#c9b873' };
 const infoDe = (id) => ESTADOS_INFO[id] || INFO_DEFECTO;
+/** Relieve y bioma de un estado: { h, b, c } (altura de su mesa, bioma y color de su tapa). Copia: no se puede cambiar la tabla. */
+export const infoEstado = (id) => ({ ...infoDe(id) });
 
 // Cruces de mar de verdad (transbordadores que existen): La Paz–Topolobampo, La Paz–Mazatlán, Santa Rosalía–Guaymas y Cozumel–Playa del Carmen.
 // Son atajos para el camino a pie: la península se une a Sonora por el delta del Colorado y daría una vuelta enorme.

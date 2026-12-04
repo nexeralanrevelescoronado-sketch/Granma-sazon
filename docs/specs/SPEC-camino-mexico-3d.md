@@ -177,11 +177,11 @@ export function crearMundo({ mapa, camino /* data/camino.json */, hora = 12 /* 0
 - Todas las paradas y destinos deben caer **en tierra y dentro de su estado** (se prueba con `estadoEn`; las islas incluidas en el mapa cuentan como tierra).
 
 ### 4.8 `emblemas.js` (A3)
-Un constructor por emblema de `base.json`: `ballena, bufadora, saguaro, barranca, faro, pinos, dunas, cerro-silla, cascada, catedral, arcos, mariposas, angel, prismas, volcanes, velero, tule, piramide, canon, laguna`.
+Un constructor por emblema de `base.json`: `ballena, bufadora, saguaro, barranca, faro, pinos, cristo-noas, cerro-silla, cascada, catedral, minerva, mariposas, angel, prismas, volcanes, velero, tule, piramide, canon, laguna`.
 ```js
 export const EMBLEMAS = { ballena: () => ({ estatica: malla, moviles: [{ malla, anima:(t)=>mat4 }], altura }), … }
 ```
-Cada uno es un **diorama pequeño y reconocible** (≤ 400 triángulos), con paleta propia, base circular de radio ≤ 0,85. Ejemplos: `ballena` (cola de ballena saliendo de las olas), `bufadora` (chorro blanco que sube y baja entre rocas), `saguaro` (cactus alto con brazos), `barranca` (cañón escalonado con un trencito de juguete), `faro` (faro rojo y blanco), `pinos` (tres pinos sobre roca), `dunas`, `cerro-silla` (el cerro con forma de silla de montar), `cascada` (caída en dos niveles con poza turquesa), `catedral` (cantera rosa con dos torres), `arcos` (portales de arcos), `mariposas` (árbol con nube de mariposas naranjas que aletean), `angel` (columna con figura dorada), `prismas` (columnas hexagonales de basalto), `volcanes` (dos volcanes, uno con humo), `velero` (barquito en el muelle), `tule` (árbol enorme con copa redonda), `piramide` (pirámide escalonada de cuatro lados), `canon` (paredes altas y un río con una lanchita), `laguna` (aros turquesa concéntricos con una palma). Los `moviles` son ambientales: la escena solo los anima con movimiento permitido (con «reducir» se quedan en su pose base).
+Cada uno es un **diorama pequeño y reconocible** (≤ 400 triángulos), con paleta propia, base circular de radio ≤ 0,85. Ejemplos: `ballena` (cola de ballena saliendo de las olas), `bufadora` (chorro blanco que sube y baja entre rocas), `saguaro` (cactus alto con brazos), `barranca` (cañón escalonado con un trencito de juguete), `faro` (faro rojo y blanco), `pinos` (tres pinos sobre roca), `cristo-noas` (el Cristo blanco de brazos abiertos en lo alto de un cerro, con casitas al pie: Torreón; antes eran dunas), `cerro-silla` (el cerro con forma de silla de montar), `cascada` (caída en dos niveles con poza turquesa), `catedral` (cantera rosa con dos torres), `minerva` (la estatua de bronce sobre su pedestal en una glorieta con jardín y chorros de fuente: Guadalajara; antes eran arcos), `mariposas` (árbol con nube de mariposas naranjas que aletean), `angel` (columna con figura dorada), `prismas` (columnas hexagonales de basalto), `volcanes` (dos volcanes, uno con humo), `velero` (barquito en el muelle), `tule` (árbol enorme con copa redonda), `piramide` (pirámide escalonada de cuatro lados), `canon` (paredes altas y un río con una lanchita), `laguna` (aros turquesa concéntricos con una palma). Los `moviles` son ambientales: la escena solo los anima con movimiento permitido (con «reducir» se quedan en su pose base).
 
 #### Familias de emblema para los destinos (§8)
 Los destinos no llevan un diorama único cada uno: usan una **familia** con **variante** (0–3 cambia paleta y detalles). `emblemas.js` exporta además:
@@ -354,3 +354,41 @@ Deterministas con `semilla` (sin Math.random en la lógica). Ningún interés el
 - **«Atrás» cierra la hoja** (Android y navegador): abrir una hoja agrega un paso al historial con la misma dirección; «atrás» la cierra sin salir del mapa, y cerrarla con ✕, Esc o deslizando quita ese paso (no quedan pasos de más).
 - **Lugares con entrada**: `"entrada": true` en un lugar de `visitar` pinta el chip «🎟️ Con entrada (se paga)». El validador exige que el texto lo diga («se visita con entrada» / «you pay to enter») y que todo texto que lo diga lleve el chip.
 - QA: sección 17 de `scripts/qa-camino.mjs` (globitos sin pines encimados, tocar acerca, deslizar con toques reales, atrás/✕/Esc sin pasos de más, chip de Tolantongo, atrás a 1280 px).
+
+## 10. «Mirar alrededor»: vista 360 dibujada y km en línea recta (pedido del dueño, dic 2026)
+
+**Qué es.** En la postal de cada lugar, con el mapa 3D, el botón «👀 Mirar alrededor (360°)» abre una vista a la altura de los ojos
+(1,6 m) que se gira con el dedo, el ratón, las flechas o moviendo el teléfono (giroscopio, solo si la persona lo pide; iOS pide permiso).
+Es **ilustración dibujada con código** (no foto, no video, no «en vivo»); lo dice el panel: «Imagen ilustrativa, dibujada con código».
+Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
+
+**Qué se ve** (`js/camino/mirador.js`, puro y probado en Node; lo dibuja `js/camino/mirador-vista.js` con su propio lienzo y el mapa en pausa):
+- Suelo del color del estado y vegetación de su bioma (`infoEstado`: altiplano, costa, desierto, selva, sierra); cerros en el horizonte.
+- El **mar del lado donde de verdad está la costa**: se lee de la máscara real del mapa (`terreno.tierra`) en 32 rumbos hasta 24 km.
+- Lo principal al frente: un **monumento a escala de persona** (`js/camino/monumentos.js`: la Minerva en Guadalajara, el Ángel de la
+  Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno) o el emblema del lugar como
+  maqueta grande. Cancún abre en su playa mirando al mar real.
+- **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
+  y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.
+- Vistas extra con coordenada verificada y fuente (`puntos` en `scripts/datos/camino-mirador.json`): hoy la **Barranca de Huentitán**
+  (escena «barranca», el cañón de ilustración visto desde la orilla con barandal). Las escenas «cascada», «playa» y «mirador» ya existen
+  para cuando haya más puntos verificados.
+
+**Contenido.** `scripts/datos/camino-mirador.json` trae para cada parada `que` (qué se ve y un dato, ≤ 220 caracteres, español e
+inglés) y sus `puntos`. Lo valida `validarMirador` (`scripts/validar-camino.mjs`) dentro de `armarCamino`: toda parada lleva `que`,
+cada punto trae escena conocida, coordenada dentro de México y `fuente` https (la fuente no se copia a `data/camino.json`).
+Lo que no se pudo verificar **no se agrega**: las Cascadas de Huaxtla y un punto de playa de Cancún quedaron fuera por falta de una
+coordenada confiable, y no se pone el año del Cristo de las Noas porque las fuentes no coinciden.
+
+**Km.** «Cerca de aquí» en la postal (3 lugares: «a ~210 km al suroeste») y los letreros de la vista 360 dicen km **en línea recta**,
+no por carretera; la lista de destinos lo aclara junto al conteo. Los lugares para visitar dentro de cada parada todavía no traen
+coordenadas verificadas: sus km quedan pendientes.
+
+**Movimiento y accesibilidad.** Solo se mueve solo el ambiente (agua, nubes, chorros, la caída de agua), como en el mapa. Con «reducir
+movimiento» nada se mueve solo y el lienzo solo se redibuja al girar; con la pestaña oculta no se dibuja. La vista entra con un fundido de
+200 ms. Es un diálogo con foco atrapado; «atrás», ✕ y Esc la cierran primero y dejan la postal, sin pasos de más en el historial.
+Botones de ≥ 44 px, «Ocultar texto» para ver la escena completa y «Escuchar» lee «Lo que ves» en el idioma que se aprende.
+
+**Pruebas.** `test/camino-mirador.test.mjs` (rumbos, cercanos, monumentos, mar, escena de las 67 paradas, visor, textos y validador) y la
+sección 18 de `scripts/qa-camino.mjs` (navegador real a 390 y 1280 px: Minerva, Ángel, Cristo, Cancún, Huentitán y Tolantongo,
+flechas, deslizar con el dedo, atrás/✕/Esc, reducir movimiento y mapa plano).

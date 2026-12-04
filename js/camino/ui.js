@@ -14,6 +14,7 @@ import { u, Lt, Ln, tgt, nat } from '../state.js';
 import { esc, reducirMovimiento } from '../util.js';
 import { pj } from '../personajes.js';
 import { INTERESES, ZONAS, filtrar, ordenar, distanciaKm } from './destinos.js';
+import { cercanos, puntoCardinal } from './distancias.js';
 import { armarMision, MISIONES } from './preguntas.js';
 import { ACCESORIOS } from './monito.js';
 
@@ -109,6 +110,22 @@ export function textoDistancia(km) {
   if (r === null) return null;
   if (r === 0) return { es: 'aquí mismo', en: 'right here' };
   return { es: `a ~${miles(r)} km`, en: `~${miles(r)} km away` };
+}
+/** «Cerca de aquí»: «a ~210 km al suroeste» (km en línea recta y el punto cardinal hacia donde queda). */
+export function textoCerca(km, rumbo) {
+  const d = textoDistancia(km);
+  if (!d) return null;
+  const c = puntoCardinal(rumbo);
+  if (!c.es || d.es === 'aquí mismo') return d;
+  return { es: `${d.es} al ${c.es}`, en: `${d.en} to the ${c.en}` };
+}
+/** Lo que se lee en una marca de la vista 360 (ciudad con sus km en línea recta, lo principal o un punto cardinal) en el idioma `lado`. */
+export function textoMarca(m, lado = 'es') {
+  if (!m) return '';
+  const L = lado === 'en' ? 'en' : 'es', n = m.nombre;
+  const nom = n && typeof n === 'object' ? String(n[L] || n.es || n.en || '') : String(n || '');
+  if (m.tipo === 'ciudad' && Number.isFinite(m.km)) { const r = redondearKm(m.km); return r === null ? nom : `${nom} · ${miles(r)} km`; }
+  return nom;
 }
 /** Sellos del HUD: `corto` para la vista y frase completa para el lector de pantalla. */
 export function textoSellos(prog) {
@@ -498,6 +515,11 @@ export function montarUI(contenedor, o = {}) {
   const escribiendo = (e) => { const el = e.target; return !!(el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/i.test(el.tagName || ''))); };
   escuchar(win, 'keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mira) {
+      if (e.key === 'Escape') { cerrarMirador(); e.preventDefault(); }
+      else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && mira.V) { mira.V.girar(e.key === 'ArrowLeft' ? -15 : 15); e.preventDefault(); }
+      return;
+    }
     if (e.key === 'Escape') { if (hoja) { cerrarHoja(); e.preventDefault(); } else if (vistaPrevia) { cerrarVistaPrevia(); e.preventDefault(); } return; }
     const d = teclaDireccion(e);
     if (!d || escribiendo(e) || hoja) return;
@@ -555,6 +577,7 @@ export function montarUI(contenedor, o = {}) {
   }
   escuchar(win, 'popstate', () => {
     if (ignorarPop > 0) { ignorarPop--; return; }
+    if (mira && mira.historia) { mira.historia = false; cerrarMirador({ desdeAtras: true }); return; } // «atrás» cierra primero la vista 360
     if (!enHistoria) return;
     enHistoria = false;
     if (hoja) cerrarHoja({ desdeAtras: true });
@@ -736,6 +759,7 @@ export function montarUI(contenedor, o = {}) {
     return `${cabeceraPostal(p)}
       ${s ? selloGrandeHTML(p, s) : ''}${accesoriosNuevosHTML()}
       ${granmaGloboHTML(p)}
+      ${miradorHTML(p)}
       <h3 class="cm-h3">${esc(u('Tus 3 misiones', 'Your 3 missions'))}</h3>
       ${listaMisionesHTML(p)}
       ${enlacesPostal(p)}`;
@@ -836,6 +860,7 @@ export function montarUI(contenedor, o = {}) {
     P = { id, parada: p, vista: 'lista', mision: null, fase: 'conocer', sesion: null, preguntas: [], retro: '', selloNuevo: false, accesoriosNuevos: [] };
     const titulo = `<span aria-hidden="true">${p.nivel === 'ruta' ? '📍' : '🧭'}</span> ${esc(ciudadDe(id))}`;
     const el = abrirHoja({ tipo: 'postal', titulo, cuerpo: '', alCerrar: (reemplazada) => {
+      if (mira) cerrarMirador();
       P = null;
       const e2 = escena();
       if (!reemplazada) { if (e2 && typeof e2.salir === 'function') e2.salir(); if (juego.cerca() === id) suprimido = id; }
@@ -847,6 +872,107 @@ export function montarUI(contenedor, o = {}) {
     return true;
   }
   function cerrarPostal() { if (hoja && hoja.tipo === 'postal') cerrarHoja(); }
+
+  /* --- la vista 360 «Mirar alrededor» (ilustración dibujada con código; solo con el mapa 3D) --- */
+  const EMOJI_ESCENA = { barranca: '🏞️', cascada: '💧', playa: '🏖️', mirador: '🔭', lugar: '👀' };
+  let mira = null;
+  const hay360 = () => { const e = escena(); return !!(e && e.tipo === '3d' && e.renderer && typeof e.pausar === 'function'); };
+  function miradorHTML(p) {
+    const puntosV = lista(p.mirador && p.mirador.puntos), cerca = cercanos(p, paradas, 3);
+    const con360 = hay360();
+    if (!con360 && !cerca.length) return '';
+    return `<section class="cm-mirar" aria-label="${esc(u('Mirar alrededor y lo que hay cerca', 'Look around and what is nearby'))}">
+      ${con360 ? `<div class="cm-mirar-acc"><button type="button" class="cm-btn cm-primario" data-a="mirar"><span aria-hidden="true">👀</span> ${esc(u('Mirar alrededor (360°)', 'Look around (360°)'))}</button>
+        ${puntosV.map((q) => `<button type="button" class="cm-btn cm-sec" data-a="mirar" data-id="${esc(q.id)}"><span aria-hidden="true">${EMOJI_ESCENA[q.escena] || '🧭'}</span> ${esc(u(q.nombre.es, q.nombre.en))}</button>`).join('')}</div>` : ''}
+      ${cerca.length ? `<p class="cm-cerca-t"><b>${esc(u('Cerca de aquí', 'Nearby'))}</b> <span class="muted">${esc(u('(km en línea recta)', '(km as the crow flies)'))}</span></p>
+        <ul class="cm-cerca">${cerca.map((c) => { const t = textoCerca(c.km, c.rumbo); return `<li><b>${esc(ciudadDe(c.p.id))}</b> <span>${esc(t ? u(t.es, t.en) : '')}</span></li>`; }).join('')}</ul>` : ''}
+    </section>`;
+  }
+  const conMarcaMira = () => { try { const st = win.history && win.history.state; return !!(st && st.cmMira); } catch { return false; } };
+  function trampaMira(e) {
+    if (e.key !== 'Tab' || !mira) return;
+    const f = [...mira.raiz.querySelectorAll('button:not([hidden]):not([disabled])')];
+    if (!f.length) return;
+    const i = f.indexOf(doc.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); enfocarEl(f[f.length - 1]); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); enfocarEl(f[0]); }
+  }
+  async function abrirMirador(puntoId) {
+    if (mira || !P || destruido || !hay360()) return;
+    const p = P.parada, e = escena();
+    const punto = puntoId ? lista(p.mirador && p.mirador.puntos).find((q) => q.id === puntoId) || null : null;
+    const nombre = punto ? u(punto.nombre.es, punto.nombre.en) : ciudadDe(p.id);
+    const texto = punto ? punto.desc : p.mirador && p.mirador.que;
+    const raiz = doc.createElement('div');
+    raiz.className = 'cm-mira';
+    raiz.setAttribute('role', 'dialog'); raiz.setAttribute('aria-modal', 'true'); raiz.setAttribute('aria-labelledby', 'cm-mira-t');
+    raiz.innerHTML = `<div class="cm-mira-vista"></div>
+      <div class="cm-mira-cab"><h2 id="cm-mira-t"><span aria-hidden="true">${EMOJI_ESCENA[punto ? punto.escena : 'lugar'] || '👀'}</span> ${esc(nombre)}</h2>
+        <button type="button" class="cm-btn cm-sec" data-a="mira-cerrar" aria-label="${esc(u('Cerrar la vista 360', 'Close the 360 view'))}"><span aria-hidden="true">✕</span></button></div>
+      <p class="cm-mira-cargando" role="status">${esc(u('Preparando la vista…', 'Getting the view ready…'))}</p>
+      <div class="cm-mira-panel">
+        ${texto ? `<p class="cm-mira-que" id="cm-mira-que"><b>${esc(u('Lo que ves', 'What you see'))}:</b> ${bilHTML(texto)}</p>` : ''}
+        <div class="cm-mira-acc">
+          ${texto ? `<button type="button" class="cm-btn cm-sec" data-a="mira-voz"><span aria-hidden="true">🔊</span> ${esc(u('Escuchar', 'Listen'))}</button>` : ''}
+          <button type="button" class="cm-btn cm-sec" data-a="mira-izq" aria-label="${esc(u('Girar a la izquierda', 'Turn left'))}"><span aria-hidden="true">⟲</span></button>
+          <button type="button" class="cm-btn cm-sec" data-a="mira-der" aria-label="${esc(u('Girar a la derecha', 'Turn right'))}"><span aria-hidden="true">⟳</span></button>
+          <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
+          ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
+        </div>
+        <p class="cm-mira-nota">${esc(u('Imagen ilustrativa, dibujada con código. Arrastra para mirar alrededor. Los km son en línea recta.', 'Illustration drawn with code. Drag to look around. Distances are as the crow flies.'))}</p>
+      </div>`;
+    mira = { raiz, V: null, opener: doc.activeElement, historia: false, texto };
+    hojas.append(raiz);
+    raiz.addEventListener('keydown', trampaMira);
+    if (win.history && typeof win.history.pushState === 'function') {
+      try { const st = win.history.state; win.history.pushState({ ...(st && typeof st === 'object' ? st : {}), cmMira: true }, ''); mira.historia = true; } catch { /* sin historial: el ✕ y Esc cierran */ }
+    }
+    enfocarEl(raiz.querySelector('[data-a="mira-cerrar"]'));
+    let mods = null;
+    try { mods = await Promise.all([import('./mirador-vista.js'), import('./mundo.js')]); } catch { mods = null; }
+    if (!mira || mira.raiz !== raiz || destruido) return; // se cerró mientras cargaba
+    let V = null;
+    if (mods) {
+      const w = enMundo.get(p.id);
+      let bioma = null;
+      try { bioma = w && mundo && mundo.terreno && typeof mundo.terreno.estado === 'function' ? mods[1].infoEstado(mundo.terreno.estado(w.x, w.z)) : null; } catch { bioma = null; }
+      // la vista 360 es una ilustración: se dibuja de día (la hora del mapa si es de día; si no, a media mañana) para que se vea clara
+      const h = Number.isFinite(mundo && mundo.hora) ? mundo.hora : 11;
+      const ambiente = mundo && typeof mundo.ambiente === 'function' ? mundo.ambiente(h >= 8 && h <= 17 ? h : 11) : null;
+      e.pausar(true);
+      try {
+        V = mods[0].abrirVisor(raiz.querySelector('.cm-mira-vista'), {
+          parada: p, punto, paradas, mundo, kmPorUnidad: kmU, bioma, ambiente, reducir: reducirMovimiento(),
+          nombreMarca: (m) => textoMarca(m, tgt() === 'en' ? 'en' : 'es'),
+        });
+      } catch (err) { try { console.warn('mirador', err); } catch { /* sin consola */ } V = null; }
+    }
+    if (!V) { cerrarMirador(); anunciar(u('No se pudo abrir la vista 360 en este equipo. La postal sigue aquí.', 'The 360 view could not open on this device. The postcard is still here.')); return; }
+    mira.V = V;
+    raiz.classList.add('cm-mira-lista');
+    const bg = raiz.querySelector('[data-a="mira-giro"]');
+    if (bg && win.DeviceOrientationEvent && win.matchMedia && win.matchMedia('(pointer: coarse)').matches) bg.hidden = false;
+    anunciar(u(`Vista 360 de ${nombre}. Arrastra o usa las flechas para mirar alrededor.`, `360 view of ${nombre}. Drag or use the arrows to look around.`));
+  }
+  function cerrarMirador({ desdeAtras = false } = {}) {
+    if (!mira) return;
+    const m = mira;
+    mira = null;
+    try { if (m.V) m.V.cerrar(); } catch { /* ya estaba cerrado */ }
+    m.raiz.remove();
+    const e = escena();
+    if (e && typeof e.pausar === 'function') e.pausar(false);
+    if (m.historia && !desdeAtras && conMarcaMira()) { try { ignorarPop++; win.history.back(); } catch { ignorarPop = Math.max(0, ignorarPop - 1); } }
+    if (m.opener && doc.contains(m.opener)) enfocarEl(m.opener);
+  }
+  async function giroscopioMira(b) {
+    if (!mira || !mira.V) return;
+    const si = !mira.V.giroscopioActivo();
+    const ok = await mira.V.giroscopio(si);
+    if (!mira) return;
+    b.setAttribute('aria-pressed', String(!!ok));
+    if (si && !ok) anunciar(u('Este teléfono no dejó usar el movimiento. Puedes arrastrar con el dedo.', 'This phone did not allow motion. You can drag with your finger.'));
+  }
 
   function iniciarMision(m) {
     const p = P.parada, aprende = idiomaAprende();
@@ -936,7 +1062,7 @@ export function montarUI(contenedor, o = {}) {
     const { total, tarjetas } = armarTarjetas(paradas, filtros, { desde: desdeJugador(), estados, sello: infoSello });
     const cont = hoja.el.querySelector('[data-r="resultados"]'), conteo = hoja.el.querySelector('[data-r="conteo"]');
     const rs = resumenResultados(total);
-    conteo.textContent = u(rs.es, rs.en);
+    conteo.textContent = total ? `${u(rs.es, rs.en)} · ${u('km en línea recta', 'km as the crow flies')}` : u(rs.es, rs.en);
     if (!total) { const s = sugerenciaVacia(filtros); cont.innerHTML = `<li class="cm-vacio"><span aria-hidden="true">🧭</span><p>${esc(u(s.es, s.en))}</p><button type="button" class="cm-btn cm-sec" data-a="limpiar-filtros">${esc(u('Quitar los filtros', 'Clear the filters'))}</button></li>`; }
     else cont.innerHTML = tarjetas.map(tarjetaHTML).join('');
     // el mundo resalta los lugares que coinciden y atenúa el resto (sin filtro, todos normales)
@@ -1129,6 +1255,13 @@ export function montarUI(contenedor, o = {}) {
     const a = b.dataset.a, id = b.dataset.id;
     switch (a) {
       case 'cerrar': cerrarHoja(); break;
+      case 'mirar': abrirMirador(id || null); break;
+      case 'mira-cerrar': cerrarMirador(); break;
+      case 'mira-voz': if (mira && mira.texto) decir(Lt(mira.texto), idiomaAprende()); break;
+      case 'mira-izq': if (mira && mira.V) mira.V.girar(-45); break;
+      case 'mira-der': if (mira && mira.V) mira.V.girar(45); break;
+      case 'mira-giro': giroscopioMira(b); break;
+      case 'mira-texto': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar texto', 'Hide text') : u('Ver texto', 'Show text'); mira.raiz.classList.toggle('cm-mira-sin-texto', !ab); } break;
       case 'cerrar-previa': cerrarVistaPrevia(); break;
       case 'lista-destinos': ocultarVistaPrevia(); { const e = escena(); if (e && typeof e.salir === 'function') e.salir(); } abrirDestinos(); break;
       case 'voz': decir(b.dataset.texto, b.dataset.idioma); break;
@@ -1317,6 +1450,7 @@ export function montarUI(contenedor, o = {}) {
 
   function destruir() {
     if (destruido) return;
+    if (mira) { try { cerrarMirador(); } catch { /* ya no está */ } }
     destruido = true;
     for (const t of temporizadores) clearTimeout(t);
     temporizadores.clear(); clearTimeout(tBusca); clearTimeout(tAviso);

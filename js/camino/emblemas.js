@@ -244,15 +244,17 @@ export const EMBLEMAS = {
     return emblema([suelo, rocas], [movil(copas, (t, p) => { p.rz = 0.03 * s(t * 1.1); p.rx = 0.02 * s(t * 0.9 + 1); })]);
   },
 
-  /** Torreón: dunas doradas con una palma, un manantial y una bola de zacate rodando. */
-  dunas() {
-    const base = disco(0.83, H('#d79a4e'), 0.12, 14);   // más naranja que el desierto de alrededor: así el diorama no se pierde en el terreno
-    const dun = unir([
-      pon(cilindro(0.05, 0.64, 0.5, 8, '#f6dc96'), -0.1, 0.12, -0.05, { e: [1.15, 1, 0.8], ry: 0.3 }), pon(cilindro(0.04, 0.44, 0.36, 8, '#fbe9b4'), 0.4, 0.12, -0.28, { e: [1.1, 1, 0.8], ry: 0.9 }), pon(cilindro(0.03, 0.34, 0.26, 7, '#eec67a'), 0.38, 0.12, 0.38, { e: [1.2, 1, 0.8], ry: -0.5 }),
-      pon(cilindro(0.2, 0.2, 0.03, 8, '#3fb7c4'), -0.5, 0.12, 0.45), pon(cilindro(0.26, 0.26, 0.02, 8, '#7fbf5a'), -0.5, 0.12, 0.45), palma(-0.5, 0.42, 0.7, 0.8),
+  /** Torreón: el Cristo de las Noas con los brazos abiertos en lo alto de su cerro, y casitas de la ciudad al pie. */
+  'cristo-noas'() {
+    const blanco = '#f1ece2', blanco2 = '#ddd6c8';
+    const base = disco(0.84, H('#c9b07a'), 0.12, 14);
+    const cerro = unir([pon(cilindro(0.26, 0.74, 0.62, 9, '#a98b5f'), 0, 0.12, -0.08), pon(cilindro(0.3, 0.3, 0.04, 9, '#d9cfbd'), 0, 0.74, -0.08), pon(cilindro(0.05, 0.12, 0.3, 6, '#5f9b55'), 0.5, 0.12, -0.5)]);
+    const casitas = [[-0.55, 0.42, '#f2d08a'], [-0.25, 0.62, '#e8a0a8'], [0.2, 0.62, '#f6efe2'], [0.52, 0.38, '#9fc9d9']].map(([x, z, c1], i) => pon(casa(0.18, 0.13, 0.16, c1, '#c8553d', 0.08), x, 0.12, z, { ry: i * 0.4 }));
+    const cristo = unir([
+      pon(cilindro(0.09, 0.11, 0.16, 8, blanco2), 0, 0.78, -0.08), pon(cilindro(0.06, 0.13, 0.6, 7, blanco), 0, 0.94, -0.08), pon(cilindro(0.05, 0.06, 0.16, 7, blanco), 0, 1.54, -0.08),
+      pon(esfera(0.06, 3, 6, blanco), 0, 1.78, -0.08), pon(caja(0.6, 0.05, 0.06, blanco), 0, 1.64, -0.08), pon(prisma([[-0.28, 0], [-0.08, 0], [-0.1, -0.1], [-0.26, -0.05]], 0.04, blanco2), 0, 1.66, -0.06, { rx: -PI / 2 }), pon(prisma([[0.08, 0], [0.28, 0], [0.26, -0.05], [0.1, -0.1]], 0.04, blanco2), 0, 1.66, -0.06, { rx: -PI / 2 }),
     ]);
-    const bola = unir([esfera(0.07, 3, 6, '#9a7b4a'), pon(esfera(0.06, 3, 6, '#b08d58'), 0.03, 0.02, 0.02, { ry: 1 })]);
-    return emblema([base, dun], [movil(bola, (t, p) => { p.x = 0.5 * s(t * 0.45); p.z = 0.55 + 0.1 * c(t * 0.45); p.y = 0.2 + 0.015 * Math.abs(s(t * 6)); p.rz = -t * 2.2; })]);
+    return emblema([base, cerro, ...casitas, cristo], [movil(ave('#5b4636'), (t, p) => { const a = t * 0.6; p.x = 0.66 * c(a); p.z = 0.66 * s(a); p.y = 1.95 + 0.05 * s(t * 2); p.ry = -a - PI / 2; p.rz = 0.15; })]);
   },
 
   /** Monterrey: el cerro de la Silla (dos picos con un hueco en medio) sobre la ciudad. */
@@ -302,18 +304,20 @@ export const EMBLEMAS = {
     return emblema([base, edificio], [movil(unir([pon(ave('#fffdf4'), 0.55, 0, 0), pon(ave('#e7e3d6'), -0.5, 0.06, 0.1, { ry: PI })]), (t, p) => { p.y = 1.55 + 0.05 * s(t * 1.7); p.ry = t * 0.6; })]);
   },
 
-  /** Guadalajara: tres arcos de cantera con una cornisa de teja y una banderita. */
-  arcos() {
-    const base = disco(0.84, H('#d8cdb8'), 0.12, 14);
-    const cant = '#efe3c6', cant2 = '#d8c6a0';
-    const piezas = [];
-    for (const x of [-0.51, -0.17, 0.17, 0.51]) piezas.push(pon(caja(0.07, 0.5, 0.2, cant), x, 0.12, 0));
-    for (const x of [-0.34, 0, 0.34]) piezas.push(pon(arco(0.17, 0.135, 0.2, cant), x, 0.62, 0));
-    piezas.push(pon(caja(1.22, 0.1, 0.26, cant2), 0, 0.8, 0), pon(caja(1.28, 0.05, 0.3, '#c8553d'), 0, 0.9, 0), pon(caja(0.4, 0.2, 0.22, cant), 0, 0.95, 0), pon(pir(0.46, 0.28, 0.14, '#c8553d'), 0, 1.15, 0));
-    piezas.push(pon(caja(0.025, 0.4, 0.025, '#5a4a3a'), 0, 1.29, 0));
-    for (const x of [-0.6, 0.6]) piezas.push(pon(caja(0.08, 0.3, 0.08, '#6a5a48'), x, 0.12, 0.28), pon(esfera(0.07, 3, 5, '#ffd978'), x, 0.5, 0.28));
-    const gallardete = unir([prisma([[0, 0], [0.24, 0.05], [0.24, -0.1], [0, -0.14]], 0.012, '#d63f5a')]);
-    return emblema([base, ...piezas], [movil(pon(gallardete, 0, 0, 0, { rx: -PI / 2 }), (t, p) => { p.x = 0.0125; p.y = 1.62; p.ry = 0.25 * s(t * 2.4); })]);
+  /** Guadalajara: la Minerva de bronce sobre su pedestal, en medio de la fuente de la glorieta. */
+  minerva() {
+    const piedra = '#e8dcc0', bronce = '#5e6c57', bronce2 = '#728068';
+    const base = unir([disco(0.84, H('#8f8d86'), 0.1, 14), pon(cilindro(0.66, 0.68, 0.05, 14, '#7fb26a'), 0, 0.1, 0), pon(cilindro(0.5, 0.52, 0.1, 10, piedra), 0, 0.12, 0), pon(cilindro(0.45, 0.45, 0.03, 10, '#5fb8d6'), 0, 0.2, 0)]);
+    const pedestal = unir([pon(caja(0.3, 0.12, 0.3, '#efe4ca'), 0, 0.2, 0), pon(caja(0.22, 0.62, 0.22, piedra), 0, 0.32, 0), pon(caja(0.28, 0.06, 0.28, '#efe4ca'), 0, 0.94, 0), pon(caja(0.2, 0.08, 0.2, piedra), 0, 1.0, 0)]);
+    const figura = unir([
+      pon(cilindro(0.06, 0.11, 0.42, 7, bronce), 0, 1.08, 0), pon(cilindro(0.045, 0.06, 0.16, 6, bronce2), 0, 1.5, 0), pon(esfera(0.055, 3, 6, bronce2), 0, 1.71, 0),
+      pon(prisma([[-0.03, 0], [0.03, 0], [0.04, 0.07], [-0.04, 0.05]], 0.012, bronce), 0, 1.74, 0, { rx: -PI / 2, ry: PI / 2 }),
+      pon(cilindro(0.01, 0.012, 0.95, 4, bronce), 0.09, 1.08, 0.02), pon(cilindro(0, 0.025, 0.07, 4, bronce2), 0.09, 2.03, 0.02), pon(cilindro(0.018, 0.02, 0.2, 4, bronce2), 0.05, 1.5, 0.02, { rz: -0.5 }),
+      pon(cilindro(0.11, 0.11, 0.025, 10, bronce2), -0.11, 1.25, 0.02, { rz: PI / 2 }),
+    ]);
+    const chorro = unir([pon(cilindro(0.015, 0.03, 0.2, 5, '#e6f6fb'), 0, 0, 0), pon(esfera(0.04, 2, 5, '#ffffff'), 0, 0.2, 0)]);
+    const fuentes = [0, 1, 2].map((k) => movil(chorro, (t, p) => { const a = (k * TAU) / 3 + 0.5; p.x = 0.36 * c(a); p.z = 0.36 * s(a); p.y = 0.2; p.ey = 0.75 + 0.25 * s(t * 2.2 + k); }));
+    return emblema([base, pedestal, figura], fuentes);
   },
 
   /** Pátzcuaro: un oyamel lleno de mariposas monarca que aletean. */

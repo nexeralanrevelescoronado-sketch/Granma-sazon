@@ -681,6 +681,65 @@ console.log('\n— 17) «Todo el mapa» agrupa pines, la hoja se desliza, «atr�
   await c3.close();
 }
 
+// 18) «Mirar alrededor»: la vista 360 dibujada con código (monumento o emblema en grande, mar del lado real, ciudades cercanas con sus km
+// en línea recta) y «Cerca de aquí» en la postal. «Atrás», ✕ y Esc cierran primero la vista 360 y dejan la postal.
+console.log('\n— 18) Vista 360 «Mirar alrededor» y «Cerca de aquí» (390 y 1280 px)');
+{
+  const casos = [['guadalajara', null, 390], ['cdmx', null, 390], ['torreon', null, 390], ['cancun', null, 390], ['guadalajara', 'barranca-de-huentitan', 390], ['tolantongo', null, 390], ['guadalajara', null, 1280], ['cancun', null, 1280]];
+  for (const [id, punto, ancho] of casos) {
+    const n = `${punto || id}-${ancho}`;
+    const { ctx, pg } = await abrir(ancho, { hash: `#/camino/${id}`, nombre: `18 ${n}` });
+    if (!(await esperarPostal(pg, 90000))) { ok(false, `18. llega a la postal de ${id}`); await ctx.close(); continue; }
+    const cerca = await pg.locator('.cm-hoja .cm-cerca li').allInnerTexts();
+    ok(cerca.length === 3 && cerca.every((t) => /\d+ km/.test(t)), `18. ${id}: «Cerca de aquí» con 3 lugares y sus km (${cerca.join(' | ').replace(/\s+/g, ' ')})`);
+    await pg.locator(punto ? `.cm-hoja [data-a="mirar"][data-id="${punto}"]` : '.cm-hoja [data-a="mirar"]:not([data-id])').click();
+    try { await pg.waitForSelector('.cm-mira.cm-mira-lista', { timeout: 60000 }); } catch { ok(false, `18. ${n}: se abre la vista 360`); await ctx.close(); continue; }
+    await dormir(1500);
+    const vis = () => pg.evaluate(() => [...document.querySelectorAll('.cm-mira-marca')].filter((e) => getComputedStyle(e).opacity === '1').map((e) => `${e.textContent}@${Math.round(e.getBoundingClientRect().left)}`));
+    const m0 = await vis();
+    ok(m0.length >= 1, `18. ${n}: marcas a la vista (${m0.map((x) => x.split('@')[0]).join(' | ')})`);
+    const png = await captura(pg, `360-${n}`);
+    ok(png.length > 25000, `18. ${n}: el lienzo dibujó la escena (${Math.round(png.length / 1024)} KB)`);
+    ok((await pequenos(pg)).length === 0 && (await pg.evaluate(() => [...document.querySelectorAll('.cm-mira button:not([hidden])')].every((e) => { const r = e.getBoundingClientRect(); return r.width >= 43.5 && r.height >= 43.5; }))), `18. ${n}: botones de ≥ 44 px`);
+    ok(await sinDesborde(pg), `18. ${n}: sin desborde horizontal`);
+    await pg.keyboard.press('ArrowRight'); await dormir(400);
+    ok(JSON.stringify(await vis()) !== JSON.stringify(m0), `18. ${n}: la flecha gira la vista`);
+    if (ancho === 390) {
+      const caja = await pg.locator('.cm-mira-lienzo').boundingBox(), cdp = await ctx.newCDPSession(pg), x = caja.x + caja.width / 2, y = caja.y + caja.height * 0.4;
+      const antes = JSON.stringify(await vis());
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let k = 1; k <= 6; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - k * 20, y }] }); await dormir(30); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await dormir(500);
+      ok(JSON.stringify(await vis()) !== antes, `18. ${n}: deslizar con el dedo gira la vista`);
+      await pg.goBack(); await dormir(600);
+      ok((await pg.locator('.cm-mira').count()) === 0 && (await pg.locator('.cm-hoja-postal').count()) === 1, `18. ${n}: «atrás» cierra la vista 360 y deja la postal`);
+    } else {
+      await pg.keyboard.press('Escape'); await dormir(400);
+      ok((await pg.locator('.cm-mira').count()) === 0 && (await pg.locator('.cm-hoja-postal').count()) === 1, `18. ${n}: Esc cierra la vista 360 y deja la postal`);
+      ok(!(await pg.evaluate(() => !!(history.state && history.state.cmMira))), `18. ${n}: sin pasos de más en el historial`);
+    }
+    await ctx.close();
+  }
+  // con «reducir movimiento»: se abre igual, completa, y el ✕ la cierra
+  const { ctx, pg } = await abrir(390, { hash: '#/camino/cdmx', reducir: true, nombre: '18 reducir' });
+  if (await esperarPostal(pg, 90000)) {
+    await pg.locator('.cm-hoja [data-a="mirar"]:not([data-id])').click();
+    await pg.waitForSelector('.cm-mira.cm-mira-lista', { timeout: 60000 }); await dormir(1200);
+    const a = await pg.evaluate(() => [...document.querySelectorAll('.cm-mira-marca')].map((e) => e.style.transform).join()); await dormir(700);
+    const b2 = await pg.evaluate(() => [...document.querySelectorAll('.cm-mira-marca')].map((e) => e.style.transform).join());
+    ok(a === b2 && a.length > 0, '18. con «reducir movimiento» la vista 360 queda quieta y completa');
+    await captura(pg, '360-reducir-390');
+    await pg.locator('.cm-mira [data-a="mira-cerrar"]').click(); await dormir(400);
+    ok((await pg.locator('.cm-mira').count()) === 0 && (await pg.locator('.cm-hoja-postal').count()) === 1 && !(await pg.evaluate(() => !!(history.state && history.state.cmMira))), '18. el ✕ la cierra sin pasos de más');
+  } else ok(false, '18. postal con reducir movimiento');
+  await ctx.close();
+  // sin WebGL (mapa plano) no hay botón de vista 360, pero sí «Cerca de aquí»
+  const { ctx: c4, pg: p4 } = await abrir(390, { hash: '#/camino/guadalajara', sinGL: true, nombre: '18 plano' });
+  if (await esperarPostal(p4, 90000)) ok((await p4.locator('.cm-hoja [data-a="mirar"]').count()) === 0 && (await p4.locator('.cm-hoja .cm-cerca li').count()) === 3, '18. en el mapa plano no hay vista 360 y sí «Cerca de aquí»');
+  else ok(false, '18. postal en el mapa plano');
+  await c4.close();
+}
+
 await b.close(); srv.close();
 ok(errores.length === 0, 'sin errores de JavaScript ni de consola' + (errores.length ? ': ' + [...new Set(errores)].slice(0, 6).join(' | ') : ''));
 if (avisos.length) console.log(`\n⚠ ${avisos.length} aviso(s) (no fallan)`);

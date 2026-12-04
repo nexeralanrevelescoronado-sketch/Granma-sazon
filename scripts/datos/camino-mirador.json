@@ -1,0 +1,425 @@
+{
+  "fmt": 1,
+  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago).",
+  "paradas": {
+    "baja-california-sur": {
+      "que": {
+        "es": "Aquí se ve la cola de una ballena saliendo del mar. La Laguna San Ignacio forma parte del Santuario de Ballenas de El Vizcaíno, Patrimonio Mundial desde 1993.",
+        "en": "Here you see a whale's tail rising from the sea. San Ignacio Lagoon is part of the El Vizcaíno Whale Sanctuary, a World Heritage site since 1993."
+      }
+    },
+    "baja-california": {
+      "que": {
+        "es": "Una roca con un hueco por donde sube un chorro de agua: La Bufadora, cerca de Ensenada. Con las olas puede lanzar el agua hasta unos 30 metros de alto.",
+        "en": "A rock with a hollow where a jet of water shoots up: La Bufadora, near Ensenada. When waves push in, it can throw water up to about 30 meters high."
+      }
+    },
+    "sonora": {
+      "que": {
+        "es": "Un saguaro con sus brazos en el Desierto de Sonora. Solo crece de forma natural allí y suele vivir más de 150 años.",
+        "en": "A saguaro with its arms in the Sonoran Desert. It grows naturally only there and often lives more than 150 years."
+      }
+    },
+    "chihuahua": {
+      "que": {
+        "es": "Las paredes de una barranca con su río y un trencito. Las Barrancas del Cobre son un sistema de seis barrancas en la Sierra Madre Occidental.",
+        "en": "The walls of a canyon with its river and a little train. The Copper Canyon is a system of six canyons in the Sierra Madre Occidental."
+      }
+    },
+    "sinaloa": {
+      "que": {
+        "es": "Un faro de bandas rojas y blancas sobre su roca. Mazatlán viene del náhuatl y se explica como «lugar de venados».",
+        "en": "A red and white striped lighthouse on its rock. Mazatlán comes from Nahuatl and is explained as «place of deer»."
+      }
+    },
+    "durango": {
+      "que": {
+        "es": "Pinos mecidos por el viento sobre la roca. En Durango se han filmado más de cien películas, y por eso lo llaman «Tierra del Cine».",
+        "en": "Pines swaying in the wind over the rock. More than a hundred movies have been filmed in Durango, so it is called «Land of Cinema»."
+      }
+    },
+    "torreon": {
+      "que": {
+        "es": "El Cristo de las Noas, de unos 22 metros, en el Cerro de las Noas, en Torreón, Coahuila. El cerro lleva el nombre de un cactus de la región, la noa.",
+        "en": "The Cristo de las Noas, about 22 meters tall, on Cerro de las Noas in Torreón, Coahuila. The hill is named after a cactus of the region, the noa."
+      }
+    },
+    "monterrey": {
+      "que": {
+        "es": "El Cerro de la Silla, con sus dos picos, sobre la ciudad. Monterrey se fundó en 1596 y se le conoce como la «Ciudad de las Montañas».",
+        "en": "Cerro de la Silla, with its two peaks, above the city. Monterrey was founded in 1596 and is known as the «City of Mountains»."
+      }
+    },
+    "san-luis-potosi": {
+      "que": {
+        "es": "Una cascada de dos caídas que cae a una poza turquesa. La cascada de Tamul cae 105 metros: es la más alta del estado de San Luis Potosí.",
+        "en": "A two-tier waterfall falling into a turquoise pool. Tamul Falls drops 105 meters: it is the tallest in the state of San Luis Potosí."
+      }
+    },
+    "zacatecas": {
+      "que": {
+        "es": "La catedral de cantera rosa, con sus dos torres. Zacatecas está a más de 2,400 metros de altura y su centro histórico es Patrimonio Mundial desde 1993.",
+        "en": "The pink-stone cathedral with its two towers. Zacatecas sits above 2,400 meters and its historic center has been a World Heritage site since 1993."
+      }
+    },
+    "guadalajara": {
+      "que": {
+        "es": "La Minerva, estatua de bronce en el centro de una glorieta de Guadalajara. Se estrenó el 15 de septiembre de 1957 y hoy es uno de los símbolos de la ciudad.",
+        "en": "La Minerva, a bronze statue in the middle of a roundabout in Guadalajara. It was unveiled on 15 September 1957 and is now one of the symbols of the city."
+      },
+      "puntos": [
+        {
+          "id": "barranca-de-huentitan",
+          "nombre": {
+            "es": "Barranca de Huentitán",
+            "en": "Huentitán Canyon"
+          },
+          "desc": {
+            "es": "Un cañón profundo que talló el Río Grande de Santiago, en el noreste de Guadalajara; sus paredes bajan unos 600 metros de promedio.",
+            "en": "A deep canyon carved by the Río Grande de Santiago on the northeast side of Guadalajara; its walls drop about 600 meters on average."
+          },
+          "escena": "barranca",
+          "lat": 20.71,
+          "lon": -103.27,
+          "fuente": "https://en.wikipedia.org/wiki/Barranca_de_Huentit%C3%A1n"
+        }
+      ]
+    },
+    "michoacan": {
+      "que": {
+        "es": "Un oyamel lleno de mariposas monarca que aletean. Su refugio, en bosques de Michoacán y del Estado de México, es Patrimonio Mundial desde 2008.",
+        "en": "A fir tree full of fluttering monarch butterflies. Their refuge, in forests of Michoacán and the State of Mexico, has been a World Heritage site since 2008."
+      }
+    },
+    "cdmx": {
+      "que": {
+        "es": "El Ángel dorado sobre la columna de la Independencia. La Ciudad de México está a 2 240 metros de altura y se levantó sobre el antiguo lago de Texcoco.",
+        "en": "The golden Angel on the Independence Column. Mexico City sits at 2,240 meters above sea level and was built over the old Lake Texcoco."
+      }
+    },
+    "hidalgo": {
+      "que": {
+        "es": "Prismas de basalto: columnas de piedra con una cascada al lado, en Santa María Regla. Se forman cuando la lava se enfría y se parte en columnas.",
+        "en": "Basalt prisms: stone columns with a waterfall beside them, at Santa María Regla. They form when lava cools and cracks into columns."
+      }
+    },
+    "puebla": {
+      "que": {
+        "es": "El Popocatépetl con su humito y la Iztaccíhuatl dormida. El Centro Histórico de Puebla es Patrimonio Mundial de la UNESCO desde 1987.",
+        "en": "Popocatépetl with its little plume and sleeping Iztaccíhuatl. The Historic Center of Puebla has been a UNESCO World Heritage site since 1987."
+      }
+    },
+    "veracruz": {
+      "que": {
+        "es": "Un velero que se mece junto al muelle de madera. Los arrecifes frente al puerto son parque nacional y, desde 2004, sitio Ramsar: un humedal de importancia internacional.",
+        "en": "A sailboat rocking beside the wooden pier. The reefs off the port are a national park and, since 2004, a Ramsar site: a wetland of international importance."
+      }
+    },
+    "oaxaca": {
+      "que": {
+        "es": "El Árbol del Tule, un ahuehuete cerca de la ciudad de Oaxaca. Tiene uno de los troncos más gruesos del mundo.",
+        "en": "The Tule Tree, a Montezuma cypress near the city of Oaxaca. It has one of the thickest trunks in the world."
+      }
+    },
+    "chiapas": {
+      "que": {
+        "es": "El Cañón del Sumidero, con su río y una lanchita entre las paredes. San Cristóbal de las Casas, la parada, está a unos 2,200 metros de altura.",
+        "en": "Sumidero Canyon, with its river and a little boat between the walls. San Cristóbal de las Casas, the stop, sits about 2,200 meters above sea level."
+      }
+    },
+    "yucatan": {
+      "que": {
+        "es": "Una pirámide escalonada maya con su templo y escaleras. En la península de Yucatán hay miles de cenotes; algunas cuentas llegan a unos 10,000.",
+        "en": "A stepped Maya pyramid with its temple and stairs. The Yucatán Peninsula has thousands of cenotes; some counts reach about 10,000."
+      }
+    },
+    "quintana-roo": {
+      "que": {
+        "es": "La laguna de Bacalar, de muchos tonos de azul, con una palma y un muelle. Tiene estromatolitos, estructuras de piedra hechas por microbios, que existen en muy pocos lugares.",
+        "en": "Bacalar Lagoon, in many shades of blue, with a palm and a pier. It has stromatolites, rock structures made by microbes, found in very few places."
+      }
+    },
+    "loreto": {
+      "que": {
+        "es": "Un islote con palmeras, una palapa y un bote. Loreto fue la primera capital de las Californias; su misión, fundada en 1697, fue el primer asentamiento español de la península.",
+        "en": "A small island with palms, a palapa and a boat. Loreto was the first capital of the Californias; its mission, founded in 1697, was the first Spanish settlement on the peninsula."
+      }
+    },
+    "san-carlos": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. Cerca de San Carlos, la isla San Pedro Nolasco es famosa por los lobos marinos que descansan allí y por sus aguas buenas para el buceo.",
+        "en": "A pier with small boats in a bay. Near San Carlos, San Pedro Nolasco Island is famous for the sea lions that rest there and for its waters good for diving."
+      }
+    },
+    "todos-santos": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Todos Santos tuvo ocho ingenios de caña de azúcar a fines del siglo XIX; el último cerró en 1965.",
+        "en": "Little tile-roofed houses and a church tower. Todos Santos had eight sugarcane mills in the late 19th century; the last one closed in 1965."
+      }
+    },
+    "cabo-san-lucas": {
+      "que": {
+        "es": "Una peña de roca que se alza sobre el paisaje. El Arco de Cabo San Lucas es de granito, tallado por la erosión, justo donde el Pacífico se encuentra con el Mar de Cortés.",
+        "en": "A great rock formation rising above the landscape. The Arch of Cabo San Lucas is granite, carved by erosion, right where the Pacific meets the Sea of Cortez."
+      }
+    },
+    "alamos": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. Álamos se fundó en 1685 y fue un gran centro de minas de plata; con esa riqueza se levantaron sus casonas coloniales.",
+        "en": "A plaza with a dome, arches and colorful houses. Álamos was founded in 1685 and was a great silver mining center; that wealth built its colonial mansions."
+      }
+    },
+    "el-fuerte": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. El Fuerte se llama así porque en 1610 se levantó allí un fuerte para proteger la zona.",
+        "en": "A plaza with a dome, arches and colorful houses. El Fuerte got its name because a fort was built there in 1610 to protect the area."
+      }
+    },
+    "casas-grandes": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. En Paquimé, cerca de Casas Grandes, se hallaron los corrales donde se criaban guacamayas rojas traídas de lejos.",
+        "en": "Little tile-roofed houses and a church tower. At Paquimé, near Casas Grandes, the pens were found where red macaws brought from far away were raised."
+      }
+    },
+    "batopilas": {
+      "que": {
+        "es": "Montañas con pinos. Batopilas fue la segunda ciudad de México con luz eléctrica, después de la Ciudad de México.",
+        "en": "Mountains with pines. Batopilas was the second city in Mexico with electric light, after Mexico City."
+      }
+    },
+    "sombrerete": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. El nombre viene del cerro Sombreretillo, que visto de lado parece un sombrero.",
+        "en": "A plaza with a dome, arches and colorful houses. The name comes from Cerro Sombreretillo, which from the side looks like a hat."
+      }
+    },
+    "cuatro-cienegas": {
+      "que": {
+        "es": "Una poza turquesa entre rocas. En las pozas de Cuatro Ciénegas viven estromatolitos vivos: colonias de bacterias muy antiguas.",
+        "en": "A turquoise pool among rocks. In the pools of Cuatro Ciénegas live living stromatolites: colonies of very ancient bacteria."
+      }
+    },
+    "saltillo": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. A Saltillo se le conoce como «la Atenas del Norte» por su tradición de estudio y de cultura.",
+        "en": "A plaza with a dome, arches and colorful houses. Saltillo is known as «the Athens of the North» for its tradition of study and culture."
+      }
+    },
+    "bustamante": {
+      "que": {
+        "es": "Montañas con pinos. Bustamante es Pueblo Mágico desde 2018 y lo fundaron familias tlaxcaltecas en 1686.",
+        "en": "Mountains with pines. Bustamante has been a Pueblo Mágico since 2018 and was founded by Tlaxcalan families in 1686."
+      }
+    },
+    "tula": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Tula, fundada en 1617, suele considerarse la ciudad más antigua del estado de Tamaulipas.",
+        "en": "Little tile-roofed houses and a church tower. Tula, founded in 1617, is often considered the oldest city in the state of Tamaulipas."
+      }
+    },
+    "linares": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Linares se fundó en 1712 y lleva el nombre del duque de Linares, que entonces era virrey de Nueva España.",
+        "en": "Little tile-roofed houses and a church tower. Linares was founded in 1712 and is named after the Duke of Linares, then viceroy of New Spain."
+      }
+    },
+    "tampico": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. El nombre Tampico viene de una frase huasteca que significa «lugar de nutrias».",
+        "en": "A pier with small boats in a bay. The name Tampico comes from a Huastec phrase meaning «place of otters»."
+      }
+    },
+    "mexcaltitan": {
+      "que": {
+        "es": "Un islote con palmeras, una palapa y un bote. Mexcaltitán es una isla casi redonda de unos 350 metros de ancho.",
+        "en": "A small island with palms, a palapa and a boat. Mexcaltitán is an almost round island about 350 meters wide."
+      }
+    },
+    "puerto-vallarta": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. Los Arcos de Mismaloya, a unos 12 km al sur de Puerto Vallarta, son parque nacional marino desde 1984.",
+        "en": "Palms, waves and a little boat on the beach. Los Arcos de Mismaloya, about 12 km south of Puerto Vallarta, have been a marine national park since 1984."
+      }
+    },
+    "comala": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Las fachadas de Comala se pintan de blanco desde 1961; su centro histórico es zona de monumentos desde 1988.",
+        "en": "Little tile-roofed houses and a church tower. Comala's facades have been painted white since 1961; its historic center has been a monuments zone since 1988."
+      }
+    },
+    "mazamitla": {
+      "que": {
+        "es": "Cabañas de troncos entre pinos, con fogata. Mazamitla está a unos 2 200 metros de altura y a 124 km al sur de Guadalajara.",
+        "en": "Log cabins among pines, with a campfire. Mazamitla sits about 2,200 meters above sea level and 124 km south of Guadalajara."
+      }
+    },
+    "aguascalientes": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. Calvillo, en el estado de Aguascalientes, es conocida como la capital de la guayaba.",
+        "en": "A plaza with a dome, arches and colorful houses. Calvillo, in the state of Aguascalientes, is known as the guava capital."
+      }
+    },
+    "tlalpujahua": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Las esferas de vidrio de Tlalpujahua se empezaron a fabricar en los años sesenta y hoy dan trabajo a miles de personas.",
+        "en": "Little tile-roofed houses and a church tower. The glass ornaments of Tlalpujahua began to be made in the 1960s and now give work to thousands of people."
+      }
+    },
+    "guanajuato": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. Bajo Guanajuato hay unos 9 kilómetros de túneles y calles subterráneas; la más conocida es la calle subterránea Miguel Hidalgo.",
+        "en": "A plaza with a dome, arches and colorful houses. Beneath Guanajuato there are about 9 kilometers of tunnels and underground streets; the best known is the Miguel Hidalgo underground street."
+      }
+    },
+    "real-de-catorce": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Para entrar al pueblo se cruza el túnel Ogarrio, de unos 2,4 kilómetros, por donde pasan los vehículos de un sentido a la vez.",
+        "en": "Little tile-roofed houses and a church tower. To enter the town you cross the Ogarrio tunnel, about 2.4 kilometers long, where vehicles pass one direction at a time."
+      }
+    },
+    "san-miguel-de-allende": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. El centro histórico de San Miguel de Allende y el Santuario de Atotonilco son Patrimonio Mundial de la UNESCO desde 2008.",
+        "en": "A plaza with a dome, arches and colorful houses. The historic center of San Miguel de Allende and the Sanctuary of Atotonilco have been UNESCO World Heritage sites since 2008."
+      }
+    },
+    "valle-de-bravo": {
+      "que": {
+        "es": "Un lago con montañas, pinos y una barquita de vela. En 2009 Valle de Bravo fue sede del Campeonato Mundial de Parapente.",
+        "en": "A lake with mountains, pines and a little sailboat. In 2009 Valle de Bravo hosted the Paragliding World Championship."
+      }
+    },
+    "bernal": {
+      "que": {
+        "es": "Una peña de roca que se alza sobre el paisaje. La Peña de Bernal se alza unos 350 metros sobre el pueblo y es el corazón de un volcán muy antiguo.",
+        "en": "A great rock formation rising above the landscape. The Peña de Bernal rises about 350 meters above the town and is the heart of a very old volcano."
+      }
+    },
+    "xilitla": {
+      "que": {
+        "es": "Selva con un árbol grande, helechos y una cascadita. Xilitla recibe más de 1,500 milímetros de lluvia al año, por eso todo se ve tan verde.",
+        "en": "Jungle with a big tree, ferns and a small waterfall. Xilitla gets more than 1,500 millimeters of rain a year, which is why everything looks so green."
+      }
+    },
+    "tolantongo": {
+      "que": {
+        "es": "Pozas termales en terrazas, con vapor. Las Grutas de Tolantongo están en el municipio de Cardonal, Hidalgo, y tienen cuevas, un río de agua tibia y pozas.",
+        "en": "Hot spring pools in terraces, with steam. The Tolantongo Caves are in the municipality of Cardonal, Hidalgo, and have caves, a warm-water river and pools."
+      }
+    },
+    "cuetzalan": {
+      "que": {
+        "es": "Selva con un árbol grande, helechos y una cascadita. Cuetzalan fue nombrado Pueblo Mágico en 2002 y su radio comunitaria transmite en náhuatl y totonaco.",
+        "en": "Jungle with a big tree, ferns and a small waterfall. Cuetzalan was named a Pueblo Mágico in 2002 and its community radio broadcasts in Nahuatl and Totonac."
+      }
+    },
+    "papantla": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. La danza de los Voladores fue reconocida por la UNESCO en 2009 como patrimonio cultural inmaterial.",
+        "en": "Little tile-roofed houses and a church tower. The Voladores dance was recognized by UNESCO in 2009 as intangible cultural heritage."
+      }
+    },
+    "coatepec": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Coatepec es conocido como la Capital del Café y de las Orquídeas, y su centro está a unos 1,200 metros de altura.",
+        "en": "Little tile-roofed houses and a church tower. Coatepec is known as the Capital of Coffee and Orchids, and its center sits about 1,200 meters above sea level."
+      }
+    },
+    "tlacotalpan": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. Tlacotalpan es Patrimonio Mundial de la UNESCO desde 1998, y Papaloapan significa «río de las mariposas» en náhuatl.",
+        "en": "A plaza with a dome, arches and colorful houses. Tlacotalpan has been a UNESCO World Heritage site since 1998, and Papaloapan means «river of butterflies» in Nahuatl."
+      }
+    },
+    "catemaco": {
+      "que": {
+        "es": "Un lago con montañas, pinos y una barquita de vela. El lago de Catemaco se formó cuando la lava del volcán San Martín Tuxtla tapó su orilla norte; mide unos 72 km².",
+        "en": "A lake with mountains, pines and a little sailboat. Lake Catemaco formed when lava from San Martín Tuxtla volcano blocked its northern shore; it covers about 72 km²."
+      }
+    },
+    "villahermosa": {
+      "que": {
+        "es": "Selva con un árbol grande, helechos y una cascadita. Villahermosa nació a orillas del río Grijalva y en 1598 recibió el título de Villa Hermosa de San Juan Bautista.",
+        "en": "Jungle with a big tree, ferns and a small waterfall. Villahermosa was born on the banks of the Grijalva River and in 1598 received the title of Villa Hermosa de San Juan Bautista."
+      }
+    },
+    "zihuatanejo": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. A la playa Las Gatas se llega fácil en lancha desde el muelle de Zihuatanejo, y su arrecife ayuda a calmar el oleaje.",
+        "en": "Palms, waves and a little boat on the beach. Las Gatas beach is an easy boat ride from Zihuatanejo's pier, and its reef helps calm the waves."
+      }
+    },
+    "acapulco": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. En La Quebrada, en Acapulco, hay una tradición de clavadistas que se lanzan desde los acantilados desde la década de 1930.",
+        "en": "A pier with small boats in a bay. At La Quebrada in Acapulco there is a tradition of divers who leap from the cliffs since the 1930s."
+      }
+    },
+    "taxco": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. El nombre Taxco viene, muy probablemente, del náhuatl Tlachco, que significa «lugar del juego de pelota».",
+        "en": "Little tile-roofed houses and a church tower. The name Taxco most likely comes from the Nahuatl Tlachco, meaning «place of the ball game»."
+      }
+    },
+    "puerto-escondido": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. A la ola de la playa Zicatela le dicen «Pipeline mexicano» por su parecido con una famosa ola de Hawái.",
+        "en": "Palms, waves and a little boat on the beach. The wave at Zicatela beach is called the «Mexican Pipeline» for its resemblance to a famous Hawaiian wave."
+      }
+    },
+    "huatulco": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. La zona de Huatulco tiene nueve bahías y 36 playas de arena blanca a lo largo de la costa de Oaxaca.",
+        "en": "A pier with small boats in a bay. The Huatulco area has nine bays and 36 white-sand beaches along the coast of Oaxaca."
+      }
+    },
+    "palenque": {
+      "que": {
+        "es": "Selva con un árbol grande, helechos y una cascadita. El nombre maya antiguo de Palenque, Lakamha', se traduce como «agua grande», quizá por las cascadas del río Otulum.",
+        "en": "Jungle with a big tree, ferns and a small waterfall. Palenque's ancient Maya name, Lakamha', translates as «big water», perhaps for the waterfalls of the Otulum River."
+      }
+    },
+    "campeche": {
+      "que": {
+        "es": "Una plaza con cúpula, arcos y casitas de colores. Las murallas de Campeche se construyeron entre 1686 y 1704, y la Unesco la declaró Patrimonio Mundial en 1999.",
+        "en": "A plaza with a dome, arches and colorful houses. The walls of Campeche were built between 1686 and 1704, and UNESCO declared the city a World Heritage site in 1999."
+      }
+    },
+    "celestun": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. La Reserva de la Biosfera Ría Celestún es el refugio de invierno de enormes bandadas de flamencos.",
+        "en": "A pier with small boats in a bay. The Ría Celestún Biosphere Reserve is the winter refuge of huge flocks of flamingos."
+      }
+    },
+    "izamal": {
+      "que": {
+        "es": "Casitas de teja y la torre de una iglesia. Izamal es la «Ciudad Amarilla»: la mayoría de sus edificios son amarillos y desde 2002 es Pueblo Mágico.",
+        "en": "Little tile-roofed houses and a church tower. Izamal is the «Yellow City»: most of its buildings are yellow and it has been a Pueblo Mágico since 2002."
+      }
+    },
+    "valladolid": {
+      "que": {
+        "es": "Una poza turquesa entre rocas. El convento de San Bernardino de Siena, en Valladolid, se construyó entre 1552 y 1560.",
+        "en": "A turquoise pool among rocks. The San Bernardino de Siena convent in Valladolid was built between 1552 and 1560."
+      }
+    },
+    "tulum": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. Tulum es una palabra maya que significa cerca, muro o zanja; la ciudad maya está sobre un acantilado frente al Caribe.",
+        "en": "Palms, waves and a little boat on the beach. Tulum is a Maya word meaning fence, wall or trench; the Maya city sits on a cliff facing the Caribbean."
+      }
+    },
+    "cozumel": {
+      "que": {
+        "es": "Un islote con palmeras, una palapa y un bote. Cozumel es la isla habitada más grande de México y queda a unos 19 kilómetros de la costa de la península de Yucatán.",
+        "en": "A small island with palms, a palapa and a boat. Cozumel is Mexico's largest permanently inhabited island, about 19 kilometers off the coast of the Yucatán Peninsula."
+      }
+    },
+    "cancun": {
+      "que": {
+        "es": "Playa de la zona hotelera, una franja de unos 22 km en forma de 7 entre el mar Caribe y la laguna Nichupté. Cancún viene del maya y suele traducirse «nido de serpientes».",
+        "en": "A beach of the hotel zone, a strip about 22 km long shaped like a 7, between the Caribbean Sea and Nichupté Lagoon. Cancún comes from Maya and is often translated «nest of snakes»."
+      }
+    }
+  }
+}

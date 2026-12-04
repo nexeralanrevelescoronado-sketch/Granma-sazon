@@ -109,6 +109,29 @@ function leerContenido(dir, ctx, excluir) {
   return { contenido, errores, avisos };
 }
 
+export const ESCENAS_MIRADOR = ['lugar', 'playa', 'barranca', 'cascada', 'mirador'];
+/** Valida scripts/datos/camino-mirador.json (lo que se ve en la vista 360 de cada parada y sus vistas extra con coordenada verificada). */
+export function validarMirador(m, ids) {
+  const e = [], txt = (o, max) => o && typeof o.es === 'string' && typeof o.en === 'string' && o.es.trim() && o.en.trim() && o.es.length <= max && o.en.length <= max;
+  if (!m || typeof m.paradas !== 'object') return ['camino-mirador.json: falta «paradas»'];
+  const vistos = new Set();
+  for (const [id, v] of Object.entries(m.paradas)) {
+    if (!ids.includes(id)) e.push(`mirador: parada desconocida «${id}»`);
+    if (!txt(v.que, 220)) e.push(`mirador ${id}: «que» necesita es y en (≤ 220)`);
+    for (const q of v.puntos || []) {
+      const d = `mirador ${id}/${q.id}`;
+      if (!/^[a-z0-9-]{3,40}$/.test(q.id || '') || vistos.has(q.id) || ids.includes(q.id)) e.push(`${d}: id inválido o repetido`);
+      vistos.add(q.id);
+      if (!txt(q.nombre, 60) || !txt(q.desc, 220)) e.push(`${d}: nombre (≤ 60) y desc (≤ 220) en es y en`);
+      if (!ESCENAS_MIRADOR.includes(q.escena)) e.push(`${d}: escena «${q.escena}» no existe`);
+      if (!(q.lat >= 14 && q.lat <= 33 && q.lon >= -118 && q.lon <= -86)) e.push(`${d}: coordenada fuera de México`);
+      if (!/^https:\/\//.test(q.fuente || '')) e.push(`${d}: falta la fuente (https) de la coordenada`);
+    }
+  }
+  for (const id of ids) if (!m.paradas[id]) e.push(`mirador: falta «que» de ${id}`);
+  return e;
+}
+
 /** Une base.json (la ruta de 20 paradas) y, si existen, los destinos de scripts/datos/camino-destinos/ con todo su contenido, y devuelve el objeto de data/camino.json (o lanza con los errores).
  *  fmt 1 = solo la ruta; fmt 2 = ruta + destinos (con zona, intereses, nivel y los catálogos de intereses y zonas). */
 export function armarCamino(dir = join(R, 'scripts/datos/camino'), dirDestinos = join(R, 'scripts/datos/camino-destinos')) {
@@ -125,8 +148,13 @@ export function armarCamino(dir = join(R, 'scripts/datos/camino'), dirDestinos =
     const repetidos = catalogo.paradas.filter((d) => ctx.base.paradas.some((b) => b.id === d.id)).map((d) => d.id);
     if (repetidos.length) errores.push(`destinos con id de la ruta: ${repetidos.join(', ')}`);
   }
+  const ids = ctx.base.paradas.map((b) => b.id).concat(catalogo ? catalogo.paradas.map((d) => d.id) : []);
+  const archivoMirador = join(R, 'scripts/datos/camino-mirador.json');
+  const mirador = existsSync(archivoMirador) ? JSON.parse(readFileSync(archivoMirador, 'utf8')) : null;
+  if (mirador) errores = errores.concat(validarMirador(mirador, ids));
   if (errores.length) { const x = new Error('Contenido del camino con errores:\n  ' + errores.join('\n  ')); x.errores = errores; throw x; }
-  const unir = (b, c, extra) => ({ ...b, ...extra, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar });
+  const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
+  const unir = (b, c, extra) => ({ ...b, ...extra, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar, ...vista(b.id) });
   const principales = catalogo?.principales || {};
   const paradas = ctx.base.paradas.map((b) => unir(b, ruta.contenido.find((x) => x.id === b.id), { nivel: 'ruta', ...(principales[b.id] ? { zona: principales[b.id].zona, intereses: principales[b.id].intereses } : {}) }))
     .concat(hayDestinos ? catalogo.paradas.map((d) => unir(d, dest.contenido.find((x) => x.id === d.id), { nivel: 'destino' })) : []);

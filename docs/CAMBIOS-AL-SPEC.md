@@ -576,3 +576,9 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Voz:** los capítulos 31 a 45 se leen con la voz del dispositivo. No se tocó el guion del Abuelo, los PDF de grabación ni `data/frases-granma.json` (por eso esos scripts filtran la Historia 1 a `id <= 6`). Si se graban, se quita el filtro y se regenera el guion.
 - **Palabras repetidas:** estos capítulos son de refuerzo y repiten algunas palabras de la Historia 2 y 3 (p. ej. «quiet», «leaf»). Las pruebas de esas historias comparan solo contra los 6 primeros de la Historia 1.
 - Prueba en navegador real: `scripts/qa-historia1.mjs` (390 y 1280 px: 21 capítulos, desbloqueo del 6 al 31, lección, pruebas, cierre con Constancia, Historia 2 igual).
+
+## Montañas de verdad, sin pirámides (dic 2026)
+- **Pedido del dueño:** en el juego siempre montañas, nunca pirámides. Los cerros del horizonte, el cerro y el volcán del mapa, las montañas de los emblemas (lago, sierra, Iztaccíhuatl, Cerro de la Silla) y las piedras sueltas eran conos o diamantes de pocas caras.
+- **Nuevo `montana(radio, alto, color, {semilla, nieve, lados, anillos})` en `js/camino/mallas.js`:** laderas cóncavas (empinadas arriba, suaves abajo), contorno con lomos y barrancas, cumbre un poco descentrada, color que aclara con la altura y nieve opcional; determinista por semilla y de 15 a 100 caras. Probada en `test/camino-mallas.test.mjs`.
+- **Se mantiene:** la pirámide escalonada de Mérida (emblema `piramide()`) es el monumento real de ese lugar, no relieve.
+- **Cristo de las Noas:** conserva sus montañas de fondo (ahora de verdad). La historia ampliada del Cristo no se agregó: Milenio y Posta no abren desde esta sesión y Wikipedia da fechas que chocan con 1983; queda pendiente de una fuente que se pueda leer.

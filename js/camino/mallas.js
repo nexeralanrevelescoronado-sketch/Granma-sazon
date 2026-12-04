@@ -175,6 +175,60 @@ export function caja(ancho, alto, fondo, c, opc = {}) {
   return armar(L, F, R, col, !!(opc && opc.suave));
 }
 
+/**
+ * Montaña de verdad (no pirámide): laderas cóncavas que suben a una cumbre, contorno irregular con lomos y barrancas, cumbre un poco
+ * descentrada y color que aclara con la altura (opc.nieve = fracción de altura desde donde hay nieve). Determinista (opc.semilla).
+ * Base en y = 0, radio `radio` (medio), cumbre en `alto`. Pocas caras: opc.lados (12) × opc.anillos (4).
+ */
+export function montana(radio, alto, c, opc = {}) {
+  const r0 = dim(radio, 0.5), h = dim(alto, 1), col = aRGB(c);
+  const n = ent(opc.lados, 5, 64, 12), R = ent(opc.anillos, 2, 12, 4);
+  if (r0 === 0 || h === 0) return vacia();
+  let z = (Number.isFinite(opc.semilla) ? Math.floor(opc.semilla) : 1) >>> 0 || 1;
+  const rnd = () => { z = (z + 0x6D2B79F5) >>> 0; let t = z; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const f1 = rnd() * TAU, f2 = rnd() * TAU, f3 = rnd() * TAU;
+  const nieve = Number.isFinite(opc.nieve) ? lim01(opc.nieve) : 2;           // 2 = sin nieve
+  const blanco = [0.95, 0.96, 0.98], base = col, alta = color.aclarar(col, 0.16), baja = color.oscurecer(col, 0.12);
+  const pos = [], idx = [], cols = [];
+  const cx = (rnd() - 0.5) * r0 * 0.22, cz = (rnd() - 0.5) * r0 * 0.22;       // la cumbre no queda justo al centro
+  const lomo = (a) => 1 + 0.2 * Math.sin(2 * a + f1) + 0.14 * Math.sin(3 * a + f2) + 0.08 * Math.sin(5 * a + f3);
+  for (let j = 0; j < R; j++) {
+    const t = j / R, s = 1 - t;
+    const y0 = h * (1 - Math.pow(s, 0.78));                                    // cóncava: empinada arriba, suave abajo
+    for (let k = 0; k < n; k++) {
+      const a = (TAU * k) / n, jit = 1 + (rnd() - 0.5) * 0.16 * (j ? 1 : 0.5);
+      const rr = r0 * s * lomo(a) * jit;
+      const y = y0 * (1 + (rnd() - 0.5) * 0.1 * (j ? 1 : 0)) * (j ? 1 : 0);
+      pos.push(cx * t + rr * Math.cos(a), y, cz * t + rr * Math.sin(a));
+      const f = y0 / h;
+      let q = f < 0.45 ? color.mezclar(baja, base, f / 0.45) : color.mezclar(base, alta, (f - 0.45) / 0.55);
+      if (f >= nieve) q = color.mezclar(q, blanco, lim01((f - nieve) / 0.1 + 0.55));
+      cols.push(q[0], q[1], q[2]);
+    }
+  }
+  const cima = pos.length / 3; pos.push(cx, h, cz);
+  { const q = nieve < 1.5 ? blanco : alta; cols.push(q[0], q[1], q[2]); }
+  const v = (j, k) => j * n + (k % n);
+  for (let j = 0; j < R - 1; j++) for (let k = 0; k < n; k++) {
+    const a = v(j, k), b = v(j, k + 1), d = v(j + 1, k + 1), e = v(j + 1, k);
+    idx.push(a, d, b, a, e, d);                                                // hacia afuera (antihorario visto desde afuera)
+  }
+  for (let k = 0; k < n; k++) idx.push(v(R - 1, k), cima, v(R - 1, k + 1));
+  const N = pos.length / 3, nor = new Float32Array(N * 3);
+  for (let i = 0; i < idx.length; i += 3) {
+    const A = idx[i] * 3, B = idx[i + 1] * 3, C = idx[i + 2] * 3;
+    const ux = pos[B] - pos[A], uy = pos[B + 1] - pos[A + 1], uz = pos[B + 2] - pos[A + 2];
+    const wx = pos[C] - pos[A], wy = pos[C + 1] - pos[A + 1], wz = pos[C + 2] - pos[A + 2];
+    const nx = uy * wz - uz * wy, ny = uz * wx - ux * wz, nz = ux * wy - uy * wx;
+    for (const q of [A, B, C]) { nor[q] += nx; nor[q + 1] += ny; nor[q + 2] += nz; }
+  }
+  for (let i = 0; i < N; i++) {
+    const l = Math.hypot(nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]);
+    if (l > 1e-9) { nor[3 * i] /= l; nor[3 * i + 1] /= l; nor[3 * i + 2] /= l; } else { nor[3 * i] = 0; nor[3 * i + 1] = 1; nor[3 * i + 2] = 0; }
+  }
+  return { pos: new Float32Array(pos), nor, col: new Float32Array(cols), idx: N <= 65535 ? new Uint16Array(idx) : new Uint32Array(idx) };
+}
+
 /** Cilindro de radioAbajo (en y = 0) a radioArriba (en y = alto); con radioArriba = 0 es un cono. Tapas planas. */
 export function cilindro(radioArriba, radioAbajo, alto, lados, c, opc = {}) {
   const ra = dim(radioArriba, 0.5), rb = dim(radioAbajo, 0.5), h = dim(alto, 1), n = ent(lados, 3, 256, 8), col = aRGB(c);

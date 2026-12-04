@@ -6,7 +6,7 @@
 // Convenciones: metros; +y arriba, norte = −z, este = +x (como el resto del camino). Un RUMBO es en grados desde el norte, hacia el
 // este (0 = N, 90 = E). Todo lo que se arma aquí es puro (sin DOM ni WebGL) y se prueba en Node; lo dibuja `mirador-vista.js`.
 import { m4 } from './mates.js';
-import { color, cilindro, esfera, caja, prisma, unir, transformar } from './mallas.js';
+import { color, cilindro, esfera, caja, prisma, unir, transformar, montana } from './mallas.js';
 import { emblemaDe } from './emblemas.js';
 import { monumento, MONUMENTO_DE } from './monumentos.js';
 import { cercanos } from './distancias.js';
@@ -126,9 +126,8 @@ function cerros(bioma, rnd, salta) {
     if (salta(g)) continue;
     const r = R_HORIZONTE + rnd() * 160, h = alto[0] + rnd() * (alto[1] - alto[0]), w = h * (1.6 + rnd() * 1.6);
     const [x, z] = haciaRumbo(g, r);
-    piezas.push(bioma === 'desierto' && rnd() < 0.5
-      ? pon(cilindro(w * 0.38, w * 0.5, h * 0.6, 7, tono[i % 2]), x, -2, z, { ry: rnd() * 3 })
-      : pon(cilindro(0, w * 0.5, h, 7, tono[i % 2]), x, -2, z, { ry: rnd() * 3 }));
+    // montañas con laderas y contorno irregular (nunca conos ni pirámides); la sierra lleva nieve en lo más alto
+    piezas.push(pon(montana(w * 0.5, h, tono[i % 2], { semilla: i * 7 + 3, lados: 12, anillos: 4, nieve: bioma === 'sierra' && h > 190 ? 0.84 : 2 }), x, -2, z, { ry: rnd() * 3 }));
   }
   return piezas.length ? unir(piezas) : null;
 }

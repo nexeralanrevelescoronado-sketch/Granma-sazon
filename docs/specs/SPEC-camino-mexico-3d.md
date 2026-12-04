@@ -363,7 +363,7 @@ Es **ilustración dibujada con código** (no foto, no video, no «en vivo»); lo
 Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 
 **Qué se ve** (`js/camino/mirador.js`, puro y probado en Node; lo dibuja `js/camino/mirador-vista.js` con su propio lienzo y el mapa en pausa):
-- Suelo del color del estado y vegetación de su bioma (`infoEstado`: altiplano, costa, desierto, selva, sierra); cerros en el horizonte (menos en la cascada, la Minerva y el Ángel: ahí el monumento se recorta contra el cielo y el sol; se apaga con `sinCerros` del monumento).
+- Suelo del color del estado y vegetación de su bioma (`infoEstado`: altiplano, costa, desierto, selva, sierra); montañas en el horizonte (`montana()` de `mallas.js`: laderas cóncavas, contorno irregular, cumbre descentrada y nieve en la sierra alta; nunca conos ni pirámides; menos en la cascada, la Minerva y el Ángel: ahí el monumento se recorta contra el cielo y el sol; se apaga con `sinCerros` del monumento).
 - El **mar del lado donde de verdad está la costa**: se lee de la máscara real del mapa (`terreno.tierra`) en 32 rumbos hasta 24 km.
 - Lo principal al frente: un **monumento a escala de persona** (`js/camino/monumentos.js`: la Minerva en Guadalajara, el Ángel de la
   Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno, **de frente a quien los ve**:

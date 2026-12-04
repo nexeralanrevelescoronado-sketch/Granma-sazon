@@ -134,17 +134,21 @@ for (const ancho of [390, 1280]) {
     ok(/dibuj/i.test(await textoHoja(pg)) && /aproximad/i.test(await textoHoja(pg)), '3. la ayuda dice que el mapa es un dibujo y qué es aproximado');
     await ctx.close();
   }
-  // 4. A medio camino (Hechos, en el mar) y un libro sin ficha todavía
+  // 4. A medio camino (Hechos, en el mar) y un libro de la segunda etapa de fichas
   {
     const { ctx, pg } = await abrir(ancho, { av: avance(1044), nombre: `4-${ancho}` });
     ok(/Hechos 27/.test(await pg.locator('.ec-hoy').innerText()), '4. con 1 044 capítulos leídos toca Hechos 27');
     ok(/88 %/.test(await pg.locator('.ec-estado').innerText()), '4. la barra dice 88 % del camino');
     await captura(pg, `mar-${ancho}`);
     await ctx.close();
-    const o = await abrir(ancho, { av: avance(50 + 40), nombre: `4b-${ancho}` });   // Levítico: todavía sin ficha
-    await o.pg.click('[data-a="estudio"]'); await o.pg.waitForSelector('.ec-hoja-estudio');
+    const o = await abrir(ancho, { av: avance(50 + 40), nombre: `4b-${ancho}` });   // Levítico: su ficha llegó en la segunda etapa
+    await o.pg.click('[data-a="estudio"]'); await o.pg.waitForSelector('.ec-hoja-estudio .ec-cadena', { timeout: 10000 });
     const t = await textoHoja(o.pg);
-    ok(/Levítico/.test(t) && /siguiente etapa/.test(t) && /Se abre en/.test(t) && /hoy: /.test(t), '4. un libro sin ficha dice dónde se abre y avisa que la ficha llega después');
+    ok(/Levítico/.test(t) && /Se abre en/.test(t) && /hoy: /.test(t) && !/siguiente etapa/.test(t), '4. Levítico dice dónde se abre y ya trae su ficha');
+    ok(/Contexto/.test(t) && /Tradición y cultura/.test(t) && /Todo apunta a Jesús/.test(t) && /salieron de internet y de una IA/.test(t), '4. la ficha de Levítico está completa y lleva el aviso');
+    ok(await o.pg.locator('.ec-hoja-estudio .ec-cadena').count() === 3 && await o.pg.locator('.ec-hoja-estudio .ec-cita mark').count() >= 6, '4. sus 3 palabras se resaltan en el versículo, en RV1909 y en KJV');
+    ok((await pequenos(o.pg)).length === 0 && await sinDesborde(o.pg), '4. ficha de Levítico: botones de ≥ 44 px y sin desborde');
+    await captura(o.pg, `estudio-lev-${ancho}`);
     await o.ctx.close();
   }
   // 5. Sin WebGL: lista de respaldo

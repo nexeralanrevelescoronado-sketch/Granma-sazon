@@ -104,12 +104,15 @@ test('datos: lugares conocidos caen donde deben (coordenadas reales)', () => {
 test('fichas: completas en los dos idiomas, con el aviso de IA, y cada palabra está en el versículo que cita', () => {
   assert.equal(DATOS.aviso.es, AVISO.es); assert.match(DATOS.aviso.es, /internet y de una IA/); assert.match(DATOS.aviso.en, /from the internet and from an AI/);
   const fichas = Object.entries(DATOS.fichas);
-  assert.ok(fichas.length >= 13, `${fichas.length} fichas`);
+  assert.equal(fichas.length, 66, `${fichas.length} fichas: cada libro de la Biblia tiene la suya`);
+  assert.deepEqual(fichas.map(([l]) => l).sort(), DATOS.libros.map((l) => l.libro).sort(), 'las fichas son las de los 66 libros del camino');
   const texto = (v, libro) => J(`data/biblia/${v}/${libro}.json`).c;
   const norm = (s) => ` ${String(s).toLowerCase().replace(/[¡!¿?.,;:«»"“”'’()\[\]—–-]/g, ' ').replace(/\s+/g, ' ').trim()} `;
   for (const [libro, f] of fichas) {
     assert.ok(f.titulo.es && f.titulo.en && f.contexto.es && f.contexto.en && f.cristo.texto.es && f.cristo.texto.en, `${libro}: bilingüe`);
     assert.ok(f.cultura.length >= 2 && f.palabras.length >= 2 && f.cristo.refs.length >= 1, `${libro}: secciones completas`);
+    assert.match(f.cristo.texto.es, /Jesús|Cristo/, `${libro}: «Todo apunta a Jesús» lo nombra`); assert.match(f.cristo.texto.en, /Jesus|Christ/, `${libro}: names Jesus`);
+    assert.equal(f.pasaje.libro, libro, `${libro}: el pasaje es del propio libro`);
     for (const p of f.palabras) {
       const { libro: lb, cap, v } = p.ref;
       assert.ok(norm(texto('rv1909', lb)[cap - 1][v - 1]).includes(norm(p.es)), `${libro}: «${p.es}» en RV1909 ${lb} ${cap}:${v}`);
@@ -117,11 +120,20 @@ test('fichas: completas en los dos idiomas, con el aviso de IA, y cada palabra e
       for (const e of p.cadena) assert.ok(['he', 'arc', 'gr'].includes(e.idioma) && e.palabra && e.trans && e.sentido.es && e.sentido.en, `${libro}: eslabón de «${p.es}»`);
       // el hebreo y el arameo van en su escritura; el griego, en la suya
       for (const e of p.cadena) assert.match(e.palabra, e.idioma === 'gr' ? /[Ͱ-Ͽἀ-῿]/ : /[֐-׿]/, `${libro}: «${e.palabra}» en su alfabeto`);
+      // la cadena empieza en el idioma en que se escribió el libro, o en el hebreo que hay detrás, y el hebreo va sin puntos
+      const nt = DATOS.libros.findIndex((l) => l.libro === libro) >= 39;
+      assert.ok(nt ? p.cadena.at(-1).idioma === 'gr' : ['he', 'arc'].includes(p.cadena[0].idioma), `${libro}: orden de la cadena de «${p.es}»`);
+      for (const e of p.cadena) assert.doesNotMatch(e.palabra, /[\u0591-\u05C7]/, `${libro}: «${e.palabra}» sin puntos vocálicos`);
     }
   }
   // nada de versiones con derechos, ni texto de más
   const todo = JSON.stringify(DATOS.fichas);
-  assert.doesNotMatch(todo, /\bNTV\b|\bNLT\b|Nueva Traducción Viviente|New Living/);
+  assert.doesNotMatch(todo, /\bNTV\b|\bNLT\b|\bNVI\b|\bNIV\b|Nueva Traducción Viviente|New Living|Reina-Valera 1960/);
+  // las excepciones del comprobador de idiomas originales (scripts/verificar-originales.mjs) señalan palabras que existen
+  for (const k of Object.keys(J('scripts/datos/escrituras/originales-revisados.json'))) {
+    const [libro, es, palabra] = k.split('|'); const p = (DATOS.fichas[libro] || { palabras: [] }).palabras.find((x) => x.es === es);
+    assert.ok(p && p.cadena.some((e) => e.palabra === palabra), `originales-revisados.json: «${k}» no corresponde a ninguna palabra`);
+  }
 });
 
 test('validador: rechaza una palabra que no está en el versículo, una referencia que no existe y una ficha a medias', () => {

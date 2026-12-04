@@ -384,7 +384,7 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 **Contenido.** `scripts/datos/camino-mirador.json` trae para cada parada `que` (qué se ve y un dato, ≤ 220 caracteres, español e
 inglés) y sus `puntos`. Lo valida `validarMirador` (`scripts/validar-camino.mjs`) dentro de `armarCamino`: toda parada lleva `que`,
 cada punto trae escena conocida, coordenada dentro de México y `fuente` https (la fuente no se copia a `data/camino.json`).
-Lo que no se pudo verificar **no se agrega**: no se pone el año del Cristo de las Noas porque las fuentes no coinciden, y una coordenada
+Lo que no se pudo verificar **no se agrega**: del Cristo de las Noas solo va el año de su inauguración (1983, en que coinciden las fuentes); el inicio de la obra (1966, 1973 o 1983 según la fuente) y los nombres de quienes la impulsaron no se ponen hasta comprobarlos. Una coordenada
 «aproximada» (por ejemplo la de una respuesta de IA) se contrasta con una fuente real antes de usarse.
 
 **Km.** «Cerca de aquí» en la postal (3 lugares: «a ~210 km al suroeste») y los letreros de la vista 360 dicen km **en línea recta**,

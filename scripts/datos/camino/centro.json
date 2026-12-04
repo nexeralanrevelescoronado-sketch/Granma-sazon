@@ -127,8 +127,8 @@
         "nombre": { "es": "Cascada de Huaxtla", "en": "Huaxtla Waterfall" },
         "tipo": "cascada",
         "desc": {
-          "es": "Una cascada en Zapopan, al norte de la ciudad; se visita con entrada y se llega por el Camino a Huaxtla.",
-          "en": "A waterfall in Zapopan, north of the city; you pay to enter, and you get there along the Camino a Huaxtla."
+          "es": "Cascada en Zapopan; se visita con entrada de $100. El costo puede variar sin previo aviso, según los propietarios.",
+          "en": "A waterfall in Zapopan; you pay to enter, $100. The price may change without notice, set by the owners."
         },
         "emoji": "💧",
         "entrada": true

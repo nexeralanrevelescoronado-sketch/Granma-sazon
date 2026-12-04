@@ -72,6 +72,7 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
     }
     if (Array.isArray(p.palabras) && p.palabras.filter((x) => x.alcance === 'local' || x.alcance === 'regional').length < 2) a('palabras: lo ideal es que al menos 2 sean propias de la región (alcance local o regional)');
     // visitar
+    let sinCoord = 0;
     if (!Array.isArray(p.visitar) || p.visitar.length < 3 || p.visitar.length > 4) e('visitar: 3 lugares NATURALES (cascada, barranca, playa, bosque, laguna, volcán…) en este estado o muy cerca (4 solo si el dueño pidió sumar uno)');
     else for (const [i, v] of p.visitar.entries()) {
       const w = `visitar[${i}]`;
@@ -81,7 +82,8 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
       if (!TIPOS.includes(v.tipo)) e(`${w}.tipo: uno de ${TIPOS.join(', ')}`);
       if (faltaTexto(v, 'emoji', 8, 1)) e(`${w}.emoji: uno`);
       // coordenada confirmada en Google (Places): de ahí salen los km en línea recta de la tarjeta; ni lejos de México ni a más de 450 km de la ciudad de la parada
-      if (!(Number.isFinite(v.lat) && Number.isFinite(v.lon) && v.lat >= 14 && v.lat <= 33 && v.lon >= -118 && v.lon <= -86)) e(`${w}: faltan «lat» y «lon» (coordenada real del lugar, dentro de México)`);
+      if (v.lat === undefined && v.lon === undefined) sinCoord++;      // los destinos se van completando: sin coordenada la tarjeta no muestra km (solo avisa)
+      else if (!(Number.isFinite(v.lat) && Number.isFinite(v.lon) && v.lat >= 14 && v.lat <= 33 && v.lon >= -118 && v.lon <= -86)) e(`${w}: «lat» y «lon» deben ir juntas y ser una coordenada real dentro de México`);
       else if (Number.isFinite(base.lat) && Number.isFinite(base.lon)) {
         const R = Math.PI / 180, dl = (v.lon - base.lon) * R, f1 = base.lat * R, f2 = v.lat * R, h = Math.sin((f2 - f1) / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2;
         if (2 * 6371 * Math.asin(Math.sqrt(h)) > 450) e(`${w}: la coordenada queda a más de 450 km de ${base.ciudad}; revísala`);
@@ -92,6 +94,7 @@ export function validarParadas(paradas, ctx = cargarContexto()) {
       if (cobra && v.entrada !== true) e(`${w}: el texto dice que cobra entrada; falta "entrada": true`);
       if (v.entrada === true && !cobra) e(`${w}: lleva "entrada": true pero el texto no lo dice (en es: «se visita con entrada»; en en: «you pay to enter»)`);
     }
+    if (sinCoord) a(`visitar: ${sinCoord} lugar(es) sin coordenada todavía (no muestran km)`);
     // palabras que no van (en todo el texto de la parada)
     const todo = norm(textoDe(p));
     const busca = (lista, motivo, exentos = []) => { for (const w of lista) { let t = todo; for (const x of exentos) t = t.split(x).join(' '); if (new RegExp(`(^|[^a-z])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`).test(t)) e(`${motivo}: «${w}»`); } };

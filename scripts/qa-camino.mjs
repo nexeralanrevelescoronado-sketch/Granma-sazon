@@ -250,11 +250,21 @@ for (const ancho of [390, 1280]) {
   await ctx.close();
 }
 
-console.log('\n— 8) Entrada desde Regiones y desde #/camino/<id>');
+console.log('\n— 8) Entrada desde el inicio, Recetas y Regiones, y desde #/camino/<id>');
 {
   const c = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), p = await c.newPage();
   p.on('pageerror', (e) => errores.push('8 pageerror: ' + e.message)); await p.addInitScript(INIT);
   await p.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  // el inicio es donde la gente busca el mapa: la tarjeta tiene que estar ahí, visible y tocable, y llevar al camino
+  await p.goto(B + '#/'); await p.waitForSelector('#cta');
+  const enInicio = p.locator('main a[data-entrada-camino]');
+  ok(await enInicio.count() === 1 && await enInicio.isVisible(), '8. el inicio tiene la tarjeta «El camino por México»');
+  const cajaI = await enInicio.boundingBox(); ok(cajaI && cajaI.height >= 44 && cajaI.width >= 300, `8. la tarjeta del inicio es grande y tocable (${cajaI?.width.toFixed(0)}×${cajaI?.height.toFixed(0)} px)`);
+  ok(await p.evaluate(() => { const a = document.querySelector('main a[data-entrada-camino]'), r = document.querySelector('#h-regiones'); return !!a && !!r && (a.compareDocumentPosition(r) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0; }), '8. en el inicio va antes de «Recetas por región»');
+  ok(await sinDesborde(p), '8. el inicio sigue sin desborde horizontal');
+  await enInicio.scrollIntoViewIfNeeded(); await captura(p, 'inicio-entrada-390');
+  await enInicio.click(); await p.waitForSelector('.cm-hud', { timeout: 60000 }); ok(/#\/camino$/.test(p.url()), '8. la tarjeta del inicio lleva a #/camino');
+  await p.goto(B + '#/recetas'); await p.waitForSelector('main a[data-entrada-camino]'); ok(await p.locator('main a[data-entrada-camino]').isVisible(), '8. Recetas también tiene la tarjeta');
   await p.goto(B + '#/regiones');
   await p.waitForSelector('a[href="#/camino"]'); ok(true, '8. #/regiones tiene la tarjeta «El camino por México»');
   await p.click('a[href="#/camino"]'); await p.waitForSelector('.cm-hud', { timeout: 60000 }); ok(/#\/camino$/.test(p.url()), '8. la tarjeta lleva a #/camino'); await c.close();

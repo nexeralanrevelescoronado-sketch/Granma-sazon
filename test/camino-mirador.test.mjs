@@ -180,6 +180,22 @@ test('Huaxtla: vista extra con la coordenada del dueño, al norte de Guadalajara
   assert.ok(r > 330 || r < 20, `queda al norte (${r.toFixed(0)}°)`);
 });
 
+test('Playa Delfines: vista extra de Cancún con la coordenada confirmada en Google, al sur de la ciudad y mirando al mar', () => {
+  const cun = porId.get('cancun'), pd = cun.mirador.puntos.find((q) => q.id === 'playa-delfines');
+  assert.ok(pd, 'Cancún trae Playa Delfines');
+  assert.equal(pd.escena, 'playa');
+  assert.equal(pd.lat, 21.060822); assert.equal(pd.lon, -86.779555);
+  assert.ok(pd.nombre.es && pd.nombre.en && pd.desc.es && pd.desc.en);
+  assert.ok(/kil[oó]metro 17\.5/i.test(pd.desc.es) && /kilometer 17\.5/i.test(pd.desc.en));
+  const km = distanciaKm(cun, pd), r = rumboEntre(cun, pd);
+  assert.ok(km > 5 && km < 20, `Delfines a ${km.toFixed(1)} km del centro de Cancún`);
+  assert.ok(r > 110 && r < 230, `queda al sur o sureste (${r.toFixed(0)}°)`);
+  const mundo = crearMundo({ mapa, camino }), w = mundo.paradas.find((q) => q.id === 'cancun');
+  const e = armarMirador({ parada: cun, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(w.x, w.z)), punto: pd });
+  assert.equal(e.escena, 'playa');
+  assert.ok(Math.abs(((e.frente - rumboMar(e.mar) + 540) % 360) - 180) < 1, 'se mira al mar');
+});
+
 test('dirección del sol: rumbo y altura a un vector unitario que apunta hacia arriba', () => {
   const n = direccionSol({ rumbo: 0, alto: 20 });
   assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-9 && n[1] > 0 && n[2] < 0 && Math.abs(n[0]) < 1e-9, 'rumbo 0 = norte = −z');

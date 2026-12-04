@@ -92,5 +92,36 @@ console.log('— Otra receta y una ya empezada');
   ok((await pie(pg)).includes('Paso 3 de') && await pg.locator('.cocina.viva').count() === 0 && await pg.locator('[data-cocina-quieta]').getAttribute('aria-pressed') === 'true', 'una receta empezada abre en el primer paso sin marcar, y recuerda la pausa de movimiento');
   for (let i = 0; i < 12; i++) if (!(await pg.locator('[data-cocina-ir="1"]').isDisabled())) await pg.click('[data-cocina-ir="1"]');
   ok(await pg.locator('[data-cocina-ir="1"]').isDisabled() && (await pie(pg)).includes(`Paso ${acciones.length} de ${acciones.length}`), 'en el último paso no hay «siguiente»'); await ctx.close(); }
+// «Escuchar» en «Su historia»: lee por partes en el idioma de la receta, el mismo botón la detiene y se calla al cambiar de idioma o salir
+for (const ancho of [390, 1280]) {
+  const ctx = await b.newContext({ viewport: { width: ancho, height: 844 }, serviceWorkers: 'block' });
+  await ctx.addInitScript(() => {      // voz simulada: guarda lo que se dice y avisa el fin solo cuando la prueba lo pide
+    window.__dicho = []; window.__cancelado = 0; window.__pend = [];
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ lang: 'es-MX', name: 'x', localService: true }, { lang: 'en-US', name: 'y', localService: true }], speak(u) { window.__dicho.push([u.lang, u.text]); window.__pend.push(u); setTimeout(() => u.onstart && u.onstart({}), 20); }, cancel() { window.__cancelado++; const p = window.__pend; window.__pend = []; p.forEach((u) => u.onerror && u.onerror({ error: 'canceled' })); }, pause() {}, resume() {}, addEventListener() {}, removeEventListener() {}, speaking: false, pending: false } });
+    window.__termina = () => { const u = window.__pend.shift(); if (u && u.onend) u.onend({}); };
+  });
+  const pg = await abrir(ctx, 'mole', { ajustes: { voz: false } }), n = `historia en voz (${ancho} px)`;
+  const bt = pg.locator('[data-historia-oir]'), caja = await bt.boundingBox();
+  ok(await bt.count() === 1 && caja.height >= 43.5 && caja.width >= 43.5 && /Escuchar|Listen/.test(await bt.textContent()) && await bt.getAttribute('aria-pressed') === 'false', `${n}: botón «Escuchar» de ≥ 44 px dentro de «Su historia»`);
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${n}: sin desborde horizontal`);
+  const L = await pg.locator('.interruptor [aria-pressed="true"]').getAttribute('data-l');
+  await pg.evaluate(() => { window.__dicho.length = 0; }); await bt.click(); await pg.waitForFunction(() => window.__dicho.length === 1, null, { timeout: 8000 });
+  const uno = await pg.evaluate(() => window.__dicho[0]);
+  ok(uno[0].toLowerCase().startsWith(L) && /^(¿Por qué se llama así\?|Why is it called that\?)$/.test(uno[1]) && /Detener|Stop/.test(await bt.textContent()) && await bt.getAttribute('aria-pressed') === 'true', `${n}: empieza por «¿Por qué se llama así?» en el idioma de la receta y el botón pasa a «Detener»`);
+  await pg.waitForTimeout(80); await pg.evaluate(() => window.__termina()); await pg.waitForFunction(() => window.__dicho.length === 2, null, { timeout: 8000 });
+  const dos = await pg.evaluate(() => window.__dicho[1][1]);
+  ok(dos.length > 10 && dos.length < 260 && /[.!?»]$/.test(dos), `${n}: sigue con la primera frase del texto, corta («${dos.slice(0, 40)}…», ${dos.length} letras)`);
+  await pg.waitForTimeout(80); await bt.click(); await pg.waitForTimeout(300);
+  ok(/Escuchar|Listen/.test(await bt.textContent()) && await bt.getAttribute('aria-pressed') === 'false' && await pg.evaluate(() => window.__dicho.length === 2 && window.__pend.length === 0), `${n}: el mismo botón la detiene y no sigue leyendo`);
+  await bt.click(); await pg.waitForFunction(() => window.__dicho.length === 3, null, { timeout: 8000 });
+  const otro = L === 'es' ? 'en' : 'es'; await pg.click(`[data-l="${otro}"]`); await pg.waitForTimeout(300);
+  ok(await pg.evaluate(() => window.__pend.length === 0 && window.__dicho.length === 3) && await pg.locator('[data-historia-oir]').getAttribute('aria-pressed') === 'false', `${n}: al cambiar el idioma de la receta se calla`);
+  await pg.locator('[data-historia-oir]').click(); await pg.waitForFunction(() => window.__dicho.length === 4, null, { timeout: 8000 });
+  ok((await pg.evaluate(() => window.__dicho[3][0])).toLowerCase().startsWith(otro), `${n}: después lee en el idioma nuevo`);
+  await pg.goto(B + '#/recetas'); await pg.waitForTimeout(400);
+  ok(await pg.evaluate(() => window.__pend.length === 0), `${n}: al salir de la receta se calla`);
+  await ctx.close();
+}
 ok(errores.length === 0, 'sin errores de JavaScript' + (errores.length ? ': ' + errores.join(' | ') : ''));
 await b.close(); srv.close(); console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ COCINA OK'); process.exit(fallas.length ? 1 : 0);

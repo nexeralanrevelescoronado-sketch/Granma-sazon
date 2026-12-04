@@ -359,7 +359,7 @@ Deterministas con `semilla` (sin Math.random en la lógica). Ningún interés el
 
 **Qué es.** En la postal de cada lugar, con el mapa 3D, el botón «👀 Mirar alrededor (360°)» abre una vista a la altura de los ojos
 (1,6 m) que se gira con el dedo, el ratón, las flechas o moviendo el teléfono (giroscopio, solo si la persona lo pide; iOS pide permiso).
-Es **ilustración dibujada con código** (no foto, no video, no «en vivo»); lo dice el panel: «Imagen ilustrativa, dibujada con código».
+Es **ilustración dibujada con código** (no foto, no video, no «en vivo»); lo dice el panel: «Imagen ilustrativa. Dibujada con código…». El rótulo «Imagen ilustrativa» **nunca se oculta**: aunque el texto esté plegado, queda a la vista.
 Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 
 **Qué se ve** (`js/camino/mirador.js`, puro y probado en Node; lo dibuja `js/camino/mirador-vista.js` con su propio lienzo y el mapa en pausa):
@@ -371,7 +371,7 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
   alberca grande con el agua casi a ras del suelo, fuente de campana adelante (chorros finos que se juntan arriba), 7 chorros en arco,
   muro curvo detrás con su inscripción y caídas de agua, sin árboles delante. Se mira desde 5 m (`ojo`) para que se vea la alberca, y el
   **sol va detrás** (`sol`: 8° a un lado, 22° de alto): el agua brilla a contraluz, el agua en movimiento se aclara con `tinte` y un resplandor
-  HTML decorativo (`.cm-mira-sol`, sin animación) marca el sol. O el emblema del lugar como maqueta grande. Cancún abre en su playa mirando al mar real.
+  HTML decorativo (`.cm-mira-sol`, sin animación) marca el sol. El Ángel de la Independencia (`sol`: 12° a la derecha, 26° de alto) y el Cristo de las Noas (−14°, 24°) también tienen su sol detrás y su resplandor; una parada sin monumento conserva la luz de día. O el emblema del lugar como maqueta grande. Cancún abre en su playa mirando al mar real.
 - **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
   y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.
 - Vistas extra con coordenada verificada y fuente (`puntos` en `scripts/datos/camino-mirador.json`): hoy la **Barranca de Huentitán**
@@ -393,7 +393,7 @@ Cascada de Huaxtla, con su chip «Con entrada (se paga)» y sin precio, porque c
 **Movimiento y accesibilidad.** Solo se mueve solo el ambiente (agua, nubes, chorros, la caída de agua), como en el mapa. Con «reducir
 movimiento» nada se mueve solo y el lienzo solo se redibuja al girar; con la pestaña oculta no se dibuja. La vista entra con un fundido de
 200 ms. Es un diálogo con foco atrapado; «atrás», ✕ y Esc la cierran primero y dejan la postal, sin pasos de más en el historial.
-Botones de ≥ 44 px, «Ocultar texto» para ver la escena completa y «Escuchar» lee «Lo que ves» en el idioma que se aprende.
+Botones de ≥ 44 px, «Ocultar texto» para ver la escena completa y «Escuchar» lee «Lo que ves» en el idioma que se aprende. **En celular (< 760 px) el panel abre con el texto plegado** (la escena se ve completa; «Ver texto» lo abre); en pantalla ancha abre con el texto a la vista.
 
 **Pruebas.** `test/camino-mirador.test.mjs` (rumbos, cercanos, monumentos, mar, escena de las 67 paradas, visor, textos y validador) y la
 sección 18 de `scripts/qa-camino.mjs` (navegador real a 390 y 1280 px: Minerva, Ángel, Cristo, Cancún, Huentitán y Tolantongo,

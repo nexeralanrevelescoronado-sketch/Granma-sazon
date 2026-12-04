@@ -146,9 +146,15 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
   // el sol: detrás de la estatua, un poco a un lado y bajo (contraluz)
   const dif = ((e.sol.rumbo - e.frente + 540) % 360) - 180;
   assert.ok(Math.abs(dif) > 3 && Math.abs(dif) < 20 && e.sol.alto > 10 && e.sol.alto < 35, `sol a ${dif}° y ${e.sol.alto}° de alto`);
-  // los otros monumentos no cambian de luz
-  const cdmx = porId.get('cdmx'), wc = mundo.paradas.find((q) => q.id === 'cdmx');
-  assert.equal(armarMirador({ parada: cdmx, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wc.x, wc.z)), punto: null }).sol, null);
+  // el Ángel y el Cristo también tienen su sol detrás; una parada sin monumento conserva la luz de día
+  for (const id of ['cdmx', 'torreon']) {
+    const q = porId.get(id), wq = mundo.paradas.find((x) => x.id === id);
+    const s = armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null }).sol;
+    const d = ((s.rumbo - armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null }).frente + 540) % 360) - 180;
+    assert.ok(Math.abs(d) > 3 && Math.abs(d) < 25 && s.alto > 10 && s.alto < 35, `${id}: sol a ${d}° y ${s.alto}°`);
+  }
+  const mty = porId.get('monterrey'), wm = mundo.paradas.find((q) => q.id === 'monterrey');
+  assert.equal(armarMirador({ parada: mty, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
 });
 
 test('Huaxtla: vista extra con la coordenada del dueño, al norte de Guadalajara y con su escena de cascada', () => {

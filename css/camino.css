@@ -332,7 +332,9 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cm-mira-que{margin:0 0 10px}
 .cm-mira-que .cm-l1{font-size:1rem;line-height:1.35}
 .cm-mira-que .cm-l2{font-size:.84rem;line-height:1.35}
-.cm-mira-sin-texto .cm-mira-que,.cm-mira-sin-texto .cm-mira-nota{display:none}
+.cm-mira-sin-texto .cm-mira-que,.cm-mira-sin-texto .cm-mira-nota-mas{display:none}
+.cm-mira-nota b{font-weight:700}
+.cm-mira-sin-texto .cm-mira-nota{margin-top:8px}
 .cm-mira-ocultar{margin-left:auto}
 .cm-mira-acc{display:flex;flex-wrap:wrap;gap:8px}
 .cm-mira-acc .cm-btn{box-shadow:none}

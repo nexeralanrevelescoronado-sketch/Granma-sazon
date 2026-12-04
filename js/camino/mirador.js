@@ -142,7 +142,7 @@ function cerros(bioma, rnd, salta) {
  * @param o.kmPorUnidad  km por unidad de mundo (del juego)
  * @param o.bioma    { b, c } del estado (de `infoEstado`); opcional
  * @param o.punto    un punto de interés { id, escena, lat, lon, nombre } para las vistas extra; null = la vista principal
- * @returns { escena, piezas:[{ malla, programa }], moviles:[{ malla, anima }], frente, marcas:[…], niebla:{inicio,fin}, monumento }
+ * @returns { escena, piezas:[{ malla, programa }], moviles:[{ malla, anima, alfa? }], frente, marcas:[…], niebla:{inicio,fin}, principal, sol:{rumbo,alto}|null }
  */
 export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad = 19.8, bioma = null, punto = null } = {}) {
   if (!parada || typeof parada.id !== 'string') throw new TypeError('armarMirador: falta la parada');
@@ -191,16 +191,17 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
   if (hz) piezas.push({ malla: hz, programa: 'solido' });
 
   // --- lo principal
-  let principal = null;
+  let principal = null, sol = null;
   if (escena === 'lugar' || escena === 'mirador') {
     if (mon) {
       const dist = Math.max(mon.distancia, mon.alto * (mon.tipo === 'cerro' ? 1.8 : 1.15)); // lo bastante lejos para verlo completo de pie
       const [x, z] = haciaRumbo(frente, dist);
-      const giro = -frente * RAD + PI; // el monumento mira a quien lo ve
+      const giro = -frente * RAD; // su +z (el frente de la estatua) apunta a quien lo ve
       for (const p of mon.piezas) piezas.push({ malla: pon(p.malla, x, 0, z, { ry: giro }), programa: p.programa });
       const M = m4.componer({ t: [x, 0, z], ry: giro });
-      for (const mv of mon.moviles) moviles.push({ malla: mv.malla, alfa: mv.alfa, anima: (t) => m4.multiplicar(M, mv.anima(t), mv.buf || (mv.buf = new Float32Array(16))) });
+      for (const mv of mon.moviles) moviles.push({ malla: mv.malla, alfa: mv.alfa, tinte: mv.tinte, anima: (t) => m4.multiplicar(M, mv.anima(t), mv.buf || (mv.buf = new Float32Array(16))) });
       principal = { nombre: mon.nombre, rumbo: frente, distancia: dist, alto: mon.alto, tipo: mon.tipo };
+      if (mon.sol) sol = { rumbo: (((frente + mon.sol.rumbo) % 360) + 360) % 360, alto: mon.sol.alto };
       if (mon.tipo === 'cerro') piezas.push({ malla: ladera(frente, rnd), programa: 'solido' });
     } else {
       // el emblema de siempre, en grande: una maqueta de 20 m de ancho
@@ -266,7 +267,7 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
   for (const [g, es, en] of [[0, 'N', 'N'], [90, 'E', 'E'], [180, 'S', 'S'], [270, 'O', 'W']]) marcas.push({ tipo: 'cardinal', rumbo: g, distancia: 1000, y: 8, nombre: { es, en } });
 
   const niebla = escena === 'barranca' ? { inicio: 500, fin: 2400 } : { inicio: 160, fin: 1150 }; // en la barranca se ve lejos: menos niebla
-  return { escena, piezas, moviles, frente, marcas, mar, niebla, principal, ojoY: escena === 'mirador' ? 30 : OJO_Y };
+  return { escena, piezas, moviles, frente, marcas, mar, niebla, principal, sol, ojoY: escena === 'mirador' ? 30 : (principal && mon && mon.ojo) || OJO_Y };
 }
 
 // ------------------------------------------------------------------ piezas de las escenas extra

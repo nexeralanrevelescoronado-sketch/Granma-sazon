@@ -25,7 +25,8 @@ export function inclinacionInicial(esc) {
   if (!esc) return 2;
   if (esc.escena === 'barranca') return -20;
   const p = esc.principal;
-  if (p && Number.isFinite(p.alto) && Number.isFinite(p.distancia) && p.distancia > 0 && p.alto > 12) return clamp(Math.atan2(p.alto * 0.5 - (esc.ojoY || 1.6), p.distancia) / RAD, 2, 20);
+  const ojo = esc.ojoY || 1.6, k = ojo > 2 ? 0.4 : 0.5; // mirando desde un poco más arriba, la vista baja algo para que entre el agua
+  if (p && Number.isFinite(p.alto) && Number.isFinite(p.distancia) && p.distancia > 0 && p.alto > 12) return clamp(Math.atan2(p.alto * k - ojo, p.distancia) / RAD, 2, 20);
   return 2;
 }
 
@@ -33,6 +34,12 @@ export function inclinacionInicial(esc) {
  * Abre el visor dentro de `raiz` (un elemento ya montado y visible). Devuelve null si no hay WebGL.
  * o: { parada, punto, paradas, mundo, kmPorUnidad, bioma, ambiente, reducir, idioma: () => 'es'|'en', nombreMarca(m) → texto }
  */
+/** Hacia dónde está el sol: { rumbo, alto } en grados → vector unitario (+y arriba, rumbo 0 = norte = −z, 90 = este = +x). */
+export function direccionSol({ rumbo, alto }) {
+  const g = (Number.isFinite(rumbo) ? rumbo : 0) * RAD, e = Math.min(89, Math.max(1, Number.isFinite(alto) ? alto : 20)) * RAD;
+  return [Math.sin(g) * Math.cos(e), Math.sin(e), -Math.cos(g) * Math.cos(e)];
+}
+
 export function abrirVisor(raiz, o) {
   const doc = raiz.ownerDocument, win = doc.defaultView;
   const lienzo = doc.createElement('canvas');
@@ -49,9 +56,15 @@ export function abrirVisor(raiz, o) {
   const esc = armarMirador(o);
   const ids = esc.piezas.map((p) => ({ id: r.subir(p.malla), programa: p.programa }));
   const idMovil = new Map();
-  const movs = esc.moviles.map((m) => { if (!idMovil.has(m.malla)) idMovil.set(m.malla, r.subir(m.malla)); return { id: idMovil.get(m.malla), anima: m.anima, alfa: m.alfa }; });
+  const movs = esc.moviles.map((m) => { if (!idMovil.has(m.malla)) idMovil.set(m.malla, r.subir(m.malla)); return { id: idMovil.get(m.malla), anima: m.anima, alfa: m.alfa, tinte: m.tinte }; });
   const amb = o.ambiente || {};
-  r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: amb.niebla && amb.niebla.color, inicio: esc.niebla.inicio, fin: esc.niebla.fin } });
+  // Con sol propio (la Minerva) la luz viene de detrás del monumento: el agua brilla a contraluz y la estatua se recorta.
+  const sol = esc.sol ? direccionSol(esc.sol) : null;
+  const luz = sol ? { ...(amb.luz || {}), dir: sol, color: [1, 0.9, 0.74] } : amb.luz;
+  r.fijarEscena({ cielo: amb.cielo, luz, niebla: { color: amb.niebla && amb.niebla.color, inicio: esc.niebla.inicio, fin: esc.niebla.fin } });
+  // el resplandor del sol: una capa HTML encima del lienzo (decorativa), proyectada hacia donde está el sol
+  const brillo = sol ? doc.createElement('span') : null;
+  if (brillo) { brillo.className = 'cm-mira-sol'; brillo.setAttribute('aria-hidden', 'true'); lienzo.after(brillo); }
 
   // --- marcas en HTML
   const marcas = esc.marcas.map((m) => {
@@ -67,7 +80,7 @@ export function abrirVisor(raiz, o) {
   // --- cámara
   const cam = { yaw: esc.frente, pitch: inclinacionInicial(esc), fov: 70, vYaw: 0 };
   const ojo = [0, esc.ojoY, 0], obj = [0, 0, 0], V = new Float32Array(16), P = new Float32Array(16), VP = new Float32Array(16), proy = {};
-  const objetos = ids.map((x) => ({ id: x.id, programa: x.programa, modelo: null })).concat(movs.map((x) => ({ id: x.id, programa: 'solido', modelo: null, ...(Number.isFinite(x.alfa) ? { alfa: x.alfa } : {}) })));
+  const objetos = ids.map((x) => ({ id: x.id, programa: x.programa, modelo: null })).concat(movs.map((x) => ({ id: x.id, programa: 'solido', modelo: null, ...(Number.isFinite(x.alfa) ? { alfa: x.alfa } : {}), ...(x.tinte ? { tinte: x.tinte } : {}) })));
   let W = 0, H = 0, sucio = true, raf = 0, t0 = performance.now(), cerrado = false, reducir = !!o.reducir, giro = null;
 
   const medir = () => {
@@ -86,6 +99,11 @@ export function abrirVisor(raiz, o) {
     for (let i = 0; i < movs.length; i++) objetos[ids.length + i].modelo = movs[i].anima(t);
     r.dibujar({ vista: V, proyeccion: P, ojo, tiempo: t, objetos, foco: 0 });
     m4.multiplicar(P, V, VP);
+    if (brillo) {
+      proyectarConMatriz(VP, ojo[0] + sol[0] * 2000, ojo[1] + sol[1] * 2000, ojo[2] + sol[2] * 2000, W, H, proy);
+      if (proy.d > 0 && Math.abs(proy.x - W / 2) < W && Math.abs(proy.y - H / 2) < H) { brillo.style.transform = `translate(${proy.x.toFixed(1)}px, ${proy.y.toFixed(1)}px) translate(-50%, -50%)`; brillo.style.opacity = '1'; }
+      else brillo.style.opacity = '0';
+    }
     for (const k of marcas) {
       proyectarConMatriz(VP, k.x, k.m.y, k.z, W, H, proy);
       if (proy.visible) { k.el.style.transform = `translate(${proy.x.toFixed(1)}px, ${proy.y.toFixed(1)}px) translate(-50%, -100%)`; k.el.style.opacity = '1'; }
@@ -201,7 +219,7 @@ export function abrirVisor(raiz, o) {
       for (const x of ids) r.quitar(x.id);
       for (const id of idMovil.values()) r.quitar(id);
       r.destruir();
-      lienzo.remove(); capa.remove();
+      lienzo.remove(); capa.remove(); if (brillo) brillo.remove();
     },
   };
 }

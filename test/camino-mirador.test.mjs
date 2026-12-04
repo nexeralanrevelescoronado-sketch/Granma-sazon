@@ -6,7 +6,7 @@ import { rumboEntre, puntoCardinal, cercanos } from '../js/camino/distancias.js'
 import { distanciaKm } from '../js/camino/destinos.js';
 import { monumento, MONUMENTOS, MONUMENTO_DE } from '../js/camino/monumentos.js';
 import { armarMirador, marAlrededor, rumboMar, rumboTierra, haciaRumbo, rumboDe, abanico, ESCENAS, SECTORES, orillaMetros } from '../js/camino/mirador.js';
-import { gradosPorPixel, rumboGiroscopio, inclinacionGiroscopio, inclinacionInicial } from '../js/camino/mirador-vista.js';
+import { gradosPorPixel, rumboGiroscopio, inclinacionGiroscopio, inclinacionInicial, direccionSol } from '../js/camino/mirador-vista.js';
 import { crearMundo, infoEstado } from '../js/camino/mundo.js';
 import { validar } from '../js/camino/mallas.js';
 import { textoCerca, textoMarca } from '../js/camino/ui.js';
@@ -128,6 +128,35 @@ test('visor: cuentas puras del arrastre, el giroscopio y el encuadre', () => {
   const alto = inclinacionInicial({ escena: 'lugar', ojoY: 1.6, principal: { alto: 47.8, distancia: 55 } });
   assert.ok(alto > 10 && alto <= 20);
   assert.equal(inclinacionInicial({ escena: 'lugar', principal: null }), 2);
+});
+
+test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, agua que se ve y el sol detrás', () => {
+  const mundo = crearMundo({ mapa, camino });
+  const p = porId.get('guadalajara'), w = mundo.paradas.find((q) => q.id === 'guadalajara');
+  const e = armarMirador({ parada: p, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(w.x, w.z)), punto: null });
+  assert.equal(e.principal.nombre.es, 'La Minerva');
+  // la campana (el último móvil de agua) está en el +z de la Minerva: queda entre quien mira y la estatua, o sea que la estatua lo ve de frente
+  const aguaViva = e.moviles.filter((m) => m.tinte);
+  assert.equal(aguaViva.length, 8, '7 chorros grandes y la campana con las caídas del muro');
+  const M = aguaViva[aguaViva.length - 1].anima(0), x = M[8] * 12.5 + M[12], z = M[10] * 12.5 + M[14];
+  assert.ok(Math.hypot(x, z) < e.principal.distancia - 8, `la campana queda adelante (${Math.hypot(x, z).toFixed(1)} m de ${e.principal.distancia} m)`);
+  assert.ok(aguaViva.every((m) => m.alfa > 0 && m.alfa < 1), 'el agua es algo transparente y clara a contraluz');
+  assert.ok(e.ojoY > 2 && e.ojoY < 8, 'se mira un poco desde arriba para ver la alberca');
+  assert.ok(inclinacionInicial(e) < inclinacionInicial({ ...e, ojoY: 1.6 }), 'desde arriba la vista baja para que entre el agua');
+  // el sol: detrás de la estatua, un poco a un lado y bajo (contraluz)
+  const dif = ((e.sol.rumbo - e.frente + 540) % 360) - 180;
+  assert.ok(Math.abs(dif) > 3 && Math.abs(dif) < 20 && e.sol.alto > 10 && e.sol.alto < 35, `sol a ${dif}° y ${e.sol.alto}° de alto`);
+  // los otros monumentos no cambian de luz
+  const cdmx = porId.get('cdmx'), wc = mundo.paradas.find((q) => q.id === 'cdmx');
+  assert.equal(armarMirador({ parada: cdmx, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wc.x, wc.z)), punto: null }).sol, null);
+});
+
+test('dirección del sol: rumbo y altura a un vector unitario que apunta hacia arriba', () => {
+  const n = direccionSol({ rumbo: 0, alto: 20 });
+  assert.ok(Math.abs(Math.hypot(...n) - 1) < 1e-9 && n[1] > 0 && n[2] < 0 && Math.abs(n[0]) < 1e-9, 'rumbo 0 = norte = −z');
+  const e = direccionSol({ rumbo: 90, alto: 10 });
+  assert.ok(e[0] > 0.9 && Math.abs(e[2]) < 1e-9);
+  assert.ok(direccionSol({ rumbo: NaN, alto: -5 }).every(Number.isFinite) && direccionSol({ rumbo: 0, alto: -5 })[1] > 0);
 });
 
 test('textos: «Cerca de aquí» y las marcas en los dos idiomas', () => {

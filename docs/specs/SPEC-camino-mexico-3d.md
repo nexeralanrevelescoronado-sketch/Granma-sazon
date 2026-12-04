@@ -366,9 +366,12 @@ Sin WebGL (mapa plano) no hay vista 360; «Cerca de aquí» sí.
 - Suelo del color del estado y vegetación de su bioma (`infoEstado`: altiplano, costa, desierto, selva, sierra); cerros en el horizonte.
 - El **mar del lado donde de verdad está la costa**: se lee de la máscara real del mapa (`terreno.tierra`) en 32 rumbos hasta 24 km.
 - Lo principal al frente: un **monumento a escala de persona** (`js/camino/monumentos.js`: la Minerva en Guadalajara, el Ángel de la
-  Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno; la Minerva con su fuente:
-  borde bajo para que se vea el agua y 10 chorros en arco hacia el pedestal, algo transparentes, sin árboles delante de quien mira) o el emblema del lugar como
-  maqueta grande. Cancún abre en su playa mirando al mar real.
+  Independencia en la Ciudad de México y el Cristo de las Noas en Torreón, ≤ 3 000 triángulos cada uno, **de frente a quien los ve**:
+  su +z apunta a quien mira). La Minerva lleva su fuente con formas propias, tomando como referencia una foto que no se usa ni se sube:
+  alberca grande con el agua casi a ras del suelo, fuente de campana adelante (chorros finos que se juntan arriba), 7 chorros en arco,
+  muro curvo detrás con su inscripción y caídas de agua, sin árboles delante. Se mira desde 5 m (`ojo`) para que se vea la alberca, y el
+  **sol va detrás** (`sol`: 8° a un lado, 22° de alto): el agua brilla a contraluz, el agua en movimiento se aclara con `tinte` y un resplandor
+  HTML decorativo (`.cm-mira-sol`, sin animación) marca el sol. O el emblema del lugar como maqueta grande. Cancún abre en su playa mirando al mar real.
 - **Ciudades cercanas en su rumbo real** con sus km en línea recta (gran círculo con las coordenadas verificadas; `js/camino/distancias.js`)
   y los cuatro puntos cardinales. Los letreros son texto HTML encima del lienzo.
 - Vistas extra con coordenada verificada y fuente (`puntos` en `scripts/datos/camino-mirador.json`): hoy la **Barranca de Huentitán**

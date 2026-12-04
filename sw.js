@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '42c10eaeb2';
+const VERSION = '94cdbad32c';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -37,13 +37,16 @@ const NUCLEO = [
  "assets/personajes/granma-pensando.svg",
  "css/app.css",
  "css/camino.css",
+ "css/escrituras.css",
  "data/audios.json",
  "data/camino.json",
  "data/coloquial.json",
  "data/convivencia.json",
+ "data/escrituras.json",
  "data/glosario.json",
  "data/juegos-calle.json",
  "data/loteria.json",
+ "data/mapa-escrituras.json",
  "data/mapa-mexico.json",
  "data/paquetes.json",
  "data/platicas.json",
@@ -94,6 +97,13 @@ const NUCLEO = [
  "js/descargas.js",
  "js/ejercicios.js",
  "js/escenarios.js",
+ "js/escrituras/escena.js",
+ "js/escrituras/geografia.js",
+ "js/escrituras/mundo.js",
+ "js/escrituras/plan.js",
+ "js/escrituras/rebano.js",
+ "js/escrituras/sendero.js",
+ "js/escrituras/ui.js",
  "js/escucha.js",
  "js/fx.js",
  "js/glosario.js",
@@ -125,6 +135,7 @@ const NUCLEO = [
  "js/vistas/consejos.js",
  "js/vistas/cotorreo.js",
  "js/vistas/descargas.js",
+ "js/vistas/escrituras.js",
  "js/vistas/fiesta.js",
  "js/vistas/hablar.js",
  "js/vistas/historia.js",

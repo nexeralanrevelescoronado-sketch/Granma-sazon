@@ -67,6 +67,7 @@ La misma lista se ve dentro de la app, en español y en inglés: Perfil → «Cr
 | Qué | De dónde viene | Autoría | Estatus |
 |---|---|---|---|
 | Forma de los 32 estados de México (mapa del camino) | Natural Earth, mapa «admin-1» de escala 1:10 millones, simplificado y reproyectado por Granma Sazón (data/mapa-mexico.json). | Natural Earth (naturalearthdata.com). | Dominio público: Natural Earth no pide permiso ni atribución; se agradece aquí por cortesía. |
+| Costas del mapa de El Camino de las Escrituras | Natural Earth, mapa «Land» de escala 1:10 millones (vía world-atlas), convertido por Granma Sazón en una rejilla de distancia a la costa (data/mapa-escrituras.json). Ríos, lagos y montañas son un trazo aproximado propio. | Natural Earth (naturalearthdata.com). | Dominio público: Natural Earth no pide permiso ni atribución; se agradece aquí por cortesía. |
 | Oído de Granma (reconoce tu voz dentro del teléfono) | Vosk y sus modelos de voz en español e inglés. | Alpha Cephei Inc. (Vosk y el modelo en inglés), AC Technologies LLC (el modelo en español) y Ciaran O'Reilly (la versión de Vosk para navegador). | Licencia Apache 2.0. |
 | Letras y emoji | Son los que trae cada teléfono; la app no incluye ni reparte ninguna tipografía ni juego de emoji. | El fabricante de cada teléfono. | Del sistema: se muestran, no se copian. |
 

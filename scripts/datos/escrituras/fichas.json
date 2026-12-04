@@ -1,0 +1,2309 @@
+[
+ {
+  "libro": "gen",
+  "titulo": {
+   "es": "El cordero que Dios provee",
+   "en": "The lamb God provides"
+  },
+  "pasaje": {
+   "libro": "gen",
+   "cap": 22,
+   "desde": 1,
+   "hasta": 14
+  },
+  "contexto": {
+   "es": "Génesis cuenta los comienzos: la creación, las primeras familias, el diluvio y el llamado de Abraham, que salió de Ur de los caldeos rumbo a Canaán. El libro termina con la familia de Jacob viviendo en Egipto. En este pasaje, Dios prueba la fe de Abraham en la tierra de Moriah y, en el último momento, provee un carnero para que ocupe el lugar de Isaac.",
+   "en": "Genesis tells of beginnings: creation, the first families, the flood, and the call of Abraham, who left Ur of the Chaldees for Canaan. The book ends with Jacob’s family living in Egypt. In this passage God tests Abraham’s faith in the land of Moriah and, at the last moment, provides a ram to take Isaac’s place."
+  },
+  "cultura": [
+   {
+    "es": "Abraham vivía en tiendas y se movía con sus rebaños entre pastos y pozos. Por eso un pozo, como el de Beerseba, era un tesoro que se cuidaba con un pacto (Génesis 21:25-31).",
+    "en": "Abraham lived in tents and moved with his flocks between pastures and wells. That is why a well, like the one at Beer-sheba, was a treasure protected by a covenant (Genesis 21:25-31)."
+   },
+   {
+    "es": "El holocausto era una ofrenda que se entregaba entera sobre el altar. Su nombre hebreo, «olah», viene de «subir»: lo ofrecido subía hacia Dios.",
+    "en": "The burnt offering was given whole upon the altar. Its Hebrew name, “olah,” comes from “to go up”: what was offered went up toward God."
+   },
+   {
+    "es": "2 Crónicas 3:1 llama Moria al monte donde, siglos después, Salomón edificó el templo en Jerusalem.",
+    "en": "2 Chronicles 3:1 gives the name Moriah to the mount where, centuries later, Solomon built the temple in Jerusalem."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "único",
+    "en": "only",
+    "ref": {
+     "libro": "gen",
+     "cap": 22,
+     "v": 2
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "יחיד",
+      "trans": "yajid",
+      "sentido": {
+       "es": "único, el solo",
+       "en": "only, the one and only"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἀγαπητός",
+      "trans": "agapētós",
+      "sentido": {
+       "es": "amado",
+       "en": "beloved"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La Septuaginta no dijo «único» sino «amado». Con esa misma palabra griega, el Padre llama a Jesús «mi Hijo amado» (Mateo 3:17).",
+     "en": "The Septuagint did not say “only” but “beloved.” With that same Greek word the Father calls Jesus “my beloved Son” (Matthew 3:17)."
+    }
+   },
+   {
+    "es": "cordero",
+    "en": "lamb",
+    "ref": {
+     "libro": "gen",
+     "cap": 22,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "שה",
+      "trans": "seh",
+      "sentido": {
+       "es": "una cría del rebaño: cordero o cabrito",
+       "en": "a young one of the flock: lamb or kid"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "πρόβατον",
+      "trans": "próbaton",
+      "sentido": {
+       "es": "oveja",
+       "en": "sheep"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Isaac preguntó dónde estaba el cordero, y Abraham respondió con fe. Esa pregunta queda abierta en toda la Biblia hasta que Juan el Bautista señala a Jesús.",
+     "en": "Isaac asked where the lamb was, and Abraham answered in faith. That question stays open across the whole Bible until John the Baptist points to Jesus."
+    }
+   },
+   {
+    "es": "Jehová proveerá",
+    "en": "Jehovah-jireh",
+    "ref": {
+     "libro": "gen",
+     "cap": 22,
+     "v": 14
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "יהוה יראה",
+      "trans": "YHWH yir’eh",
+      "sentido": {
+       "es": "el SEÑOR verá (verá por ello, proveerá)",
+       "en": "the LORD will see (will see to it, will provide)"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Κύριος εἶδεν",
+      "trans": "Kýrios eîden",
+      "sentido": {
+       "es": "el Señor vio",
+       "en": "the Lord saw"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El verbo hebreo es «ver». La Reina-Valera lo traduce «proveerá»; la King James deja el nombre casi como suena en hebreo.",
+     "en": "The Hebrew verb is “to see.” The Reina-Valera translates it “will provide”; the King James leaves the name almost as it sounds in Hebrew."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Abraham dijo que Dios se proveería de cordero. Muchos siglos después, Juan el Bautista vio venir a Jesús y lo llamó «el Cordero de Dios». El padre que no se guardó a su hijo amado anuncia al Padre que entregó al suyo por todos nosotros, y Hebreos dice que Abraham recibió de vuelta a Isaac «por figura».",
+    "en": "Abraham said God would provide himself a lamb. Many centuries later John the Baptist saw Jesus coming and called him “the Lamb of God.” The father who did not hold back his beloved son points to the Father who gave his own for us all, and Hebrews says Abraham received Isaac back “in a figure.”"
+   },
+   "refs": [
+    {
+     "libro": "jua",
+     "cap": 1,
+     "desde": 29
+    },
+    {
+     "libro": "rom",
+     "cap": 8,
+     "desde": 32
+    },
+    {
+     "libro": "heb",
+     "cap": 11,
+     "desde": 17,
+     "hasta": 19
+    }
+   ]
+  }
+ },
+ {
+  "libro": "exo",
+  "titulo": {
+   "es": "La Pascua y el Dios que rescata",
+   "en": "The Passover and the God who rescues"
+  },
+  "pasaje": {
+   "libro": "exo",
+   "cap": 12,
+   "desde": 1,
+   "hasta": 14
+  },
+  "contexto": {
+   "es": "Los hijos de Israel vivían como esclavos en Egipto. Dios llamó a Moisés desde una zarza que ardía en Horeb, sacó a su pueblo, lo hizo cruzar el mar y en el monte Sinaí le dio su ley y las instrucciones del tabernáculo. Los estudiosos discuten la fecha de la salida; la Biblia la pone 480 años antes de que Salomón empezara el templo (1 Reyes 6:1).",
+   "en": "The children of Israel lived as slaves in Egypt. God called Moses from a burning bush at Horeb, brought his people out, led them through the sea, and at Mount Sinai gave them his law and the instructions for the tabernacle. Scholars debate the date of the exodus; the Bible places it 480 years before Solomon began the temple (1 Kings 6:1)."
+  },
+  "cultura": [
+   {
+    "es": "La primera Pascua se comió en familia, de prisa y listos para salir: con el calzado puesto y el bordón en la mano (Éxodo 12:11). El pueblo judío la sigue celebrando cada primavera.",
+    "en": "The first Passover was eaten as a family, in haste and ready to leave: shoes on and staff in hand (Exodus 12:11). The Jewish people still celebrate it every spring."
+   },
+   {
+    "es": "Los panes sin levadura recuerdan que salieron tan aprisa que la masa no alcanzó a leudar (Éxodo 12:39).",
+    "en": "The unleavened bread recalls that they left so quickly the dough had no time to rise (Exodus 12:39)."
+   },
+   {
+    "es": "El tabernáculo era una tienda santa que se desarmaba y se llevaba de camino: Dios quiso habitar en medio del campamento (Éxodo 25:8).",
+    "en": "The tabernacle was a holy tent that could be taken down and carried along the way: God chose to dwell in the middle of the camp (Exodus 25:8)."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "Pascua",
+    "en": "passover",
+    "ref": {
+     "libro": "exo",
+     "cap": 12,
+     "v": 11
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "פסח",
+      "trans": "pésaj",
+      "sentido": {
+       "es": "pasar de largo; la fiesta de la Pascua",
+       "en": "to pass over; the Passover feast"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "πάσχα",
+      "trans": "pásja",
+      "sentido": {
+       "es": "Pascua",
+       "en": "Passover"
+      },
+      "nota": {
+       "es": "Es la forma aramea de la palabra, escrita con letras griegas; así aparece en la Septuaginta y en el Nuevo Testamento.",
+       "en": "It is the Aramaic form of the word written in Greek letters; this is how it appears in the Septuagint and in the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El español «Pascua» viene del griego «pásja». El inglés «passover» se formó en el siglo XVI para decir lo mismo que el hebreo: «pasar de largo» (Éxodo 12:13).",
+     "en": "Spanish “Pascua” comes from the Greek “pascha.” English “passover” was formed in the sixteenth century to say what the Hebrew says: “to pass over” (Exodus 12:13)."
+    }
+   },
+   {
+    "es": "YO SOY",
+    "en": "I AM",
+    "ref": {
+     "libro": "exo",
+     "cap": 3,
+     "v": 14
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "אהיה",
+      "trans": "ehyeh",
+      "sentido": {
+       "es": "yo soy, yo seré",
+       "en": "I am, I will be"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἐγώ εἰμι ὁ ὤν",
+      "trans": "egṓ eimi ho ṓn",
+      "sentido": {
+       "es": "yo soy el que es",
+       "en": "I am the one who is"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Del mismo verbo «ser» viene el nombre de Dios, YHWH, que la Reina-Valera escribe «Jehová» y la King James «the LORD».",
+     "en": "From the same verb “to be” comes the name of God, YHWH, which the Reina-Valera writes “Jehová” and the King James “the LORD.”"
+    }
+   },
+   {
+    "es": "redimiré",
+    "en": "redeem",
+    "ref": {
+     "libro": "exo",
+     "cap": 6,
+     "v": 6
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "גאל",
+      "trans": "ga’al",
+      "sentido": {
+       "es": "rescatar como lo hace un pariente cercano",
+       "en": "to rescue as a near kinsman does"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "λυτρόω",
+      "trans": "lytróō",
+      "sentido": {
+       "es": "liberar pagando un rescate",
+       "en": "to set free by paying a ransom"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "En Israel, el «go’el» era el pariente que salía a rescatar a su familia. Aquí Dios mismo toma ese lugar con su pueblo.",
+     "en": "In Israel the “go’el” was the kinsman who stepped in to rescue his family. Here God himself takes that place for his people."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Pablo escribe que «nuestra pascua» es Cristo. Jesús celebró la Pascua con sus discípulos la noche antes de la cruz y ahí les dio el pan y la copa del nuevo pacto. Y cuando dijo «Antes que Abraham fuese, yo soy», tomó para sí el nombre que Moisés oyó en la zarza.",
+    "en": "Paul writes that Christ is “our passover.” Jesus kept the Passover with his disciples the night before the cross, and there he gave them the bread and the cup of the new covenant. And when he said, “Before Abraham was, I am,” he took to himself the name Moses heard at the bush."
+   },
+   "refs": [
+    {
+     "libro": "1co",
+     "cap": 5,
+     "desde": 7
+    },
+    {
+     "libro": "luc",
+     "cap": 22,
+     "desde": 15,
+     "hasta": 20
+    },
+    {
+     "libro": "jua",
+     "cap": 8,
+     "desde": 58
+    }
+   ]
+  }
+ },
+ {
+  "libro": "rut",
+  "titulo": {
+   "es": "El pariente que rescata",
+   "en": "The kinsman who redeems"
+  },
+  "pasaje": {
+   "libro": "rut",
+   "cap": 4,
+   "desde": 9,
+   "hasta": 17
+  },
+  "contexto": {
+   "es": "La historia sucede en los días en que gobernaban los jueces. Por una hambruna, una familia de Beth-lehem se fue a los campos de Moab. Años después Noemi volvió viuda, y su nuera Ruth, moabita, no quiso dejarla. Llegaron a Beth-lehem al empezar la siega de la cebada.",
+   "en": "The story takes place in the days when the judges ruled. Because of a famine, a family from Beth-lehem went to the country of Moab. Years later Naomi came back a widow, and her daughter-in-law Ruth, a Moabitess, would not leave her. They reached Beth-lehem at the beginning of the barley harvest."
+  },
+  "cultura": [
+   {
+    "es": "La ley mandaba dejar las orillas del campo y las espigas caídas para el pobre y el extranjero (Levítico 19:9-10). Por eso Ruth pudo espigar detrás de los segadores.",
+    "en": "The law commanded leaving the edges of the field and the fallen ears for the poor and the stranger (Leviticus 19:9-10). That is why Ruth could glean behind the reapers."
+   },
+   {
+    "es": "Los tratos se cerraban en la puerta de la ciudad, delante de los ancianos, que servían de testigos (Ruth 4:1-2, 9-11).",
+    "en": "Agreements were settled at the city gate, before the elders, who served as witnesses (Ruth 4:1-2, 9-11)."
+   },
+   {
+    "es": "Para confirmar un acuerdo, uno se quitaba el zapato y se lo daba al otro (Ruth 4:7).",
+    "en": "To confirm an agreement, a man took off his shoe and gave it to the other (Ruth 4:7)."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "redentores",
+    "en": "next kinsmen",
+    "ref": {
+     "libro": "rut",
+     "cap": 2,
+     "v": 20
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "גאל",
+      "trans": "go’el",
+      "sentido": {
+       "es": "pariente cercano con el deber de rescatar",
+       "en": "near kinsman with the duty to redeem"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἀγχιστεύς",
+      "trans": "anjisteús",
+      "sentido": {
+       "es": "el pariente más cercano",
+       "en": "the nearest of kin"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La Reina-Valera resalta el rescate («redentores») y la King James el parentesco («kinsmen»). El hebreo dice las dos cosas en una sola palabra. La ley del pariente que rescata está en Levítico 25:25.",
+     "en": "The Reina-Valera stresses the rescue (“redentores,” redeemers) and the King James the family tie (“kinsmen”). The Hebrew says both in a single word. The law of the kinsman-redeemer is in Leviticus 25:25."
+    }
+   },
+   {
+    "es": "misericordia",
+    "en": "kindly",
+    "ref": {
+     "libro": "rut",
+     "cap": 1,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "חסד",
+      "trans": "jésed",
+      "sentido": {
+       "es": "amor fiel, bondad que cumple su palabra",
+       "en": "faithful love, kindness that keeps its word"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἔλεος",
+      "trans": "éleos",
+      "sentido": {
+       "es": "misericordia",
+       "en": "mercy"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "«Jésed» es una de las palabras más ricas del Antiguo Testamento: une amor, lealtad y bondad. Ruth la vivió con Noemi, y Booz con Ruth.",
+     "en": "“Hesed” is one of the richest words in the Old Testament: it joins love, loyalty and kindness. Ruth lived it toward Naomi, and Boaz toward Ruth."
+    }
+   },
+   {
+    "es": "Beth-lehem",
+    "en": "Beth-lehem",
+    "ref": {
+     "libro": "rut",
+     "cap": 1,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "בית לחם",
+      "trans": "bet léjem",
+      "sentido": {
+       "es": "casa de pan",
+       "en": "house of bread"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Βηθλέεμ",
+      "trans": "Bēthléem",
+      "sentido": {
+       "es": "Belén",
+       "en": "Bethlehem"
+      },
+      "nota": {
+       "es": "Así se escribe en el Nuevo Testamento.",
+       "en": "This is how it is written in the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La «casa de pan» se había quedado sin pan, y la historia termina con la cosecha llena. Hoy la ciudad se llama Belén (Beit Lahm).",
+     "en": "The “house of bread” had run out of bread, and the story ends with a full harvest. Today the town is called Bethlehem (Beit Lahm)."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Booz, el pariente que rescata, es de Beth-lehem. De su hogar con Ruth nació Obed, abuelo del rey David. Mateo pone a Ruth, una extranjera, en la familia de Jesús, que nació en esa misma ciudad para rescatar a los suyos.",
+    "en": "Boaz, the kinsman who redeems, is from Beth-lehem. From his home with Ruth came Obed, grandfather of King David. Matthew places Ruth, a foreigner, in the family of Jesus, who was born in that same town to redeem his own."
+   },
+   "refs": [
+    {
+     "libro": "rut",
+     "cap": 4,
+     "desde": 17
+    },
+    {
+     "libro": "mat",
+     "cap": 1,
+     "desde": 5
+    },
+    {
+     "libro": "luc",
+     "cap": 2,
+     "desde": 4,
+     "hasta": 11
+    }
+   ]
+  }
+ },
+ {
+  "libro": "sal",
+  "titulo": {
+   "es": "El Señor es mi pastor",
+   "en": "The Lord is my shepherd"
+  },
+  "pasaje": {
+   "libro": "sal",
+   "cap": 23,
+   "desde": 1,
+   "hasta": 6
+  },
+  "contexto": {
+   "es": "Los Salmos son 150 cantos y oraciones que Israel reunió a lo largo de varios siglos. Muchos llevan el nombre de David, el pastor de Beth-lehem que llegó a ser rey. Se cantaban en el templo y en casa, y enseñan a hablar con Dios en la alegría, en el miedo y en la gratitud.",
+   "en": "The Psalms are 150 songs and prayers that Israel gathered over several centuries. Many bear the name of David, the shepherd from Beth-lehem who became king. They were sung in the temple and at home, and they teach us to speak with God in joy, in fear and in gratitude."
+  },
+  "cultura": [
+   {
+    "es": "El pastor iba delante de sus ovejas y las llamaba por su nombre. Llevaba una vara para defenderlas y un cayado para guiarlas (Salmo 23:4).",
+    "en": "The shepherd went ahead of his sheep and called them by name. He carried a rod to defend them and a staff to guide them (Psalm 23:4)."
+   },
+   {
+    "es": "Ungir con aceite la cabeza del invitado y llenarle la copa era la manera de recibirlo con honor (Salmo 23:5).",
+    "en": "Anointing a guest’s head with oil and filling his cup was the way to welcome him with honour (Psalm 23:5)."
+   },
+   {
+    "es": "La poesía hebrea no rima sonidos sino ideas: la segunda línea repite, completa o contrasta lo que dijo la primera.",
+    "en": "Hebrew poetry does not rhyme sounds but ideas: the second line repeats, completes or contrasts what the first one said."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "pastor",
+    "en": "shepherd",
+    "ref": {
+     "libro": "sal",
+     "cap": 23,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "רעי",
+      "trans": "ro‘í",
+      "sentido": {
+       "es": "mi pastor, el que me apacienta",
+       "en": "my shepherd, the one who feeds me"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ποιμαίνει",
+      "trans": "poimaínei",
+      "sentido": {
+       "es": "me pastorea",
+       "en": "shepherds me"
+      },
+      "nota": {
+       "es": "La Septuaginta usa aquí un verbo: «el Señor me pastorea».",
+       "en": "The Septuagint uses a verb here: “the Lord shepherds me.”"
+      }
+     }
+    ],
+    "nota": {
+     "es": "De la misma familia de palabras griegas sale «el buen pastor» de Juan 10:11.",
+     "en": "From the same family of Greek words comes “the good shepherd” of John 10:11."
+    }
+   },
+   {
+    "es": "ungido",
+    "en": "anointed",
+    "ref": {
+     "libro": "sal",
+     "cap": 2,
+     "v": 2
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "משיח",
+      "trans": "mashíaj",
+      "sentido": {
+       "es": "ungido",
+       "en": "anointed one"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "χριστός",
+      "trans": "jristós",
+      "sentido": {
+       "es": "ungido",
+       "en": "anointed one"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "De aquí vienen «Mesías» (del hebreo) y «Cristo» (del griego): las dos palabras dicen «ungido». Hechos 4:26 cita este salmo y lo aplica a Jesús.",
+     "en": "“Messiah” (from Hebrew) and “Christ” (from Greek) both come from here: the two words mean “anointed.” Acts 4:26 quotes this psalm and applies it to Jesus."
+    }
+   },
+   {
+    "es": "Dios mío",
+    "en": "My God",
+    "ref": {
+     "libro": "sal",
+     "cap": 22,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "אלי",
+      "trans": "elí",
+      "sentido": {
+       "es": "Dios mío",
+       "en": "my God"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἠλί",
+      "trans": "ēlí",
+      "sentido": {
+       "es": "Dios mío",
+       "en": "my God"
+      },
+      "nota": {
+       "es": "Mateo 27:46 conserva el sonido original con letras griegas y enseguida lo traduce.",
+       "en": "Matthew 27:46 keeps the original sound in Greek letters and then translates it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Jesús oró con las primeras palabras de este salmo en la cruz.",
+     "en": "Jesus prayed the opening words of this psalm on the cross."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Jesús dijo «Yo soy el buen pastor» y que era necesario que se cumpliera lo que estaba escrito de él en los salmos. El pastor de David tiene nombre: es el que da su vida por las ovejas y el que Dios levantó como «el gran pastor».",
+    "en": "Jesus said, “I am the good shepherd,” and that everything written about him in the psalms had to be fulfilled. David’s shepherd has a name: he is the one who gives his life for the sheep and whom God raised as “that great shepherd.”"
+   },
+   "refs": [
+    {
+     "libro": "jua",
+     "cap": 10,
+     "desde": 11
+    },
+    {
+     "libro": "luc",
+     "cap": 24,
+     "desde": 44
+    },
+    {
+     "libro": "heb",
+     "cap": 13,
+     "desde": 20
+    }
+   ]
+  }
+ },
+ {
+  "libro": "isa",
+  "titulo": {
+   "es": "El siervo que lleva nuestras cargas",
+   "en": "The servant who carries our burdens"
+  },
+  "pasaje": {
+   "libro": "isa",
+   "cap": 53,
+   "desde": 1,
+   "hasta": 12
+  },
+  "contexto": {
+   "es": "Isaías profetizó en Jerusalem en días de los reyes Uzzías, Jotham, Achâz y Ezechîas (Isaías 1:1), en el siglo VIII antes de Cristo, cuando el imperio asirio amenazaba a Judá. Su libro anuncia juicio y consuelo, y describe a un siervo del SEÑOR que carga con las culpas de muchos.",
+   "en": "Isaiah prophesied in Jerusalem in the days of kings Uzziah, Jotham, Ahaz and Hezekiah (Isaiah 1:1), in the eighth century before Christ, when the Assyrian empire threatened Judah. His book announces judgment and comfort, and describes a servant of the LORD who bears the guilt of many."
+  },
+  "cultura": [
+   {
+    "es": "Entre los rollos del mar Muerto, hallados a partir de 1947 junto a Qumrán, apareció un rollo casi completo de Isaías, copiado unos cien años antes de Cristo.",
+    "en": "Among the Dead Sea Scrolls, found from 1947 onward near Qumran, there was an almost complete scroll of Isaiah, copied about a hundred years before Christ."
+   },
+   {
+    "es": "Los profetas se leían en voz alta en las sinagogas. En Nazaret le dieron a Jesús el libro de Isaías para que leyera (Lucas 4:17).",
+    "en": "The prophets were read aloud in the synagogues. In Nazareth, Jesus was handed the book of Isaiah to read (Luke 4:17)."
+   },
+   {
+    "es": "Un funcionario de Etiopía iba leyendo a Isaías en su carro, de regreso de Jerusalem, cuando Felipe se le acercó (Hechos 8:27-30).",
+    "en": "An official from Ethiopia was reading Isaiah in his chariot, on his way back from Jerusalem, when Philip came up to him (Acts 8:27-30)."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "herido",
+    "en": "wounded",
+    "ref": {
+     "libro": "isa",
+     "cap": 53,
+     "v": 5
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "מחלל",
+      "trans": "mejolal",
+      "sentido": {
+       "es": "traspasado, herido",
+       "en": "pierced, wounded"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἐτραυματίσθη",
+      "trans": "etraumatísthē",
+      "sentido": {
+       "es": "fue herido",
+       "en": "was wounded"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El versículo repite la misma idea cuatro veces: él lo llevó, y fue por nosotros.",
+     "en": "The verse repeats the same idea four times: he bore it, and it was for us."
+    }
+   },
+   {
+    "es": "virgen",
+    "en": "virgin",
+    "ref": {
+     "libro": "isa",
+     "cap": 7,
+     "v": 14
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "עלמה",
+      "trans": "‘almah",
+      "sentido": {
+       "es": "doncella, joven",
+       "en": "maiden, young woman"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "παρθένος",
+      "trans": "parthénos",
+      "sentido": {
+       "es": "virgen",
+       "en": "virgin"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Mateo 1:23 cita este versículo, con la palabra griega «parthénos», al contar el nacimiento de Jesús.",
+     "en": "Matthew 1:23 quotes this verse, with the Greek word “parthenos,” when telling of the birth of Jesus."
+    }
+   },
+   {
+    "es": "siervo",
+    "en": "servant",
+    "ref": {
+     "libro": "isa",
+     "cap": 52,
+     "v": 13
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "עבד",
+      "trans": "‘ébed",
+      "sentido": {
+       "es": "siervo",
+       "en": "servant"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "παῖς",
+      "trans": "país",
+      "sentido": {
+       "es": "siervo; también hijo",
+       "en": "servant; also child"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Mateo 12:18 usa esa misma palabra griega para Jesús al citar otro canto del siervo (Isaías 42:1).",
+     "en": "Matthew 12:18 uses that same Greek word for Jesus when quoting another servant song (Isaiah 42:1)."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Cuando el etíope preguntó de quién hablaba el profeta, Felipe empezó desde esta misma escritura y le anunció el evangelio de Jesús. Pedro la recoge después: él llevó nuestros pecados, y por su herida fuimos sanados.",
+    "en": "When the Ethiopian asked whom the prophet was speaking about, Philip began at this very scripture and preached Jesus to him. Peter takes it up later: he bore our sins, and by his stripes we were healed."
+   },
+   "refs": [
+    {
+     "libro": "hch",
+     "cap": 8,
+     "desde": 32,
+     "hasta": 35
+    },
+    {
+     "libro": "1pe",
+     "cap": 2,
+     "desde": 24
+    },
+    {
+     "libro": "luc",
+     "cap": 4,
+     "desde": 17,
+     "hasta": 21
+    }
+   ]
+  }
+ },
+ {
+  "libro": "dan",
+  "titulo": {
+   "es": "El reino que no pasará",
+   "en": "The kingdom that shall not pass away"
+  },
+  "pasaje": {
+   "libro": "dan",
+   "cap": 7,
+   "desde": 9,
+   "hasta": 14
+  },
+  "contexto": {
+   "es": "Daniel fue llevado de Jerusalem a Babilonia siendo joven, en tiempos del rey Nabucodonosor (Daniel 1:1), y sirvió en la corte de reyes babilonios y persas. Una parte del libro, del capítulo 2 al 7, está escrita en arameo, la lengua que se usaba entre los pueblos del imperio; el resto está en hebreo.",
+   "en": "Daniel was taken from Jerusalem to Babylon as a young man, in the time of King Nebuchadnezzar (Daniel 1:1), and served in the court of Babylonian and Persian kings. Part of the book, from chapter 2 to chapter 7, is written in Aramaic, the language used among the peoples of the empire; the rest is in Hebrew."
+  },
+  "cultura": [
+   {
+    "es": "A los jóvenes cautivos les enseñaron la lengua y las letras de los caldeos y les pusieron nombres nuevos (Daniel 1:4-7). Daniel aprendió, pero no dejó su fe.",
+    "en": "The young captives were taught the language and learning of the Chaldeans and given new names (Daniel 1:4-7). Daniel learned, but did not give up his faith."
+   },
+   {
+    "es": "Daniel oraba de rodillas tres veces al día, con las ventanas abiertas hacia Jerusalem (Daniel 6:10).",
+    "en": "Daniel prayed on his knees three times a day, with his windows open toward Jerusalem (Daniel 6:10)."
+   },
+   {
+    "es": "Las ruinas de Babilonia están hoy junto a la ciudad de Hilla, en Irak, a orillas del Éufrates.",
+    "en": "The ruins of Babylon lie today next to the city of Hillah, in Iraq, on the banks of the Euphrates."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "hijo de hombre",
+    "en": "Son of man",
+    "ref": {
+     "libro": "dan",
+     "cap": 7,
+     "v": 13
+    },
+    "cadena": [
+     {
+      "idioma": "arc",
+      "palabra": "בר אנש",
+      "trans": "bar ’enash",
+      "sentido": {
+       "es": "hijo de hombre: un ser humano",
+       "en": "son of man: a human being"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "υἱὸς ἀνθρώπου",
+      "trans": "huiòs anthrṓpou",
+      "sentido": {
+       "es": "hijo de hombre",
+       "en": "son of man"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es el nombre que Jesús más usó para hablar de sí mismo. Ante el concilio unió este versículo con su propia venida (Mateo 26:64).",
+     "en": "It is the name Jesus used most to speak of himself. Before the council he joined this verse to his own coming (Matthew 26:64)."
+    }
+   },
+   {
+    "es": "reino",
+    "en": "kingdom",
+    "ref": {
+     "libro": "dan",
+     "cap": 2,
+     "v": 44
+    },
+    "cadena": [
+     {
+      "idioma": "arc",
+      "palabra": "מלכו",
+      "trans": "malkú",
+      "sentido": {
+       "es": "reino, reinado",
+       "en": "kingdom, reign"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "βασιλεία",
+      "trans": "basileía",
+      "sentido": {
+       "es": "reino",
+       "en": "kingdom"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es la palabra griega con la que Jesús empezó a predicar: el reino se ha acercado (Marcos 1:15).",
+     "en": "It is the Greek word with which Jesus began to preach: the kingdom is at hand (Mark 1:15)."
+    }
+   },
+   {
+    "es": "piedra",
+    "en": "stone",
+    "ref": {
+     "libro": "dan",
+     "cap": 2,
+     "v": 34
+    },
+    "cadena": [
+     {
+      "idioma": "arc",
+      "palabra": "אבן",
+      "trans": "’eben",
+      "sentido": {
+       "es": "piedra",
+       "en": "stone"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "λίθος",
+      "trans": "líthos",
+      "sentido": {
+       "es": "piedra",
+       "en": "stone"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La piedra cortada «no con mano» crece hasta llenar toda la tierra (Daniel 2:35).",
+     "en": "The stone cut out “without hands” grows until it fills the whole earth (Daniel 2:35)."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Jesús se llamó a sí mismo «el Hijo del hombre» y dijo que lo verían venir en las nubes del cielo. Juan lo vio así en Patmos. Y la piedra que los edificadores desecharon, dijo Jesús, llegó a ser la cabeza de esquina.",
+    "en": "Jesus called himself “the Son of man” and said they would see him coming in the clouds of heaven. John saw him so on Patmos. And the stone the builders rejected, Jesus said, became the head of the corner."
+   },
+   "refs": [
+    {
+     "libro": "mat",
+     "cap": 26,
+     "desde": 64
+    },
+    {
+     "libro": "apo",
+     "cap": 1,
+     "desde": 13
+    },
+    {
+     "libro": "mat",
+     "cap": 21,
+     "desde": 42
+    }
+   ]
+  }
+ },
+ {
+  "libro": "miq",
+  "titulo": {
+   "es": "De la pequeña Beth-lehem",
+   "en": "Out of little Beth-lehem"
+  },
+  "pasaje": {
+   "libro": "miq",
+   "cap": 5,
+   "desde": 2,
+   "hasta": 4
+  },
+  "contexto": {
+   "es": "Miqueas era de Morasti, un pueblo del campo de Judá, y profetizó en días de Jotham, Achâz y Ezechîas (Miqueas 1:1), en la misma época que Isaías. Habló contra la injusticia de los poderosos y anunció que de un pueblo pequeño saldría el que había de gobernar a Israel.",
+   "en": "Micah was from Moresheth, a country town in Judah, and prophesied in the days of Jotham, Ahaz and Hezekiah (Micah 1:1), in the same period as Isaiah. He spoke against the injustice of the powerful and announced that out of a small town would come the one who was to rule Israel."
+  },
+  "cultura": [
+   {
+    "es": "Beth-lehem era un pueblo pequeño, a unos 9 kilómetros al sur de Jerusalem, conocido por ser la tierra del rey David.",
+    "en": "Beth-lehem was a small town about 9 kilometres (6 miles) south of Jerusalem, known as the home of King David."
+   },
+   {
+    "es": "Cuando los magos preguntaron dónde había de nacer el rey, los escribas respondieron citando a Miqueas (Mateo 2:4-6).",
+    "en": "When the wise men asked where the king was to be born, the scribes answered by quoting Micah (Matthew 2:4-6)."
+   },
+   {
+    "es": "Miqueas resume lo que Dios pide en tres cosas sencillas: hacer juicio, amar misericordia y andar humildemente con Dios (Miqueas 6:8).",
+    "en": "Micah sums up what God requires in three simple things: to do justly, to love mercy, and to walk humbly with God (Micah 6:8)."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "Beth-lehem",
+    "en": "Beth-lehem",
+    "ref": {
+     "libro": "miq",
+     "cap": 5,
+     "v": 2
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "בית לחם",
+      "trans": "bet léjem",
+      "sentido": {
+       "es": "casa de pan",
+       "en": "house of bread"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Βηθλέεμ",
+      "trans": "Bēthléem",
+      "sentido": {
+       "es": "Belén",
+       "en": "Bethlehem"
+      },
+      "nota": {
+       "es": "Así se escribe en el Nuevo Testamento.",
+       "en": "This is how it is written in the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Ephrata es el nombre antiguo de la comarca; sirve para distinguirla de otra Beth-lehem que había en el norte.",
+     "en": "Ephratah is the old name of the district; it tells this town apart from another Beth-lehem in the north."
+    }
+   },
+   {
+    "es": "Señor",
+    "en": "ruler",
+    "ref": {
+     "libro": "miq",
+     "cap": 5,
+     "v": 2
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "מושל",
+      "trans": "moshel",
+      "sentido": {
+       "es": "el que gobierna",
+       "en": "the one who rules"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἄρχων",
+      "trans": "árjōn",
+      "sentido": {
+       "es": "gobernante",
+       "en": "ruler"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La Reina-Valera 1909 dice «Señor» y la King James «ruler». Mateo 2:6 lo cita como «guiador» que apacentará a su pueblo.",
+     "en": "The Reina-Valera 1909 says “Señor” (Lord) and the King James “ruler.” Matthew 2:6 quotes it as a “Governor” who shall rule his people."
+    }
+   },
+   {
+    "es": "misericordia",
+    "en": "mercy",
+    "ref": {
+     "libro": "miq",
+     "cap": 6,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "חסד",
+      "trans": "jésed",
+      "sentido": {
+       "es": "amor fiel, bondad que cumple su palabra",
+       "en": "faithful love, kindness that keeps its word"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἔλεος",
+      "trans": "éleos",
+      "sentido": {
+       "es": "misericordia",
+       "en": "mercy"
+      },
+      "nota": {
+       "es": "Así la tradujo la Septuaginta, la versión griega antigua del Antiguo Testamento.",
+       "en": "This is how the Septuagint, the ancient Greek version of the Old Testament, translated it."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es la misma palabra hebrea del libro de Ruth, que también sucede en Beth-lehem.",
+     "en": "It is the same Hebrew word as in the book of Ruth, which also takes place in Beth-lehem."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Jesús nació en Beth-lehem de Judea, la ciudad de David, tal como Miqueas lo había anunciado. El que había de gobernar llegó como pastor: Miqueas dice que apacentará con la fortaleza del SEÑOR, y Jesús dijo «Yo soy el buen pastor».",
+    "en": "Jesus was born in Beth-lehem of Judea, the city of David, just as Micah had announced. The one who was to rule came as a shepherd: Micah says he shall feed his flock in the strength of the LORD, and Jesus said, “I am the good shepherd.”"
+   },
+   "refs": [
+    {
+     "libro": "mat",
+     "cap": 2,
+     "desde": 1,
+     "hasta": 6
+    },
+    {
+     "libro": "luc",
+     "cap": 2,
+     "desde": 4,
+     "hasta": 11
+    },
+    {
+     "libro": "jua",
+     "cap": 10,
+     "desde": 11
+    }
+   ]
+  }
+ },
+ {
+  "libro": "mat",
+  "titulo": {
+   "es": "Jesús, Dios con nosotros",
+   "en": "Jesus, God with us"
+  },
+  "pasaje": {
+   "libro": "mat",
+   "cap": 1,
+   "desde": 18,
+   "hasta": 25
+  },
+  "contexto": {
+   "es": "Mateo cobraba impuestos cuando Jesús lo llamó (Mateo 9:9). Su evangelio abre con la lista de los antepasados de Jesús, «hijo de David, hijo de Abraham», y cita una y otra vez a los profetas para mostrar que en Jesús se cumple lo que estaba escrito.",
+   "en": "Matthew was collecting taxes when Jesus called him (Matthew 9:9). His gospel opens with the list of Jesus’ ancestors, “the son of David, the son of Abraham,” and quotes the prophets again and again to show that what was written is fulfilled in Jesus."
+  },
+  "cultura": [
+   {
+    "es": "El desposorio era un compromiso formal ante las familias, antes de que la pareja viviera junta (Mateo 1:18). Por eso José, «desposado» con María, ya era llamado su marido.",
+    "en": "Betrothal was a formal commitment before the families, made before the couple lived together (Matthew 1:18). That is why Joseph, “espoused” to Mary, was already called her husband."
+   },
+   {
+    "es": "Las listas de antepasados servían para mostrar a qué familia y a qué tribu pertenecía una persona. La de Mateo enlaza a Jesús con David y con Abraham.",
+    "en": "Lists of ancestors served to show which family and tribe a person belonged to. Matthew’s list ties Jesus to David and to Abraham."
+   },
+   {
+    "es": "Los que cobraban impuestos trabajaban para el imperio romano y eran mal vistos por su propio pueblo (Mateo 9:11). Jesús llamó a uno de ellos para ser su discípulo.",
+    "en": "Tax collectors worked for the Roman empire and were looked down on by their own people (Matthew 9:11). Jesus called one of them to be his disciple."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "JESUS",
+    "en": "JESUS",
+    "ref": {
+     "libro": "mat",
+     "cap": 1,
+     "v": 21
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "ישוע",
+      "trans": "Yeshúa",
+      "sentido": {
+       "es": "el SEÑOR salva",
+       "en": "the LORD saves"
+      },
+      "nota": {
+       "es": "Es la forma corta del nombre hebreo que en español decimos Josué.",
+       "en": "It is the short form of the Hebrew name we know in English as Joshua."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Ἰησοῦς",
+      "trans": "Iēsoûs",
+      "sentido": {
+       "es": "Jesús",
+       "en": "Jesus"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El ángel explica el nombre en el mismo versículo: se llamará así porque él salvará a su pueblo de sus pecados.",
+     "en": "The angel explains the name in the same verse: he shall be called this because he shall save his people from their sins."
+    }
+   },
+   {
+    "es": "Emmanuel",
+    "en": "Emmanuel",
+    "ref": {
+     "libro": "mat",
+     "cap": 1,
+     "v": 23
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "עמנו אל",
+      "trans": "‘Immanu El",
+      "sentido": {
+       "es": "con nosotros Dios",
+       "en": "God with us"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Ἐμμανουήλ",
+      "trans": "Emmanouḗl",
+      "sentido": {
+       "es": "Emmanuel",
+       "en": "Emmanuel"
+      },
+      "nota": {
+       "es": "El nombre hebreo escrito con letras griegas; Mateo lo traduce enseguida.",
+       "en": "The Hebrew name written in Greek letters; Matthew translates it right away."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Mateo cita aquí Isaías 7:14. Su evangelio empieza con «Dios con nosotros» y termina con la promesa «yo estoy con vosotros todos los días» (Mateo 28:20).",
+     "en": "Matthew is quoting Isaiah 7:14 here. His gospel begins with “God with us” and ends with the promise “I am with you alway” (Matthew 28:20)."
+    }
+   },
+   {
+    "es": "iglesia",
+    "en": "church",
+    "ref": {
+     "libro": "mat",
+     "cap": 16,
+     "v": 18
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "קהל",
+      "trans": "qahal",
+      "sentido": {
+       "es": "asamblea, pueblo reunido",
+       "en": "assembly, gathered people"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἐκκλησία",
+      "trans": "ekklēsía",
+      "sentido": {
+       "es": "asamblea convocada",
+       "en": "called-out assembly"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La palabra no nombra un edificio sino a un pueblo reunido. Es la primera vez que aparece en el Nuevo Testamento.",
+     "en": "The word does not name a building but a gathered people. This is the first time it appears in the New Testament."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Jesús dijo que no vino a abrogar la ley ni los profetas, sino a cumplir. Pedro lo confesó: «Tú eres el Cristo, el Hijo del Dios viviente». Y antes de subir al cielo envió a sus discípulos a todas las naciones.",
+    "en": "Jesus said he did not come to destroy the law or the prophets, but to fulfil. Peter confessed him: “Thou art the Christ, the Son of the living God.” And before going up to heaven he sent his disciples to all nations."
+   },
+   "refs": [
+    {
+     "libro": "mat",
+     "cap": 5,
+     "desde": 17
+    },
+    {
+     "libro": "mat",
+     "cap": 16,
+     "desde": 16
+    },
+    {
+     "libro": "mat",
+     "cap": 28,
+     "desde": 18,
+     "hasta": 20
+    }
+   ]
+  }
+ },
+ {
+  "libro": "jua",
+  "titulo": {
+   "es": "El Verbo se hizo carne",
+   "en": "The Word was made flesh"
+  },
+  "pasaje": {
+   "libro": "jua",
+   "cap": 1,
+   "desde": 1,
+   "hasta": 18
+  },
+  "contexto": {
+   "es": "El cuarto evangelio dice que lo escribió un discípulo que vio lo que cuenta (Juan 21:24). Una tradición muy antigua lo identifica con el apóstol Juan y sitúa sus últimos años en Éfeso. Él mismo dice para qué escribió: para que creamos que Jesús es el Cristo, el Hijo de Dios, y creyendo tengamos vida en su nombre (Juan 20:31).",
+   "en": "The fourth gospel says it was written by a disciple who saw what he tells (John 21:24). A very old tradition identifies him as the apostle John and places his last years in Ephesus. He himself says why he wrote: that we might believe that Jesus is the Christ, the Son of God, and that believing we might have life through his name (John 20:31)."
+  },
+  "cultura": [
+   {
+    "es": "Juan cuenta la vida de Jesús siguiendo las fiestas de Israel: la Pascua, la de los tabernáculos (Juan 7:2) y la de la dedicación, en invierno (Juan 10:22).",
+    "en": "John tells the life of Jesus following the feasts of Israel: Passover, the feast of tabernacles (John 7:2) and the feast of the dedication, in winter (John 10:22)."
+   },
+   {
+    "es": "En las casas había tinajas de piedra con agua para lavarse según la costumbre de la purificación (Juan 2:6). De esas tinajas salió el vino de las bodas de Caná.",
+    "en": "Homes kept stone waterpots for washing according to the custom of purifying (John 2:6). From those jars came the wine at the wedding in Cana."
+   },
+   {
+    "es": "«En el principio» son también las primeras palabras de Génesis. Juan empieza su evangelio donde empieza toda la Biblia.",
+    "en": "“In the beginning” are also the first words of Genesis. John begins his gospel where the whole Bible begins."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "Verbo",
+    "en": "Word",
+    "ref": {
+     "libro": "jua",
+     "cap": 1,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "דבר",
+      "trans": "davar",
+      "sentido": {
+       "es": "palabra; también hecho, asunto",
+       "en": "word; also deed, matter"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "λόγος",
+      "trans": "lógos",
+      "sentido": {
+       "es": "palabra, mensaje, razón",
+       "en": "word, message, reason"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "La Reina-Valera dice «Verbo», del latín «verbum», que significa «palabra». En el Antiguo Testamento, Dios crea hablando: «Por la palabra de Jehová fueron hechos los cielos» (Salmo 33:6).",
+     "en": "The Reina-Valera says “Verbo,” from the Latin “verbum,” which means “word.” In the Old Testament God creates by speaking: “By the word of the Lord were the heavens made” (Psalm 33:6)."
+    }
+   },
+   {
+    "es": "habitó",
+    "en": "dwelt",
+    "ref": {
+     "libro": "jua",
+     "cap": 1,
+     "v": 14
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "משכן",
+      "trans": "mishkán",
+      "sentido": {
+       "es": "morada, tabernáculo",
+       "en": "dwelling place, tabernacle"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἐσκήνωσεν",
+      "trans": "eskḗnōsen",
+      "sentido": {
+       "es": "puso su tienda",
+       "en": "pitched his tent"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El verbo griego viene de «skēnḗ», tienda: la palabra con que la Septuaginta nombra el tabernáculo. Juan dice que Dios vino a acampar entre nosotros.",
+     "en": "The Greek verb comes from “skēnē,” tent: the word the Septuagint uses for the tabernacle. John is saying that God came to camp among us."
+    }
+   },
+   {
+    "es": "Consumado es",
+    "en": "It is finished",
+    "ref": {
+     "libro": "jua",
+     "cap": 19,
+     "v": 30
+    },
+    "cadena": [
+     {
+      "idioma": "gr",
+      "palabra": "τετέλεσται",
+      "trans": "tetélestai",
+      "sentido": {
+       "es": "ha sido cumplido, está terminado",
+       "en": "it has been accomplished, it is complete"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "En griego es una sola palabra. Su forma indica algo que quedó terminado y sigue terminado.",
+     "en": "In Greek it is a single word. Its form points to something finished that stays finished."
+    }
+   },
+   {
+    "es": "Cordero",
+    "en": "Lamb",
+    "ref": {
+     "libro": "jua",
+     "cap": 1,
+     "v": 29
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "שה",
+      "trans": "seh",
+      "sentido": {
+       "es": "una cría del rebaño: cordero o cabrito",
+       "en": "a young one of the flock: lamb or kid"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἀμνός",
+      "trans": "amnós",
+      "sentido": {
+       "es": "cordero",
+       "en": "lamb"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es la respuesta a la pregunta de Isaac en Génesis 22: «¿dónde está el cordero?».",
+     "en": "It is the answer to Isaac’s question in Genesis 22: “where is the lamb?”"
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "Todo el evangelio fue escrito para esto: para que creamos que Jesús es el Cristo. Él mismo dijo que las Escrituras dan testimonio de él, y que antes que Abraham fuese, él es.",
+    "en": "The whole gospel was written for this: that we might believe that Jesus is the Christ. He himself said that the scriptures testify of him, and that before Abraham was, he is."
+   },
+   "refs": [
+    {
+     "libro": "jua",
+     "cap": 20,
+     "desde": 31
+    },
+    {
+     "libro": "jua",
+     "cap": 5,
+     "desde": 39
+    },
+    {
+     "libro": "jua",
+     "cap": 8,
+     "desde": 58
+    }
+   ]
+  }
+ },
+ {
+  "libro": "hch",
+  "titulo": {
+   "es": "Testigos hasta lo último de la tierra",
+   "en": "Witnesses to the uttermost part of the earth"
+  },
+  "pasaje": {
+   "libro": "hch",
+   "cap": 1,
+   "desde": 1,
+   "hasta": 11
+  },
+  "contexto": {
+   "es": "Hechos es la segunda parte de la obra que Lucas dedicó a Teófilo (Lucas 1:3; Hechos 1:1). Cuenta unos treinta años: desde que Jesús sube al cielo en Jerusalem hasta que Pablo anuncia el evangelio en Roma. La iglesia de Antioquía de Siria fue el punto de partida de los viajes misioneros (Hechos 13:1-3).",
+   "en": "Acts is the second part of the work Luke addressed to Theophilus (Luke 1:3; Acts 1:1). It covers about thirty years: from Jesus’ ascension in Jerusalem to Paul preaching the gospel in Rome. The church at Antioch of Syria was the starting point of the missionary journeys (Acts 13:1-3)."
+  },
+  "cultura": [
+   {
+    "es": "En la fiesta de Pentecostés había en Jerusalem judíos «de todas las naciones debajo del cielo» (Hechos 2:5). Por eso el mensaje se oyó ese día en tantas lenguas.",
+    "en": "At the feast of Pentecost there were Jews in Jerusalem “out of every nation under heaven” (Acts 2:5). That is why the message was heard that day in so many languages."
+   },
+   {
+    "es": "En cada ciudad, Pablo empezaba por la sinagoga, donde se leían las Escrituras cada sábado (Hechos 17:2).",
+    "en": "In each city Paul began at the synagogue, where the scriptures were read every sabbath (Acts 17:2)."
+   },
+   {
+    "es": "Los caminos y las rutas de barco del imperio romano, y el griego como lengua común, permitieron que el mensaje viajara de puerto en puerto.",
+    "en": "The roads and shipping routes of the Roman empire, and Greek as a common language, allowed the message to travel from port to port."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "testigos",
+    "en": "witnesses",
+    "ref": {
+     "libro": "hch",
+     "cap": 1,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "עדים",
+      "trans": "‘edim",
+      "sentido": {
+       "es": "testigos",
+       "en": "witnesses"
+      },
+      "nota": {
+       "es": "Así llama Dios a su pueblo en Isaías 43:10.",
+       "en": "This is what God calls his people in Isaiah 43:10."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "μάρτυρες",
+      "trans": "mártyres",
+      "sentido": {
+       "es": "testigos",
+       "en": "witnesses"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "De esta palabra griega viene «mártir»: el testigo que se mantiene firme aunque le cueste.",
+     "en": "From this Greek word comes “martyr”: the witness who stands firm whatever it costs."
+    }
+   },
+   {
+    "es": "Pentecostés",
+    "en": "Pentecost",
+    "ref": {
+     "libro": "hch",
+     "cap": 2,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "שבעות",
+      "trans": "shavuot",
+      "sentido": {
+       "es": "semanas",
+       "en": "weeks"
+      },
+      "nota": {
+       "es": "Es la fiesta de las semanas: se contaban cincuenta días desde la Pascua (Levítico 23:16).",
+       "en": "It is the feast of weeks: fifty days were counted from Passover (Leviticus 23:16)."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "πεντηκοστή",
+      "trans": "pentēkostḗ",
+      "sentido": {
+       "es": "el día cincuenta",
+       "en": "the fiftieth day"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El español y el inglés conservan el nombre griego, que solo dice «cincuenta».",
+     "en": "Spanish and English keep the Greek name, which simply says “fiftieth.”"
+    }
+   },
+   {
+    "es": "Cristianos",
+    "en": "Christians",
+    "ref": {
+     "libro": "hch",
+     "cap": 11,
+     "v": 26
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "משיח",
+      "trans": "mashíaj",
+      "sentido": {
+       "es": "ungido",
+       "en": "anointed one"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "Χριστιανούς",
+      "trans": "Jristianoús",
+      "sentido": {
+       "es": "los que son de Cristo",
+       "en": "those who belong to Christ"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El nombre nació en Antioquía de Siria, que hoy es Antakya, en Turquía.",
+     "en": "The name was born in Antioch of Syria, which today is Antakya, in Turkey."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "El libro empieza diciendo que el evangelio contó lo que Jesús «comenzó» a hacer y a enseñar: en Hechos él sigue obrando por medio de sus testigos. Pedro lo anunció en Pentecostés como Señor y Cristo, y en el camino a Damasco él mismo detuvo a Saulo.",
+    "en": "The book begins by saying that the gospel told what Jesus “began” to do and teach: in Acts he keeps working through his witnesses. Peter proclaimed him at Pentecost as both Lord and Christ, and on the road to Damascus he himself stopped Saul."
+   },
+   "refs": [
+    {
+     "libro": "hch",
+     "cap": 1,
+     "desde": 8
+    },
+    {
+     "libro": "hch",
+     "cap": 2,
+     "desde": 36
+    },
+    {
+     "libro": "hch",
+     "cap": 9,
+     "desde": 3,
+     "hasta": 6
+    }
+   ]
+  }
+ },
+ {
+  "libro": "rom",
+  "titulo": {
+   "es": "Justificados por la fe",
+   "en": "Justified by faith"
+  },
+  "pasaje": {
+   "libro": "rom",
+   "cap": 3,
+   "desde": 21,
+   "hasta": 26
+  },
+  "contexto": {
+   "es": "Pablo escribió a los creyentes de Roma antes de conocerlos: quería visitarlos de camino a España (Romanos 15:24). Dictó la carta a Tercio (Romanos 16:22), probablemente desde Corinto, y encomendó en ella a Febe, de la iglesia de Cencreas. Es su explicación más ordenada del evangelio.",
+   "en": "Paul wrote to the believers in Rome before he had met them: he wanted to visit them on his way to Spain (Romans 15:24). He dictated the letter to Tertius (Romans 16:22), probably from Corinth, and in it commended Phebe, of the church at Cenchrea. It is his most orderly explanation of the gospel."
+  },
+  "cultura": [
+   {
+    "es": "Las cartas se dictaban a un escribiente y las llevaba en mano una persona de confianza. Pablo encomienda a Febe al terminar la carta (Romanos 16:1-2).",
+    "en": "Letters were dictated to a scribe and carried by hand by a trusted person. Paul commends Phebe at the close of the letter (Romans 16:1-2)."
+   },
+   {
+    "es": "Los creyentes de Roma se reunían en casas (Romanos 16:5). Entre ellos había judíos y gentiles, y la carta les habla a los dos.",
+    "en": "The believers in Rome met in homes (Romans 16:5). There were Jews and Gentiles among them, and the letter speaks to both."
+   },
+   {
+    "es": "La frase «el justo vivirá por la fe» viene del profeta Habacuc (Habacuc 2:4). Pablo construye su carta sobre el Antiguo Testamento.",
+    "en": "The phrase “the just shall live by faith” comes from the prophet Habakkuk (Habakkuk 2:4). Paul builds his letter on the Old Testament."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "propiciación",
+    "en": "propitiation",
+    "ref": {
+     "libro": "rom",
+     "cap": 3,
+     "v": 25
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "כפרת",
+      "trans": "kappóret",
+      "sentido": {
+       "es": "la cubierta del arca del pacto",
+       "en": "the cover of the ark of the covenant"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἱλαστήριον",
+      "trans": "hilastḗrion",
+      "sentido": {
+       "es": "propiciatorio; lugar donde se quita la culpa",
+       "en": "mercy seat; place where guilt is removed"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es la misma palabra griega que Hebreos 9:5 usa para «el propiciatorio», la cubierta del arca. Pablo dice que Dios puso a Cristo en ese lugar.",
+     "en": "It is the same Greek word Hebrews 9:5 uses for “the mercyseat,” the cover of the ark. Paul says God set forth Christ in that place."
+    }
+   },
+   {
+    "es": "justicia",
+    "en": "righteousness",
+    "ref": {
+     "libro": "rom",
+     "cap": 1,
+     "v": 17
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "צדקה",
+      "trans": "tsedaqah",
+      "sentido": {
+       "es": "justicia, rectitud",
+       "en": "righteousness, uprightness"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "δικαιοσύνη",
+      "trans": "dikaiosýnē",
+      "sentido": {
+       "es": "justicia",
+       "en": "righteousness"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El español usa una sola palabra, «justicia», donde el inglés tiene dos: «justice» y «righteousness». Aquí se trata de estar a cuentas con Dios.",
+     "en": "Spanish uses one word, “justicia,” where English has two: “justice” and “righteousness.” Here it is about being right with God."
+    }
+   },
+   {
+    "es": "fe",
+    "en": "faith",
+    "ref": {
+     "libro": "rom",
+     "cap": 1,
+     "v": 17
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "אמונה",
+      "trans": "emunah",
+      "sentido": {
+       "es": "firmeza, fidelidad",
+       "en": "firmness, faithfulness"
+      },
+      "nota": {
+       "es": "Es la palabra de Habacuc 2:4, que Pablo cita.",
+       "en": "This is the word in Habakkuk 2:4, which Paul quotes."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "πίστις",
+      "trans": "pístis",
+      "sentido": {
+       "es": "fe, confianza",
+       "en": "faith, trust"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "De la misma raíz hebrea viene «amén»: lo firme, lo que es de fiar.",
+     "en": "From the same Hebrew root comes “amen”: what is firm, what can be trusted."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "La justicia que Dios pide, Dios mismo la da en Cristo Jesús. Por eso los que creen tienen paz para con Dios por medio de él, y el que no negó a su propio Hijo no nos negará nada con él.",
+    "en": "The righteousness God requires, God himself gives in Christ Jesus. That is why those who believe have peace with God through him, and he who did not spare his own Son will not withhold anything with him."
+   },
+   "refs": [
+    {
+     "libro": "rom",
+     "cap": 5,
+     "desde": 1
+    },
+    {
+     "libro": "rom",
+     "cap": 8,
+     "desde": 32
+    },
+    {
+     "libro": "rom",
+     "cap": 10,
+     "desde": 9
+    }
+   ]
+  }
+ },
+ {
+  "libro": "efe",
+  "titulo": {
+   "es": "Por gracia, por medio de la fe",
+   "en": "By grace, through faith"
+  },
+  "pasaje": {
+   "libro": "efe",
+   "cap": 2,
+   "desde": 1,
+   "hasta": 10
+  },
+  "contexto": {
+   "es": "Pablo escribió esta carta estando preso: se llama a sí mismo «embajador en cadenas» (Efesios 6:20). En Éfeso, puerto principal de la provincia romana de Asia, había enseñado durante dos años (Hechos 19:10). En algunos manuscritos muy antiguos falta «en Éfeso» en el saludo, por lo que muchos piensan que la carta también circuló entre las iglesias vecinas.",
+   "en": "Paul wrote this letter as a prisoner: he calls himself “an ambassador in bonds” (Ephesians 6:20). In Ephesus, the chief port of the Roman province of Asia, he had taught for two years (Acts 19:10). In some very old manuscripts the words “at Ephesus” are missing from the greeting, so many think the letter also circulated among the neighbouring churches."
+  },
+  "cultura": [
+   {
+    "es": "Éfeso era famosa por su gran templo de Diana (Artemisa), al que acudía gente de toda Asia (Hechos 19:27).",
+    "en": "Ephesus was famous for its great temple of Diana (Artemis), which drew people from all over Asia (Acts 19:27)."
+   },
+   {
+    "es": "La ciudad tenía un teatro enorme, donde la multitud se juntó en el alboroto que cuenta Hechos 19:29. Sus ruinas se pueden visitar hoy junto a Selçuk, en Turquía.",
+    "en": "The city had a huge theatre, where the crowd gathered in the uproar told in Acts 19:29. Its ruins can be visited today next to Selçuk, in Turkey."
+   },
+   {
+    "es": "La «pared intermedia de separación» (Efesios 2:14) recordaba a los lectores todo lo que separaba a judíos y gentiles. Pablo dice que Cristo la derribó.",
+    "en": "The “middle wall of partition” (Ephesians 2:14) reminded readers of everything that separated Jews and Gentiles. Paul says Christ broke it down."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "gracia",
+    "en": "grace",
+    "ref": {
+     "libro": "efe",
+     "cap": 2,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "חן",
+      "trans": "jen",
+      "sentido": {
+       "es": "favor, agrado",
+       "en": "favour"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "χάρις",
+      "trans": "járis",
+      "sentido": {
+       "es": "favor que no se gana; regalo",
+       "en": "favour that is not earned; gift"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El mismo versículo la explica: no es de nosotros, es don de Dios.",
+     "en": "The same verse explains it: it is not of ourselves, it is the gift of God."
+    }
+   },
+   {
+    "es": "redención",
+    "en": "redemption",
+    "ref": {
+     "libro": "efe",
+     "cap": 1,
+     "v": 7
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "גאלה",
+      "trans": "ge’ulah",
+      "sentido": {
+       "es": "rescate hecho por un pariente",
+       "en": "redemption by a kinsman"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἀπολύτρωσις",
+      "trans": "apolýtrōsis",
+      "sentido": {
+       "es": "liberación mediante un rescate",
+       "en": "release by payment of a ransom"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es la misma familia de palabras del Éxodo y de Ruth: alguien cercano paga para dejarnos libres.",
+     "en": "It is the same family of words as in Exodus and Ruth: someone near pays to set us free."
+    }
+   },
+   {
+    "es": "paz",
+    "en": "peace",
+    "ref": {
+     "libro": "efe",
+     "cap": 2,
+     "v": 14
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "שלום",
+      "trans": "shalom",
+      "sentido": {
+       "es": "paz, bienestar completo",
+       "en": "peace, complete well-being"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "εἰρήνη",
+      "trans": "eirḗnē",
+      "sentido": {
+       "es": "paz",
+       "en": "peace"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Pablo no dice solo que Cristo trae paz: dice que él es nuestra paz.",
+     "en": "Paul does not only say that Christ brings peace: he says that he is our peace."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "En él tenemos redención; en él los que estaban lejos fueron hechos cercanos; él es nuestra paz y la principal piedra del ángulo. En Efesios, todo lo que el creyente tiene, lo tiene «en Cristo».",
+    "en": "In him we have redemption; in him those who were far off are made nigh; he is our peace and the chief corner stone. In Ephesians, everything the believer has, he has “in Christ.”"
+   },
+   "refs": [
+    {
+     "libro": "efe",
+     "cap": 1,
+     "desde": 7
+    },
+    {
+     "libro": "efe",
+     "cap": 2,
+     "desde": 13,
+     "hasta": 14
+    },
+    {
+     "libro": "efe",
+     "cap": 2,
+     "desde": 20
+    }
+   ]
+  }
+ },
+ {
+  "libro": "apo",
+  "titulo": {
+   "es": "Digno es el Cordero",
+   "en": "Worthy is the Lamb"
+  },
+  "pasaje": {
+   "libro": "apo",
+   "cap": 5,
+   "desde": 1,
+   "hasta": 14
+  },
+  "contexto": {
+   "es": "Juan recibió esta visión estando en la isla de Patmos (Apocalipsis 1:9) y la envió a siete iglesias de la provincia romana de Asia, todas en la Turquía de hoy (Apocalipsis 1:11). La tradición antigua lo sitúa a finales del siglo I. El libro consuela a creyentes probados mostrándoles quién está en el trono.",
+   "en": "John received this vision on the island of Patmos (Revelation 1:9) and sent it to seven churches in the Roman province of Asia, all in present-day Turkey (Revelation 1:11). Ancient tradition places it at the end of the first century. The book comforts tested believers by showing them who is on the throne."
+  },
+  "cultura": [
+   {
+    "es": "Las siete iglesias aparecen en el orden en que un mensajero podía recorrerlas por los caminos de la región, empezando por el puerto de Éfeso.",
+    "en": "The seven churches appear in the order a messenger could visit them along the roads of the region, beginning at the port of Ephesus."
+   },
+   {
+    "es": "Un documento importante se cerraba con sellos, y solo quien tenía autoridad podía abrirlos. El libro de la visión está sellado con siete (Apocalipsis 5:1).",
+    "en": "An important document was closed with seals, and only one with authority could open them. The book in the vision is sealed with seven (Revelation 5:1)."
+   },
+   {
+    "es": "Apocalipsis está lleno de imágenes del Antiguo Testamento: el candelero, el trono, el cordero, el tabernáculo. Conocer Éxodo, Isaías y Daniel ayuda a leerlo.",
+    "en": "Revelation is full of Old Testament images: the candlestick, the throne, the lamb, the tabernacle. Knowing Exodus, Isaiah and Daniel helps in reading it."
+   }
+  ],
+  "palabras": [
+   {
+    "es": "Cordero",
+    "en": "Lamb",
+    "ref": {
+     "libro": "apo",
+     "cap": 5,
+     "v": 6
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "שה",
+      "trans": "seh",
+      "sentido": {
+       "es": "una cría del rebaño: cordero o cabrito",
+       "en": "a young one of the flock: lamb or kid"
+      },
+      "nota": {
+       "es": "Es la palabra hebrea del Antiguo Testamento que está detrás de la idea.",
+       "en": "This is the Old Testament Hebrew word that stands behind the idea."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἀρνίον",
+      "trans": "arníon",
+      "sentido": {
+       "es": "corderito",
+       "en": "little lamb"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es el nombre que más se le da a Jesús en este libro. El evangelio de Juan usa otra palabra griega, «amnós»; las dos dicen «cordero».",
+     "en": "It is the name most often given to Jesus in this book. The gospel of John uses another Greek word, “amnos”; both mean “lamb.”"
+    }
+   },
+   {
+    "es": "Alpha y la Omega",
+    "en": "Alpha and Omega",
+    "ref": {
+     "libro": "apo",
+     "cap": 1,
+     "v": 8
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "ראשון ואחרון",
+      "trans": "rishón ve’ajarón",
+      "sentido": {
+       "es": "primero y último",
+       "en": "first and last"
+      },
+      "nota": {
+       "es": "Así habla Dios en Isaías 44:6.",
+       "en": "This is how God speaks in Isaiah 44:6."
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "τὸ Ἄλφα καὶ τὸ Ὦ",
+      "trans": "tò Álpha kaì tò Ō",
+      "sentido": {
+       "es": "la primera y la última letra del alfabeto griego",
+       "en": "the first and the last letter of the Greek alphabet"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Es como decir «de la A a la Z»: el principio y el fin de todo.",
+     "en": "It is like saying “from A to Z”: the beginning and the end of everything."
+    }
+   },
+   {
+    "es": "revelación",
+    "en": "Revelation",
+    "ref": {
+     "libro": "apo",
+     "cap": 1,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "gr",
+      "palabra": "ἀποκάλυψις",
+      "trans": "apokálypsis",
+      "sentido": {
+       "es": "quitar el velo, descubrir",
+       "en": "unveiling, uncovering"
+      },
+      "nota": {
+       "es": "Es la palabra del texto griego del Nuevo Testamento.",
+       "en": "This is the word in the Greek text of the New Testament."
+      }
+     }
+    ],
+    "nota": {
+     "es": "El título «Apocalipsis» es esta misma palabra griega. No significa catástrofe: significa que algo oculto se da a conocer.",
+     "en": "The Spanish title “Apocalipsis” is this very Greek word. It does not mean catastrophe: it means that something hidden is made known."
+    }
+   },
+   {
+    "es": "Aleluya",
+    "en": "Alleluia",
+    "ref": {
+     "libro": "apo",
+     "cap": 19,
+     "v": 1
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "הללו יה",
+      "trans": "halelú Yah",
+      "sentido": {
+       "es": "alaben a Jah, el SEÑOR",
+       "en": "praise Jah, the LORD"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "ἁλληλουϊά",
+      "trans": "hallēlouïá",
+      "sentido": {
+       "es": "aleluya",
+       "en": "alleluia"
+      },
+      "nota": {
+       "es": "La frase hebrea escrita con letras griegas.",
+       "en": "The Hebrew phrase written in Greek letters."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Pasó sin traducirse del hebreo al griego, y de ahí al español y al inglés. Es la misma palabra con la que termina el libro de los Salmos.",
+     "en": "It passed untranslated from Hebrew into Greek, and from there into Spanish and English. It is the same word that closes the book of Psalms."
+    }
+   }
+  ],
+  "cristo": {
+   "texto": {
+    "es": "El Cordero que fue inmolado está en medio del trono y es digno de abrir el libro. El camino que empezó en un huerto termina con Dios morando con su pueblo, y la última oración de la Biblia es «Ven, Señor Jesús».",
+    "en": "The Lamb that was slain stands in the midst of the throne and is worthy to open the book. The road that began in a garden ends with God dwelling with his people, and the last prayer of the Bible is “Come, Lord Jesus.”"
+   },
+   "refs": [
+    {
+     "libro": "apo",
+     "cap": 5,
+     "desde": 9,
+     "hasta": 12
+    },
+    {
+     "libro": "apo",
+     "cap": 21,
+     "desde": 3
+    },
+    {
+     "libro": "apo",
+     "cap": 22,
+     "desde": 13
+    },
+    {
+     "libro": "apo",
+     "cap": 22,
+     "desde": 20
+    }
+   ]
+  }
+ }
+]

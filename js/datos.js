@@ -64,6 +64,9 @@ export const rondas = () => cargarJSON('data/rondas.json');
 // El camino por México (#/camino): la forma de los 32 estados y las 20 paradas de la ruta con los destinos y su contenido.
 export const mapaMexico = () => cargarJSON('data/mapa-mexico.json');
 export const camino = () => cargarJSON('data/camino.json');
+// El Camino de las Escrituras (#/biblia/camino): la costa real de las tierras bíblicas y los 66 libros con sus lugares y fichas de estudio.
+export const mapaEscrituras = () => cargarJSON('data/mapa-escrituras.json');
+export const escrituras = () => cargarJSON('data/escrituras.json');
 export const consejos = () => cargarJSON('data/consejos.json', 'consejos');
 export const cotorreos = () => cargarJSON('data/cotorreo.json', 'cotorreo');
 export const paquetes = () => cargarJSON('data/paquetes.json');

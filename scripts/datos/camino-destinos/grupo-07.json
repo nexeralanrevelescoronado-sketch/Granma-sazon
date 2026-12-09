@@ -67,6 +67,8 @@
       },
       {
         "id": "cofre-de-perote",
+        "lat": 19.4920,
+        "lon": -97.1500,
         "nombre": { "es": "Cofre de Perote", "en": "Cofre de Perote" },
         "tipo": "volcan",
         "desc": { "es": "Volcán de 4,220 metros dentro de un parque nacional; en invierno a veces se ve con nieve.", "en": "A 4,220-meter volcano inside a national park; in winter it is sometimes seen with snow." },

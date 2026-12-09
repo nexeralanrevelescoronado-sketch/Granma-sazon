@@ -401,6 +401,8 @@
     "visitar": [
       {
         "id": "wirikuta-sitio-natural-sagrado",
+        "lat": 23.5573,
+        "lon": -101.0391,
         "nombre": {
           "es": "Wirikuta",
           "en": "Wirikuta"
@@ -696,6 +698,8 @@
     "visitar": [
       {
         "id": "presa-miguel-aleman",
+        "lat": 19.1941,
+        "lon": -100.1507,
         "nombre": {
           "es": "Presa Miguel Alemán",
           "en": "Miguel Alemán Dam"

@@ -10,6 +10,7 @@ import { color, cilindro, esfera, caja, prisma, unir, transformar, montana } fro
 import { emblemaDe } from './emblemas.js';
 import { monumento, MONUMENTO_DE } from './monumentos.js';
 import { cercanos } from './distancias.js';
+import { frondoso as arbolFrondoso, pino as arbolPino, palma as arbolPalma, matorral } from './arboles.js';
 
 const RAD = Math.PI / 180, PI = Math.PI, TAU = PI * 2;
 const fin = (x, d) => (Number.isFinite(x) ? x : d);
@@ -94,16 +95,17 @@ export function abanico(radios, c1, y = 0) {
   }
   return { pos, nor, col, idx: Uint16Array.from(idx) };
 }
-const pino = (x, z, h, rnd) => unir([pon(cilindro(0.18 * h / 8, 0.25 * h / 8, h * 0.3, 5, '#6b4a2f'), x, 0, z), pon(cilindro(0, h * 0.2, h * 0.55, 9, rnd() < 0.5 ? '#2f6b43' : '#3a7d4d'), x, h * 0.22, z), pon(cilindro(0, h * 0.14, h * 0.4, 9, '#478d58'), x, h * 0.55, z)]);
-const frondoso = (x, z, h, rnd) => unir([pon(cilindro(0.22, 0.3, h * 0.45, 5, '#6b4a2f'), x, 0, z), pon(esfera(h * 0.3, 2, 6, ['#3f7f45', '#4a8c4f', '#5a9a50'][Math.floor(rnd() * 3)]), x, h * 0.6, z, { e: [1.1, 0.85, 1.1] })]);
-const palma = (x, z, h, rnd) => {
-  const inc = (rnd() - 0.5) * 0.4, piezas = [pon(cilindro(0.16, 0.24, h, 5, '#9a6b3d'), x, 0, z, { rz: inc })];
-  const tx = x - Math.sin(inc) * h, ty = Math.cos(inc) * h;
-  for (let k = 0; k < 6; k++) piezas.push(pon(prisma([[-0.45, 0], [0.45, 0], [0, 3.2]], 0.06, k % 2 ? '#3f9a4f' : '#4aa84f'), tx, ty, z, { ry: (k / 6) * TAU, rx: -0.9 }));
-  return unir(piezas);
-};
+// Árboles (js/camino/arboles.js): los que quedan cerca de quien mira van con todo el detalle; a media distancia, con el medio; y los
+// de lejos (más de 110 m, donde ya no se distingue), con el mínimo. Así la escena sigue siendo ligera en un teléfono modesto.
+const semillaDe = (rnd) => 1 + Math.floor(rnd() * 99991);
+const deCerca = (x, z) => { const r = Math.hypot(x, z); return r < 45 ? 2 : r < 110 ? 1 : 0; };
+const VERDES_PINO = [['#2f6b43', '#3a7d4d', '#4f9460'], ['#285c52', '#33766a', '#4a8f7c'], ['#3a7045', '#478d58', '#5c9f62']];
+const VERDES_COPA = [['#3f8048', '#52994f', '#78b85c'], ['#478a4c', '#5aa254', '#84c063'], ['#55893f', '#6aa64f', '#93c25d'], ['#3a7a52', '#4b9462', '#6fb074']];
+const pino = (x, z, h, rnd) => pon(arbolPino(h, { detalle: deCerca(x, z), semilla: semillaDe(rnd), verdes: VERDES_PINO[Math.floor(rnd() * 3)], ancho: 0.9 + rnd() * 0.3 }), x, 0, z, { ry: rnd() * TAU });
+const frondoso = (x, z, h, rnd) => pon(arbolFrondoso(h, { detalle: deCerca(x, z), semilla: semillaDe(rnd), verdes: VERDES_COPA[Math.floor(rnd() * 4)], ancho: 0.95 + rnd() * 0.35 }), x, 0, z, { ry: rnd() * TAU });
+const palma = (x, z, h, rnd) => pon(arbolPalma(h * 1.12, { detalle: deCerca(x, z), semilla: semillaDe(rnd) }), x, 0, z, { ry: rnd() * TAU });
 const cactus = (x, z, h) => unir([pon(cilindro(0.3, 0.34, h, 6, '#4f9b56'), x, 0, z), pon(cilindro(0.22, 0.22, h * 0.35, 6, '#4f9b56'), x + 0.55, h * 0.45, z), pon(cilindro(0.2, 0.2, h * 0.3, 6, '#5aa860'), x - 0.5, h * 0.35, z), pon(caja(0.6, 0.18, 0.18, '#4f9b56'), x + 0.25, h * 0.45, z), pon(caja(0.55, 0.18, 0.18, '#5aa860'), x - 0.25, h * 0.35, z)]);
-const arbusto = (x, z, h, rnd) => pon(esfera(h * 0.5, 2, 6, rnd() < 0.5 ? '#8a9a4f' : '#7a8f46'), x, h * 0.3, z, { e: [1.3, 0.7, 1.3] });
+const arbusto = (x, z, h, rnd) => pon(matorral(h * 0.65, { semilla: semillaDe(rnd), verdes: rnd() < 0.5 ? ['#7a8f46', '#8a9a4f'] : ['#6f8a4a', '#7f9a55'] }), x, 0, z);
 const VEGETACION = {
   sierra: [[pino, 0.6, 7, 13], [frondoso, 1, 6, 10]],
   desierto: [[cactus, 0.45, 3, 6], [arbusto, 1, 1, 2.2]],

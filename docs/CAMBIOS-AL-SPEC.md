@@ -619,6 +619,16 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Yucatán:** la parada es Mérida y Chichén Itzá queda a unos 120 km; el texto lo dice. La etiqueta en la vista es «Pirámide de Kukulcán» para que quepa en el celular.
 - **Pruebas:** `test/camino-mirador.test.mjs` (mallas válidas, triángulos, sol detrás, etiqueta, textos e historia bilingües, y que el Pípila se cuente como «se cuenta») y `scripts/qa-camino.mjs` sección 18 (los cuatro a 390 px y dos a 1280 px en navegador real).
 
+## Árboles con más detalle en todo el camino (dic 2026)
+- **Pedido del dueño:** «dale más detalle a todos los árboles, que se vean más reales».
+- **Lo que se dijo antes de empezar:** son dibujo con código (ilustración con volumen), no fotografía; pueden verse más naturales y detallados, pero no como foto.
+- **Un solo lugar para los árboles** (`js/camino/arboles.js`): árbol de copa redonda (tronco ladeado, ramas y copa de varias masas), pino (tronco a la vista y de tres a cinco pisos de ramas) y palma (tronco curvo en tramos, penacho de hojas paradas y caídas, y cocos), más el matorral. Tres tonos por copa (oscuro abajo, claro arriba) y una semilla por árbol: ninguno sale igual a otro.
+- **Dónde se usan:** la vista 360 (`mirador.js`), los jardines de los monumentos (`monumentos.js`), los 20 emblemas y las 12 familias (`emblemas.js`) y los miles de árboles del mapa 3D (`mundo.js`).
+- **Tres niveles de detalle:** completo a menos de 45 m de quien mira, medio hasta 110 m y mínimo más lejos, en el mapa y en los emblemas (ahí miden unos cuantos píxeles).
+- **Lo que cuesta:** los emblemas siguen en 400 triángulos o menos (varios bajaron); el mapa pasó de unos 89 000 a unos 94 000 vértices (tope 130 000); la escena 360 más pesada pasó de unos 7 800 a unos 11 300 triángulos, y por eso su tope subió de 9 000 a 12 000 y el de cada monumento de 3 000 a 4 000 (la Minerva, con sus nueve árboles, llega a 3 540). El mapa dibuja más del triple en los mismos teléfonos.
+- **Movimiento:** no se agregó ninguno; los árboles de la vista 360 y del mapa siguen quietos (los pinos del emblema de Durango se mecen como antes).
+- **Pruebas:** `test/camino-arboles.test.mjs` (mallas válidas, alto exacto, apoyados en el piso, triángulos por nivel, misma semilla = mismo árbol, tres tonos) y capturas en navegador real a 390 y 1280 px.
+
 ## El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026)
 - **Pedido del dueño:** donde está la Biblia, un pastor con su rebaño que camina por un mapa 3D de Génesis a Apocalipsis, con plan de 6, 9 o 12 meses, ficha de estudio por libro y todo apuntando a Jesús; y que el mapa sea el de aquellos tiempos y diga cómo se llama hoy cada ciudad.
 - **Dónde:** Biblia → tarjeta «El Camino de las Escrituras» → `#/biblia/camino` (`js/vistas/escrituras.js`). La «Ruta Biblia» de antes se queda igual.

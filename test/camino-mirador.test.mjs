@@ -53,7 +53,7 @@ test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van',
     let t = 0;
     for (const p of m.piezas) { assert.ok(esValida(p.malla), `${nombre}: malla válida`); assert.ok(['solido', 'agua'].includes(p.programa)); t += tri(p.malla); }
     for (const mv of m.moviles) { const M = mv.anima(2.5); assert.equal(M.length, 16); assert.ok([...M].every(Number.isFinite)); t += tri(mv.malla); }
-    assert.ok(t < 3000, `${nombre}: ${t} triángulos (< 3000)`);
+    assert.ok(t < 4000, `${nombre}: ${t} triángulos (< 4000)`);
     assert.ok(m.alto > 10 && m.alto < 80 && m.distancia > m.radio, `${nombre}: medidas razonables`); // el Faro del Comercio mide casi 70 m
     assert.ok(['glorieta', 'cerro', 'explanada'].includes(m.tipo), `${nombre}: tipo conocido`);
     assert.ok(m.nombre.es && m.nombre.en);
@@ -118,7 +118,8 @@ test('la escena 360 de cada parada: válida, ligera, igual cada vez y con sus ci
       assert.equal(e.marcas.filter((m) => m.tipo === 'cardinal').length, 4);
     }
   }
-  assert.ok(max < 9000, `la escena más pesada tiene ${max} triángulos (< 9000)`);
+  // con los árboles detallados (js/camino/arboles.js) la escena más pesada ronda los 11 000; el mapa 3D dibuja más del triple en los mismos teléfonos
+  assert.ok(max < 12000, `la escena más pesada tiene ${max} triángulos (< 12000)`);
   const g = porId.get('guadalajara');
   const a = armarMirador({ parada: g, paradas: camino.paradas, mundo, kmPorUnidad: 19.8 }), b = armarMirador({ parada: g, paradas: camino.paradas, mundo, kmPorUnidad: 19.8 });
   assert.equal(a.frente, b.frente); assert.deepEqual(a.marcas, b.marcas);

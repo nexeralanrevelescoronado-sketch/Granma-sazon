@@ -8,6 +8,7 @@ import { m4 } from './mates.js';
 import { color, cinta, cilindro, esfera, prisma, caja, plano, unir, transformar, extruirAnillo, montana } from './mallas.js';
 import { crearProyector, puntoEnAnillo } from './geo.js';
 import { emblemaDe, sinFondo } from './emblemas.js';
+import { frondoso as arbolFrondoso, pino as arbolPino, palma as arbolPalma } from './arboles.js';
 
 export const ESCALA = 160 / 10000, ANCHO = 160, FONDO = 102.4, RADIO_PARADA = 1.0;
 
@@ -224,21 +225,10 @@ const vacia = () => ({ pos: new Float32Array(0), nor: new Float32Array(0), col: 
 // ------------------------------------------------------------------ piezas de decoración (se construyen una vez y se copian muchas)
 const H = color.hex;
 function piezas() {
-  const pino = (v1, v2) => sinFondo(unir([
-    transformar(caja(0.04, 0.12, 0.04, '#6b4426'), m4.trasladar(0, 0, 0)),
-    transformar(cilindro(0, 0.17, 0.34, 7, v1), m4.trasladar(0, 0.08, 0)),
-    transformar(cilindro(0, 0.125, 0.3, 7, v2), m4.componer({ t: [0, 0.27, 0], ry: 0.5 })),
-  ]));
-  const copa = (v1, v2) => sinFondo(unir([
-    cilindro(0.025, 0.04, 0.2, 5, '#6b4426'),
-    transformar(esfera(0.16, 2, 6, v1), m4.componer({ t: [0, 0.3, 0], e: [1.15, 0.85, 1.15] })),
-    transformar(esfera(0.1, 2, 5, v2), m4.trasladar(0.1, 0.24, 0.05)),
-  ]));
-  const hojaP = (c1) => prisma([[-0.05, 0], [0.05, 0], [0, 0.24]], 0.012, c1);
-  const palma = () => sinFondo(unir([
-    transformar(cilindro(0.016, 0.028, 0.36, 4, '#9a6b3d'), m4.trasladar(0, 0, 0)),
-    ...[0, 1, 2, 3, 4].map((i) => transformar(hojaP(i % 2 ? '#4aa655' : '#3b9448'), m4.componer({ t: [0, 0.35, 0], ry: (i * Math.PI * 2) / 5, rx: 0.7 }))),
-  ]));
+  // árboles (js/camino/arboles.js) con lo mínimo de detalle: aquí miden unos cuantos píxeles y se copian miles de veces
+  const pino = (v1, v2, semilla, ancho = 1.15) => sinFondo(arbolPino(0.57, { detalle: 0, semilla, verdes: [v1, v2], ancho }));
+  const copa = (v1, v2, semilla, ancho = 0.82) => sinFondo(arbolFrondoso(0.44, { detalle: 0, semilla, verdes: [v1, v2], ancho }));
+  const palma = (semilla, inclina) => sinFondo(arbolPalma(0.46, { detalle: 0, semilla, inclina, hojas: 6 }));
   const cactus = () => sinFondo(unir([
     cilindro(0.04, 0.048, 0.32, 5, '#3f8a4a'),
     transformar(cilindro(0.03, 0.03, 0.1, 5, '#4a9a52'), m4.componer({ t: [-0.07, 0.15, 0], rz: Math.PI / 2 })),
@@ -257,9 +247,9 @@ function piezas() {
     montana(0.62, 0.82, '#7d6a5e', { semilla: 9, nieve: 0.78, lados: 14 }),
   ]));
   return {
-    pino: [pino('#2f6b43', '#3a7d4d'), pino('#285c52', '#33766a'), pino('#4a8a4a', '#5a9a52')],
-    copa: [copa('#3f8a4a', '#4f9b56'), copa('#2f7a54', '#3f8a5f'), copa('#5fa04a', '#6fb055')],
-    palma: [palma()], cactus: [cactus()], agave: [agave()], roca: [roca()],
+    pino: [pino('#2f6b43', '#3a7d4d', 3), pino('#285c52', '#33766a', 8, 1), pino('#4a8a4a', '#5a9a52', 13), pino('#356f48', '#44855a', 21, 1.3), pino('#2a6248', '#3a7d5c', 34, 0.95)],
+    copa: [copa('#3f8a4a', '#4f9b56', 5), copa('#2f7a54', '#3f8a5f', 9), copa('#5fa04a', '#6fb055', 14), copa('#4a9050', '#5ea85c', 22, 0.95), copa('#3a8058', '#4c9868', 31, 0.75)],
+    palma: [palma(4, 0.06), palma(11, 0.14), palma(19, 0.2)], cactus: [cactus()], agave: [agave()], roca: [roca()],
     cerro: [cerro('#8a7d72', '#7a6e66'), cerro('#7f8a7a', '#6f7a6a'), cerro('#9a8672', '#8a7662')],
     volcan: [volcan()],
   };

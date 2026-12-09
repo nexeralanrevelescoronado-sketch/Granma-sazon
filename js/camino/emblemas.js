@@ -10,6 +10,7 @@
 //   - los móviles se dibujan alrededor de su propio origen (el centro del emblema) y `anima` los coloca y los mueve.
 import { m4 } from './mates.js';
 import { color, caja, cilindro, esfera, prisma, toro, cinta, unir, transformar, montana } from './mallas.js';
+import { frondoso as arbolFrondoso, pino as arbolPino, palma as arbolPalma } from './arboles.js';
 
 const H = color.hex, mezcla = color.mezclar, acl = color.aclarar, osc = color.oscurecer;
 const TAU = Math.PI * 2, PI = Math.PI, s = Math.sin, c = Math.cos;
@@ -97,24 +98,15 @@ function emblema(fijos, moviles = []) {
 const disco = (r, c1, h = 0.12, n = 14) => cilindro(r, r * 1.05, h, n, c1);
 /** Roca baja y facetada (esfera chata) que se apoya en el piso y. */
 const roca = (x, z, r, c1, y = 0.1, sy = 0.7, giro = 0) => pon(montana(r * 1.15, r * 1.5 * sy, c1, { semilla: Math.round(Math.abs(x * 97 + z * 53 + r * 311)) + 1, lados: 5, anillos: 2 }), x, y, z, { ry: giro || x * 7 + z * 3 });
-/** Pino de dos pisos con tronco (la base del terreno en `base`). */
-const pino = (x, z, h, verde, verde2, base = 0.12) => unir([
-  pon(caja(0.07, h * 0.3, 0.07, '#6b4426'), x, base, z),
-  pon(cilindro(0, h * 0.27, h * 0.52, 6, verde), x, base + h * 0.18, z),
-  pon(cilindro(0, h * 0.2, h * 0.46, 6, verde2 || verde), x, base + h * 0.5, z, { ry: 0.5 }),
-]);
+/** Semilla repetible a partir de dónde va el árbol (cada lugar da un árbol distinto). */
+const semillaEn = (x, z, h) => Math.round(Math.abs(x * 97 + z * 53 + h * 311) * 10) + 1;
+/** Pino de tres pisos (o más, con `detalle`) con tronco, en tres tonos (la base del terreno en `base`). */
+const pino = (x, z, h, verde, verde2, base = 0.12, detalle = 0) => pon(arbolPino(h * 0.96, { detalle, semilla: semillaEn(x, z, h), verdes: [verde, verde2 || verde], ancho: 1.15 }), x, base, z);
 /** Hoja plana (triángulo delgado) que apunta hacia +z. */
 const hoja = (l, w, c1, esp = 0.02) => prisma([[-w / 2, 0], [w / 2, 0], [0, l]], esp, c1);
-/** Palma: tronco en dos tramos y 6 hojas caídas. */
-function palma(x, z, h, giro = 0, inclina = 0.16, verde = '#3f9a4f', tronco = '#9a6b3d', base = 0.12, hojas = 6) {
-  const dx = s(giro) * inclina * h, dz = c(giro) * inclina * h;
-  const partes = [
-    pon(cilindro(0.04, 0.058, h * 0.55, 4, tronco), x, base, z),
-    pon(cilindro(0.032, 0.042, h * 0.5, 4, mezcla(tronco, '#5a3a1e', 0.25)), x + dx * 0.5, base + h * 0.52, z + dz * 0.5),
-  ];
-  for (let i = 0; i < hojas; i++) partes.push(pon(hoja(h * 0.5, h * 0.2, i % 2 ? acl(verde, 0.14) : verde), x + dx, base + h * 1.0, z + dz, { ry: (i * TAU) / hojas + giro, rx: 0.55 }));
-  return unir(partes);
-}
+/** Palma: tronco curvo en tramos y su penacho de hojas, unas paradas y otras caídas. */
+const palma = (x, z, h, giro = 0, inclina = 0.16, verde = '#3f9a4f', tronco = '#9a6b3d', base = 0.12, hojas = 6) =>
+  pon(arbolPalma(h, { detalle: 0, semilla: semillaEn(x, z, h), giro, inclina: inclina / 0.8, verdes: [verde, acl(verde, 0.14)], tronco, hojas }), x, base, z);
 /** Casita de paredes lisas y techo de dos aguas, con su puerta; el frente mira a +z. */
 const casa = (w, h, d, pared, techo, th = 0.2, puerta = '#5a3a22') => unir([
   caja(w, h, d, pared), pon(dosAguas(w, d, th, techo), 0, h, 0), pon(caja(w * 0.22, h * 0.55, 0.02, puerta), 0, 0, d / 2),
@@ -238,7 +230,7 @@ export const EMBLEMAS = {
   pinos() {
     const suelo = disco(0.83, H('#7aa35b'), 0.12, 14);
     const rocas = unir([roca(0, 0.05, 0.38, '#8a8d8f', 0.12, 0.8), roca(0.45, 0.3, 0.2, '#777b7e', 0.12), roca(-0.45, 0.35, 0.16, '#989b9c', 0.12), roca(0.1, 0.55, 0.12, '#7d8183', 0.12)]);
-    const copas = unir([pino(-0.12, -0.05, 1.55, '#2f6b43', '#3a7d4d', 0.5), pino(0.2, 0.15, 1.2, '#3a7d4d', '#478d58', 0.5), pino(-0.3, 0.3, 0.95, '#2a5f3b', '#347a49', 0.4)]);
+    const copas = unir([pino(-0.12, -0.05, 1.55, '#2f6b43', '#3a7d4d', 0.5, 1), pino(0.2, 0.15, 1.2, '#3a7d4d', '#478d58', 0.5, 1), pino(-0.3, 0.3, 0.95, '#2a5f3b', '#347a49', 0.4)]);
     return emblema([suelo, rocas], [movil(copas, (t, p) => { p.rz = 0.03 * s(t * 1.1); p.rx = 0.02 * s(t * 0.9 + 1); })]);
   },
 
@@ -433,10 +425,8 @@ export const EMBLEMAS = {
 // ------------------------------------------------------------------ las 12 familias de los destinos (4 variantes cada una)
 /** Bolita barata (bipirámide de 6 lados) para piedritas, brasas, humo y flores. */
 const bola = (x, y, z, r, c1, e = [1, 1, 1]) => pon(esfera(r, 2, 6, c1), x, y, z, { e });
-/** Árbol redondo de copa de dos bolas. */
-const arbol = (x, z, h, verde, verde2, base = 0.12) => unir([
-  pon(caja(0.07, h * 0.5, 0.07, '#6b4426'), x, base, z), pon(esfera(h * 0.3, 3, 6, verde), x, base + h * 0.7, z, { e: [1, 0.85, 1] }), pon(esfera(h * 0.2, 3, 5, verde2 || verde), x + h * 0.14, base + h * 0.62, z + h * 0.08),
-]);
+/** Árbol redondo: tronco y copa de tres masas en tres tonos. */
+const arbol = (x, z, h, verde, verde2, base = 0.12) => pon(arbolFrondoso(h * 0.955, { detalle: 0, semilla: semillaEn(x, z, h), verdes: [verde, verde2 || verde], ancho: 0.74 }), x, base, z);
 /** Muelle de tablones sobre postes, de x0 a x1 en la fila z. */
 const muelle = (x0, x1, z, c1 = '#8a5d3a') => {
   const w = x1 - x0, xm = (x0 + x1) / 2, pts = [x0 + 0.04, xm, x1 - 0.04];

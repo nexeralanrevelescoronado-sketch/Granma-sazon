@@ -14,6 +14,7 @@
 //   tipo 'explanada': un edificio o una torre en su plaza (El Castillo, el Faro del Comercio, la Catedral de Zacatecas).
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
+import { frondoso } from './arboles.js';
 
 const PI = Math.PI, TAU = PI * 2, s = Math.sin, c = Math.cos;
 const pon = (m, x = 0, y = 0, z = 0, o = {}) => transformar(m, m4.componer({ t: [x, y, z], ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0, e: o.e || [1, 1, 1] }));
@@ -39,8 +40,8 @@ function movil(malla, f) {
     },
   };
 }
-/** Árbol redondo de jardín. */
-const arbolito = (x, z, h = 6, verde = '#3f7f45') => unir([pon(cilindro(0.25, 0.32, h * 0.45, 6, '#6b4a2f'), x, 0, z), pon(esfera(h * 0.32, 2, 7, verde), x, h * 0.62, z, { e: [1, 0.85, 1] })]);
+/** Árbol de jardín (js/camino/arboles.js): tronco, ramas y copa de varias masas; cada lugar da un árbol distinto. */
+const arbolito = (x, z, h = 6, verde = '#3f7f45') => pon(frondoso(h * 0.92, { detalle: 1, semilla: Math.round(Math.abs(x * 97 + z * 53 + h * 311)) + 1, verdes: [verde] }), x, 0, z, { ry: x * 1.7 + z * 0.9 });
 
 // ------------------------------------------------------------------ Guadalajara: la Minerva
 // El agua a contraluz se ve clara (la luz la atraviesa): se aclara con un tinte mayor que 1.

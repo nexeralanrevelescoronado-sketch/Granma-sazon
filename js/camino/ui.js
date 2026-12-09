@@ -15,7 +15,7 @@ import { esc, reducirMovimiento } from '../util.js';
 import { pj } from '../personajes.js';
 import { INTERESES, ZONAS, filtrar, ordenar, distanciaKm } from './destinos.js';
 import { cercanos, puntoCardinal, rumboEntre } from './distancias.js';
-import { armarMision, MISIONES } from './preguntas.js';
+import { armarMision, armarReto, MISIONES } from './preguntas.js';
 import { ACCESORIOS } from './monito.js';
 
 const fin = Number.isFinite;
@@ -34,6 +34,9 @@ export const MISION_INFO = {
   palabras: { emoji: '🗣️', es: 'Así se habla aquí', en: 'How people talk here', sub: { es: 'Palabras y frases del lugar', en: 'Words and phrases from the place' } },
   visitar: { emoji: '🏞️', es: 'Para visitar', en: 'Places to visit', sub: { es: 'Lugares naturales cerca', en: 'Natural places nearby' } },
 };
+/** El reto de la vista 360: se juega con la misma pantalla de preguntas, pero no es una de las 3 misiones del sello. */
+export const RETO_INFO = { emoji: '👀', es: 'Reto de la vista 360', en: '360 view challenge', sub: { es: '2 preguntas de lo que viste y de su historia', en: '2 questions on what you saw and its story' } };
+const infoDe = (m) => (m === 'reto' ? RETO_INFO : MISION_INFO[m]);
 export const ZONA_MUERTA_JOY = 0.14;       // el pulgar temblando no cuenta
 export const ANCHO_LATERAL = 760;          // desde este ancho la hoja es un panel lateral; por debajo, una hoja inferior
 export const MAX_CARDS_VACIAS = 0;
@@ -801,7 +804,7 @@ export function montarUI(contenedor, o = {}) {
         <p>${bilHTML(l.desc)}</p></div></li>`).join('');
   }
   function htmlConocer(p, m) {
-    const i = MISION_INFO[m], n = P.preguntas.length;
+    const i = infoDe(m), n = P.preguntas.length;
     return `<button type="button" class="cm-volver" data-a="volver">← ${esc(u('Tus misiones', 'Your missions'))}</button>
       <h3 class="cm-h3"><span aria-hidden="true">${i.emoji}</span> ${esc(u(i.es, i.en))}</h3>
       <p class="muted">${esc(u('Toca una tarjeta para escucharla. Luego vienen las preguntas.', 'Tap a card to hear it. Then come the questions.'))}</p>
@@ -813,7 +816,7 @@ export function montarUI(contenedor, o = {}) {
   function htmlPregunta(p, m) {
     const S0 = P.sesion, q = S0.actual();
     if (!q) return '';
-    const i = MISION_INFO[m], n = S0.total, k = Math.min(S0.indice + 1, n);
+    const i = infoDe(m), n = S0.total, k = Math.min(S0.indice + 1, n);
     const errados = new Set(S0.erradas());
     const opciones = q.opciones.map((op) => {
       const mal = errados.has(op.id);
@@ -833,8 +836,17 @@ export function montarUI(contenedor, o = {}) {
   const retroError = () => `<p class="cm-casi">${esc(u('Casi, mijo. Prueba otra vez, sin prisa.', 'Almost, mijo. Try again, no rush.'))}</p>`;
 
   function htmlFinMision(p, m) {
-    const i = MISION_INFO[m], S0 = P.sesion;
+    const i = infoDe(m), S0 = P.sesion;
     const perfecta = S0.total > 0 && S0.perfecta;
+    if (m === 'reto') {
+      const pr = typeof juego.progresoRetos === 'function' ? juego.progresoRetos() : { hechos: 0, total: 0 };
+      return `<div class="cm-fin">
+      <p class="cm-fin-e" aria-hidden="true">${perfecta ? '🌟' : '👀'}</p>
+      <h3 class="cm-h3">${esc(u('¡Reto cumplido!', 'Challenge complete!'))}</h3>
+      <p>${esc(u(i.es, i.en))} · ⭐ ${S0.aciertosALaPrimera} / ${S0.total}</p>
+      <p class="muted">${esc(u(`Llevas ${pr.hechos} de ${pr.total} monumentos. ${perfecta ? 'Sin ningún error, mijo.' : 'Se aprende repitiendo: puedes jugarlo otra vez.'}`, `You have done ${pr.hechos} of ${pr.total} monuments. ${perfecta ? 'Not one mistake, mijo.' : 'We learn by repeating: you can play it again.'}`))}</p>
+      <button type="button" class="cm-btn cm-principal cm-ancho" data-a="volver">${esc(u('Seguir', 'Keep going'))}</button></div>`;
+    }
     return `<div class="cm-fin">
       <p class="cm-fin-e" aria-hidden="true">${perfecta ? '🌟' : '🎉'}</p>
       <h3 class="cm-h3">${esc(u('¡Misión cumplida!', 'Mission complete!'))}</h3>
@@ -887,13 +899,22 @@ export function montarUI(contenedor, o = {}) {
   const EMOJI_ESCENA = { barranca: '🏞️', cascada: '💧', playa: '🏖️', mirador: '🔭', lugar: '👀' };
   let mira = null;
   const hay360 = () => { const e = escena(); return !!(e && e.tipo === '3d' && e.renderer && typeof e.pausar === 'function'); };
+  const retoDe = (id) => { try { return typeof juego.reto === 'function' ? juego.reto(id) : { hay: false }; } catch { return { hay: false }; } };
+  /** El botón del reto de la vista 360 (solo si la parada tiene reto): dice si ya se hizo. */
+  function botonReto(p, clase = 'cm-sec') {
+    const r = retoDe(p.id);
+    if (!r.hay) return '';
+    const marca = r.hecho ? `<span aria-hidden="true"> ${r.perfecto ? '⭐' : '✓'}</span><span class="solo-lector">${esc(r.perfecto ? u(' (hecho, sin errores)', ' (done, no mistakes)') : u(' (hecho)', ' (done)'))}</span>` : '';
+    return `<button type="button" class="cm-btn ${clase}" data-a="mira-reto"><span aria-hidden="true">${RETO_INFO.emoji}</span> ${esc(u('Reto: 2 preguntas', 'Challenge: 2 questions'))}${marca}</button>`;
+  }
   function miradorHTML(p) {
     const puntosV = lista(p.mirador && p.mirador.puntos), cerca = cercanos(p, paradas, 3);
     const con360 = hay360();
     if (!con360 && !cerca.length) return '';
     return `<section class="cm-mirar" aria-label="${esc(u('Mirar alrededor y lo que hay cerca', 'Look around and what is nearby'))}">
       ${con360 ? `<div class="cm-mirar-acc"><button type="button" class="cm-btn cm-primario" data-a="mirar"><span aria-hidden="true">👀</span> ${esc(u('Mirar alrededor (360°)', 'Look around (360°)'))}</button>
-        ${puntosV.map((q) => `<button type="button" class="cm-btn cm-sec" data-a="mirar" data-id="${esc(q.id)}"><span aria-hidden="true">${EMOJI_ESCENA[q.escena] || '🧭'}</span> ${esc(u(q.nombre.es, q.nombre.en))}</button>`).join('')}</div>` : ''}
+        ${puntosV.map((q) => `<button type="button" class="cm-btn cm-sec" data-a="mirar" data-id="${esc(q.id)}"><span aria-hidden="true">${EMOJI_ESCENA[q.escena] || '🧭'}</span> ${esc(u(q.nombre.es, q.nombre.en))}</button>`).join('')}
+        ${botonReto(p)}</div>` : ''}
       ${cerca.length ? `<p class="cm-cerca-t"><b>${esc(u('Cerca de aquí', 'Nearby'))}</b> <span class="muted">${esc(u('(km en línea recta)', '(km as the crow flies)'))}</span></p>
         <ul class="cm-cerca">${cerca.map((c) => { const t = textoCerca(c.km, c.rumbo); return `<li><b>${esc(ciudadDe(c.p.id))}</b> <span>${esc(t ? u(t.es, t.en) : '')}</span></li>`; }).join('')}</ul>` : ''}
     </section>`;
@@ -954,6 +975,7 @@ export function montarUI(contenedor, o = {}) {
           <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-centrar" aria-label="${esc(u('Centrar la vista donde tienes el teléfono', 'Center the view where your phone is'))}" hidden><span aria-hidden="true">🎯</span></button>
           ${hist ? `<button type="button" class="cm-btn cm-sec" data-a="mira-hist" aria-expanded="false" aria-controls="cm-mira-hist">${esc(u('Su historia', 'Its story'))}</button>` : ''}
+          ${!punto ? botonReto(p) : ''}
           ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
         </div>
         <p class="cm-mira-nota"><b>${esc(u('Imagen ilustrativa', 'Illustrative image'))}</b><span class="cm-mira-nota-mas">${esc(u('. Dibujada con código. Arrastra para mirar alrededor. Los km son en línea recta.', '. Drawn with code. Drag to look around. Distances are as the crow flies.'))}</span></p>
@@ -1024,14 +1046,23 @@ export function montarUI(contenedor, o = {}) {
     semillaN++;
     P.mision = m; P.vista = 'mision'; P.fase = 'conocer'; P.retro = ''; P.selloNuevo = false; P.accesoriosNuevos = [];
     let qs = [];
-    try { qs = armarMision(p, m, paradas, { semilla: semillaN, aprende }); } catch { qs = []; }
+    try { qs = m === 'reto' ? armarReto(p, { semilla: semillaN }) : armarMision(p, m, paradas, { semilla: semillaN, aprende }); } catch { qs = []; }
     P.preguntas = qs;
     P.sesion = crearSesionMision(qs);
+    if (m === 'reto' && P.sesion.total) P.fase = 'preguntas'; // el reto no trae tarjetas: lo que se aprende está en la vista y en «Su historia»
     pintarPostal();
   }
   function terminarMision() {
     const p = P.parada, S0 = P.sesion;
     let res = null;
+    if (P.mision === 'reto') {
+      try { res = juego.retoCompleto(p.id, S0.resultado()); } catch { res = null; }
+      P.fase = 'fin';
+      if (typeof sonido.ok === 'function') { try { sonido.ok(); } catch { /* sin sonido */ } }
+      pintarPostal();
+      actualizarHud(true);
+      return;
+    }
     try { res = juego.misionCompleta(p.id, P.mision, S0.resultado()); } catch { res = null; }
     P.fase = 'fin';
     if (res && res.sello) {
@@ -1061,7 +1092,7 @@ export function montarUI(contenedor, o = {}) {
       // las opciones se congelan y aparece «Siguiente»; la palabra se dice en voz alta (también la respuesta, si no se podía antes)
       cuerpo.querySelectorAll('.cm-opcion').forEach((b) => { b.disabled = true; b.setAttribute('aria-disabled', 'true'); if (b.dataset.id === opcionId) b.classList.add('cm-bien'); });
       const retro = cuerpo.querySelector('[data-r="retro"]');
-      retro.innerHTML = `${P.retro}<button type="button" class="cm-btn cm-principal cm-ancho" data-a="siguiente-pregunta">${esc(res.termino ? u('Terminar la misión', 'Finish the mission') : u('Siguiente pregunta', 'Next question'))}</button>`;
+      retro.innerHTML = `${P.retro}<button type="button" class="cm-btn cm-principal cm-ancho" data-a="siguiente-pregunta">${esc(res.termino ? (P.mision === 'reto' ? u('Terminar el reto', 'Finish the challenge') : u('Terminar la misión', 'Finish the mission')) : u('Siguiente pregunta', 'Next question'))}</button>`;
       if (q.habla && q.habla.texto) decir(q.habla.texto, q.habla.idioma || 'es');
       enfocarEl(retro.querySelector('[data-a="siguiente-pregunta"]'));
       verEnHoja(cuerpo, retro);   // la retroalimentación y «Siguiente pregunta» quedan a la vista sin buscarlos
@@ -1308,6 +1339,7 @@ export function montarUI(contenedor, o = {}) {
       case 'mira-giro': giroscopioMira(b); break;
       case 'mira-centrar': if (mira && mira.V && mira.V.centrarGiroscopio()) anunciar(u('Vista centrada donde tienes el teléfono.', 'View centered where your phone is.')); break;
       case 'mira-hist-voz': leerHistoria(); break;
+      case 'mira-reto': if (P && retoDe(P.id).hay) { if (mira) cerrarMirador(); iniciarMision('reto'); } break;
       case 'mira-hist': if (mira) { if (b.getAttribute('aria-expanded') === 'true') pararHistoria(); const ab = b.getAttribute('aria-expanded') !== 'true', h = mira.raiz.querySelector('#cm-mira-hist'); b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar historia', 'Hide story') : u('Su historia', 'Its story'); if (h) { h.hidden = !ab; mira.raiz.classList.toggle('cm-mira-con-hist', ab); if (ab) h.scrollTop = 0; } } break;
       case 'mira-texto': if (mira) { const ab = b.getAttribute('aria-expanded') !== 'true'; b.setAttribute('aria-expanded', String(ab)); b.textContent = ab ? u('Ocultar texto', 'Hide text') : u('Ver texto', 'Show text'); mira.raiz.classList.toggle('cm-mira-sin-texto', !ab); } break;
       case 'cerrar-previa': cerrarVistaPrevia(); break;

@@ -673,3 +673,10 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Pruebas:** `test/escrituras.test.mjs` exige las 66 fichas, que cada palabra **se resalte de verdad** en los dos idiomas, el orden de la cadena, el hebreo sin puntos y las letras sencillas; `scripts/qa-escrituras.mjs` abre la ficha de Levítico además de la de Génesis; barrido en navegador de las 66 fichas a 390 y 1280 px sin desbordes.
 - **Peso:** `data/escrituras.json` pasa de 81 KB a 335 KB (se guarda en el teléfono con el resto de la app; sigue muy por debajo de la meta).
 - **Pendiente:** revisión de una persona con estudios bíblicos; tercera etapa posible: más palabras por libro.
+
+## Banco de rendimiento de la vista 360 y del mapa (dic 2026)
+
+- **Qué es:** `scripts/qa-rendimiento-360.mjs` (`npm run qa:rendimiento-360`; `… mapa` mide solo el mapa; `… id,id` solo esas paradas). Sin IA. Abre cada «Mirar alrededor» a 390 px con la CPU frenada 4× (≈ teléfono modesto) y cuenta las llamadas de WebGL de verdad y los triángulos **por cuadro** (sombras incluidas), más cuánto tarda cada cuadro. También mide el mapa 3D caminando 5 s.
+- **Topes:** 260 llamadas y 60 000 triángulos por cuadro en la vista 360, y ninguna escena más de 2,2× más lenta que la mediana. Si una se pasa, el script falla.
+- **Resultado (dic 2026), 17 escenas:** entre 12 y 19 llamadas y de 5 500 (Cabo) a 11 300 triángulos (Yucatán y Palenque) por cuadro; todas a 60 cuadros/s de mediana (16,7 ms). El mapa caminando: 33 llamadas y unos 80 000 triángulos por cuadro, en el nivel de calidad 2, también a 60 de mediana.
+- **Límite honesto:** el contenedor no tiene tarjeta de video (dibuja con swiftshader), así que los milisegundos sirven para comparar escenas entre sí, no como cifra de un teléfono. Las llamadas y los triángulos sí son exactos. La prueba en un teléfono real la hace el dueño.

@@ -103,6 +103,8 @@
     "visitar": [
       {
         "id": "reserva-biosfera-los-petenes",
+        "lat": 20.183,
+        "lon": -90.533,
         "nombre": {
           "es": "Reserva de la Biosfera Los Petenes",
           "en": "Los Petenes Biosphere Reserve"

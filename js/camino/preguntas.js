@@ -244,6 +244,34 @@ function armarVisitar(parada, todas, azar) {
   return preguntas.sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === 'visitar-tipo' ? -1 : 1));
 }
 
+/* ---------- reto de la vista 360 ---------- */
+
+/** ¿La pregunta regala la respuesta? (para que la prueba revise también los retos escritos a mano) */
+export const regalaRespuesta = (enunciado, o) => regala(enunciado, o);
+
+/**
+ * Arma el reto de la vista 360 de una parada: sus 2 preguntas escritas a mano (`parada.mirador.reto`, validadas contra «Su historia»), con las
+ * opciones mezcladas por la semilla. La explicación es el renglón de la historia donde está la respuesta, para que se aprenda leyendo.
+ * Misma forma que armarMision. Lista vacía si la parada no tiene reto.
+ */
+export function armarReto(parada, opciones) {
+  const { semilla = 1 } = opciones && typeof opciones === 'object' ? opciones : {};
+  const m = parada && typeof parada === 'object' ? parada.mirador : null;
+  if (!m || !Array.isArray(m.reto)) return [];
+  const h = m.historia && typeof m.historia === 'object' ? m.historia : null;
+  const fuentes = [...(h && Array.isArray(h.items) ? h.items.map((x) => bil(x && x.x)) : []), bil(h && h.intro), bil(m.que)].filter(Boolean);
+  const azar = crearAzar(semillaNum(semilla, parada.id, 'reto', 'mirador'));
+  const preguntas = [];
+  for (const [i, r] of m.reto.entries()) {
+    const enunciado = bil(r && r.q), ok = bil(r && r.ok), no = (r && Array.isArray(r.no) ? r.no : []).map(bil).filter(Boolean);
+    if (!enunciado || !ok || no.length !== 2) continue;
+    const opcionesQ = mezclarCon([{ id: `${parada.id}-r${i}-ok`, texto: ok }, ...no.map((x, k) => ({ id: `${parada.id}-r${i}-no${k}`, texto: x }))], azar);
+    const aqui = fuentes.find((f) => normalizarTexto(f.es).includes(normalizarTexto(ok.es))) || fuentes[0] || null;
+    preguntas.push({ tipo: 'reto-360', enunciado, opciones: opcionesQ, correcta: `${parada.id}-r${i}-ok`, explicacion: aqui ? { es: fin(aqui.es), en: fin(aqui.en) } : { es: fin(ok.es), en: fin(ok.en) } });
+  }
+  return preguntas;
+}
+
 /* ---------- entrada ---------- */
 
 /**

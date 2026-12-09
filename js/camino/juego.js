@@ -381,6 +381,43 @@ export function crearJuego(parametros) {
     return { sello: nuevoSello, estrellas: s.estrellas, xp, accesorios, insignias };
   }
 
+  /* ---------- Reto de la vista 360 (opcional: no cuenta para el sello) ---------- */
+
+  // Lo hecho vive en S.miradas = { [id]: { fecha, perfecto } }; se limpia al leerlo (nunca crece con basura ni ids raros).
+  const conReto = new Set(datos.filter((p) => esObj(p.mirador) && Array.isArray(p.mirador.reto) && p.mirador.reto.length).map((p) => p.id));
+  const miradas = () => {
+    if (!esObj(S.miradas)) S.miradas = {};
+    const m = S.miradas;
+    for (const k of Object.keys(m)) if (k === '__proto__' || !esObj(m[k]) || typeof m[k].fecha !== 'string') delete m[k];
+    return m;
+  };
+  /** Cómo va el reto de una parada: { hay, hecho, perfecto }. */
+  function reto(id) {
+    const r = Object.hasOwn(miradas(), id) ? S.miradas[id] : null;
+    return { hay: conReto.has(id), hecho: !!r, perfecto: !!(r && r.perfecto) };
+  }
+  /** Cuántos retos van hechos y cuántos hay. */
+  const progresoRetos = () => ({ hechos: [...conReto].filter((id) => Object.hasOwn(miradas(), id)).length, total: conReto.size });
+  /**
+   * Se terminó el reto de una parada. XP: +3 por respuesta a la primera, solo la primera vez. Repetirlo puede volverlo «perfecto», nunca lo baja.
+   * Insignias: «Ojo de mirador» con el primero y «Guía de monumentos» con todos. → { primera, perfecto, xp, insignias:[ids nuevas] }
+   */
+  function retoCompleto(id, resultado) {
+    const nada = { primera: false, perfecto: false, xp: 0, insignias: [] };
+    if (!conReto.has(id)) return nada;
+    const total = Math.max(0, Math.min(9, Math.floor(num(resultado?.total))));
+    const aciertos = Math.max(0, Math.min(total, Math.floor(num(resultado?.aciertosALaPrimera))));
+    const m = miradas(), antes = Object.hasOwn(m, id) ? m[id] : null, perfecto = !!(antes && antes.perfecto) || (total > 0 && aciertos === total);
+    m[id] = { fecha: antes ? antes.fecha : fechaDe(tiempo()), perfecto };
+    const xp = antes ? 0 : XP_ACIERTO * aciertos;
+    if (xp > 0) seguro(ganarXP, xp);
+    const insignias = [], dar = (ins) => { if (seguro(darInsignia, ins) === true) insignias.push(ins); };
+    dar('ojo-mirador');
+    if (progresoRetos().hechos >= conReto.size) dar('guia-monumentos');
+    seguro(guardar);
+    return { primera: !antes, perfecto, xp, insignias };
+  }
+
   /* ---------- Mi viaje y «siguiente» ---------- */
 
   /** (lon, lat) aproximadas de donde está el monito: la parada más cercana más el desplazamiento (solo sirve para decir «lo más cercano a mí»). */
@@ -435,6 +472,6 @@ export function crearJuego(parametros) {
 
   return {
     jugador, paso, autocaminar, cancelar, caminando, viajar, ruta, cerca, avisar, siguiente, progreso, viaje,
-    misionCompleta, sellos, misiones, tieneSello, guardarPos, alEvento, kmPorUnidad,
+    misionCompleta, sellos, misiones, tieneSello, guardarPos, alEvento, kmPorUnidad, reto, retoCompleto, progresoRetos,
   };
 }

@@ -88,7 +88,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Sobre qué cerro está el faro?",
+            "en": "Which hill is the lighthouse on?"
+          },
+          "ok": {
+            "es": "Cerro del Crestón",
+            "en": "Crestón Hill"
+          },
+          "no": [
+            {
+              "es": "Cerro del Cubilete",
+              "en": "Cubilete Hill"
+            },
+            {
+              "es": "Cerro de las Campanas",
+              "en": "Campanas Hill"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Cómo se explica el nombre «Mazatlán»?",
+            "en": "How is the name «Mazatlán» explained?"
+          },
+          "ok": {
+            "es": "lugar de venados",
+            "en": "place of deer"
+          },
+          "no": [
+            {
+              "es": "lugar de flores",
+              "en": "place of flowers"
+            },
+            {
+              "es": "lugar de peces",
+              "en": "place of fish"
+            }
+          ]
+        }
+      ]
     },
     "durango": {
       "que": {
@@ -168,7 +210,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿De dónde viene el nombre del cerro de las Noas?",
+            "en": "Where does the name of the Noas hill come from?"
+          },
+          "ok": {
+            "es": "agave silvestre",
+            "en": "wild agave"
+          },
+          "no": [
+            {
+              "es": "un río cercano",
+              "en": "a nearby river"
+            },
+            {
+              "es": "una montaña nevada",
+              "en": "a snowy mountain"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Quién pagó gran parte de la obra?",
+            "en": "Who paid for much of the work?"
+          },
+          "ok": {
+            "es": "habitantes de Torreón",
+            "en": "people of Torreón"
+          },
+          "no": [
+            {
+              "es": "un banco de otro país",
+              "en": "a bank from another country"
+            },
+            {
+              "es": "un rey de otro tiempo",
+              "en": "a king from long ago"
+            }
+          ]
+        }
+      ]
     },
     "monterrey": {
       "que": {
@@ -232,7 +316,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Qué se celebró al levantar esta torre naranja?",
+            "en": "What was celebrated when this orange tower went up?"
+          },
+          "ok": {
+            "es": "100 años de la Cámara de Comercio",
+            "en": "100 years of Monterrey's Chamber of Commerce"
+          },
+          "no": [
+            {
+              "es": "la llegada del tren",
+              "en": "the arrival of the train"
+            },
+            {
+              "es": "un campeonato de futbol",
+              "en": "a soccer championship"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿De qué color es el rayo láser de arriba?",
+            "en": "What color is the laser beam at the top?"
+          },
+          "ok": {
+            "es": "verde",
+            "en": "green"
+          },
+          "no": [
+            {
+              "es": "rojo",
+              "en": "red"
+            },
+            {
+              "es": "morado",
+              "en": "purple"
+            }
+          ]
+        }
+      ]
     },
     "san-luis-potosi": {
       "que": {
@@ -302,7 +428,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿De qué es la fachada de la catedral?",
+            "en": "What is the cathedral facade made of?"
+          },
+          "ok": {
+            "es": "cantera rosa",
+            "en": "pink stone"
+          },
+          "no": [
+            {
+              "es": "mármol blanco",
+              "en": "white marble"
+            },
+            {
+              "es": "ladrillo rojo",
+              "en": "red brick"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Gracias a qué creció Zacatecas?",
+            "en": "What helped Zacatecas grow?"
+          },
+          "ok": {
+            "es": "minas de plata",
+            "en": "silver mines"
+          },
+          "no": [
+            {
+              "es": "fábricas de juguetes",
+              "en": "toy factories"
+            },
+            {
+              "es": "huertas de manzana",
+              "en": "apple orchards"
+            }
+          ]
+        }
+      ]
     },
     "guadalajara": {
       "que": {
@@ -398,7 +566,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿De qué material es la estatua de la Minerva?",
+            "en": "What material is the Minerva statue made of?"
+          },
+          "ok": {
+            "es": "bronce",
+            "en": "bronze"
+          },
+          "no": [
+            {
+              "es": "madera",
+              "en": "wood"
+            },
+            {
+              "es": "vidrio",
+              "en": "glass"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Quién es Minerva?",
+            "en": "Who is Minerva?"
+          },
+          "ok": {
+            "es": "diosa romana de la sabiduría",
+            "en": "Roman goddess of wisdom"
+          },
+          "no": [
+            {
+              "es": "una reina de Francia",
+              "en": "a queen of France"
+            },
+            {
+              "es": "una cantante de radio",
+              "en": "a radio singer"
+            }
+          ]
+        }
+      ]
     },
     "michoacan": {
       "que": {
@@ -468,7 +678,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Para qué se inauguró el Ángel en 1910?",
+            "en": "Why was the Angel inaugurated in 1910?"
+          },
+          "ok": {
+            "es": "centenario de la Independencia",
+            "en": "centennial of Independence"
+          },
+          "no": [
+            {
+              "es": "la llegada del metro",
+              "en": "the arrival of the subway"
+            },
+            {
+              "es": "unos juegos deportivos",
+              "en": "some sports games"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Qué hay arriba de la columna?",
+            "en": "What is on top of the column?"
+          },
+          "ok": {
+            "es": "figura alada de bronce",
+            "en": "winged bronze figure"
+          },
+          "no": [
+            {
+              "es": "un reloj grande",
+              "en": "a big clock"
+            },
+            {
+              "es": "una campana de iglesia",
+              "en": "a church bell"
+            }
+          ]
+        }
+      ]
     },
     "hidalgo": {
       "que": {
@@ -532,7 +784,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Cómo se formaron las columnas de roca?",
+            "en": "How did the rock columns form?"
+          },
+          "ok": {
+            "es": "la lava se enfrió despacio",
+            "en": "lava cooled slowly"
+          },
+          "no": [
+            {
+              "es": "las tallaron a mano",
+              "en": "people carved them by hand"
+            },
+            {
+              "es": "crecieron como árboles",
+              "en": "they grew like trees"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Cerca de qué pueblo están?",
+            "en": "Which town are they near?"
+          },
+          "ok": {
+            "es": "Huasca de Ocampo",
+            "en": "Huasca de Ocampo"
+          },
+          "no": [
+            {
+              "es": "Real de Catorce",
+              "en": "Real de Catorce"
+            },
+            {
+              "es": "Tlacotalpan",
+              "en": "Tlacotalpan"
+            }
+          ]
+        }
+      ]
     },
     "puebla": {
       "que": {
@@ -596,7 +890,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Frente a qué está la catedral?",
+            "en": "What does the cathedral face?"
+          },
+          "ok": {
+            "es": "Zócalo",
+            "en": "Zócalo"
+          },
+          "no": [
+            {
+              "es": "un puerto",
+              "en": "a seaport"
+            },
+            {
+              "es": "una playa",
+              "en": "a beach"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "Según la leyenda, ¿quién ayudó a trazar la ciudad?",
+            "en": "According to the legend, who helped lay out the city?"
+          },
+          "ok": {
+            "es": "ángeles",
+            "en": "angels"
+          },
+          "no": [
+            {
+              "es": "unos gigantes",
+              "en": "some giants"
+            },
+            {
+              "es": "unos marineros",
+              "en": "some sailors"
+            }
+          ]
+        }
+      ]
     },
     "veracruz": {
       "que": {
@@ -666,7 +1002,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Qué clase de árbol es el Tule?",
+            "en": "What kind of tree is the Tule?"
+          },
+          "ok": {
+            "es": "ahuehuete",
+            "en": "Montezuma cypress"
+          },
+          "no": [
+            {
+              "es": "pino",
+              "en": "pine"
+            },
+            {
+              "es": "palmera",
+              "en": "palm tree"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Junto a qué crece el árbol?",
+            "en": "What does the tree grow next to?"
+          },
+          "ok": {
+            "es": "iglesia",
+            "en": "church"
+          },
+          "no": [
+            {
+              "es": "un río",
+              "en": "a river"
+            },
+            {
+              "es": "una escuela",
+              "en": "a school"
+            }
+          ]
+        }
+      ]
     },
     "chiapas": {
       "que": {
@@ -730,7 +1108,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Cómo se recorre el cañón?",
+            "en": "How do you explore the canyon?"
+          },
+          "ok": {
+            "es": "en lancha",
+            "en": "by boat"
+          },
+          "no": [
+            {
+              "es": "en tren",
+              "en": "by train"
+            },
+            {
+              "es": "en globo",
+              "en": "by balloon"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Qué aves planean en esta vista?",
+            "en": "Which birds glide in this view?"
+          },
+          "ok": {
+            "es": "zopilotes",
+            "en": "vultures"
+          },
+          "no": [
+            {
+              "es": "pingüinos",
+              "en": "penguins"
+            },
+            {
+              "es": "flamencos",
+              "en": "flamingos"
+            }
+          ]
+        }
+      ]
     },
     "yucatan": {
       "que": {
@@ -794,7 +1214,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Cuántos escalones suman con la plataforma de arriba?",
+            "en": "How many steps are there counting the top platform?"
+          },
+          "ok": {
+            "es": "365",
+            "en": "365"
+          },
+          "no": [
+            {
+              "es": "100",
+              "en": "100"
+            },
+            {
+              "es": "500",
+              "en": "500"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Qué parece bajar por la escalera cerca de los equinoccios?",
+            "en": "What seems to come down the stairway around the equinoxes?"
+          },
+          "ok": {
+            "es": "una serpiente",
+            "en": "a serpent"
+          },
+          "no": [
+            {
+              "es": "un río de agua",
+              "en": "a river of water"
+            },
+            {
+              "es": "un jaguar",
+              "en": "a jaguar"
+            }
+          ]
+        }
+      ]
     },
     "quintana-roo": {
       "que": {
@@ -882,7 +1344,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Con qué mar se junta aquí el océano Pacífico?",
+            "en": "Which sea meets the Pacific Ocean here?"
+          },
+          "ok": {
+            "es": "Mar de Cortés",
+            "en": "Sea of Cortez"
+          },
+          "no": [
+            {
+              "es": "Mar Caribe",
+              "en": "Caribbean Sea"
+            },
+            {
+              "es": "Golfo de México",
+              "en": "Gulf of Mexico"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Qué abrió el hueco del arco?",
+            "en": "What opened the hole in the arch?"
+          },
+          "ok": {
+            "es": "El agua y el viento",
+            "en": "Water and wind"
+          },
+          "no": [
+            {
+              "es": "Una máquina",
+              "en": "A machine"
+            },
+            {
+              "es": "Un rayo",
+              "en": "A lightning bolt"
+            }
+          ]
+        }
+      ]
     },
     "alamos": {
       "que": {
@@ -1048,7 +1552,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Qué era «Pípila»?",
+            "en": "What was «Pípila»?"
+          },
+          "ok": {
+            "es": "apodo",
+            "en": "nickname"
+          },
+          "no": [
+            {
+              "es": "el nombre de su pueblo",
+              "en": "the name of his town"
+            },
+            {
+              "es": "el nombre de su caballo",
+              "en": "the name of his horse"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "Además de a pie, ¿en qué se puede subir al monumento?",
+            "en": "Besides walking, how can you go up to the monument?"
+          },
+          "ok": {
+            "es": "funicular",
+            "en": "funicular"
+          },
+          "no": [
+            {
+              "es": "barco",
+              "en": "boat"
+            },
+            {
+              "es": "bicicleta de montaña",
+              "en": "mountain bike"
+            }
+          ]
+        }
+      ]
     },
     "real-de-catorce": {
       "que": {
@@ -1214,7 +1760,49 @@
             }
           }
         ]
-      }
+      },
+      "reto": [
+        {
+          "q": {
+            "es": "¿Cuántos niveles tiene la pirámide?",
+            "en": "How many levels does the pyramid have?"
+          },
+          "ok": {
+            "es": "nueve",
+            "en": "nine"
+          },
+          "no": [
+            {
+              "es": "tres",
+              "en": "three"
+            },
+            {
+              "es": "veinte",
+              "en": "twenty"
+            }
+          ]
+        },
+        {
+          "q": {
+            "es": "¿Dónde está la ciudad maya de Palenque?",
+            "en": "Where is the Maya city of Palenque?"
+          },
+          "ok": {
+            "es": "selva de Chiapas",
+            "en": "Chiapas jungle"
+          },
+          "no": [
+            {
+              "es": "un desierto del norte",
+              "en": "a northern desert"
+            },
+            {
+              "es": "una isla del Caribe",
+              "en": "a Caribbean island"
+            }
+          ]
+        }
+      ]
     },
     "campeche": {
       "que": {

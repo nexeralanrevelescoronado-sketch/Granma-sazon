@@ -680,3 +680,11 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Topes:** 260 llamadas y 60 000 triángulos por cuadro en la vista 360, y ninguna escena más de 2,2× más lenta que la mediana. Si una se pasa, el script falla.
 - **Resultado (dic 2026), 17 escenas:** entre 12 y 19 llamadas y de 5 500 (Cabo) a 11 300 triángulos (Yucatán y Palenque) por cuadro; todas a 60 cuadros/s de mediana (16,7 ms). El mapa caminando: 33 llamadas y unos 80 000 triángulos por cuadro, en el nivel de calidad 2, también a 60 de mediana.
 - **Límite honesto:** el contenedor no tiene tarjeta de video (dibuja con swiftshader), así que los milisegundos sirven para comparar escenas entre sí, no como cifra de un teléfono. Las llamadas y los triángulos sí son exactos. La prueba en un teléfono real la hace el dueño.
+
+## Reto de la vista 360 (dic 2026)
+
+- **Qué es:** dentro de «Mirar alrededor» de los 14 monumentos hay un botón «Reto: 2 preguntas» (también en la postal, junto a la vista). Son preguntas bilingües de lo que se ve y de «Su historia», con la misma pantalla de las misiones. Al contestar bien, la explicación es el renglón de la historia donde está la respuesta.
+- **Opcional, aparte del sello:** decisión del dueño (dic 2026). El sello sigue pidiendo las 3 misiones de siempre y nadie pierde lo que ya ganó. El reto da +3 XP por respuesta a la primera, solo la primera vez. Repetirlo puede volverlo «perfecto» (⭐) y eso nunca baja. Insignias nuevas: «Ojo de mirador» (el primero) y «Guía de monumentos» (todos).
+- **Nada inventado:** las preguntas están en `scripts/datos/camino-mirador.json` (`reto`). El validador (`validarMirador`) exige que la respuesta correcta esté **literal** en el texto del lugar («Lo que ves» y «Su historia»), en los dos idiomas, y que ninguna opción equivocada aparezca ahí. La prueba revisa además que ninguna pregunta regale la respuesta.
+- **Dónde se guarda:** `miradas` en el avance (`{ id: { fecha, perfecto } }`), en el teléfono y, si se entra con Google, con el resto del avance. No es un dato personal nuevo: el aviso de privacidad ya cubre «tu avance».
+- **Pruebas:** `test/camino-reto.test.mjs` (datos, preguntas, XP, insignias, limpieza de lo guardado) y `scripts/qa-camino-reto.mjs` (`npm run qa:camino-reto`, navegador real a 390 y 1280).

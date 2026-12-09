@@ -10,7 +10,7 @@ const base = () => ({
   v: 1,
   perfil: { aprende: null, interes: null, cocina: null, nombre: '', listo: false },
   xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: MAX_VIDAS, fecha: '', agotada: false }, repetir: null, pruebas: {},
-  caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {},
+  caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, miradas: {},
   misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 },
   ajustes: { sonido: true, voz: true, vozV: 2 }, constancia: { fecha: null },
 });
@@ -138,6 +138,9 @@ export const INSIGNIAS = [
   // El camino por México (#/camino): sellos del pasaporte
   { id: 'viajero', emoji: '🧳', nombre: { es: 'Viajero', en: 'Traveler' }, desc: { es: 'Consigue 5 sellos en El camino por México.', en: 'Earn 5 stamps on The road through Mexico.' } },
   { id: 'pasaporte', emoji: '🛂', nombre: { es: 'Pasaporte completo', en: 'Full passport' }, desc: { es: 'Sella las 20 paradas de la ruta por México.', en: 'Stamp all 20 stops on the route through Mexico.' } },
+  // El reto de la vista 360 («Mirar alrededor»): 2 preguntas por monumento, opcional (no cuenta para el sello)
+  { id: 'ojo-mirador', emoji: '👀', nombre: { es: 'Ojo de mirador', en: 'Lookout eye' }, desc: { es: 'Completa tu primer reto de la vista 360.', en: 'Finish your first 360 view challenge.' } },
+  { id: 'guia-monumentos', emoji: '🏛️', nombre: { es: 'Guía de monumentos', en: 'Monument guide' }, desc: { es: 'Completa el reto de la vista 360 en todos los monumentos.', en: 'Finish the 360 view challenge at every monument.' } },
   { id: 'explorador', emoji: '🧭', nombre: { es: 'Explorador', en: 'Explorer' }, desc: { es: 'Consigue 10 sellos en pueblos y ciudades fuera de la ruta.', en: 'Earn 10 stamps in towns and cities off the route.' } },
 ];
 export function darInsignia(id) {

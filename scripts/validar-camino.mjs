@@ -131,6 +131,22 @@ export function validarMirador(m, ids) {
       const h = v.historia;
       if (!h || !txt(h.intro, 260) || !Array.isArray(h.items) || h.items.length < 1 || h.items.length > 8 || !h.items.every((x) => x && txt(x.t, 60) && txt(x.x, 420))) e.push(`mirador ${id}: «historia» necesita intro (≤ 260) y de 1 a 8 renglones con t (≤ 60) y x (≤ 420) en es y en`);
     }
+    if (v.reto !== undefined) { // opcional: el reto de la vista 360 (2 preguntas). La respuesta tiene que estar LITERAL en el texto del lugar (nada inventado)
+      const nrm = (t) => String(t).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+      const textoDe = (L) => nrm([v.que && v.que[L], v.historia && v.historia.intro && v.historia.intro[L], ...((v.historia && v.historia.items) || []).flatMap((x) => [x.t && x.t[L], x.x && x.x[L]])].join(' '));
+      if (!v.historia) e.push(`mirador ${id}: «reto» necesita «historia» (de ahí salen las respuestas)`);
+      else if (!Array.isArray(v.reto) || v.reto.length !== 2) e.push(`mirador ${id}: «reto» lleva exactamente 2 preguntas`);
+      else for (const [i, r] of v.reto.entries()) {
+        const d = `mirador ${id}: reto ${i + 1}`;
+        if (!r || !txt(r.q, 140) || !txt(r.ok, 60) || !Array.isArray(r.no) || r.no.length !== 2 || !r.no.every((x) => txt(x, 60))) { e.push(`${d}: q (≤ 140), ok y 2 «no» (≤ 60) en es y en`); continue; }
+        for (const L of ['es', 'en']) {
+          const t = textoDe(L), todas = [r.ok[L], ...r.no.map((x) => x[L])].map(nrm);
+          if (!t.includes(nrm(r.ok[L]))) e.push(`${d}: la respuesta «${r.ok[L]}» no está en el texto del lugar (${L})`);
+          for (const x of r.no) if (t.includes(nrm(x[L]))) e.push(`${d}: la opción equivocada «${x[L]}» sí aparece en el texto del lugar (${L})`);
+          if (new Set(todas).size !== 3) e.push(`${d}: opciones repetidas (${L})`);
+        }
+      }
+    }
     for (const q of v.puntos || []) {
       const d = `mirador ${id}/${q.id}`;
       if (!/^[a-z0-9-]{3,40}$/.test(q.id || '') || vistos.has(q.id) || ids.includes(q.id)) e.push(`${d}: id inválido o repetido`);
@@ -166,7 +182,7 @@ export function armarCamino(dir = join(R, 'scripts/datos/camino'), dirDestinos =
   const mirador = existsSync(archivoMirador) ? JSON.parse(readFileSync(archivoMirador, 'utf8')) : null;
   if (mirador) errores = errores.concat(validarMirador(mirador, ids));
   if (errores.length) { const x = new Error('Contenido del camino con errores:\n  ' + errores.join('\n  ')); x.errores = errores; throw x; }
-  const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.historia ? { historia: m.historia } : {}), ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
+  const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.historia ? { historia: m.historia } : {}), ...(m.reto ? { reto: m.reto } : {}), ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
   const unir = (b, c, extra) => ({ ...b, ...extra, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar, ...vista(b.id) });
   const principales = catalogo?.principales || {};
   const paradas = ctx.base.paradas.map((b) => unir(b, ruta.contenido.find((x) => x.id === b.id), { nivel: 'ruta', ...(principales[b.id] ? { zona: principales[b.id].zona, intereses: principales[b.id].intereses } : {}) }))

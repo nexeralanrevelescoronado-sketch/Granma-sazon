@@ -1,6 +1,6 @@
 {
   "fmt": 1,
-  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago). Monumentos de 2026-12-09 (El Castillo, el Pípila, el Faro del Comercio y la Catedral de Zacatecas): medidas y fechas consultadas ese día en en.wikipedia.org (El_Castillo,_Chichen_Itza; El_Pípila; Faro_del_Comercio; Zacatecas_Cathedral), britannica.com, milenio.com, mexicodesconocido.com.mx y mvsnoticias.com; donde las fuentes no coinciden (altura del Pípila, día de inauguración del Faro, años de la catedral) el texto lo dice. La app muestra «Su historia» con el aviso de que salió de internet y de una IA. Monumentos de 2026-12-09 (Árbol del Tule, Faro de Mazatlán y Catedral de Puebla): medidas y fechas consultadas ese día en en.wikipedia.org (Tule_tree, Faro_Mazatlán, Puebla_Cathedral), Google Arts & Culture, Cultura Colectiva, México Desconocido y Programa Destinos México; donde las fuentes no coinciden (altura y vuelta del Tule, altura y año del Faro, años de las torres) el texto lo dice. El faro se dibuja blanco con linterna roja, no a rayas.",
+  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago). Monumentos de 2026-12-09 (El Castillo, el Pípila, el Faro del Comercio y la Catedral de Zacatecas): medidas y fechas consultadas ese día en en.wikipedia.org (El_Castillo,_Chichen_Itza; El_Pípila; Faro_del_Comercio; Zacatecas_Cathedral), britannica.com, milenio.com, mexicodesconocido.com.mx y mvsnoticias.com; donde las fuentes no coinciden (altura del Pípila, día de inauguración del Faro, años de la catedral) el texto lo dice. La app muestra «Su historia» con el aviso de que salió de internet y de una IA. Monumentos de 2026-12-09 (Árbol del Tule, Faro de Mazatlán y Catedral de Puebla): medidas y fechas consultadas ese día en en.wikipedia.org (Tule_tree, Faro_Mazatlán, Puebla_Cathedral), Google Arts & Culture, Cultura Colectiva, México Desconocido y Programa Destinos México; donde las fuentes no coinciden (altura y vuelta del Tule, altura y año del Faro, años de las torres) el texto lo dice. El faro se dibuja blanco con linterna roja, no a rayas. Monumentos de 2026-12-09 (Arco de Cabo San Lucas, Cañón del Sumidero, Templo de las Inscripciones y Prismas Basálticos) y las historias de la Minerva y el Ángel: consultados ese día en en.wikipedia.org (Arch_of_Cabo_San_Lucas, Sumidero_Canyon, Temple_of_Inscriptions, Basaltic_Prisms_of_Santa_María_Regla, Statue_of_Minerva,_Guadalajara, Angel_of_Independence), Ramsar (ficha 1344), National Geographic, mayaruins.com, el gobierno de la Ciudad de México y la placa del geoparque de Huasca; donde las fuentes no coinciden (altura y roca del Arco, longitud del Sumidero, altura de los prismas, altura de la Minerva y del Ángel) el texto lo dice.",
   "paradas": {
     "baja-california-sur": {
       "que": {
@@ -340,7 +340,65 @@
           "lon": -103.396177,
           "fuente": "https://www.google.com/maps?q=20.936477,-103.396177"
         }
-      ]
+      ],
+      "historia": {
+        "intro": {
+          "es": "La Minerva es una estatua de bronce sobre una fuente, en la glorieta del mismo nombre, en Guadalajara.",
+          "en": "La Minerva is a bronze statue on a fountain, at the roundabout of the same name in Guadalajara."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Cuándo se inauguró",
+              "en": "When it opened"
+            },
+            "x": {
+              "es": "Se inauguró el 15 de septiembre de 1957.",
+              "en": "It was inaugurated on September 15, 1957."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién la hizo",
+              "en": "Who made it"
+            },
+            "x": {
+              "es": "La estatua de bronce es obra del escultor Joaquín Arias. El diseño del conjunto se atribuye al arquitecto Julio de la Peña, según varias fuentes.",
+              "en": "The bronze statue is the work of sculptor Joaquín Arias. The design of the whole monument is credited to architect Julio de la Peña, according to several sources."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién la pidió",
+              "en": "Who asked for it"
+            },
+            "x": {
+              "es": "Una fuente dice que se hizo entre 1956 y 1957 por petición del gobernador del estado, Agustín Yáñez. Solo encontré esa fuente.",
+              "en": "One source says it was made between 1956 and 1957 at the request of the state governor, Agustín Yáñez. I found only that source."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué tan alta es",
+              "en": "How tall it is"
+            },
+            "x": {
+              "es": "Las fuentes no coinciden: una dice 11 metros (quizá con todo y base) y otras dicen unos 8 metros solo la estatua.",
+              "en": "Sources disagree: one says 11 meters (perhaps including the base) and others say about 8 meters for the statue alone."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién es Minerva",
+              "en": "Who Minerva is"
+            },
+            "x": {
+              "es": "Minerva es la diosa romana de la sabiduría. Aquí se dibuja de frente, con su fuente de campana adelante, como una ilustración hecha con código.",
+              "en": "Minerva is the Roman goddess of wisdom. Here she faces you, with her bell-shaped fountain in front, as an illustration made with code."
+            }
+          }
+        ]
+      }
     },
     "michoacan": {
       "que": {
@@ -352,12 +410,128 @@
       "que": {
         "es": "El Ángel dorado sobre la columna de la Independencia. La Ciudad de México está a 2 240 metros de altura y se levantó sobre el antiguo lago de Texcoco.",
         "en": "The golden Angel on the Independence Column. Mexico City sits at 2,240 meters above sea level and was built over the old Lake Texcoco."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Ángel de la Independencia es una columna con una figura alada de bronce arriba, en el Paseo de la Reforma.",
+          "en": "The Angel of Independence is a column with a winged bronze figure on top, on Paseo de la Reforma."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Para qué se hizo",
+              "en": "Why it was made"
+            },
+            "x": {
+              "es": "Se inauguró en 1910, para el centenario de la Independencia.",
+              "en": "It was inaugurated in 1910, for the centennial of Independence."
+            }
+          },
+          {
+            "t": {
+              "es": "La primera piedra",
+              "en": "The first stone"
+            },
+            "x": {
+              "es": "La primera piedra se puso el 2 de enero de 1902.",
+              "en": "The first stone was laid on January 2, 1902."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién lo diseñó",
+              "en": "Who designed it"
+            },
+            "x": {
+              "es": "El arquitecto Antonio Rivas Mercado diseñó la columna. Las figuras de bronce se atribuyen al escultor italiano Enrique Alciati.",
+              "en": "Architect Antonio Rivas Mercado designed the column. The bronze figures are credited to the Italian sculptor Enrique Alciati."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué tan alto es",
+              "en": "How tall it is"
+            },
+            "x": {
+              "es": "El gobierno de la Ciudad de México da 36 metros de columna y una figura de 6.7 metros arriba. Otra fuente da 45 metros en total; miden cosas distintas.",
+              "en": "The Mexico City government gives a 36-meter column with a 6.7-meter figure on top. Another source gives 45 meters in total; they measure different things."
+            }
+          },
+          {
+            "t": {
+              "es": "Su restauración",
+              "en": "Its restoration"
+            },
+            "x": {
+              "es": "Se restauró y se volvió a abrir en 1958, según varias fuentes.",
+              "en": "It was restored and reopened in 1958, according to several sources."
+            }
+          }
+        ]
       }
     },
     "hidalgo": {
       "que": {
-        "es": "Prismas de basalto: columnas de piedra con una cascada al lado, en Santa María Regla. Se forman cuando la lava se enfría y se parte en columnas.",
-        "en": "Basalt prisms: stone columns with a waterfall beside them, at Santa María Regla. They form when lava cools and cracks into columns."
+        "es": "Los Prismas Basálticos de Santa María Regla: columnas de basalto de hasta unos 40 metros, con una cascada al lado. Se forman cuando la lava se enfría y se parte en columnas.",
+        "en": "The Basaltic Prisms of Santa María Regla: basalt columns up to about 40 meters tall, with a waterfall beside them. They form when lava cools and cracks into columns."
+      },
+      "historia": {
+        "intro": {
+          "es": "Los Prismas Basálticos son paredes de columnas de roca, cerca de Huasca de Ocampo, en Hidalgo.",
+          "en": "The Basaltic Prisms are walls of rock columns near Huasca de Ocampo, in Hidalgo."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Dónde están",
+              "en": "Where they are"
+            },
+            "x": {
+              "es": "En Santa María Regla, cerca de Huasca de Ocampo, en una barranca por la que corre agua que viene de la presa San Antonio.",
+              "en": "At Santa María Regla, near Huasca de Ocampo, in a ravine where water flows from the San Antonio dam."
+            }
+          },
+          {
+            "t": {
+              "es": "Cómo se formaron",
+              "en": "How they formed"
+            },
+            "x": {
+              "es": "Se formaron hace unos 2.5 millones de años, cuando la lava se enfrió despacio y se partió en columnas.",
+              "en": "They formed about 2.5 million years ago, when lava cooled slowly and cracked into columns."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus columnas",
+              "en": "Their columns"
+            },
+            "x": {
+              "es": "Las columnas tienen de cinco a ocho lados, según una placa del geoparque.",
+              "en": "The columns have five to eight sides, according to a marker at the geopark."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué tan altas son",
+              "en": "How tall they are"
+            },
+            "x": {
+              "es": "La placa del geoparque dice hasta 40 metros. Otra fuente da 44 y otra llega a 50, así que es aproximado.",
+              "en": "The geopark marker says up to 40 meters. Another source gives 44 and another says 50, so it is approximate."
+            }
+          },
+          {
+            "t": {
+              "es": "Lo que ves",
+              "en": "What you see"
+            },
+            "x": {
+              "es": "El dibujo muestra varias filas de columnas de distinto alto, una cascada en hilos y la poza al pie.",
+              "en": "The drawing shows several rows of columns of different heights, a waterfall in threads and the pool at the foot."
+            }
+          }
+        ]
       }
     },
     "puebla": {
@@ -496,8 +670,66 @@
     },
     "chiapas": {
       "que": {
-        "es": "El Cañón del Sumidero, con su río y una lanchita entre las paredes. San Cristóbal de las Casas, la parada, está a unos 2,200 metros de altura.",
-        "en": "Sumidero Canyon, with its river and a little boat between the walls. San Cristóbal de las Casas, the stop, sits about 2,200 meters above sea level."
+        "es": "El Cañón del Sumidero, con su río y una lanchita entre paredes que llegan a unos 1,000 metros. San Cristóbal de las Casas, la parada, está a unos 2,200 metros de altura.",
+        "en": "Sumidero Canyon, with its river and a little boat between walls that reach about 1,000 meters. San Cristóbal de las Casas, the stop, sits about 2,200 meters above sea level."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Cañón del Sumidero es un cañón hondo por donde corre un río, en Chiapas, y se recorre en lancha.",
+          "en": "Sumidero Canyon is a deep canyon with a river running through it, in Chiapas, and it is explored by boat."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Parque nacional",
+              "en": "National park"
+            },
+            "x": {
+              "es": "Es parque nacional desde el 8 de diciembre de 1980 y cubre unas 21,789 hectáreas.",
+              "en": "It has been a national park since December 8, 1980 and covers about 21,789 hectares."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus paredes",
+              "en": "Its walls"
+            },
+            "x": {
+              "es": "Las paredes de roca llegan a unos 1,000 metros de alto, según la ficha de la convención de humedales.",
+              "en": "The rock walls reach about 1,000 meters high, according to the wetlands convention record."
+            }
+          },
+          {
+            "t": {
+              "es": "El recorrido",
+              "en": "The trip"
+            },
+            "x": {
+              "es": "En lancha se navegan unos 32 kilómetros, de Chiapa de Corzo a la presa de Chicoasén. Algunas fuentes dan otra cifra.",
+              "en": "By boat you travel about 32 kilometers, from Chiapa de Corzo to the Chicoasén dam. Some sources give another number."
+            }
+          },
+          {
+            "t": {
+              "es": "Un dibujo, no un mapa",
+              "en": "A drawing, not a map"
+            },
+            "x": {
+              "es": "Aquí las paredes se dibujan más bajas que las reales para que quepan en la pantalla, y el río se curva sencillo.",
+              "en": "Here the walls are drawn lower than the real ones so they fit on the screen, and the river curves simply."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién lo ve",
+              "en": "Who sees it"
+            },
+            "x": {
+              "es": "Desde esta parada se ve el cañón de frente, con zopilotes que planean y una lancha que sube por el río.",
+              "en": "From this stop you see the canyon head-on, with vultures gliding and a boat going up the river."
+            }
+          }
+        ]
       }
     },
     "yucatan": {
@@ -590,8 +822,66 @@
     },
     "cabo-san-lucas": {
       "que": {
-        "es": "Una peña de roca que se alza sobre el paisaje. El Arco de Cabo San Lucas es de granito, tallado por la erosión, justo donde el Pacífico se encuentra con el Mar de Cortés.",
-        "en": "A great rock formation rising above the landscape. The Arch of Cabo San Lucas is granite, carved by erosion, right where the Pacific meets the Sea of Cortez."
+        "es": "El Arco de Cabo San Lucas, una roca con un hueco en forma de arco en la punta de la península, donde el Pacífico se junta con el Mar de Cortés.",
+        "en": "The Arch of Cabo San Lucas, a rock with an arch-shaped opening at the tip of the peninsula, where the Pacific meets the Sea of Cortez."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Arco es la roca más famosa de Cabo San Lucas, justo en la punta sur de Baja California.",
+          "en": "The Arch is the most famous rock of Cabo San Lucas, right at the southern tip of Baja California."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Dónde está",
+              "en": "Where it is"
+            },
+            "x": {
+              "es": "En la punta sur de la península, donde el océano Pacífico se junta con el Mar de Cortés.",
+              "en": "At the southern tip of the peninsula, where the Pacific Ocean meets the Sea of Cortez."
+            }
+          },
+          {
+            "t": {
+              "es": "De qué es",
+              "en": "What it is made of"
+            },
+            "x": {
+              "es": "La mayoría de las fuentes dice que es de roca granítica. Una página de viajes la llama caliza, así que las fuentes no coinciden del todo.",
+              "en": "Most sources say it is granitic rock. One travel page calls it limestone, so the sources do not fully agree."
+            }
+          },
+          {
+            "t": {
+              "es": "Cómo se hizo el hueco",
+              "en": "How the opening formed"
+            },
+            "x": {
+              "es": "El agua y el viento fueron desgastando la roca hasta abrir el arco.",
+              "en": "Water and wind wore the rock away until the arch opened."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué tan alto es",
+              "en": "How tall it is"
+            },
+            "x": {
+              "es": "Una fuente da unos 60 metros, pero no encontré otra que lo confirme: tómalo como aproximado.",
+              "en": "One source gives about 60 meters, but I found no other that confirms it: take it as approximate."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus otros nombres",
+              "en": "Its other names"
+            },
+            "x": {
+              "es": "Se le dice «El Arco» y también «Land's End», que en inglés es «el fin de la tierra».",
+              "en": "It is called «El Arco» and also «Land's End»."
+            }
+          }
+        ]
       }
     },
     "alamos": {
@@ -864,8 +1154,66 @@
     },
     "palenque": {
       "que": {
-        "es": "Selva con un árbol grande, helechos y una cascadita. El nombre maya antiguo de Palenque, Lakamha', se traduce como «agua grande», quizá por las cascadas del río Otulum.",
-        "en": "Jungle with a big tree, ferns and a small waterfall. Palenque's ancient Maya name, Lakamha', translates as «big water», perhaps for the waterfalls of the Otulum River."
+        "es": "El Templo de las Inscripciones, una pirámide de nueve niveles con su templo arriba, entre la selva. El nombre maya antiguo de Palenque, Lakamha', se traduce como «agua grande».",
+        "en": "The Temple of the Inscriptions, a nine-level pyramid with its temple on top, in the jungle. Palenque's ancient Maya name, Lakamha', translates as «big water»."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Templo de las Inscripciones es la pirámide más famosa de Palenque, una ciudad maya en la selva de Chiapas.",
+          "en": "The Temple of the Inscriptions is the most famous pyramid of Palenque, a Maya city in the Chiapas jungle."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Cómo es",
+              "en": "What it is like"
+            },
+            "x": {
+              "es": "Es una pirámide de nueve niveles con un templo arriba. Se dice que los nueve niveles representan los nueve niveles del inframundo.",
+              "en": "It is a nine-level pyramid with a temple on top. It is said that the nine levels represent the nine levels of the underworld."
+            }
+          },
+          {
+            "t": {
+              "es": "Su altura",
+              "en": "Its height"
+            },
+            "x": {
+              "es": "Mide unos 27 metros (90 pies), según una revista de divulgación.",
+              "en": "It is about 27 meters (90 feet) tall, according to a science and history magazine."
+            }
+          },
+          {
+            "t": {
+              "es": "Quién la construyó",
+              "en": "Who built it"
+            },
+            "x": {
+              "es": "La obra empezó bajo el gobernante Pakal y la terminó su hijo K'inich Kan B'alam II.",
+              "en": "Work began under the ruler Pakal and his son K'inich Kan B'alam II completed it."
+            }
+          },
+          {
+            "t": {
+              "es": "La tumba de adentro",
+              "en": "The tomb inside"
+            },
+            "x": {
+              "es": "En 1952, Alberto Ruz Lhuillier halló dentro la tumba de Pakal. Las fuentes cuentan de forma un poco distinta cuándo se despejó la escalera que llega a ella.",
+              "en": "In 1952, Alberto Ruz Lhuillier found the tomb of Pakal inside. Sources tell slightly different stories about when the staircase leading to it was cleared."
+            }
+          },
+          {
+            "t": {
+              "es": "Lo que ves",
+              "en": "What you see"
+            },
+            "x": {
+              "es": "El dibujo lleva nueve terrazas, la escalera al frente, cinco entradas en el templo y su techo inclinado con la cresta arriba.",
+              "en": "The drawing has nine terraces, the stairway at the front, five doorways in the temple and its sloped roof with the crest on top."
+            }
+          }
+        ]
       }
     },
     "campeche": {

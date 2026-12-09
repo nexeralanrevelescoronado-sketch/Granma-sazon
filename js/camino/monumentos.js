@@ -224,10 +224,19 @@ function cristoNoas() {
     parado([[-0.95, 20.9], [0.95, 20.9], [1.35, 19.3], [-1.35, 19.3]], 0.5, sombra, -0.6),
     pon(cilindro(0.4, 0.46, 0.6, 8, blanco), 0, yb + 19.7, 0),
   ]);
+  // más pliegues y detalle: un cinturón de tela, pliegues en las mangas, dedos, pies y mechones
+  const masPliegues = [-0.55, 0.55, -1.0, 1.0].map((f) => parado([[f * 2.2 - 0.07, 11.8], [f * 2.2 + 0.07, 11.8], [f * 3.1 + 0.08, 0.9], [f * 3.1 - 0.08, 0.9]], 0.14, sombra, 1.12));
+  const cinto = parado([[-2.72, 11.3], [2.72, 11.3], [2.78, 10.5], [-2.78, 10.5]], 0.2, sombra, 1.1);
+  const mangaA = [[2.6, 19.35], [6.8, 19.1], [6.8, 18.95], [2.6, 19.2]], mangaB = [[2.6, 18.55], [6.7, 18.8], [6.7, 18.65], [2.6, 18.4]];
+  const mangas = [mangaA, mangaB].flatMap((pts) => [parado(pts, 1.4, sombra), parado(espejo(pts), 1.4, sombra)]);
+  const dedos = [1, -1].flatMap((sg) => [[18.9, 0.0], [18.7, 0.0], [18.5, 0.0], [18.3, 0.0]].map(([y0], i) =>
+    hueso([sg * 8.5, yb + y0, 0.1], [sg * (9.45 - i * 0.12), yb + y0 - 0.5 - i * 0.05, 0.12], 0.13, 0.08, 5, blanco)));
+  const pies = [-1, 1].map((sg) => pon(esfera(0.62, 2, 6, sombra), sg * 1.15, yb + 0.28, 1.9, { e: [0.75, 0.45, 1.5] }));
+  const mechones = [-1.05, -0.62, 0.62, 1.05].map((x) => hueso([x, yb + 20.4, 0.3], [x * 1.15, yb + 19.2, 0.32], 0.1, 0.07, 5, '#c7bda9'));
   const cristo = unir([
-    parado(tunica, 2.3, blanco), ...pliegues, cuello,
-    parado(brazo, 1.3, blanco), parado(espejo(brazo), 1.3, blanco), ...manos, ...pulgares,
-    cabeza,
+    parado(tunica, 2.3, blanco), ...pliegues, ...masPliegues, cinto, cuello,
+    parado(brazo, 1.3, blanco), parado(espejo(brazo), 1.3, blanco), ...mangas, ...manos, ...pulgares, ...dedos,
+    cabeza, ...pies, ...mechones,
   ]);
   const ave = unir([pon(esfera(0.3, 2, 6, '#5b4636'), 0, 0, 0, { e: [1.5, 0.7, 1] }), lamina([[0, 0], [1.4, 0.3], [0.2, 0.4]], 0.05, '#4a382b'), lamina([[0, 0], [-1.4, 0.3], [-0.2, 0.4]], 0.05, '#4a382b')]);
   return {
@@ -373,8 +382,17 @@ function faroComercio() {
     pon(cilindro(90, 90, 0.05, 36, piso), 0, 0, 0),                                          // la plaza
     ...[-1, 1].map((sx) => pon(caja(18, 0.5, 60, '#86b06a'), sx * 22, 0, -6)),              // los jardines a los lados
     ...Array.from({ length: 12 }, (_, i) => arbolito((i % 2 ? -1 : 1) * (18 + (i % 3) * 5), -30 + Math.floor(i / 2) * 9, 6 + (i % 3))),
+    // la plaza con anillos de otro tono, escalones al pie del faro, faroles y bancas a los lados del camino
+    pon(cilindro(60, 60, 0.08, 36, '#bfb293'), 0, 0.05, 0), pon(cilindro(34, 34, 0.1, 36, '#d6cab1'), 0, 0.1, 0),
+    pon(caja(W + 9, 0.2, 9, '#c4b79d'), 0, 0, 1), pon(caja(W + 6.5, 0.2, 7, '#b9ab90'), 0, 0.2, 0.6),
+    ...[-1, 1].flatMap((sx) => [8, 16, 24].flatMap((z) => [
+      pon(cilindro(0.1, 0.14, 4.2, 6, '#3d3d3d'), sx * 9, 0, z), pon(esfera(0.3, 2, 6, '#fff2c4'), sx * 9, 4.4, z),
+    ])),
+    ...[-1, 1].flatMap((sx) => [12, 20].map((z) => pon(caja(0.6, 0.5, 2.2, '#8a7a5e'), sx * 6.5, 0, z))),
   ]);
   const faro = unir([
+    ...Array.from({ length: 9 }, (_, i) => pon(caja(W + 0.15, 0.12, 2.65, naranja2), 0, 0.6 + (i + 1) * (H / 10), 0)), // juntas del concreto, cada ~7 m
+    pon(caja(1.5, 0.9, 1.6, '#4a4a4a'), 0, H + 0.6, 0),                                      // la lámpara de arriba, de donde sale el rayo
     pon(caja(W + 3, 0.6, 6, '#b9ab90'), 0, 0, 0),                                            // el desplante
     pon(caja(W, H, 2.6, naranja), 0, 0.6, 0),                                                // la lámina alta
     pon(caja(0.9, H - 6, 2.7, naranja2), 0, 3.6, 0),                                         // la ranura vertical al centro (sombra)

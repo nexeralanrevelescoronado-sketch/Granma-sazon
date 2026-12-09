@@ -1,6 +1,6 @@
 {
   "fmt": 1,
-  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago).",
+  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago). Monumentos de 2026-12-09 (El Castillo, el Pípila, el Faro del Comercio y la Catedral de Zacatecas): medidas y fechas consultadas ese día en en.wikipedia.org (El_Castillo,_Chichen_Itza; El_Pípila; Faro_del_Comercio; Zacatecas_Cathedral), britannica.com, milenio.com, mexicodesconocido.com.mx y mvsnoticias.com; donde las fuentes no coinciden (altura del Pípila, día de inauguración del Faro, años de la catedral) el texto lo dice. La app muestra «Su historia» con el aviso de que salió de internet y de una IA.",
   "paradas": {
     "baja-california-sur": {
       "que": {
@@ -114,8 +114,66 @@
     },
     "monterrey": {
       "que": {
-        "es": "El Cerro de la Silla, con sus dos picos, sobre la ciudad. Monterrey se fundó en 1596 y se le conoce como la «Ciudad de las Montañas».",
-        "en": "Cerro de la Silla, with its two peaks, above the city. Monterrey was founded in 1596 and is known as the «City of Mountains»."
+        "es": "El Faro del Comercio, una torre delgada de color naranja de casi 70 metros en la Macroplaza de Monterrey. Al fondo, el Cerro de la Silla con sus dos picos.",
+        "en": "The Faro del Comercio, a slim orange tower almost 70 meters tall in Monterrey's Macroplaza. In the background, Cerro de la Silla with its two peaks."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Faro del Comercio es la torre naranja que se ve desde casi toda la Macroplaza, la gran plaza del centro de Monterrey.",
+          "en": "The Faro del Comercio is the orange tower you can see from almost anywhere in the Macroplaza, the great square in downtown Monterrey."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Quién lo diseñó",
+              "en": "Who designed it"
+            },
+            "x": {
+              "es": "Lo diseñó el arquitecto mexicano Luis Barragán y lo construyó el arquitecto Raúl Ferrera en 1984.",
+              "en": "It was designed by Mexican architect Luis Barragán and built by architect Raúl Ferrera in 1984."
+            }
+          },
+          {
+            "t": {
+              "es": "Por qué se hizo",
+              "en": "Why it was built"
+            },
+            "x": {
+              "es": "Se levantó para celebrar los 100 años de la Cámara de Comercio de Monterrey. De ahí viene su nombre.",
+              "en": "It was raised to celebrate 100 years of Monterrey's Chamber of Commerce. That is where its name comes from."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus medidas",
+              "en": "Its measurements"
+            },
+            "x": {
+              "es": "Mide 69.80 metros de alto y 12.33 metros de ancho, pero es muy delgado: de lado parece una lámina.",
+              "en": "It is 69.80 meters tall and 12.33 meters wide, but very thin: from the side it looks like a sheet."
+            }
+          },
+          {
+            "t": {
+              "es": "El rayo verde",
+              "en": "The green beam"
+            },
+            "x": {
+              "es": "En lo alto tiene un rayo láser verde que por las noches barre el cielo de la ciudad. Ha pasado temporadas apagado; en 2024 se anunció su arreglo.",
+              "en": "At the top it has a green laser beam that sweeps the city sky at night. It has spent periods switched off; its repair was announced in 2024."
+            }
+          },
+          {
+            "t": {
+              "es": "El día exacto",
+              "en": "The exact day"
+            },
+            "x": {
+              "es": "Las fuentes no coinciden en el día de la inauguración: unas dicen 4 y otras 7 de diciembre de 1984.",
+              "en": "Sources do not agree on the opening day: some say December 4 and others December 7, 1984."
+            }
+          }
+        ]
       }
     },
     "san-luis-potosi": {
@@ -126,8 +184,66 @@
     },
     "zacatecas": {
       "que": {
-        "es": "La catedral de cantera rosa, con sus dos torres. Zacatecas está a más de 2,400 metros de altura y su centro histórico es Patrimonio Mundial desde 1993.",
-        "en": "The pink-stone cathedral with its two towers. Zacatecas sits above 2,400 meters and its historic center has been a World Heritage site since 1993."
+        "es": "La Catedral de Zacatecas, de cantera rosa, con su fachada labrada y sus dos torres. La ciudad está a más de 2,400 metros de altura.",
+        "en": "Zacatecas Cathedral, made of pink stone, with its carved facade and two towers. The city sits above 2,400 meters."
+      },
+      "historia": {
+        "intro": {
+          "es": "La Catedral de Zacatecas es famosa por su fachada de cantera rosa, labrada como un encaje de piedra.",
+          "en": "Zacatecas Cathedral is famous for its pink stone facade, carved like lace made of stone."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Cuándo se hizo",
+              "en": "When it was built"
+            },
+            "x": {
+              "es": "Las fuentes más citadas dicen que la obra actual empezó en 1729, que la fachada principal se terminó en 1745 y que se dedicó en 1752. Otras fuentes dan años distintos.",
+              "en": "The most cited sources say the current building was begun in 1729, the main facade was finished in 1745 and it was dedicated in 1752. Other sources give different years."
+            }
+          },
+          {
+            "t": {
+              "es": "La fachada",
+              "en": "The facade"
+            },
+            "x": {
+              "es": "Tiene tres cuerpos, uno sobre otro, llenos de columnas, nichos con figuras y adornos de plantas. Es de estilo barroco.",
+              "en": "It has three tiers, one above another, full of columns, niches with figures and plant ornaments. It is Baroque in style."
+            }
+          },
+          {
+            "t": {
+              "es": "Las dos torres",
+              "en": "The two towers"
+            },
+            "x": {
+              "es": "No se hicieron al mismo tiempo: una se terminó en 1785 y la otra hasta 1904, más de cien años después.",
+              "en": "They were not built at the same time: one was finished in 1785 and the other not until 1904, more than a hundred years later."
+            }
+          },
+          {
+            "t": {
+              "es": "La cantera rosa",
+              "en": "The pink stone"
+            },
+            "x": {
+              "es": "La cantera es una piedra suave de la región. Con la luz de la tarde, la catedral se ve todavía más rosa.",
+              "en": "Cantera is a soft stone from the region. In the afternoon light the cathedral looks even pinker."
+            }
+          },
+          {
+            "t": {
+              "es": "La ciudad",
+              "en": "The city"
+            },
+            "x": {
+              "es": "Zacatecas creció gracias a sus minas de plata. Su centro histórico es Patrimonio Mundial desde 1993.",
+              "en": "Zacatecas grew thanks to its silver mines. Its historic center has been a World Heritage site since 1993."
+            }
+          }
+        ]
       }
     },
     "guadalajara": {
@@ -212,8 +328,66 @@
     },
     "yucatan": {
       "que": {
-        "es": "Una pirámide escalonada maya con su templo y escaleras. En la península de Yucatán hay miles de cenotes; algunas cuentas llegan a unos 10,000.",
-        "en": "A stepped Maya pyramid with its temple and stairs. The Yucatán Peninsula has thousands of cenotes; some counts reach about 10,000."
+        "es": "El Castillo de Chichén Itzá, la pirámide maya de Kukulcán: nueve terrazas, cuatro escaleras y un templo arriba. Mide unos 30 metros de alto con el templo.",
+        "en": "El Castillo at Chichén Itzá, the Maya pyramid of Kukulcán: nine terraces, four stairways and a temple on top. It stands about 30 meters tall including the temple."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Castillo es el edificio más conocido de Chichén Itzá, la antigua ciudad maya de Yucatán que es Patrimonio Mundial desde 1988.",
+          "en": "El Castillo is the best-known building at Chichén Itzá, the ancient Maya city in Yucatán that has been a World Heritage site since 1988."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Para quién se hizo",
+              "en": "Who it was built for"
+            },
+            "x": {
+              "es": "Es el templo de Kukulcán, la serpiente emplumada de los mayas. Por eso, al pie de la escalera del norte hay dos cabezas de serpiente talladas en piedra.",
+              "en": "It is the temple of Kukulcán, the feathered serpent of the Maya. That is why two serpent heads carved in stone sit at the foot of the north stairway."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus medidas",
+              "en": "Its measurements"
+            },
+            "x": {
+              "es": "La base mide unos 55 metros por lado. La pirámide sube 24 metros y, con el templo de arriba, llega a unos 30 metros.",
+              "en": "The base is about 55 meters on each side. The pyramid rises 24 meters and, with the temple on top, reaches about 30 meters."
+            }
+          },
+          {
+            "t": {
+              "es": "Los 365 escalones",
+              "en": "The 365 steps"
+            },
+            "x": {
+              "es": "Cada una de sus cuatro escaleras tiene 91 escalones. Con la plataforma de arriba suman 365, como los días del año. Es una cuenta aproximada: algunos escalones están muy gastados.",
+              "en": "Each of its four stairways has 91 steps. With the top platform they add up to 365, like the days of the year. The count is approximate: some steps are badly worn."
+            }
+          },
+          {
+            "t": {
+              "es": "La serpiente de luz",
+              "en": "The serpent of light"
+            },
+            "x": {
+              "es": "Cerca de los equinoccios de marzo y de septiembre, al caer la tarde, las sombras de las terrazas dibujan triángulos de luz en la escalera del norte: parecen una serpiente que baja.",
+              "en": "Around the March and September equinoxes, late in the afternoon, the shadows of the terraces draw triangles of light on the north stairway: they look like a serpent coming down."
+            }
+          },
+          {
+            "t": {
+              "es": "Dónde está",
+              "en": "Where it is"
+            },
+            "x": {
+              "es": "Chichén Itzá queda a unos 120 kilómetros de Mérida. Hoy ya no se permite subir a la pirámide, para cuidarla.",
+              "en": "Chichén Itzá is about 120 kilometers from Mérida. Climbing the pyramid is no longer allowed, to protect it."
+            }
+          }
+        ]
       }
     },
     "quintana-roo": {
@@ -350,8 +524,66 @@
     },
     "guanajuato": {
       "que": {
-        "es": "Una plaza con cúpula, arcos y casitas de colores. Bajo Guanajuato hay unos 9 kilómetros de túneles y calles subterráneas; la más conocida es la calle subterránea Miguel Hidalgo.",
-        "en": "A plaza with a dome, arches and colorful houses. Beneath Guanajuato there are about 9 kilometers of tunnels and underground streets; the best known is the Miguel Hidalgo underground street."
+        "es": "El monumento al Pípila, de cantera rosa, en lo alto del cerro de San Miguel: un minero con una antorcha en alto. Desde ahí se ve toda la ciudad de Guanajuato.",
+        "en": "The Pípila monument, made of pink stone, on top of San Miguel hill: a miner holding a torch high. From there you can see the whole city of Guanajuato."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Pípila es uno de los personajes más queridos de Guanajuato. Su monumento mira la ciudad desde el cerro y es el mejor mirador para verla completa.",
+          "en": "El Pípila is one of the best-loved characters of Guanajuato. His monument looks over the city from the hill and is the best lookout to see all of it."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Quién fue",
+              "en": "Who he was"
+            },
+            "x": {
+              "es": "Se cuenta que era un minero llamado Juan José de los Reyes Martínez. «Pípila» era su apodo.",
+              "en": "The story goes that he was a miner named Juan José de los Reyes Martínez. «Pípila» was his nickname."
+            }
+          },
+          {
+            "t": {
+              "es": "Lo que se cuenta",
+              "en": "What the story says"
+            },
+            "x": {
+              "es": "Se cuenta que, en septiembre de 1810, se cubrió la espalda con una losa de piedra para llegar con una antorcha hasta la puerta de la Alhóndiga de Granaditas, en los primeros días de la Independencia.",
+              "en": "The story goes that, in September 1810, he covered his back with a stone slab to reach the door of the Alhóndiga de Granaditas with a torch, in the first days of Independence."
+            }
+          },
+          {
+            "t": {
+              "es": "¿Pasó así?",
+              "en": "Did it happen that way?"
+            },
+            "x": {
+              "es": "Los historiadores no se ponen de acuerdo: unos dudan que haya existido y otros dicen que hay documentos que lo prueban. Para muchos representa a todos los mineros de Guanajuato.",
+              "en": "Historians do not agree: some doubt he existed and others say there are documents that prove it. For many, he stands for all the miners of Guanajuato."
+            }
+          },
+          {
+            "t": {
+              "es": "El monumento",
+              "en": "The monument"
+            },
+            "x": {
+              "es": "Es de cantera rosa. Los trabajos empezaron en 1939. Las fuentes no coinciden en su altura: dan entre 25 y 28 metros en total.",
+              "en": "It is made of pink stone. Work began in 1939. Sources do not agree on its height: they give between 25 and 28 meters in total."
+            }
+          },
+          {
+            "t": {
+              "es": "Cómo se llega",
+              "en": "How to get there"
+            },
+            "x": {
+              "es": "Se puede subir a pie por los callejones o en el funicular que sale de atrás del Teatro Juárez.",
+              "en": "You can walk up through the alleys or take the funicular that leaves from behind the Juárez Theater."
+            }
+          }
+        ]
       }
     },
     "real-de-catorce": {

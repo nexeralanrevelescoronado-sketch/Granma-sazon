@@ -1,5 +1,6 @@
 // Monumentos grandes para la vista 360 «Mirar alrededor» del camino por México: la Minerva (Guadalajara), el Ángel de la
-// Independencia (Ciudad de México) y el Cristo de las Noas (Torreón). Dibujo con volumen hecho con código, sin fotos ni modelos de
+// Independencia (Ciudad de México), el Cristo de las Noas (Torreón), El Castillo de Chichén Itzá (Yucatán), el Pípila (Guanajuato),
+// el Faro del Comercio (Monterrey) y la Catedral de Zacatecas. Dibujo con volumen hecho con código, sin fotos ni modelos de
 // nadie: es ILUSTRACIÓN (la interfaz lo rotula «Imagen ilustrativa»). Son obras que se ven desde la vía pública.
 //
 // Medidas en METROS aproximados (la vista 360 se dibuja a escala de persona: el ojo va a 1,6 m). Cada monumento mira a +z: la vista
@@ -10,6 +11,7 @@
 //   encuadre (opcional): a cuántas veces su alto se pone quien mira (por omisión 1,8 en un cerro y 1,15 en una glorieta).
 //   sinCerros (opcional): true quita las montañas del horizonte detrás (La Minerva y el Ángel se recortan contra el cielo y el sol).
 //   tipo 'glorieta': una fuente o glorieta en medio de la ciudad.  tipo 'cerro': en lo alto de un cerro, con la ciudad abajo.
+//   tipo 'explanada': un edificio o una torre en su plaza (El Castillo, el Faro del Comercio, la Catedral de Zacatecas).
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
 
@@ -237,9 +239,174 @@ function cristoNoas() {
   };
 }
 
-const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas };
+// A contraluz la piedra se vería casi negra: la obra va como pieza con `tinte` > 1 (igual que el Cristo de las Noas) y conserva su color.
+const BRILLO_PIEDRA = Object.freeze([1.9, 1.88, 1.82]);
+const fija = (malla) => ({ ...movil(malla, () => {}), tinte: BRILLO_PIEDRA });
+/** Un ave que planea en círculos (ambiental). */
+const aveQuePlanea = (color, r, alto, v, ph = 0) => {
+  const ave = unir([pon(esfera(0.3, 2, 6, color), 0, 0, 0, { e: [1.5, 0.7, 1] }), lamina([[0, 0], [1.4, 0.3], [0.2, 0.4]], 0.05, color), lamina([[0, 0], [-1.4, 0.3], [-0.2, 0.4]], 0.05, color)]);
+  return movil(ave, (t, p) => { const a = t * v + ph; p.x = r * c(a); p.z = r * s(a); p.y = alto + 1.2 * s(t * 0.9 + ph); p.ry = -a - PI / 2; });
+};
+
+// ------------------------------------------------------------------ Yucatán: El Castillo (Templo de Kukulcán), en Chichén Itzá
+// Medidas de en.wikipedia.org (consultado el 2026-12-09): base de unos 55 m por lado, 24 m de alto sin el templo y unos 30 m con él,
+// nueve terrazas y cuatro escaleras de 91 escalones. Aquí cada escalera lleva 12 peldaños gruesos (se leen como escalera sin gastar
+// triángulos); en la del frente, al pie de las alfardas, las dos cabezas de serpiente.
+function castillo() {
+  const piedra = '#cfc5ab', piedra2 = '#bdb296', piedra3 = '#a99e84', hueco = '#3a332b';
+  const B = 55.3, ALTO = 24, N = 9, ARRIBA = 19.5;
+  const terrazas = [];
+  for (let j = 0; j < N; j++) { // cada terraza es una pirámide truncada de 4 lados (con sus paredes en talud)
+    const w0 = B - (j * (B - ARRIBA)) / N, w1 = B - ((j + 1) * (B - ARRIBA)) / N + 0.9, h = ALTO / N;
+    terrazas.push(pon(cilindro((w1 / 2) * Math.SQRT2, (w0 / 2) * Math.SQRT2, h, 4, j % 2 ? piedra : piedra2), 0, j * h, 0, { ry: PI / 4 }));
+  }
+  // una escalera (del lado +z): peldaños desde el suelo hasta la plataforma de arriba, con sus alfardas a los lados
+  const P = 12, hP = ALTO / P, z0 = ARRIBA / 2 - 0.5, zPie = B / 2 + 3.2, ancho = 8.4;
+  const escalera = [];
+  for (let i = 0; i < P; i++) {
+    const zf = zPie - (i * (zPie - ARRIBA / 2)) / P, fondo = zf - z0;
+    escalera.push(pon(caja(ancho, hP, fondo, i % 2 ? piedra : '#d8cfb6'), 0, i * hP, z0 + fondo / 2));
+    for (const sx of [-1, 1]) escalera.push(pon(caja(1.0, hP + 0.45, fondo, piedra3), sx * (ancho / 2 + 0.5), i * hP, z0 + fondo / 2));
+  }
+  const escaleras = unir([0, 1, 2, 3].map((k) => pon(unir(escalera), 0, 0, 0, { ry: (k * PI) / 2 })));
+  // las cabezas de serpiente al pie de la escalera del frente
+  const serpientes = unir([-1, 1].map((sx) => unir([
+    pon(caja(2.0, 1.7, 2.6, piedra2), sx * (ancho / 2 + 0.5), 0, zPie + 1.0),
+    pon(caja(1.7, 0.3, 0.12, hueco), sx * (ancho / 2 + 0.5), 0.5, zPie + 2.32),            // la boca
+    pon(caja(0.35, 0.3, 0.1, hueco), sx * (ancho / 2 + 0.5) - 0.45, 1.2, zPie + 2.32),    // los ojos
+    pon(caja(0.35, 0.3, 0.1, hueco), sx * (ancho / 2 + 0.5) + 0.45, 1.2, zPie + 2.32),
+  ])));
+  // el templo de arriba: un cuerpo con tres puertas al frente y su cornisa
+  const templo = unir([
+    pon(caja(12.5, 5.2, 12.5, piedra), 0, ALTO, 0),
+    ...[-3.3, 0, 3.3].map((x) => pon(caja(1.6, 3.2, 0.15, hueco), x, ALTO, 6.27)),
+    pon(caja(13.4, 0.8, 13.4, piedra2), 0, ALTO + 5.2, 0),
+  ]);
+  const suelo = unir([
+    pon(cilindro(80, 80, 0.06, 36, '#93b86c'), 0, 0, 0),                    // la explanada de pasto
+    pon(caja(B + 4, 0.12, B + 4, '#c8bd9c'), 0, 0, 0),                      // el desplante de piedra
+    ...Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * TAU + 0.2; return s(a) < 0.55 ? arbolito(62 * c(a), 62 * s(a), 7 + (i % 3), i % 2 ? '#3f7f45' : '#4a8c4f') : null; }).filter(Boolean),
+  ]);
+  return {
+    piezas: [{ malla: suelo, programa: 'solido' }],
+    moviles: [fija(unir([unir(terrazas), escaleras, serpientes, templo])), aveQuePlanea('#3b332c', 30, 42, 0.16), aveQuePlanea('#2f2924', 38, 48, -0.12, 2)],
+    alto: ALTO + 6, radio: B / 2 + 5, distancia: 62, tipo: 'explanada', encuadre: 3.5, // es más ancha que alta: se mira desde lejos, en la explanada
+    sol: { rumbo: -24, alto: 30 },
+    nombre: { es: 'Pirámide de Kukulcán', en: 'Pyramid of Kukulcán' }, // corto: la etiqueta cabe en un celular de 390 px
+  };
+}
+
+// ------------------------------------------------------------------ Guanajuato: el monumento al Pípila
+// De cantera rosa, en lo alto del cerro, sobre la ciudad: un minero con una losa en la espalda y una antorcha en alto. Las fuentes
+// dan entre 25 y 28 m de alto en total, unos 16 m de ellos la figura. Proporciones aproximadas: es ilustración, no fotografía.
+function pipila() {
+  const rosa = '#d9a08a', rosa2 = '#c88d77', rosa3 = '#e6b6a1', losaC = '#b97f6b', fuego = '#f0a43a';
+  const base = unir([
+    pon(caja(17, 1.0, 17, '#b8a58a'), 0, 0, 0), pon(caja(12, 1.2, 12, rosa2), 0, 1.0, 0),
+    pon(caja(7.5, 8.0, 7.5, rosa), 0, 2.2, 0), pon(caja(8.3, 0.8, 8.3, rosa3), 0, 10.2, 0),
+    pon(caja(4.2, 2.6, 0.12, rosa2), 0, 4.6, 3.8),                                           // el relieve del frente (sin letras)
+  ]);
+  const y0 = 11;                                                                            // donde empiezan los pies
+  const figura = unir([
+    hueso([-1.0, y0, 0.6], [-0.9, y0 + 6.2, 0.2], 0.75, 0.95, 7, rosa),                    // las piernas, un paso adelante
+    hueso([1.0, y0, -0.4], [0.9, y0 + 6.2, 0], 0.75, 0.95, 7, rosa),
+    pon(cilindro(1.7, 1.5, 4.8, 9, rosa3), 0, y0 + 6, 0.1, { rx: 0.12 }),                 // el torso, inclinado hacia adelante
+    pon(cilindro(0.5, 0.55, 0.7, 8, rosa), 0, y0 + 10.7, 0.75),
+    pon(esfera(1.15, 3, 9, rosa3), 0, y0 + 12.0, 0.9),                                       // la cabeza
+    pon(caja(6.4, 7.2, 1.0, losaC), 0, y0 + 5.2, -1.9, { rx: 0.18 }),                       // la losa en la espalda
+    hueso([-1.5, y0 + 10.2, 0], [-2.8, y0 + 9.0, -1.4], 0.5, 0.42, 7, rosa),               // el brazo que sujeta la losa
+    hueso([1.5, y0 + 10.4, 0.2], [2.6, y0 + 13.6, 0.9], 0.5, 0.42, 7, rosa),               // el brazo de la antorcha, en alto
+    hueso([2.5, y0 + 13.2, 0.9], [2.9, y0 + 16.2, 1.0], 0.34, 0.24, 6, rosa2),              // la antorcha
+  ]);
+  const llama = pon(cilindro(0, 0.8, 1.9, 6, fuego), 0, 0, 0);                              // la llama de piedra pintada; se mece poquito
+  return {
+    piezas: [],
+    moviles: [fija(unir([base, figura])), { ...movil(llama, (t, p) => { p.x = 2.9; p.y = y0 + 16.2; p.z = 1.0; p.ey = 1 + 0.06 * s(t * 3.1); }) }, aveQuePlanea('#5b4636', 18, 30, 0.2)],
+    alto: y0 + 18.2, radio: 9, distancia: 30, tipo: 'cerro', encuadre: 1.35,
+    sol: { rumbo: 28, alto: 32 }, // el sol detrás y a la derecha: no tapa la antorcha
+    nombre: { es: 'El monumento al Pípila', en: 'The Pípila monument' },
+  };
+}
+
+// ------------------------------------------------------------------ Monterrey: el Faro del Comercio, en la Macroplaza
+// En en.wikipedia.org (consultado el 2026-12-09): diseño de Luis Barragán, construido en 1984, de 69,80 m de alto y 12,33 m de ancho,
+// de concreto color naranja rojizo, con un rayo láser verde arriba. Detrás, el Cerro de la Silla con sus dos picos.
+function faroComercio() {
+  const naranja = '#cf5a2c', naranja2 = '#b84d24', piso = '#cbbfa6';
+  const H = 69.8, W = 12.33;
+  const suelo = unir([
+    pon(cilindro(90, 90, 0.05, 36, piso), 0, 0, 0),                                          // la plaza
+    ...[-1, 1].map((sx) => pon(caja(18, 0.5, 60, '#86b06a'), sx * 22, 0, -6)),              // los jardines a los lados
+    ...Array.from({ length: 12 }, (_, i) => arbolito((i % 2 ? -1 : 1) * (18 + (i % 3) * 5), -30 + Math.floor(i / 2) * 9, 6 + (i % 3))),
+  ]);
+  const faro = unir([
+    pon(caja(W + 3, 0.6, 6, '#b9ab90'), 0, 0, 0),                                            // el desplante
+    pon(caja(W, H, 2.6, naranja), 0, 0.6, 0),                                                // la lámina alta
+    pon(caja(0.9, H - 6, 2.7, naranja2), 0, 3.6, 0),                                         // la ranura vertical al centro (sombra)
+    pon(caja(W + 0.2, 0.5, 2.8, naranja2), 0, H + 0.1, 0),                                   // el remate
+  ]);
+  // el Cerro de la Silla, lejos y detrás: dos picos con un hueco en medio (no cambia con el sol)
+  const silla = unir([
+    pon(cilindro(0, 230, 330, 7, '#7f8f7a'), -190, -20, -880), pon(cilindro(0, 260, 270, 7, '#8a9984'), 190, -20, -900),
+    pon(cilindro(60, 320, 160, 8, '#76876f'), 0, -20, -900),
+  ]);
+  const laser = pon(cilindro(0.12, 0.12, 160, 4, '#7dff8a'), 0, 0, 0, { rx: -1.25 });       // un rayo fino que gira despacio, apenas visible de día
+  return {
+    piezas: [{ malla: unir([suelo, silla]), programa: 'solido' }],
+    moviles: [fija(faro), { ...movil(laser, (t, p) => { p.y = H + 0.6; p.ry = t * 0.25; }), alfa: 0.45 }, aveQuePlanea('#4a4038', 30, 52, 0.15)],
+    alto: H + 1, radio: 10, distancia: 40, tipo: 'explanada', encuadre: 1.05,
+    sol: { rumbo: 30, alto: 24 },
+    sinCerros: true, // al fondo va el Cerro de la Silla, no cerros genéricos
+    nombre: { es: 'El Faro del Comercio', en: 'The Faro del Comercio' },
+  };
+}
+
+// ------------------------------------------------------------------ Zacatecas: la catedral de cantera rosa
+// Fachada labrada en tres cuerpos con nichos y rosetón al centro, dos torres de campanario (se terminaron en épocas distintas) y la
+// cúpula detrás. Proporciones aproximadas, vista desde la plaza: es ilustración, no fotografía.
+function catedralZac() {
+  const rosa = '#d98e86', rosa2 = '#c47870', rosa3 = '#e8a89f', hueco = '#3b2a26', azulejo = '#e2c27a';
+  const suelo = unir([
+    pon(cilindro(70, 70, 0.05, 36, '#b9ab93'), 0, 0, 0),                                     // la plaza de cantera
+    ...[-1, 1].map((sx) => pon(caja(14, 16, 36, '#e7d6b8'), sx * 36, 0, -14)),              // casonas a los lados
+  ]);
+  const nave = unir([
+    pon(caja(22, 18, 46, rosa2), 0, 0, -25),                                                 // la nave
+    pon(cilindro(6.4, 6.4, 6, 12, rosa), 0, 18, -24), pon(esfera(6.4, 4, 12, azulejo), 0, 24, -24, { e: [1, 0.9, 1] }), // tambor y cúpula
+    pon(cilindro(0.9, 1.3, 3, 8, rosa3), 0, 29.5, -24), pon(caja(0.25, 2.4, 0.25, '#e9b53f'), 0, 32.5, -24), pon(caja(1.4, 0.25, 0.25, '#e9b53f'), 0, 33.8, -24),
+  ]);
+  // la fachada: tres cuerpos, cada uno con columnas, nichos y su labrado; el rosetón en el segundo
+  const fachada = [pon(caja(22, 26, 2.2, rosa), 0, 0, -1.1)];
+  for (let k = 0; k < 3; k++) {
+    const y = 2 + k * 7.6, ancho = 14 - k * 3;
+    fachada.push(pon(caja(ancho, 7, 0.8, rosa3), 0, y, 0.4));                                // el cuerpo labrado, un poco al frente
+    for (const sx of [-1, -0.5, 0.5, 1]) fachada.push(pon(cilindro(0.38, 0.42, 6.6, 6, rosa2), sx * (ancho / 2 - 0.7), y + 0.2, 0.95)); // columnas
+    for (const sx of [-1, 1]) fachada.push(pon(caja(1.1, 2.4, 0.2, hueco), sx * (ancho / 2 - 2.0), y + 2.2, 0.85)); // nichos
+    fachada.push(pon(caja(ancho + 1, 0.5, 1.2, rosa2), 0, y + 7, 0.5));                      // la cornisa de cada cuerpo
+  }
+  fachada.push(pon(caja(3.2, 5.0, 0.3, hueco), 0, 2, 0.85));                                  // la puerta
+  fachada.push(pon(cilindro(2.0, 2.0, 0.3, 14, hueco), 0, 13.2, 0.9, { rx: PI / 2 }), pon(cilindro(1.5, 1.5, 0.35, 14, '#7a4f45'), 0, 13.2, 1.0, { rx: PI / 2 })); // el rosetón
+  fachada.push(pon(caja(4, 3, 1.2, rosa2), 0, 26, -0.6), pon(cilindro(0, 2.4, 2.2, 4, rosa2), 0, 29, -0.6, { ry: PI / 4 })); // el remate
+  // las dos torres: base, dos cuerpos de campanario con sus vanos y el cupulín con su cruz
+  const torre = (x) => unir([
+    pon(caja(9, 24, 9, rosa), x, 0, -3),
+    pon(caja(7.6, 7.5, 7.6, rosa3), x, 24, -3), ...[0, 1, 2, 3].map((k) => pon(pon(caja(2.0, 4.2, 0.2, hueco), 0, 0, 3.85), x, 25.4, -3, { ry: (k * PI) / 2 })),
+    pon(caja(8.2, 0.6, 8.2, rosa2), x, 31.5, -3),
+    pon(caja(5.8, 5.4, 5.8, rosa3), x, 32.1, -3), ...[0, 1, 2, 3].map((k) => pon(pon(caja(1.6, 3.2, 0.2, hueco), 0, 0, 2.95), x, 33.1, -3, { ry: (k * PI) / 2 })),
+    pon(esfera(2.6, 3, 8, azulejo), x, 37.6, -3, { e: [1, 0.85, 1] }), pon(caja(0.2, 2.2, 0.2, '#e9b53f'), x, 39.6, -3), pon(caja(1.2, 0.2, 0.2, '#e9b53f'), x, 40.8, -3),
+  ]);
+  return {
+    piezas: [{ malla: suelo, programa: 'solido' }],
+    moviles: [fija(unir([nave, unir(fachada), torre(-15.5), torre(15.5)])), aveQuePlanea('#fffdf4', 16, 30, 0.3), aveQuePlanea('#e7e3d6', 21, 36, -0.24, 1.5)],
+    alto: 42, radio: 22, distancia: 46, tipo: 'explanada', encuadre: 2.0, // mide 40 m de torre a torre: desde el fondo de la plaza cabe completa
+    sol: { rumbo: -30, alto: 28 },
+    nombre: { es: 'La Catedral de Zacatecas', en: 'Zacatecas Cathedral' },
+  };
+}
+
+const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas, castillo, pipila, 'faro-comercio': faroComercio, 'catedral-zacatecas': catedralZac };
 /** Qué monumento grande tiene cada parada (por id). */
-export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas' });
+export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas', yucatan: 'castillo', guanajuato: 'pipila', monterrey: 'faro-comercio', zacatecas: 'catedral-zacatecas' });
 /** Los nombres de los monumentos que existen. */
 export const MONUMENTOS = Object.freeze(Object.keys(CONSTRUCTORES));
 /** El monumento grande (o null si no hay uno con ese nombre). */

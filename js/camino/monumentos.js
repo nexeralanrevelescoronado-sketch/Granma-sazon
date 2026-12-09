@@ -297,34 +297,68 @@ function castillo() {
 }
 
 // ------------------------------------------------------------------ Guanajuato: el monumento al Pípila
-// De cantera rosa, en lo alto del cerro, sobre la ciudad: un minero con una losa en la espalda y una antorcha en alto. Las fuentes
-// dan entre 25 y 28 m de alto en total, unos 16 m de ellos la figura. Proporciones aproximadas: es ilustración, no fotografía.
+// De cantera rosa, en lo alto del cerro, sobre la ciudad: un minero de pie, fuerte, con una antorcha en alto. Las fuentes dan entre 25
+// y 28 m de alto en total (unos 16 m la figura con su antorcha) y dicen que está sobre tres escalones. No dicen en qué mano lleva la
+// antorcha ni describen la losa como parte de la estatua, así que aquí no lleva losa y la antorcha va del lado que la etiqueta no tapa.
+// Sin letras en el pedestal. Proporciones aproximadas: es ilustración, no fotografía.
 function pipila() {
-  const rosa = '#d9a08a', rosa2 = '#c88d77', rosa3 = '#e6b6a1', losaC = '#b97f6b', fuego = '#f0a43a';
-  const base = unir([
-    pon(caja(17, 1.0, 17, '#b8a58a'), 0, 0, 0), pon(caja(12, 1.2, 12, rosa2), 0, 1.0, 0),
-    pon(caja(7.5, 8.0, 7.5, rosa), 0, 2.2, 0), pon(caja(8.3, 0.8, 8.3, rosa3), 0, 10.2, 0),
-    pon(caja(4.2, 2.6, 0.12, rosa2), 0, 4.6, 3.8),                                           // el relieve del frente (sin letras)
+  const rosa = '#d9a08a', rosa2 = '#c88d77', rosa3 = '#e6b6a1', sombra = '#b97f6b', fuego = '#f0a43a', fuego2 = '#ffd874';
+  // --- el mirador: piso de piedra, barandal bajo a los lados y atrás (el frente queda abierto), dos faroles
+  const baranda = [];
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * TAU;
+    if (s(a) > 0.4) continue;
+    baranda.push(pon(caja(4.3, 0.9, 0.5, '#c9b9a0'), 20 * c(a), 0.1, 20 * s(a), { ry: -a - PI / 2 }), pon(caja(0.7, 1.25, 0.7, '#b8a78c'), 20 * c(a + TAU / 60), 0.1, 20 * s(a + TAU / 60)));
+  }
+  const farol = (x, z) => unir([pon(cilindro(0.12, 0.18, 5.2, 6, '#3a3a3a'), x, 0.1, z), pon(caja(0.7, 0.9, 0.7, '#f4e7b8'), x, 5.3, z), pon(cilindro(0, 0.6, 0.45, 4, '#3a3a3a'), x, 6.2, z, { ry: PI / 4 })]);
+  const plaza = unir([pon(cilindro(21, 21.5, 0.1, 30, '#bfb19a'), 0, 0, 0), ...baranda, farol(-13, 3), farol(13, 3)]);
+  // --- el pedestal: tres escalones, zócalo, fuste en talud con su tablero al frente, cornisa y plinto
+  const yF = 1.8 + 1.2, hF = 6.2;
+  const pedestal = unir([
+    pon(caja(17, 0.6, 17, '#b8a58a'), 0, 0.1, 0), pon(caja(13.6, 0.6, 13.6, '#c2ae92'), 0, 0.7, 0), pon(caja(10.6, 0.6, 10.6, '#ccb89b'), 0, 1.3, 0), // los tres escalones
+    pon(caja(8.6, 1.2, 8.6, rosa2), 0, 1.9, 0),                                              // el zócalo
+    pon(cilindro(3.25 * Math.SQRT2, 3.8 * Math.SQRT2, hF, 4, rosa), 0, yF + 0.1, 0, { ry: PI / 4 }), // el fuste, más ancho abajo
+    pon(caja(3.8, 3.0, 0.2, sombra), 0, yF + 1.7, 3.55, { rx: -0.09 }),                      // el tablero del frente (sin letras)
+    pon(caja(4.3, 0.3, 0.3, rosa3), 0, yF + 4.8, 3.5), pon(caja(4.3, 0.3, 0.3, rosa3), 0, yF + 1.3, 3.75),
+    ...[-1, 1].map((sx) => pon(caja(0.5, hF - 0.4, 0.5, rosa2), sx * 3.25, yF + 0.3, 3.3, { rx: -0.09 })), // las pilastras de las esquinas
+    pon(caja(7.8, 0.7, 7.8, rosa3), 0, yF + hF + 0.1, 0), pon(caja(6.4, 0.5, 6.4, rosa), 0, yF + hF + 0.8, 0),
   ]);
-  const y0 = 11;                                                                            // donde empiezan los pies
-  const figura = unir([
-    hueso([-1.0, y0, 0.6], [-0.9, y0 + 6.2, 0.2], 0.75, 0.95, 7, rosa),                    // las piernas, un paso adelante
-    hueso([1.0, y0, -0.4], [0.9, y0 + 6.2, 0], 0.75, 0.95, 7, rosa),
-    pon(cilindro(1.7, 1.5, 4.8, 9, rosa3), 0, y0 + 6, 0.1, { rx: 0.12 }),                 // el torso, inclinado hacia adelante
-    pon(cilindro(0.5, 0.55, 0.7, 8, rosa), 0, y0 + 10.7, 0.75),
-    pon(esfera(1.15, 3, 9, rosa3), 0, y0 + 12.0, 0.9),                                       // la cabeza
-    pon(caja(6.4, 7.2, 1.0, losaC), 0, y0 + 5.2, -1.9, { rx: 0.18 }),                       // la losa en la espalda
-    hueso([-1.5, y0 + 10.2, 0], [-2.8, y0 + 9.0, -1.4], 0.5, 0.42, 7, rosa),               // el brazo que sujeta la losa
-    hueso([1.5, y0 + 10.4, 0.2], [2.6, y0 + 13.6, 0.9], 0.5, 0.42, 7, rosa),               // el brazo de la antorcha, en alto
-    hueso([2.5, y0 + 13.2, 0.9], [2.9, y0 + 16.2, 1.0], 0.34, 0.24, 6, rosa2),              // la antorcha
+  const y0 = yF + hF + 1.3, K = 0.8;                                                        // donde pisa la figura y su escala (≈ 16 m con la antorcha)
+  // --- la figura (se dibuja a 20 m y se reduce con K): piernas abiertas, un paso al frente, torso ancho, un brazo con el puño al
+  //     frente y el otro en alto con la antorcha
+  const pierna = (sx, pie, rod, cad) => unir([
+    pon(caja(1.15, 0.6, 2.0, sombra), sx * Math.abs(pie[0]), 0, pie[2] + 0.35),              // la bota
+    hueso([pie[0], 0.5, pie[2]], rod, 0.62, 0.72, 8, rosa2), pon(esfera(0.74, 2, 7, rosa2), rod[0], rod[1], rod[2]), // la espinilla y la rodilla
+    hueso(rod, cad, 0.74, 0.95, 8, rosa2),                                                     // el muslo
   ]);
-  const llama = pon(cilindro(0, 0.8, 1.9, 6, fuego), 0, 0, 0);                              // la llama de piedra pintada; se mece poquito
+  const hombroA = [-2.3, 12.0, 0], codoA = [-3.0, 14.5, 0.3], manoA = [-3.1, 17.0, 0.6];   // el brazo de la antorcha
+  const hombroB = [2.3, 12.0, 0], codoB = [3.0, 9.3, -0.2], manoB = [2.6, 7.8, 1.1];        // el brazo del puño
+  const figura = pon(unir([
+    pierna(1, [0.95, 0, 0.9], [1.0, 3.7, 0.9], [0.75, 7.3, 0.2]), pierna(-1, [-1.0, 0, -0.5], [-1.0, 3.7, -0.2], [-0.75, 7.3, 0]),
+    pon(caja(3.0, 1.4, 1.8, rosa2), 0, 6.9, 0.05), pon(caja(3.15, 0.38, 1.95, sombra), 0, 8.2, 0.05), // la cadera y el cinturón
+    pon(cilindro(2.05, 1.4, 3.5, 8, rosa), 0, 8.5, 0.05, { e: [1, 1, 0.72] }),             // el torso: cintura angosta, pecho ancho
+    pon(caja(4.7, 0.9, 1.7, rosa), 0, 11.6, 0),                                             // los hombros
+    ...[-1, 1].map((sx) => pon(esfera(0.95, 2, 7, rosa3), sx * 0.95, 10.9, 0.75, { e: [1, 0.75, 0.5] })), // el pecho
+    pon(caja(0.14, 2.2, 0.1, sombra), 0, 8.6, 1.02),                                        // la línea del abdomen
+    pon(cilindro(0.5, 0.6, 0.9, 8, rosa), 0, 12.4, 0.1),                                    // el cuello
+    pon(esfera(1.0, 3, 9, rosa3), 0, 14.0, 0.2, { e: [0.9, 1.1, 0.95] }),                   // la cabeza
+    pon(esfera(1.04, 3, 9, sombra), 0, 14.35, -0.12, { e: [0.96, 0.85, 1] }),               // el cabello
+    pon(cilindro(0, 0.16, 0.42, 4, rosa), 0, 13.85, 1.05, { rx: PI / 2 }),                  // la nariz
+    pon(caja(1.05, 0.14, 0.1, sombra), 0, 14.2, 1.08), pon(caja(0.6, 0.1, 0.1, sombra), 0, 13.35, 1.0), // las cejas y la boca
+    ...[hombroA, hombroB].map((h) => pon(esfera(0.82, 2, 7, rosa3), h[0], h[1], h[2])),     // los hombros redondos
+    hueso(hombroA, codoA, 0.7, 0.6, 7, rosa), pon(esfera(0.6, 2, 6, rosa), ...codoA), hueso(codoA, manoA, 0.58, 0.44, 7, rosa), pon(esfera(0.52, 2, 6, rosa3), ...manoA),
+    hueso(hombroB, codoB, 0.7, 0.6, 7, rosa), pon(esfera(0.6, 2, 6, rosa), ...codoB), hueso(codoB, manoB, 0.58, 0.46, 7, rosa), pon(esfera(0.58, 2, 6, rosa3), ...manoB),
+    hueso([-3.05, 16.4, 0.55], [-3.2, 18.9, 0.7], 0.22, 0.3, 6, sombra),                    // el mango de la antorcha
+    pon(cilindro(0.75, 0.32, 0.7, 7, rosa2), -3.2, 18.9, 0.7),                              // la copa
+  ]), 0, y0, 0, { e: [K, K, K] });
+  // la llama (piedra pintada): un cono naranja con otro amarillo dentro; se mece poquito
+  const llama = unir([pon(cilindro(0, 0.62, 1.7, 6, fuego), 0, 0, 0), pon(cilindro(0, 0.36, 1.05, 5, fuego2), 0, 0.05, 0.22)]);
   return {
-    piezas: [],
-    moviles: [fija(unir([base, figura])), { ...movil(llama, (t, p) => { p.x = 2.9; p.y = y0 + 16.2; p.z = 1.0; p.ey = 1 + 0.06 * s(t * 3.1); }) }, aveQuePlanea('#5b4636', 18, 30, 0.2)],
-    alto: y0 + 18.2, radio: 9, distancia: 30, tipo: 'cerro', encuadre: 1.35,
+    piezas: [{ malla: plaza, programa: 'solido' }],
+    moviles: [fija(unir([pedestal, figura])), { ...movil(llama, (t, p) => { p.x = -3.2 * K; p.y = y0 + 19.6 * K; p.z = 0.7 * K; p.ey = 1 + 0.06 * s(t * 3.1); }), tinte: BRILLO_PIEDRA }, aveQuePlanea('#5b4636', 18, 31, 0.2)],
+    alto: y0 + 21.3 * K, radio: 9, distancia: 30, tipo: 'cerro', encuadre: 1.35,
     sol: { rumbo: 28, alto: 32 }, // el sol detrás y a la derecha: no tapa la antorcha
-    nombre: { es: 'El monumento al Pípila', en: 'The Pípila monument' },
+    nombre: { es: 'El Pípila', en: 'El Pípila' }, // corto: la etiqueta no le tapa la cara en un celular
   };
 }
 

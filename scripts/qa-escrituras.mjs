@@ -144,7 +144,7 @@ for (const ancho of [390, 1280]) {
     const o = await abrir(ancho, { av: avance(50 + 40), nombre: `4b-${ancho}` });   // Levítico: su ficha llegó en la segunda etapa
     await o.pg.click('[data-a="estudio"]'); await o.pg.waitForSelector('.ec-hoja-estudio .ec-cadena', { timeout: 10000 });
     const t = await textoHoja(o.pg);
-    ok(/Levítico/.test(t) && /Se abre en/.test(t) && /hoy: /.test(t) && !/siguiente etapa/.test(t), '4. Levítico dice dónde se abre y ya trae su ficha');
+    ok(/Levítico/.test(t) && /Se abre en/.test(t) && /hoy: /.test(t) && !/no está disponible/.test(t), '4. Levítico dice dónde se abre y ya trae su ficha');
     ok(/Contexto/.test(t) && /Tradición y cultura/.test(t) && /Todo apunta a Jesús/.test(t) && /salieron de internet y de una IA/.test(t), '4. la ficha de Levítico está completa y lleva el aviso');
     ok(await o.pg.locator('.ec-hoja-estudio .ec-cadena').count() === 3 && await o.pg.locator('.ec-hoja-estudio .ec-cita mark').count() >= 6, '4. sus 3 palabras se resaltan en el versículo, en RV1909 y en KJV');
     ok((await pequenos(o.pg)).length === 0 && await sinDesborde(o.pg), '4. ficha de Levítico: botones de ≥ 44 px y sin desborde');

@@ -216,7 +216,7 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
     const ruta = c.ruta.length > 1 ? `<p class="ec-nota">${u('El pastor camina', 'The shepherd walks')}: ${c.ruta.map((id) => esc(Ln(lugarDe.get(id).antiguo))).join(' → ')} · ${u(`unos ${km} km en línea recta`, `about ${km} km in a straight line`)}</p>` : '';
     let cuerpo;
     if (!f) {
-      cuerpo = `${donde}${ruta}<p class="tarjeta crema2">${u('La ficha de estudio de este libro llega en la siguiente etapa. Mientras tanto, puedes leerlo completo aquí mismo, en español y en inglés.', 'The study notes for this book arrive in the next stage. Meanwhile, you can read all of it right here, in Spanish and in English.')}</p>
+      cuerpo = `${donde}${ruta}<p class="tarjeta crema2">${u('La ficha de estudio de este libro no está disponible. Puedes leerlo completo aquí mismo, en español y en inglés.', 'The study notes for this book are not available. You can read all of it right here, in Spanish and in English.')}</p>
         <button type="button" class="ec-btn ec-ancho" data-leer="${libro}|1|1">${u('Leer el capítulo 1', 'Read chapter 1')}</button>${avisoIA()}`;
     } else {
       const p = f.pasaje;

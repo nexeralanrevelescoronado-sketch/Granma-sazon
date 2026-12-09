@@ -77,7 +77,8 @@ function libroHe(libro) {
   const vs = new Map();
   for (const m of readFileSync(join(F, 'wlc', `${OSIS[libro]}.xml`), 'utf8').matchAll(/<verse osisID="([^"]+)">([\s\S]*?)<\/verse>/g)) {
     const ws = [];
-    for (const w of m[2].matchAll(/<w lemma="([^"]*)"[^>]*>([^<]+)<\/w>/g)) {
+    for (const w0 of m[2].matchAll(/<w lemma="([^"]*)"[^>]*>([\s\S]*?)<\/w>/g)) {
+      const w = [w0[0], w0[1], w0[2].replace(/<[^>]+>/g, '')];   // algunas palabras traen una letra marcada (grande o pequeña) dentro de <seg>
       const lemas = w[1].split('/').map((x) => (x.match(/^\d+/) || [])[0]).filter(Boolean).map((n) => { const e = strong()['H' + n]; return e ? { lema: sinPuntos(e.lemma), glosa: (e.strongs_def || e.kjv_def || '').slice(0, 60) } : { lema: '' }; });
       ws.push({ texto: sinPuntos(w[2]), puntos: w[2].replace(/[֑-ֽ֯׀]/g, '').replace(/\//g, ''), cons: consHe(w[2]), lemas });
     }

@@ -9,6 +9,7 @@ import { armarMundo } from '../js/escrituras/mundo.js';
 import { mallasPastor, mallaOveja, mallaBarca, mallaLugar, mallaBanderin } from '../js/escrituras/rebano.js';
 import { validar } from '../js/camino/mallas.js';
 import { armarEscrituras, AVISO, CAJA as CAJA_VALIDADOR } from '../scripts/validar-escrituras.mjs';
+import { resaltar } from '../js/util.js';
 
 const J = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const LIBROS = J('data/biblia/libros.json').libros;
@@ -118,6 +119,11 @@ test('fichas: completas en los dos idiomas, con el aviso de IA, y cada palabra e
       assert.ok(norm(texto('rv1909', lb)[cap - 1][v - 1]).includes(norm(p.es)), `${libro}: «${p.es}» en RV1909 ${lb} ${cap}:${v}`);
       assert.ok(norm(texto('kjv', lb)[cap - 1][v - 1]).includes(norm(p.en)), `${libro}: «${p.en}» en KJV ${lb} ${cap}:${v}`);
       for (const e of p.cadena) assert.ok(['he', 'arc', 'gr'].includes(e.idioma) && e.palabra && e.trans && e.sentido.es && e.sentido.en, `${libro}: eslabón de «${p.es}»`);
+      // la pantalla la resalta de verdad dentro del versículo, en los dos idiomas (con la misma función que usa la ficha)
+      assert.match(resaltar(texto('rv1909', lb)[cap - 1][v - 1], [p.es]), /<mark/, `${libro}: «${p.es}» se resalta en RV1909 ${lb} ${cap}:${v}`);
+      assert.match(resaltar(texto('kjv', lb)[cap - 1][v - 1], [p.en]), /<mark/, `${libro}: «${p.en}» se resalta en KJV ${lb} ${cap}:${v}`);
+      // la manera de leerla va siempre con letras sencillas: sin rayas sobre las vocales ni apóstrofos
+      for (const e of p.cadena) assert.doesNotMatch(e.trans.normalize('NFD'), /[\u0304\u02bc\u02bb\u02be\u02bf’‘']/, `${libro}: «${e.trans}» con letras sencillas`);
       // el hebreo y el arameo van en su escritura; el griego, en la suya
       for (const e of p.cadena) assert.match(e.palabra, e.idioma === 'gr' ? /[Ͱ-Ͽἀ-῿]/ : /[֐-׿]/, `${libro}: «${e.palabra}» en su alfabeto`);
       // la cadena empieza en el idioma en que se escribió el libro, o en el hebreo que hay detrás, y el hebreo va sin puntos

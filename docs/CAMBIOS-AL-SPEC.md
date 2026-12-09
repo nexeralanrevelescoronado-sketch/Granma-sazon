@@ -636,6 +636,12 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Texto y datos:** `scripts/datos/camino-mirador.json` trae para cada uno su descripción y «Su historia» (5 renglones es/en) con el aviso de que salió de internet y de una IA. Donde las fuentes no coinciden (vuelta y altura del Tule, altura y año del Faro, años de las torres de Puebla) el texto lo dice; la leyenda de los ángeles va marcada como no comprobada. Se corrigió el texto del Faro: la torre es blanca con linterna roja, no a rayas.
 - **Pruebas:** `test/camino-mirador.test.mjs` (los 10 monumentos, historia bilingüe y sol de los nuevos) y `scripts/qa-camino.mjs` (capturas a 390 y 1280 px).
 
+## Faro del Comercio y Cristo de las Noas con más detalle (dic 2026)
+- **Pedido del dueño:** «Continúa como van del 1 hacia el 5», paso 2. Siguen siendo dibujos con código (ilustración, no foto).
+- **Cristo de las Noas** (`cristoNoas` en `js/camino/monumentos.js`): cinturón de tela, más pliegues en la túnica, pliegues en las mangas, cuatro dedos por mano, pies y mechones de cabello. De 2 092 a 2 464 triángulos.
+- **Faro del Comercio** (`faroComercio`): juntas del concreto cada unos 7 m, lámpara en lo alto, escalones al pie, anillos de otro tono en la plaza, faroles y bancas. De 1 640 a 2 336 triángulos.
+- **Lo que cuesta:** ambos quedan bajo el tope de 4 000 triángulos por monumento; sin movimiento nuevo.
+
 ## El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026)
 - **Pedido del dueño:** donde está la Biblia, un pastor con su rebaño que camina por un mapa 3D de Génesis a Apocalipsis, con plan de 6, 9 o 12 meses, ficha de estudio por libro y todo apuntando a Jesús; y que el mapa sea el de aquellos tiempos y diga cómo se llama hoy cada ciudad.
 - **Dónde:** Biblia → tarjeta «El Camino de las Escrituras» → `#/biblia/camino` (`js/vistas/escrituras.js`). La «Ruta Biblia» de antes se queda igual.

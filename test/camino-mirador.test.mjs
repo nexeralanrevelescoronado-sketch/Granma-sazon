@@ -45,7 +45,7 @@ test('cercanos: ordenados por km reales en línea recta, sin sí mismo y con top
 });
 
 test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van', () => {
-  assert.deepEqual(Object.keys(MONUMENTO_DE).sort(), ['cdmx', 'guadalajara', 'guanajuato', 'monterrey', 'oaxaca', 'puebla', 'sinaloa', 'torreon', 'yucatan', 'zacatecas']);
+  assert.deepEqual(Object.keys(MONUMENTO_DE).sort(), ['cabo-san-lucas', 'cdmx', 'chiapas', 'guadalajara', 'guanajuato', 'hidalgo', 'monterrey', 'oaxaca', 'palenque', 'puebla', 'sinaloa', 'torreon', 'yucatan', 'zacatecas']);
   for (const [id, nombre] of Object.entries(MONUMENTO_DE)) {
     assert.ok(porId.has(id), `${id} existe en el camino`);
     assert.ok(MONUMENTOS.includes(nombre));
@@ -63,7 +63,7 @@ test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van',
 });
 
 test('monumentos nuevos: cada uno trae su texto y «Su historia» completa en es y en', () => {
-  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas', 'oaxaca', 'sinaloa', 'puebla']) {
+  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas', 'oaxaca', 'sinaloa', 'puebla', 'cabo-san-lucas', 'chiapas', 'palenque', 'hidalgo', 'guadalajara', 'cdmx']) {
     const mi = porId.get(id).mirador;
     assert.ok(mi && mi.que.es && mi.que.en, `${id}: texto de la vista`);
     const h = mi.historia;
@@ -168,7 +168,7 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
   const son = porId.get('sonora'), wm = mundo.paradas.find((q) => q.id === 'sonora'); // sin monumento grande: luz de día
   assert.equal(armarMirador({ parada: son, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
   // los cuatro monumentos nuevos también llevan su sol detrás, a un lado
-  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas', 'oaxaca', 'sinaloa', 'puebla']) {
+  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas', 'oaxaca', 'sinaloa', 'puebla', 'cabo-san-lucas', 'chiapas', 'palenque', 'hidalgo', 'guadalajara', 'cdmx']) {
     const q = porId.get(id), wq = mundo.paradas.find((x) => x.id === id);
     const e2 = armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null });
     const d = ((e2.sol.rumbo - e2.frente + 540) % 360) - 180;

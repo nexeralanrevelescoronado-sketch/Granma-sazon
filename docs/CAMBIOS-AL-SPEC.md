@@ -642,6 +642,13 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Faro del Comercio** (`faroComercio`): juntas del concreto cada unos 7 m, lámpara en lo alto, escalones al pie, anillos de otro tono en la plaza, faroles y bancas. De 1 640 a 2 336 triángulos.
 - **Lo que cuesta:** ambos quedan bajo el tope de 4 000 triángulos por monumento; sin movimiento nuevo.
 
+## Cuatro monumentos más, más detalle y «Su historia» completa en la vista 360 (dic 2026)
+- **Pedido del dueño:** «Dale con los 3»: más monumentos, más detalle y más historia. Siguen siendo dibujos con código (ilustración, no foto).
+- **Monumentos nuevos** (`js/camino/monumentos.js`, ahora 14): el Arco de Cabo San Lucas (parada `cabo-san-lucas`, 1 084 triángulos), el Cañón del Sumidero (`chiapas`, 2 112; las paredes se dibujan más bajas que las reales y lo dice «Su historia»), el Templo de las Inscripciones (`palenque`, 3 314, nueve terrazas) y los Prismas Basálticos (`hidalgo`, 2 822, con cascada en hilos). Todos bajo el tope de 4 000.
+- **Más detalle:** el Pípila (escalinata, bancas, árboles, nudillos y hebilla; 2 112), el Tule (raíces, reja y bancas; 2 864) y el Faro de Mazatlán (muro del patio, caseta y antena; 878).
+- **«Su historia» nueva:** la Minerva y el Ángel de la Independencia, que no la tenían, y los cuatro monumentos nuevos, con 5 renglones es/en cada uno y el aviso de internet/IA. Donde las fuentes no coinciden (roca y altura del Arco, longitud del Sumidero, altura de los prismas, altura de la Minerva y del Ángel) el texto lo dice. Los nombres de los sitios consultados van solo en la `nota` del JSON, no en los textos de la app (la prueba de derechos lo vigila).
+- **Pruebas:** `test/camino-mirador.test.mjs` (los 14 monumentos, historia bilingüe y sol de los nuevos) y `scripts/qa-camino.mjs` (capturas a 390 y 1280 px).
+
 ## El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026)
 - **Pedido del dueño:** donde está la Biblia, un pastor con su rebaño que camina por un mapa 3D de Génesis a Apocalipsis, con plan de 6, 9 o 12 meses, ficha de estudio por libro y todo apuntando a Jesús; y que el mapa sea el de aquellos tiempos y diga cómo se llama hoy cada ciudad.
 - **Dónde:** Biblia → tarjeta «El Camino de las Escrituras» → `#/biblia/camino` (`js/vistas/escrituras.js`). La «Ruta Biblia» de antes se queda igual.

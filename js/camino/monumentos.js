@@ -14,7 +14,7 @@
 //   tipo 'explanada': un edificio o una torre en su plaza (El Castillo, el Faro del Comercio, la Catedral de Zacatecas).
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
-import { frondoso, matorral } from './arboles.js';
+import { frondoso, matorral, palma } from './arboles.js';
 
 const PI = Math.PI, TAU = PI * 2, s = Math.sin, c = Math.cos;
 const pon = (m, x = 0, y = 0, z = 0, o = {}) => transformar(m, m4.componer({ t: [x, y, z], ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0, e: o.e || [1, 1, 1] }));
@@ -321,7 +321,12 @@ function pipila() {
     baranda.push(pon(caja(4.3, 0.9, 0.5, '#c9b9a0'), 20 * c(a), 0.1, 20 * s(a), { ry: -a - PI / 2 }), pon(caja(0.7, 1.25, 0.7, '#b8a78c'), 20 * c(a + TAU / 60), 0.1, 20 * s(a + TAU / 60)));
   }
   const farol = (x, z) => unir([pon(cilindro(0.12, 0.18, 5.2, 6, '#3a3a3a'), x, 0.1, z), pon(caja(0.7, 0.9, 0.7, '#f4e7b8'), x, 5.3, z), pon(cilindro(0, 0.6, 0.45, 4, '#3a3a3a'), x, 6.2, z, { ry: PI / 4 })]);
-  const plaza = unir([pon(cilindro(21, 21.5, 0.1, 30, '#bfb19a'), 0, 0, 0), ...baranda, farol(-13, 3), farol(13, 3)]);
+  const banca = (x, z, ry) => unir([pon(caja(3.2, 0.3, 0.9, '#8a6b4a'), x, 0.5, z, { ry }), pon(caja(0.3, 0.5, 0.8, '#5d5d5d'), x - 1.3 * c(ry), 0.1, z + 1.3 * s(ry), { ry }), pon(caja(0.3, 0.5, 0.8, '#5d5d5d'), x + 1.3 * c(ry), 0.1, z - 1.3 * s(ry), { ry })]);
+  const escalinata = unir([...[0, 1, 2, 3, 4].map((i) => pon(caja(5.2, 0.34, 2.2 - i * 0.28, '#cdbb9d'), 0, 0.1 + i * 0.34, 9.9 + 2.9 - i * 0.55)),
+    ...[-1, 1].map((sx) => pon(caja(0.6, 1.8, 3.6, '#b8a78c'), sx * 3.0, 0.1, 11.6))]);                     // la escalinata al frente, con sus muros a los lados
+  const plaza = unir([pon(cilindro(21, 21.5, 0.1, 30, '#bfb19a'), 0, 0, 0), ...baranda, farol(-13, 3), farol(13, 3),
+    escalinata, banca(-12, 12, 0.2), banca(12, 12, -0.2), banca(-9, -9, PI / 2), banca(9, -9, PI / 2),
+    arbolito(-16, -8, 6, '#4f8a4c'), arbolito(16, -9, 6.5, '#5a944f'), arbolito(-17, 9, 5, '#4f8a4c')]);
   // --- el pedestal: tres escalones, zócalo, fuste en talud con su tablero al frente, cornisa y plinto
   const yF = 1.8 + 1.2, hF = 6.2;
   const pedestal = unir([
@@ -358,6 +363,8 @@ function pipila() {
     ...[hombroA, hombroB].map((h) => pon(esfera(0.82, 2, 7, rosa3), h[0], h[1], h[2])),     // los hombros redondos
     hueso(hombroA, codoA, 0.7, 0.6, 7, rosa), pon(esfera(0.6, 2, 6, rosa), ...codoA), hueso(codoA, manoA, 0.58, 0.44, 7, rosa), pon(esfera(0.52, 2, 6, rosa3), ...manoA),
     hueso(hombroB, codoB, 0.7, 0.6, 7, rosa), pon(esfera(0.6, 2, 6, rosa), ...codoB), hueso(codoB, manoB, 0.58, 0.46, 7, rosa), pon(esfera(0.58, 2, 6, rosa3), ...manoB),
+    ...[-0.36, -0.12, 0.12, 0.36].map((dx) => pon(esfera(0.17, 2, 5, rosa), manoB[0] + dx * 1.2, manoB[1] - 0.45, manoB[2] + 0.55)), // los nudillos del puño
+    pon(caja(0.6, 0.45, 0.14, '#c9a64a'), 0, 8.2, 1.06),                                    // la hebilla del cinturón
     hueso([-3.05, 16.4, 0.55], [-3.2, 18.9, 0.7], 0.22, 0.3, 6, sombra),                    // el mango de la antorcha
     pon(cilindro(0.75, 0.32, 0.7, 7, rosa2), -3.2, 18.9, 0.7),                              // la copa
   ]), 0, y0, 0, { e: [K, K, K] });
@@ -511,6 +518,8 @@ function arbolTule() {
     pon(cilindro(27, 27, 0.14, 22, '#bfae82'), 0, 0, 0),                                     // el atrio de tierra alrededor del árbol
     pon(toro(27, 0.3, 3, 22, '#6b5a43'), 0, 0.5, 0),                                         // la barda baja que lo rodea
     pon(caja(5, 0.16, 38, '#d8cdb0'), 0, 0, 36),                                             // el camino de entrada
+    ...Array.from({ length: 28 }, (_, i) => { const g = (i / 28) * TAU; return s(g) > 0.5 ? null : pon(cilindro(0.12, 0.14, 1.3, 5, '#5b4a37'), 17 * c(g), 0, 17 * s(g)); }).filter(Boolean), // los postes de la reja que protege el tronco
+    ...[[-12, 24, 0.3], [12, 25, -0.3], [-22, 14, 1.2], [22, 12, -1.2]].map(([x, z, ry]) => pon(caja(3.2, 0.35, 0.9, '#8a6b4a'), x, 0.45, z, { ry })), // las bancas
     ...[[-30, 30], [30, 33], [-44, 26], [46, 20]].map(([x, z], i) => arbolito(x, z, 9 + (i % 2) * 2, ['#4a8a4c', '#3f7a45'][i % 2])),
   ]);
   const partes = [pon(cilindro(5.6, 6.4, 14, 12, corteza2), 0, 0, 0)];                      // el tronco central
@@ -532,6 +541,7 @@ function arbolTule() {
   for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; partes.push(masa(8 * c(a), 25.2 + 0.8 * s(i * 2.1), 8 * s(a), 7, verde[i % 2 ? 1 : 0])); }
   for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.9; partes.push(masa(4.3 * c(a), 30.4 + 0.7 * s(i * 1.3), 4.3 * s(a), 6.4, verde[1])); }
   partes.push(masa(0, 33.2, 0, 6.6, verde[2], 0.78), masa(3, 31.5, -2, 5, verde[2], 0.75));
+  for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; partes.push(hueso([6.2 * c(a), 3.4, 6.2 * s(a)], [10.2 * c(a), 0, 10.2 * s(a)], 1.5, 0.5, 5, '#5c4a38')); } // las raíces que salen al pie del tronco
   const arbol = pon(unir(partes), 0, 0.1, 0);
   const tinte = [1.45, 1.5, 1.38]; // a contraluz el árbol no se ve negro
   return {
@@ -554,6 +564,9 @@ function faroMazatlan() {
     ...[[-9, 7, 2.6, 5], [13, -4, 3.4, 6], [-20, -10, 4.2, 8], [18, 14, 2.4, 4], [-4, -18, 3.6, 7], [26, -14, 3, 5]].map(([x, z, r, h], i) => pon(cilindro(r * 0.5, r, h, 6, i % 2 ? roca : roca2), x, 0, z, { ry: i })),
     ...[[-17, 9], [22, 6], [8, -24], [-26, -2], [30, -22]].map(([x, z], i) => pon(matorral(2.4 + (i % 3) * 0.5, { semilla: i + 40 }), x, 0, z)),
     pon(caja(3.2, 0.16, 26, '#d8cdb0'), 6, 0, 16, { ry: -0.3 }),                             // el sendero que sube
+    pon(caja(15, 0.9, 0.5, '#d4cab0'), 0, 0.1, 7.2), pon(caja(0.5, 0.9, 14, '#d4cab0'), -7.2, 0.1, 0.2), pon(caja(0.5, 0.9, 14, '#d4cab0'), 7.2, 0.1, 0.2), // el muro bajo del patio
+    pon(caja(3.2, 2.6, 2.6, '#e8dfc8'), 11, 0, -10), pon(caja(3.5, 0.25, 2.9, '#a8553a'), 11, 2.6, -10),   // una caseta
+    pon(cilindro(0.1, 0.15, 7, 5, '#5a5a5a'), -9, 0, -13), pon(caja(2.4, 0.08, 0.08, '#5a5a5a'), -9, 6.2, -13), pon(caja(1.6, 0.08, 0.08, '#5a5a5a'), -9, 5.4, -13), // la antena
   ]);
   const casa = unir([
     pon(caja(10, 4.2, 7, blanco), -14, 0, -6), pon(pon(prisma([[-5.4, 0], [5.4, 0], [0, 2.4]], 7.4, '#b9553a'), 0, 0, 3.7, { rx: -PI / 2 }), -14, 4.2, -6),
@@ -635,9 +648,157 @@ function catedralPuebla() {
   };
 }
 
-const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas, castillo, pipila, 'faro-comercio': faroComercio, 'catedral-zacatecas': catedralZac, tule: arbolTule, 'faro-mazatlan': faroMazatlan, 'catedral-puebla': catedralPuebla };
+// ------------------------------------------------------------------ Baja California Sur: el Arco de Cabo San Lucas
+// Según las fuentes consultadas el 2026-12-09 (en.wikipedia.org): una formación de roca granítica en la punta sur de la península,
+// donde el Pacífico se junta con el Mar de Cortés, de unos 60 m según una fuente (no hay otra que lo confirme). Aquí: un arco de
+// roca entre dos torres, islotes, una lancha que se mece y gaviotas. Proporciones aproximadas.
+function arcoCabo() {
+  const g1 = '#aaa497', g2 = '#8d877b', g3 = '#c2bcae', arena = '#e3d3a5', mar = '#2f8fb8';
+  const col = [g1, g2, g3];
+  const roca = (r1, r2, h, x, y, z, i, lados = 7) => pon(cilindro(r1, r2, h, lados, col[i % 3]), x, y, z, { ry: i * 0.7 });
+  const roqueda = [
+    roca(8, 10, 22, -17, 0, 0, 0), roca(4.8, 7.4, 17, -19, 21, -1, 1), roca(2.2, 4.6, 14, -20.5, 37, -1.5, 2),          // el lado alto, con su aguja
+    roca(7, 9.6, 20, 17, 0, 0, 1), roca(3.6, 6, 14, 18.5, 19.5, -1, 0), roca(1.8, 3.4, 8, 19, 32, -1, 2),                // el lado bajo
+    pon(cilindro(5.2, 5.2, 33, 8, g1), 16.5, 25, 0, { rz: PI / 2, e: [1, 1, 0.85] }),                                   // el puente de roca: el arco
+    pon(cilindro(5.6, 5.6, 28, 8, g2), 14, 26.6, -2.5, { rz: PI / 2, e: [1, 0.8, 0.7] }),                              // su lomo, más atrás
+    roca(9, 12, 10, -30, 0, 7, 2), roca(6, 8.5, 7, -36, 0, -6, 0), roca(5, 7, 6, 31, 0, 6, 1), roca(7, 10, 12, 28, 0, -9, 2),
+    roca(4.4, 6.2, 5, -7, 0, 12, 1), roca(3.4, 5, 4, 8, 0, 14, 0),                                                      // las rocas al pie
+    roca(8, 11, 16, 0, 0, -22, 0, 8), roca(5, 8, 13, -14, 0, -26, 1), roca(5.5, 8.5, 12, 14, 0, -25, 2),                   // el cuerpo de roca que sigue hacia la tierra
+  ];
+  const islotes = unir([roca(2.4, 3.6, 5, -46, -0.2, 20, 1, 6), roca(1.8, 2.8, 4, 42, -0.2, 24, 2, 6), roca(1.4, 2.2, 3, -54, -0.2, 6, 0, 6)]);
+  const apoyo = unir([
+    pon(cilindro(120, 120, 0.1, 28, mar), 0, 0.06, 0),                                       // el mar alrededor
+    pon(cilindro(40, 44, 0.5, 18, arena), 0, 0, -30), pon(cilindro(18, 20, 0.3, 14, '#efe0b8'), -12, 0.4, -34), // la playita detrás
+    ...[[-26, -46], [-14, -52], [-4, -50], [10, -54], [24, -48]].map(([x, z], i) => pon(matorral(2.2 + (i % 3) * 0.6, { semilla: i + 60 }), x, 0.4, z)),
+  ]);
+  const lancha = unir([
+    pon(prisma([[-2.6, -1], [1.8, -1], [3.2, 0], [1.8, 1], [-2.6, 1]], 0.9, '#f4efe4'), 0, 0.2, 0), pon(caja(2.2, 1.3, 1.6, '#e7d9b6'), -0.6, 1.1, 0),
+    pon(caja(3.4, 0.14, 2.2, '#2f8fb8'), -0.6, 2.4, 0),
+  ]);
+  return {
+    piezas: [{ malla: apoyo, programa: 'agua' }, { malla: islotes, programa: 'solido' }],
+    moviles: [fija(unir(roqueda)),
+      movil(lancha, (t, p) => { const a = t * 0.1; p.x = 12 * c(a) + 4; p.z = 36 + 8 * s(a); p.y = 0.1 + 0.18 * s(t * 1.1); p.ry = -a - PI / 2; }),
+      aveQuePlanea('#fffdf4', 20, 34, 0.3), aveQuePlanea('#d9d4c6', 28, 40, -0.24, 1.5), aveQuePlanea('#fffdf4', 16, 26, 0.36, 3)],
+    alto: 46, radio: 30, distancia: 72, tipo: 'explanada', encuadre: 1.6,
+    sol: { rumbo: 32, alto: 26 },
+    nombre: { es: 'El Arco de Cabo San Lucas', en: 'The Arch of Cabo San Lucas' },
+  };
+}
+
+// ------------------------------------------------------------------ Chiapas: el Cañón del Sumidero
+// Según las fuentes consultadas el 2026-12-09 (Ramsar, en.wikipedia.org, México Desconocido): paredes de roca de hasta 1,000 m, un río que
+// se navega unos 32 km, parque nacional desde 1980. Aquí NO está a escala: las paredes se dibujan más bajas para que quepan en la
+// pantalla. Un río que se curva entre dos paredes con franjas de roca, selva en las orillas, una lancha, zopilotes.
+function sumidero() {
+  const roca1 = '#8c8168', roca2 = '#a39578', roca3 = '#6f6a55', arriba = '#4f7a46';
+  const az = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+  const rio = [[0, 90], [0, 50], [3, 20], [8, -10], [4, -40], [-6, -70], [-10, -100], [-6, -135]];
+  const xr = (z) => { for (let i = 0; i < rio.length - 1; i++) if (z <= rio[i][1] && z >= rio[i + 1][1]) { const k = (rio[i][1] - z) / (rio[i][1] - rio[i + 1][1]); return rio[i][0] + k * (rio[i + 1][0] - rio[i][0]); } return 0; };
+  const pared = (sx) => {
+    const P = [];
+    for (let i = 0; i < 9; i++) {
+      const z = 40 - i * 18, x0 = xr(z) + sx * (21 + 3 * az(i + sx)), ancho = 24 + 8 * az(i + 9), h = 52 + 22 * az(i + 3 + sx * 5);
+      const cx = x0 + sx * ancho / 2;
+      P.push(pon(prisma([[-ancho / 2, -10], [ancho / 2, -9], [ancho / 2 - 3, 10], [-ancho / 2 + 2, 9]], h * 0.42, roca1), cx, 0, z),
+        pon(prisma([[-ancho / 2 + 1, -9], [ancho / 2 - 2, -8], [ancho / 2 - 5, 9], [-ancho / 2 + 4, 8]], h * 0.3, roca2), cx + sx * 1.5, h * 0.42, z),
+        pon(prisma([[-ancho / 2 + 3, -8], [ancho / 2 - 4, -7], [ancho / 2 - 7, 8], [-ancho / 2 + 6, 7]], h * 0.28, roca3), cx + sx * 3, h * 0.72, z),
+        pon(prisma([[-ancho / 2 + 3, -8], [ancho / 2 - 4, -7], [ancho / 2 - 7, 8], [-ancho / 2 + 6, 7]], 1.4, arriba), cx + sx * 3, h, z));
+      P.push(pon(frondoso(7 + 3 * az(i), { detalle: 0, semilla: i * 7 + sx + 5 }), xr(z) + sx * (14 + az(i + 4) * 3), 0, z + 5));
+    }
+    return P;
+  };
+  const cauce = unir([pon(caja(30, 0.2, 200, '#8d7f60'), 0, 0, -25)]);
+  const agua = rio.slice(0, -1).map(([x, z], i) => { const [x2, z2] = rio[i + 1]; const L = Math.hypot(x2 - x, z2 - z); return pon(caja(14, 0.12, L + 1.5, '#3f8f7a'), (x + x2) / 2, 0.12, (z + z2) / 2, { ry: Math.atan2(x2 - x, z2 - z) }); });
+  const lancha = unir([
+    pon(prisma([[-2.4, -0.9], [2.0, -0.9], [3.2, 0], [2.0, 0.9], [-2.4, 0.9]], 0.9, '#e86a3a'), 0, 0.3, 0), pon(caja(3, 0.12, 1.9, '#f3efe2'), -0.6, 2.2, 0),
+    pon(cilindro(0.08, 0.08, 1.9, 4, '#555'), -1.6, 0.9, 0.7), pon(cilindro(0.08, 0.08, 1.9, 4, '#555'), 0.4, 0.9, 0.7),
+  ]);
+  return {
+    piezas: [{ malla: cauce, programa: 'solido' }, { malla: unir(agua), programa: 'agua' }],
+    moviles: [{ ...movil(unir([...pared(-1), ...pared(1)]), () => {}), tinte: [1.7, 1.65, 1.55] },
+      movil(lancha, (t, p) => { const u = (t * 0.012) % 1, z = 40 - u * 160; p.z = z; p.x = xr(z); p.y = 0.12 * s(t * 1.6); p.ry = PI + 0.12 * s(t * 0.5); }),
+      aveQuePlanea('#2b2622', 30, 70, 0.22), aveQuePlanea('#3a342e', 38, 78, -0.17, 2), aveQuePlanea('#2b2622', 26, 60, 0.28, 4)],
+    alto: 70, radio: 40, distancia: 120, tipo: 'explanada', encuadre: 1.25, sinCerros: true,
+    sol: { rumbo: 30, alto: 30 },
+    nombre: { es: 'El Cañón del Sumidero', en: 'Sumidero Canyon' },
+  };
+}
+
+// ------------------------------------------------------------------ Palenque: el Templo de las Inscripciones
+// Según las fuentes consultadas el 2026-12-09 (en.wikipedia.org, National Geographic, mayaruins.com): una pirámide de nueve niveles
+// de unos 27 m (90 pies) con un templo arriba; su tumba interior se halló en 1952. Aquí: nueve terrazas, la escalera al frente, el
+// templo con sus cinco entradas y su techo inclinado con cresta, rodeado de selva. Proporciones aproximadas.
+function temploInscripciones() {
+  const cal = '#d4cab0', cal2 = '#bdb296', cal3 = '#e4dcc6', hueco = '#2d2a28', techo = '#a79b80';
+  const N = 9, W0 = 56, D0 = 38, paso = 3, zc = -D0 / 2, yT = N * paso;                         // nueve terrazas que se achican hacia arriba
+  const base = [];
+  for (let i = 0; i < N; i++) {
+    const w = W0 - i * 4.4, d = D0 - i * 2.8, y = i * paso;
+    base.push(pon(caja(w, paso, d, i % 2 ? cal2 : cal), 0, y, zc), pon(caja(w + 0.5, 0.3, d + 0.5, cal3), 0, y + paso - 0.3, zc));
+  }
+  const escalera = [];
+  for (let i = 0; i < N * 3; i++) escalera.push(pon(caja(8.4, 1.02, 2.4, i % 2 ? cal3 : cal), 0, i, -1.4 * (i / 3) + 0.2)); // la escalera al frente, peldaño por peldaño
+  escalera.push(pon(caja(1.1, 2, 0.1, cal2), -4.9, 0, 0.4), pon(caja(1.1, 2, 0.1, cal2), 4.9, 0, 0.4));
+  const zf = zc + 4.7;                                                                         // el frente del templo
+  const templo = [pon(caja(24, 0.9, 11, cal3), 0, yT, zc), pon(caja(22, 7.4, 9.4, cal), 0, yT + 0.9, zc)];
+  for (let k = 0; k < 5; k++) templo.push(pon(vano(2.4, 4.6, hueco, 0.4), -8.4 + k * 4.2, yT + 0.9, zf + 0.05));               // las cinco entradas
+  for (const x of [-10.6, -6.3, -2.1, 2.1, 6.3, 10.6]) templo.push(pon(caja(1.3, 5.6, 0.6, cal3), x, yT + 0.9, zf + 0.15));   // los pilares entre ellas
+  templo.push(
+    pon(caja(22.6, 0.7, 10, cal3), 0, yT + 8.3, zc),
+    pon(lamina([[-10.4, 0], [10.4, 0], [8.2, 5], [-8.2, 5]], 9.6, techo), 0, yT + 9.0, zf + 0.2),                           // el techo inclinado
+    pon(caja(16, 4.6, 1.2, cal2), 0, yT + 14.0, zc), pon(caja(14, 0.4, 1.4, cal3), 0, yT + 18.6, zc));                       // la cresta
+  const selva = [[-44, -26], [-50, -8], [-40, 10], [44, -24], [50, -4], [42, 12], [-30, -44], [10, -48], [32, -42], [-58, -34], [58, -30]]
+    .map(([x, z], i) => pon(frondoso(13 + 4 * (i % 3), { detalle: 1, semilla: 90 + i, verdes: ['#2f6b3a'] }), x, 0, z));
+  const palmas = [[-36, 14], [38, 16], [-24, 22], [28, 24]].map(([x, z], i) => pon(palma(8 + i, { giro: i, inclina: 0.12, hojas: 8 }), x, 0, z));
+  const suelo = unir([
+    pon(cilindro(95, 98, 0.1, 24, '#6f9a52'), 0, 0, -10), pon(caja(64, 0.3, 46, '#a3a07e'), 0, 0, zc), pon(caja(14, 0.25, 44, '#bdb296'), 0, 0.05, 20),
+    ...selva, ...palmas, ...[[-20, 8], [24, 10], [-34, 2], [32, 2]].map(([x, z], i) => pon(matorral(2.6, { semilla: i + 70 }), x, 0, z)),
+  ]);
+  return {
+    piezas: [{ malla: suelo, programa: 'solido' }],
+    moviles: [fija(unir([...base, ...escalera, ...templo])), aveQuePlanea('#2d6a3a', 22, 44, 0.3), aveQuePlanea('#c24a3a', 30, 52, -0.22, 1.7)],
+    alto: 38, radio: 30, distancia: 74, tipo: 'explanada', encuadre: 1.9,
+    sol: { rumbo: -30, alto: 30 },
+    nombre: { es: 'El Templo de las Inscripciones', en: 'The Temple of the Inscriptions' },
+  };
+}
+
+// ------------------------------------------------------------------ Hidalgo: los Prismas Basálticos de Santa María Regla
+// Según las fuentes consultadas el 2026-12-09 (en.wikipedia.org, México Desconocido, Tus Buenas Noticias, la placa del geoparque): columnas
+// de basalto de cinco a ocho lados, de hasta unos 40 m (las fuentes dan de 40 a 50), formadas hace unos 2.5 millones de años cuando
+// la lava se enfrió, a un lado de una barranca por la que corre agua. Aquí: una pared de columnas, una cascada y su poza.
+function prismasBasalticos() {
+  const az = (i) => { const v = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return v - Math.floor(v); };
+  const tonos = ['#62605d', '#575553', '#6d6a66', '#4d4b49'];
+  const columnas = [];
+  const fila = (z, n, x0, paso, hBase, radio, k) => { for (let i = 0; i < n; i++) { const h = hBase * (0.55 + 0.45 * az(i * 3 + k)) + 3 * Math.sin(i * 0.5 + k); columnas.push(pon(cilindro(radio, radio * 1.04, Math.max(6, h), 6, tonos[(i + k) % 4]), x0 + i * paso, 0, z, { ry: az(i + k) })); } };
+  fila(-8, 18, -34, 3.8, 42, 2.3, 4);              // la pared del fondo, la más alta
+  fila(-4, 17, -30, 3.7, 38, 2.2, 1);
+  fila(0, 16, -28, 3.8, 30, 2.1, 2);
+  fila(3.6, 13, -26, 3.9, 22, 2.0, 3);             // las filas de adelante, más bajas
+  for (let i = 0; i < 5; i++) columnas.push(pon(cilindro(1.8, 1.9, 10 + 6 * az(i + 7), 6, tonos[i % 4]), 20 + i * 3.7, 0, 8 + (i % 2) * 2, { ry: i }));  // las que quedaron tiradas junto al agua
+  const suelo = unir([
+    pon(cilindro(80, 84, 0.2, 22, '#7c7a5a'), 0, -0.1, -6), pon(cilindro(16, 18, 0.18, 18, '#3f7f86'), 14, 0.08, 20),   // la poza
+    ...[[-38, 12], [-26, 22], [-48, 2], [44, 12], [54, 0], [36, 28], [-14, 30]].map(([x, z], i) => pon(frondoso(10 + 3 * (i % 3), { detalle: 1, semilla: 130 + i, verdes: ['#2f6b3a'] }), x, 0, z)),
+    ...[[-8, 18], [26, 30], [2, 26], [42, 22]].map(([x, z], i) => pon(matorral(2.4, { semilla: i + 80 }), x, 0, z)),
+  ]);
+  const hilo = (x, w, h, sw) => movil(pon(caja(w, h, 0.5, '#eaf5f7'), 0, 0, 0), (t, p) => { p.x = x + 0.25 * s(t * sw); p.y = 0; p.z = 6.1; p.ey = 1 + 0.015 * s(t * 3 * sw); });
+  const bruma = movil(pon(esfera(4.2, 2, 8, '#f3fafb'), 0, 0, 0, { e: [1.5, 0.45, 1] }), (t, p) => { p.x = 14; p.z = 8.2; p.y = 1 + 0.15 * s(t * 0.8); });
+  return {
+    piezas: [{ malla: suelo, programa: 'solido' }],
+    moviles: [{ ...movil(unir(columnas), () => {}), tinte: [1.7, 1.7, 1.7] },
+      { ...hilo(10, 3.2, 30, 1.7), alfa: 0.8, tinte: [1, 1, 1] }, { ...hilo(13.5, 1.8, 26, 2.1), alfa: 0.75 }, { ...hilo(7, 1.2, 22, 1.3), alfa: 0.75 },
+      { ...bruma, alfa: 0.5 }, aveQuePlanea('#2b2622', 20, 52, 0.2), aveQuePlanea('#3a342e', 26, 58, -0.16, 2)],
+    alto: 40, radio: 30, distancia: 56, tipo: 'explanada', encuadre: 1.35,
+    sol: { rumbo: 30, alto: 30 },
+    nombre: { es: 'Los Prismas Basálticos', en: 'The Basaltic Prisms' },
+  };
+}
+
+const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas, castillo, pipila, 'faro-comercio': faroComercio, 'catedral-zacatecas': catedralZac, tule: arbolTule, 'faro-mazatlan': faroMazatlan, 'catedral-puebla': catedralPuebla, 'arco-cabo': arcoCabo, sumidero, 'templo-inscripciones': temploInscripciones, 'prismas-basalticos': prismasBasalticos };
 /** Qué monumento grande tiene cada parada (por id). */
-export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas', yucatan: 'castillo', guanajuato: 'pipila', monterrey: 'faro-comercio', zacatecas: 'catedral-zacatecas', oaxaca: 'tule', sinaloa: 'faro-mazatlan', puebla: 'catedral-puebla' });
+export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas', yucatan: 'castillo', guanajuato: 'pipila', monterrey: 'faro-comercio', zacatecas: 'catedral-zacatecas', oaxaca: 'tule', sinaloa: 'faro-mazatlan', puebla: 'catedral-puebla', 'cabo-san-lucas': 'arco-cabo', chiapas: 'sumidero', palenque: 'templo-inscripciones', hidalgo: 'prismas-basalticos' });
 /** Los nombres de los monumentos que existen. */
 export const MONUMENTOS = Object.freeze(Object.keys(CONSTRUCTORES));
 /** El monumento grande (o null si no hay uno con ese nombre). */

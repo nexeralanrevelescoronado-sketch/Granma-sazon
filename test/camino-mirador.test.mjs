@@ -45,7 +45,7 @@ test('cercanos: ordenados por km reales en línea recta, sin sí mismo y con top
 });
 
 test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van', () => {
-  assert.deepEqual(Object.keys(MONUMENTO_DE).sort(), ['cdmx', 'guadalajara', 'torreon']);
+  assert.deepEqual(Object.keys(MONUMENTO_DE).sort(), ['cdmx', 'guadalajara', 'guanajuato', 'monterrey', 'torreon', 'yucatan', 'zacatecas']);
   for (const [id, nombre] of Object.entries(MONUMENTO_DE)) {
     assert.ok(porId.has(id), `${id} existe en el camino`);
     assert.ok(MONUMENTOS.includes(nombre));
@@ -54,11 +54,25 @@ test('monumentos: ligeros, bilingües, con mallas válidas y puestos donde van',
     for (const p of m.piezas) { assert.ok(esValida(p.malla), `${nombre}: malla válida`); assert.ok(['solido', 'agua'].includes(p.programa)); t += tri(p.malla); }
     for (const mv of m.moviles) { const M = mv.anima(2.5); assert.equal(M.length, 16); assert.ok([...M].every(Number.isFinite)); t += tri(mv.malla); }
     assert.ok(t < 3000, `${nombre}: ${t} triángulos (< 3000)`);
-    assert.ok(m.alto > 10 && m.alto < 60 && m.distancia > m.radio, `${nombre}: medidas razonables`);
+    assert.ok(m.alto > 10 && m.alto < 80 && m.distancia > m.radio, `${nombre}: medidas razonables`); // el Faro del Comercio mide casi 70 m
+    assert.ok(['glorieta', 'cerro', 'explanada'].includes(m.tipo), `${nombre}: tipo conocido`);
     assert.ok(m.nombre.es && m.nombre.en);
   }
   assert.equal(monumento('no-existe'), null);
   assert.equal(monumento('__proto__'), null);
+});
+
+test('monumentos nuevos: cada uno trae su texto y «Su historia» completa en es y en', () => {
+  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas']) {
+    const mi = porId.get(id).mirador;
+    assert.ok(mi && mi.que.es && mi.que.en, `${id}: texto de la vista`);
+    const h = mi.historia;
+    assert.ok(h && h.intro.es && h.intro.en && h.items.length >= 4, `${id}: historia`);
+    for (const x of h.items) assert.ok(x.t.es && x.t.en && x.x.es && x.x.en, `${id}: renglón bilingüe`);
+  }
+  // lo que las fuentes no dejan claro se dice como «se cuenta» o «las fuentes no coinciden», no como hecho
+  const pip = porId.get('guanajuato').mirador.historia.items.map((x) => x.x.es).join(' ');
+  assert.match(pip, /Se cuenta que/); assert.match(pip, /no se ponen de acuerdo/);
 });
 
 test('mar alrededor: se encuentra del lado donde está y el monumento va del lado de la tierra', () => {
@@ -150,8 +164,16 @@ test('la Minerva: de frente a quien la ve, con su fuente de campana adelante, ag
     const d = ((s.rumbo - armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null }).frente + 540) % 360) - 180;
     assert.ok(Math.abs(d) > 3 && Math.abs(d) < 35 && s.alto > 10 && s.alto < 35, `${id}: sol a ${d}° y ${s.alto}°`);
   }
-  const mty = porId.get('monterrey'), wm = mundo.paradas.find((q) => q.id === 'monterrey');
-  assert.equal(armarMirador({ parada: mty, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
+  const son = porId.get('sonora'), wm = mundo.paradas.find((q) => q.id === 'sonora'); // sin monumento grande: luz de día
+  assert.equal(armarMirador({ parada: son, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wm.x, wm.z)), punto: null }).sol, null);
+  // los cuatro monumentos nuevos también llevan su sol detrás, a un lado
+  for (const id of ['yucatan', 'guanajuato', 'monterrey', 'zacatecas']) {
+    const q = porId.get(id), wq = mundo.paradas.find((x) => x.id === id);
+    const e2 = armarMirador({ parada: q, paradas: camino.paradas, mundo, kmPorUnidad: 19.8, bioma: infoEstado(mundo.terreno.estado(wq.x, wq.z)), punto: null });
+    const d = ((e2.sol.rumbo - e2.frente + 540) % 360) - 180;
+    assert.ok(Math.abs(d) > 3 && Math.abs(d) < 35 && e2.sol.alto > 10 && e2.sol.alto < 35, `${id}: sol a ${d}° y ${e2.sol.alto}°`);
+    assert.ok(e2.marcas.some((m) => m.tipo === 'principal' && m.nombre.es), `${id}: su etiqueta con nombre`);
+  }
 });
 
 test('Cristo de las Noas: figura blanca de unos 22 m con brazos abiertos de ~17 m, más de cerca y ligera', () => {

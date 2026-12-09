@@ -1,6 +1,6 @@
 {
   "fmt": 1,
-  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago). Monumentos de 2026-12-09 (El Castillo, el Pípila, el Faro del Comercio y la Catedral de Zacatecas): medidas y fechas consultadas ese día en en.wikipedia.org (El_Castillo,_Chichen_Itza; El_Pípila; Faro_del_Comercio; Zacatecas_Cathedral), britannica.com, milenio.com, mexicodesconocido.com.mx y mvsnoticias.com; donde las fuentes no coinciden (altura del Pípila, día de inauguración del Faro, años de la catedral) el texto lo dice. La app muestra «Su historia» con el aviso de que salió de internet y de una IA.",
+  "nota": "Cada «que» describe lo que se ve en la vista 360 (el emblema dibujado con código; es ilustración, no foto) y trae un dato. Los datos de las 66 paradas anteriores salen de scripts/datos/camino y camino-destinos (verificados cuando se escribieron). Nuevos, verificados en en.wikipedia.org el 2026-12-04: Cancún (21°09′38″N 86°50′51″W; zona hotelera en forma de 7, de unos 22 km, entre la laguna Nichupté y el Caribe; nombre del maya kàan kun), Cristo de las Noas (Cerro de las Noas, Torreón, Coahuila; unos 22 m; el cerro se llama por el cactus noa; no se ponen años porque las fuentes no coinciden), Glorieta de la Minerva (inaugurada el 15 de septiembre de 1957) y Barranca de Huentitán (20°42′25″N 103°16′10″W, profundidad promedio de unos 600 m, Río Grande de Santiago). Monumentos de 2026-12-09 (El Castillo, el Pípila, el Faro del Comercio y la Catedral de Zacatecas): medidas y fechas consultadas ese día en en.wikipedia.org (El_Castillo,_Chichen_Itza; El_Pípila; Faro_del_Comercio; Zacatecas_Cathedral), britannica.com, milenio.com, mexicodesconocido.com.mx y mvsnoticias.com; donde las fuentes no coinciden (altura del Pípila, día de inauguración del Faro, años de la catedral) el texto lo dice. La app muestra «Su historia» con el aviso de que salió de internet y de una IA. Monumentos de 2026-12-09 (Árbol del Tule, Faro de Mazatlán y Catedral de Puebla): medidas y fechas consultadas ese día en en.wikipedia.org (Tule_tree, Faro_Mazatlán, Puebla_Cathedral), Google Arts & Culture, Cultura Colectiva, México Desconocido y Programa Destinos México; donde las fuentes no coinciden (altura y vuelta del Tule, altura y año del Faro, años de las torres) el texto lo dice. El faro se dibuja blanco con linterna roja, no a rayas.",
   "paradas": {
     "baja-california-sur": {
       "que": {
@@ -28,8 +28,66 @@
     },
     "sinaloa": {
       "que": {
-        "es": "Un faro de bandas rojas y blancas sobre su roca. Mazatlán viene del náhuatl y se explica como «lugar de venados».",
-        "en": "A red and white striped lighthouse on its rock. Mazatlán comes from Nahuatl and is explained as «place of deer»."
+        "es": "El faro de Mazatlán, una torre blanca con linterna roja en lo alto de un cerro junto al mar. Mazatlán viene del náhuatl y se explica como «lugar de venados».",
+        "en": "The Mazatlán Lighthouse, a white tower with a red lantern on top of a hill by the sea. Mazatlán comes from Nahuatl and is explained as «place of deer»."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Faro de Mazatlán está sobre el Cerro del Crestón y sirve de guía a los barcos y de mirador a la gente.",
+          "en": "The Mazatlán Lighthouse stands on the Crestón Hill. It guides ships and is a lookout for visitors."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Dónde está",
+              "en": "Where it is"
+            },
+            "x": {
+              "es": "Está en la cima del Cerro del Crestón, en Mazatlán, Sinaloa, a unos 157 a 159 metros sobre el nivel del mar.",
+              "en": "It stands on top of the Crestón Hill, in Mazatlán, Sinaloa, about 157 to 159 meters above sea level."
+            }
+          },
+          {
+            "t": {
+              "es": "La torre",
+              "en": "The tower"
+            },
+            "x": {
+              "es": "Es una torre blanca de base cuadrada con una linterna roja. Las fuentes dan alturas distintas para la torre, entre 7 y 11 metros.",
+              "en": "It is a white tower with a square base and a red lantern. Sources give different heights for the tower, between 7 and 11 meters."
+            }
+          },
+          {
+            "t": {
+              "es": "Un récord discutido",
+              "en": "A disputed record"
+            },
+            "x": {
+              "es": "Se dice que es uno de los faros naturales más altos del mundo. Las fuentes no coinciden sobre el puesto exacto, así que lo dejamos como «de los más altos».",
+              "en": "It is said to be one of the highest natural lighthouses in the world. Sources disagree on the exact rank, so we say «one of the highest»."
+            }
+          },
+          {
+            "t": {
+              "es": "Cuándo se hizo",
+              "en": "When it was built"
+            },
+            "x": {
+              "es": "Las fuentes dan fechas distintas para su construcción, así que aquí no ponemos un año.",
+              "en": "Sources give different dates for its construction, so we do not give a year here."
+            }
+          },
+          {
+            "t": {
+              "es": "El nombre",
+              "en": "The name"
+            },
+            "x": {
+              "es": "Mazatlán viene del náhuatl y se explica como «lugar de venados».",
+              "en": "Mazatlán comes from Nahuatl and is explained as «place of deer»."
+            }
+          }
+        ]
       }
     },
     "durango": {
@@ -304,8 +362,66 @@
     },
     "puebla": {
       "que": {
-        "es": "El Popocatépetl con su humito y la Iztaccíhuatl dormida. El Centro Histórico de Puebla es Patrimonio Mundial de la UNESCO desde 1987.",
-        "en": "Popocatépetl with its little plume and sleeping Iztaccíhuatl. The Historic Center of Puebla has been a UNESCO World Heritage site since 1987."
+        "es": "La Catedral de Puebla, con sus dos torres altas frente al Zócalo. El Centro Histórico de Puebla es Patrimonio Mundial de la UNESCO desde 1987.",
+        "en": "Puebla Cathedral, with its two tall towers facing the Zócalo. The Historic Center of Puebla has been a UNESCO World Heritage site since 1987."
+      },
+      "historia": {
+        "intro": {
+          "es": "La Catedral de Puebla está en el corazón del Centro Histórico, frente al Zócalo, y sus torres están entre las más altas del país.",
+          "en": "Puebla Cathedral is in the heart of the Historic Center, facing the Zócalo, and its towers are among the tallest in the country."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Cuándo se hizo",
+              "en": "When it was built"
+            },
+            "x": {
+              "es": "Las obras empezaron en 1575 y se consagró en 1649. Se fue completando durante muchos años más.",
+              "en": "Construction began in 1575 and it was consecrated in 1649. It kept being completed for many more years."
+            }
+          },
+          {
+            "t": {
+              "es": "Sus torres",
+              "en": "Its towers"
+            },
+            "x": {
+              "es": "Miden unos 70 metros (las fuentes dan entre 69 y 74). Las fuentes no coinciden en el año en que se terminaron: entre 1678 y 1768.",
+              "en": "They are about 70 meters tall (sources give between 69 and 74). Sources disagree on the year they were finished: between 1678 and 1768."
+            }
+          },
+          {
+            "t": {
+              "es": "Su estilo",
+              "en": "Its style"
+            },
+            "x": {
+              "es": "Mezcla estilos: herreriano, barroco y neoclásico, porque se construyó durante muchos años.",
+              "en": "It mixes styles: Herrerian, Baroque and Neoclassical, because it was built over many years."
+            }
+          },
+          {
+            "t": {
+              "es": "Patrimonio de la humanidad",
+              "en": "World Heritage"
+            },
+            "x": {
+              "es": "El Centro Histórico de Puebla es Patrimonio Mundial de la UNESCO desde 1987.",
+              "en": "The Historic Center of Puebla has been a UNESCO World Heritage site since 1987."
+            }
+          },
+          {
+            "t": {
+              "es": "Una leyenda",
+              "en": "A legend"
+            },
+            "x": {
+              "es": "Se cuenta que unos ángeles ayudaron a trazar la ciudad, y por eso se le llama «Puebla de los Ángeles». Es una leyenda: no está comprobada.",
+              "en": "Legend says that angels helped lay out the city, which is why it is called «Puebla de los Ángeles». It is a legend: it has not been proven."
+            }
+          }
+        ]
       }
     },
     "veracruz": {
@@ -316,8 +432,66 @@
     },
     "oaxaca": {
       "que": {
-        "es": "El Árbol del Tule, un ahuehuete cerca de la ciudad de Oaxaca. Tiene uno de los troncos más gruesos del mundo.",
-        "en": "The Tule Tree, a Montezuma cypress near the city of Oaxaca. It has one of the thickest trunks in the world."
+        "es": "El Árbol del Tule, un ahuehuete que crece en el atrio de la iglesia de Santa María del Tule, cerca de la ciudad de Oaxaca. Tiene uno de los troncos más gruesos del mundo.",
+        "en": "The Tule Tree, a Montezuma cypress growing in the churchyard of Santa María del Tule, near the city of Oaxaca. It has one of the thickest trunks in the world."
+      },
+      "historia": {
+        "intro": {
+          "es": "El Árbol del Tule es un ahuehuete enorme que crece junto a una iglesia, en el pueblo de Santa María del Tule.",
+          "en": "The Tule Tree is an enormous Montezuma cypress growing next to a church, in the town of Santa María del Tule."
+        },
+        "items": [
+          {
+            "t": {
+              "es": "Dónde está",
+              "en": "Where it is"
+            },
+            "x": {
+              "es": "Crece en el atrio de la iglesia de Santa María del Tule, un pueblo muy cerca de la ciudad de Oaxaca.",
+              "en": "It grows in the churchyard of the church of Santa María del Tule, a town very close to the city of Oaxaca."
+            }
+          },
+          {
+            "t": {
+              "es": "Su tronco",
+              "en": "Its trunk"
+            },
+            "x": {
+              "es": "Es uno de los troncos más gruesos que se conocen: mide unos 14 metros de ancho, y darle la vuelta toma entre 38 y 44 metros, según la fuente.",
+              "en": "It is one of the thickest trunks known: about 14 meters across, and walking around it takes between 38 and 44 meters, depending on the source."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué tan alto es",
+              "en": "How tall it is"
+            },
+            "x": {
+              "es": "Las fuentes dan alturas distintas, entre 35 y 42 metros. Su copa se extiende unos 32 metros.",
+              "en": "Sources give different heights, between 35 and 42 meters. Its crown spreads about 32 meters."
+            }
+          },
+          {
+            "t": {
+              "es": "Su edad",
+              "en": "Its age"
+            },
+            "x": {
+              "es": "Se dice que tiene entre 1,400 y más de 2,000 años, pero su edad exacta no está comprobada.",
+              "en": "It is said to be between 1,400 and over 2,000 years old, but its exact age has not been proven."
+            }
+          },
+          {
+            "t": {
+              "es": "Qué ves en la ilustración",
+              "en": "What you see in the illustration"
+            },
+            "x": {
+              "es": "Es un dibujo hecho con código: el árbol con su copa ancha, la iglesia a un lado y el atrio. No es una foto.",
+              "en": "It is a drawing made with code: the tree with its wide crown, the church beside it and the churchyard. It is not a photo."
+            }
+          }
+        ]
       }
     },
     "chiapas": {

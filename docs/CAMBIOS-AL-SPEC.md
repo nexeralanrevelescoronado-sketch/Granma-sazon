@@ -629,6 +629,13 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Movimiento:** no se agregó ninguno; los árboles de la vista 360 y del mapa siguen quietos (los pinos del emblema de Durango se mecen como antes).
 - **Pruebas:** `test/camino-arboles.test.mjs` (mallas válidas, alto exacto, apoyados en el piso, triángulos por nivel, misma semilla = mismo árbol, tres tonos) y capturas en navegador real a 390 y 1280 px.
 
+## Tres monumentos más en la vista 360: Tule, Faro de Mazatlán y Catedral de Puebla (dic 2026)
+- **Pedido del dueño:** seguir agregando monumentos con vista 360 («Continúa como van del 1 hacia el 5», paso 1).
+- **Lo que se dijo antes de empezar:** son dibujos con código (ilustración, no foto), de formas sencillas; las medidas son aproximadas.
+- **Qué se agregó** (`js/camino/monumentos.js`): el Árbol del Tule en Oaxaca (tronco acanalado, copa ancha y la iglesia al lado, 2 256 triángulos), el Faro de Mazatlán en Sinaloa (torre blanca cuadrada con linterna roja sobre su cerro, 774) y la Catedral de Puebla (dos torres, cúpula de azulejo y portadas frente al Zócalo, 2 964). Todos bajo el tope de 4 000 triángulos.
+- **Texto y datos:** `scripts/datos/camino-mirador.json` trae para cada uno su descripción y «Su historia» (5 renglones es/en) con el aviso de que salió de internet y de una IA. Donde las fuentes no coinciden (vuelta y altura del Tule, altura y año del Faro, años de las torres de Puebla) el texto lo dice; la leyenda de los ángeles va marcada como no comprobada. Se corrigió el texto del Faro: la torre es blanca con linterna roja, no a rayas.
+- **Pruebas:** `test/camino-mirador.test.mjs` (los 10 monumentos, historia bilingüe y sol de los nuevos) y `scripts/qa-camino.mjs` (capturas a 390 y 1280 px).
+
 ## El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026)
 - **Pedido del dueño:** donde está la Biblia, un pastor con su rebaño que camina por un mapa 3D de Génesis a Apocalipsis, con plan de 6, 9 o 12 meses, ficha de estudio por libro y todo apuntando a Jesús; y que el mapa sea el de aquellos tiempos y diga cómo se llama hoy cada ciudad.
 - **Dónde:** Biblia → tarjeta «El Camino de las Escrituras» → `#/biblia/camino` (`js/vistas/escrituras.js`). La «Ruta Biblia» de antes se queda igual.

@@ -14,7 +14,7 @@
 //   tipo 'explanada': un edificio o una torre en su plaza (El Castillo, el Faro del Comercio, la Catedral de Zacatecas).
 import { m4 } from './mates.js';
 import { cilindro, esfera, caja, prisma, toro, unir, transformar } from './mallas.js';
-import { frondoso } from './arboles.js';
+import { frondoso, matorral } from './arboles.js';
 
 const PI = Math.PI, TAU = PI * 2, s = Math.sin, c = Math.cos;
 const pon = (m, x = 0, y = 0, z = 0, o = {}) => transformar(m, m4.componer({ t: [x, y, z], ry: o.ry || 0, rx: o.rx || 0, rz: o.rz || 0, e: o.e || [1, 1, 1] }));
@@ -474,9 +474,152 @@ function catedralZac() {
   };
 }
 
-const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas, castillo, pipila, 'faro-comercio': faroComercio, 'catedral-zacatecas': catedralZac };
+/** Un vano de arco (rectángulo con medio punto arriba), pegado a una pared que mira a +z. */
+const vano = (ancho, alto, c1, g = 0.2) => unir([pon(caja(ancho, alto, g, c1), 0, 0, 0), pon(pon(cilindro(ancho / 2, ancho / 2, g, 6, c1), 0, 0, 0, { ry: PI / 6 }), 0, alto, 0, { rx: PI / 2 })]);
+
+// ------------------------------------------------------------------ Oaxaca: el Árbol del Tule, en el atrio de su iglesia
+// Un ahuehuete (Taxodium mucronatum). Medidas de las fuentes consultadas el 2026-12-09 (en.wikipedia.org, Google Arts & Culture, Cultura
+// Colectiva y otras): tronco de unos 14 m de diámetro, entre 35 y 42 m de alto según la fuente y una copa de unos 32 m. La edad (de unos
+// 1,400 a más de 2,000 años) no está comprobada y no se pone. El tronco real es acanalado: aquí son nueve lóbulos pegados.
+function arbolTule() {
+  const corteza = '#7d6548', corteza2 = '#6c5540', corteza3 = '#8f7657', verde = ['#3a7440', '#4a8a4c', '#68a85a'];
+  const iglesia = unir([
+    pon(caja(15, 11, 26, '#eadcbc'), -39, 0, -8), pon(pon(prisma([[-7.8, 0], [7.8, 0], [0, 4.2]], 26.4, '#b9553a'), 0, 0, 13.2, { rx: -PI / 2 }), -39, 11, -8),
+    pon(caja(5.4, 19, 5.4, '#eadcbc'), -39, 0, 8.4), pon(caja(6, 0.6, 6, '#cdbd98'), -39, 19, 8.4), pon(cilindro(0, 3.1, 3.6, 8, '#b9553a'), -39, 19.6, 8.4), pon(caja(0.16, 1.6, 0.16, '#3a3a3a'), -39, 23.2, 8.4),
+    pon(vano(2.2, 3.4, '#3b2a26'), -31.45, 0, 2, { ry: PI / 2 }),
+  ]);
+  const atrio = unir([
+    pon(cilindro(70, 70, 0.05, 24, '#9bb874'), 0, 0, 0),                                     // el pasto de la plaza
+    pon(cilindro(27, 27, 0.14, 22, '#bfae82'), 0, 0, 0),                                     // el atrio de tierra alrededor del árbol
+    pon(toro(27, 0.3, 3, 22, '#6b5a43'), 0, 0.5, 0),                                         // la barda baja que lo rodea
+    pon(caja(5, 0.16, 38, '#d8cdb0'), 0, 0, 36),                                             // el camino de entrada
+    ...[[-30, 30], [30, 33], [-44, 26], [46, 20]].map(([x, z], i) => arbolito(x, z, 9 + (i % 2) * 2, ['#4a8a4c', '#3f7a45'][i % 2])),
+  ]);
+  const partes = [pon(cilindro(5.6, 6.4, 14, 12, corteza2), 0, 0, 0)];                      // el tronco central
+  for (let i = 0; i < 9; i++) {                                                              // los lóbulos del tronco (acanalado)
+    const a = (i / 9) * TAU, k = 0.9 + 0.1 * s(i * 2.3);
+    partes.push(pon(cilindro(2.5 * k, 3.1 * k, 11.5 + 1.2 * s(i * 1.7), 8, i % 2 ? corteza : corteza3), 5.3 * c(a), 0, 5.3 * s(a)));
+  }
+  partes.push(pon(cilindro(6.0, 5.4, 1.8, 12, corteza2), 0, 13.5, 0));                      // donde el tronco se abre en ramas
+  const puntas = [];
+  for (let i = 0; i < 7; i++) {                                                              // las ramas gruesas
+    const a = (i / 7) * TAU + 0.3, r = 7.5 + 2 * s(i * 1.9), y = 24 + 2.2 * s(i * 2.6), p = [r * c(a), y, r * s(a)];
+    partes.push(hueso([0.6 * c(a), 13, 0.6 * s(a)], p, 2.3, 1.1, 6, corteza));
+    puntas.push(p);
+  }
+  for (let i = 0; i < 5; i++) partes.push(hueso([puntas[i][0] * 0.55, 19, puntas[i][2] * 0.55], [puntas[i][0] * 1.35, 25 + s(i) * 2, puntas[i][2] * 1.35], 1.0, 0.5, 5, corteza3));
+  // la copa: masas aplastadas en tres alturas y tres tonos (oscuro abajo y afuera, claro arriba, donde pega la luz)
+  const masa = (x, y, z, r, c1, e = 0.74) => pon(esfera(r, 3, 8, c1), x, y, z, { e: [1, e, 1], ry: x + z });
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU + 0.5; partes.push(masa(11 * c(a), 21.2 + s(i * 3.1), 11 * s(a), 5.3, verde[0], 0.7)); }
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * TAU; partes.push(masa(8 * c(a), 25.2 + 0.8 * s(i * 2.1), 8 * s(a), 7, verde[i % 2 ? 1 : 0])); }
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.9; partes.push(masa(4.3 * c(a), 30.4 + 0.7 * s(i * 1.3), 4.3 * s(a), 6.4, verde[1])); }
+  partes.push(masa(0, 33.2, 0, 6.6, verde[2], 0.78), masa(3, 31.5, -2, 5, verde[2], 0.75));
+  const arbol = pon(unir(partes), 0, 0.1, 0);
+  const tinte = [1.45, 1.5, 1.38]; // a contraluz el árbol no se ve negro
+  return {
+    piezas: [{ malla: unir([atrio, iglesia]), programa: 'solido' }],
+    moviles: [{ ...movil(arbol, () => {}), tinte }, aveQuePlanea('#3d3d3d', 24, 36, 0.2), aveQuePlanea('#5a5348', 30, 42, -0.16, 2)],
+    alto: 38.4, radio: 22, distancia: 60, tipo: 'explanada', encuadre: 1.9,
+    sol: { rumbo: -32, alto: 30 },
+    nombre: { es: 'El Árbol del Tule', en: 'The Tule Tree' },
+  };
+}
+
+// ------------------------------------------------------------------ Sinaloa: el Faro de Mazatlán, en la cima del Cerro del Crestón
+// Según las fuentes consultadas el 2026-12-09 (lighthouse databases, en.wikipedia.org, Tus Buenas Noticias): una torre blanca y cuadrada
+// con linterna roja, de entre 7 y 11 m, sobre un cerro de unos 157 m. Las fechas no coinciden (1828, 1879, 1892) y no se ponen.
+function faroMazatlan() {
+  const blanco = '#f3f0e8', blanco2 = '#dcd8cc', rojo = '#c4432f', rojo2 = '#a83626', roca = '#a39a86', roca2 = '#8c836f', hueco = '#2d2a28';
+  const piso = unir([
+    pon(cilindro(46, 52, 0.4, 20, '#b4a98c'), 0, -0.4, 0),                                   // la cima pelona del cerro
+    pon(cilindro(14, 14, 0.12, 16, '#cfc6ae'), 0, 0, 0),                                     // el patio de piedra del faro
+    ...[[-9, 7, 2.6, 5], [13, -4, 3.4, 6], [-20, -10, 4.2, 8], [18, 14, 2.4, 4], [-4, -18, 3.6, 7], [26, -14, 3, 5]].map(([x, z, r, h], i) => pon(cilindro(r * 0.5, r, h, 6, i % 2 ? roca : roca2), x, 0, z, { ry: i })),
+    ...[[-17, 9], [22, 6], [8, -24], [-26, -2], [30, -22]].map(([x, z], i) => pon(matorral(2.4 + (i % 3) * 0.5, { semilla: i + 40 }), x, 0, z)),
+    pon(caja(3.2, 0.16, 26, '#d8cdb0'), 6, 0, 16, { ry: -0.3 }),                             // el sendero que sube
+  ]);
+  const casa = unir([
+    pon(caja(10, 4.2, 7, blanco), -14, 0, -6), pon(pon(prisma([[-5.4, 0], [5.4, 0], [0, 2.4]], 7.4, '#b9553a'), 0, 0, 3.7, { rx: -PI / 2 }), -14, 4.2, -6),
+    pon(caja(1.2, 2.3, 0.2, hueco), -14, 0, -2.45), pon(caja(1.4, 1.2, 0.2, '#8fb7c9'), -17.5, 1.4, -2.45), pon(caja(1.4, 1.2, 0.2, '#8fb7c9'), -10.5, 1.4, -2.45),
+  ]);
+  const torre = [
+    pon(caja(8, 1.0, 8, blanco2), 0, 0, 0),                                                  // el zócalo
+    pon(cilindro(2.3, 3.4, 7.2, 4, blanco), 0, 1.0, 0, { ry: PI / 4 }),                     // la torre cuadrada, más angosta arriba
+    pon(caja(0.9, 1.7, 0.2, hueco), 0, 1.0, 2.45), pon(caja(0.7, 1.1, 0.2, hueco), 0, 5.2, 2.0),
+    pon(caja(5.6, 0.45, 5.6, blanco2), 0, 8.2, 0),                                           // la galería
+    ...[-1, 1].flatMap((sx) => [pon(caja(5.6, 0.9, 0.12, blanco2), 0, 8.65, sx * 2.74), pon(caja(0.12, 0.9, 5.6, blanco2), sx * 2.74, 8.65, 0)]), // su barandal
+    pon(cilindro(1.5, 1.5, 2.1, 8, rojo), 0, 8.65, 0), pon(cilindro(1.1, 1.1, 1.2, 8, '#ffe9a8'), 0, 9.0, 0), // la linterna roja, con su luz adentro
+    pon(cilindro(0, 2.0, 1.2, 8, rojo2), 0, 10.75, 0), pon(esfera(0.28, 2, 5, rojo2), 0, 11.9, 0),
+  ];
+  return {
+    piezas: [{ malla: unir([piso, casa]), programa: 'solido' }],
+    moviles: [fija(unir(torre)), aveQuePlanea('#fffdf4', 16, 24, 0.35), aveQuePlanea('#d9d4c6', 22, 30, -0.28, 1.5)],
+    alto: 12.2, radio: 8, distancia: 24, tipo: 'cerro', encuadre: 2.3,
+    sol: { rumbo: -30, alto: 24 },
+    nombre: { es: 'El Faro de Mazatlán', en: 'The Mazatlán Lighthouse' },
+  };
+}
+
+// ------------------------------------------------------------------ Puebla: la catedral, frente al Zócalo
+// Según las fuentes consultadas el 2026-12-09 (en.wikipedia.org, Mexico Desconocido, Programa Destinos México): obras desde 1575, consagrada
+// en 1649, dos torres de unos 70 m (las fuentes dan de 69 a 74 m) terminadas mucho después, de cantera gris, estilo herreriano con
+// barroco y neoclásico. Aquí: tres portadas, dos torres de campanario, y la cúpula de azulejo detrás. Proporciones aproximadas.
+function catedralPuebla() {
+  const gris = '#b6b3a5', gris2 = '#9d9a8d', gris3 = '#d0cdbf', hueco = '#2d2a28', madera = '#5b3d2a', azulejo = '#d2a63e', oro = '#e9b53f';
+  const cruz = (x, y, z, k = 1) => unir([pon(caja(0.22 * k, 2.2 * k, 0.22 * k, oro), x, y, z), pon(caja(1.2 * k, 0.22 * k, 0.22 * k, oro), x, y + 1.3 * k, z)]);
+  const farol = (x, z) => unir([pon(cilindro(0.12, 0.18, 4.8, 5, '#3a3a3a'), x, 0, z), pon(caja(0.7, 0.85, 0.7, '#f4e7b8'), x, 4.8, z)]);
+  const suelo = unir([
+    pon(cilindro(110, 110, 0.05, 24, '#bdb29b'), 0, 0, 0),                                   // el Zócalo
+    ...[-1, 1].map((sx) => unir([pon(caja(16, 14, 52, '#e6cfa6'), sx * 54, 0, -10), pon(caja(16.6, 0.7, 52.6, '#c9ae86'), sx * 54, 14, -10),
+      ...[0, 1, 2, 3].map((k) => pon(vano(3.2, 5.2, hueco), sx * 45.9, 0, -26 + k * 9, { ry: -sx * PI / 2 }))])), // los portales a los lados
+    pon(caja(15, 1.3, 0.8, gris2), -15, 0, 15), pon(caja(15, 1.3, 0.8, gris2), 15, 0, 15),   // el muro bajo del atrio, con su entrada al centro
+    ...[-22.5, -7.5, 7.5, 22.5].map((x) => pon(caja(0.9, 2.2, 0.9, gris3), x, 0, 15)),
+    pon(caja(46, 0.35, 6, '#c9bfaa'), 0, 0, 10),                                              // el escalón del atrio
+    farol(-28, 24), farol(28, 24),
+    ...[[-34, 52], [34, 52], [-58, 44], [58, 44]].map(([x, z], i) => arbolito(x, z, 9 + (i % 2), '#4a8a4c')),
+  ]);
+  const nave = unir([
+    pon(caja(30, 24, 52, gris2), 0, 0, -28), pon(caja(31, 0.8, 53, gris), 0, 24, -28),
+    pon(cilindro(7.6, 7.6, 8, 12, gris), 0, 24.8, -30), pon(esfera(7.6, 4, 12, azulejo), 0, 32.8, -30, { e: [1, 0.95, 1] }), // el tambor y la cúpula de azulejo
+    pon(cilindro(1.4, 1.8, 4, 8, gris3), 0, 39.4, -30), cruz(0, 43.4, -30, 1.1),
+  ]);
+  const fachada = [pon(caja(28.6, 26, 2.6, gris), 0, 0.5, -1.3), pon(caja(29.4, 0.9, 3, gris2), 0, 26.5, -1.3)];
+  for (let x = -12.8; x <= 12.9; x += 3.2) fachada.push(pon(caja(0.55, 1.3, 0.55, gris3), x, 27.4, 0.1)); // la balaustrada de arriba
+  // la portada de en medio: dos cuerpos con columnas, el portón de arco, una ventana y un frontón
+  fachada.push(pon(caja(13, 10, 0.9, gris3), 0, 0.5, 0.45), pon(caja(11, 9, 0.9, gris3), 0, 10.7, 0.45), pon(caja(13.5, 0.5, 1.3, gris2), 0, 10.5, 0.5), pon(caja(11.5, 0.5, 1.3, gris2), 0, 19.7, 0.5));
+  for (const x of [-5.6, -2.9, 2.9, 5.6]) fachada.push(pon(caja(0.9, 8.4, 0.9, gris2), x, 1.2, 1.0));
+  for (const x of [-4.6, 4.6]) fachada.push(pon(caja(0.8, 7.2, 0.8, gris2), x, 11.4, 1.0), pon(vano(1.2, 2.6, hueco), x, 13.2, 0.95));
+  fachada.push(pon(vano(4.2, 5.4, hueco, 0.3), 0, 0.5, 0.93), pon(vano(3.4, 4.8, madera, 0.3), 0, 0.5, 1.0), pon(vano(2.6, 4.2, hueco, 0.3), 0, 12.0, 0.95), pon(lamina([[-6, 0], [6, 0], [0, 3.6]], 1.2, gris3), 0, 20.2, 1.4));
+  // las dos portadas de los lados
+  for (const sx of [-1, 1]) {
+    const x = sx * 10.6;
+    fachada.push(pon(caja(5.2, 9.5, 0.8, gris3), x, 0.5, 0.4), pon(vano(2.4, 4.2, hueco, 0.3), x, 0.5, 0.8), pon(vano(1.9, 3.7, madera, 0.3), x, 0.5, 0.88),
+      pon(caja(5.8, 0.4, 1.2, gris2), x, 10.0, 0.5), pon(lamina([[-2.9, 0], [2.9, 0], [0, 1.8]], 1.0, gris3), x, 10.4, 1.0), pon(vano(1.2, 2.4, hueco), x, 14, 0.02));
+  }
+  const torre = (x) => {
+    const z = -5, P = [
+      pon(caja(10, 38, 10, gris), x, 0.5, z), pon(caja(10.8, 1, 10.8, gris2), x, 0, z),
+      ...[-1, 1].map((sx) => pon(caja(1, 37, 0.5, gris3), x + sx * 4.5, 1, z + 5.1)), pon(caja(10.6, 0.8, 10.6, gris2), x, 18, z), pon(caja(1.6, 3.2, 0.2, hueco), x, 26, z + 5.02),
+      pon(caja(11, 1, 11, gris2), x, 38.5, z), pon(caja(11.4, 0.3, 11.4, gris3), x, 39.5, z),
+      pon(caja(8.4, 13, 8.4, gris3), x, 39.8, z), pon(caja(9.2, 0.8, 9.2, gris2), x, 52.8, z), pon(caja(9.6, 0.3, 9.6, gris3), x, 53.6, z),
+      pon(caja(6.6, 7.4, 6.6, gris3), x, 53.9, z), pon(caja(7.4, 0.7, 7.4, gris2), x, 61.3, z),
+      pon(esfera(3.4, 3, 8, gris3), x, 62.6, z, { e: [1, 0.85, 1] }), pon(cilindro(0.7, 0.9, 2.2, 6, gris3), x, 65.0, z), cruz(x, 67.1, z, 0.9),
+    ];
+    for (let k = 0; k < 4; k++) if (k !== 2) P.push(pon(pon(vano(2.4, 5, hueco), 0, 0, 4.22), x, 41.6, z, { ry: (k * PI) / 2 }), pon(pon(vano(1.8, 3.4, hueco), 0, 0, 3.32), x, 55.4, z, { ry: (k * PI) / 2 }));
+    for (const sx of [-1, 1]) P.push(pon(cilindro(0, 0.45, 2, 4, gris3), x + sx * 4.0, 53.7, z + 4.0, { ry: PI / 4 }), pon(cilindro(0, 0.36, 1.6, 4, gris3), x + sx * 3.1, 62.0, z + 3.1, { ry: PI / 4 }));
+    return unir(P);
+  };
+  return {
+    piezas: [{ malla: suelo, programa: 'solido' }],
+    moviles: [fija(unir([nave, unir(fachada), torre(-19), torre(19)])), aveQuePlanea('#fffdf4', 26, 52, 0.28), aveQuePlanea('#e7e3d6', 34, 60, -0.22, 1.5)],
+    alto: 69.5, radio: 28, distancia: 85, tipo: 'explanada', encuadre: 1.5,
+    sol: { rumbo: -30, alto: 28 },
+    nombre: { es: 'La Catedral de Puebla', en: 'Puebla Cathedral' },
+  };
+}
+
+const CONSTRUCTORES = { minerva, angel, 'cristo-noas': cristoNoas, castillo, pipila, 'faro-comercio': faroComercio, 'catedral-zacatecas': catedralZac, tule: arbolTule, 'faro-mazatlan': faroMazatlan, 'catedral-puebla': catedralPuebla };
 /** Qué monumento grande tiene cada parada (por id). */
-export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas', yucatan: 'castillo', guanajuato: 'pipila', monterrey: 'faro-comercio', zacatecas: 'catedral-zacatecas' });
+export const MONUMENTO_DE = Object.freeze({ guadalajara: 'minerva', cdmx: 'angel', torreon: 'cristo-noas', yucatan: 'castillo', guanajuato: 'pipila', monterrey: 'faro-comercio', zacatecas: 'catedral-zacatecas', oaxaca: 'tule', sinaloa: 'faro-mazatlan', puebla: 'catedral-puebla' });
 /** Los nombres de los monumentos que existen. */
 export const MONUMENTOS = Object.freeze(Object.keys(CONSTRUCTORES));
 /** El monumento grande (o null si no hay uno con ese nombre). */

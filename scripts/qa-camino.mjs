@@ -685,7 +685,7 @@ console.log('\n— 17) «Todo el mapa» agrupa pines, la hoja se desliza, «atr�
 // en línea recta) y «Cerca de aquí» en la postal. «Atrás», ✕ y Esc cierran primero la vista 360 y dejan la postal.
 console.log('\n— 18) Vista 360 «Mirar alrededor» y «Cerca de aquí» (390 y 1280 px)');
 {
-  const casos = [['guadalajara', null, 390], ['cdmx', null, 390], ['torreon', null, 390], ['cancun', null, 390], ['guadalajara', 'barranca-de-huentitan', 390], ['guadalajara', 'cascada-de-huaxtla', 390], ['guadalajara', 'cascada-de-huaxtla', 1280], ['cancun', 'playa-delfines', 390], ['cancun', 'playa-delfines', 1280], ['tolantongo', null, 390], ['guadalajara', null, 1280], ['cancun', null, 1280], ['yucatan', null, 390], ['guanajuato', null, 390], ['monterrey', null, 390], ['zacatecas', null, 390], ['yucatan', null, 1280], ['zacatecas', null, 1280]];
+  const casos = [['guadalajara', null, 390], ['cdmx', null, 390], ['torreon', null, 390], ['cancun', null, 390], ['guadalajara', 'barranca-de-huentitan', 390], ['guadalajara', 'cascada-de-huaxtla', 390], ['guadalajara', 'cascada-de-huaxtla', 1280], ['cancun', 'playa-delfines', 390], ['cancun', 'playa-delfines', 1280], ['tolantongo', null, 390], ['guadalajara', null, 1280], ['cancun', null, 1280], ['yucatan', null, 390], ['guanajuato', null, 390], ['monterrey', null, 390], ['zacatecas', null, 390], ['yucatan', null, 1280], ['zacatecas', null, 1280], ['oaxaca', null, 390], ['sinaloa', null, 390], ['puebla', null, 390], ['oaxaca', null, 1280], ['puebla', null, 1280]];
   for (const [id, punto, ancho] of casos) {
     const n = `${punto || id}-${ancho}`;
     const { ctx, pg } = await abrir(ancho, { hash: `#/camino/${id}`, nombre: `18 ${n}` });

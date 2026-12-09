@@ -396,43 +396,78 @@ function faroComercio() {
 }
 
 // ------------------------------------------------------------------ Zacatecas: la catedral de cantera rosa
-// Fachada labrada en tres cuerpos con nichos y rosetón al centro, dos torres de campanario (se terminaron en épocas distintas) y la
-// cúpula detrás. Proporciones aproximadas, vista desde la plaza: es ilustración, no fotografía.
+// Fachada labrada en tres cuerpos (columnas, nichos con figuras, relieves y cornisas), ventana redonda del coro al centro, portón de
+// arco, remate con su cruz, dos torres de campanario de dos cuerpos con sus campanas y cupulines (se terminaron en épocas distintas)
+// y la cúpula detrás. Las figuras de los nichos son bultos sencillos, sin rostro: no representan a nadie en particular.
+// Proporciones aproximadas, vista desde la plaza: es ilustración, no fotografía.
 function catedralZac() {
-  const rosa = '#d98e86', rosa2 = '#c47870', rosa3 = '#e8a89f', hueco = '#3b2a26', azulejo = '#e2c27a';
+  const rosa = '#d98e86', rosa2 = '#c47870', rosa3 = '#e8a89f', claro = '#f2c4bb', hueco = '#3b2a26', azulejo = '#e2c27a', oro = '#e9b53f', madera = '#6a4630';
+  /** Un vano de arco (rectángulo con medio punto arriba), pegado a una pared que mira a +z. */
+  const arco = (ancho, alto, c1, g = 0.2) => unir([pon(caja(ancho, alto, g, c1), 0, 0, 0), pon(pon(cilindro(ancho / 2, ancho / 2, g, 6, c1), 0, 0, 0, { ry: PI / 6 }), 0, alto, 0, { rx: PI / 2 })]);
+  const cruz = (x, y, z, k = 1) => unir([pon(caja(0.22 * k, 2.2 * k, 0.22 * k, oro), x, y, z), pon(caja(1.2 * k, 0.22 * k, 0.22 * k, oro), x, y + 1.3 * k, z)]);
+  const pinaculo = (x, y, z, k = 1) => pon(cilindro(0, 0.4 * k, 1.8 * k, 4, claro), x, y, z, { ry: PI / 4 });
+  const farol = (x, z) => unir([pon(cilindro(0.12, 0.18, 4.6, 5, '#3a3a3a'), x, 0, z), pon(caja(0.65, 0.8, 0.65, '#f4e7b8'), x, 4.6, z)]);
   const suelo = unir([
-    pon(cilindro(70, 70, 0.05, 36, '#b9ab93'), 0, 0, 0),                                     // la plaza de cantera
+    pon(cilindro(70, 70, 0.05, 24, '#b9ab93'), 0, 0, 0),                                     // la plaza de cantera
     ...[-1, 1].map((sx) => pon(caja(14, 16, 36, '#e7d6b8'), sx * 36, 0, -14)),              // casonas a los lados
+    ...[-1, 1].flatMap((sx) => [pon(caja(11, 0.5, 30, '#d9c7a6'), sx * 36, 16, -14), ...[0, 1, 2].map((k) => pon(caja(0.15, 3.2, 1.6, '#5a4636'), sx * 28.95, 7, -4 - k * 9))]), // sus cornisas y balcones
+    pon(caja(44, 0.35, 7, '#c9b9a0'), 0, 0, 4.5), pon(caja(40, 0.35, 5, '#d4c5ad'), 0, 0.35, 3.5), // el atrio: dos escalones anchos
+    farol(-21, 12), farol(21, 12),
   ]);
   const nave = unir([
     pon(caja(22, 18, 46, rosa2), 0, 0, -25),                                                 // la nave
     pon(cilindro(6.4, 6.4, 6, 12, rosa), 0, 18, -24), pon(esfera(6.4, 4, 12, azulejo), 0, 24, -24, { e: [1, 0.9, 1] }), // tambor y cúpula
-    pon(cilindro(0.9, 1.3, 3, 8, rosa3), 0, 29.5, -24), pon(caja(0.25, 2.4, 0.25, '#e9b53f'), 0, 32.5, -24), pon(caja(1.4, 0.25, 0.25, '#e9b53f'), 0, 33.8, -24),
+    pon(cilindro(0.9, 1.3, 3, 8, rosa3), 0, 29.5, -24), cruz(0, 32.5, -24),
   ]);
-  // la fachada: tres cuerpos, cada uno con columnas, nichos y su labrado; el rosetón en el segundo
-  const fachada = [pon(caja(22, 26, 2.2, rosa), 0, 0, -1.1)];
+  // --- la fachada: el muro, y al centro la portada de tres cuerpos, cada uno más angosto que el de abajo
+  const fachada = [pon(caja(22, 26, 2.2, rosa), 0, 0.7, -1.1)];
   for (let k = 0; k < 3; k++) {
-    const y = 2 + k * 7.6, ancho = 14 - k * 3;
+    const y = 2.7 + k * 7.6, ancho = 14 - k * 3, xs = [-1, -0.52, 0.52, 1].map((f) => f * (ancho / 2 - 0.7));
     fachada.push(pon(caja(ancho, 7, 0.8, rosa3), 0, y, 0.4));                                // el cuerpo labrado, un poco al frente
-    for (const sx of [-1, -0.5, 0.5, 1]) fachada.push(pon(cilindro(0.38, 0.42, 6.6, 6, rosa2), sx * (ancho / 2 - 0.7), y + 0.2, 0.95)); // columnas
-    for (const sx of [-1, 1]) fachada.push(pon(caja(1.1, 2.4, 0.2, hueco), sx * (ancho / 2 - 2.0), y + 2.2, 0.85)); // nichos
-    fachada.push(pon(caja(ancho + 1, 0.5, 1.2, rosa2), 0, y + 7, 0.5));                      // la cornisa de cada cuerpo
+    fachada.push(pon(caja(ancho + 0.3, 0.45, 1.3, rosa2), 0, y, 0.5), pon(caja(ancho + 0.3, 0.4, 1.3, claro), 0, y + 6.3, 0.5)); // basas y capiteles (una banda corrida)
+    for (const x of xs) fachada.push(pon(caja(0.62, 5.9, 0.62, rosa2), x, y + 0.45, 1.0));   // las columnas
+    for (const sx of [-1, 1]) {                                                              // los nichos de arco con su figura
+      const x = sx * (xs[2] + xs[3]) / 2;
+      fachada.push(pon(arco(1.15, 2.3, hueco), x, y + 1.9, 0.86), pon(caja(0.55, 1.5, 0.3, claro), x, y + 1.95, 0.98), pon(esfera(0.26, 2, 5, claro), x, y + 3.7, 1.0));
+      fachada.push(pon(caja(1.5, 0.22, 0.35, rosa2), x, y + 1.6, 0.95));                    // la repisa del nicho
+    }
+    // el labrado: relieves pequeños, claros y oscuros, alrededor del centro (como encaje de piedra)
+    for (const [fx, fy, c1] of [[-0.3, 5.3, claro], [0.3, 5.3, claro]]) fachada.push(pon(caja(0.9, 0.5, 0.2, c1), fx * (xs[2] - xs[1]) * 1.2, y + fy, 0.86));
+    fachada.push(pon(caja(ancho + 1, 0.5, 1.5, rosa2), 0, y + 7, 0.5), pon(caja(ancho + 1.4, 0.2, 1.7, claro), 0, y + 7.5, 0.5)); // la cornisa de cada cuerpo
+    for (const sx of [-1, 1]) fachada.push(pinaculo(sx * (ancho / 2 + 0.2), y + 7.7, 0.6, 0.8));
   }
-  fachada.push(pon(caja(3.2, 5.0, 0.3, hueco), 0, 2, 0.85));                                  // la puerta
-  fachada.push(pon(cilindro(2.0, 2.0, 0.3, 14, hueco), 0, 13.2, 0.9, { rx: PI / 2 }), pon(cilindro(1.5, 1.5, 0.35, 14, '#7a4f45'), 0, 13.2, 1.0, { rx: PI / 2 })); // el rosetón
-  fachada.push(pon(caja(4, 3, 1.2, rosa2), 0, 26, -0.6), pon(cilindro(0, 2.4, 2.2, 4, rosa2), 0, 29, -0.6, { ry: PI / 4 })); // el remate
-  // las dos torres: base, dos cuerpos de campanario con sus vanos y el cupulín con su cruz
-  const torre = (x) => unir([
-    pon(caja(9, 24, 9, rosa), x, 0, -3),
-    pon(caja(7.6, 7.5, 7.6, rosa3), x, 24, -3), ...[0, 1, 2, 3].map((k) => pon(pon(caja(2.0, 4.2, 0.2, hueco), 0, 0, 3.85), x, 25.4, -3, { ry: (k * PI) / 2 })),
-    pon(caja(8.2, 0.6, 8.2, rosa2), x, 31.5, -3),
-    pon(caja(5.8, 5.4, 5.8, rosa3), x, 32.1, -3), ...[0, 1, 2, 3].map((k) => pon(pon(caja(1.6, 3.2, 0.2, hueco), 0, 0, 2.95), x, 33.1, -3, { ry: (k * PI) / 2 })),
-    pon(esfera(2.6, 3, 8, azulejo), x, 37.6, -3, { e: [1, 0.85, 1] }), pon(caja(0.2, 2.2, 0.2, '#e9b53f'), x, 39.6, -3), pon(caja(1.2, 0.2, 0.2, '#e9b53f'), x, 40.8, -3),
-  ]);
+  // el portón de arco con sus hojas de madera, y la ventana redonda del coro con su marco labrado
+  fachada.push(pon(arco(3.4, 3.6, hueco, 0.3), 0, 2.7, 0.86), pon(arco(2.8, 3.3, madera, 0.3), 0, 2.7, 0.93), pon(caja(0.12, 4.6, 0.32, hueco), 0, 2.7, 0.95));
+  fachada.push(...[-1, 1].flatMap((sx) => [pon(caja(0.8, 1.0, 0.1, '#7d573d'), sx * 0.7, 3.2, 1.1), pon(caja(0.8, 1.0, 0.1, '#7d573d'), sx * 0.7, 4.6, 1.1)]));
+  fachada.push(pon(cilindro(2.25, 2.25, 0.2, 10, claro), 0, 13.9, 0.7, { rx: PI / 2 }), pon(cilindro(1.8, 1.8, 0.25, 14, hueco), 0, 13.9, 0.82, { rx: PI / 2 }), pon(cilindro(1.1, 1.1, 0.3, 10, '#8fb7c9'), 0, 13.9, 0.9, { rx: PI / 2 }));
+  fachada.push(pon(caja(3.4, 0.16, 0.12, claro), 0, 13.82, 1.1), pon(caja(0.16, 3.4, 0.12, claro), 0, 12.2, 1.1)); // la cruz de la ventana
+  // el remate: un frontón escalonado con su nicho y la cruz
+  fachada.push(pon(caja(6.4, 1.6, 1.4, rosa3), 0, 26.7, -0.4), pon(caja(4.4, 1.6, 1.3, rosa), 0, 28.3, -0.4), pon(caja(2.4, 1.5, 1.2, rosa3), 0, 29.9, -0.4), pon(arco(0.9, 1.1, hueco), 0, 28.5, 0.3), cruz(0, 31.4, -0.4, 1.1));
+  // los paños lisos entre la portada y las torres: una ventana de arco en cada uno
+  for (const sx of [-1, 1]) fachada.push(pon(arco(1.2, 2.2, hueco), sx * 9.2, 15, 0.02), pon(caja(1.9, 0.25, 0.3, claro), sx * 9.2, 14.7, 0.1));
+  // --- las torres: base lisa con pilastras y cornisas, dos cuerpos de campanario con arcos y campana, pináculos, cupulín, linterna y cruz
+  const torre = (x) => {
+    const z = -3, piezas = [
+      pon(caja(9, 24, 9, rosa), x, 0.7, z), pon(caja(9.6, 0.7, 9.6, rosa2), x, 0, z),                     // la base y su zócalo
+      ...[-1, 1].map((sx) => pon(caja(0.9, 23.3, 0.5, rosa3), x + sx * 4.05, 0.7, z + 4.5)),            // pilastras de las esquinas
+      pon(caja(9.4, 0.4, 9.4, rosa2), x, 12.4, z), pon(caja(1.3, 2.9, 0.2, hueco), x, 16.5, z + 4.52),    // una imposta a media altura y una ventana
+      pon(caja(9.8, 0.7, 9.8, rosa2), x, 24.0, z), pon(caja(10.2, 0.25, 10.2, claro), x, 24.7, z),        // la cornisa de la base
+      pon(caja(7.6, 7.0, 7.6, rosa3), x, 24.95, z), pon(caja(8.3, 0.6, 8.3, rosa2), x, 31.95, z), pon(caja(8.7, 0.22, 8.7, claro), x, 32.55, z), // primer cuerpo
+      pon(caja(5.8, 5.0, 5.8, rosa3), x, 32.77, z), pon(caja(6.5, 0.5, 6.5, rosa2), x, 37.77, z),        // segundo cuerpo
+      pon(esfera(2.7, 3, 8, azulejo), x, 38.2, z, { e: [1, 0.8, 1] }), pon(cilindro(0.5, 0.7, 1.3, 6, claro), x, 40.2, z), cruz(x, 41.5, z, 0.9), // cupulín, linterna y cruz
+    ];
+    for (let k = 0; k < 4; k++) {                                                            // en cada cara: un arco por cuerpo (la de atrás no se ve)
+      if (k !== 2) piezas.push(pon(pon(arco(2.2, 3.6, hueco), 0, 0, 3.72), x, 26.3, z, { ry: (k * PI) / 2 }), pon(pon(arco(1.7, 2.6, hueco), 0, 0, 2.82), x, 33.7, z, { ry: (k * PI) / 2 }));
+      const a = (k * PI) / 2 + PI / 4;                                                       // en cada esquina de adelante: su columna y sus pináculos
+      if (s(a) > 0) piezas.push(pon(cilindro(0.34, 0.38, 6.6, 4, rosa2), x + 5.2 * c(a), 25.15, z + 5.2 * s(a)), pinaculo(x + 5.5 * c(a), 32.77, z + 5.5 * s(a)), pinaculo(x + 4.2 * c(a), 38.27, z + 4.2 * s(a), 0.8));
+    }
+    piezas.push(pon(esfera(0.75, 2, 6, '#b98a2e'), x, 27.6, z + 3.2, { e: [1, 1.15, 1] }), pon(caja(0.14, 0.9, 0.14, hueco), x, 28.9, z + 3.2)); // la campana que se ve al frente
+    return unir(piezas);
+  };
   return {
     piezas: [{ malla: suelo, programa: 'solido' }],
     moviles: [fija(unir([nave, unir(fachada), torre(-15.5), torre(15.5)])), aveQuePlanea('#fffdf4', 16, 30, 0.3), aveQuePlanea('#e7e3d6', 21, 36, -0.24, 1.5)],
-    alto: 42, radio: 22, distancia: 46, tipo: 'explanada', encuadre: 2.0, // mide 40 m de torre a torre: desde el fondo de la plaza cabe completa
+    alto: 43.5, radio: 22, distancia: 46, tipo: 'explanada', encuadre: 2.0, // mide 40 m de torre a torre: desde el fondo de la plaza cabe completa
     sol: { rumbo: -30, alto: 28 },
     nombre: { es: 'La Catedral de Zacatecas', en: 'Zacatecas Cathedral' },
   };

@@ -11,3 +11,4 @@ graphify-out/*
 # Cloudflare Pages: se genera con scripts/publicar-pages.mjs
 dist/
 .wrangler/
+.originales/

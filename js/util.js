@@ -19,7 +19,8 @@ export function resaltar(texto, palabras) {
   let out = esc(texto);
   for (const p of palabras) {
     if (!p) continue;
-    const re = new RegExp(`(^|[^\\p{L}])(${esc(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?=$|[^\\p{L}])`, 'iu');
+    // el guion vale por cualquier guion: la King James escribe «Eben–ezer» con raya corta y la Reina-Valera «Eben-ezer»
+    const re = new RegExp(`(^|[^\\p{L}])(${esc(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[-–]/g, '[-–]')})(?=$|[^\\p{L}])`, 'iu');
     out = out.replace(re, (_m, a, b) => `${a}<mark class="clave">${b}</mark>`);
   }
   return out;

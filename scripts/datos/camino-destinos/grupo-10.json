@@ -106,6 +106,8 @@
       },
       {
         "id": "parque-nacional-arrecifes-de-cozumel",
+        "lat": 20.3268,
+        "lon": -87.0209,
         "nombre": { "es": "Parque Nacional Arrecifes de Cozumel", "en": "Cozumel Reefs National Park" },
         "tipo": "reserva",
         "desc": {

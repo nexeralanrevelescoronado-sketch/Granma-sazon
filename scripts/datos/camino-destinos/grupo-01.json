@@ -230,6 +230,8 @@
     "visitar": [
       {
         "id": "reserva-sierra-de-la-laguna",
+        "lat": 23.5657,
+        "lon": -110.0144,
         "nombre": { "es": "Reserva de la Biosfera Sierra de la Laguna", "en": "Sierra de la Laguna Biosphere Reserve" },
         "tipo": "reserva",
         "desc": { "es": "Montañas con bosque de encinos y pinos al pie de las que está el pueblo; un bosque fresco en pleno desierto.", "en": "Mountains with oak and pine woods at whose foot the town sits; a cool forest in the middle of the desert." },
@@ -424,6 +426,8 @@
       },
       {
         "id": "rio-mayo",
+        "lat": 27.0536,
+        "lon": -109.4219,
         "nombre": { "es": "Río Mayo", "en": "Mayo River" },
         "tipo": "rio",
         "desc": { "es": "Río del sur de Sonora que pasa por Navojoa y llega al Golfo de California; el pueblo mayo vive en su valle.", "en": "A river of southern Sonora that flows past Navojoa to the Gulf of California; the Mayo people live in its valley." },

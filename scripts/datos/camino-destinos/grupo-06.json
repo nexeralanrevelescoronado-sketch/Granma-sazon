@@ -76,6 +76,8 @@
       },
       {
         "id": "canon-del-rio-moctezuma",
+        "lat": 20.7559,
+        "lon": -99.5200,
         "nombre": { "es": "Cañón del Río Moctezuma", "en": "Moctezuma River Canyon" },
         "tipo": "canon",
         "desc": { "es": "Cañón hondo del río Moctezuma, entre Querétaro e Hidalgo, con paredes que alcanzan cientos de metros de alto, en la Sierra Gorda.", "en": "A deep canyon of the Moctezuma River, between Querétaro and Hidalgo, with walls hundreds of meters high, in the Sierra Gorda." },

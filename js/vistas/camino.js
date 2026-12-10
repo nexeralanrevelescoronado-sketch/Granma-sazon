@@ -137,6 +137,15 @@ export async function montar(main, { args }) {
       const abajo = bajo ? Math.max(0, c.bottom - bajo.getBoundingClientRect().top) : 0;
       escena.margenes({ arriba: arriba + 6, abajo: abajo + 6 });
     }
+    /** Tocar un pueblo ligero (SPEC §11): un aviso con su nombre y su estado; todavía no tiene sello ni misiones. */
+    function alPueblo(id) {
+      const q = (camino.pueblos || []).find((x) => x.id === id);
+      if (!q || !ui) return;
+      const e = (mapa.estados || []).find((x) => x.id === q.estado), es = e ? e.nombre.es : '', en = e ? e.nombre.en : '';
+      const playa = q.tipo === 'playa';
+      ui.avisar(u(`${playa ? '🌴' : '🏡'} ${q.nombre}${es ? `, ${es}` : ''}: ${playa ? 'una playa' : 'un pueblo'} para conocer. Pronto Granma te contará de este lugar.`,
+        `${playa ? '🌴' : '🏡'} ${q.nombre}${en ? `, ${en}` : ''}: ${playa ? 'a beach' : 'a town'} to discover. Soon Granma will tell you about this place.`));
+    }
     async function ponerEscena(preferir3d) {
       if (montandoEscena || destruida) return;
       montandoEscena = true;
@@ -148,7 +157,7 @@ export async function montar(main, { args }) {
         escenaEl.textContent = '';
         let nueva = null, hay3d = true;
         if (preferir3d) {
-          try { nueva = await montarEscena(escenaEl, { mundo, camino, monito: hacerMonito(), juego, opciones: { reducir: reducirMovimiento(), hora: horaDelDia() } }); } catch (e) { try { console.warn('camino: no se pudo armar la escena 3D', e); } catch { /* sin consola */ } nueva = null; }
+          try { nueva = await montarEscena(escenaEl, { mundo, camino, monito: hacerMonito(), juego, opciones: { reducir: reducirMovimiento(), hora: horaDelDia(), alPueblo } }); } catch (e) { try { console.warn('camino: no se pudo armar la escena 3D', e); } catch { /* sin consola */ } nueva = null; }
           if (!nueva) hay3d = false;
         }
         if (destruida) { if (nueva) nueva.destruir(); return; }

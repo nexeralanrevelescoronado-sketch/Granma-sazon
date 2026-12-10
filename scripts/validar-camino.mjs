@@ -4,6 +4,7 @@
 // Lo usan también test/camino-contenido.test.mjs y scripts/build.mjs.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
+import { validarPueblos, pueblosParaApp } from './validar-pueblos.mjs';
 import { fileURLToPath } from 'node:url';
 
 const R = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -181,13 +182,20 @@ export function armarCamino(dir = join(R, 'scripts/datos/camino'), dirDestinos =
   const archivoMirador = join(R, 'scripts/datos/camino-mirador.json');
   const mirador = existsSync(archivoMirador) ? JSON.parse(readFileSync(archivoMirador, 'utf8')) : null;
   if (mirador) errores = errores.concat(validarMirador(mirador, ids));
+  const archivoPueblos = join(R, 'scripts/datos/camino-pueblos.json');
+  const pueblos = existsSync(archivoPueblos) ? JSON.parse(readFileSync(archivoPueblos, 'utf8')) : null;
+  if (pueblos) {
+    const mapa = JSON.parse(readFileSync(join(R, 'data/mapa-mexico.json'), 'utf8'));
+    const vp = validarPueblos(pueblos, { mapa, paradas: [...ctx.base.paradas, ...(catalogo ? catalogo.paradas : [])] });
+    errores = errores.concat(vp.errores); avisos = avisos.concat(vp.avisos);
+  }
   if (errores.length) { const x = new Error('Contenido del camino con errores:\n  ' + errores.join('\n  ')); x.errores = errores; throw x; }
   const vista = (id) => { const m = mirador?.paradas?.[id]; return m ? { mirador: { que: m.que, ...(m.historia ? { historia: m.historia } : {}), ...(m.reto ? { reto: m.reto } : {}), ...(m.puntos ? { puntos: m.puntos.map(({ fuente, ...q }) => q) } : {}) } } : {}; };
   const unir = (b, c, extra) => ({ ...b, ...extra, intro: c.intro, ...(c.dato ? { dato: c.dato } : {}), comer: c.comer, palabras: c.palabras, visitar: c.visitar, ...vista(b.id) });
   const principales = catalogo?.principales || {};
   const paradas = ctx.base.paradas.map((b) => unir(b, ruta.contenido.find((x) => x.id === b.id), { nivel: 'ruta', ...(principales[b.id] ? { zona: principales[b.id].zona, intereses: principales[b.id].intereses } : {}) }))
     .concat(hayDestinos ? catalogo.paradas.map((d) => unir(d, dest.contenido.find((x) => x.id === d.id), { nivel: 'destino' })) : []);
-  return { fmt: hayDestinos ? 2 : 1, ruta: ctx.base.ruta, ...(hayDestinos ? { intereses: catalogo.intereses, zonas: catalogo.zonas } : {}), paradas, avisos };
+  return { fmt: hayDestinos ? 2 : 1, ruta: ctx.base.ruta, ...(hayDestinos ? { intereses: catalogo.intereses, zonas: catalogo.zonas } : {}), paradas, ...(pueblos ? { pueblos: pueblosParaApp(pueblos) } : {}), avisos };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

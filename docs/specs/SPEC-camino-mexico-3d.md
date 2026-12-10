@@ -403,3 +403,27 @@ Botones de ≥ 44 px, «Ocultar texto» para ver la escena completa y «Escuchar
 **Pruebas.** `test/camino-mirador.test.mjs` (rumbos, cercanos, monumentos, mar, escena de las 71 paradas, visor, textos y validador) y la
 sección 18 de `scripts/qa-camino.mjs` (navegador real a 390 y 1280 px: Minerva, Ángel, Cristo, Cancún, Playa Delfines, Huentitán, Huaxtla y Tolantongo,
 flechas, deslizar con el dedo, atrás/✕/Esc, reducir movimiento y mapa plano).
+
+## 11. Pueblos ligeros: muchos pueblos y playas en el mapa (pedido del dueño, dic 2026)
+
+El dueño quiere «casi todos los pueblos y playas» para que el Camino se sienta como un mundo abierto, sano y para pasear. Las paradas completas
+(sello, misiones, 3 comidas, 3 palabras, 3 lugares) no caben a menos de 49 km unas de otras; por eso los pueblos van en una **capa aparte**,
+más ligera, que no toca sellos, misiones ni los validadores de destinos.
+
+- **Datos:** `scripts/datos/camino-pueblos.json` (`{id, nombre, estado, tipo: 'pueblo' | 'playa', lat, lon, fuente}`), cada coordenada sacada de
+  Google Places y con su enlace de Google Maps en `fuente`. Lo revisa `scripts/validar-pueblos.mjs` (dentro de su estado, sin palabras que no van
+  en la app, a ≥ 24 km de cualquier parada y a ≥ 6 km de otro pueblo; máximo 600). `armarCamino` lo agrega a `data/camino.json` como `pueblos`
+  (sin `fuente`).
+- **Mundo (`mundo.js`):** cada pueblo es un pin pequeño dibujado con código (casita blanca de techo de teja o palmera con arena) y todos van en
+  **una sola malla**, así que 600 pueblos cuestan lo mismo de dibujar que uno. Si la coordenada cae en el mar simplificado del mapa, el pin se
+  acerca a la tierra más cercana de su estado. Los árboles decorativos se apartan de los pines.
+- **Nombres (`escena3d.js`):** solo de cerca y fuera de «Todo el mapa». Hay 8 etiquetas que se reutilizan para los pueblos más cercanos a lo que
+  mira la cámara. Una etiqueta nunca se encima con las barras fijas de arriba y abajo, con los rótulos de las paradas ni con otra etiqueta de
+  pueblo; si no cabe, se esconde (así un toque nunca cae en otro botón).
+- **Al tocarlo:** un aviso («🌴 Sayulita, Nayarit: una playa para conocer. Pronto Granma te contará de este lugar.», en los dos idiomas). Todavía no
+  tiene sello ni misiones; su comida, palabra, lugar y vista 360 llegan en la fase 3, por región.
+- **Primera tanda:** 19 pueblos y playas de Nayarit, Sinaloa, Jalisco, Michoacán y Colima.
+
+**Pruebas.** `test/camino-pueblos.test.mjs` (validador, fuentes, colocación sobre tierra, una sola malla, mundo sin pueblos) y
+`scripts/qa-camino-pueblos.mjs` (`npm run qa:camino-pueblos`, navegador real a 390 y 1280 px: etiquetas visibles, máximo 8, cada una se puede
+tocar, el aviso dice el pueblo y su estado, no saca del Camino, sin desborde ni errores).

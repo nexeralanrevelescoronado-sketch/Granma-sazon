@@ -290,6 +290,28 @@ function instanciar(lista) {
  * @param {{ mapa:object, camino:object, hora?:number }} datos  `mapa` = data/mapa-mexico.json; `camino` = data/camino.json (o cualquier objeto con
  *   `ruta` (ids en orden) y `paradas` [{ id, nivel, estado, lon, lat, emblema }]); `hora` 0..24.
  */
+/** Tamaño de los pines de los pueblos ligeros (la malla mide ~0,4 de alto; con esto, ~0,9: se ven en el mapa sin tapar a las paradas, que miden ~2). */
+const ESCALA_PIN = 2.2;
+/** Pin de pueblo: una casita blanca de techo de teja sobre una base redonda. Pocas caras (≈ 70 vértices). */
+function pinPueblo() {
+  return unir([
+    cilindro(0.17, 0.19, 0.035, 12, '#efe2c4'),
+    transformar(caja(0.2, 0.15, 0.18, '#f8f2e4'), m4.trasladar(0, 0.035, 0)),
+    transformar(cilindro(0, 0.17, 0.12, 4, '#c4553a'), m4.componer({ t: [0, 0.185, 0], ry: Math.PI / 4 })),
+    transformar(caja(0.05, 0.085, 0.012, '#7a4b2a'), m4.trasladar(0, 0.035, 0.093)),
+  ]);
+}
+/** Pin de playa: una palmera sobre una base de arena (≈ 90 vértices). */
+function pinPlaya() {
+  return unir([
+    cilindro(0.17, 0.19, 0.035, 12, '#f1d9a2'),
+    transformar(cilindro(0.022, 0.032, 0.34, 6, '#8a5a32'), m4.componer({ t: [0, 0.035, 0], rz: 0.12 })),
+    transformar(cilindro(0, 0.18, 0.055, 7, '#3f9a4a'), m4.trasladar(0.04, 0.36, 0)),
+    transformar(cilindro(0.18, 0.1, 0.03, 7, '#2f8040'), m4.trasladar(0.04, 0.33, 0)),
+    transformar(esfera(0.035, 4, 6, '#6b4a2a'), m4.trasladar(0.06, 0.335, 0.03)),
+  ]);
+}
+
 export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   if (!mapa || !Array.isArray(mapa.estados) || !mapa.proy) throw new TypeError('crearMundo: falta el mapa (data/mapa-mexico.json)');
   const paradasDatos = datosCamino && Array.isArray(datosCamino.paradas) ? datosCamino.paradas : [];
@@ -592,6 +614,29 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
     const c = colocadas[i];
     return { id: p.id, nivel: p.nivel === 'destino' ? 'destino' : 'ruta', estado: p.estado || null, x: c.x, z: c.z, y: alturaEn(c.x, c.z), radio: RADIO_PARADA, emblema: emblemaDe(p.emblema) };
   });
+  // --- pueblos ligeros (SPEC §11): un pin con su nombre, sin sello ni misiones. No siguen la regla de separación de las paradas (eso lo
+  // cuida scripts/validar-pueblos.mjs); si su coordenada cae en el mar del mapa se acercan a la tierra de su estado más cercana.
+  const pueblos = [];
+  for (const q of datosCamino && Array.isArray(datosCamino.pueblos) ? datosCamino.pueblos : []) {
+    if (!q || typeof q.id !== 'string' || !Number.isFinite(q.lon) || !Number.isFinite(q.lat)) continue;
+    let [x, z] = aMundo(q.lon, q.lat);
+    const objetivo = indiceEstado.has(q.estado) ? indiceEstado.get(q.estado) : -1;
+    if (!tierraEn(x, z) || (objetivo >= 0 && estadoIdx(x, z) !== objetivo)) {
+      const ci = Math.floor((x - OX) / C), cj = Math.floor((z - OZ) / C), RB = 6;
+      let mejor = -1, md = Infinity;
+      for (let dj = -RB; dj <= RB; dj++) for (let di = -RB; di <= RB; di++) {
+        const i = ci + di, j = cj + dj;
+        if (i < 0 || j < 0 || i >= NX || j >= NZ) continue;
+        const c = j * NX + i;
+        if (!tierraG[c] || (objetivo >= 0 && estG[c] - 1 !== objetivo)) continue;
+        const d = Math.hypot(OX + (i + 0.5) * C - x, OZ + (j + 0.5) * C - z);
+        if (d < md) { md = d; mejor = c; }
+      }
+      if (mejor < 0) continue;                                    // sin tierra de su estado cerca: no se pone (lo avisa el validador)
+      x = centroX(mejor); z = centroZ(mejor);
+    }
+    pueblos.push({ id: q.id, nombre: String(q.nombre || q.id), estado: q.estado || null, tipo: q.tipo === 'playa' ? 'playa' : 'pueblo', x, z, y: alturaEn(x, z) });
+  }
   const porId = new Map(paradas.map((p) => [p.id, p]));
   const spawnP = porId.get(idsRuta[0]) || paradas[0] || { x: 0, z: 0 };
   const spawn = { x: spawnP.x, z: spawnP.z };
@@ -771,6 +816,7 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
       }
     };
     for (const p of paradas) marcar(p.x, p.z, 1.55);
+    for (const p of pueblos) marcar(p.x, p.z, 0.4);
     for (let i = 0; i + 1 < rutaMarcada.length; i++) {
       const a = rutaMarcada[i], b = rutaMarcada[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 0.25));
       for (let k = 0; k <= n; k++) marcar(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, 0.45);
@@ -814,10 +860,14 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   let fijos = null;
   const emblemasFijos = () => (fijos ||= unir(paradas.map((p) => transformar(p.emblema.estatica, m4.trasladar(p.x, p.y, p.z)))));
 
+  // --- los pines de los pueblos, todos en una sola malla (un solo dibujo): casita para los pueblos, palmera para las playas
+  const pines = { pueblo: pinPueblo(), playa: pinPlaya() };
+  const mallaPueblos = pueblos.length ? unir(pueblos.map((p, i) => transformar(pines[p.tipo], m4.componer({ t: [p.x, p.y, p.z], ry: ((i * 2.399) % 6.283), e: [ESCALA_PIN, ESCALA_PIN, ESCALA_PIN] })))) : null;
+
   const ambiente = ambienteDe(hora);
   return {
     ancho: ANCHO, fondo: FONDO, escala: ESCALA, hora: ambiente.hora,
-    capas, paradas, terreno, ruta, tramos, cintaNavegar, emblemasFijos, nubes, spawn,
+    capas, paradas, pueblos, mallaPueblos, terreno, ruta, tramos, cintaNavegar, emblemasFijos, nubes, spawn,
     cielo: ambiente.cielo, luz: ambiente.luz, niebla: ambiente.niebla, ambiente: ambienteDe,
     /** Lo que se movió de su coordenada original para caer sobre tierra firme (id y distancia en unidades de mundo). */
     anclajes,

@@ -24,8 +24,8 @@ test('el catálogo real pasa el validador: 0 errores', () => {
   assert.deepEqual(errores, []);
 });
 
-test('cantidad e identidad: de 44 a 48 destinos, ids únicos, ninguno repite la ruta, y Mazamitla está', () => {
-  assert.ok(cat.paradas.length >= 44 && cat.paradas.length <= 48, `hay ${cat.paradas.length}`);
+test('cantidad e identidad: de 44 a 50 destinos, ids únicos, ninguno repite la ruta, y Mazamitla está', () => {
+  assert.ok(cat.paradas.length >= 44 && cat.paradas.length <= 50, `hay ${cat.paradas.length}`);
   const ids = cat.paradas.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length, 'ids repetidos');
   for (const id of ids) assert.match(id, /^[a-z0-9]+(-[a-z0-9]+)*$/);
@@ -239,9 +239,9 @@ test('validador: nombres con alcohol o con marcas', () => {
 });
 
 test('validador: cantidad fuera de 40–48, zona o interés con menos de 3 lugares', () => {
-  assert.ok(dice(con((c) => { c.paradas = c.paradas.slice(0, 30).concat(c.paradas.filter((p) => p.id === 'mazamitla')); }), 'entre 40 y 48'));
+  assert.ok(dice(con((c) => { c.paradas = c.paradas.slice(0, 30).concat(c.paradas.filter((p) => p.id === 'mazamitla')); }), 'entre 40 y 50'));
   const dup = (c, n) => { for (let i = 0; i < n; i++) { const o = JSON.parse(JSON.stringify(destino(c, 'tulum'))); o.id = `x${i}`; c.paradas.push(o); } };
-  assert.ok(dice(con((c) => dup(c, 5)), 'entre 40 y 48'));
+  assert.ok(dice(con((c) => dup(c, 5)), 'entre 40 y 50'));
   // Sin destinos del noreste queda solo Monterrey (de la ruta): zona con menos de 3
   assert.ok(dice(con((c) => { c.paradas = c.paradas.filter((p) => p.zona !== 'noreste'); }), 'la zona «noreste»'));
   // Quitar «descanso» de todos los destinos y de la ruta: interés con menos de 3

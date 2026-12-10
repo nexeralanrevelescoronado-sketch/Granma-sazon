@@ -1566,21 +1566,6 @@
           "lat": 21.16499,
           "lon": -105.22473,
           "fuente": "https://www.google.com/maps?q=21.16499,-105.22473"
-        },
-        {
-          "id": "playa-las-islitas",
-          "nombre": {
-            "es": "Playa Las Islitas",
-            "en": "Las Islitas Beach"
-          },
-          "desc": {
-            "es": "Una playa de la Bahía de Matanchén, cerca de San Blas, en Nayarit.",
-            "en": "A beach on Matanchén Bay, near San Blas, in Nayarit."
-          },
-          "escena": "playa",
-          "lat": 21.51533,
-          "lon": -105.24769,
-          "fuente": "https://www.google.com/maps?q=21.51533,-105.24769"
         }
       ]
     },
@@ -1656,69 +1641,7 @@
       "que": {
         "es": "Casitas de teja y la torre de una iglesia. Las fachadas de Comala se pintan de blanco desde 1961; su centro histórico es zona de monumentos desde 1988.",
         "en": "Little tile-roofed houses and a church tower. Comala's facades have been painted white since 1961; its historic center has been a monuments zone since 1988."
-      },
-      "puntos": [
-        {
-          "id": "playa-las-brisas",
-          "nombre": {
-            "es": "Playa Las Brisas",
-            "en": "Las Brisas Beach"
-          },
-          "desc": {
-            "es": "Una playa de la bahía de Manzanillo, Colima, frente al océano Pacífico.",
-            "en": "A beach on the bay of Manzanillo, Colima, facing the Pacific Ocean."
-          },
-          "escena": "playa",
-          "lat": 19.06247,
-          "lon": -104.30297,
-          "fuente": "https://www.google.com/maps?q=19.06247,-104.30297"
-        },
-        {
-          "id": "playa-san-pedrito",
-          "nombre": {
-            "es": "Playa San Pedrito",
-            "en": "San Pedrito Beach"
-          },
-          "desc": {
-            "es": "Una playa de la bahía de Manzanillo, cerca del centro del puerto.",
-            "en": "A beach on the bay of Manzanillo, close to the center of the port."
-          },
-          "escena": "playa",
-          "lat": 19.05682,
-          "lon": -104.30513,
-          "fuente": "https://www.google.com/maps?q=19.05682,-104.30513"
-        },
-        {
-          "id": "playa-la-audiencia",
-          "nombre": {
-            "es": "Playa La Audiencia",
-            "en": "La Audiencia Beach"
-          },
-          "desc": {
-            "es": "Una playa en una bahía pequeña de la Península de Santiago, en Manzanillo.",
-            "en": "A beach in a small bay on the Santiago Peninsula, in Manzanillo."
-          },
-          "escena": "playa",
-          "lat": 19.10376,
-          "lon": -104.34964,
-          "fuente": "https://www.google.com/maps?q=19.10376,-104.34964"
-        },
-        {
-          "id": "playa-salagua",
-          "nombre": {
-            "es": "Playa Salagua",
-            "en": "Salagua Beach"
-          },
-          "desc": {
-            "es": "Una playa de la bahía de Santiago, al norte de la ciudad de Manzanillo.",
-            "en": "A beach on Santiago Bay, north of the city of Manzanillo."
-          },
-          "escena": "playa",
-          "lat": 19.1041,
-          "lon": -104.3397,
-          "fuente": "https://www.google.com/maps?q=19.1041,-104.3397"
-        }
-      ]
+      }
     },
     "mazamitla": {
       "que": {
@@ -2108,6 +2031,142 @@
           "lat": 21.060822,
           "lon": -86.779555,
           "fuente": "https://www.google.com/maps?q=21.060822,-86.779555"
+        }
+      ]
+    },
+    "manzanillo": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. Manzanillo es uno de los puertos más importantes del Pacífico mexicano.",
+        "en": "A pier with little boats in a bay. Manzanillo is one of the most important ports on Mexico's Pacific coast."
+      },
+      "puntos": [
+        {
+          "id": "playa-las-brisas",
+          "nombre": {
+            "es": "Playa Las Brisas",
+            "en": "Las Brisas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Manzanillo, Colima, frente al océano Pacífico.",
+            "en": "A beach on the bay of Manzanillo, Colima, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.06247,
+          "lon": -104.30297,
+          "fuente": "https://www.google.com/maps?q=19.06247,-104.30297"
+        },
+        {
+          "id": "playa-san-pedrito",
+          "nombre": {
+            "es": "Playa San Pedrito",
+            "en": "San Pedrito Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Manzanillo, cerca del centro del puerto.",
+            "en": "A beach on the bay of Manzanillo, close to the center of the port."
+          },
+          "escena": "playa",
+          "lat": 19.05682,
+          "lon": -104.30513,
+          "fuente": "https://www.google.com/maps?q=19.05682,-104.30513"
+        },
+        {
+          "id": "playa-la-audiencia",
+          "nombre": {
+            "es": "Playa La Audiencia",
+            "en": "La Audiencia Beach"
+          },
+          "desc": {
+            "es": "Una playa en una bahía pequeña de la Península de Santiago, en Manzanillo.",
+            "en": "A beach in a small bay on the Santiago Peninsula, in Manzanillo."
+          },
+          "escena": "playa",
+          "lat": 19.10376,
+          "lon": -104.34964,
+          "fuente": "https://www.google.com/maps?q=19.10376,-104.34964"
+        },
+        {
+          "id": "playa-salagua",
+          "nombre": {
+            "es": "Playa Salagua",
+            "en": "Salagua Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Santiago, al norte de la ciudad de Manzanillo.",
+            "en": "A beach on Santiago Bay, north of the city of Manzanillo."
+          },
+          "escena": "playa",
+          "lat": 19.1041,
+          "lon": -104.3397,
+          "fuente": "https://www.google.com/maps?q=19.1041,-104.3397"
+        }
+      ]
+    },
+    "san-blas": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. Desde San Blas se llega en lancha por los esteros hasta el manantial de La Tovara.",
+        "en": "Palms, waves and a little boat on the beach. From San Blas you reach the La Tovara spring by boat through the estuaries."
+      },
+      "puntos": [
+        {
+          "id": "playa-las-islitas",
+          "nombre": {
+            "es": "Playa Las Islitas",
+            "en": "Las Islitas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Bahía de Matanchén, cerca de San Blas, en Nayarit.",
+            "en": "A beach on Matanchén Bay, near San Blas, in Nayarit."
+          },
+          "escena": "playa",
+          "lat": 21.51533,
+          "lon": -105.24769,
+          "fuente": "https://www.google.com/maps?q=21.51533,-105.24769"
+        },
+        {
+          "id": "bahia-matanchen",
+          "nombre": {
+            "es": "Bahía de Matanchén",
+            "en": "Matanchén Bay"
+          },
+          "desc": {
+            "es": "Una bahía amplia de Nayarit, con playas largas frente al océano Pacífico.",
+            "en": "A wide bay in Nayarit, with long beaches facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 21.50195,
+          "lon": -105.20587,
+          "fuente": "https://www.google.com/maps?q=21.50195,-105.20587"
+        },
+        {
+          "id": "playa-aticama",
+          "nombre": {
+            "es": "Playa Aticama",
+            "en": "Aticama Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Matanchén, en Nayarit, frente al océano Pacífico.",
+            "en": "A beach on Matanchén Bay, in Nayarit, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 21.48604,
+          "lon": -105.19835,
+          "fuente": "https://www.google.com/maps?q=21.48604,-105.19835"
+        },
+        {
+          "id": "playa-del-rey",
+          "nombre": {
+            "es": "Playa del Rey",
+            "en": "Playa del Rey"
+          },
+          "desc": {
+            "es": "Una playa de la isla del Rey, cerca de San Blas, con el mar abierto enfrente.",
+            "en": "A beach on Isla del Rey, near San Blas, with the open sea ahead."
+          },
+          "escena": "playa",
+          "lat": 21.53317,
+          "lon": -105.29778,
+          "fuente": "https://www.google.com/maps?q=21.53317,-105.29778"
         }
       ]
     }

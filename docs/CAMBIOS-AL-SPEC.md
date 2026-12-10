@@ -696,3 +696,11 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Estero del Silencio** sigue sin coordenada: Google no lo reconoce (solo devuelve un «Manglar del Silencio» en otra zona de Veracruz) y no se inventa. **Playa Chichinit** ya tiene km con la coordenada que Google da para «Villas de Chichinit», en Rancho Playa, Papantla (Google no tiene la playa como lugar aparte).
 - **El mar de cada playa:** antes toda vista extra miraba el mar de su parada; en Manzanillo (a más de 24 km de Comala) el mar caía al este. Ahora `posicionDePunto` (js/camino/mirador.js) ubica la playa en el mundo con su coordenada y el mar sale de la costa real del mapa; si el punto cae fuera de tierra, se usa la parada como antes. Lo vigila `test/camino-mirador.test.mjs`.
 - **Pendiente:** Manzanillo e Isla de Mexcaltitán son paradas de otro lugar; si se quiere que Manzanillo, Sayulita o San Blas tengan su propia parada con sello, misiones y comida, es trabajo de contenido aparte.
+
+## Paradas nuevas: Manzanillo y San Blas (dic 2026)
+
+- **Qué hay:** dos destinos nuevos del Camino (49 en total, 69 paradas con la ruta), cada uno con sello, 3 cosas de comer, 3 palabras y 3 lugares naturales con coordenada de Google (`grupo-11.json`). Manzanillo (Colima): sopitos, ceviche y tacos de pescado; Laguna de las Garzas y las playas Las Brisas y San Pedrito. San Blas (Nayarit): pescado zarandeado, pan de plátano y tostadas de ceviche; La Tovara y las playas Las Islitas y Playa del Rey.
+- **Las playas se mudaron:** las 4 de Manzanillo pasaron de Comala a su propia parada, y Las Islitas de Isla de Mexcaltitán a San Blas (que suma Matanchén, Aticama y Playa del Rey; Mexcaltitán se queda con 3).
+- **Sayulita no es parada:** queda a unos 33 km de Puerto Vallarta y en el mapa los sellos se encimarían (el mínimo son 49 km, 2,6 unidades de mundo). Sigue como vista 360 dentro de Isla de Mexcaltitán.
+- **El sello de San Blas va en la bahía de Matanchén** (21,50 N, −105,22 O), a unos 10 km del pueblo: el pueblo mismo queda a 45 km de Mexcaltitán y no cabía. Los lugares que se visitan siguen con su coordenada real.
+- **Límite de destinos:** de 48 a 50 (`MAX_DESTINOS` en `scripts/validar-destinos.mjs` y pruebas).

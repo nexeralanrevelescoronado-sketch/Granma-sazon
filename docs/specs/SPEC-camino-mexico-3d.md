@@ -400,6 +400,6 @@ movimiento» nada se mueve solo y el lienzo solo se redibuja al girar; con la pe
 200 ms. Es un diálogo con foco atrapado; «atrás», ✕ y Esc la cierran primero y dejan la postal, sin pasos de más en el historial.
 Botones de ≥ 44 px, «Ocultar texto» para ver la escena completa y «Escuchar» lee «Lo que ves» en el idioma que se aprende. **En celular (< 760 px) el panel abre con el texto plegado** (la escena se ve completa; «Ver texto» lo abre); en pantalla ancha abre con el texto a la vista.
 
-**Pruebas.** `test/camino-mirador.test.mjs` (rumbos, cercanos, monumentos, mar, escena de las 67 paradas, visor, textos y validador) y la
+**Pruebas.** `test/camino-mirador.test.mjs` (rumbos, cercanos, monumentos, mar, escena de las 69 paradas, visor, textos y validador) y la
 sección 18 de `scripts/qa-camino.mjs` (navegador real a 390 y 1280 px: Minerva, Ángel, Cristo, Cancún, Playa Delfines, Huentitán, Huaxtla y Tolantongo,
 flechas, deslizar con el dedo, atrás/✕/Esc, reducir movimiento y mapa plano).

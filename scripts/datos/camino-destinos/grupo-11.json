@@ -1,0 +1,300 @@
+[
+  {
+    "id": "manzanillo",
+    "intro": {
+      "es": "Mijo, Manzanillo es un puerto de Colima donde el mar azul se junta con las lomas verdes. Hay playas anchas, una laguna con garzas y mucho pescado fresco. Ven, que te llevo a caminar por la orilla.",
+      "en": "Dear, Manzanillo is a port in Colima where the blue sea meets the green hills. There are wide beaches, a lagoon with herons and plenty of fresh fish. Come, I will take you for a walk along the shore."
+    },
+    "dato": {
+      "es": "Manzanillo es uno de los puertos más importantes del Pacífico mexicano.",
+      "en": "Manzanillo is one of the most important ports on the Mexican Pacific coast."
+    },
+    "comer": [
+      {
+        "id": "sopitos-manzanillo",
+        "nombre": {
+          "es": "Sopitos",
+          "en": "Sopitos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tortitas de masa doradas con carne deshebrada, cebolla, lechuga y salsa.",
+          "en": "Small golden masa cakes topped with shredded meat, onion, lettuce and salsa."
+        },
+        "emoji": "🫓"
+      },
+      {
+        "id": "ceviche-de-pescado-manzanillo",
+        "nombre": {
+          "es": "Ceviche de pescado",
+          "en": "Fish ceviche"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado fresco en cubitos con limón, tomate, cebolla y cilantro, sobre una tostada.",
+          "en": "Fresh fish cubes with lime, tomato, onion and cilantro, served on a tostada."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "tacos-de-pescado-manzanillo",
+        "nombre": {
+          "es": "Tacos de pescado",
+          "en": "Fish tacos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado frito o asado en tortilla, con repollo, salsa y limón.",
+          "en": "Fried or grilled fish in a tortilla, with cabbage, salsa and lime."
+        },
+        "emoji": "🌮"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "manzanillense",
+        "sig": {
+          "es": "Persona de Manzanillo, Colima.",
+          "en": "A person from Manzanillo, Colima."
+        },
+        "uso": {
+          "es": "Sirve igual para hombre y para mujer: «manzanillense».",
+          "en": "It works for both men and women: «manzanillense»."
+        },
+        "ejemplo": {
+          "es": "Mi vecino manzanillense nos enseñó la bahía.",
+          "en": "My neighbor from Manzanillo showed us the bay."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "sopitos",
+        "sig": {
+          "es": "Tortitas de masa doradas con carne, verdura y salsa encima.",
+          "en": "Small golden masa cakes topped with meat, vegetables and salsa."
+        },
+        "uso": {
+          "es": "Se piden en Colima y en la costa del Pacífico como botana o cena.",
+          "en": "They are ordered in Colima and along the Pacific coast as a snack or light supper."
+        },
+        "ejemplo": {
+          "es": "Pedimos sopitos para cenar en la plaza.",
+          "en": "We ordered sopitos for supper in the plaza."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "enramada",
+        "sig": {
+          "es": "Restaurante de playa con techo de palma y mesas a la sombra.",
+          "en": "A beach restaurant with a palm roof and tables in the shade."
+        },
+        "uso": {
+          "es": "Se oye en toda la costa del Pacífico, desde Nayarit hasta Oaxaca.",
+          "en": "It is heard all along the Pacific coast, from Nayarit to Oaxaca."
+        },
+        "ejemplo": {
+          "es": "Comimos pescado en una enramada frente al mar.",
+          "en": "We ate fish in an enramada facing the sea."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "laguna-de-las-garzas",
+        "lat": 19.0891,
+        "lon": -104.30476,
+        "nombre": {
+          "es": "Laguna de las Garzas",
+          "en": "Las Garzas Lagoon"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Laguna tranquila rodeada de verde, donde se ven aves, sobre todo garzas, entre los árboles.",
+          "en": "A calm lagoon surrounded by green, where you can see birds, mostly herons, among the trees."
+        },
+        "emoji": "🦢"
+      },
+      {
+        "id": "las-brisas-manzanillo",
+        "lat": 19.06247,
+        "lon": -104.30297,
+        "nombre": {
+          "es": "Playa Las Brisas",
+          "en": "Las Brisas Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa larga de la bahía de Manzanillo, con olas suaves y palapas para sentarse a mirar el mar.",
+          "en": "A long beach on Manzanillo Bay, with gentle waves and palapas to sit and watch the sea."
+        },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "san-pedrito-manzanillo",
+        "lat": 19.05682,
+        "lon": -104.30513,
+        "nombre": {
+          "es": "Playa San Pedrito",
+          "en": "San Pedrito Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa cerca del centro de Manzanillo, con arena oscura y mucho ambiente de familia.",
+          "en": "A beach near downtown Manzanillo, with dark sand and a lively family feel."
+        },
+        "emoji": "🌊"
+      }
+    ]
+  },
+  {
+    "id": "san-blas",
+    "intro": {
+      "es": "Mijo, San Blas es un puerto de Nayarit rodeado de esteros y manglares. Aquí las lanchas se meten entre los árboles hasta un manantial de agua clara. Ven, que te enseño cómo se ve el mar desde sus playas.",
+      "en": "Dear, San Blas is a port in Nayarit surrounded by estuaries and mangroves. Here the boats glide between the trees to a spring of clear water. Come, I will show you how the sea looks from its beaches."
+    },
+    "dato": {
+      "es": "Desde San Blas se llega en lancha por los esteros hasta el manantial de La Tovara.",
+      "en": "From San Blas you reach the La Tovara spring by boat through the estuaries."
+    },
+    "comer": [
+      {
+        "id": "pescado-zarandeado-san-blas",
+        "nombre": {
+          "es": "Pescado zarandeado",
+          "en": "Zarandeado grilled fish"
+        },
+        "receta": "pescado-zarandeado",
+        "que": {
+          "es": "Pescado asado a las brasas en una parrilla de canasta, con limón.",
+          "en": "Fish grilled over embers in a basket grill, with lime."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "pan-de-platano-san-blas",
+        "nombre": {
+          "es": "Pan de plátano",
+          "en": "Banana bread"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pan suave y dulce hecho con plátano maduro, ideal para el desayuno.",
+          "en": "Soft, sweet bread made with ripe banana, perfect for breakfast."
+        },
+        "emoji": "🍌"
+      },
+      {
+        "id": "tostadas-de-ceviche-san-blas",
+        "nombre": {
+          "es": "Tostadas de ceviche",
+          "en": "Ceviche tostadas"
+        },
+        "receta": null,
+        "que": {
+          "es": "Tostadas con pescado fresco en limón, tomate, cebolla y cilantro.",
+          "en": "Tostadas with fresh fish in lime, tomato, onion and cilantro."
+        },
+        "emoji": "🥗"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "sanblaseño",
+        "sig": {
+          "es": "Persona de San Blas, Nayarit.",
+          "en": "A person from San Blas, Nayarit."
+        },
+        "uso": {
+          "es": "Para mujer se dice «sanblaseña».",
+          "en": "For a woman you say «sanblaseña»."
+        },
+        "ejemplo": {
+          "es": "El sanblaseño nos llevó en su lancha.",
+          "en": "The man from San Blas took us out in his boat."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "estero",
+        "sig": {
+          "es": "Brazo de agua tranquila que se mete entre manglares y la costa.",
+          "en": "A calm arm of water that winds between mangroves and the coast."
+        },
+        "uso": {
+          "es": "Se oye en toda la costa del Pacífico, sobre todo en Nayarit y Sinaloa.",
+          "en": "It is heard all along the Pacific coast, especially in Nayarit and Sinaloa."
+        },
+        "ejemplo": {
+          "es": "Paseamos por el estero al amanecer.",
+          "en": "We rode along the estero at dawn."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "panga",
+        "sig": {
+          "es": "Lancha pequeña de pescador, sin techo y con motor.",
+          "en": "A small open fishing boat with an outboard motor."
+        },
+        "uso": {
+          "es": "Se usa en los puertos del Pacífico, desde Baja California hasta Chiapas.",
+          "en": "It is used in Pacific ports, from Baja California to Chiapas."
+        },
+        "ejemplo": {
+          "es": "Salimos en panga a mirar las aves.",
+          "en": "We went out in a panga to watch the birds."
+        },
+        "alcance": "regional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "la-tovara",
+        "lat": 21.53451,
+        "lon": -105.28108,
+        "nombre": {
+          "es": "La Tovara",
+          "en": "La Tovara"
+        },
+        "tipo": "manantial",
+        "desc": {
+          "es": "Manantial de agua clara entre manglares; se llega en lancha desde San Blas por un estero.",
+          "en": "A spring of clear water among mangroves, reached by boat from San Blas along an estuary."
+        },
+        "emoji": "🛶"
+      },
+      {
+        "id": "las-islitas-san-blas",
+        "lat": 21.51533,
+        "lon": -105.24769,
+        "nombre": {
+          "es": "Playa Las Islitas",
+          "en": "Las Islitas Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa larga de la bahía de Matanchén, de olas suaves y mucha arena para caminar.",
+          "en": "A long beach on Matanchén Bay, with gentle waves and plenty of sand to walk on."
+        },
+        "emoji": "🏖️"
+      },
+      {
+        "id": "playa-del-rey-san-blas",
+        "lat": 21.53317,
+        "lon": -105.29778,
+        "nombre": {
+          "es": "Playa del Rey",
+          "en": "Playa del Rey"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa de la isla del Rey, cerca de San Blas, con el faro y el mar abierto enfrente.",
+          "en": "A beach on Isla del Rey, near San Blas, with the lighthouse and the open sea ahead."
+        },
+        "emoji": "🌅"
+      }
+    ]
+  }
+]

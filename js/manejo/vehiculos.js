@@ -121,10 +121,10 @@ function costado(est, s, z, t, fuera = 0.012) {
 }
 /** Rueda: llanta oscura, rin claro, cubo y cinco rayos (con ellos se ve girar). Centrada en el origen, eje a lo largo de x. */
 function construirRueda(radio, ancho, rin) {
-  const acostar = (m, dx = 0) => transformar(transformar(m, m4.componer({ t: [dx, -ancho / 2, 0] })), m4.componer({ rz: Math.PI / 2 }));
-  const llanta = acostar(cilindro(radio, radio, ancho, 14, H('#1c1d20')));
-  const aro = acostar(cilindro(rin, rin, ancho * 1.06, 10, H('#cfd4da')));
-  const cubo = acostar(cilindro(rin * 0.3, rin * 0.3, ancho * 1.16, 6, H('#3b3f46')));
+  const acostar = (m, largo) => transformar(transformar(m, m4.componer({ t: [0, -largo / 2, 0] })), m4.componer({ rz: Math.PI / 2 })); // centra el cilindro y lo pone con el eje en x
+  const llanta = acostar(cilindro(radio, radio, ancho, 14, H('#1c1d20')), ancho);
+  const aro = acostar(cilindro(rin, rin, ancho * 1.06, 10, H('#cfd4da')), ancho * 1.06);
+  const cubo = acostar(cilindro(rin * 0.3, rin * 0.3, ancho * 1.16, 6, H('#3b3f46')), ancho * 1.16);
   const r = new Cons(), mitad = (ancho * 1.06 + 0.02) / 2;
   for (let k = 0; k < 5; k++) {
     const a = (TAU * k) / 5, ey = [0, Math.cos(a), Math.sin(a)], ez = [0, -Math.sin(a), Math.cos(a)], d = (rin + rin * 0.28) / 2;

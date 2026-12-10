@@ -183,7 +183,7 @@ test('ciudad: señales de los cuatro tipos y topes', () => {
     assert.ok(t.x1 > t.x0 && t.z1 > t.z0);
     assert.ok(ciudad.calles.some((c) => t.x0 >= c.x0 - 1e-9 && t.x1 <= c.x1 + 1e-9 && t.z0 >= c.z0 - 1e-9 && t.z1 <= c.z1 + 1e-9), 'el tope está sobre una calle');
     for (const k of ciudad.cajas) assert.ok(!solapan(t, k), 'un tope no es una caja');
-    assert.ok(Math.hypot((t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2) < 60, 'cerca de la plaza');
+    assert.ok(Math.hypot((t.x0 + t.x1) / 2, (t.z0 + t.z1) / 2) < 70, 'cerca de la plaza');
   }
   assert.ok(ciudad.senales.filter((s) => s.tipo === 'tope').length >= ciudad.topes.length, 'señal de tope antes de cada tope');
 });

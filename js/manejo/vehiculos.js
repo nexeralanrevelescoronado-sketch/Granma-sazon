@@ -177,12 +177,12 @@ function deportivo(base) {
   for (const s of [-1, 1]) {
     b.caja(s * 0.34, 0.45, -2.23, s * 0.7, 0.57, -2.06, faro);
     b.caja(s * 0.46, 0.5, 2.11, s * 0.8, 0.66, 2.21, calavera);
-    b.caja(s * 0.33, 0.24, 2.15, s * 0.47, 0.36, 2.3, H('#8e949c'));
+    b.caja(s * 0.33, 0.24, 2.15, s * 0.47, 0.36, 2.24, H('#8e949c'));
   }
-  b.caja(-0.3, 0.3, -2.25, 0.3, 0.42, -2.12, oscuro);
-  b.caja(-0.82, 0.2, -2.3, 0.82, 0.27, -2.0, oscuro);
+  b.caja(-0.3, 0.3, -2.23, 0.3, 0.42, -2.12, oscuro);
+  b.caja(-0.82, 0.2, -2.24, 0.82, 0.27, -2.0, oscuro);
   b.caja(-0.44, 0.58, 2.12, 0.44, 0.63, 2.21, oscurecer(calavera, 0.35));
-  b.caja(-0.84, 1.07, 1.85, 0.84, 1.13, 2.32, oscuro);            // ala
+  b.caja(-0.84, 1.07, 1.85, 0.84, 1.13, 2.24, oscuro);            // ala
   for (const s of [-1, 1]) b.caja(s * 0.55 - 0.03, 0.88, 1.95, s * 0.55 + 0.03, 1.07, 2.12, oscuro);
   for (const s of [-1, 1]) b.caja(s * 0.36 - 0.14, 0.78, -1.3, s * 0.36 + 0.14, 0.84, -0.9, oscuro); // tomas de aire en el cofre
   // Huecos de las ruedas (rectángulos oscuros detrás de la llanta, a cada lado).

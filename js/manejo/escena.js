@@ -79,6 +79,8 @@ export function montarManejo(contenedor, op = {}) {
   const trafico = op.mundo && op.mundo.trafico ? op.mundo.trafico : null;
   const esCarretera = ciudad.tipo === 'carretera';
   const focos = Array.isArray(ciudad.focos) ? ciudad.focos : [], cruces = Array.isArray(ciudad.cruces) ? ciudad.cruces : [];
+  const cajasBase = Array.isArray(ciudad.cajas) ? ciudad.cajas : [];
+  const cajasCuadro = cajasBase.slice();
 
   // ambiente de día (la noche con luces llega con las carreteras): la hora del teléfono, acotada a la luz del día
   const h = new Date().getHours() + new Date().getMinutes() / 60;
@@ -137,8 +139,6 @@ export function montarManejo(contenedor, op = {}) {
       m: new Float32Array(16), ruedas: v.ruedas.slice(0, 4).map(() => new Float32Array(16)), sombra: new Float32Array(16) };
     return autosGL[i];
   }
-  const cajasBase = Array.isArray(ciudad.cajas) ? ciudad.cajas : [];
-  const cajasCuadro = cajasBase.slice();
   const objetos = [];
   let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
   const previo = { x: 0, z: 0, v: 0, rumbo: 0 };

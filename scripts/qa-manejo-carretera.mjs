@@ -25,7 +25,18 @@ for (const ancho of [390, 1280]) {
   const api = (fn, ...a) => pg.evaluate(([f, args]) => { const m = document.querySelector('.mj').__manejo; return new Function('m', 'a', `return (${f})(m, ...a)`)(m, args); }, [fn.toString(), a]);
   const est = () => api((m) => { const e = m.estado(); return { x: e.x, z: e.z, v: e.v, rumbo: e.rumbo, choque: e.choque, vibra: e.vibra || 0 }; });
   // pone el vehículo en la carretera a la distancia s, con desplazamiento lateral `lado` (+ = derecha viendo al destino), mirando al destino
-  const ponerEn = (s, lado) => api((m, a) => { const p = m.mundo.puntoEn(a[0]); const x = p.x + a[1] * Math.cos(p.rumbo), z = p.z - a[1] * Math.sin(p.rumbo); m.teletransportar(x, z, p.rumbo); return { x, z }; }, [s, lado]);
+  // (y aleja el tránsito: los autos se recolocan a ≥ 150 m, para que la prueba no dependa de un auto parado enfrente)
+  const ponerEn = (s, lado) => api((m, a) => { const p = m.mundo.puntoEn(a[0]); const x = p.x + a[1] * Math.cos(p.rumbo), z = p.z - a[1] * Math.sin(p.rumbo); m.teletransportar(x, z, p.rumbo); if (m.trafico) m.trafico.reiniciar(m.estado()); return { x, z }; }, [s, lado]);
+  // piloto de prueba: acelera y gira solo para seguir un carril (`lado`), como lo haría una persona en las curvas
+  const piloto = (lado, acel = 1) => api((m, a) => {
+    const dif = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+    m.fijarEntrada(() => {
+      const e = m.estado(), q = m.mundo.proyectar(e.x, e.z), p = m.mundo.puntoEn(q.s + 8);
+      const giro = Math.max(-1, Math.min(1, 2.2 * dif(p.rumbo - e.rumbo) + 0.18 * (q.lado - a[0])));
+      return { acel: a[1], freno: 0, giro, mano: false };
+    });
+  }, [lado, acel]);
+  const soltarPiloto = () => api((m) => m.fijarEntrada(() => ({ acel: 0, freno: 1, giro: 0, mano: false })));
   const textoVisible = async (sel) => ((await pg.locator(`${sel}:not([hidden])`).count()) ? (await pg.textContent(sel)) || '' : '');
   const esperarTexto = async (sel, re, ms = 4000) => { let t = ''; for (let i = 0; i < ms / 100 && !re.test(t); i++) { await pg.waitForTimeout(100); t = await textoVisible(sel); } return t.trim(); };
 
@@ -86,19 +97,19 @@ for (const ancho of [390, 1280]) {
   const pts0 = Number(await pg.textContent('[data-puntos]'));
   const largo = await api((m) => m.mundo.largo);
   await ponerEn(Math.round(largo * 0.55), -1.8);
-  await pg.keyboard.down('ArrowUp');
+  await piloto(-1.8, 0.6);
   const tCarril = await esperarTexto('[data-aviso]', /carril|lane/i, 7000);
-  await pg.keyboard.up('ArrowUp');
+  await soltarPiloto();
   ok(/carril|lane/i.test(tCarril), `por el carril contrario avisa («${tCarril}»)`);
 
   // 6) caseta: pasar rápido resta, el aviso lo dice
   const caseta = await api((m) => m.mundo.caseta && m.mundo.caseta.s);
   await ponerEn(caseta - 70, 1.8);
-  await pg.keyboard.down('ArrowUp');
+  await piloto(1.8, 1);
   await pg.waitForTimeout(1200);
   await pg.screenshot({ path: join(CAPT, `carretera-caseta-${ancho}.png`) });
   const tCaseta = await esperarTexto('[data-aviso]', /caseta|toll/i, 6000);
-  await pg.keyboard.up('ArrowUp');
+  await soltarPiloto();
   ok(/caseta|toll/i.test(tCaseta), `en la caseta avisa («${tCaseta}»)`);
   const pts1 = Number(await pg.textContent('[data-puntos]'));
   ok(pts1 < pts0, `los puntos de buen conductor bajan (${pts0} → ${pts1})`);
@@ -106,9 +117,9 @@ for (const ancho of [390, 1280]) {
   // 7) llegada
   const meta = await api((m) => m.mundo.meta.s);
   await ponerEn(meta - 40, 1.8);
-  await pg.keyboard.down('ArrowUp');
+  await piloto(1.8, 0.7);
   for (let i = 0; i < 60 && (await pg.locator('[data-llegada]:not([hidden])').count()) === 0; i++) await pg.waitForTimeout(100);
-  await pg.keyboard.up('ArrowUp');
+  await soltarPiloto();
   ok(await pg.locator('[data-llegada]').isVisible(), 'al final aparece «¡Llegaste…!»');
   await pg.waitForTimeout(300);
   await pg.screenshot({ path: join(CAPT, `carretera-llegada-${ancho}.png`) });

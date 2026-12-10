@@ -168,11 +168,26 @@ function discoL(B, F, a, y, b, r, lados, c) {
 }
 
 // ------------------------------------------------------------------------------------------------ la ciudad
+const TOPE_VERTICES = 118000; // cada malla pública debe quedar bajo ~120 000 vértices
+
+/**
+ * Ciudad de prueba. `bloques` = manzanas por lado (3 a 8; 5 por defecto, de ~440 m por lado). Con muchas manzanas se baja el detalle
+ * (ventanas con repisa, postigos, balcones, toldos…) hasta que cada malla quepa en el tope de vértices; es determinista igual.
+ */
 export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
   const sem = Number.isFinite(semilla) ? Math.floor(semilla) : 1;
-  const N = Number.isFinite(bloques) ? Math.max(3, Math.min(9, Math.round(bloques))) : 5; // bloques por lado
+  const N = Number.isFinite(bloques) ? Math.max(3, Math.min(8, Math.round(bloques))) : 5; // bloques por lado
+  let c = null;
+  for (const nivel of N <= 5 ? [2, 1, 0, -1, -2] : [1, 0, -1, -2]) {
+    c = generar(sem, N, nivel);
+    if (c.mallas.edificios.pos.length / 3 <= TOPE_VERTICES && c.mallas.detalles.pos.length / 3 <= TOPE_VERTICES) break;
+  }
+  return c;
+}
+
+/** `nivel` de detalle: 2 todo; 1 sin repisas ni postigos; 0 sin travesaños, balcones ni toldos; −1 sin zócalo y árboles más espaciados; −2 sin cornisa. */
+function generar(sem, N, nivel) {
   const rng = crearRng(sem);
-  const nivel = N <= 5 ? 2 : N <= 7 ? 1 : 0;                 // cuánto detalle caben las mallas (≤ ~120 000 vértices cada una)
   const c0 = Math.floor(N / 2);                              // índice de la cuadra de la plaza
 
   // Ejes de las calles: xs[i] (calles que van de norte a sur) y zs[j] (de este a oeste); la primera y la última son la avenida.
@@ -213,6 +228,11 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
     calles.push({ x0: X1 + a, z0: Z0 - HW_AV, x1: X1 + b, z1: Z1 + HW_AV, ancho: lado });
     calles.push({ x0: X0 - HW_AV, z0: Z0 + a, x1: X1 + HW_AV, z1: Z0 + b, ancho: lado });
     calles.push({ x0: X0 - HW_AV, z0: Z1 + a, x1: X1 + HW_AV, z1: Z1 + b, ancho: lado });
+  }
+
+  for (const c of cruces) { // el cruce completo cuenta como calle (en la avenida su centro cae sobre el camellón, entre los carriles)
+    const i = Number(c.id.slice(1, c.id.indexOf('_'))), j = Number(c.id.slice(c.id.indexOf('_') + 1));
+    calles.push({ x0: c.x - hw[i], z0: c.z - hw[j], x1: c.x + hw[i], z1: c.z + hw[j], ancho: 2 * Math.min(hw[i], hw[j]) });
   }
 
   // ---------------------------------------------------------------------------------- asfalto
@@ -427,8 +447,8 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
   function fachada(F, o) {
     const w = F.w, Hh = o.pisos * PISO + 0.4;
     const cZoc = oscurecer(mezcla(o.col, H('#6b5a4a'), 0.4), 0.1), cCor = aclarar(o.col, 0.42);
-    cajaL(E, F, 0, 0, 0, w, 0.9, 0.07, cZoc);
-    cajaL(E, F, 0, Hh - 0.5, 0, w, Hh + 0.06, 0.24, cCor);
+    if (nivel >= 0) cajaL(E, F, 0, 0, 0, w, 0.9, 0.07, cZoc);
+    if (nivel >= -1) cajaL(E, F, 0, Hh - 0.5, 0, w, Hh + 0.06, 0.24, cCor);
     let pa0 = -99, pa1 = -99;
     if (o.puerta) {
       const ancho = w > 8.5 && rng() < 0.3 ? 2.8 : 1.5;
@@ -440,7 +460,7 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
       cuadL(E, F, (pa0 + pa1) / 2 - 0.03, 0, (pa0 + pa1) / 2 + 0.03, 2.6, 0.1, oscurecer(cPuerta, 0.35)); // hendidura (puertas de dos hojas)
       cajaL(E, F, pa0 - 0.25, 2.75, 0, pa1 + 0.25, 2.92, 0.18, cCor);
     }
-    const n = Math.max(1, Math.floor((w - 1.2) / 3.0)), paso = w / n;
+    const n = Math.max(1, Math.floor((w - 1.2) / (nivel >= 0 ? 3.0 : 4.2))), paso = w / n;
     const marcoVentana = rng() < 0.3 ? H(['#2b5d8a', '#2f6f4e', '#a63d2f'][Math.floor(rng() * 3)]) : C.marco;
     const postigo = rng() < 0.3 ? H(['#2f6f4e', '#2b5d8a', '#7a4a2b', '#a63d2f'][Math.floor(rng() * 4)]) : null;
     for (let f = 0; f < o.pisos; f++) {
@@ -450,17 +470,19 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
         const y0 = f * PISO + (f === 0 ? 1.0 : 0.95), y1 = y0 + 1.5;
         cuadL(E, F, a0 - 0.12, y0 - 0.12, a1 + 0.12, y1 + 0.12, 0.04, marcoVentana);
         cuadL(E, F, a0, y0, a1, y1, 0.07, C.cristal);
-        cuadL(E, F, a - 0.03, y0, a + 0.03, y1, 0.09, marcoVentana);
-        cuadL(E, F, a0, (y0 + y1) / 2 - 0.03, a1, (y0 + y1) / 2 + 0.03, 0.09, marcoVentana);
+        if (nivel >= 1) {
+          cuadL(E, F, a - 0.03, y0, a + 0.03, y1, 0.09, marcoVentana);
+          cuadL(E, F, a0, (y0 + y1) / 2 - 0.03, a1, (y0 + y1) / 2 + 0.03, 0.09, marcoVentana);
+        }
         if (nivel >= 2) cajaL(E, F, a0 - 0.18, y0 - 0.12, 0, a1 + 0.18, y0, 0.22, cCor);
-        if (postigo && nivel >= 1) { cuadL(E, F, a0 - 0.55, y0 - 0.05, a0 - 0.13, y1 + 0.05, 0.05, postigo); cuadL(E, F, a1 + 0.13, y0 - 0.05, a1 + 0.55, y1 + 0.05, 0.05, postigo); }
-        if (f === 1 && o.balcones && nivel >= 1) { // balcón con barandal
+        if (postigo && nivel >= 2) { cuadL(E, F, a0 - 0.55, y0 - 0.05, a0 - 0.13, y1 + 0.05, 0.05, postigo); cuadL(E, F, a1 + 0.13, y0 - 0.05, a1 + 0.55, y1 + 0.05, 0.05, postigo); }
+        if (f === 1 && o.balcones && nivel >= 0) { // balcón con barandal
           cajaL(E, F, a0 - 0.2, f * PISO + 0.1, 0, a1 + 0.2, f * PISO + 0.24, 0.8, cCor);
           cajaL(E, F, a0 - 0.2, f * PISO + 0.24, 0.74, a1 + 0.2, f * PISO + 1.1, 0.8, H('#2f3237'));
         }
       }
     }
-    if (o.toldo && o.pisos <= 2 && !(w < 7)) { // toldo de tienda sobre la planta baja
+    if (nivel >= 0 && o.toldo && o.pisos <= 2 && !(w < 7)) { // toldo de tienda sobre la planta baja
       const t0 = Math.max(0.3, (o.puerta ? pa1 + 0.5 : 0.5)), t1 = Math.min(w - 0.3, t0 + Math.max(2.8, w * 0.4));
       if (t1 - t0 > 2) E.poli([pt(F, t0, 2.95, 0.02), pt(F, t1, 2.95, 0.02), pt(F, t1, 2.5, 1.1), pt(F, t0, 2.5, 1.1)], [F.n[0], 0.8, F.n[1]], TOLDOS[Math.floor(rng() * TOLDOS.length)]);
     }
@@ -664,7 +686,7 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
         { d: [-1, 0], x0: r.x0 + 1.5, z0: r.z0, x1: r.x0 + 1.5, z1: r.z1 }, { d: [1, 0], x0: r.x1 - 1.5, z0: r.z0, x1: r.x1 - 1.5, z1: r.z1 },
       ];
       for (const l of lados) {
-        const largo = Math.hypot(l.x1 - l.x0, l.z1 - l.z0), nT = Math.max(2, Math.floor((largo - 18) / 12) + 1), paso = (largo - 18) / (nT - 1);
+        const largo = Math.hypot(l.x1 - l.x0, l.z1 - l.z0), nT = Math.max(2, Math.floor((largo - 18) / (nivel >= 0 ? 12 : 18)) + 1), paso = (largo - 18) / (nT - 1);
         const ux = (l.x1 - l.x0) / largo, uz = (l.z1 - l.z0) / largo;
         for (let k = 0; k < nT; k++) {
           const t = 9 + k * paso, x = l.x0 + ux * t, z = l.z0 + uz * t;
@@ -763,7 +785,7 @@ export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
       const a = (TAU * k) / 14 + (rng() - 0.5) * 0.3, rad = 150 + rng() * 120, alto = 55 + rng() * 60, d = rb(a) + rad + 380 + rng() * 260;
       S.extras.push(transformar(montana(rad, alto, lejos[Math.floor(rng() * lejos.length)], { lados: 12, anillos: 4, semilla: sem * 17 + k }), m4.componer({ t: [mx + Math.cos(a) * d, -0.1, mz + Math.sin(a) * d], ry: rng() * TAU })));
     }
-    for (let k = 0; k < 70; k++) { // árboles de fondo, fuera de la orilla (no se alcanzan)
+    for (let k = 0; k < (nivel >= 0 ? 70 : 20); k++) { // árboles de fondo, fuera de la orilla (no se alcanzan)
       const a = rng() * TAU, d = rb(a) + 12 + rng() * 150;
       arbolEn(D.extras, mx + Math.cos(a) * d, mz + Math.sin(a) * d, 1.5);
     }

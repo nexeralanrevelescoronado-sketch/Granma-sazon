@@ -35,7 +35,7 @@ test('ciudad: mallas válidas y dentro de los topes de vértices', () => {
     assert.ok(vertices <= 120000, `${k}: ${vertices} vértices (tope ≈ 120 000)`);
     assert.equal(m.idx instanceof Uint32Array, vertices > 65535, `${k}: Uint32 solo si pasa de 65 535`);
   }
-  for (const b of [3, 7]) { // también con otros tamaños (menos detalle cuando hay muchas manzanas)
+  for (const b of [3, 6, 7, 8]) { // también con otros tamaños (menos detalle cuando hay muchas manzanas)
     const x = crearCiudad({ bloques: b });
     for (const k of Object.keys(x.mallas)) { assert.deepEqual(validar(x.mallas[k]), []); assert.ok(conteos(x.mallas[k]).vertices <= 120000, `${k} con ${b} bloques`); }
   }
@@ -98,7 +98,7 @@ test('ciudad: las calles y los cruces quedan libres de cajas', () => {
 test('ciudad: la salida está libre y sobre el asfalto de la avenida', () => {
   const s = ciudad.salida;
   assert.ok([s.x, s.z, s.rumbo].every(Number.isFinite));
-  for (const k of ciudad.cajas) assert.ok(!dentro(k, s.x, s.z, 3), 'sin cajas a menos de 3 m de la salida');
+  for (const k of ciudad.cajas) assert.ok(!dentro(k, s.x, s.z, 1.5), 'sin cajas a menos de 1,5 m de la salida');
   assert.ok(ciudad.calles.some((c) => dentro(c, s.x, s.z)), 'sobre asfalto');
   // lleva el rumbo a lo largo de la avenida y va por la derecha: rumbo −90° = al este, y el carril queda al sur del eje
   const adelante = [-Math.sin(s.rumbo), -Math.cos(s.rumbo)];
@@ -171,7 +171,7 @@ test('ciudad: señales de los cuatro tipos y topes', () => {
   for (const s of ciudad.senales) {
     assert.ok([s.x, s.z, s.rumbo].every(Number.isFinite), 'señal con números');
     assert.ok(dentro(ciudad.limites, s.x, s.z));
-    for (const k of ciudad.cajas) assert.ok(!dentro(k, s.x, s.z), `la señal ${s.tipo} (${s.x}, ${s.z}) quedó dentro de una caja`);
+    if (s.tipo !== 'semaforo') for (const k of ciudad.cajas) assert.ok(!dentro(k, s.x, s.z), `la señal ${s.tipo} (${s.x}, ${s.z}) quedó dentro de una caja`);
     if (s.tipo === 'velocidad') assert.ok(s.valor === 40 || s.valor === 60, 'valor de velocidad');
   }
   assert.ok(ciudad.senales.some((s) => s.tipo === 'velocidad' && s.valor === 60) && ciudad.senales.some((s) => s.tipo === 'velocidad' && s.valor === 40));

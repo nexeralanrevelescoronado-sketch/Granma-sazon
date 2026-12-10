@@ -47,7 +47,7 @@ export function pasoCamara(c, e, veh, dt, { reducir = false } = {}) {
     // en la moto la cabeza se va con la inclinación
     const ladeo = fin(e.inclinacion) && !reducir ? Math.sin(inc) * fin(o[1]) : 0;
     const ojo = [ox - ladeo * cr, fin(e.y) + o[1] * Math.cos(inc), oz + ladeo * sr];
-    const mira = [ojo[0] + sx * 20, ojo[1] - 1.2 - cab * 20, ojo[2] + sz * 20];
+    const mira = [ojo[0] + sx * 20, ojo[1] - 0.7 - cab * 20, ojo[2] + sz * 20];
     const arriba = reducir ? [0, 1, 0] : [Math.sin(inc) * cr * -1, Math.cos(inc), Math.sin(inc) * sr];
     c.x = ojo[0]; c.y = ojo[1]; c.z = ojo[2]; c.yaw = r; c.listo = true;
     c.fov = seguir(c.fov, FOV_PRIMERA + (reducir ? 0 : FOV_EXTRA * 0.6 * k01), 4, dt);

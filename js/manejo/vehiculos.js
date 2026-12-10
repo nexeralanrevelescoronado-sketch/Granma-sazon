@@ -198,8 +198,8 @@ function deportivo(base) {
     b.caja(s * 0.42 - 0.3, 0.45, 0.66, s * 0.42 + 0.3, 0.98, 0.8, gris);   // respaldo
   }
   b.caja(-0.1, 0.3, -0.3, 0.1, 0.6, 0.7, H('#1f2126'));                     // consola
-  const volante = transformar(toro(0.17, 0.025, 6, 14, H('#15161a')), m4.componer({ t: [-0.42, 0.88, -0.22], rx: 1.2 }));
-  return { malla: unir([b.malla(), volante]), ojo: [-0.42, 1.0, 0.3], largo: 4.4, ancho: 1.9, alto: 1.2 };
+  const volante = transformar(toro(0.15, 0.022, 6, 14, H('#15161a')), m4.componer({ t: [-0.42, 0.8, -0.24], rx: 1.2 }));
+  return { malla: unir([b.malla(), volante]), ojo: [-0.42, 1.07, 0.32], largo: 4.4, ancho: 1.9, alto: 1.2 };
 }
 
 // ------------------------------------------------------------------------------------------------ moto de pista

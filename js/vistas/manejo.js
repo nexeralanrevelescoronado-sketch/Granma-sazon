@@ -86,8 +86,13 @@ export async function montar(main) {
     mj.style.top = `${t}px`; mj.style.bottom = `${b}px`;
   };
   medirCromo();
+  // el encabezado y la barra pueden aparecer después del primer cuadro: se vuelven a medir cuando cambian
+  const rafCromo = requestAnimationFrame(medirCromo);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(medirCromo) : null;
+  if (ro) for (const el of [enc, nav]) if (el) ro.observe(el);
   window.addEventListener('resize', medirCromo);
-  limpiezas.push(() => window.removeEventListener('resize', medirCromo));
+  window.addEventListener('orientationchange', medirCromo);
+  limpiezas.push(() => { cancelAnimationFrame(rafCromo); if (ro) ro.disconnect(); window.removeEventListener('resize', medirCromo); window.removeEventListener('orientationchange', medirCromo); });
 
   const $ = (s) => mj.querySelector(s);
   let tipo = pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
@@ -106,7 +111,7 @@ export async function montar(main) {
   const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara });
   limpiezas.push(() => controles.destruir());
   let jugando = false;
-  escena.fijarEntrada((dt) => (jugando ? controles.leer(dt) : { acel: 0, freno: 1, giro: 0, mano: false }));
+  escena.fijarEntrada((dt) => (jugando ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');

@@ -1,0 +1,226 @@
+// Escena de «Manejar» (SPEC-manejo §5): renderer WebGL propio del Camino + ciudad + vehículo + física + árbitro de tránsito + cámara,
+// con UN solo bucle (requestAnimationFrame) que se pausa con la pestaña oculta. Sin librerías ni archivos de audio: el motor suena con
+// un oscilador de WebAudio que sube con las revoluciones, y se calla con el botón de sonido de la app.
+//
+// montarManejo(contenedor, op) → api | null (null si no hay WebGL: la vista avisa con cariño).
+//   op: { tipo: 'deportivo'|'moto', color, reducir, semilla, alCuadro(info), alEventos(eventos) }
+//   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo),
+//          ciudad, destruir() }
+import { m4 } from '../camino/mates.js';
+import { crearRenderer, mallaSombra } from '../camino/render.js';
+import { esfera } from '../camino/mallas.js';
+import { ambienteDe } from '../camino/mundo.js';
+import { crearCiudad } from './ciudad.js';
+import { mallaVehiculo } from './vehiculos.js';
+import { crearEstado, paso } from './fisica.js';
+import { crearArbitro, colorSemaforo } from './reglas.js';
+import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
+import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
+
+const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
+const ahora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+const COLORES_FOCO = { rojo: [1, 0.12, 0.08], amarillo: [1, 0.78, 0.1], verde: [0.15, 1, 0.45] };
+const VEHICULOS_COLOR = { deportivo: '#C8102E', moto: '#1D5FBF' };
+
+/** Un motor sintetizado: dos osciladores (diente de sierra y cuadrada una octava abajo) por un filtro; la ganancia sube con el acelerador. */
+function crearMotor(tipo) {
+  let ctx = null, nodos = null;
+  const base = tipo === 'moto' ? 70 : 42, rango = tipo === 'moto' ? 230 : 150;
+  function armar() {
+    if (nodos || !sonidoActivo()) return;
+    try { ctx = ctxDe(); } catch { ctx = null; }
+    if (!ctx) return;
+    const g = ctx.createGain(), f = ctx.createBiquadFilter(), a = ctx.createOscillator(), b = ctx.createOscillator(), gb = ctx.createGain();
+    a.type = 'sawtooth'; b.type = 'square'; f.type = 'lowpass'; f.frequency.value = 600; f.Q.value = 2;
+    g.gain.value = 0; gb.gain.value = 0.35;
+    a.connect(f); b.connect(gb); gb.connect(f); f.connect(g); g.connect(ctx.destination);
+    a.start(); b.start();
+    nodos = { g, f, a, b };
+  }
+  function poner(rpm, acel, activo) {
+    if (!activo || !sonidoActivo()) { if (nodos) nodos.g.gain.setTargetAtTime(0, ctx.currentTime, 0.05); return; }
+    if (!nodos) armar();
+    if (!nodos) return;
+    const t = ctx.currentTime, hz = base + rango * Math.max(0, Math.min(1, rpm));
+    nodos.a.frequency.setTargetAtTime(hz, t, 0.04); nodos.b.frequency.setTargetAtTime(hz / 2, t, 0.04);
+    nodos.f.frequency.setTargetAtTime(400 + 1800 * rpm + 600 * acel, t, 0.05);
+    nodos.g.gain.setTargetAtTime(0.025 + 0.035 * acel, t, 0.06);
+  }
+  function soltar() {
+    if (!nodos) return;
+    const n = nodos; nodos = null;
+    try { n.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { try { n.a.stop(); n.b.stop(); n.g.disconnect(); } catch { /* ya */ } }, 200); } catch { /* ya */ }
+  }
+  return { poner, soltar };
+}
+
+export function montarManejo(contenedor, op = {}) {
+  const doc = contenedor.ownerDocument || document;
+  const lienzo = doc.createElement('canvas');
+  lienzo.className = 'mj-lienzo';
+  lienzo.setAttribute('aria-label', 'Ciudad en 3D');
+  contenedor.appendChild(lienzo);
+  const ligero = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
+  const r = crearRenderer(lienzo, { dpiMax: ligero ? 1.25 : 2, pixelesMax: ligero ? 1.1e6 : 2.2e6, antialias: !ligero });
+  if (!r) { lienzo.remove(); return null; }
+
+  let reducir = !!op.reducir;
+  const ciudad = crearCiudad({ semilla: fin(op.semilla, 7) });
+  const arbitro = crearArbitro(ciudad);
+
+  // ambiente de día (la noche con luces llega con las carreteras): la hora del teléfono, acotada a la luz del día
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  const amb = ambienteDe(Math.min(17.2, Math.max(8.5, h)));
+  r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: amb.niebla.color, inicio: 160, fin: 900 } });
+
+  // mallas estáticas de la ciudad
+  const estaticas = [];
+  for (const k of ['suelo', 'calles', 'edificios', 'detalles']) {
+    const m = ciudad.mallas && ciudad.mallas[k];
+    if (m) { const id = r.subir(m); if (id >= 0) estaticas.push({ id, programa: 'solido', modelo: null, decal: k === 'calles' }); }
+  }
+  const idFoco = {};
+  for (const [c, rgb] of Object.entries(COLORES_FOCO)) idFoco[c] = r.subir(esfera(0.17, 6, 10, rgb, { suave: true }));
+  const idSombra = r.subir(mallaSombra());
+
+  // vehículo
+  let tipo = op.tipo === 'moto' ? 'moto' : 'deportivo';
+  let veh = null, ids = null;
+  function subirVehiculo() {
+    if (ids) for (const id of [ids.cuerpo, ids.rueda, ids.piloto]) if (id >= 0) r.quitar(id);
+    veh = mallaVehiculo(tipo, { color: op.color || VEHICULOS_COLOR[tipo] });
+    ids = { cuerpo: r.subir(veh.cuerpo), rueda: r.subir(veh.rueda), piloto: veh.piloto ? r.subir(veh.piloto) : -1 };
+    // radio de la rueda (para que gire al ritmo del piso): la mitad del alto de su malla
+    let ymin = Infinity, ymax = -Infinity;
+    for (let i = 1; i < veh.rueda.pos.length; i += 3) { ymin = Math.min(ymin, veh.rueda.pos[i]); ymax = Math.max(ymax, veh.rueda.pos[i]); }
+    veh.radioRueda = Math.max(0.15, (ymax - ymin) / 2 || 0.33);
+  }
+  subirVehiculo();
+  const s0 = ciudad.salida;
+  let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
+  const entorno = { cajas: ciudad.cajas, limites: ciudad.limites, topes: ciudad.topes };
+  const cam = crearCamaraManejo();
+  const motor = { actual: crearMotor(tipo) };
+
+  // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
+  const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16);
+  const mRuedas = [0, 1, 2, 3].map(() => new Float32Array(16));
+  const mFocos = ciudad.focos.map(() => new Float32Array(16));
+  ciudad.focos.forEach((f, i) => m4.trasladar(f.x, f.y, f.z, mFocos[i]));
+  const objetos = [];
+  let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
+  const previo = { x: 0, z: 0, v: 0, rumbo: 0 };
+  const info = { kmh: 0, limite: ciudad.limite, puntos: 100, rpm: 0, marcha: 1, camara: 'tercera', tipo, derrapando: false, choque: 0 };
+  let entradaFn = () => ({ acel: 0, freno: 0, giro: 0, mano: false });
+
+  function limiteEn(x, z) {
+    if (ciudad.zonas) for (const zo of ciudad.zonas) if (x >= zo.x0 && x <= zo.x1 && z >= zo.z0 && z <= zo.z1) return zo.limite;
+    return ciudad.limite;
+  }
+
+  function armarObjetos() {
+    objetos.length = 0;
+    for (const o of estaticas) objetos.push(o);
+    // focos encendidos: solo el color que toca a cada semáforo
+    for (let i = 0; i < ciudad.focos.length; i++) {
+      const f = ciudad.focos[i], cruce = ciudad.cruces.find((c) => c.id === f.cruce) || { fase: 0 };
+      if (colorSemaforo(cruce, f.eje, t) === f.color) objetos.push({ id: idFoco[f.color], programa: 'solido', modelo: mFocos[i] });
+    }
+    // vehículo: posición, rumbo, cabeceo (frenar/acelerar) e inclinación (moto)
+    m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
+    const enPrimera = cam.modo === 'primera';
+    // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
+    objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh });
+    if (ids.piloto >= 0 && !enPrimera) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh });
+    const giroRueda = (e.odometro || 0) / veh.radioRueda; // (el odómetro baja en reversa si la física lo cuenta con signo)
+    veh.ruedas.forEach((rw, i) => {
+      if (i > 3) return;
+      m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(e.giroRueda) : 0, rx: -giroRueda }, mTmp);
+      m4.multiplicar(mVeh, mTmp, mRuedas[i]);
+      objetos.push({ id: ids.rueda, programa: 'solido', modelo: mRuedas[i] });
+    });
+    m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
+    objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
+  }
+
+  const Vm = new Float32Array(16), Pm = new Float32Array(16);
+  function cuadro(ts) {
+    raf = 0;
+    if (destruido || pausado || doc.hidden) return;
+    raf = requestAnimationFrame(cuadro);
+    const dt = ultTs ? Math.min(0.1, Math.max(0, (ts - ultTs) / 1000)) : 1 / 60;
+    ultTs = ts; t += dt;
+    const ent = entradaFn(dt);
+    previo.x = e.x; previo.z = e.z; previo.v = e.v; previo.rumbo = e.rumbo;
+    paso(e, ent, dt, entorno);
+    const ev = arbitro.revisar(previo, e, t, dt);
+    if (ev && ev.length && typeof op.alEventos === 'function') op.alEventos(ev);
+    if (e.choque > 0.35 && typeof navigator !== 'undefined' && navigator.vibrate && !reducir) { try { navigator.vibrate(18); } catch { /* sin vibrar */ } }
+    const c = pasoCamara(cam, e, veh, dt, { reducir });
+    if (cam.modo === 'tercera') c.ojo = alejarDeCajas(c.ojo, [e.x, 0, e.z], ciudad.cajas);
+    matrices(c, W / Math.max(1, H), Vm, Pm);
+    armarObjetos();
+    r.dibujar({ vista: Vm, proyeccion: Pm, ojo: c.ojo, foco: 0, tiempo: t, objetos });
+    motor.actual.poner(fin(e.rpm), fin(ent.acel), true);
+    info.kmh = Math.round(Math.abs(e.v) * 3.6); info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
+    info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
+    info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
+    if (typeof op.alCuadro === 'function') op.alCuadro(info);
+  }
+  function evaluar() {
+    const util = !destruido && !pausado && !doc.hidden && W > 0 && H > 0 && !r.perdido();
+    if (util && !raf) { ultTs = 0; raf = requestAnimationFrame(cuadro); }
+    else if (!util && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!util) motor.actual.poner(0, 0, false);
+  }
+  function medir() {
+    const rc = contenedor.getBoundingClientRect(), w = Math.floor(rc.width), hh = Math.floor(rc.height);
+    if (w === W && hh === H) return;
+    W = w; H = hh;
+    if (W > 0 && H > 0) r.redimensionar(W, H);
+    evaluar();
+  }
+  const oyentes = [];
+  const oir = (el, ev, fn, o) => { el.addEventListener(ev, fn, o); oyentes.push(() => el.removeEventListener(ev, fn, o)); };
+  let ro = null;
+  if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(medir); ro.observe(contenedor); } else oir(window, 'resize', medir);
+  oir(doc, 'visibilitychange', evaluar);
+  const despertarAudio = () => { try { desbloquear(); } catch { /* sin audio */ } };
+  oir(doc, 'pointerdown', despertarAudio, { capture: true, passive: true });
+  oir(doc, 'keydown', despertarAudio, { capture: true });
+  r.alRecuperar(() => { subirVehiculo(); evaluar(); });
+  medir();
+
+  return {
+    ciudad,
+    fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
+    cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
+    camara: () => cam.modo,
+    cambiarVehiculo(nuevo) {
+      const n = nuevo === 'moto' ? 'moto' : 'deportivo';
+      if (n === tipo) return tipo;
+      tipo = n; subirVehiculo();
+      const v = e; e = crearEstado(tipo, { x: v.x, z: v.z, rumbo: v.rumbo });
+      motor.actual.soltar(); motor.actual = crearMotor(tipo); cam.listo = false;
+      return tipo;
+    },
+    tipo: () => tipo,
+    tiempo: () => t,
+    estado: () => e,
+    puntos: () => arbitro.puntos(),
+    reiniciar() { e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo }); cam.listo = false; },
+    teletransportar(x, z, rumbo) { e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
+    reducirMovimiento(v) { reducir = !!v; },
+    pausar(v) { pausado = !!v; evaluar(); },
+    estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length }),
+    destruir() {
+      if (destruido) return;
+      destruido = true;
+      if (raf) cancelAnimationFrame(raf);
+      motor.actual.soltar();
+      if (ro) ro.disconnect();
+      for (const f of oyentes) f();
+      r.destruir(); lienzo.remove();
+    },
+  };
+}

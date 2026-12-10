@@ -48,7 +48,7 @@ function azar(semilla) {
  * @returns {{ autos, paso(dt, jugador), cajas(), reiniciar(jugador) }}
  *   autos: [{ x, z, rumbo, v, tipo: 'sedan'|'camioneta', color, sentido: 1|-1, s, rodar }]
  *   paso(dt, jugador): avanza `dt` s; `jugador` = { x, z, rumbo?, v? } (el estado de la física). Sin NaN con entradas raras.
- *   cajas(): [{ x0, z0, x1, z1 }] una por auto (alineada a los ejes) para `entorno.cajas` de la física del jugador.
+ *   cajas(): [{ x0, z0, x1, z1 }] varios cuadros por auto (alineados a los ejes) para `entorno.cajas` de la física del jugador.
  *   reiniciar(jugador): recoloca todo (misma semilla, mismos autos) al menos a 150 m del jugador; deja el mismo arreglo `autos`.
  */
 export function crearTrafico(carretera, opciones) {
@@ -222,13 +222,23 @@ export function crearTrafico(carretera, opciones) {
     }
   }
 
-  /** Caja alineada a los ejes que encierra a cada auto (el rectángulo del auto girado por su rumbo). */
+  /**
+   * Cajas alineadas a los ejes de cada auto: cuadros del ancho del auto, seguidos a lo largo de él. Una sola caja que encierre al auto
+   * girado engordaría tanto en las rectas en diagonal que invadiría el carril de al lado (el jugador chocaría con quien viene de frente
+   * sin tocarlo); con cuadros, en recta cardinal cubren el rectángulo exacto y en diagonal no pasan de la raya del centro.
+   */
   function cajas() {
-    return autos.map((a) => {
-      const m = MEDIDAS[a.tipo] || MEDIDAS.sedan, sn = Math.abs(Math.sin(a.rumbo)), cs = Math.abs(Math.cos(a.rumbo));
-      const hx = sn * m.largo / 2 + cs * m.ancho / 2, hz = cs * m.largo / 2 + sn * m.ancho / 2;
-      return { x0: a.x - hx, z0: a.z - hz, x1: a.x + hx, z1: a.z + hz };
-    });
+    const out = [];
+    for (const a of autos) {
+      const m = MEDIDAS[a.tipo] || MEDIDAS.sedan, h = m.ancho / 2, tramo = Math.max(0, m.largo / 2 - h);
+      const n = Math.ceil((2 * tramo) / h) + 1, fx = -Math.sin(a.rumbo), fz = -Math.cos(a.rumbo);
+      const sn = Math.abs(Math.sin(a.rumbo)), cs = Math.abs(Math.cos(a.rumbo)), e = h * (sn + cs);
+      for (let k = 0; k < n; k++) {
+        const t = n === 1 ? 0 : -tramo + (2 * tramo * k) / (n - 1), x = a.x + fx * t, z = a.z + fz * t;
+        out.push({ x0: x - e, z0: z - e, x1: x + e, z1: z + e });
+      }
+    }
+    return out;
   }
 
   // el jugador inicial es la salida del camino (s = 25, carril derecho), hasta que llegue uno real

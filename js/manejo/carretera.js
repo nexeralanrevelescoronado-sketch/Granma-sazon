@@ -11,7 +11,8 @@
 // Decisiones propias (dentro del contrato):
 //  · El trazo termina siempre en rumbo CARDINAL (norte, este u oeste) en los últimos 300 m: así las casas, el arco y los topes de la
 //    entrada quedan como cajas alineadas a los ejes sin sobrar nada (las cajas del juego son siempre alineadas a los ejes).
-//  · Las cajas de la caseta son cuadritos de 1,1 m a lo largo de la isleta central (el trazo ahí puede ir en diagonal).
+//  · Las cajas de la caseta son cuadritos de 0,6 m seguidos a lo largo de la isleta central (el trazo ahí puede ir en diagonal y una caja
+//    grande alineada a los ejes invadiría el carril).
 //  · `senal.valor`: velocidad = km/h; distancia = km que faltan; curva = +1 si la curva es a la derecha y −1 a la izquierda (visto por
 //    quien lee la señal); `rumbo` de una señal = hacia dónde mira la placa (hacia quien llega), como en la ciudad.
 //  · Pluma: `x, y, z` = su pivote (junto a la cabina); bajada, el brazo sale del pivote hacia la derecha del tránsito de su carril
@@ -1134,7 +1135,9 @@ export function crearCarretera(opciones = {}) {
         cajaO(D, F, sa - 0.4, 0, sb - 0.4, sa + 0.4, 0.5, sb + 0.4, H('#a89a78'));
         cajas.push(aabbDe(F, sa - 0.35, sb - 0.35, sa + 0.35, sb + 0.35));
       }
-      for (const t of [-1.2, -0.4, 0.4, 1.2]) cajas.push(aabbDe(F, t - 0.55, -0.55, t + 0.55, 0.55));
+      // la cabina choca con cuadritos chicos y seguidos: como el trazo puede ir en diagonal, la caja alineada a los ejes de un cuadro grande
+      // invadiría el carril (un auto por su carril, a 1,8 m del centro, debe pasar sin rozar)
+      for (let t = -1.5; t <= 1.51; t += 0.5) cajas.push(aabbDe(F, t - 0.3, -0.3, t + 0.3, 0.3));
       // lucecitas de carril: verde (pasa) junto al techo, cara a quien llega
       for (const sb of [-1, 1]) {
         const sa = sb > 0 ? -1 : 1, disc = (r, c, dz) => D.poli(Array.from({ length: 10 }, (_, k) => F.P(sa * (4.53 + dz), 4.7 + r * Math.sin((TAU * k) / 10), sb * 1.8 + r * Math.cos((TAU * k) / 10))), [ua[0] * sa, 0, ua[1] * sa], c);

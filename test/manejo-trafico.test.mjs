@@ -411,21 +411,25 @@ test('tráfico: determinista (misma semilla = mismo tránsito; otra semilla, otr
   assert.notEqual(foto(crearTrafico(via, { semilla: 1 })), foto(crearTrafico(via, { semilla: 2 })));
 });
 
-test('tráfico: cajas() — una por auto, alineada a los ejes y girada con el rumbo (recta al norte: ancho × largo; en la curva, más cuadrada)', () => {
+test('tráfico: cajas() — cuadros a lo largo de cada auto: en recta cubren el rectángulo exacto y en diagonal no invaden el otro carril', () => {
   const tr = crearTrafico(via, { semilla: 5, cantidad: 12 }), cs = tr.cajas();
-  assert.equal(cs.length, tr.autos.length);
-  tr.autos.forEach((a, i) => {
-    const c = cs[i], m = MEDIDAS[a.tipo];
-    assert.ok(c.x0 < a.x && a.x < c.x1 && c.z0 < a.z && a.z < c.z1, 'encierra el centro');
-    const w = c.x1 - c.x0, d = c.z1 - c.z0;
-    assert.ok(w >= Math.min(m.ancho, m.largo) - 1e-9 && d >= Math.min(m.ancho, m.largo) - 1e-9);
-    assert.ok(w <= Math.hypot(m.ancho, m.largo) + 1e-9 && d <= Math.hypot(m.ancho, m.largo) + 1e-9);
-    if (Math.abs(Math.sin(a.rumbo)) < 1e-3) { assert.ok(Math.abs(w - m.ancho) < 1e-3 && Math.abs(d - m.largo) < 1e-3, `recto: ${w} × ${d}`); }
-  });
-  // un auto girado 90°: ancho y largo se intercambian
+  assert.ok(cs.length >= tr.autos.length * 4);
+  const dentro = (x, z) => cs.some((c) => c.x0 - 1e-9 <= x && x <= c.x1 + 1e-9 && c.z0 - 1e-9 <= z && z <= c.z1 + 1e-9);
+  for (const a of tr.autos) {
+    const m = MEDIDAS[a.tipo], fx = -Math.sin(a.rumbo), fz = -Math.cos(a.rumbo), lx = Math.cos(a.rumbo), lz = -Math.sin(a.rumbo);
+    for (let u = -0.5; u <= 0.5001; u += 0.1) for (let w = -0.5; w <= 0.5001; w += 0.25) {
+      if (Math.abs(Math.sin(a.rumbo)) > 1e-3 && Math.abs(Math.cos(a.rumbo)) > 1e-3) continue; // el rectángulo exacto solo en recta cardinal
+      assert.ok(dentro(a.x + fx * u * m.largo + lx * w * m.ancho, a.z + fz * u * m.largo + lz * w * m.ancho), 'cubre el auto');
+    }
+  }
+  // un auto en diagonal (45°) por el carril contrario: sus cuadros no llegan a la raya del centro más allá de su ancho
   const t2 = crearTrafico(carreteraFalsa({ segs: [[300, 0], [1500, 0.5 / 100], [1500, 0]] }), { semilla: 1, cantidad: 6 });
-  t2.autos[0].rumbo = Math.PI / 2; const c = t2.cajas()[0], m = MEDIDAS[t2.autos[0].tipo];
-  assert.ok(Math.abs((c.x1 - c.x0) - m.largo) < 1e-6 && Math.abs((c.z1 - c.z0) - m.ancho) < 1e-6);
+  const a = t2.autos[0]; a.x = 0; a.z = 0; a.rumbo = Math.PI / 4;
+  const m = MEDIDAS[a.tipo], lx = Math.cos(a.rumbo), lz = -Math.sin(a.rumbo);
+  const mias = t2.cajas().filter((c) => Math.hypot((c.x0 + c.x1) / 2 - a.x, (c.z0 + c.z1) / 2 - a.z) < m.largo);
+  for (const c of mias) for (const [x, z] of [[c.x0, c.z0], [c.x0, c.z1], [c.x1, c.z0], [c.x1, c.z1]]) {
+    assert.ok(Math.abs((x - a.x) * lx + (z - a.z) * lz) <= m.ancho + 1e-9, 'no pasa de su carril');
+  }
 });
 
 test('tráfico: reiniciar — recoloca todo a ≥ 150 m del jugador, es el mismo arreglo, vuelve a ser determinista y deja v ≥ 0', () => {

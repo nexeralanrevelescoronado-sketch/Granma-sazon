@@ -158,6 +158,9 @@ test('cajas: ninguna toca el asfalto salvo la caseta, y nada estorba el carril e
       if (tocaAsfalto(x, z)) assert.ok(Math.abs(s - sc) <= 10, `caja sobre el asfalto fuera de la caseta (s=${s}, lado=${lado.toFixed(1)})`);
     }
     for (let s = 0; s <= c.largo; s += 2) for (const lado of [-1.8, 1.8]) { const [x, z] = en(c, s, lado); assert.ok(!tocaAsfalto(x, z), `carril ocupado en s=${s}, lado=${lado}`); }
+    // un auto (círculo de 1,1 m, como en la física) por el centro de su carril no roza ninguna caja, ni en la caseta en diagonal
+    const roza = (x, z, r) => c.cajas.some((b) => { const px = Math.min(Math.max(x, b.x0), b.x1), pz = Math.min(Math.max(z, b.z0), b.z1); return (x - px) ** 2 + (z - pz) ** 2 < r * r; });
+    for (let s = 0; s <= c.largo; s += 0.5) for (const lado of [-1.8, 1.8]) { const [x, z] = en(c, s, lado); assert.ok(!roza(x, z, 1.1), `un auto rozaría una caja en s=${s}, lado=${lado}`); }
     const cerca = c.cajas.filter((b) => { const q = c.proyectar((b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2); return Math.abs(q.s - sc) < 6 && Math.abs(q.lado) < 1; });
     assert.ok(cerca.length >= 3, 'la cabina de la caseta está en la isleta central');
   }

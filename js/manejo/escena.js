@@ -132,7 +132,7 @@ export function montarManejo(contenedor, op = {}) {
     // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
     objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh });
     if (ids.piloto >= 0 && !enPrimera) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh });
-    const giroRueda = (e.odometro || 0) / veh.radioRueda; // (el odómetro baja en reversa si la física lo cuenta con signo)
+    const giroRueda = Number.isFinite(e.rodar) ? e.rodar : (e.odometro || 0) / veh.radioRueda;
     veh.ruedas.forEach((rw, i) => {
       if (i > 3) return;
       m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(e.giroRueda) : 0, rx: -giroRueda }, mTmp);

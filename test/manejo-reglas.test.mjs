@@ -244,7 +244,10 @@ test('velocidad: el límite sale de la zona (60 en la avenida) y limiteEn lo dic
 
 test('si se juntan varias infracciones los puntos bajan sin pasar de 0 ni de 100', () => {
   const a = crearArbitro(ciudadPrueba());
-  for (let i = 0; i < 30; i++) a.revisar(pos(2, -85, 9), pos(2, -95, 9), 100 + i * 10, 0.1) || 0, a.revisar(pos(2, -95, 9), pos(2, -85, 9), 105 + i * 10, 0.1);
+  for (let i = 0; i < 30; i++) { // 30 ALTO sin hacer (cada vuelta pasa más de 4 s después de la anterior)
+    a.revisar(pos(2, -85, 9), pos(2, -95, 9), 100 + i * 10, 0.1);
+    a.revisar(pos(2, -95, 9), pos(2, -85, 9), 105 + i * 10, 0.1);
+  }
   assert.equal(a.puntos(), 0);
   assert.equal(a.resumen().estrellas, 0);
   const b = crearArbitro(ciudadPrueba());
@@ -271,6 +274,7 @@ test('robustez: ciudades vacías o raras y estados con NaN no lanzan errores ni 
     assert.equal(a.puntos(), 100);
   }
   const a = crearArbitro(ciudadPrueba());
-  assert.deepEqual(a.revisar({ x: NaN, z: 10, v: 3 }, { x: 2, z: 6, v: NaN }, 12, NaN).map((e) => e.tipo), ['semaforo']);
+  assert.deepEqual(a.revisar({ x: NaN, z: 10, v: 3 }, { x: 2, z: 10, v: NaN }, 12, NaN), []); // previo roto: usa lo que recuerda
+  assert.deepEqual(tipos(a.revisar({ x: NaN, z: 10, v: 3 }, { x: 2, z: 6, v: NaN }, 12, NaN)), ['semaforo']);
   assert.ok(Number.isFinite(a.puntos()));
 });

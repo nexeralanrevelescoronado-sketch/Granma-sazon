@@ -1,0 +1,177 @@
+{
+  "fmt": 1,
+  "nota": "Pueblos y playas «ligeros» del Camino: un pin en el mapa con su nombre (sin sello ni misiones todavía; el contenido llega por tandas). Coordenadas de Google Places (localidad), consultadas el 2026-12-10; «fuente» es su enlace de Google Maps y no se copia a data/camino.json.",
+  "pueblos": [
+    {
+      "id": "sayulita",
+      "nombre": "Sayulita",
+      "estado": "nayarit",
+      "tipo": "playa",
+      "lat": 20.86909,
+      "lon": -105.44101,
+      "fuente": "https://www.google.com/maps?q=20.86909,-105.44101"
+    },
+    {
+      "id": "rincon-de-guayabitos",
+      "nombre": "Rincón de Guayabitos",
+      "estado": "nayarit",
+      "tipo": "playa",
+      "lat": 21.02611,
+      "lon": -105.265,
+      "fuente": "https://www.google.com/maps?q=21.02611,-105.265"
+    },
+    {
+      "id": "chacala",
+      "nombre": "Chacala",
+      "estado": "nayarit",
+      "tipo": "playa",
+      "lat": 21.16628,
+      "lon": -105.22497,
+      "fuente": "https://www.google.com/maps?q=21.16628,-105.22497"
+    },
+    {
+      "id": "jala",
+      "nombre": "Jala",
+      "estado": "nayarit",
+      "tipo": "pueblo",
+      "lat": 21.10464,
+      "lon": -104.43786,
+      "fuente": "https://www.google.com/maps?q=21.10464,-104.43786"
+    },
+    {
+      "id": "compostela",
+      "nombre": "Compostela",
+      "estado": "nayarit",
+      "tipo": "pueblo",
+      "lat": 21.23793,
+      "lon": -104.90076,
+      "fuente": "https://www.google.com/maps?q=21.23793,-104.90076"
+    },
+    {
+      "id": "teacapan",
+      "nombre": "Teacapán",
+      "estado": "sinaloa",
+      "tipo": "playa",
+      "lat": 22.54012,
+      "lon": -105.73715,
+      "fuente": "https://www.google.com/maps?q=22.54012,-105.73715"
+    },
+    {
+      "id": "yelapa",
+      "nombre": "Yelapa",
+      "estado": "jalisco",
+      "tipo": "playa",
+      "lat": 20.48787,
+      "lon": -105.44818,
+      "fuente": "https://www.google.com/maps?q=20.48787,-105.44818"
+    },
+    {
+      "id": "tapalpa",
+      "nombre": "Tapalpa",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 19.94767,
+      "lon": -103.76078,
+      "fuente": "https://www.google.com/maps?q=19.94767,-103.76078"
+    },
+    {
+      "id": "mascota",
+      "nombre": "Mascota",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 20.526,
+      "lon": -104.78923,
+      "fuente": "https://www.google.com/maps?q=20.526,-104.78923"
+    },
+    {
+      "id": "san-sebastian-del-oeste",
+      "nombre": "San Sebastián del Oeste",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 20.76133,
+      "lon": -104.85281,
+      "fuente": "https://www.google.com/maps?q=20.76133,-104.85281"
+    },
+    {
+      "id": "talpa-de-allende",
+      "nombre": "Talpa de Allende",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 20.37841,
+      "lon": -104.8192,
+      "fuente": "https://www.google.com/maps?q=20.37841,-104.8192"
+    },
+    {
+      "id": "ajijic",
+      "nombre": "Ajijic",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 20.2997,
+      "lon": -103.26371,
+      "fuente": "https://www.google.com/maps?q=20.2997,-103.26371"
+    },
+    {
+      "id": "lagos-de-moreno",
+      "nombre": "Lagos de Moreno",
+      "estado": "jalisco",
+      "tipo": "pueblo",
+      "lat": 21.3635,
+      "lon": -101.9291,
+      "fuente": "https://www.google.com/maps?q=21.3635,-101.9291"
+    },
+    {
+      "id": "cuitzeo",
+      "nombre": "Cuitzeo",
+      "estado": "michoacan",
+      "tipo": "pueblo",
+      "lat": 19.96944,
+      "lon": -101.14192,
+      "fuente": "https://www.google.com/maps?q=19.96944,-101.14192"
+    },
+    {
+      "id": "tacambaro",
+      "nombre": "Tacámbaro",
+      "estado": "michoacan",
+      "tipo": "pueblo",
+      "lat": 19.23426,
+      "lon": -101.458,
+      "fuente": "https://www.google.com/maps?q=19.23426,-101.458"
+    },
+    {
+      "id": "cosala",
+      "nombre": "Cosalá",
+      "estado": "sinaloa",
+      "tipo": "pueblo",
+      "lat": 24.41364,
+      "lon": -106.69154,
+      "fuente": "https://www.google.com/maps?q=24.41364,-106.69154"
+    },
+    {
+      "id": "el-rosario",
+      "nombre": "El Rosario",
+      "estado": "sinaloa",
+      "tipo": "pueblo",
+      "lat": 22.99147,
+      "lon": -105.86132,
+      "fuente": "https://www.google.com/maps?q=22.99147,-105.86132"
+    },
+    {
+      "id": "mocorito",
+      "nombre": "Mocorito",
+      "estado": "sinaloa",
+      "tipo": "pueblo",
+      "lat": 25.48135,
+      "lon": -107.92059,
+      "fuente": "https://www.google.com/maps?q=25.48135,-107.92059"
+    },
+    {
+      "id": "cuyutlan",
+      "nombre": "Cuyutlán",
+      "estado": "colima",
+      "tipo": "playa",
+      "lat": 18.91261,
+      "lon": -104.06021,
+      "fuente": "https://www.google.com/maps?q=18.91261,-104.06021"
+    }
+  ]
+}

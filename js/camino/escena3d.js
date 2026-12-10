@@ -37,6 +37,8 @@ const D_MOVILES = 46;        // por debajo de esta distancia de cámara las part
 const MAX_MOVILES = 24;      // tope de partes móviles dibujadas por cuadro
 const MAX_SOMBRAS = 10;      // sombras de contacto de emblemas cercanos (la del monito va aparte)
 const D_NUBES = [22, 46];    // las nubes se funden entre estas distancias de cámara (cerca estorbarían la vista)
+const MAX_ET_PUEBLOS = 8;   // etiquetas de pueblos ligeros a la vez (se reutilizan)
+const D_ET_PUEBLOS = 62;    // con la cámara más lejos que esto (como las paradas no importantes), los pueblos se ven sin nombre
 const D_ETIQ_TODAS = 62;     // más cerca: etiquetas de todas las paradas cercanas; más lejos: solo las importantes
 const ALTURA_FOCO = 0.6;     // la cámara mira a la altura del pecho del monito
 const PX_MONO = 48;          // alto mínimo (px CSS) con el que se ve el monito: en pantallas verticales la cámara se aleja y sin esto sería un puntito
@@ -79,6 +81,9 @@ const CSS = `
 .cm3d-grupo::before{content:"";position:absolute;inset:-9px}
 .cm3d-grupo[data-v="1"]{display:block}
 .cm3d-grupo:focus-visible{outline:3px solid #A8412B;outline-offset:2px}
+/* pueblos ligeros: pin pequeño con su nombre (sin número ni sello) */
+.cm3d-pueblo .cm3d-caja{height:22px;padding:0 8px 0 2px;font-size:11px;background:rgba(255,252,244,.94)}
+.cm3d-pueblo .cm3d-pin{width:18px;height:18px;background:#C98B2E;font-size:11px}
 .cm3d-yo{position:absolute;left:0;top:0;width:18px;height:18px;margin:0;border-radius:50%;background:#2E8B83;border:3px solid #fff;box-shadow:0 2px 6px rgba(30,20,10,.4);pointer-events:none;will-change:transform;display:none}
 @media (prefers-reduced-motion:no-preference){
   .cm3d-et{transition:opacity 200ms cubic-bezier(.23,1,.32,1)}
@@ -317,11 +322,63 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   for (let i = 0; i < NP; i++) refrescarEtiqueta(i);
   // Se mide el ancho de cada etiqueta una vez (con el nombre puesto): después el cuadro no toca el layout.
   for (let i = 0; i < NP; i++) { const b = et[i].cj.getBoundingClientRect(); if (b.width > 0) { et[i].w = Math.ceil(b.width); et[i].h = Math.ceil(b.height) || 26; } et[i].el.style.visibility = ''; et[i].el.dataset.m = '0'; }
+  // ---------------------------------------------------------------- pueblos ligeros (SPEC §11)
+  // Todos sus pines van en una sola malla. Se rotulan solo los más cercanos al punto que mira la cámara, con unas pocas etiquetas que se
+  // reutilizan: así el mapa aguanta cientos de pueblos sin llenar la página de botones.
+  const pueblos = Array.isArray(mundo.pueblos) ? mundo.pueblos.filter((q) => q && Number.isFinite(q.x) && Number.isFinite(q.z)) : [];
+  const idPueblos = pueblos.length && mundo.mallaPueblos && !vacia(mundo.mallaPueblos) ? r.subir(mundo.mallaPueblos) : -1;
+  const etP = [];
+  for (let k = 0; k < Math.min(MAX_ET_PUEBLOS, pueblos.length); k++) {
+    const el = doc.createElement('button'); el.type = 'button'; el.className = 'cm3d-et cm3d-pueblo'; el.dataset.m = '0'; el.dataset.pueblo = '';
+    const cj = doc.createElement('span'); cj.className = 'cm3d-caja';
+    const pin = doc.createElement('span'); pin.className = 'cm3d-pin'; pin.setAttribute('aria-hidden', 'true');
+    const nom = doc.createElement('span'); nom.className = 'cm3d-nom'; nom.setAttribute('aria-hidden', 'true');
+    cj.append(pin, nom); el.appendChild(cj); caja.appendChild(el);
+    etP.push({ el, pin, nom, i: -1, vis: false, tx: NaN, ty: NaN });
+  }
+  const candP = [], dP = new Float64Array(pueblos.length), pu = new Float32Array(MAX_ET_PUEBLOS * 4);
+  let npRes = 0; // rótulos de paradas ya colocados en este cuadro (los pueblos se acomodan alrededor)
+  /** Rotula los pueblos más cercanos a lo que mira la cámara (solo de cerca: en «Todo el mapa» se ven sus pines, sin nombre). */
+  function etiquetasPueblos(vp, foco, fx, fz) {
+    if (!etP.length) return;
+    const ver = camara.modo !== 'mapa' && foco < D_ET_PUEBLOS, R = clamp(foco * 0.9, 10, 40), R2 = R * R;
+    candP.length = 0;
+    if (ver) for (let i = 0; i < pueblos.length; i++) { const q = pueblos[i], d = (q.x - fx) ** 2 + (q.z - fz) ** 2; if (d < R2) { dP[i] = d; candP.push(i); } }
+    if (candP.length > 1) candP.sort((a, b) => dP[a] - dP[b]);
+    let nPu = 0, c = 0;
+    for (let k = 0; k < etP.length; k++) {
+      const e = etP[k];
+      let vis = false;
+      // cada etiqueta toma el siguiente pueblo cercano que sí quepa en pantalla
+      while (!vis && c < candP.length) {
+        const i = candP[c++], q = pueblos[i];
+        proyectarConMatriz(vp, q.x, fin(q.y, 0) + 0.72, q.z, W, H, tmpP);
+        // no se encima con los botones fijos de arriba y abajo ni con los rótulos de las paradas (un toque nunca cae en otro botón)
+        const an = 34 + q.nombre.length * 7.2, x0 = tmpP.x - an / 2, x1 = tmpP.x + an / 2, y0 = tmpP.y - 26, y1 = tmpP.y;
+        const ar = Math.max(fin(reservaHoja.arriba, 0), barraArriba), ab = Math.max(fin(reservaHoja.abajo, 0), barraAbajo);
+        let libreP = tmpP.visible && x0 >= 4 && x1 <= W - 4 && y0 >= ar + 4 && y1 <= H - ab - 4;
+        for (let r = 0; libreP && r < npRes; r++) if (x0 < rx1[r] && x1 > rx0[r] && y0 < ry1[r] && y1 > ry0[r]) libreP = false;
+        for (let r = 0; libreP && r < nPu; r++) if (x0 < pu[r * 4 + 2] && x1 > pu[r * 4] && y0 < pu[r * 4 + 3] && y1 > pu[r * 4 + 1]) libreP = false;
+        if (libreP) {
+          pu[nPu * 4] = x0; pu[nPu * 4 + 1] = y0; pu[nPu * 4 + 2] = x1; pu[nPu * 4 + 3] = y1; nPu++;
+          vis = true;
+          if (e.i !== i) {
+            e.i = i; e.pin.textContent = q.tipo === 'playa' ? '🌴' : '🏡'; e.nom.textContent = q.nombre; e.el.dataset.pueblo = q.id;
+            e.el.setAttribute('aria-label', u(`${q.nombre}: ${q.tipo === 'playa' ? 'playa' : 'pueblo'}. Toca para ver qué es.`, `${q.nombre}: ${q.tipo === 'playa' ? 'beach' : 'town'}. Tap to see what it is.`));
+          }
+          if (!(Math.abs(tmpP.x - e.tx) <= 0.3 && Math.abs(tmpP.y - e.ty) <= 0.3)) { /* con NaN al inicio también entra */ e.tx = tmpP.x; e.ty = tmpP.y; e.el.style.transform = `translate(${tmpP.x.toFixed(1)}px,${tmpP.y.toFixed(1)}px) translate(-50%,-100%)`; }
+        }
+      }
+      if (vis !== e.vis) { e.vis = vis; e.el.dataset.m = vis ? '2' : '0'; }
+    }
+  }
   const idBoton = (ev) => { const b = ev.target && ev.target.closest ? ev.target.closest('button[data-id]') : null; return b ? b.dataset.id : null; };
   escuchar(caja, 'click', (ev) => {
     if (destruido) return;
     const g = ev.target && ev.target.closest ? ev.target.closest('button[data-grupo]') : null;
     if (g) { abrirGrupo(+g.dataset.grupo); return; }
+    const pb = ev.target && ev.target.closest ? ev.target.closest('button[data-pueblo]') : null;
+    if (pb) { if (pb.dataset.pueblo && typeof op.alPueblo === 'function') { try { op.alPueblo(pb.dataset.pueblo); } catch { /* la hoja no se pudo abrir: no se rompe la escena */ } } return; }
     const id = idBoton(ev); if (id) { try { juego.autocaminar(id); } catch { /* el juego no pudo: no se rompe la escena */ } }
   });
   /** Tocar el globito «+N»: el mapa se acerca al centro del grupo (la mitad de lejos cada vez), y ahí los lugares ya se separan. */
@@ -565,6 +622,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     for (const c of capasGL) ob(c.id, c.programa, null, null);
     if (gr.n[0]) ob(gr.estN, 'solido', null, null);
     if (gr.n[1]) ob(gr.estA, 'solido', null, null);
+    if (idPueblos >= 0) ob(idPueblos, 'solido', null, null);
 
     // partes móviles: de cerca una por una y animadas (solo con movimiento permitido); de lejos, fundidas en su pose de reposo
     const animarMov = !reducir && !ahorro && foco < D_MOVILES;
@@ -633,6 +691,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
     // --- etiquetas y marca «tú estás aquí» (solo cuando el monito se ve diminuto: mapa o muy lejos)
     actualizarEtiquetas(vpE, foco, jx, jz, fx, fz);
+    etiquetasPueblos(vpE, foco, fx, fz); est.foco = foco;
     if (pxMono * kM < PX_YO) {
       proyectarConMatriz(vpE, jx, yS + 0.9, jz, W, H, tmpYo);
       if (tmpYo.visible) { marcaYo.style.display = 'block'; marcaYo.style.transform = `translate(${(tmpYo.x - 9).toFixed(1)}px,${(tmpYo.y - 9).toFixed(1)}px)`; } else marcaYo.style.display = 'none';
@@ -712,6 +771,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       if (tx !== e.tx || ty !== e.ty) { e.tx = tx; e.ty = ty; e.el.style.transform = `translate(${tx}px,${ty}px)`; }
       e.vx = tx; e.vy = ty; e.vw = ww; e.vh = hh; e.vm = modo; colocadas[nColoc++] = i;
     }
+    npRes = np;
     ajustarZonasTactiles(et, colocadas, nColoc); // los toques de dos etiquetas vecinas no se encimen
     ponerGrupos();
   }
@@ -861,7 +921,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     modo: () => camara.modo,
     hora(h) { const a = mundo.ambiente ? mundo.ambiente(h) : null; if (a) { fijarAmbiente(a); forzar = true; } },
     calidad(n) { gob.fijar(clamp(Math.round(fin(n, 2)), 0, techoCal)); nivelCal = gob.nivel; ahorro = gob.ahorro; r.calidad(nivelCal); forzar = true; },
-    estadisticas: () => ({ ...r.estadisticas(), fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope, grupos: est.grupos, gruposAbiertos: est.gruposAbiertos }),
+    estadisticas: () => ({ ...r.estadisticas(), foco: est.foco, modo: camara.modo, fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope, grupos: est.grupos, gruposAbiertos: est.gruposAbiertos }),
     renderer: r,
     destruir,
   };

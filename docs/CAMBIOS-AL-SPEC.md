@@ -711,3 +711,15 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Los sellos se acomodaron a la regla de 49 km:** el de La Manzanilla va un poco al sureste del pueblo (−104,75; 19,27) y el de Chamela hacia Pérula (−105,12; 19,62). Los lugares que se visitan conservan su coordenada real.
 - **Quedaron fuera:** Barra de Navidad (43 km de Manzanillo), Guayabitos (42 km de Puerto Vallarta), Bucerías (17 km) y Troncones (24 km de Zihuatanejo) no caben en el mapa. Teacapán cabía, pero Google no da playas ni lugares con calificaciones ahí, y no se inventó.
 - **Límite de destinos:** de 48 a 52.
+
+## Pueblos ligeros en el mapa del Camino (dic 2026)
+
+- **Qué hay:** una capa nueva de pueblos y playas (SPEC del Camino §11) para acercarse al «mundo abierto» que pidió el dueño. Son pines pequeños
+  con su nombre de cerca y un aviso al tocarlos; no tienen sello ni misiones, así que no siguen la regla de 49 km de las paradas.
+- **Primera tanda (19, coordenadas de Google Places):** Sayulita, Rincón de Guayabitos, Chacala, Jala y Compostela (Nayarit); Teacapán, Cosalá,
+  El Rosario y Mocorito (Sinaloa); Yelapa, Tapalpa, Mascota, San Sebastián del Oeste, Talpa de Allende, Ajijic y Lagos de Moreno (Jalisco);
+  Cuitzeo y Tacámbaro (Michoacán); Cuyutlán (Colima).
+- **Quedaron fuera de esta tanda:** San Pancho (a 4 km de Sayulita), Barra de Navidad y Troncones (dentro del emblema de una parada), Pátzcuaro
+  (ya es parada) y otros dos pueblos de Michoacán que también caían dentro del emblema de una parada.
+- **Es dibujo:** los pines son ilustraciones hechas con código, no fotos.
+- **Siguiente:** más pueblos y playas de todo el país (fase 2) y su contenido ligero por región (fase 3).

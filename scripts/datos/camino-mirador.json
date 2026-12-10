@@ -2169,6 +2169,127 @@
           "fuente": "https://www.google.com/maps?q=21.53317,-105.29778"
         }
       ]
+    },
+    "la-manzanilla": {
+      "que": {
+        "es": "Un muelle con barquitos en una bahía. La Manzanilla queda en la Costalegre de Jalisco, entre Barra de Navidad y Tenacatita.",
+        "en": "A pier with little boats in a bay. La Manzanilla is on Jalisco's Costalegre, between Barra de Navidad and Tenacatita."
+      },
+      "puntos": [
+        {
+          "id": "playa-la-manzanilla",
+          "nombre": {
+            "es": "Playa La Manzanilla",
+            "en": "La Manzanilla Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Costalegre de Jalisco, cerca de La Manzanilla, frente al Pacífico.",
+            "en": "A beach on Jalisco's Costalegre, near La Manzanilla, facing the Pacific."
+          },
+          "escena": "playa",
+          "lat": 19.28529,
+          "lon": -104.78904,
+          "fuente": "https://www.google.com/maps?q=19.28529,-104.78904"
+        },
+        {
+          "id": "playa-el-tamarindo",
+          "nombre": {
+            "es": "Playa El Tamarindo",
+            "en": "El Tamarindo Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Costalegre de Jalisco, cerca de La Manzanilla, frente al Pacífico.",
+            "en": "A beach on Jalisco's Costalegre, near La Manzanilla, facing the Pacific."
+          },
+          "escena": "playa",
+          "lat": 19.26132,
+          "lon": -104.79953,
+          "fuente": "https://www.google.com/maps?q=19.26132,-104.79953"
+        },
+        {
+          "id": "playa-boca-de-iguanas",
+          "nombre": {
+            "es": "Playa Boca de Iguanas",
+            "en": "Boca de Iguanas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Costalegre de Jalisco, cerca de La Manzanilla, frente al Pacífico.",
+            "en": "A beach on Jalisco's Costalegre, near La Manzanilla, facing the Pacific."
+          },
+          "escena": "playa",
+          "lat": 19.30664,
+          "lon": -104.81802,
+          "fuente": "https://www.google.com/maps?q=19.30664,-104.81802"
+        }
+      ]
+    },
+    "chamela": {
+      "que": {
+        "es": "Palmeras, olas y una lanchita en la playa. La Reserva de la Biosfera Chamela-Cuixmala protege selva y costa en Jalisco.",
+        "en": "Palms, waves and a little boat on the beach. The Chamela-Cuixmala Biosphere Reserve protects jungle and coast in Jalisco."
+      },
+      "puntos": [
+        {
+          "id": "playa-punta-perula",
+          "nombre": {
+            "es": "Playa Punta Pérula",
+            "en": "Punta Pérula Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Chamela, en Jalisco, frente al océano Pacífico.",
+            "en": "A beach on Chamela Bay, in Jalisco, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.58588,
+          "lon": -105.13391,
+          "fuente": "https://www.google.com/maps?q=19.58588,-105.13391"
+        },
+        {
+          "id": "playa-xametla",
+          "nombre": {
+            "es": "Playa Xametla",
+            "en": "Xametla Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Chamela, en Jalisco, frente al océano Pacífico.",
+            "en": "A beach on Chamela Bay, in Jalisco, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.53928,
+          "lon": -105.07879,
+          "fuente": "https://www.google.com/maps?q=19.53928,-105.07879"
+        },
+        {
+          "id": "playa-la-virgencita",
+          "nombre": {
+            "es": "Playa La Virgencita",
+            "en": "La Virgencita Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Chamela, en Jalisco, frente al océano Pacífico.",
+            "en": "A beach on Chamela Bay, in Jalisco, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.52873,
+          "lon": -105.08282,
+          "fuente": "https://www.google.com/maps?q=19.52873,-105.08282"
+        },
+        {
+          "id": "playa-negra-chamela",
+          "nombre": {
+            "es": "Playa Negra",
+            "en": "Playa Negra"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Chamela, en Jalisco, frente al océano Pacífico.",
+            "en": "A beach on Chamela Bay, in Jalisco, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.51984,
+          "lon": -105.08005,
+          "fuente": "https://www.google.com/maps?q=19.51984,-105.08005"
+        }
+      ]
     }
   }
 }

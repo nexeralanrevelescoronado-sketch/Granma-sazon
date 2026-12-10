@@ -21,7 +21,7 @@ const KM_POR_UNIDAD = 1 / 0.00315626 / 1000;
 export const VECINO_VARIANTE = 480;
 /** Una parada a menos de esto de la costa (unidades de mapa) da un aviso: el mundo la rasteriza en celdas de 0,5 unidades de mundo (≈ 31 de mapa). */
 export const MARGEN_COSTA_AVISO = 4;
-export const MIN_DESTINOS = 40, MAX_DESTINOS = 50, MIN_POR_ETIQUETA = 3;
+export const MIN_DESTINOS = 40, MAX_DESTINOS = 52, MIN_POR_ETIQUETA = 3;
 export const TIPOS = ['ciudad', 'pueblo-magico', 'puerto', 'isla', 'rincon'];
 /** Las 12 familias de emblema para los destinos (SPEC §4.8; las exporta js/camino/emblemas.js). */
 export const FAMILIAS = ['pueblo', 'cabanas', 'playa', 'bahia', 'cenote', 'selva', 'colonial', 'isla', 'lago', 'pena', 'termal', 'sierra'];

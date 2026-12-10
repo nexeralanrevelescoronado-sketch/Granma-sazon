@@ -32,8 +32,8 @@ test('Guadalajara lista 4 lugares para visitar: la Cascada de Huaxtla va con su 
   assert.match(h.desc.es, /\$100/); assert.match(h.desc.es, /sin previo aviso/); assert.match(h.desc.en, /\$100/); assert.match(h.desc.en, /without notice/);
 });
 
-test('destinos: de 44 a 50, ids únicos y sin repetir la ruta; Mazamitla está con su contenido completo', () => {
-  assert.ok(destinos.length >= 44 && destinos.length <= 50, `hay ${destinos.length}`);
+test('destinos: de 44 a 52, ids únicos y sin repetir la ruta; Mazamitla está con su contenido completo', () => {
+  assert.ok(destinos.length >= 44 && destinos.length <= 52, `hay ${destinos.length}`);
   const ids = camino.paradas.map((p) => p.id);
   assert.equal(new Set(ids).size, ids.length, 'ids repetidos entre ruta y destinos');
   const m = destinos.find((p) => p.id === 'mazamitla');

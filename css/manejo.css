@@ -1,0 +1,91 @@
+/* Manejar por México (#/manejar): tablero, pedales y tarjeta de inicio sobre la escena 3D. CSS propio, sin librerías; lo carga la vista
+ * con un <link> dinámico y lo quita al salir. Piso de la app: movimiento solo con transform y opacity, dentro de
+ * prefers-reduced-motion:no-preference y en ≤ 300 ms; botones ≥ 44 px (pedales ≥ 64 px); contraste ≥ 4,5:1; sin desborde a 390 px;
+ * zona segura del notch. */
+html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
+.mj{--mj-ease:cubic-bezier(.23,1,.32,1);--mj-papel:rgba(255,248,235,.95);--mj-borde:rgba(74,46,27,.22);
+  position:fixed;left:0;right:0;top:56px;bottom:74px;z-index:5;overflow:hidden;background:#bfe0f2;color:var(--cafe,#4A2E1B);
+  -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.mj-escena{position:absolute;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mj-lienzo{display:block;width:100%;height:100%}
+
+/* ------------------------------------------------------------------ botones */
+.mj-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;
+  border:2px solid var(--mj-borde);background:var(--blanco,#fff);color:var(--cafe,#4A2E1B);font:800 .95rem/1.15 var(--sans,system-ui,sans-serif);
+  text-decoration:none;cursor:pointer;box-shadow:0 3px 0 rgba(74,46,27,.2),0 6px 14px rgba(74,46,27,.16);touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;transition:transform 120ms var(--mj-ease)}
+.mj-btn:active{transform:scale(.97)}
+.mj-icono{width:44px;padding:0;font-size:1.05rem}
+.mj-primario{background:var(--verde-ink,#256F69);border-color:#1B5450;color:#fff;box-shadow:0 3px 0 #1B5450,0 6px 14px rgba(27,84,80,.3);min-height:52px;padding:0 28px;font-size:1.05rem}
+
+/* ------------------------------------------------------------------ barra de arriba: salir, tablero, cámara/vehículo/reinicio */
+.mj-arriba{position:absolute;left:0;right:0;top:0;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:10px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
+.mj-arriba>*{pointer-events:auto}
+.mj-der{display:flex;gap:6px}
+.mj-tablero{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px;border-radius:18px;background:rgba(32,22,14,.78);color:#fff;
+  box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.mj-vel{display:flex;align-items:baseline;gap:3px;min-width:76px}
+.mj-vel b{font:800 1.65rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums;min-width:2.2ch;text-align:right}
+.mj-vel span{font:700 .72rem/1 var(--sans,system-ui,sans-serif);opacity:.85}
+.mj-vel[data-exceso="1"] b{color:#FFB4A6}
+.mj-limite{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fff;border:4px solid #C8102E;color:#1a1a1a}
+.mj-limite b{font:800 .9rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+.mj-puntos{display:flex;align-items:center;gap:3px;font:800 .95rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+
+/* ------------------------------------------------------------------ aviso de las reglas */
+.mj-aviso{position:absolute;left:50%;top:66px;max-width:min(92%,30rem);margin:0;padding:10px 16px;border-radius:14px;transform:translateX(-50%);
+  background:var(--mj-papel);border:2px solid var(--mj-borde);font:700 .95rem/1.3 var(--sans,system-ui,sans-serif);text-align:center;
+  box-shadow:0 6px 16px rgba(74,46,27,.2)}
+.mj-aviso[data-tipo="mal"]{border-color:#C8553D}
+.mj-aviso[data-tipo="bien"]{border-color:#2F7D4F}
+
+/* ------------------------------------------------------------------ pedales (solo en pantallas táctiles) */
+.mj-pedales{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;
+  grid-template-columns:auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
+.mj-pedal{display:grid;place-items:center;border:3px solid rgba(0,0,0,.25);color:#fff;font:800 .9rem/1.1 var(--sans,system-ui,sans-serif);
+  cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  box-shadow:0 4px 0 rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.22);transition:transform 100ms var(--mj-ease)}
+.mj-pedal[data-activo="1"]{transform:scale(.94)}
+.mj-acel{grid-column:2;grid-row:1/3;width:84px;height:132px;border-radius:22px;background:#2F7D4F}
+.mj-freno{grid-column:1;grid-row:2;width:76px;height:76px;border-radius:20px;background:#A33A2A}
+.mj-mano{grid-column:1;grid-row:1;width:64px;height:48px;justify-self:end;border-radius:14px;background:#4A2E1B;font-size:1.2rem}
+.mj-pista{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));padding:8px 14px;border-radius:999px;
+  background:rgba(32,22,14,.72);color:#fff;font:700 .85rem/1.2 var(--sans,system-ui,sans-serif);pointer-events:none}
+.mj-pista[data-fuera="1"]{opacity:0}
+.mj-teclas{display:none;position:absolute;left:12px;bottom:10px;margin:0;padding:6px 12px;border-radius:999px;background:rgba(32,22,14,.72);color:#fff;
+  font:600 .8rem/1.2 var(--sans,system-ui,sans-serif)}
+@media (hover:hover) and (pointer:fine){
+  .mj-pedales,.mj-pista{display:none}
+  .mj-teclas{display:block}
+}
+
+/* ------------------------------------------------------------------ tarjeta de inicio */
+.mj-inicio{position:absolute;left:50%;top:50%;width:min(92%,26rem);max-height:calc(100% - 24px);overflow:auto;transform:translate(-50%,-50%);
+  padding:20px 18px 16px;border-radius:22px;background:var(--mj-papel);border:2px solid var(--mj-borde);text-align:center;
+  box-shadow:0 18px 40px rgba(74,46,27,.3)}
+.mj-inicio h2{margin:0 0 6px}
+.mj-inicio p{margin:6px 0 12px;font-size:.98rem}
+.mj-elige{display:flex;gap:8px;justify-content:center;margin:0 0 14px;flex-wrap:wrap}
+.mj-opcion{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px;min-height:76px;padding:10px 12px;border-radius:16px;
+  border:2px solid var(--mj-borde);background:#fff;color:var(--cafe,#4A2E1B);font:800 .92rem/1.15 var(--sans,system-ui,sans-serif);cursor:pointer;
+  transition:transform 120ms var(--mj-ease)}
+.mj-opcion span{font-size:1.7rem}
+.mj-opcion:active{transform:scale(.97)}
+.mj-opcion[aria-checked="true"]{border-color:var(--verde-ink,#256F69);background:#E4F3E9;box-shadow:inset 0 0 0 2px var(--verde-ink,#256F69)}
+.mj-nota{font-size:.82rem!important;color:var(--muted,#7A5B45)}
+
+/* ------------------------------------------------------------------ movimiento (solo si se permite) */
+@media (prefers-reduced-motion:no-preference){
+  .mj-aviso:not([hidden]){animation:mj-entra 220ms var(--mj-ease)}
+  .mj-pista{transition:opacity 260ms var(--mj-ease)}
+  @keyframes mj-entra{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+}
+html[data-oculta] .mj *{animation-play-state:paused!important}
+
+@media (max-width:420px){
+  .mj-tablero{gap:6px;padding:4px 6px 4px 10px}
+  .mj-vel{min-width:64px}
+  .mj-vel b{font-size:1.4rem}
+  .mj-der{flex-direction:column}
+}

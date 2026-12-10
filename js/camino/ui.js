@@ -436,6 +436,7 @@ export function montarUI(contenedor, o = {}) {
       <div class="cm-herr">
         <button type="button" class="cm-btn cm-icono" data-a="mapa" aria-pressed="false" aria-label="${esc(u('Ver todo el mapa', 'See the whole map'))}" title="${esc(u('Ver todo el mapa', 'See the whole map'))}"><span aria-hidden="true">🗺️</span><span class="cm-et" aria-hidden="true">${esc(u('Todo el mapa', 'Whole map'))}</span></button>
         <button type="button" class="cm-btn cm-icono" data-a="ligero" aria-pressed="false" aria-label="${esc(u('Modo ligero', 'Light mode'))}" title="${esc(u('Modo ligero (mapa plano, gasta menos batería)', 'Light mode (flat map, uses less battery)'))}"><span aria-hidden="true">🍃</span><span class="cm-et" aria-hidden="true">${esc(u('Modo ligero', 'Light mode'))}</span></button>
+        <a class="cm-btn cm-icono" href="#/manejar" aria-label="${esc(u('Manejar un carro o una moto', 'Drive a car or a bike'))}" title="${esc(u('Manejar', 'Drive'))}"><span aria-hidden="true">🏎️</span><span class="cm-et" aria-hidden="true">${esc(u('Manejar', 'Drive'))}</span></a>
         <button type="button" class="cm-btn cm-icono" data-a="ayuda" aria-label="${esc(u('Cómo se juega', 'How to play'))}" title="${esc(u('Cómo se juega', 'How to play'))}"><span aria-hidden="true">❓</span></button>
       </div>
     </div>

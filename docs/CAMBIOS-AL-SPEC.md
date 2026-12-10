@@ -14,6 +14,7 @@
 | Voz | Opcional, apagada por defecto | **Encendida por defecto**; se apaga con 🗣. El Abuelo habla grave y pausado (voz de hombre si el dispositivo la tiene); Granma, cálida | Pedido del dueño: que el Abuelo se escuche como abuelo sabio |
 | Vocabulario por interés | El interés «personaliza vocabulario y ejemplos» | Cada capítulo suma **3 palabras propias por interés**, con su frase | Antes solo cambiaban las frases |
 | Animaciones | Confeti, aplausos, asentir | Módulo `assets/animaciones/` (ver README) | SPEC de animaciones y su revisión |
+| Manejar | No existía | **Manejar (parte A)** en `#/manejar` (botón 🏎️ en el Camino): carro deportivo o moto de pista en una ciudad de prueba con semáforos, ALTO, topes y límites de velocidad; cámara en 1.ª y 3.ª persona; puntos de buen conductor. Contrato en `docs/specs/SPEC-manejo.md` | Pedido del dueño (dic 2026). Es dibujo hecho con código, juego original y sin marcas; nadie es atropellado y los choques solo rebotan. Faltan las partes B (carreteras entre ciudades), C (carreras en pista o calle cerrada) y D (en línea, ya aprobada: apodo, sala y posición mientras se juega, sin chat libre) |
 
 ## Energía (tortillitas)
 

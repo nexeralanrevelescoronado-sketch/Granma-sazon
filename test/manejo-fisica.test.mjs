@@ -1,0 +1,359 @@
+// Manejar por México: física arcade de carro y moto (SPEC-manejo §4.1).
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { VEHICULOS, crearEstado, paso, resolverChoques, kmh } from '../js/manejo/fisica.js';
+
+const DT = 1 / 60;
+const NEUTRO = { acel: 0, freno: 0, giro: 0, mano: false };
+/** Corre `seg` segundos con la misma entrada; `cada(estado)` se llama en cada cuadro. */
+function correr(e, entrada, seg, entorno, dt = DT, cada) {
+  const n = Math.round(seg / dt);
+  for (let i = 0; i < n; i++) { paso(e, entrada, dt, entorno); if (cada) cada(e, i); }
+  return e;
+}
+const finito = (e) => ['x', 'z', 'y', 'rumbo', 'v', 'vLat', 'giroRueda', 'inclinacion', 'cabeceo', 'choque', 'rpm', 'marcha', 'odometro']
+  .every((k) => Number.isFinite(e[k]));
+const azar = (semilla) => { let s = semilla >>> 0; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+test('VEHICULOS: valores del SPEC y kmh', () => {
+  const d = VEHICULOS.deportivo, m = VEHICULOS.moto;
+  assert.deepEqual([d.vMax, d.acel, d.freno, d.vReversa, d.distanciaEjes, d.giroMax, d.agarre, d.agarreMano, d.largo, d.ancho], [58, 9, 16, 8, 2.6, 0.6, 9, 1.6, 4.4, 1.9]);
+  assert.deepEqual([m.vMax, m.acel, m.freno, m.vReversa, m.distanciaEjes, m.giroMax, m.agarre, m.largo, m.ancho], [62, 11, 14, 2, 1.4, 0.5, 12, 2.1, 0.8]);
+  assert.equal(kmh(10), 36);
+  assert.ok(Math.abs(kmh(58) - 208.8) < 1e-9);
+});
+
+test('crearEstado: campos del contrato, todos finitos, y tipo desconocido = deportivo', () => {
+  const e = crearEstado('moto', { x: 3, z: -4, rumbo: 1 });
+  assert.equal(e.tipo, 'moto'); assert.equal(e.x, 3); assert.equal(e.z, -4); assert.equal(e.rumbo, 1);
+  assert.ok(finito(e)); assert.equal(e.v, 0); assert.equal(e.marcha, 1); assert.equal(e.derrapando, false);
+  assert.equal(crearEstado('nave', {}).tipo, 'deportivo');
+  assert.ok(finito(crearEstado('deportivo')));
+});
+
+test('dirección: con rumbo 0 y acelerando, z disminuye (norte = −z) y x no cambia', () => {
+  const e = crearEstado('deportivo', { x: 5, z: 0, rumbo: 0 });
+  correr(e, { ...NEUTRO, acel: 1 }, 2);
+  assert.ok(e.v > 5); assert.ok(e.z < -5, `z=${e.z}`); assert.ok(Math.abs(e.x - 5) < 1e-6);
+});
+
+test('dirección: con rumbo π/2 mira al oeste (−x); con rumbo π, al sur (+z)', () => {
+  const o = correr(crearEstado('deportivo', { rumbo: Math.PI / 2 }), { ...NEUTRO, acel: 1 }, 1);
+  assert.ok(o.x < -2 && Math.abs(o.z) < 1e-6);
+  const s = correr(crearEstado('deportivo', { rumbo: Math.PI }), { ...NEUTRO, acel: 1 }, 1);
+  assert.ok(s.z > 2 && Math.abs(s.x) < 1e-6);
+});
+
+test('giro > 0 con velocidad positiva: el rumbo aumenta (izquierda) y el carro se va hacia −x; giro < 0, al revés', () => {
+  for (const tipo of ['deportivo', 'moto']) {
+    const e = crearEstado(tipo, { x: 0, z: 0, rumbo: 0 }); e.v = 15;
+    correr(e, { ...NEUTRO, acel: 0.4, giro: 1 }, 1.5);
+    assert.ok(e.rumbo > 0.3, `${tipo} rumbo=${e.rumbo}`); assert.ok(e.x < -1, `${tipo} x=${e.x}`);
+    const d = crearEstado(tipo, { rumbo: 0 }); d.v = 15;
+    correr(d, { ...NEUTRO, acel: 0.4, giro: -1 }, 1.5);
+    assert.ok(d.rumbo < -0.3); assert.ok(d.x > 1);
+  }
+});
+
+test('sin velocidad no gira aunque se mueva el volante', () => {
+  const e = crearEstado('deportivo');
+  correr(e, { ...NEUTRO, giro: 1 }, 2);
+  assert.equal(e.rumbo, 0); assert.ok(e.giroRueda > 0.1); // la rueda sí se mueve (se ve), el carro no
+});
+
+test('el giro máximo de la rueda baja con la velocidad (estable rápido, ágil lento)', () => {
+  const lento = crearEstado('deportivo'); lento.v = 8;
+  const rapido = crearEstado('deportivo'); rapido.v = 50;
+  correr(lento, { ...NEUTRO, acel: 0.3, giro: 1 }, 0.5); correr(rapido, { ...NEUTRO, acel: 1, giro: 1 }, 0.5);
+  assert.ok(lento.giroRueda > rapido.giroRueda * 4, `${lento.giroRueda} vs ${rapido.giroRueda}`);
+});
+
+test('vMax se respeta (y casi se alcanza) en carro y moto; la aceleración baja cerca de vMax', () => {
+  for (const tipo of ['deportivo', 'moto']) {
+    const P = VEHICULOS[tipo], e = crearEstado(tipo); let tope = 0, v10 = 0, v5 = 0;
+    correr(e, { ...NEUTRO, acel: 1 }, 60, undefined, DT, (s, i) => { tope = Math.max(tope, s.v); if (i === 299) v5 = s.v; if (i === 599) v10 = s.v; });
+    assert.ok(tope <= P.vMax + 1e-9, `${tipo} tope=${tope}`);
+    assert.ok(e.v > P.vMax * 0.93, `${tipo} v=${e.v}`);
+    // los primeros 5 s ganan mucho más velocidad que de 5 a 10 s
+    assert.ok(v5 > (v10 - v5) * 2, `${tipo} v5=${v5} v10=${v10}`);
+  }
+});
+
+test('con dt grande (hasta el recorte) tampoco se pasa de vMax', () => {
+  const e = crearEstado('moto');
+  for (let i = 0; i < 400; i++) paso(e, { ...NEUTRO, acel: 1 }, 0.25);
+  assert.ok(e.v <= VEHICULOS.moto.vMax + 1e-9); assert.ok(e.v > 50);
+});
+
+test('soltar el acelerador frena poco a poco (rozamiento y aire) sin cruzar al reverso', () => {
+  const e = crearEstado('deportivo'); e.v = 20;
+  let antes = e.v, minimo = 99;
+  correr(e, NEUTRO, 60, undefined, DT, (s) => { assert.ok(s.v <= antes + 1e-9); antes = s.v; minimo = Math.min(minimo, s.v); });
+  assert.ok(e.v >= 0 && e.v < 1);
+});
+
+test('freno: baja la velocidad fuerte (≈16 m/s²) y para sin irse de golpe en reversa', () => {
+  const e = crearEstado('deportivo'); e.v = 30;
+  correr(e, { ...NEUTRO, freno: 1 }, 1);
+  assert.ok(e.v < 30 - 12 && e.v > 30 - 20, `v=${e.v}`);
+  correr(e, { ...NEUTRO, freno: 1 }, 0.5);
+  assert.ok(e.v > -3, `v=${e.v}`); // acaba de parar; la reversa arranca suave
+});
+
+test('reversa: frenar casi parado y sin acelerar da marcha atrás hasta vReversa; moto casi no', () => {
+  const e = crearEstado('deportivo');
+  correr(e, { ...NEUTRO, freno: 1 }, 5);
+  assert.ok(e.v < -7 && e.v >= -VEHICULOS.deportivo.vReversa - 1e-9, `v=${e.v}`);
+  assert.ok(e.z > 10, 'va hacia atrás (al sur con rumbo 0)');
+  const m = crearEstado('moto'); correr(m, { ...NEUTRO, freno: 1 }, 5);
+  assert.ok(m.v < -1.5 && m.v >= -2 - 1e-9);
+  // con el acelerador presionado, el freno NO mete reversa
+  const k = crearEstado('deportivo'); correr(k, { ...NEUTRO, acel: 1, freno: 1 }, 2);
+  assert.ok(k.v >= -0.5);
+});
+
+test('acelerar mientras va en reversa primero frena la reversa y luego avanza', () => {
+  const e = crearEstado('deportivo'); e.v = -6;
+  correr(e, { ...NEUTRO, acel: 1 }, 0.6);
+  assert.ok(e.v > 0, `v=${e.v}`);
+});
+
+test('en reversa el volante invierte el efecto (como un carro de verdad)', () => {
+  const e = crearEstado('deportivo'); e.v = -5;
+  correr(e, { ...NEUTRO, freno: 1, giro: 1 }, 1);
+  assert.ok(e.rumbo < 0);
+});
+
+test('derrape: el freno de mano en una curva rápida hace crecer vLat y se marca derrapando; sin mano casi no hay deslizamiento', () => {
+  const con = crearEstado('deportivo'); con.v = 35; const sin = crearEstado('deportivo'); sin.v = 35;
+  let maxCon = 0, maxSin = 0, derr = false;
+  correr(con, { ...NEUTRO, acel: 0.6, giro: 0.8, mano: true }, 1.5, undefined, DT, (s) => { maxCon = Math.max(maxCon, Math.abs(s.vLat)); derr ||= s.derrapando; });
+  correr(sin, { ...NEUTRO, acel: 0.6, giro: 0.8 }, 1.5, undefined, DT, (s) => { maxSin = Math.max(maxSin, Math.abs(s.vLat)); });
+  assert.ok(maxCon > 3, `con mano vLat=${maxCon}`); assert.ok(derr);
+  assert.ok(maxCon > maxSin * 2.5, `${maxCon} vs ${maxSin}`);
+  assert.ok(Number.isFinite(con.v) && con.v > 0);
+});
+
+test('derrape: en una curva a la izquierda con mano, el carro se desliza hacia afuera (vLat < 0 = hacia su derecha)', () => {
+  const e = crearEstado('deportivo'); e.v = 35;
+  correr(e, { ...NEUTRO, acel: 0.6, giro: 1, mano: true }, 1);
+  assert.ok(e.vLat < -3, `vLat=${e.vLat}`);
+});
+
+test('derrape: se sostiene con acelerador y volante tras soltar la mano; sin acelerar se acaba rápido', () => {
+  const armar = () => { const e = crearEstado('deportivo'); e.v = 38; correr(e, { ...NEUTRO, acel: 0.8, giro: 0.9, mano: true }, 1.2); return e; };
+  const a = armar(), b = armar();
+  assert.ok(a.derrapando && b.derrapando);
+  correr(a, { ...NEUTRO, acel: 1, giro: 0.7 }, 0.6);   // sostiene
+  correr(b, { ...NEUTRO, acel: 0, giro: 0 }, 0.6);     // suelta todo
+  assert.ok(a.derrapando, `sostenido vLat=${a.vLat}`);
+  assert.ok(Math.abs(b.vLat) < Math.abs(a.vLat) * 0.5, `${b.vLat} vs ${a.vLat}`);
+});
+
+test('moto: el freno de mano no la derrapa, solo frena', () => {
+  const m = crearEstado('moto'); m.v = 30;
+  let maxLat = 0;
+  correr(m, { ...NEUTRO, giro: 0.5, mano: true }, 1.2, undefined, DT, (s) => { maxLat = Math.max(maxLat, Math.abs(s.vLat)); assert.equal(s.derrapando, false); });
+  assert.ok(maxLat < 3); assert.ok(m.v < 30 - 6);
+});
+
+test('moto: se ladea en las curvas (a la izquierda con giro > 0), tope ≈ 45°, y el carro no se ladea', () => {
+  const m = crearEstado('moto'); m.v = 40; let maxI = 0;
+  correr(m, { ...NEUTRO, acel: 1, giro: 1 }, 2, undefined, DT, (s) => { maxI = Math.max(maxI, Math.abs(s.inclinacion)); });
+  assert.ok(m.inclinacion > 0.3, `incl=${m.inclinacion}`); assert.ok(maxI <= 0.785 + 1e-9);
+  const d = crearEstado('moto'); d.v = 40; correr(d, { ...NEUTRO, acel: 1, giro: -1 }, 2);
+  assert.ok(d.inclinacion < -0.3);
+  const c = crearEstado('deportivo'); c.v = 40; correr(c, { ...NEUTRO, acel: 1, giro: 1 }, 2);
+  assert.equal(c.inclinacion, 0);
+  const recta = crearEstado('moto'); correr(recta, { ...NEUTRO, acel: 1 }, 3);
+  assert.ok(Math.abs(recta.inclinacion) < 1e-6);
+});
+
+test('cabeceo: se agacha al frenar (< 0) y sube al acelerar (> 0)', () => {
+  const f = crearEstado('deportivo'); f.v = 30; correr(f, { ...NEUTRO, freno: 1 }, 0.5);
+  assert.ok(f.cabeceo < -0.02, `frenando ${f.cabeceo}`);
+  const a = crearEstado('deportivo'); correr(a, { ...NEUTRO, acel: 1 }, 0.5);
+  assert.ok(a.cabeceo > 0.01, `acelerando ${a.cabeceo}`);
+  const r = crearEstado('deportivo'); r.v = 20; correr(r, NEUTRO, 0.1); correr(r, NEUTRO, 0.1);
+  assert.ok(Math.abs(r.cabeceo) < 0.05);
+});
+
+test('rpm y marcha: 6 marchas, rpm en 0..1, suben dentro de la marcha y caen al subir de marcha', () => {
+  const e = crearEstado('deportivo'); const rpm = [], marchas = [];
+  correr(e, { ...NEUTRO, acel: 1 }, 30, undefined, DT, (s) => { rpm.push(s.rpm); marchas.push(s.marcha); });
+  assert.ok(rpm.every((r) => r >= 0 && r <= 1));
+  assert.equal(Math.min(...marchas), 1); assert.equal(Math.max(...marchas), 6);
+  for (let i = 1; i < marchas.length; i++) assert.ok(marchas[i] >= marchas[i - 1], 'acelerando nunca baja de marcha');
+  // en cada cambio las rpm bajan al menos 0,15 en medio segundo
+  let cambios = 0, caidas = 0;
+  for (let i = 1; i < marchas.length; i++) if (marchas[i] > marchas[i - 1]) {
+    cambios++;
+    const pico = Math.max(...rpm.slice(Math.max(0, i - 10), i)), valle = Math.min(...rpm.slice(i, i + 30));
+    if (pico - valle > 0.15) caidas++;
+  }
+  assert.equal(cambios, 5); assert.equal(caidas, 5);
+  // parado en vacío: rpm bajas; al acelerar suben
+  const q = crearEstado('deportivo'); correr(q, NEUTRO, 1); assert.ok(q.rpm < 0.3);
+  correr(q, { ...NEUTRO, acel: 1 }, 0.7); assert.ok(q.rpm > 0.4);
+});
+
+test('choque contra una caja delgada con dt grande: nunca la atraviesa y rebota con velocidad menor', () => {
+  const caja = { x0: -10, z0: -60, x1: 10, z1: -59.8 };
+  for (const dt of [1 / 60, 0.05, 0.25, 5]) {
+    const e = crearEstado('deportivo', { x: 0, z: 0, rumbo: 0 }); e.v = 55;
+    let golpe = null, vAntes = 0, vMinZ = 0;
+    for (let i = 0; i < 400 && !golpe; i++) {
+      vAntes = e.v; paso(e, { ...NEUTRO, acel: 1 }, dt, { cajas: [caja] });
+      assert.ok(e.z - 1.1 > caja.z1 - 1e-6 || e.z > caja.z1, `dt=${dt} z=${e.z}`);
+      if (e.choque > 0) golpe = { v: e.v, choque: e.choque };
+    }
+    assert.ok(golpe, `dt=${dt} no hubo choque`);
+    assert.ok(golpe.v < 0, `dt=${dt} rebota (v=${golpe.v})`);
+    assert.ok(Math.abs(golpe.v) < 0.5 * vAntes, `dt=${dt} rebote suave v=${golpe.v} antes=${vAntes}`);
+    assert.ok(golpe.choque > 0.5 && golpe.choque <= 1);
+    // sigue sin atravesar durante un buen rato más empujándola
+    for (let i = 0; i < 400; i++) { paso(e, { ...NEUTRO, acel: 1 }, dt, { cajas: [caja] }); assert.ok(e.z > caja.z1); vMinZ = Math.min(vMinZ, e.v); }
+  }
+});
+
+test('el rebote es ≈ 0,3 de lo que iba contra la pared (menos lo que se pierde al golpear)', () => {
+  const e = crearEstado('deportivo', { z: 0 }); e.v = 20;
+  const caja = { x0: -5, z0: -30, x1: 5, z1: -20 };
+  let rebote = 0;
+  for (let i = 0; i < 200 && rebote === 0; i++) { paso(e, NEUTRO, DT, { cajas: [caja] }); if (e.choque > 0) rebote = e.v; }
+  assert.ok(rebote < -2.5 && rebote > -7, `rebote=${rebote}`);
+});
+
+test('el choque se apaga en ≈ 0,4 s', () => {
+  const e = crearEstado('deportivo'); e.v = 40;
+  const caja = { x0: -5, z0: -30, x1: 5, z1: -20 };
+  let i = 0; while (e.choque === 0 && i++ < 600) paso(e, NEUTRO, DT, { cajas: [caja] });
+  assert.ok(e.choque > 0.5);
+  const alejar = { x0: 1e5, z0: 1e5, x1: 1e5 + 1, z1: 1e5 + 1 };
+  e.v = 0; correr(e, NEUTRO, 0.2, { cajas: [alejar] }); assert.ok(e.choque > 0 && e.choque < 0.6);
+  correr(e, NEUTRO, 0.25, { cajas: [alejar] }); assert.equal(e.choque, 0);
+});
+
+test('raspar la pared frena: pegado a un muro, el carro pierde bastante más velocidad que libre', () => {
+  const muro = { x0: -20, z0: -2000, x1: -4, z1: 2000 };   // el muro queda a la izquierda
+  const libre = crearEstado('deportivo', { x: 0, z: 0 }); const raspa = crearEstado('deportivo', { x: -2, z: 0 });
+  libre.v = 30; raspa.v = 30;
+  // la entrada a la izquierda lo empuja contra el muro todo el tiempo
+  correr(libre, { ...NEUTRO, acel: 0.5, giro: 0.15 }, 3, { cajas: [] });
+  correr(raspa, { ...NEUTRO, acel: 0.5, giro: 0.15 }, 3, { cajas: [muro] });
+  assert.ok(raspa.x > muro.x1 + 0.9, `x=${raspa.x}`);
+  assert.ok(raspa.v < libre.v - 4, `raspa ${raspa.v} libre ${libre.v}`);
+  assert.ok(raspa.v > 0, 'raspar no lo manda para atrás');
+});
+
+test('limites: la orilla del mundo es una pared (no sale por ningún lado y rebota)', () => {
+  const lim = { x0: -50, z0: -50, x1: 50, z1: 50 };
+  for (const rumbo of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
+    const e = crearEstado('deportivo', { x: 0, z: 0, rumbo });
+    let toco = false, vRebote = 0;
+    correr(e, { ...NEUTRO, acel: 1 }, 12, { limites: lim }, 0.1, (s) => {
+      assert.ok(s.x >= lim.x0 && s.x <= lim.x1 && s.z >= lim.z0 && s.z <= lim.z1, `rumbo ${rumbo}: (${s.x}, ${s.z})`);
+      if (s.choque > 0 && !toco) { toco = true; vRebote = s.v; }
+    });
+    assert.ok(toco, `rumbo ${rumbo} no tocó la orilla`);
+    assert.ok(vRebote < 5, `rumbo ${rumbo} rebote ${vRebote}`);
+  }
+  // un límite roto no hace nada raro
+  const e = crearEstado('deportivo'); correr(e, { ...NEUTRO, acel: 1 }, 1, { limites: { x0: NaN, z0: 0, x1: 1, z1: 1 } }); assert.ok(finito(e));
+});
+
+test('topes: a más de 25 km/h brincan y quitan velocidad; despacio, nada', () => {
+  const tope = { x0: -5, z0: -60, x1: 5, z1: -58.5 };
+  const probar = (v0, con) => {
+    const e = crearEstado('deportivo', { x: 0, z: 0 }); e.v = v0; let maxCab = 0, maxY = 0;
+    correr(e, NEUTRO, 4, con ? { topes: [tope] } : {}, DT, (s) => { maxCab = Math.max(maxCab, s.cabeceo); maxY = Math.max(maxY, s.y); });
+    return { v: e.v, z: e.z, maxCab, maxY };
+  };
+  const rapidoCon = probar(25, true), rapidoSin = probar(25, false);
+  assert.ok(rapidoCon.z < -60, 'sí pasó el tope');
+  assert.ok(rapidoCon.v < rapidoSin.v - 1.5, `${rapidoCon.v} vs ${rapidoSin.v}`);
+  assert.ok(rapidoCon.maxCab > rapidoSin.maxCab + 0.05, `${rapidoCon.maxCab} vs ${rapidoSin.maxCab}`);
+  assert.ok(rapidoCon.maxY > 0.05);
+  const lentoCon = probar(5, true), lentoSin = probar(5, false);
+  assert.ok(Math.abs(lentoCon.v - lentoSin.v) < 1e-9); assert.equal(lentoCon.maxY, 0);
+  assert.ok(lentoCon.z < -15 && lentoCon.maxCab < 0.02 + lentoSin.maxCab);
+  // y vuelve a caer: y termina en 0
+  const e = crearEstado('deportivo'); e.v = 25; correr(e, NEUTRO, 4, { topes: [tope] }); assert.equal(e.y, 0);
+});
+
+test('un tope solo pega una vez por pasada, aunque sea ancho', () => {
+  const tope = { x0: -5, z0: -40, x1: 5, z1: -10 };
+  const e = crearEstado('deportivo', { z: 0 }); e.v = 25; let ncambios = 0, previo = e.v;
+  correr(e, NEUTRO, 2, { topes: [tope] }, DT, (s) => { if (s.v < previo - 1.2) ncambios++; previo = s.v; });
+  assert.equal(ncambios, 1);
+});
+
+test('resolverChoques: saca el vehículo de una caja, devuelve true si chocó y false si no', () => {
+  const caja = { x0: -2, z0: -2, x1: 2, z1: 2 };
+  const dentro = crearEstado('deportivo', { x: 0.5, z: 0.2 }); dentro.v = 10;
+  assert.equal(resolverChoques(dentro, [caja]), true);
+  const lejos = (e) => Math.max(Math.abs(e.x) - 2, Math.abs(e.z) - 2);
+  assert.ok(lejos(dentro) >= 0.9, `queda a ${lejos(dentro)}`);
+  const libre = crearEstado('deportivo', { x: 20, z: 20 });
+  assert.equal(resolverChoques(libre, [caja]), false);
+  assert.equal(resolverChoques(libre, []), false);
+  assert.equal(resolverChoques(libre, undefined), false);
+  assert.equal(resolverChoques(libre, [{ x0: NaN, z0: 0, x1: 1, z1: 1 }, null]), false);
+  // choque de lado: pegado a la pared izquierda de la caja
+  const lado = crearEstado('deportivo', { x: 3, z: 0, rumbo: 0 }); lado.v = 0;
+  assert.equal(resolverChoques(lado, [caja]), true); assert.ok(lado.x >= 2 + 0.9);
+  assert.equal(resolverChoques(crearEstado('moto', { x: 2.5, z: 0 }), [caja]), true);
+});
+
+test('robustez: entrada, dt y entorno con NaN/undefined/basura nunca dejan NaN', () => {
+  const basura = [undefined, null, NaN, Infinity, -Infinity, 'x', {}, [], () => 0, -5, 99];
+  for (const tipo of ['deportivo', 'moto']) {
+    const e = crearEstado(tipo, { x: 1, z: 1 });
+    for (const a of basura) for (const dt of basura) {
+      paso(e, { acel: a, freno: a, giro: a, mano: a }, dt, { cajas: [a, { x0: a, z0: a, x1: a, z1: a }], limites: a, topes: [a] });
+      assert.ok(finito(e), `${tipo} a=${String(a)} dt=${String(dt)}`);
+    }
+    for (const entrada of [undefined, null, 5, 'texto', [], {}]) { paso(e, entrada, 0.02, null); assert.ok(finito(e)); }
+    paso(e, { acel: 1 }, 0.02, 7); assert.ok(finito(e));
+  }
+  // un estado ya corrupto se recupera
+  const mal = crearEstado('deportivo'); mal.x = NaN; mal.v = undefined; mal.rumbo = Infinity; mal.rpm = NaN; mal.marcha = NaN; mal.cabeceo = NaN; mal._g = NaN;
+  paso(mal, { acel: 1 }, 0.02); assert.ok(finito(mal));
+  assert.equal(paso(null, {}, 0.02), null);
+});
+
+test('dt = 0 o negativo no mueve nada; es determinista; dt largo se recorta', () => {
+  const e = crearEstado('deportivo'); e.v = 20;
+  const copia = JSON.stringify(e);
+  paso(e, { acel: 1 }, 0); paso(e, { acel: 1 }, -1); paso(e, { acel: 1 }, NaN);
+  assert.equal(JSON.stringify(e), copia);
+  const a = crearEstado('moto'), b = crearEstado('moto');
+  correr(a, { ...NEUTRO, acel: 1, giro: 0.3 }, 3); correr(b, { ...NEUTRO, acel: 1, giro: 0.3 }, 3);
+  assert.equal(JSON.stringify(a), JSON.stringify(b));
+  const largo = crearEstado('deportivo'), tope = crearEstado('deportivo');
+  paso(largo, { acel: 1 }, 100); paso(tope, { acel: 1 }, 0.25);
+  assert.equal(JSON.stringify(largo), JSON.stringify(tope));
+});
+
+test('el odómetro cuenta metros y es parecido al recorrido real', () => {
+  const e = crearEstado('deportivo');
+  correr(e, { ...NEUTRO, acel: 1 }, 5);
+  assert.ok(Math.abs(e.odometro - Math.abs(e.z)) < 0.5, `${e.odometro} vs ${e.z}`);
+});
+
+test('prueba de estrés con semilla: entradas y dt al azar entre cajas; nunca NaN y el centro nunca queda dentro de una caja', () => {
+  const cajas = [{ x0: -8, z0: -40, x1: 8, z1: -39 }, { x0: 20, z0: -30, x1: 21, z1: 30 }, { x0: -30, z0: -10, x1: -29.5, z1: 10 }, { x0: -5, z0: 25, x1: 5, z1: 40 }];
+  const limites = { x0: -60, z0: -60, x1: 60, z1: 60 };
+  for (const tipo of ['deportivo', 'moto']) for (let s = 1; s <= 6; s++) {
+    const r = azar(s * 977), e = crearEstado(tipo, { x: 0, z: 0, rumbo: r() * 6 });
+    let a = 1, f = 0, g = 0, m = false;
+    for (let i = 0; i < 3000; i++) {
+      if (i % 20 === 0) { a = r() < 0.7 ? 1 : 0; f = r() < 0.2 ? 1 : 0; g = r() * 2 - 1; m = r() < 0.15; }
+      const dt = r() < 0.1 ? r() * 0.4 : DT;
+      paso(e, { acel: a, freno: f, giro: g, mano: m }, dt, { cajas, limites });
+      assert.ok(finito(e), `${tipo}/${s}/${i}`);
+      assert.ok(e.x >= limites.x0 && e.x <= limites.x1 && e.z >= limites.z0 && e.z <= limites.z1);
+      for (const c of cajas) assert.ok(!(e.x > c.x0 && e.x < c.x1 && e.z > c.z0 && e.z < c.z1), `${tipo}/${s}/${i} dentro de caja en (${e.x}, ${e.z})`);
+      assert.ok(Math.abs(e.v) <= VEHICULOS[tipo].vMax + 1e-9);
+    }
+  }
+});

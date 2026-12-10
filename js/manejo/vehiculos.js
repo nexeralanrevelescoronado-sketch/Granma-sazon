@@ -1,4 +1,4 @@
-// Vehículos de «Manejar por México» (SPEC-manejo §4.4): un carro deportivo y una moto de pista, ORIGINALES (nada de marcas, logotipos ni
+// Vehículos de «Manejar por México» (SPEC-manejo §4.4): un carro deportivo y una moto de pista (y, para el tránsito de la carretera, un sedán y una camioneta), ORIGINALES (nada de marcas, logotipos ni
 // formas copiadas de un carro o una moto de verdad), armados con primitivas y color por vértice con sombreado plano.
 //
 // Lógica PURA (sin DOM ni WebGL). Los modelos miran a −z, el origen está en el suelo al centro (1 unidad = 1 metro, +y arriba, +x a la
@@ -263,13 +263,116 @@ function moto(base) {
   return { malla: b.malla(), piloto: unir([p.malla(), cascoM]), ojo: [0, 1.42, -0.12], largo: 2.1, ancho: 0.8, alto: 1.56 };
 }
 
-// ------------------------------------------------------------------------------------------------ API
-const COLORES = { deportivo: '#e4572e', moto: '#1f7aa8' };
+// ------------------------------------------------------------------------------------------------ autos del tránsito (carretera, parte B)
+/** Sedán de cuatro puertas ≈ 4,5 × 1,8 × 1,45: cofre, cabina con vidrios, defensas, faros, calaveras, espejos e interior. Sin marcas. */
+function sedan(base) {
+  const b = new Cons();
+  const oscuro = H('#1a1c20'), vidrio = H('#1d2b3a'), techoC = oscurecer(base, 0.05), gris = H('#2b2d33'), cromo = H('#aeb4bc');
+  // Casco: cofre largo, cintura recta y cajuela corta.
+  const casco = [
+    { z: -2.25, wb: 0.72, wt: 0.68, yb: 0.4, yt: 0.64 },
+    { z: -2.1, wb: 0.87, wt: 0.83, yb: 0.3, yt: 0.7 },
+    { z: -1.2, wb: 0.9, wt: 0.86, yb: 0.28, yt: 0.8 },
+    { z: -0.65, wb: 0.9, wt: 0.87, yb: 0.28, yt: 0.85 },
+    { z: 1.5, wb: 0.9, wt: 0.87, yb: 0.28, yt: 0.88 },
+    { z: 2.1, wb: 0.88, wt: 0.82, yb: 0.3, yt: 0.84 },
+    { z: 2.25, wb: 0.8, wt: 0.74, yb: 0.38, yt: 0.78 },
+  ];
+  b.loft(casco, base);
+  // Cabina: parabrisas inclinado, techo y vidrio trasero que baja a la cajuela.
+  const cabina = [
+    { z: -0.65, wb: 0.8, wt: 0.76, yb: 0.85, yt: 0.87 },
+    { z: 0.0, wb: 0.78, wt: 0.64, yb: 0.85, yt: 1.43 },
+    { z: 0.95, wb: 0.78, wt: 0.64, yb: 0.85, yt: 1.43 },
+    { z: 1.65, wb: 0.8, wt: 0.72, yb: 0.85, yt: 0.89 },
+  ];
+  b.loft(cabina, techoC);
+  const cristal = (z0, z1) => { const A = seccionEn(cabina, z0), B = seccionEn(cabina, z1); b.poli([[-(A.wt - 0.06), A.yt + 0.012, z0], [A.wt - 0.06, A.yt + 0.012, z0], [B.wt - 0.06, B.yt + 0.012, z1], [-(B.wt - 0.06), B.yt + 0.012, z1]], [0, 1, 0], vidrio); };
+  cristal(-0.58, -0.05); cristal(1.02, 1.6);
+  for (const s of [-1, 1]) {
+    for (const [z0, z1] of [[-0.28, 0.46], [0.56, 1.28]]) { // ventanillas de las puertas delanteras y traseras (el pilar queda entre las dos)
+      b.poli([costado(cabina, s, z0, 0.12), costado(cabina, s, z1, 0.12), costado(cabina, s, z1, 0.88), costado(cabina, s, z0, 0.88)], [s, 0, 0], vidrio);
+    }
+    // faros, calaveras, defensas y espejos
+    b.caja(s * 0.36, 0.5, -2.2, s * 0.8, 0.62, -2.04, H('#fff4c8'));
+    b.caja(s * 0.4, 0.52, 2.2, s * 0.82, 0.66, 2.28, H('#d62a1c'));
+    b.caja(s * 0.84, 0.9, -0.5, s * 0.94, 1.0, -0.3, techoC);
+    // huecos oscuros detrás de cada rueda (los arcos) y manijas de las puertas
+    for (const z of [-1.35, 1.35]) b.poli([[s * 0.905, 0.2, z - 0.4], [s * 0.905, 0.2, z + 0.4], [s * 0.905, 0.62, z + 0.4], [s * 0.905, 0.62, z - 0.4]], [s, 0, 0], oscuro);
+    for (const z of [0.3, 1.0]) b.caja(s * 0.9, 0.7, z - 0.1, s * 0.93, 0.74, z + 0.1, cromo);
+  }
+  b.caja(-0.34, 0.42, -2.26, 0.34, 0.56, -2.1, oscuro);                  // parrilla
+  b.caja(-0.88, 0.26, -2.28, 0.88, 0.4, -2.04, cromo);                   // defensa delantera
+  b.caja(-0.88, 0.26, 2.04, 0.88, 0.4, 2.28, cromo);                     // defensa trasera
+  // Interior: tablero, asientos, banca y volante (vista de primera persona).
+  b.caja(-0.8, 0.62, -0.62, 0.8, 0.84, -0.34, gris);
+  for (const s of [-1, 1]) {
+    b.caja(s * 0.4 - 0.28, 0.32, 0.0, s * 0.4 + 0.28, 0.46, 0.55, gris);
+    b.caja(s * 0.4 - 0.28, 0.46, 0.5, s * 0.4 + 0.28, 1.0, 0.62, gris);
+  }
+  b.caja(-0.76, 0.34, 0.95, 0.76, 0.48, 1.4, gris);                       // banca trasera
+  b.caja(-0.76, 0.48, 1.36, 0.76, 0.98, 1.5, gris);
+  const volante = transformar(toro(0.17, 0.022, 6, 14, H('#15161a')), m4.componer({ t: [-0.4, 0.86, -0.2], rx: 1.1 }));
+  return { malla: unir([b.malla(), volante]), ojo: [-0.4, 1.12, 0.22], largo: 4.5, ancho: 1.8, alto: 1.45 };
+}
 
-/** Malla de un vehículo: tipo 'deportivo' | 'moto' (cualquier otro se toma como deportivo). `color` (hex o [r,g,b]) pinta la carrocería. */
+/** Camioneta (pick-up) ≈ 5,2 × 1,9 × 1,8: cabina alta con vidrios, caja de carga abierta con su compuerta, defensas grandes, faros y calaveras. Sin marcas. */
+function camioneta(base) {
+  const b = new Cons();
+  const oscuro = H('#1a1c20'), vidrio = H('#1d2b3a'), techoC = oscurecer(base, 0.05), gris = H('#2b2d33'), cromo = H('#aeb4bc'), caja = H('#3b3d42');
+  // Parte delantera: cofre alto y cabina; atrás, el costado de la caja.
+  const frente = [
+    { z: -2.6, wb: 0.8, wt: 0.78, yb: 0.52, yt: 0.92 },
+    { z: -2.45, wb: 0.94, wt: 0.92, yb: 0.4, yt: 1.0 },
+    { z: -1.3, wb: 0.95, wt: 0.93, yb: 0.4, yt: 1.08 },
+    { z: 0.6, wb: 0.95, wt: 0.93, yb: 0.4, yt: 1.1 },
+  ];
+  b.loft(frente, base);
+  const lado = [{ z: 0.6, wb: 0.95, wt: 0.93, yb: 0.4, yt: 0.92 }, { z: 2.5, wb: 0.95, wt: 0.93, yb: 0.42, yt: 0.92 }];
+  b.loft(lado, base);
+  b.poli([[-0.84, 0.935, 0.72], [0.84, 0.935, 0.72], [0.84, 0.935, 2.46], [-0.84, 0.935, 2.46]], [0, 1, 0], caja);   // piso de la caja
+  for (const s of [-1, 1]) b.caja(s * 0.95, 0.92, 0.7, s * 0.85, 1.26, 2.58, base); // paredes de la caja
+  b.caja(-0.95, 0.5, 2.46, 0.95, 1.26, 2.58, techoC);                     // compuerta
+  b.caja(-0.95, 0.92, 0.6, 0.95, 1.34, 0.72, base);                      // pared contra la cabina
+  // Cabina alta con vidrios.
+  const cabina = [
+    { z: -1.05, wb: 0.87, wt: 0.85, yb: 1.08, yt: 1.12 },
+    { z: -0.4, wb: 0.86, wt: 0.78, yb: 1.08, yt: 1.8 },
+    { z: 0.38, wb: 0.86, wt: 0.78, yb: 1.08, yt: 1.8 },
+    { z: 0.56, wb: 0.87, wt: 0.82, yb: 1.08, yt: 1.74 },
+  ];
+  b.loft(cabina, techoC);
+  const A = seccionEn(cabina, -0.95), B = seccionEn(cabina, -0.45);
+  b.poli([[-(A.wt - 0.07), A.yt + 0.012, -0.95], [A.wt - 0.07, A.yt + 0.012, -0.95], [B.wt - 0.07, B.yt + 0.012, -0.45], [-(B.wt - 0.07), B.yt + 0.012, -0.45]], [0, 1, 0], vidrio); // parabrisas
+  b.poli([[-0.6, 1.26, 0.572], [0.6, 1.26, 0.572], [0.6, 1.68, 0.572], [-0.6, 1.68, 0.572]], [0, 0, 1], vidrio);                                                              // vidrio trasero
+  for (const s of [-1, 1]) {
+    b.poli([costado(cabina, s, -0.3, 0.12), costado(cabina, s, 0.32, 0.12), costado(cabina, s, 0.32, 0.88), costado(cabina, s, -0.3, 0.88)], [s, 0, 0], vidrio);
+    b.caja(s * 0.95, 1.38, -0.9, s * 0.98, 1.52, -0.68, techoC);                     // espejo
+    b.caja(s * 0.42, 0.62, -2.6, s * 0.86, 0.76, -2.4, H('#fff4c8'));                                  // faro
+    b.caja(s * 0.78, 0.64, 2.56, s * 0.94, 0.9, 2.6, H('#d62a1c'));                                     // calavera
+    for (const z of [-1.55, 1.65]) b.poli([[s * 0.955, 0.2, z - 0.48], [s * 0.955, 0.2, z + 0.48], [s * 0.955, 0.8, z + 0.48], [s * 0.955, 0.8, z - 0.48]], [s, 0, 0], oscuro); // arcos
+    b.caja(s * 0.95, 0.9, -0.1, s * 0.975, 0.96, 0.3, cromo);                               // manija
+  }
+  b.caja(-0.4, 0.58, -2.62, 0.4, 0.84, -2.42, oscuro);                   // parrilla
+  b.caja(-0.97, 0.3, -2.62, 0.97, 0.5, -2.4, cromo);                      // defensa delantera
+  b.caja(-0.97, 0.3, 2.46, 0.97, 0.5, 2.62, cromo);                      // defensa trasera
+  // Interior (primera persona): tablero, asientos y volante.
+  b.caja(-0.82, 1.08, -0.8, 0.82, 1.3, -0.5, gris);
+  for (const s of [-1, 1]) {
+    b.caja(s * 0.4 - 0.3, 0.82, -0.2, s * 0.4 + 0.3, 0.98, 0.34, gris);
+    b.caja(s * 0.4 - 0.3, 0.98, 0.26, s * 0.4 + 0.3, 1.58, 0.4, gris);
+  }
+  const volante = transformar(toro(0.19, 0.024, 6, 14, H('#15161a')), m4.componer({ t: [-0.4, 1.3, -0.42], rx: 1.1 }));
+  return { malla: unir([b.malla(), volante]), ojo: [-0.4, 1.5, -0.1], largo: 5.2, ancho: 1.9, alto: 1.8 };
+}
+
+// ------------------------------------------------------------------------------------------------ API
+const COLORES = { deportivo: '#e4572e', moto: '#1f7aa8', sedan: '#2f6db5', camioneta: '#b04a2f' };
+
+/** Malla de un vehículo: tipo 'deportivo' | 'moto' | 'sedan' | 'camioneta' (cualquier otro se toma como deportivo). `color` (hex o [r,g,b]) pinta la carrocería. */
 export function mallaVehiculo(tipo, { color: col } = {}) {
   const esMoto = tipo === 'moto';
-  const elegido = col === undefined || col === null ? COLORES[esMoto ? 'moto' : 'deportivo'] : col;
+  const elegido = col === undefined || col === null ? COLORES[tipo === 'moto' || tipo === 'sedan' || tipo === 'camioneta' ? tipo : 'deportivo'] : col;
   const base = color.mezclar(elegido, elegido, 0); // hex o [r,g,b] → [r,g,b] (si no sirve, gris)
   if (esMoto) {
     const m = moto(base);
@@ -277,6 +380,28 @@ export function mallaVehiculo(tipo, { color: col } = {}) {
       cuerpo: m.malla, rueda: construirRueda(0.32, 0.16, 0.21),
       ruedas: [{ x: 0, y: 0.32, z: -0.7, delantera: true, lado: 1 }, { x: 0, y: 0.32, z: 0.7, delantera: false, lado: 1 }],
       piloto: m.piloto, ojo: m.ojo, largo: m.largo, ancho: m.ancho, alto: m.alto,
+    };
+  }
+  if (tipo === 'sedan') {
+    const q = sedan(base);
+    return {
+      cuerpo: q.malla, rueda: construirRueda(0.32, 0.22, 0.2),
+      ruedas: [
+        { x: -0.79, y: 0.32, z: -1.35, delantera: true, lado: -1 }, { x: 0.79, y: 0.32, z: -1.35, delantera: true, lado: 1 },
+        { x: -0.79, y: 0.32, z: 1.35, delantera: false, lado: -1 }, { x: 0.79, y: 0.32, z: 1.35, delantera: false, lado: 1 },
+      ],
+      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto,
+    };
+  }
+  if (tipo === 'camioneta') {
+    const q = camioneta(base);
+    return {
+      cuerpo: q.malla, rueda: construirRueda(0.38, 0.26, 0.24),
+      ruedas: [
+        { x: -0.8, y: 0.38, z: -1.55, delantera: true, lado: -1 }, { x: 0.8, y: 0.38, z: -1.55, delantera: true, lado: 1 },
+        { x: -0.8, y: 0.38, z: 1.65, delantera: false, lado: -1 }, { x: 0.8, y: 0.38, z: 1.65, delantera: false, lado: 1 },
+      ],
+      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto,
     };
   }
   const d = deportivo(base);

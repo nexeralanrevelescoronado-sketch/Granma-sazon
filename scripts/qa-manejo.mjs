@@ -27,9 +27,9 @@ for (const ancho of [390, 1280]) {
   await pg.screenshot({ path: join(CAPT, `manejo-inicio-${ancho}.png`) });
   const api = (fn, ...a) => pg.evaluate(([f, args]) => { const m = document.querySelector('.mj').__manejo; return new Function('m', 'a', `return (${f})(m, ...a)`)(m, args); }, [fn.toString(), a]);
   const est = () => api((m) => { const e = m.estado(); return { x: e.x, z: e.z, v: e.v, rumbo: e.rumbo, choque: e.choque, tipo: m.tipo() }; });
-  ok(await pg.locator('.mj-inicio').isVisible(), 'la tarjeta de inicio explica cómo se juega');
+  ok(await pg.locator('[data-inicio]').isVisible(), 'la tarjeta de inicio explica cómo se juega');
   await pg.click('[data-accion="empezar"]');
-  ok(await pg.locator('.mj-inicio').isHidden(), 'al tocar «Empezar» se juega');
+  ok(await pg.locator('[data-inicio]').isHidden(), 'al tocar «Empezar» se juega');
 
   // acelerar y girar (teclado)
   const e0 = await est();

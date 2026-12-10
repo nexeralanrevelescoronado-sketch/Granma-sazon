@@ -1,0 +1,300 @@
+[
+  {
+    "id": "la-manzanilla",
+    "intro": {
+      "es": "Mijo, La Manzanilla es un pueblito de la costa de Jalisco, junto a un estero lleno de manglares y aves. Aquí el mar es tranquilo y la gente se sienta a ver el atardecer. Ven, que te llevo a conocer el estero.",
+      "en": "Dear, La Manzanilla is a little town on the Jalisco coast, next to an estuary full of mangroves and birds. The sea is calm here and people sit to watch the sunset. Come, I will take you to see the estuary."
+    },
+    "dato": {
+      "es": "La Manzanilla queda en la Costalegre de Jalisco, entre Barra de Navidad y Tenacatita.",
+      "en": "La Manzanilla is on Jalisco's Costalegre, between Barra de Navidad and Tenacatita."
+    },
+    "comer": [
+      {
+        "id": "pescado-zarandeado-la-manzanilla",
+        "nombre": {
+          "es": "Pescado zarandeado",
+          "en": "Zarandeado grilled fish"
+        },
+        "receta": "pescado-zarandeado",
+        "que": {
+          "es": "Pescado asado a las brasas en una parrilla de canasta, con limón.",
+          "en": "Fish grilled over embers in a basket grill, with lime."
+        },
+        "emoji": "🐟"
+      },
+      {
+        "id": "ceviche-de-pescado-la-manzanilla",
+        "nombre": {
+          "es": "Ceviche de pescado",
+          "en": "Fish ceviche"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado fresco en cubitos con limón, tomate, cebolla y cilantro.",
+          "en": "Fresh fish cubes with lime, tomato, onion and cilantro."
+        },
+        "emoji": "🥗"
+      },
+      {
+        "id": "camarones-al-mojo-de-ajo-la-manzanilla",
+        "nombre": {
+          "es": "Camarones al mojo de ajo",
+          "en": "Garlic shrimp"
+        },
+        "receta": null,
+        "que": {
+          "es": "Camarones dorados en mantequilla y ajo, con limón y arroz.",
+          "en": "Shrimp browned in butter and garlic, served with lime and rice."
+        },
+        "emoji": "🍤"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "cocodrilario",
+        "sig": {
+          "es": "Lugar donde se cuidan y se pueden ver cocodrilos.",
+          "en": "A place where crocodiles are looked after and can be seen."
+        },
+        "uso": {
+          "es": "En La Manzanilla es uno de los paseos más conocidos del pueblo.",
+          "en": "In La Manzanilla it is one of the best-known outings in town."
+        },
+        "ejemplo": {
+          "es": "Fuimos al cocodrilario por la mañana.",
+          "en": "We went to the cocodrilario in the morning."
+        },
+        "alcance": "local"
+      },
+      {
+        "frase": "estero",
+        "sig": {
+          "es": "Brazo de agua tranquila que se mete entre manglares y la costa.",
+          "en": "A calm arm of water that winds between mangroves and the coast."
+        },
+        "uso": {
+          "es": "Se oye en toda la costa del Pacífico, sobre todo en Jalisco, Nayarit y Sinaloa.",
+          "en": "It is heard all along the Pacific coast, especially in Jalisco, Nayarit and Sinaloa."
+        },
+        "ejemplo": {
+          "es": "Vimos garzas en el estero.",
+          "en": "We saw herons in the estero."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "palapa",
+        "sig": {
+          "es": "Techo de palma sostenido por postes, que da sombra en la playa.",
+          "en": "A palm-leaf roof held up by posts that gives shade on the beach."
+        },
+        "uso": {
+          "es": "Se dice en todo México para los techos y los restaurantes de playa.",
+          "en": "It is said all over Mexico for beach roofs and restaurants."
+        },
+        "ejemplo": {
+          "es": "Comimos bajo una palapa frente al mar.",
+          "en": "We ate under a palapa facing the sea."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "cocodrilario-la-manzanilla",
+        "lat": 19.28613,
+        "lon": -104.7879,
+        "nombre": {
+          "es": "Cocodrilario de La Manzanilla",
+          "en": "La Manzanilla Crocodile Sanctuary"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Santuario junto al estero del pueblo, donde se ven cocodrilos y aves entre los manglares.",
+          "en": "A sanctuary beside the town's estuary, where you see crocodiles and birds among the mangroves."
+        },
+        "emoji": "🐊"
+      },
+      {
+        "id": "estero-de-tenacatita",
+        "lat": 19.29999,
+        "lon": -104.84145,
+        "nombre": {
+          "es": "Estero de Tenacatita",
+          "en": "Tenacatita Estuary"
+        },
+        "tipo": "laguna",
+        "desc": {
+          "es": "Estero tranquilo entre manglares, al norte de La Manzanilla, donde se miran aves.",
+          "en": "A calm estuary among mangroves, north of La Manzanilla, where you watch birds."
+        },
+        "emoji": "🦢"
+      },
+      {
+        "id": "boca-de-iguanas",
+        "lat": 19.30664,
+        "lon": -104.81802,
+        "nombre": {
+          "es": "Playa Boca de Iguanas",
+          "en": "Boca de Iguanas Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa de arena larga y olas suaves, junto a la desembocadura de un estero.",
+          "en": "A long sandy beach with gentle waves, next to an estuary mouth."
+        },
+        "emoji": "🏖️"
+      }
+    ]
+  },
+  {
+    "id": "chamela",
+    "intro": {
+      "es": "Mijo, Chamela es una bahía de la Costalegre de Jalisco con islitas de roca y selva verde detrás de la playa. Hay arena tranquila para caminar y una reserva grande que cuida la naturaleza. Ven, que te enseño cómo se ve el mar desde aquí.",
+      "en": "Dear, Chamela is a bay on Jalisco's Costalegre with little rocky islands and green jungle behind the beach. There is calm sand to walk on and a big reserve that looks after nature. Come, I will show you how the sea looks from here."
+    },
+    "dato": {
+      "es": "La Reserva de la Biosfera Chamela-Cuixmala protege selva y costa en Jalisco.",
+      "en": "The Chamela-Cuixmala Biosphere Reserve protects jungle and coast in Jalisco."
+    },
+    "comer": [
+      {
+        "id": "tacos-de-pescado-chamela",
+        "nombre": {
+          "es": "Tacos de pescado",
+          "en": "Fish tacos"
+        },
+        "receta": null,
+        "que": {
+          "es": "Pescado frito o asado en tortilla, con repollo, salsa y limón.",
+          "en": "Fried or grilled fish in a tortilla, with cabbage, salsa and lime."
+        },
+        "emoji": "🌮"
+      },
+      {
+        "id": "aguachile-de-camaron-chamela",
+        "nombre": {
+          "es": "Aguachile de camarón",
+          "en": "Shrimp aguachile"
+        },
+        "receta": "aguachile-camaron-cocido",
+        "que": {
+          "es": "Camarones con limón, chile, pepino y cebolla morada, para comer frescos.",
+          "en": "Shrimp with lime, chile, cucumber and red onion, eaten fresh."
+        },
+        "emoji": "🍤"
+      },
+      {
+        "id": "coco-fresco-chamela",
+        "nombre": {
+          "es": "Coco fresco",
+          "en": "Fresh coconut"
+        },
+        "receta": null,
+        "que": {
+          "es": "Un coco abierto para tomar su agua y comer su pulpa suave.",
+          "en": "An opened coconut to drink its water and eat its soft flesh."
+        },
+        "emoji": "🥥"
+      }
+    ],
+    "palabras": [
+      {
+        "frase": "Costalegre",
+        "sig": {
+          "es": "Nombre con que se conoce la costa de Jalisco entre Puerto Vallarta y Manzanillo.",
+          "en": "The name for Jalisco's coast between Puerto Vallarta and Manzanillo."
+        },
+        "uso": {
+          "es": "Se usa en Jalisco y Colima para hablar de sus playas y bahías.",
+          "en": "It is used in Jalisco and Colima to talk about their beaches and bays."
+        },
+        "ejemplo": {
+          "es": "Pasamos la semana en la Costalegre.",
+          "en": "We spent the week on the Costalegre."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "enramada",
+        "sig": {
+          "es": "Restaurante de playa con techo de palma y mesas a la sombra.",
+          "en": "A beach restaurant with a palm roof and tables in the shade."
+        },
+        "uso": {
+          "es": "Se oye en toda la costa del Pacífico, desde Nayarit hasta Oaxaca.",
+          "en": "It is heard all along the Pacific coast, from Nayarit to Oaxaca."
+        },
+        "ejemplo": {
+          "es": "Almorzamos en una enramada de Chamela.",
+          "en": "We had lunch in an enramada in Chamela."
+        },
+        "alcance": "regional"
+      },
+      {
+        "frase": "islote",
+        "sig": {
+          "es": "Isla muy pequeña, casi siempre de roca, cerca de la costa.",
+          "en": "A very small island, usually rocky, near the coast."
+        },
+        "uso": {
+          "es": "Se dice en todo México para las islitas que se ven desde la playa.",
+          "en": "It is said all over Mexico for the little islands seen from the beach."
+        },
+        "ejemplo": {
+          "es": "Desde la arena se ve un islote en la bahía.",
+          "en": "From the sand you can see an islote in the bay."
+        },
+        "alcance": "nacional"
+      }
+    ],
+    "visitar": [
+      {
+        "id": "bahia-de-chamela",
+        "lat": 19.52763,
+        "lon": -105.07339,
+        "nombre": {
+          "es": "Bahía de Chamela",
+          "en": "Chamela Bay"
+        },
+        "tipo": "isla",
+        "desc": {
+          "es": "Bahía con islitas de roca frente a la playa, ideal para mirar el mar y las aves.",
+          "en": "A bay with little rocky islands off the beach, good for watching the sea and birds."
+        },
+        "emoji": "🏝️"
+      },
+      {
+        "id": "reserva-chamela-cuixmala",
+        "lat": 19.48821,
+        "lon": -104.99555,
+        "nombre": {
+          "es": "Reserva de la Biosfera Chamela-Cuixmala",
+          "en": "Chamela-Cuixmala Biosphere Reserve"
+        },
+        "tipo": "reserva",
+        "desc": {
+          "es": "Reserva de selva y costa en Jalisco; se visita con guía para cuidar la naturaleza.",
+          "en": "A jungle and coast reserve in Jalisco; visited with a guide to protect nature."
+        },
+        "emoji": "🌿"
+      },
+      {
+        "id": "playa-punta-perula",
+        "lat": 19.58588,
+        "lon": -105.13391,
+        "nombre": {
+          "es": "Playa Punta Pérula",
+          "en": "Punta Pérula Beach"
+        },
+        "tipo": "playa",
+        "desc": {
+          "es": "Playa tranquila al norte de la bahía de Chamela, con un estero cerca.",
+          "en": "A calm beach at the north of Chamela Bay, with an estuary nearby."
+        },
+        "emoji": "🏖️"
+      }
+    ]
+  }
+]

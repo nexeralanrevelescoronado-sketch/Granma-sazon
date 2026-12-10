@@ -91,6 +91,8 @@
     {"id":"cozumel","estado":"quintana-roo","region":null,"ciudad":"Cozumel","lugar":{"es":"Quintana Roo","en":"Quintana Roo"},"tipo":"isla","zona":"peninsula","intereses":["playa","aventura","descanso"],"lon":-86.92,"lat":20.42,"emblema":{"familia":"isla","variante":2},"granma":[]},
     {"id":"cancun","estado":"quintana-roo","region":null,"ciudad":"Cancún","lugar":{"es":"Quintana Roo","en":"Quintana Roo"},"tipo":"ciudad","zona":"peninsula","intereses":["playa","descanso","aventura"],"lon":-86.85,"lat":21.16,"emblema":{"familia":"playa","variante":2},"granma":[]},
     {"id":"manzanillo","estado":"colima","region":null,"ciudad":"Manzanillo","lugar":{"es":"Colima","en":"Colima"},"tipo":"puerto","zona":"occidente","intereses":["playa","comida","descanso"],"lon":-104.31,"lat":19.05,"emblema":{"familia":"bahia","variante":0},"granma":[]},
-    {"id":"san-blas","estado":"nayarit","region":null,"ciudad":"San Blas","lugar":{"es":"Nayarit","en":"Nayarit"},"tipo":"puerto","zona":"occidente","intereses":["naturaleza","playa","pueblos"],"lon":-105.22,"lat":21.5,"emblema":{"familia":"playa","variante":3},"granma":[]}
+    {"id":"san-blas","estado":"nayarit","region":null,"ciudad":"San Blas","lugar":{"es":"Nayarit","en":"Nayarit"},"tipo":"puerto","zona":"occidente","intereses":["naturaleza","playa","pueblos"],"lon":-105.22,"lat":21.5,"emblema":{"familia":"playa","variante":3},"granma":[]},
+    {"id":"la-manzanilla","estado":"jalisco","region":null,"ciudad":"La Manzanilla","lugar":{"es":"Jalisco","en":"Jalisco"},"tipo":"rincon","zona":"occidente","intereses":["naturaleza","playa","descanso"],"lon":-104.75,"lat":19.27,"emblema":{"familia":"bahia","variante":1},"granma":[]},
+    {"id":"chamela","estado":"jalisco","region":null,"ciudad":"Chamela","lugar":{"es":"Jalisco","en":"Jalisco"},"tipo":"rincon","zona":"occidente","intereses":["naturaleza","playa","descanso"],"lon":-105.12,"lat":19.62,"emblema":{"familia":"playa","variante":2},"granma":[]}
   ]
 }

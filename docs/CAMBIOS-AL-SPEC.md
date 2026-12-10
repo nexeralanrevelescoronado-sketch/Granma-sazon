@@ -704,3 +704,10 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
 - **Sayulita no es parada:** queda a unos 33 km de Puerto Vallarta y en el mapa los sellos se encimarían (el mínimo son 49 km, 2,6 unidades de mundo). Sigue como vista 360 dentro de Isla de Mexcaltitán.
 - **El sello de San Blas va en la bahía de Matanchén** (21,50 N, −105,22 O), a unos 10 km del pueblo: el pueblo mismo queda a 45 km de Mexcaltitán y no cabía. Los lugares que se visitan siguen con su coordenada real.
 - **Límite de destinos:** de 48 a 50 (`MAX_DESTINOS` en `scripts/validar-destinos.mjs` y pruebas).
+
+## Paradas nuevas: La Manzanilla y Chamela (dic 2026)
+
+- **Qué hay:** dos destinos más de la Costalegre de Jalisco (51 en total, 71 paradas con la ruta; `grupo-12.json`). La Manzanilla: pescado zarandeado, ceviche y camarones al mojo de ajo; Cocodrilario, Estero de Tenacatita y Boca de Iguanas. Chamela: tacos de pescado, aguachile y coco fresco; Bahía de Chamela, Reserva de la Biosfera Chamela-Cuixmala y Playa Punta Pérula. Sus lugares y playas (3 y 4) salen de Google Places.
+- **Los sellos se acomodaron a la regla de 49 km:** el de La Manzanilla va un poco al sureste del pueblo (−104,75; 19,27) y el de Chamela hacia Pérula (−105,12; 19,62). Los lugares que se visitan conservan su coordenada real.
+- **Quedaron fuera:** Barra de Navidad (43 km de Manzanillo), Guayabitos (42 km de Puerto Vallarta), Bucerías (17 km) y Troncones (24 km de Zihuatanejo) no caben en el mapa. Teacapán cabía, pero Google no da playas ni lugares con calificaciones ahí, y no se inventó.
+- **Límite de destinos:** de 48 a 52.

@@ -304,12 +304,12 @@ test('giroscopio: usa los tres ángulos (sin saltos de pie), y sirve reclinado y
 
 test('las playas de las vistas extra miran el mar de SU orilla (costa real del mapa), no el de la parada', () => {
   const mundo = crearMundo({ mapa, camino });
-  const nuevas = ['puerto-vallarta', 'sinaloa', 'manzanillo', 'mexcaltitan', 'san-blas'];
+  const nuevas = ['puerto-vallarta', 'sinaloa', 'manzanillo', 'mexcaltitan', 'san-blas', 'la-manzanilla', 'chamela'];
   let n = 0;
   for (const id of nuevas) {
     const p = porId.get(id), w = mundo.paradas.find((q) => q.id === id);
     const playas = (p.mirador.puntos || []).filter((q) => q.escena === 'playa');
-    assert.equal(playas.length, id === 'mexcaltitan' ? 3 : 4, `${id}: sus playas`);
+    assert.equal(playas.length, ['mexcaltitan', 'la-manzanilla'].includes(id) ? 3 : 4, `${id}: sus playas`);
     for (const punto of playas) {
       n++;
       const pos = posicionDePunto(p, w, punto, 19.8);
@@ -320,7 +320,7 @@ test('las playas de las vistas extra miran el mar de SU orilla (costa real del m
       assert.equal(e.principal.tipo, 'mar');
     }
   }
-  assert.equal(n, 19);
+  assert.equal(n, 26);
   // Manzanillo está a más de 24 km de Comala: sin la costa propia de la playa, el mar no se vería (antes caía al este)
   const comala = porId.get('comala'), w = mundo.paradas.find((q) => q.id === 'comala');
   assert.equal(marAlrededor(mundo.terreno, w.x, w.z, 19.8).some(Number.isFinite), false);

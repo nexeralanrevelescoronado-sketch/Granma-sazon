@@ -264,7 +264,7 @@ test('limites: la orilla del mundo es una pared (no sale por ningún lado y rebo
 test('topes: a más de 25 km/h brincan y quitan velocidad; despacio, nada', () => {
   const tope = { x0: -5, z0: -60, x1: 5, z1: -58.5 };
   const probar = (v0, con) => {
-    const e = crearEstado('deportivo', { x: 0, z: 0 }); e.v = v0; let maxCab = 0, maxY = 0;
+    const e = crearEstado('deportivo', { x: 0, z: -52 }); e.v = v0; let maxCab = 0, maxY = 0;
     correr(e, NEUTRO, 4, con ? { topes: [tope] } : {}, DT, (s) => { maxCab = Math.max(maxCab, s.cabeceo); maxY = Math.max(maxY, s.y); });
     return { v: e.v, z: e.z, maxCab, maxY };
   };
@@ -273,11 +273,11 @@ test('topes: a más de 25 km/h brincan y quitan velocidad; despacio, nada', () =
   assert.ok(rapidoCon.v < rapidoSin.v - 1.5, `${rapidoCon.v} vs ${rapidoSin.v}`);
   assert.ok(rapidoCon.maxCab > rapidoSin.maxCab + 0.05, `${rapidoCon.maxCab} vs ${rapidoSin.maxCab}`);
   assert.ok(rapidoCon.maxY > 0.05);
-  const lentoCon = probar(5, true), lentoSin = probar(5, false);
+  const lentoCon = probar(6, true), lentoSin = probar(6, false); // 6 m/s ≈ 21,6 km/h
   assert.ok(Math.abs(lentoCon.v - lentoSin.v) < 1e-9); assert.equal(lentoCon.maxY, 0);
-  assert.ok(lentoCon.z < -15 && lentoCon.maxCab < 0.02 + lentoSin.maxCab);
+  assert.ok(lentoCon.z < -58.5, 'sí pasó el tope despacio'); assert.ok(lentoCon.maxCab < 0.02 + lentoSin.maxCab);
   // y vuelve a caer: y termina en 0
-  const e = crearEstado('deportivo'); e.v = 25; correr(e, NEUTRO, 4, { topes: [tope] }); assert.equal(e.y, 0);
+  const e = crearEstado('deportivo', { z: -52 }); e.v = 25; correr(e, NEUTRO, 4, { topes: [tope] }); assert.equal(e.y, 0);
 });
 
 test('un tope solo pega una vez por pasada, aunque sea ancho', () => {

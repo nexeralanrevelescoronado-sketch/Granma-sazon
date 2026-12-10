@@ -56,6 +56,18 @@ export function marAlrededor(terreno, x, z, kmPorUnidad, { alcanceKm = ALCANCE_M
   return out;
 }
 
+/**
+ * Dónde cae en el mundo un punto con (lat, lon): se mide desde la parada (km al este y al sur, plano local) y se pasa a unidades del mundo.
+ * null si falta algún dato. Sirve para que la playa de un punto mire hacia el mar de verdad.
+ */
+export function posicionDePunto(parada, pw, punto, kmPorUnidad) {
+  if (!parada || !pw || !punto || !(kmPorUnidad > 0)) return null;
+  const { lat: la, lon: lo } = parada, { lat, lon } = punto;
+  if (![la, lo, lat, lon, pw.x, pw.z].every(Number.isFinite)) return null;
+  const dxKm = (lon - lo) * 111.32 * Math.cos(la * RAD), dzKm = -(lat - la) * 111.19; // z crece hacia el sur
+  return { x: pw.x + dxKm / kmPorUnidad, z: pw.z + dzKm / kmPorUnidad };
+}
+
 /** Metros a los que se dibuja la orilla en una rebanada, según los km reales al mar (lejos = más lejos, hasta 560 m). */
 export const orillaMetros = (km) => (Number.isFinite(km) ? Math.min(560, 26 + km * 22) : Infinity);
 
@@ -151,7 +163,9 @@ export function armarMirador({ parada, paradas = [], mundo = null, kmPorUnidad =
   const rnd = azar(`${parada.id}:${punto ? punto.id : ''}`);
   const b = bioma && VEGETACION[bioma.b] ? bioma.b : 'altiplano', cSuelo = (bioma && bioma.c) || '#c9b873';
   const pw = mundo && Array.isArray(mundo.paradas) ? mundo.paradas.find((q) => q.id === parada.id) : null;
-  const mar = pw && mundo.terreno ? marAlrededor(mundo.terreno, pw.x, pw.z, kmPorUnidad) : new Array(SECTORES).fill(Infinity);
+  // una vista extra con coordenada (una playa, por ejemplo) mira el mar de SU orilla, no el de la parada: se calcula con la costa real del mapa
+  const en = pw && mundo.terreno && punto ? posicionDePunto(parada, pw, punto, kmPorUnidad) : null;
+  const mar = pw && mundo.terreno ? marAlrededor(mundo.terreno, en && mundo.terreno.tierra(en.x, en.z) ? en.x : pw.x, en && mundo.terreno.tierra(en.x, en.z) ? en.z : pw.z, kmPorUnidad) : new Array(SECTORES).fill(Infinity);
   const piezas = [], moviles = [], marcas = [];
   const sector = (g) => Math.round((((g % 360) + 360) % 360) / (360 / SECTORES)) % SECTORES;
   const hayMar = mar.some(Number.isFinite);

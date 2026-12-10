@@ -130,6 +130,68 @@
             }
           ]
         }
+      ],
+      "puntos": [
+        {
+          "id": "playa-olas-altas",
+          "nombre": {
+            "es": "Playa Olas Altas",
+            "en": "Olas Altas Beach"
+          },
+          "desc": {
+            "es": "Una playa del centro histórico de Mazatlán, junto al malecón.",
+            "en": "A beach in the historic center of Mazatlán, beside the seaside promenade."
+          },
+          "escena": "playa",
+          "lat": 23.19636,
+          "lon": -106.42669,
+          "fuente": "https://www.google.com/maps?q=23.19636,-106.42669"
+        },
+        {
+          "id": "playa-norte",
+          "nombre": {
+            "es": "Playa Norte",
+            "en": "Playa Norte"
+          },
+          "desc": {
+            "es": "Una playa al norte del centro histórico de Mazatlán, frente al malecón.",
+            "en": "A beach north of the historic center of Mazatlán, facing the seaside promenade."
+          },
+          "escena": "playa",
+          "lat": 23.20848,
+          "lon": -106.42363,
+          "fuente": "https://www.google.com/maps?q=23.20848,-106.42363"
+        },
+        {
+          "id": "playa-gaviotas",
+          "nombre": {
+            "es": "Playa Gaviotas",
+            "en": "Gaviotas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Zona Dorada de Mazatlán, frente al océano Pacífico.",
+            "en": "A beach in Mazatlán's Zona Dorada, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 23.24063,
+          "lon": -106.45108,
+          "fuente": "https://www.google.com/maps?q=23.24063,-106.45108"
+        },
+        {
+          "id": "playa-cerritos",
+          "nombre": {
+            "es": "Playa Cerritos",
+            "en": "Cerritos Beach"
+          },
+          "desc": {
+            "es": "Una playa larga al norte de Mazatlán, frente al océano Pacífico.",
+            "en": "A long beach north of Mazatlán, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 23.27256,
+          "lon": -106.46654,
+          "fuente": "https://www.google.com/maps?q=23.27256,-106.46654"
+        }
       ]
     },
     "durango": {
@@ -1458,19 +1520,205 @@
       "que": {
         "es": "Un islote con palmeras, una palapa y un bote. Mexcaltitán es una isla casi redonda de unos 350 metros de ancho.",
         "en": "A small island with palms, a palapa and a boat. Mexcaltitán is an almost round island about 350 meters wide."
-      }
+      },
+      "puntos": [
+        {
+          "id": "playa-sayulita",
+          "nombre": {
+            "es": "Playa Sayulita",
+            "en": "Sayulita Beach"
+          },
+          "desc": {
+            "es": "Una playa del pueblo de Sayulita, en la Riviera Nayarit, con olas para aprender a surfear.",
+            "en": "A beach in the town of Sayulita, on the Riviera Nayarit, with waves for learning to surf."
+          },
+          "escena": "playa",
+          "lat": 20.87048,
+          "lon": -105.44177,
+          "fuente": "https://www.google.com/maps?q=20.87048,-105.44177"
+        },
+        {
+          "id": "playa-san-pancho",
+          "nombre": {
+            "es": "Playa San Pancho",
+            "en": "San Pancho Beach"
+          },
+          "desc": {
+            "es": "Una playa de San Francisco, pueblo costero de la Riviera Nayarit, al norte de Sayulita.",
+            "en": "A beach in San Francisco, a coastal town on the Riviera Nayarit, north of Sayulita."
+          },
+          "escena": "playa",
+          "lat": 20.9021,
+          "lon": -105.41511,
+          "fuente": "https://www.google.com/maps?q=20.9021,-105.41511"
+        },
+        {
+          "id": "playa-chacala",
+          "nombre": {
+            "es": "Playa Chacala",
+            "en": "Chacala Beach"
+          },
+          "desc": {
+            "es": "Una playa pequeña en una bahía de la costa de Nayarit, al norte de Rincón de Guayabitos.",
+            "en": "A small beach in a bay on the Nayarit coast, north of Rincón de Guayabitos."
+          },
+          "escena": "playa",
+          "lat": 21.16499,
+          "lon": -105.22473,
+          "fuente": "https://www.google.com/maps?q=21.16499,-105.22473"
+        },
+        {
+          "id": "playa-las-islitas",
+          "nombre": {
+            "es": "Playa Las Islitas",
+            "en": "Las Islitas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la Bahía de Matanchén, cerca de San Blas, en Nayarit.",
+            "en": "A beach on Matanchén Bay, near San Blas, in Nayarit."
+          },
+          "escena": "playa",
+          "lat": 21.51533,
+          "lon": -105.24769,
+          "fuente": "https://www.google.com/maps?q=21.51533,-105.24769"
+        }
+      ]
     },
     "puerto-vallarta": {
       "que": {
         "es": "Palmeras, olas y una lanchita en la playa. Los Arcos de Mismaloya, a unos 12 km al sur de Puerto Vallarta, son parque nacional marino desde 1984.",
         "en": "Palms, waves and a little boat on the beach. Los Arcos de Mismaloya, about 12 km south of Puerto Vallarta, have been a marine national park since 1984."
-      }
+      },
+      "puntos": [
+        {
+          "id": "playa-conchas-chinas",
+          "nombre": {
+            "es": "Playa Conchas Chinas",
+            "en": "Conchas Chinas Beach"
+          },
+          "desc": {
+            "es": "Una playa pequeña entre rocas, al sur del centro de Puerto Vallarta, frente a la Bahía de Banderas.",
+            "en": "A small beach among rocks, south of downtown Puerto Vallarta, facing Banderas Bay."
+          },
+          "escena": "playa",
+          "lat": 20.59122,
+          "lon": -105.24407,
+          "fuente": "https://www.google.com/maps?q=20.59122,-105.24407"
+        },
+        {
+          "id": "playa-camarones",
+          "nombre": {
+            "es": "Playa Camarones",
+            "en": "Camarones Beach"
+          },
+          "desc": {
+            "es": "Una playa de la ciudad, al norte del centro de Puerto Vallarta, frente a la Bahía de Banderas.",
+            "en": "A city beach north of downtown Puerto Vallarta, facing Banderas Bay."
+          },
+          "escena": "playa",
+          "lat": 20.61894,
+          "lon": -105.23237,
+          "fuente": "https://www.google.com/maps?q=20.61894,-105.23237"
+        },
+        {
+          "id": "playa-mismaloya",
+          "nombre": {
+            "es": "Playa Mismaloya",
+            "en": "Mismaloya Beach"
+          },
+          "desc": {
+            "es": "Una playa en una bahía pequeña al sur de Puerto Vallarta, con cerros verdes alrededor.",
+            "en": "A beach in a small bay south of Puerto Vallarta, with green hills around it."
+          },
+          "escena": "playa",
+          "lat": 20.53247,
+          "lon": -105.29185,
+          "fuente": "https://www.google.com/maps?q=20.53247,-105.29185"
+        },
+        {
+          "id": "playa-las-animas",
+          "nombre": {
+            "es": "Playa Las Ánimas",
+            "en": "Las Ánimas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la costa sur de la bahía; se llega por el mar, en lancha.",
+            "en": "A beach on the south coast of the bay; you get there by sea, in a boat."
+          },
+          "escena": "playa",
+          "lat": 20.50705,
+          "lon": -105.34439,
+          "fuente": "https://www.google.com/maps?q=20.50705,-105.34439"
+        }
+      ]
     },
     "comala": {
       "que": {
         "es": "Casitas de teja y la torre de una iglesia. Las fachadas de Comala se pintan de blanco desde 1961; su centro histórico es zona de monumentos desde 1988.",
         "en": "Little tile-roofed houses and a church tower. Comala's facades have been painted white since 1961; its historic center has been a monuments zone since 1988."
-      }
+      },
+      "puntos": [
+        {
+          "id": "playa-las-brisas",
+          "nombre": {
+            "es": "Playa Las Brisas",
+            "en": "Las Brisas Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Manzanillo, Colima, frente al océano Pacífico.",
+            "en": "A beach on the bay of Manzanillo, Colima, facing the Pacific Ocean."
+          },
+          "escena": "playa",
+          "lat": 19.06247,
+          "lon": -104.30297,
+          "fuente": "https://www.google.com/maps?q=19.06247,-104.30297"
+        },
+        {
+          "id": "playa-san-pedrito",
+          "nombre": {
+            "es": "Playa San Pedrito",
+            "en": "San Pedrito Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Manzanillo, cerca del centro del puerto.",
+            "en": "A beach on the bay of Manzanillo, close to the center of the port."
+          },
+          "escena": "playa",
+          "lat": 19.05682,
+          "lon": -104.30513,
+          "fuente": "https://www.google.com/maps?q=19.05682,-104.30513"
+        },
+        {
+          "id": "playa-la-audiencia",
+          "nombre": {
+            "es": "Playa La Audiencia",
+            "en": "La Audiencia Beach"
+          },
+          "desc": {
+            "es": "Una playa en una bahía pequeña de la Península de Santiago, en Manzanillo.",
+            "en": "A beach in a small bay on the Santiago Peninsula, in Manzanillo."
+          },
+          "escena": "playa",
+          "lat": 19.10376,
+          "lon": -104.34964,
+          "fuente": "https://www.google.com/maps?q=19.10376,-104.34964"
+        },
+        {
+          "id": "playa-salagua",
+          "nombre": {
+            "es": "Playa Salagua",
+            "en": "Salagua Beach"
+          },
+          "desc": {
+            "es": "Una playa de la bahía de Santiago, al norte de la ciudad de Manzanillo.",
+            "en": "A beach on Santiago Bay, north of the city of Manzanillo."
+          },
+          "escena": "playa",
+          "lat": 19.1041,
+          "lon": -104.3397,
+          "fuente": "https://www.google.com/maps?q=19.1041,-104.3397"
+        }
+      ]
     },
     "mazamitla": {
       "que": {

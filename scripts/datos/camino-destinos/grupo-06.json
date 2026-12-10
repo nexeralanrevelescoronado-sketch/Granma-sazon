@@ -417,6 +417,8 @@
       },
       {
         "id": "playa-chichinit",
+        "lat": 20.6451,
+        "lon": -97.1674,
         "nombre": { "es": "Playa Chichinit", "en": "Chichinit Beach" },
         "tipo": "playa",
         "desc": { "es": "Playa en la costa del municipio de Papantla, parte de sus unos 17 kilómetros de arena casi virgen.", "en": "A beach on the coast of the municipality of Papantla, part of its roughly 17 kilometers of mostly virgin sand." },

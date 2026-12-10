@@ -357,3 +357,86 @@ test('prueba de estrés con semilla: entradas y dt al azar entre cajas; nunca Na
     }
   }
 });
+
+// ------------------------------------------------------------------------------------------------ piso fuera del asfalto (SPEC-manejo-carretera §3.1)
+// Camino hacia el norte (−z): asfalto |x| ≤ 3,6; acotamiento hasta 6,1; más allá, tierra.
+const piso = (x) => { const a = Math.abs(x); return a <= 3.6 ? 'asfalto' : a <= 6.1 ? 'acotamiento' : 'tierra'; };
+const todo = (tipo) => () => tipo;
+
+test('superficie: sin ella, o toda de asfalto, el resultado es idéntico (y vibra = 0)', () => {
+  for (const tipo of ['deportivo', 'moto']) {
+    const a = crearEstado(tipo), b = crearEstado(tipo), c = crearEstado(tipo);
+    correr(a, { ...NEUTRO, acel: 1, giro: 0.2 }, 4);
+    correr(b, { ...NEUTRO, acel: 1, giro: 0.2 }, 4, { superficie: todo('asfalto') });
+    correr(c, { ...NEUTRO, acel: 1, giro: 0.2 }, 4, { superficie: 'no-es-funcion' });
+    assert.equal(JSON.stringify(a), JSON.stringify(b)); assert.equal(JSON.stringify(a), JSON.stringify(c));
+    assert.equal(a.vibra, 0); assert.equal(b.vibra, 0);
+  }
+});
+
+test('superficie: una función que lanza o devuelve algo raro se toma como asfalto', () => {
+  const base = correr(crearEstado('deportivo'), { ...NEUTRO, acel: 1 }, 3);
+  for (const f of [() => { throw new Error('x'); }, () => 42, () => null]) {
+    const e = correr(crearEstado('deportivo'), { ...NEUTRO, acel: 1 }, 3, { superficie: f });
+    assert.equal(JSON.stringify(e), JSON.stringify(base));
+  }
+});
+
+test('tierra: la velocidad máxima baja a ~55 % de vMax (carro y moto)', () => {
+  for (const tipo of ['deportivo', 'moto']) {
+    const e = crearEstado(tipo);
+    correr(e, { ...NEUTRO, acel: 1 }, 60, { superficie: todo('tierra') });
+    const f = e.v / VEHICULOS[tipo].vMax;
+    assert.ok(f > 0.45 && f < 0.62, `${tipo}: ${(f * 100).toFixed(0)} % de vMax`);
+    const a = crearEstado(tipo); correr(a, { ...NEUTRO, acel: 1 }, 60);
+    assert.ok(a.v > e.v * 1.4, 'en asfalto llega mucho más rápido');
+  }
+});
+
+test('tierra: si entra a toda velocidad, frena sola hasta esa velocidad; el acotamiento frena un poco', () => {
+  const e = crearEstado('deportivo'); e.v = 55;
+  correr(e, { ...NEUTRO, acel: 1 }, 20, { superficie: todo('tierra') });
+  assert.ok(e.v < 0.62 * 58, `v=${e.v}`);
+  const rueda = (sup) => { const q = crearEstado('deportivo'); q.v = 30; correr(q, NEUTRO, 3, sup && { superficie: todo(sup) }); return q.v; };
+  const vA = rueda(null), vC = rueda('acotamiento'), vT = rueda('tierra');
+  assert.ok(vA > vC && vC > vT, `asfalto ${vA.toFixed(1)} > acotamiento ${vC.toFixed(1)} > tierra ${vT.toFixed(1)}`);
+  assert.ok(Math.abs((vA - vC) - 3) < 1.2, `el acotamiento quita ~1 m/s² (${(vA - vC).toFixed(2)} en 3 s)`);
+});
+
+test('tierra: se acelera más lento y el agarre baja (derrapa más fácil)', () => {
+  const a = crearEstado('deportivo'), t = crearEstado('deportivo');
+  correr(a, { ...NEUTRO, acel: 1 }, 3); correr(t, { ...NEUTRO, acel: 1 }, 3, { superficie: todo('tierra') });
+  assert.ok(t.v > 5 && t.v < a.v, 'sigue avanzando pero más lento');
+  const lat = (sup) => { const e = crearEstado('deportivo'); e.v = 25; e.vLat = 0; let m = 0; correr(e, { ...NEUTRO, acel: 0.3, giro: 1 }, 2, sup && { superficie: todo(sup) }, DT, (q) => { m = Math.max(m, Math.abs(q.vLat)); }); return m; };
+  assert.ok(lat('tierra') > lat(null) * 1.2, 'más deslizamiento lateral en tierra');
+});
+
+test('vibra: 0 en asfalto y acotamiento, sube con la velocidad en tierra, nunca pasa de 1 y baja al volver', () => {
+  const e = crearEstado('deportivo'), vs = [];
+  correr(e, { ...NEUTRO, acel: 1 }, 3, { superficie: todo('asfalto') });
+  assert.equal(e.vibra, 0);
+  correr(e, { ...NEUTRO, acel: 1 }, 1, { superficie: todo('acotamiento') });
+  assert.equal(e.vibra, 0);
+  const lento = crearEstado('deportivo'); lento.v = 4; correr(lento, NEUTRO, 0.3, { superficie: todo('tierra') });
+  correr(e, { ...NEUTRO, acel: 1 }, 5, { superficie: todo('tierra') }, DT, (q) => vs.push(q.vibra));
+  assert.ok(e.vibra > 0.2 && e.vibra <= 1, `vibra=${e.vibra}`);
+  assert.ok(lento.vibra < e.vibra, 'a menos velocidad, menos vibración');
+  assert.ok(vs.every((v) => v >= 0 && v <= 1));
+  correr(e, { ...NEUTRO, acel: 1 }, 1, { superficie: todo('asfalto') });
+  assert.equal(e.vibra, 0, 'al volver al asfalto se apaga');
+  assert.equal(crearEstado('moto').vibra, 0);
+});
+
+test('superficie por posición: un carro que se sale de la orilla pasa de asfalto a tierra y recupera al volver', () => {
+  const e = crearEstado('deportivo', { x: 0, z: 0, rumbo: 0 }); e.v = 25;
+  let vioTierra = false, vioAsfalto = false;
+  correr(e, { ...NEUTRO, acel: 0.5, giro: -0.15 }, 6, { superficie: (x) => piso(x) }, DT, (q) => { const p = piso(q.x); if (p === 'tierra') vioTierra = q.vibra > 0 || vioTierra; if (p === 'asfalto') vioAsfalto = true; });
+  assert.ok(vioAsfalto && vioTierra, 'pasó por asfalto y por tierra con vibración');
+  assert.ok(finito(e) && Number.isFinite(e.vibra));
+});
+
+test('superficie: con basura en la entrada y dt raros jamás da NaN en vibra', () => {
+  const e = crearEstado('moto');
+  for (const dt of [0, -1, NaN, 0.5, Infinity, 0.016]) paso(e, { acel: NaN, freno: undefined, giro: 'x', mano: 1 }, dt, { superficie: todo('tierra') });
+  assert.ok(finito(e) && Number.isFinite(e.vibra) && e.vibra >= 0 && e.vibra <= 1);
+});

@@ -7,6 +7,8 @@
 //   cabeceo > 0 = la trompa sube (al acelerar y en el brinco), < 0 = se agacha (al frenar);
 //   inclinacion > 0 = la moto se ladea a la izquierda (como el giro).
 // vLat > 0 = el vehículo se desliza hacia su izquierda.
+// Piso (SPEC-manejo-carretera §3.1): `entorno.superficie(x, z)` opcional → 'asfalto' | 'acotamiento' | 'tierra'. Sin ella todo
+// queda igual que en la ciudad. `estado.vibra` (0..1) es cuánto sacude la tierra: la escena lo usa para temblar la cámara.
 import { clamp } from '../camino/mates.js';
 
 /** Parámetros por tipo (afinables). Las velocidades van en m/s; las aceleraciones, en m/s². */
@@ -33,6 +35,11 @@ const MAX_PASOS = 120;
 const REBOTE = 0.3;        // coeficiente de rebote contra paredes
 const CHOQUE_SEG = 0.4;    // un golpe fuerte (1) se apaga en este tiempo
 const TOPE_KMH = 25;       // arriba de esto un tope hace brincar
+const ROCE_ACOT = 1;       // m/s² de roce extra en el acotamiento
+const ROCE_TIERRA = 5;     // m/s² de roce extra en la tierra…
+const VMAX_TIERRA = 0.55;  // …y una resistencia que deja la velocidad máxima en esta fracción de vMax
+const AGARRE_TIERRA = 0.6; // el agarre se multiplica por esto en la tierra (derrapa más fácil)
+const VIBRA_KMH = 90;      // a esta velocidad en tierra la vibración llega a su máximo
 const MARCHAS = [0.14, 0.27, 0.43, 0.62, 0.82, 1]; // tope de cada marcha, como fracción de vMax
 
 const fin = Number.isFinite;
@@ -49,6 +56,7 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     tipo: t, x: num(x), z: num(z), y: 0, rumbo: num(rumbo),
     v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, derrapando: false, choque: 0,
     rpm: 0.18, marcha: 1, odometro: 0,
+    vibra: 0,                 // 0..1: sacudida por ir en tierra (0 en asfalto y en acotamiento)
     rodar: 0,                 // ángulo acumulado de las llantas (rad), para dibujarlas girando
     _g: VEHICULOS[t].agarre,  // agarre de atrás en uso (baja con el freno de mano)
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
@@ -57,17 +65,31 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
 
 /** Si algún campo se volvió NaN/infinito (o nunca existió) lo regresa a un valor sano. Nunca deja NaN en el estado. */
 function limpiar(e, P) {
-  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
   for (const k in d) if (typeof e[k] !== 'number' || !fin(e[k])) e[k] = d[k];
   if (!(e.marcha >= 1 && e.marcha <= 6)) e.marcha = 1;
   e.marcha = Math.round(e.marcha);
   e.choque = clamp(e.choque, 0, 1);
   e.rpm = clamp(e.rpm, 0, 1);
+  e.vibra = clamp(e.vibra, 0, 1);
   e.v = clamp(e.v, -P.vMax * 2, P.vMax * 2);
   e.vLat = clamp(e.vLat, -P.vMax * 2, P.vMax * 2);
   e._g = clamp(e._g, 0.1, 100);
   e.derrapando = !!e.derrapando;
   e._tope = !!e._tope;
+}
+
+/** Coeficiente de la resistencia extra (∝ v²) que en la tierra deja la velocidad máxima en VMAX_TIERRA·vMax. */
+function kTierra(P) {
+  const v = P.vMax * VMAX_TIERRA;
+  const motor = P.acel * (1 - VMAX_TIERRA ** 3);
+  return Math.max(0, (motor - ROCE_TIERRA - P.aire * v * v) / (v * v));
+}
+
+/** Superficie en (x, z): protege contra una función que lanza o devuelve algo raro (entonces, asfalto). */
+function superficieEn(f, x, z) {
+  if (!f) return 'asfalto';
+  try { const r = f(x, z); return r === 'tierra' || r === 'acotamiento' ? r : 'asfalto'; } catch (err) { return 'asfalto'; }
 }
 
 // ---------------------------------------------------------------- choques
@@ -142,8 +164,10 @@ export function resolverChoques(estado, cajas, limites) {
 }
 
 // ---------------------------------------------------------------- un sub-paso
-function subpaso(e, P, ent, h, cajas, lim, topes) {
+function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   const { acel: a, freno: b, giro, mano } = ent;
+  const piso = sup ? superficieEn(sup, e.x, e.z) : 'asfalto';
+  const tierra = piso === 'tierra';
   const v0 = e.v;
 
   // --- motor y freno (la fuerza baja cerca de vMax)
@@ -159,7 +183,8 @@ function subpaso(e, P, ent, h, cajas, lim, topes) {
   if (reversa && v < -P.vReversa) v = -P.vReversa;
   // --- resistencia del aire (∝ v²), rozamiento al soltar y freno de mano: nunca cruzan el cero
   const rueda = a <= 0.02 && b <= 0.02;
-  const perdida = (P.aire * v * v + (rueda ? P.roce : 0) + (mano ? P.manoFreno : 0)) * h;
+  const extra = tierra ? ROCE_TIERRA + kTierra(P) * v * v : piso === 'acotamiento' ? ROCE_ACOT : 0;
+  const perdida = (P.aire * v * v + (rueda ? P.roce : 0) + (mano ? P.manoFreno : 0) + extra) * h;
   v -= signo(v) * Math.min(Math.abs(v), perdida);
   e.v = Math.min(v, P.vMax);
   const aLong = (e.v - v0) / h;
@@ -169,13 +194,14 @@ function subpaso(e, P, ent, h, cajas, lim, topes) {
   const gm = P.giroMax / (1 + (vab / P.giroV) ** 2);
   e.giroRueda += (giro * gm - e.giroRueda) * (1 - Math.exp(-14 * h));
   // --- agarre de atrás: el freno de mano lo baja; con acelerador el derrape se sostiene (baja rápido, sube lento)
-  let gt = P.agarre, sostiene = false;
+  const kAg = tierra ? AGARRE_TIERRA : 1, gBase = P.agarre * kAg;
+  let gt = gBase, sostiene = false;
   if (P.derrapa) {
     if (mano) gt = P.agarreMano;
-    else if (a > 0.5 && Math.abs(e.vLat) > 3 && vab > 6) { gt = P.agarre * 0.3; sostiene = true; }
+    else if (a > 0.5 && Math.abs(e.vLat) > 3 && vab > 6) { gt = gBase * 0.3; sostiene = true; }
   }
   e._g += (gt - e._g) * (1 - Math.exp(-(gt < e._g ? 12 : sostiene ? 2 : 7) * h));
-  const suelto = P.derrapa ? clamp((P.agarre - e._g) / (P.agarre - P.agarreMano), 0, 1) : 0;
+  const suelto = P.derrapa ? clamp((gBase - e._g) / Math.max(1e-6, gBase - P.agarreMano), 0, 1) : 0;
   const w = (e.v / P.distanciaEjes) * Math.tan(e.giroRueda) * (1 + 0.6 * suelto); // velocidad de giro (rad/s)
 
   // --- el cuerpo gira: la velocidad real sigue igual en el mundo, así que sus componentes se rotan
@@ -196,6 +222,11 @@ function subpaso(e, P, ent, h, cajas, lim, topes) {
   e.odometro += Math.abs(e.v) * h;
   e.rodar += (e.v / P.radioRueda) * h;
   e.derrapando = P.derrapa && vab > 3 && (Math.abs(e.vLat) > 2.5 || (mano && Math.abs(e.vLat) > 1));
+
+  // --- vibración: solo en tierra, crece con la velocidad (sin superficie o en asfalto se apaga rápido)
+  const vibObj = tierra ? clamp(kmh(vab) / VIBRA_KMH, 0, 1) : 0;
+  e.vibra += (vibObj - e.vibra) * (1 - Math.exp(-10 * h));
+  if (!tierra && e.vibra < 0.01) e.vibra = 0;
 
   // --- moto: se ladea con la fuerza de la curva (atan(a_lateral / 12), máximo ≈ 45°)
   const incl = P.inclinMax > 0 ? clamp(Math.atan((e.v * w) / 12), -P.inclinMax, P.inclinMax) * clamp(vab / 3, 0, 1) : 0;
@@ -238,7 +269,7 @@ function subpaso(e, P, ent, h, cajas, lim, topes) {
 
 /**
  * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool } y el `entorno`
- * { cajas, limites, topes } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
+ * { cajas, limites, topes, superficie } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
  * jamás deja NaN aunque la entrada traiga basura.
  */
 export function paso(estado, entrada, dt, entorno) {
@@ -256,10 +287,11 @@ export function paso(estado, entrada, dt, entorno) {
   const cajas = Array.isArray(env.cajas) ? env.cajas.filter(cajaOk) : [];
   const topes = Array.isArray(env.topes) ? env.topes.filter(cajaOk) : [];
   const lim = cajaOk(env.limites) ? env.limites : null;
+  const sup = typeof env.superficie === 'function' ? env.superficie : null;
   const rapidez = Math.hypot(estado.v, estado.vLat);
   const n = clamp(Math.ceil(Math.max(T / DT_PASO, (rapidez * T) / DIST_PASO)), 1, MAX_PASOS);
   const h = T / n;
-  for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes);
+  for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes, sup);
   limpiar(estado, P);
   return estado;
 }

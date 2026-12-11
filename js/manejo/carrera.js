@@ -18,6 +18,7 @@ const CONTROL_LADO = 12;            // m: |lado| máximo para que cuente el cont
 const SENTIDO_MS = 5;               // m/s: por debajo de esto no se juzga el sentido
 const SENTIDO_SEG = 2;              // s al revés antes de avisar
 const SENTIDO_REPETIR = 8;          // s hasta poder avisar otra vez
+const CRUCE_M = 80;                 // m: a menos de esto de la meta (de cada lado) un paso de un extremo al otro es cruzarla
 const SALTO_MAX = 300;              // m: un salto de posición mayor en un cuadro es un reinicio, no un cruce
 const DT_MAX = 0.25;
 
@@ -185,8 +186,9 @@ export function crearCarrera(pista, opc) {
     let cruce = 0;                                // +1 cruzó la meta hacia adelante, −1 hacia atrás
     if (circuito && largo > 0) {
       if (sAnt === null) { g = p.s > largo / 2 ? -1 : 0; gMax = g; }
-      else if (sAnt - p.s > largo / 2 && sAnt - p.s < largo) cruce = 1;
-      else if (p.s - sAnt > largo / 2 && p.s - sAnt < largo) cruce = -1;
+      // solo es cruce si los dos puntos están junto a la meta: cortar por el pasto (o aparecer en otra parte) no cuenta como cruzarla
+      else if (sAnt > largo - CRUCE_M && p.s < CRUCE_M) cruce = 1;
+      else if (sAnt < CRUCE_M && p.s > largo - CRUCE_M) cruce = -1;
       if (cruce) g += cruce;
       prog = (g - inv) * largo + p.s;
     } else prog = p.s;

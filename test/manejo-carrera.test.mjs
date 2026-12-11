@@ -618,13 +618,28 @@ test('carrera: la posición sale del progreso (y de quién ya terminó)', () => 
   c.revisar(null, jugadorEn(p, p.proyectar(p.salida.x, p.salida.z).s - p.largo, -2.2), T0, DT);
   assert.equal(c.estado().total, 4);
   assert.equal(c.estado().posicion, 4, 'en la última fila de la parrilla, atrás');
-  c.revisar(null, jugadorEn(p, 500, 0, 30), T0 + 4, DT);               // cruzó la línea y va en s = 500
+  c.revisar(null, jugadorEn(p, 3, 0, 30), T0 + 3.9, DT);                // cruza la línea (junto a la meta)…
+  c.revisar(null, jugadorEn(p, 500, 0, 30), T0 + 4, DT);               // …y va en s = 500
   assert.equal(c.estado().posicion, 2, '500 m: detrás del de 900, delante del de 300 y del de la parrilla');
   riv.autos[1].progreso = 520; assert.equal(c.estado().posicion, 3);
   riv.autos[0].termino = true; riv.autos[0].progreso = 3 * p.largo; assert.equal(c.estado().posicion, 3, 'quien terminó sigue adelante');
   const av = c.avance(0, 0);
   assert.equal(av.total, 4); assert.equal(av.posicion, 3); assert.equal(av.vueltas, 3); assert.equal(av.largo, 3 * p.largo);
   assert.ok(av.s >= 0 && av.s <= av.largo);
+});
+
+test('carrera: un salto lejos de la meta (cortar por el pasto o aparecer en otra parte) no es cruzarla; luego, la vuelta sin controles no cuenta', () => {
+  const p = pista('ovalo'), c = crearCarrera(p, {}), ev = [];
+  const sg = p.proyectar(p.salida.x, p.salida.z).s - p.largo;
+  c.revisar(null, jugadorEn(p, sg, -2.2), T0, DT);
+  let t = T0 + 3.2;
+  for (const s of [sg + 2, -2, 3, 60, 100]) { ev.push(...c.revisar(null, jugadorEn(p, s, 0, 30), t, DT)); t += 0.1; }
+  const v0 = c.estado().vuelta;
+  ev.push(...c.revisar(null, jugadorEn(p, p.largo - 40, 0, 30), t, DT)); t += 0.1;   // salta adelante, lejos de la meta
+  assert.equal(c.estado().vuelta, v0, 'el salto no cambia la vuelta');
+  for (const s of [p.largo - 20, p.largo - 3, 4, 20]) { ev.push(...c.revisar(null, jugadorEn(p, s, 0, 30), t, DT)); t += 0.1; }
+  assert.ok(ev.some((e) => e.tipo === 'control'), 'al cruzar la meta sin los controles: «esa vuelta no cuenta»');
+  assert.equal(c.estado().vuelta, v0);
 });
 
 test('carrera: avance(x, z) acotado a 0..largo×vueltas, con vuelta y posición', () => {
@@ -634,6 +649,7 @@ test('carrera: avance(x, z) acotado a 0..largo×vueltas, con vuelta y posición'
   assert.equal(a0.s, 0); assert.equal(a0.largo, 2 * p.largo); assert.equal(a0.vuelta, 1); assert.equal(a0.total, 1);
   const q = jugadorEn(p, 700, 0, 30);
   c.revisar(null, jugadorEn(p, p.proyectar(p.salida.x, p.salida.z).s - p.largo, -2.2), T0, DT);
+  c.revisar(null, jugadorEn(p, 3, 0, 30), T0 + 3.9, DT);                // cruza la línea junto a la meta
   c.revisar(null, q, T0 + 4, DT);
   const a1 = c.avance(q.x, q.z);
   assert.ok(Math.abs(a1.s - 700) < 2, 'avance ' + a1.s);

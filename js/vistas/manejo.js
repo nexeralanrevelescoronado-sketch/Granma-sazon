@@ -357,7 +357,7 @@ export async function montar(main, { args = [] } = {}) {
     if (b.dataset.elige) { ponerVehiculo(b.dataset.elige); return; }
     if (b.dataset.modo) { ponerModo(b.dataset.modo); return; }
     if (b.dataset.destino) { irA(b.dataset.destino); return; }
-    if (b.dataset.pista) { irPista(b.dataset.pista); return; }
+    if (b.dataset.pistaid) { irPista(b.dataset.pistaid); return; }
     if (b.dataset.nivel) { ponerNivel(b.dataset.nivel); return; }
     const a = b.dataset.accion;
     if (a === 'camara') cambiarCamara();
@@ -387,7 +387,7 @@ export async function montar(main, { args = [] } = {}) {
     const veh = carrera ? carrera.veh : tipo;
     $('[data-pistas]').innerHTML = PISTAS.map((p) => {
       const r = rec[`${p.id}:${veh}`], actual = carrera && carrera.id === p.id;
-      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pista="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : u('Circuito', 'Circuit')}</span></button>`;
+      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : u('Circuito', 'Circuit')}</span></button>`;
     }).join('');
   }
   function ponerNivel(k) {

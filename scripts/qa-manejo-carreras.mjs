@@ -46,7 +46,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
   ok(await pg.locator('[data-modo="carreras"]').isVisible(), 'la tarjeta ofrece «Carreras»');
   await pg.click('[data-modo="carreras"]');
-  const nPistas = await pg.locator('[data-pista]').count();
+  const nPistas = await pg.locator('[data-pistaid]').count();
   ok(nPistas === 5, `muestra las 5 pistas (${nPistas})`);
   ok(/pista cerrada|closed track/i.test(await pg.textContent('[data-panel="carreras"]')), 'dice que las carreras son solo en pista cerrada');
   ok(await pg.locator('[data-accion="empezar"]').isHidden(), 'sin pista elegida no se puede «Empezar»');
@@ -60,7 +60,7 @@ for (const ancho of [390, 1280]) {
   }
 
   // 2) arrancón: abre, cuenta con luces, salida adelantada
-  await pg.click('[data-pista="arrancon-402"]');
+  await pg.click('[data-pistaid="arrancon-402"]');
   await pg.waitForFunction(() => /#\/manejar\/carrera\/arrancon-402\//.test(location.hash) && document.querySelector('.mj')?.__manejo?.mundo?.tipo === 'pista', null, { timeout: 60000 });
   await pg.waitForTimeout(500);
   ok(/tranquilo/.test(await pg.evaluate(() => location.hash)), `la ruta lleva vehículo y nivel (${await pg.evaluate(() => location.hash)})`);

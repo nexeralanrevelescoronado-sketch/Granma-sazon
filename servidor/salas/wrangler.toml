@@ -1,0 +1,14 @@
+# Worker «granma-salas»: las salas de «Manejar con amigos» (Durable Objects con SQLite, plan gratis).
+# Sin ruta pública (workers_dev = false): solo se llega por el binding SALAS de la función de Pages (functions/api/manejo/).
+name = "granma-salas"
+main = "sala.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "Sala"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]

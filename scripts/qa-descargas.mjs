@@ -7,7 +7,7 @@ const srv=createServer((q,s)=>{let p=new URL(q.url,'http://x').pathname;if(p.end
  const lento=/biblia\/(rv1909|kjv|web)\//.test(p); setTimeout(()=>{s.writeHead(200,{'Content-Type':T[extname(f)]||'application/octet-stream'});s.end(readFileSync(f))},lento?60:0)}).listen(0);
 const B=`http://localhost:${srv.address().port}/`;
 const b=await chromium.launch(); const ctx=await b.newContext({viewport:{width:390,height:800}}); const pg=await ctx.newPage();
-await pg.goto(B); await pg.evaluate(()=>localStorage.setItem('granma:v1',JSON.stringify({v:1,perfil:{aprende:'en',interes:'biblia',cocina:'mexicana',nombre:'',listo:true,legal:'2026-12-03'},xp:0,racha:{n:0,ultimo:null},vidas:{n:5,t:Date.now()},caps:{},recetas:{},consejos:{},cotorreos:{},biblia:{},insignias:{},misiones:{fecha:'',prog:{},cobradas:{}},stats:{retoMejor:0,retos:0},ajustes:{sonido:false},constancia:{fecha:null}}))); 
+await pg.goto(B); await pg.evaluate(()=>localStorage.setItem('granma:v1',JSON.stringify({v:1,perfil:{aprende:'en',interes:'biblia',cocina:'mexicana',nombre:'',listo:true,legal:'2026-12-11'},xp:0,racha:{n:0,ultimo:null},vidas:{n:5,t:Date.now()},caps:{},recetas:{},consejos:{},cotorreos:{},biblia:{},insignias:{},misiones:{fecha:'',prog:{},cobradas:{}},stats:{retoMejor:0,retos:0},ajustes:{sonido:false},constancia:{fecha:null}}))); 
 pg.on('pageerror',e=>console.log('ERR',e.message)); await pg.reload(); await pg.waitForTimeout(500); await pg.goto(B+'#/descargas'); await pg.waitForSelector('[data-bajar="biblia"]');
 const n=()=>pg.evaluate(async()=>{const c=await caches.open('granma-pkg-biblia-f1');return (await c.keys()).length});
 const txt=()=>pg.locator('#pq-biblia [data-estado]').textContent();

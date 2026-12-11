@@ -1,0 +1,379 @@
+// Cliente en línea de «Manejar con amigos» (SPEC-manejo-en-linea §5): WebSocket de mentira, relojes y temporizadores falsos.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crearSalaEnLinea } from '../js/manejo/en-linea.js';
+
+class WSFalso {
+  static instancias = [];
+  constructor(url) { this.url = url; this.readyState = 0; this.enviados = []; this.cerrado = false; WSFalso.instancias.push(this); }
+  send(s) { this.enviados.push(JSON.parse(s)); }
+  close() { this.cerrado = true; this.readyState = 3; }
+  abrir() { this.readyState = 1; this.onopen && this.onopen(); }
+  recibir(m) { this.onmessage && this.onmessage({ data: typeof m === 'string' ? m : JSON.stringify(m) }); }
+  caer() { this.readyState = 3; this.onclose && this.onclose(); }
+  tipos(t) { return this.enviados.filter((m) => m.t === t); }
+}
+
+function montar(extra = {}) {
+  WSFalso.instancias = [];
+  const reloj = { ahora: 1000, pared: 1_700_000_000_000 };
+  const pendientes = [];
+  const temporizador = {
+    poner: (fn, ms) => { const e = { fn, ms, vivo: true }; pendientes.push(e); return e; },
+    quitar: (e) => { if (e) e.vivo = false; },
+  };
+  const sala = crearSalaEnLinea({
+    url: 'wss://x/api/manejo/sala/ABCDE', apodo: 'Lupe', veh: 'deportivo', WebSocket: WSFalso,
+    ahora: () => reloj.ahora, reloj: () => reloj.pared, temporizador, ...extra,
+  });
+  const ws = () => WSFalso.instancias[WSFalso.instancias.length - 1];
+  const avanzar = (ms) => { reloj.ahora += ms; reloj.pared += ms; };
+  const disparar = () => { const e = pendientes.filter((p) => p.vivo).pop(); assert.ok(e, 'hay una espera pendiente'); e.vivo = false; e.fn(); return e.ms; };
+  return { sala, reloj, ws, avanzar, disparar, pendientes };
+}
+const bienvenida = (extra = {}) => ({
+  t: 'bienvenida', n: 1, ahora: 5, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0,
+  jugadores: [{ n: 1, apodo: 'Lupe', veh: 'deportivo' }, { n: 2, apodo: 'Beto', veh: 'moto' }], metas: [], ...extra,
+});
+const pos = (n, x, z, r = 0, v = 0, extra = {}) => ({ t: 'pos', n, x, y: 0, z, r, v, i: 0, c: 0, g: 0, ...extra });
+const jug = (x = 0, z = 0, rumbo = 0) => ({ x, y: 0, z, rumbo, v: 10, inclinacion: 0, cabeceo: 0, giroRueda: 0 });
+function conectado(opts) {
+  const m = montar(opts);
+  m.ws().abrir();
+  m.ws().recibir(bienvenida());
+  return m;
+}
+
+test('al abrir manda hola y 3 hora; estado conectado', () => {
+  const { sala, ws } = montar();
+  assert.equal(sala.info().estado, 'conectando');
+  ws().abrir();
+  assert.equal(sala.info().estado, 'conectado');
+  assert.deepEqual(ws().enviados[0], { t: 'hola', apodo: 'Lupe', veh: 'deportivo' });
+  assert.equal(ws().tipos('hora').length, 3);
+});
+
+test('reloj: usa la medida con menor ida y vuelta', () => {
+  const { sala, ws, reloj, avanzar } = montar();
+  ws().abrir();
+  const c = ws().tipos('hora').map((m) => m.c);
+  // servidor 5000 ms adelantado. Primera respuesta lenta (ida y vuelta 400), segunda rápida (40).
+  const adelanto = 5000;
+  avanzar(400); ws().recibir({ t: 'hora', c: c[0], s: c[0] + 200 + adelanto + 1000 }); // medida mala (sesgada)
+  const mala = sala.horaServidor() - reloj.pared;
+  reloj.pared = c[1] + 40; // llegada de la segunda
+  ws().recibir({ t: 'hora', c: c[1], s: c[1] + 20 + adelanto });
+  assert.equal(sala.horaServidor(), reloj.pared + adelanto);
+  assert.notEqual(mala, adelanto);
+  // una medida peor después no la reemplaza
+  reloj.pared = c[2] + 900;
+  ws().recibir({ t: 'hora', c: c[2], s: c[2] + 100 + adelanto + 3000 });
+  assert.equal(sala.horaServidor(), reloj.pared + adelanto);
+});
+
+test('envía pos como máximo 8 por segundo, redondeada y con p', () => {
+  const { sala, ws, avanzar } = conectado();
+  sala.fijarCarrera({ progreso: 123.456, termino: false });
+  for (let k = 0; k < 125; k++) { sala.paso(0.016, { ...jug(1.23456, 2.34567, 0.123456), v: 12.34 }, true); avanzar(16); }
+  const ps = ws().tipos('pos');
+  assert.ok(ps.length <= 17 && ps.length >= 15, `2 s → ~16, fueron ${ps.length}`);
+  assert.deepEqual(ps[0], { t: 'pos', x: 1.23, y: 0, z: 2.35, r: 0.123, v: 12.3, i: 0, c: 0, g: 0, p: 123.5 });
+  // en cualquier ventana de 1 s caben a lo más 8
+  const sala2 = conectado();
+  let n = 0;
+  for (let k = 0; k < 62; k++) { sala2.sala.paso(0.016, jug(), true); sala2.avanzar(16); }
+  n = sala2.ws().tipos('pos').length;
+  assert.ok(n <= 8, `en ~1 s: ${n}`);
+});
+
+test('sin conexión o sin jugador no manda pos; sin p si no hay progreso', () => {
+  const m = montar();
+  m.sala.paso(0.016, jug(), true);
+  assert.equal(m.ws().enviados.length, 0);
+  m.ws().abrir();
+  m.sala.paso(0.016, null, true);
+  m.sala.paso(0.016, { x: NaN, z: 0, rumbo: 0 }, true);
+  assert.equal(m.ws().tipos('pos').length, 0);
+  m.sala.paso(0.016, jug(), true);
+  assert.equal('p' in m.ws().tipos('pos')[0], false);
+});
+
+test('autos: entra solo con su primera pos; mismo arreglo; color por número; tipo = veh', () => {
+  const { sala, ws } = conectado();
+  const arreglo = sala.autos;
+  assert.equal(arreglo.length, 0);
+  assert.deepEqual(sala.info().jugadores.map((j) => j.n), [1, 2]);
+  ws().recibir(pos(2, 10, -20, 0.5, 5));
+  assert.equal(sala.autos, arreglo);
+  assert.equal(arreglo.length, 1);
+  const a = arreglo[0];
+  assert.equal(a.n, 2);
+  assert.equal(a.apodo, 'Beto');
+  assert.equal(a.tipo, 'moto');
+  assert.equal(a.color, '#f2c230'); // n = 2 → COLORES[2]: el rojo (COLORES[0]) es del carro propio
+  assert.equal(a.termino, false);
+  assert.equal(a.quieto, false);
+  assert.equal(a.x, 10);
+  // uno mismo nunca aparece
+  ws().recibir(pos(1, 0, 0));
+  assert.equal(arreglo.length, 1);
+});
+
+test('entra y sale; color cicla cada 8; veh cambia el tipo', () => {
+  const { sala, ws } = conectado();
+  const vistos = [];
+  sala.on('entra', (j) => vistos.push(['entra', j.n]));
+  sala.on('sale', (j) => vistos.push(['sale', j.n]));
+  ws().recibir({ t: 'entra', n: 9, apodo: 'Nueve', veh: 'raro' });
+  assert.equal(sala.info().jugadores.find((j) => j.n === 9).veh, 'deportivo');
+  assert.equal(sala.info().jugadores.find((j) => j.n === 9).color, '#2f8be0'); // 9 % 8 = 1
+  ws().recibir(pos(9, 1, 1));
+  ws().recibir({ t: 'veh', n: 9, veh: 'moto' });
+  assert.equal(sala.autos.find((a) => a.n === 9).tipo, 'moto');
+  ws().recibir({ t: 'sale', n: 9 });
+  assert.equal(sala.autos.some((a) => a.n === 9), false);
+  assert.deepEqual(vistos, [['entra', 9], ['sale', 9]]);
+  ws().recibir(pos(9, 1, 1)); // ya no está: se ignora
+  assert.equal(sala.autos.some((a) => a.n === 9), false);
+});
+
+test('interpolación: a mitad entre dos muestras, 150 ms atrás', () => {
+  const { sala, ws, avanzar } = conectado();
+  ws().recibir(pos(2, 0, 0, 0, 0, { g: 0 }));        // llega en t0
+  avanzar(100);
+  ws().recibir(pos(2, 10, -4, 0.4, 0));              // llega en t0+100
+  avanzar(100);                                      // ahora = t0+200 → se dibuja t0+50 = mitad
+  sala.paso(0.016, null, true);
+  const a = sala.autos[0];
+  assert.ok(Math.abs(a.x - 5) < 1e-9, `x=${a.x}`);
+  assert.ok(Math.abs(a.z + 2) < 1e-9);
+  assert.ok(Math.abs(a.rumbo - 0.2) < 1e-9);
+  assert.equal(a.quieto, false);
+});
+
+test('interpolación del ángulo por el camino corto (cruza ±π)', () => {
+  const { sala, ws, avanzar } = conectado();
+  ws().recibir(pos(2, 0, 0, 3.0));
+  avanzar(100);
+  ws().recibir(pos(2, 0, 0, -3.0));
+  avanzar(100);
+  sala.paso(0.016, null, true);
+  const a = sala.autos[0];
+  // la mitad del camino corto entre 3 y −3 es 3 + (2π − 6)/2 ≈ 3,1416 → envuelto queda ≈ π (o −π)
+  assert.ok(Math.abs(Math.abs(a.rumbo) - Math.PI) < 1e-9, `rumbo=${a.rumbo}`);
+  assert.ok(Math.abs(a.rumbo) > 3.0, 'no se fue por el camino largo (que daría ~0)');
+  assert.ok(a.rumbo <= Math.PI && a.rumbo > -Math.PI);
+});
+
+test('extrapola con su rumbo y velocidad, máximo 250 ms', () => {
+  const { sala, ws, avanzar } = conectado();
+  ws().recibir(pos(2, 0, 0, 0, 10)); // rumbo 0 → adelante = −z, 10 m/s
+  avanzar(250);                      // se dibuja 100 ms después de la última muestra → 1 m
+  sala.paso(0.016, null, true);
+  assert.ok(Math.abs(sala.autos[0].z + 1) < 1e-9, `z=${sala.autos[0].z}`);
+  avanzar(1000);                     // mucho después: tope de 250 ms → 2,5 m
+  sala.paso(0.016, null, true);
+  assert.ok(Math.abs(sala.autos[0].z + 2.5) < 1e-9, `z=${sala.autos[0].z}`);
+  assert.equal(sala.autos[0].quieto, false);
+});
+
+test('a los 3 s sin datos queda quieto y v = 0; vuelve a moverse con datos', () => {
+  const { sala, ws, avanzar } = conectado();
+  ws().recibir(pos(2, 0, 0, 0, 10));
+  avanzar(2999); sala.paso(0.016, null, true);
+  assert.equal(sala.autos[0].quieto, false);
+  avanzar(1); sala.paso(0.016, null, true);
+  assert.equal(sala.autos[0].quieto, true);
+  assert.equal(sala.autos[0].v, 0);
+  const z = sala.autos[0].z;
+  avanzar(500); sala.paso(0.016, null, true);
+  assert.equal(sala.autos[0].z, z);
+  ws().recibir(pos(2, 3, 3, 0, 4));
+  sala.paso(0.016, null, true);
+  assert.equal(sala.autos[0].quieto, false);
+});
+
+test('rodar acumula v·dt/0.33', () => {
+  const { sala, ws, avanzar } = conectado();
+  ws().recibir(pos(2, 0, 0, 0, 3.3));
+  avanzar(200);
+  sala.paso(0.1, null, true);
+  sala.paso(0.1, null, true);
+  assert.ok(Math.abs(sala.autos[0].rodar - 2) < 1e-6, `rodar=${sala.autos[0].rodar}`);
+});
+
+test('metas → termino; salida nueva lo limpia; progreso desde p', () => {
+  const { sala, ws } = conectado();
+  const eventos = [];
+  sala.on('metas', (m) => eventos.push(m.ronda));
+  ws().recibir(pos(2, 0, 0, 0, 0, { p: 250.5 }));
+  assert.equal(sala.autos[0].progreso, 250.5);
+  ws().recibir({ t: 'salida', en: 9999, ahora: 1, ronda: 1 });
+  assert.equal(sala.info().salida, 9999);
+  assert.equal(sala.info().ronda, 1);
+  ws().recibir({ t: 'metas', ronda: 1, lista: [{ n: 2, apodo: 'Beto', tiempo: 33.2 }] });
+  assert.equal(sala.autos[0].termino, true);
+  assert.equal(sala.info().metas.length, 1);
+  ws().recibir({ t: 'metas', ronda: 0, lista: [] }); // de una ronda vieja: se ignora
+  assert.equal(sala.autos[0].termino, true);
+  ws().recibir({ t: 'salida', en: 20000, ahora: 2, ronda: 2 });
+  assert.equal(sala.autos[0].termino, false);
+  assert.deepEqual(sala.info().metas, []);
+  assert.deepEqual(eventos, [1]);
+});
+
+test('gesto: 1 por segundo en el cliente; empezar, meta y cambiarVeh solo conectado', () => {
+  const m = montar();
+  assert.equal(m.sala.gesto('claxon'), false);
+  assert.equal(m.sala.empezar(), false);
+  assert.equal(m.sala.meta(30), false);
+  assert.equal(m.sala.cambiarVeh('moto'), false);
+  m.ws().abrir(); m.ws().recibir(bienvenida());
+  assert.equal(m.sala.gesto('claxon'), true);
+  assert.equal(m.sala.gesto('saludo'), false);
+  assert.equal(m.sala.gesto('inventado'), false);
+  m.avanzar(1000);
+  assert.equal(m.sala.gesto('bien'), true);
+  assert.deepEqual(m.ws().tipos('gesto').map((g) => g.g), ['claxon', 'bien']);
+  m.sala.empezar();
+  m.sala.meta(31.2345);
+  m.sala.meta(-3);
+  m.sala.cambiarVeh('moto');
+  assert.equal(m.ws().tipos('empezar').length, 1);
+  assert.deepEqual(m.ws().tipos('meta'), [{ t: 'meta', tiempo: 31.23 }]);
+  assert.deepEqual(m.ws().tipos('veh'), [{ t: 'veh', veh: 'moto' }]);
+});
+
+test('reconexión con esperas 1, 2, 4, 8, 16 s; limpia a los demás; vuelve a mandar hola', () => {
+  const m = conectado();
+  m.ws().recibir(pos(2, 1, 1));
+  const arreglo = m.sala.autos;
+  assert.equal(arreglo.length, 1);
+  const estados = [];
+  m.sala.on('estado', (e) => estados.push(e));
+  const esperas = [];
+  m.ws().caer();
+  assert.equal(m.sala.info().estado, 'reconectando');
+  assert.equal(arreglo.length, 0);
+  assert.equal(m.sala.autos, arreglo);
+  esperas.push(m.disparar());
+  for (let k = 0; k < 4; k++) { m.ws().caer(); esperas.push(m.disparar()); }
+  assert.deepEqual(esperas, [1000, 2000, 4000, 8000, 16000]);
+  m.ws().caer(); // se acabaron los intentos
+  assert.equal(m.sala.info().estado, 'cerrado');
+  assert.equal(m.pendientes.filter((p) => p.vivo).length, 0);
+  assert.equal(estados[0], 'reconectando');
+  assert.equal(estados[estados.length - 1], 'cerrado');
+});
+
+test('tras reconectar y recibir la bienvenida las esperas empiezan de nuevo y se manda hola', () => {
+  const m = conectado();
+  m.ws().caer();
+  assert.equal(m.disparar(), 1000);
+  m.ws().abrir();
+  assert.deepEqual(m.ws().enviados[0], { t: 'hola', apodo: 'Lupe', veh: 'deportivo' });
+  m.ws().recibir(bienvenida({ n: 3 }));
+  assert.equal(m.sala.info().yo, 3);
+  m.ws().caer();
+  assert.equal(m.disparar(), 1000);
+});
+
+test('errores llena, apodo y apodo-repetido: no reconecta', () => {
+  for (const e of ['llena', 'apodo', 'apodo-repetido']) {
+    const m = montar();
+    const errores = [];
+    m.sala.on('error', (x) => errores.push(x));
+    m.ws().abrir();
+    m.ws().recibir({ t: 'error', e });
+    assert.deepEqual(errores, [e]);
+    assert.equal(m.sala.info().estado, 'cerrado');
+    m.ws().caer();
+    assert.equal(m.pendientes.filter((p) => p.vivo).length, 0);
+    assert.equal(WSFalso.instancias.length, 1);
+  }
+});
+
+test('errores no fatales solo avisan', () => {
+  const m = conectado();
+  const errores = [];
+  m.sala.on('error', (x) => errores.push(x));
+  m.ws().recibir({ t: 'error', e: 'no-eres-anfitrion' });
+  assert.deepEqual(errores, ['no-eres-anfitrion']);
+  assert.equal(m.sala.info().estado, 'conectado');
+});
+
+test('cerrar() no reconecta y limpia; quitar oyente funciona', () => {
+  const m = conectado();
+  m.ws().recibir(pos(2, 1, 1));
+  const veces = [];
+  const quitar = m.sala.on('estado', (e) => veces.push(e));
+  const w = m.ws();
+  m.sala.cerrar();
+  assert.equal(w.cerrado, true);
+  assert.equal(m.sala.info().estado, 'cerrado');
+  assert.equal(m.sala.autos.length, 0);
+  w.caer();
+  assert.equal(m.pendientes.filter((p) => p.vivo).length, 0);
+  assert.equal(WSFalso.instancias.length, 1);
+  assert.deepEqual(veces, ['cerrado']);
+  quitar();
+  m.sala.cerrar();
+  assert.deepEqual(veces, ['cerrado']);
+});
+
+test('cerrar() durante una espera de reconexión la cancela', () => {
+  const m = conectado();
+  m.ws().caer();
+  m.sala.cerrar();
+  assert.equal(m.pendientes.filter((p) => p.vivo).length, 0);
+});
+
+test('mensajes raros del servidor no truenan', () => {
+  const { sala, ws } = conectado();
+  const basura = [
+    'no es json', '{', 'null', '42', '"hola"', '[]', '{}', '{"t":5}', '{"t":"pos"}', '{"t":"pos","n":2}',
+    { t: 'pos', n: 2, x: 'a', z: 1, r: 0 }, { t: 'pos', n: 2, x: 1e999, z: 1, r: 0 }, { t: 'pos', n: 2, x: null, z: 1, r: 0 },
+    { t: 'pos', n: -1, x: 1, z: 1, r: 0 }, { t: 'entra' }, { t: 'entra', n: 'x' }, { t: 'sale' }, { t: 'sale', n: 77 }, { t: 'veh', n: 2 },
+    { t: 'bienvenida' }, { t: 'bienvenida', n: 'z', jugadores: 5 }, { t: 'metas', lista: 'x' }, { t: 'metas', lista: [null, 3, { n: 'a' }] },
+    { t: 'salida' }, { t: 'salida', en: 'x' }, { t: 'hora', c: 'a', s: null }, { t: 'gesto', n: 2, g: 'otro' }, { t: 'anfitrion' }, { t: 'error' },
+    { t: 'cosa-rara', x: 1 },
+  ];
+  for (const b of basura) assert.doesNotThrow(() => ws().recibir(b), JSON.stringify(b));
+  assert.equal(sala.autos.length, 0);
+  assert.equal(sala.info().estado, 'conectado');
+  assert.equal(sala.info().yo, 1);
+  assert.ok(Number.isFinite(sala.horaServidor()));
+  // los oyentes que fallan tampoco tumban nada
+  sala.on('entra', () => { throw new Error('mal'); });
+  assert.doesNotThrow(() => ws().recibir({ t: 'entra', n: 3, apodo: 'Ana', veh: 'moto' }));
+  assert.doesNotThrow(() => sala.paso(NaN, jug(), true));
+});
+
+test('autos conserva su identidad al reconectar, cerrar y con la bienvenida', () => {
+  const m = conectado();
+  const arreglo = m.sala.autos;
+  m.ws().recibir(pos(2, 1, 1));
+  m.ws().recibir(bienvenida());
+  assert.equal(m.sala.autos, arreglo);
+  assert.equal(arreglo.length, 0); // la bienvenida reinicia: los autos llegan de nuevo con su pos
+  m.ws().recibir(pos(2, 1, 1));
+  m.ws().caer(); m.disparar();
+  m.sala.cerrar();
+  assert.equal(m.sala.autos, arreglo);
+});
+
+test('info(): forma y contenido; cajas() vacío; reiniciar() no hace nada', () => {
+  const { sala, ws } = conectado();
+  ws().recibir({ t: 'anfitrion', n: 2 });
+  const i = sala.info();
+  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'ronda', 'salida', 'yo'].sort());
+  assert.equal(i.yo, 1);
+  assert.equal(i.lugar, 'ciudad');
+  assert.equal(i.cupo, 8);
+  assert.equal(i.anfitrion, 2);
+  assert.deepEqual(i.jugadores.map((j) => [j.n, j.apodo, j.veh]), [[1, 'Lupe', 'deportivo'], [2, 'Beto', 'moto']]);
+  assert.deepEqual(sala.cajas(), []);
+  ws().recibir(pos(2, 1, 1));
+  sala.reiniciar();
+  assert.equal(sala.autos.length, 1);
+});

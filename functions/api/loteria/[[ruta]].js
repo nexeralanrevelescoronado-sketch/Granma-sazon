@@ -7,6 +7,7 @@
 //        la tabla esté llena con cartas que de verdad ya salieron, y el primero que lo logra gana.
 // Privacidad (aprobado por el dueño, nov 2026): solo un APODO (no el nombre real), cuántas cartas lleva y quién ganó.
 // Todo se borra solo a las 24 horas. Nada de correo, teléfono, ubicación ni voz. Enlace: DB (D1).
+import { limpiarApodo } from '../../../servidor/comun/apodo.js';
 import { armarPartida, yaSalio, NIVELES, GRACIA } from '../../../js/loteria.js';
 
 export const ORIGEN = 'https://granmasazon.app', VIDA_MS = 24 * 3600 * 1000, MAX_JUGADORES = 12, ESPERA_INICIO = 5000, TOLERANCIA = 1500;
@@ -19,14 +20,8 @@ const codigoValido = (c) => typeof c === 'string' && new RegExp(`^[${LETRAS}]{5}
 const nuevoCodigo = () => { const b = crypto.getRandomValues(new Uint8Array(5)); return [...b].map((x) => LETRAS[x % LETRAS.length]).join(''); };
 const nuevoToken = () => hex(crypto.getRandomValues(new Uint8Array(24)));
 
-// Apodos: cortos, solo letras, números y espacios; sin palabras feas (la juegan niños).
-const FEAS = /(puto|puta|pendej|verga|chinga|mierda|culer|cabron|cabrón|joto|pinche|fuck|shit|bitch|dick|pussy|nazi|sex|porn|idiot|estupid|estúpid|tont[oa]|idiota|marica|naco)/i;
-export function limpiarApodo(a) {
-  const s = String(a ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
-  if (!/^[\p{L}\p{N} ]{1,16}$/u.test(s)) return null;
-  if (FEAS.test(s.normalize('NFD').replace(/[̀-ͯ]/g, '')) || FEAS.test(s)) return null;
-  return s;
-}
+// Apodos: ver servidor/comun/apodo.js (se re-exporta para no romper las pruebas).
+export { limpiarApodo };
 
 async function leer(req) { try { const t = await req.text(); if (t.length > 4096) return null; return JSON.parse(t); } catch { return null; } }
 async function limpiarViejas(env, ahora) {

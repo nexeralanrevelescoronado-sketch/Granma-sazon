@@ -4,6 +4,7 @@
 //   #/manejar/viaje/{origen}/{destino}  carretera de un lugar a otro, con tránsito, caseta y llegada
 //   #/manejar/ciudad/{lugar}           pasear por la ciudad al llegar (la ciudad de prueba con la semilla del lugar: es un dibujo)
 //   #/manejar/carrera/{pista}/{vehículo}/{nivel}  carreras en pista cerrada (parte C, SPEC-manejo-carreras §4): arrancones y circuitos
+//   #/manejar/sala/{CÓDIGO}/{lugar}    con amigos en línea (parte D, SPEC-manejo-en-linea §6): ciudad, viaje/{o}/{d} o pista/{id}
 // Pantalla completa entre el encabezado y la barra de abajo, como el Camino. Arma la escena (js/manejo/escena.js),
 // los controles (js/manejo/controles.js) y el tablero; devuelve la función de limpieza.
 // Juego sano: nadie atropella a nadie, un choque solo rebota, y las reglas de tránsito dan o quitan «puntos de buen conductor» con
@@ -22,6 +23,7 @@ import { crearArbitro } from '../manejo/reglas.js';
 import { PISTAS, crearPista } from '../manejo/pista.js';
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera } from '../manejo/carrera.js';
+import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos } from './manejo-amigos.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -76,8 +78,27 @@ export async function montar(main, { args = [] } = {}) {
   let lugares = [];
   try { lugares = lugaresManejo(await cargarCamino()); } catch { lugares = []; } // sin los lugares solo queda la ciudad de prueba
   const lugar = (id) => lugares.find((l) => l.id === id) || null;
-  let viaje = null, paseo = null, mundo = null, carrera = null;
-  if (modoRuta === 'viaje') {
+  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null;
+  if (modoRuta === 'sala' && normCodigo(a1) && lugarDeArgs(args.slice(2))) {
+    // con amigos: el mundo sale del lugar de la sala; los amigos entran por el «puente» (fantasmas: no chocan)
+    const codigo = normCodigo(a1), lugarSala = lugarDeArgs(args.slice(2)), [clase, x1, x2] = lugarSala.split(':');
+    let datos = null, base = null, arb = null;
+    if (clase === 'viaje') {
+      const o = lugar(x1), d = lugar(x2), plan = o && d ? planViaje(o, d) : null;
+      if (plan) { datos = crearCarretera(plan); viaje = { o, d, plan, datos }; base = crearTrafico(datos, { semilla: plan.semilla }); arb = crearArbitroCarretera(datos); }
+    } else if (clase === 'pista') datos = crearPista(x1, { semilla: 7 });
+    else { datos = crearCiudad({ semilla: 7 }); arb = crearArbitro(datos); }
+    if (datos) {
+      const puente = crearPuente(base);
+      if (clase === 'pista') {
+        const veh = pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+        carrera = { id: x1, veh, niv: 'normal', datos, info: PISTAS.find((p) => p.id === x1), arrancon: datos.clase === 'arrancon', arbitro: crearCarrera(datos, { rivales: puente.amigos, salida: () => sala && sala.salida }) };
+        arb = carrera.arbitro;
+      }
+      sala = { codigo, lugar: lugarSala, puente, cliente: null };
+      mundo = { datos, arbitro: arb, trafico: puente };
+    }
+  } else if (modoRuta === 'viaje') {
     const o = lugar(a1), d = lugar(a2), plan = o && d ? planViaje(o, d) : null;
     if (plan) {
       const datos = crearCarretera(plan);
@@ -138,13 +159,30 @@ export async function montar(main, { args = [] } = {}) {
     </div>
     <p class="mj-teclas" aria-hidden="true">${u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
-      <h2 id="mj-ini-t">${carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : u('¡A manejar!', 'Let’s drive!')}</h2>
-      ${lugares.length && !paseo ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
+      <h2 id="mj-ini-t">${sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : u('¡A manejar!', 'Let’s drive!')}</h2>
+      ${lugares.length && !paseo && !sala ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
         <button type="button" class="mj-opcion" role="radio" data-modo="ciudad" aria-checked="${!viaje}"><span aria-hidden="true">🏙️</span>${u('Ciudad', 'Town')}</button>
         <button type="button" class="mj-opcion" role="radio" data-modo="carretera" aria-checked="${!!viaje}"><span aria-hidden="true">🛣️</span>${u('Carretera', 'Highway')}</button>
         <button type="button" class="mj-opcion" role="radio" data-modo="carreras" aria-checked="${!!carrera}"><span aria-hidden="true">🏁</span>${u('Carreras', 'Races')}</button>
+        <button type="button" class="mj-opcion" role="radio" data-modo="amigos" aria-checked="false"><span aria-hidden="true">👫</span>${u('Amigos', 'Friends')}</button>
       </div>` : ''}
-      <div data-panel="carreras" ${carrera ? '' : 'hidden'}>
+      <div data-panel="amigos" ${sala ? '' : 'hidden'}>
+        <p class="mj-nota">${u('Maneja o corre con tu familia y amigos. Solo se comparte tu apodo y por dónde va tu carro mientras juegas. Sin chat: solo saludos. Al salir todos, la sala se borra.', 'Drive or race with family and friends. Only your nickname and where your car is are shared while you play. No chat: just greetings. When everyone leaves, the room is deleted.')}</p>
+        <label class="mj-campo">${u('Tu apodo', 'Your nickname')} <input data-apodo maxlength="16" autocomplete="nickname" spellcheck="false" value="${esc(pref.apodo || '')}" placeholder="${u('Ej. Tía Chayo', 'E.g. Aunt Rosie')}"></label>
+        ${sala ? '' : `<div class="mj-sala-nueva">
+          <label class="mj-campo">${u('Dónde', 'Where')} <select data-sala-lugar>
+            <option value="ciudad">${u('La ciudad', 'The town')}</option>
+            ${viaje ? `<option value="viaje:${esc(viaje.o.id)}:${esc(viaje.d.id)}">${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}</option>` : ''}
+            ${PISTAS.map((p) => `<option value="pista:${esc(p.id)}">🏁 ${esc(u(p.nombre.es, p.nombre.en))} (${p.clase === 'arrancon' ? u('2 personas', '2 people') : u('hasta 4', 'up to 4')})</option>`).join('')}
+          </select></label>
+          <button type="button" class="mj-btn mj-primario" data-accion="sala-crear">${u('Crear sala', 'Create room')}</button>
+          <p class="mj-nota mj-o">${u('o entra a la de alguien más', 'or join someone else’s')}</p>
+        </div>`}
+        <label class="mj-campo">${u('Código', 'Code')} <input data-codigo maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" value="${sala ? esc(sala.codigo) : ''}" ${sala ? 'readonly' : ''} placeholder="ABC23"></label>
+        <button type="button" class="mj-btn ${sala ? 'mj-primario' : 'mj-sec'}" data-accion="sala-entrar">${u('Entrar a la sala', 'Join room')}</button>
+        <p class="mj-sala-aviso" data-sala-aviso role="alert" hidden></p>
+      </div>
+      <div data-panel="carreras" ${carrera && !sala ? '' : 'hidden'}>
         ${carrera ? `<p>${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>` : ''}
         <p class="mj-nota mj-cerrada">${u('Las carreras, solo en pista cerrada. En la calle y en la carretera se maneja con calma.', 'Racing only on a closed track. On streets and highways we drive calmly.')}</p>
         <div class="mj-niveles" role="radiogroup" aria-label="${u('Qué tan rápido van los rivales', 'How fast the rivals go')}">
@@ -152,10 +190,10 @@ export async function montar(main, { args = [] } = {}) {
         </div>
         <div class="mj-destinos mj-pistas" data-pistas role="radiogroup" aria-label="${u('Pista', 'Track')}"></div>
       </div>
-      <div data-panel="ciudad" ${viaje || carrera ? 'hidden' : ''}>
+      <div data-panel="ciudad" ${viaje || carrera || sala ? 'hidden' : ''}>
         <p>${paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
       </div>
-      <div data-panel="carretera" ${viaje ? '' : 'hidden'}>
+      <div data-panel="carretera" ${viaje && !sala ? '' : 'hidden'}>
         ${viaje ? `<p>${u(`Maneja de ${esc(nom(viaje.o))} a ${esc(nom(viaje.d))}: ve por tu carril, pasa despacito por la caseta y cuida la velocidad.`, `Drive from ${esc(nom(viaje.o))} to ${esc(nom(viaje.d))}: keep to your lane, go slow through the toll booth and watch your speed.`)}</p>` : ''}
         <label class="mj-campo">${u('Sales de', 'Leaving from')}
           <select data-origen>${[...lugares].sort((x, y) => nom(x).localeCompare(nom(y), 'es')).map((l) => `<option value="${esc(l.id)}">${esc(nom(l))}</option>`).join('')}</select>
@@ -177,7 +215,12 @@ export async function montar(main, { args = [] } = {}) {
         <button type="button" class="mj-btn mj-sec" data-accion="seguir">${u('Seguir a otro lugar', 'Go somewhere else')}</button>
         <a class="mj-btn mj-sec" href="#/camino">${u('Volver al Camino', 'Back to the Road')}</a>
       </div>
-      ${carrera ? `<div class="mj-acciones">
+      ${sala && carrera ? `<ol class="mj-metas" data-metas></ol>
+      <div class="mj-acciones">
+        <button type="button" class="mj-btn mj-primario" data-accion="sala-otra" hidden>${u('Otra carrera', 'Race again')}</button>
+        <p class="mj-nota" data-sala-espera></p>
+        <a class="mj-btn mj-sec" href="#/manejar">${u('Salir de la sala', 'Leave the room')}</a>
+      </div>` : carrera ? `<div class="mj-acciones">
         <button type="button" class="mj-btn mj-primario" data-accion="otra">${u('Otra vez', 'Race again')}</button>
         <button type="button" class="mj-btn mj-sec" data-accion="pistas">${u('Otra pista', 'Another track')}</button>
         <a class="mj-btn mj-sec" href="#/camino">${u('Volver al Camino', 'Back to the Road')}</a>
@@ -233,6 +276,10 @@ export async function montar(main, { args = [] } = {}) {
     if (exceso !== ultExceso) { ultExceso = exceso; elVel.dataset.exceso = exceso ? '1' : '0'; }
     if (!pistaFuera && controles.usaVolante()) { pistaFuera = true; pista.dataset.fuera = '1'; }
     if (carrera && info.carrera) pintarCarrera(info.carrera, info.avance);
+    if (sala && sala.cliente) {
+      if (carrera && info.avance) sala.cliente.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
+      if (capa) capa.cuadro();
+    }
     if (viaje && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
       if (Math.abs(p - ultProg) > 0.002) { ultProg = p; elProg.style.transform = `scaleX(${p.toFixed(3)})`; }
@@ -314,6 +361,7 @@ export async function montar(main, { args = [] } = {}) {
   // ---------------------------------------------------------------- resultado de la carrera: lugar, tiempos y récord (solo en el teléfono)
   function resultado(ev) {
     jugando = false; controles.soltar();
+    if (sala) { resultadoSala(ev); return; }
     const clave = `${carrera.id}:${carrera.veh}`;
     const rec = pref.records && typeof pref.records === 'object' ? pref.records : {};
     const antes = Number.isFinite(rec[clave]) ? rec[clave] : null;
@@ -342,11 +390,12 @@ export async function montar(main, { args = [] } = {}) {
   }
   function ponerVehiculo(t) {
     // en carrera los rivales son del mismo tipo: cambiar de vehículo arma otra carrera
-    if (carrera && t !== carrera.veh) { pref.vehiculo = t; guardar(); location.hash = rutaCarrera(carrera.id, t, carrera.niv); return; }
+    if (carrera && !sala && t !== carrera.veh) { pref.vehiculo = t; guardar(); location.hash = rutaCarrera(carrera.id, t, carrera.niv); return; }
     tipo = escena.cambiarVehiculo(t);
     elVeh.textContent = ICONO[tipo === 'moto' ? 'deportivo' : 'moto']; // el botón muestra al que se cambia
     mj.querySelectorAll('[data-elige]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.elige === tipo)));
     pref.vehiculo = tipo; guardar();
+    if (sala && sala.cliente) sala.cliente.cambiarVeh(tipo);
   }
   ponerVehiculo(tipo);
   if (pref.camara === 'primera') cambiarCamara();
@@ -362,7 +411,10 @@ export async function montar(main, { args = [] } = {}) {
     const a = b.dataset.accion;
     if (a === 'camara') cambiarCamara();
     else if (a === 'vehiculo') ponerVehiculo(tipo === 'moto' ? 'deportivo' : 'moto');
-    else if (a === 'reiniciar') escena.reiniciar();
+    else if (a === 'reiniciar') { if (!(sala && carrera && !enEspera)) escena.reiniciar(); } // en una carrera en línea no se reinicia a media carrera
+    else if (a === 'sala-crear') salaCrear();
+    else if (a === 'sala-entrar') salaEntrar();
+    else if (a === 'sala-otra') { if (sala && sala.cliente) sala.cliente.empezar(); }
     else if (a === 'empezar') empezar();
     else if (a === 'otra') { $('[data-llegada]').hidden = true; llego = false; escena.reiniciar(); jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true }); }
     else if (a === 'pistas') { $('[data-llegada]').hidden = true; llego = false; enEspera = true; escena.reiniciar(); ponerModo('carreras'); $('[data-inicio]').hidden = false; }
@@ -370,14 +422,14 @@ export async function montar(main, { args = [] } = {}) {
   });
 
   // ---------------------------------------------------------------- elegir ciudad o carretera, de dónde sale y a dónde va
-  let modo = carrera ? 'carreras' : viaje ? 'carretera' : 'ciudad';
+  let modo = sala ? 'amigos' : carrera ? 'carreras' : viaje ? 'carretera' : 'ciudad';
   const selOrigen = $('[data-origen]');
   function ponerModo(m) {
-    modo = m === 'carreras' ? 'carreras' : m === 'carretera' && lugares.length ? 'carretera' : 'ciudad';
+    modo = m === 'carreras' || m === 'amigos' ? m : m === 'carretera' && lugares.length ? 'carretera' : 'ciudad';
     mj.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === modo)));
     mj.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== modo; });
     // «Empezar» solo sirve donde ya está armado el mundo: en carretera sin viaje se elige primero a dónde
-    $('[data-accion="empezar"]').hidden = (modo === 'carretera' && !viaje) || (modo === 'carreras' && !carrera);
+    $('[data-accion="empezar"]').hidden = (modo === 'carretera' && !viaje) || (modo === 'carreras' && !carrera) || modo === 'amigos';
     if (modo === 'carreras') pintarPistas();
   }
   // ---------------------------------------------------------------- elegir pista y nivel de los rivales
@@ -417,6 +469,7 @@ export async function montar(main, { args = [] } = {}) {
     location.hash = `#/manejar/viaje/${encodeURIComponent(o)}/${encodeURIComponent(destinoId)}`;
   }
   function empezar() {
+    if (modo === 'amigos' || sala) return;
     if (modo === 'carretera' && !viaje) return;
     if (modo === 'carreras' && !carrera) return;
     if (modo === 'ciudad' && (viaje || carrera)) { location.hash = '#/manejar'; return; }
@@ -431,6 +484,97 @@ export async function montar(main, { args = [] } = {}) {
   const alOcultar = () => { if (document.hidden) controles.soltar(); };
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
+  // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
+  let capa = null, tSalida = 0;
+  const elSalaAviso = $('[data-sala-aviso]');
+  function avisoSala(txt) { if (!elSalaAviso) return; elSalaAviso.textContent = txt || ''; elSalaAviso.hidden = !txt; }
+  function leerApodo() {
+    const ap = String($('[data-apodo]')?.value || '').trim().replace(/\s+/g, ' ');
+    if (!ap || ap.length > 16) { avisoSala(textoError('apodo')); $('[data-apodo]')?.focus(); return null; }
+    pref.apodo = ap; guardar(); // el apodo se recuerda solo en este teléfono
+    return ap;
+  }
+  let ocupado = false;
+  async function salaEntrar(codigoDado) {
+    if (ocupado) return;
+    const apodo = leerApodo(); if (!apodo) return;
+    const codigo = normCodigo(codigoDado || $('[data-codigo]')?.value);
+    if (!codigo) { avisoSala(textoError('codigo')); $('[data-codigo]')?.focus(); return; }
+    ocupado = true; avisoSala(u('Entrando…', 'Joining…'));
+    const r = await entrarSala({ codigo, apodo, veh: tipo });
+    ocupado = false;
+    if (!mj.isConnected) return;
+    if (!r.ok) { avisoSala(textoError(r.error)); return; }
+    avisoSala('');
+    if (sala && sala.codigo === codigo && sala.lugar === r.bienvenida.lugar) unirse(r.cliente, r.bienvenida);
+    else location.hash = rutaSala(codigo, r.bienvenida.lugar); // la conexión sigue viva y la vista nueva la toma
+  }
+  async function salaCrear() {
+    if (ocupado) return;
+    if (!leerApodo()) return;
+    const lugarSel = $('[data-sala-lugar]')?.value || 'ciudad';
+    ocupado = true; avisoSala(u('Creando la sala…', 'Creating the room…'));
+    const r = await crearSala(lugarSel);
+    ocupado = false;
+    if (!mj.isConnected) return;
+    if (!r.ok) { avisoSala(textoError(r.error)); return; }
+    await salaEntrar(r.codigo);
+  }
+  function unirse(cliente, b) {
+    if (!sala || sala.cliente) return;
+    sala.cliente = cliente; sala.puente.conectar(cliente);
+    if (carrera) { sala.salida = salidaDe(carrera.datos, b.yo); escena.fijarSalida(sala.salida); escena.reiniciar(); }
+    capa = montarCapaAmigos({ mj, escena, cliente, codigo: sala.codigo, lugar: sala.lugar, carrera: !!carrera });
+    const quitar = [cliente.on('salida', programarSalida), cliente.on('metas', pintarMetas), cliente.on('anfitrion', pintarMetas)];
+    limpiezas.push(() => { for (const q of quitar) q(); clearTimeout(tSalida); if (capa) capa.destruir(); capa = null; sala.puente.conectar(null); });
+    if (carrera && b.salida && b.salida > cliente.horaServidor()) programarSalida({ en: b.salida });
+    $('[data-inicio]').hidden = true; jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true });
+  }
+  // la carrera arranca a la misma hora para todos: la cuenta de 3 s empieza en `en` (hora del servidor)
+  function programarSalida(m) {
+    if (!carrera || !m || !Number.isFinite(m.en)) return;
+    clearTimeout(tSalida);
+    $('[data-llegada]').hidden = true; llego = false; enEspera = true; jugando = true;
+    const falta = Math.max(0, m.en - sala.cliente.horaServidor());
+    if (capa) capa.burbuja(u(`¡La carrera empieza en ${Math.ceil(falta / 1000)} s! Te llevamos a tu lugar.`, `The race starts in ${Math.ceil(falta / 1000)} s! We’ll take you to your spot.`));
+    tSalida = setTimeout(() => { enEspera = false; escena.reiniciar(); jugando = true; }, falta);
+  }
+  function resultadoSala(ev) {
+    if (Number.isFinite(ev.tiempo) && ev.tiempo > 0) sala.cliente.meta(ev.tiempo);
+    $('[data-llegada-t]').textContent = `🏁 ${u('¡Llegaste!', 'You made it!')}`;
+    $('[data-llegada-p]').textContent = u(`Tu tiempo: ${fmtTiempo(ev.tiempo, carrera.arrancon)}.`, `Your time: ${fmtTiempo(ev.tiempo, carrera.arrancon)}.`);
+    $('[data-llegada]').hidden = false;
+    pintarMetas();
+  }
+  function pintarMetas() {
+    const ol = $('[data-metas]');
+    if (!ol || !sala || !sala.cliente) return;
+    const inf = sala.cliente.info(), lista = Array.isArray(inf.metas) ? inf.metas : [];
+    ol.innerHTML = lista.map((m) => `<li${m.n === inf.yo ? ' data-yo' : ''}><b>${esc(m.apodo)}</b> <span>${fmtTiempo(m.tiempo, carrera.arrancon)}</span></li>`).join('');
+    const faltan = (inf.jugadores || []).filter((j) => !lista.some((m) => m.n === j.n)).map((j) => j.apodo);
+    // el lugar lo dan los tiempos de la sala (el árbitro de cada teléfono ve a los demás con un poquito de retraso)
+    const mio = lista.findIndex((m) => m.n === inf.yo);
+    if (mio >= 0 && !$('[data-llegada]').hidden) {
+      const lugarSala = mio + 1, final = !faltan.length;
+      if (final && elPos) { ultPos = `${ordinal(lugarSala)}/${lista.length}`; elPos.textContent = ultPos; }
+      $('[data-llegada-t]').textContent = !final ? `🏁 ${u('¡Llegaste!', 'You made it!')}`
+        : `${['🥇', '🥈', '🥉'][lugarSala - 1] || '🏁'} ${lugarSala === 1 ? u('¡Ganaste!', 'You won!') : u(`¡Llegaste en ${ordinal(lugarSala)} lugar!`, `You finished ${ordinal(lugarSala)}!`)}`;
+    }
+    const soyAnf = inf.anfitrion === inf.yo, otra = $('[data-accion="sala-otra"]'), espera = $('[data-sala-espera]');
+    otra.hidden = !soyAnf || faltan.length > 0;
+    espera.textContent = faltan.length ? u(`Faltan por llegar: ${faltan.join(', ')}.`, `Still racing: ${faltan.join(', ')}.`) : soyAnf ? '' : u('Esperando a que el anfitrión empiece otra.', 'Waiting for the host to start another one.');
+  }
+  limpiezas.push(cerrarSiSalio); // al irse a otra ruta se sale de la sala (si era el último, el servidor la borra)
+  if (sala) {
+    const viva = salaViva(sala.codigo);
+    if (viva && viva.info().lugar === sala.lugar) unirse(viva, viva.info());
+    else {
+      ponerModo('amigos');
+      avisoSala(u('Te invitaron a una sala. Escribe tu apodo y entra.', 'You were invited to a room. Type your nickname and join.'));
+      $('[data-apodo]')?.focus({ preventScroll: true });
+    }
+    return limpiar;
+  }
   $('[data-accion="empezar"]').focus({ preventScroll: true });
   return limpiar;
 }

@@ -459,6 +459,22 @@ test('carrera: la cuenta (3, 2, 1, 0) y las luces salen en su tiempo', () => {
   assert.equal(c.estado().fase, 'cuenta');
 });
 
+test('carrera en línea: cada quien sale de su lugar (opc.salida): quieto en el otro carril no es salida adelantada', () => {
+  const p = pista('arrancon-201'), otro = p.parrilla[0];
+  const sinLugar = crearCarrera(p, {});
+  sinLugar.revisar(null, jugadorEn(p, 0, -2.5), T0, DT);
+  assert.equal(sinLugar.revisar(null, jugadorEn(p, 0, -2.5), T0 + 1, DT)[0]?.tipo, 'adelanto', 'sin decirle el lugar, el otro carril parece adelanto');
+  let lugar = otro;
+  const c = crearCarrera(p, { salida: () => lugar });
+  assert.deepEqual(c.revisar(null, jugadorEn(p, 0, -2.5), T0, DT), []);
+  assert.deepEqual(c.revisar(null, jugadorEn(p, 0, -2.5), T0 + 1, DT), [], 'en su lugar no es adelanto');
+  assert.equal(c.revisar(null, jugadorEn(p, 2, -2.5), T0 + 1.5, DT)[0]?.tipo, 'adelanto', 'moverse de su lugar sí');
+  lugar = null;  // sin lugar válido vuelve a la salida de la pista
+  const c2 = crearCarrera(p, { salida: () => lugar });
+  assert.deepEqual(c2.revisar(null, jugadorEn(p, 0, 2.5), T0, DT), []);
+  assert.deepEqual(c2.revisar(null, jugadorEn(p, 0, 2.5), T0 + 1, DT), []);
+});
+
 test('carrera: salida adelantada: avisa, reinicia la cuenta, enciende la roja 1 s y no castiga', () => {
   const p = pista('arrancon-402'), c = crearCarrera(p, {});
   assert.deepEqual(c.revisar(null, jugadorEn(p, 0, 2.5), T0, DT), []);

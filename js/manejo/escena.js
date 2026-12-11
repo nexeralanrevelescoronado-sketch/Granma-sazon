@@ -3,7 +3,9 @@
 // un oscilador de WebAudio que sube con las revoluciones, y se calla con el botón de sonido de la app.
 //
 // montarManejo(contenedor, op) → api | null (null si no hay WebGL: la vista avisa con cariño).
-//   op: { tipo: 'deportivo'|'moto', color, reducir, semilla, mundo?, alCuadro(info), alEventos(eventos) }
+//   op: { tipo: 'deportivo'|'moto'|'lancha'|'motoagua', color, reducir, semilla, mundo?, alCuadro(info), alEventos(eventos) }
+//     En el mar (crearMar, SPEC-manejo-mar-en-vivo) van la lancha y la moto acuática: sin llantas, con estela y meciéndose con `mundo.datos.ola`.
+//     `mundo.peatones` (crearPeatones) son las personas de las banquetas: se dibujan caminando y sus avisos se suman a los del árbitro.
 //     `mundo` (opcional) = { datos, arbitro, trafico? }: `datos` es una ciudad (crearCiudad), una carretera (crearCarretera, parte B) o
 //     una pista (crearPista, parte C); `arbitro` el suyo (crearArbitro, crearArbitroCarretera o crearCarrera) y `trafico` el de
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
@@ -16,7 +18,8 @@ import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteDe } from '../camino/mundo.js';
 import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo } from './vehiculos.js';
-import { crearEstado, paso } from './fisica.js';
+import { crearEstado, paso, VEHICULOS } from './fisica.js';
+import { mallaPersona } from './peatones.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
 import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
 import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
@@ -25,12 +28,14 @@ const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 const ahora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const COLORES_FOCO = { rojo: [1, 0.12, 0.08], amarillo: [1, 0.78, 0.1], verde: [0.15, 1, 0.45] };
 const DECALES = new Set(['calles', 'carretera', 'pista']); // el piso pintado: se dibuja como calcomanía sobre el suelo
-const VEHICULOS_COLOR = { deportivo: '#C8102E', moto: '#1D5FBF' };
+const VEHICULOS_COLOR = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };
+const tipoOk = (t) => (VEHICULOS[t] ? t : 'deportivo');
+const ALTO_BANQUETA = 0.16; // las personas caminan sobre la banqueta (ciudad.js: H_BANQ)
 
 /** Un motor sintetizado: dos osciladores (diente de sierra y cuadrada una octava abajo) por un filtro; la ganancia sube con el acelerador. */
 function crearMotor(tipo) {
   let ctx = null, nodos = null;
-  const base = tipo === 'moto' ? 70 : 42, rango = tipo === 'moto' ? 230 : 150;
+  const aguda = tipo === 'moto' || tipo === 'motoagua', base = aguda ? 70 : 42, rango = aguda ? 230 : 150;
   function armar() {
     if (nodos || !sonidoActivo()) return;
     try { ctx = ctxDe(); } catch { ctx = null; }
@@ -80,7 +85,8 @@ export function montarManejo(contenedor, op = {}) {
   const ciudad = op.mundo && op.mundo.datos ? op.mundo.datos : crearCiudad({ semilla: fin(op.semilla, 7) });
   const arbitro = op.mundo && op.mundo.arbitro ? op.mundo.arbitro : crearArbitro(ciudad);
   const trafico = op.mundo && op.mundo.trafico ? op.mundo.trafico : null;
-  const esCarretera = ciudad.tipo === 'carretera';
+  const peatones = op.mundo && op.mundo.peatones ? op.mundo.peatones : null;
+  const esCarretera = ciudad.tipo === 'carretera' || ciudad.tipo === 'mar'; // horizonte abierto
   const focos = Array.isArray(ciudad.focos) ? ciudad.focos : [], cruces = Array.isArray(ciudad.cruces) ? ciudad.cruces : [];
   const cajasBase = Array.isArray(ciudad.cajas) ? ciudad.cajas : [];
   const cajasCuadro = cajasBase.slice();
@@ -111,26 +117,39 @@ export function montarManejo(contenedor, op = {}) {
   const idSombra = r.subir(mallaSombra());
 
   // vehículo
-  let tipo = op.tipo === 'moto' ? 'moto' : 'deportivo';
+  let tipo = tipoOk(op.tipo);
   let veh = null, ids = null;
   function subirVehiculo() {
-    if (ids) for (const id of [ids.cuerpo, ids.rueda, ids.piloto]) if (id >= 0) r.quitar(id);
+    if (ids) for (const id of [ids.cuerpo, ids.rueda, ids.piloto, ids.estela]) if (id >= 0) r.quitar(id);
     veh = mallaVehiculo(tipo, { color: op.color || VEHICULOS_COLOR[tipo] });
-    ids = { cuerpo: r.subir(veh.cuerpo), rueda: r.subir(veh.rueda), piloto: veh.piloto ? r.subir(veh.piloto) : -1 };
+    // la lancha y la moto acuática no traen llantas; traen la estela de espuma
+    ids = { cuerpo: r.subir(veh.cuerpo), rueda: veh.rueda ? r.subir(veh.rueda) : -1, piloto: veh.piloto ? r.subir(veh.piloto) : -1, estela: veh.estela ? r.subir(veh.estela) : -1 };
     // radio de la rueda (para que gire al ritmo del piso): la mitad del alto de su malla
     let ymin = Infinity, ymax = -Infinity;
-    for (let i = 1; i < veh.rueda.pos.length; i += 3) { ymin = Math.min(ymin, veh.rueda.pos[i]); ymax = Math.max(ymax, veh.rueda.pos[i]); }
+    if (veh.rueda) for (let i = 1; i < veh.rueda.pos.length; i += 3) { ymin = Math.min(ymin, veh.rueda.pos[i]); ymax = Math.max(ymax, veh.rueda.pos[i]); }
     veh.radioRueda = Math.max(0.15, (ymax - ymin) / 2 || 0.33);
   }
   subirVehiculo();
   let s0 = ciudad.salida;
   let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
-  const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined };
+  const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined, ola: typeof ciudad.ola === 'function' ? ciudad.ola : undefined };
   const cam = crearCamaraManejo();
   const motor = { actual: crearMotor(tipo) };
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
-  const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16);
+  const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
+  // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
+  const glPersona = [], matsPersona = [];
+  if (peatones) for (let k = 0; k < 6; k++) { const p = mallaPersona(k); glPersona.push({ p, cuerpo: r.subir(p.cuerpo), pierna: r.subir(p.pierna) }); }
+  /** Estela de espuma detrás de una lancha o moto acuática: nace en la popa y crece con la velocidad (k de 0 a 1). */
+  function ponerEstela(id, v, x, z, rumbo, k, destino) {
+    if (!(id >= 0) || !(k > 0.04)) return;
+    m4.componer({ t: [0, 0, v.largo * 0.42], e: [v.ancho * (1.1 + 0.9 * k), 1, v.largo * (0.7 + 1.5 * k)] }, mTmp);
+    m4.componer({ t: [x, 0, z], ry: rumbo }, mBase);
+    m4.multiplicar(mBase, mTmp, destino);
+    // espuma translúcida pegada al agua (más marcada entre más rápido): deja ver el mar debajo
+    objetos.push({ id, programa: 'solido', modelo: destino, alfa: 0.18 + 0.37 * Math.min(1, k), decal: true });
+  }
   const mRuedas = [0, 1, 2, 3].map(() => new Float32Array(16));
   const mFocos = focos.map(() => new Float32Array(16));
   focos.forEach((f, i) => m4.trasladar(f.x, f.y, f.z, mFocos[i]));
@@ -142,12 +161,12 @@ export function montarManejo(contenedor, op = {}) {
     let g = mallasAuto.get(clave);
     if (!g) {
       const v = mallaVehiculo(a.tipo, { color: a.color });
-      g = { v, cuerpo: r.subir(v.cuerpo), rueda: r.subir(v.rueda), piloto: v.piloto ? r.subir(v.piloto) : -1 };
+      g = { v, cuerpo: r.subir(v.cuerpo), rueda: v.rueda ? r.subir(v.rueda) : -1, piloto: v.piloto ? r.subir(v.piloto) : -1, estela: v.estela ? r.subir(v.estela) : -1 };
       mallasAuto.set(clave, g);
     }
     return g;
   }
-  const matAuto = (i) => matsAuto[i] || (matsAuto[i] = { m: new Float32Array(16), ruedas: [0, 1, 2, 3].map(() => new Float32Array(16)), sombra: new Float32Array(16) });
+  const matAuto = (i) => matsAuto[i] || (matsAuto[i] = { m: new Float32Array(16), ruedas: [0, 1, 2, 3].map(() => new Float32Array(16)), sombra: new Float32Array(16), estela: new Float32Array(16) });
   const objetos = [];
   let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
   const previo = { x: 0, z: 0, v: 0, rumbo: 0 };
@@ -186,7 +205,7 @@ export function montarManejo(contenedor, op = {}) {
     objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh });
     if (ids.piloto >= 0 && !enPrimera) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh });
     const giroRueda = Number.isFinite(e.rodar) ? e.rodar : (e.odometro || 0) / veh.radioRueda;
-    veh.ruedas.forEach((rw, i) => {
+    if (ids.rueda >= 0) veh.ruedas.forEach((rw, i) => {
       if (i > 3) return;
       m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(e.giroRueda) : 0, rx: -giroRueda }, mTmp);
       m4.multiplicar(mVeh, mTmp, mRuedas[i]);
@@ -194,6 +213,7 @@ export function montarManejo(contenedor, op = {}) {
     });
     m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
+    ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
     // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
     if (trafico) {
       trafico.autos.forEach((a, i) => {
@@ -205,7 +225,7 @@ export function montarManejo(contenedor, op = {}) {
         objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
         if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m });
         const giro = fin(a.rodar, 0);
-        for (let k = 0; k < 4 && k < g.v.ruedas.length; k++) {
+        for (let k = 0; g.rueda >= 0 && k < 4 && k < g.v.ruedas.length; k++) {
           const rw = g.v.ruedas[k];
           m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(a.giroRueda) : 0, rx: -giro }, mTmp);
           m4.multiplicar(mt.m, mTmp, mt.ruedas[k]);
@@ -213,7 +233,32 @@ export function montarManejo(contenedor, op = {}) {
         }
         m4.componer({ t: [a.x, 0.03, a.z], ry: fin(a.rumbo), e: [g.v.ancho * 0.62, 1, g.v.largo * 0.58] }, mt.sombra);
         objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.sombra });
+        if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);
       });
+    }
+    // personas de las banquetas (solo las cercanas): el cuerpo y las dos piernas dando el paso
+    if (peatones) {
+      const lista = peatones.personas;
+      for (let i = 0; i < lista.length; i++) {
+        const q = lista[i];
+        if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z)) continue;
+        const d = Math.hypot(q.x - e.x, q.z - e.z);
+        if (d > 150) continue;
+        const g = glPersona[(((q.tipo | 0) % 6) + 6) % 6];
+        if (!g || g.cuerpo < 0) continue;
+        const mt = matsPersona[i] || (matsPersona[i] = { m: new Float32Array(16), p: [new Float32Array(16), new Float32Array(16)], s: new Float32Array(16) });
+        const sal = fin(q.saluda), y = fin(q.y) + ALTO_BANQUETA + (reducir ? 0 : Math.sin(Math.PI * Math.min(1, Math.max(0, sal))) * 0.07);
+        m4.componer({ t: [q.x, y, q.z], ry: fin(q.rumbo) }, mt.m);
+        objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
+        const zancada = q.quieta ? 0 : Math.sin(fin(q.fase)) * 0.5;
+        for (let k = 0; k < 2 && k < g.p.piernas.length; k++) {
+          const c = g.p.piernas[k];
+          m4.componer({ t: [c.x, c.y, c.z], rx: k ? -zancada : zancada }, mTmp);
+          m4.multiplicar(mt.m, mTmp, mt.p[k]);
+          objetos.push({ id: g.pierna, programa: 'solido', modelo: mt.p[k] });
+        }
+        if (d < 70) { m4.componer({ t: [q.x, ALTO_BANQUETA + 0.03, q.z], e: [0.5, 1, 0.5] }, mt.s); objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.s }); }
+      }
     }
     // plumas de la caseta
     plumas.forEach((p, i) => {
@@ -252,7 +297,15 @@ export function montarManejo(contenedor, op = {}) {
     }
     paso(e, ent, dt, entorno);
     moverPlumas(dt);
-    const ev = arbitro.revisar(previo, e, t, dt);
+    let ev = arbitro.revisar(previo, e, t, dt);
+    if (peatones) {
+      peatones.paso(dt, e, trafico ? trafico.autos : null);
+      const ep = peatones.revisar(e, t);
+      if (ep && ep.length) {
+        if (typeof arbitro.ajustar === 'function') for (const x of ep) if (x && Number.isFinite(x.puntos)) arbitro.ajustar(x.puntos);
+        ev = ev && ev.length ? ev.concat(ep) : ep;
+      }
+    }
     if (ev && ev.length && typeof op.alEventos === 'function') op.alEventos(ev);
     if (e.choque > 0.35 && typeof navigator !== 'undefined' && navigator.vibrate && !reducir) { try { navigator.vibrate(18); } catch { /* sin vibrar */ } }
     const c = pasoCamara(cam, e, veh, dt, { reducir });
@@ -278,7 +331,8 @@ export function montarManejo(contenedor, op = {}) {
     if (!util) motor.actual.poner(0, 0, false);
   }
   function medir() {
-    const rc = contenedor.getBoundingClientRect(), w = Math.floor(rc.width), hh = Math.floor(rc.height);
+    // el tamaño de diseño (no el rectángulo en pantalla): con el juego girado 90° el rectángulo trae ancho y alto cambiados
+    const w = Math.floor(contenedor.clientWidth), hh = Math.floor(contenedor.clientHeight);
     if (w === W && hh === H) return;
     W = w; H = hh;
     if (W > 0 && H > 0) r.redimensionar(W, H);
@@ -299,12 +353,13 @@ export function montarManejo(contenedor, op = {}) {
     ciudad,
     mundo: ciudad,
     trafico,
+    peatones,
     arbitro,
     fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
     cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
     camara: () => cam.modo,
     cambiarVehiculo(nuevo) {
-      const n = nuevo === 'moto' ? 'moto' : 'deportivo';
+      const n = tipoOk(nuevo);
       if (n === tipo) return tipo;
       tipo = n; subirVehiculo();
       const v = e; e = crearEstado(tipo, { x: v.x, z: v.z, rumbo: v.rumbo });

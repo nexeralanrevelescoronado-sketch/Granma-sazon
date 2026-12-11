@@ -7,6 +7,13 @@
 //   cabeceo > 0 = la trompa sube (al acelerar y en el brinco), < 0 = se agacha (al frenar);
 //   inclinacion > 0 = la moto se ladea a la izquierda (como el giro).
 // vLat > 0 = el vehículo se desliza hacia su izquierda.
+// Agua (SPEC-manejo-mar-en-vivo §2): `lancha` y `motoagua` (`agua: true`) usan otra rama en `paso` (`subpasoAgua`): sin llantas ni freno
+// de disco (el agua frena sola: resistencia lineal + cuadrática; «freno» = reversa suave; el freno de mano no hace nada), giran con el
+// timón (giro ∝ f(v): casi nada parada, máximo a media velocidad), derrapan de lado (agarre bajo) y se ladean HACIA ADENTRO de la
+// curva (inclinacion > 0 = izquierda, como el giro). `entorno.superficie` también deja pasar 'agua' | 'bajo' (vMax × 0,6) | 'arena'
+// (máximo 2 m/s, se sale en reversa). `entorno.ola(x, z, t)` opcional (se protege: si lanza o da basura vale 0): `y` sigue la ola
+// bajo el casco + el planeo, `cabeceo` y `inclinacion` siguen su pendiente. `estado._t` lleva el tiempo (suma de dt) y `estado.estela`
+// (0..1) es qué tanta espuma deja (∝ velocidad). Los carros y la moto de pista no cambian nada.
 // Piso (SPEC-manejo-carretera §3.1): `entorno.superficie(x, z)` opcional → 'asfalto' | 'acotamiento' | 'tierra'. Sin ella todo
 // queda igual que en la ciudad. `estado.vibra` (0..1) es cuánto sacude la tierra: la escena lo usa para temblar la cámara.
 import { clamp } from '../camino/mates.js';
@@ -22,6 +29,22 @@ export const VEHICULOS = Object.freeze({
     vMax: 62, acel: 11, freno: 14, vReversa: 2, distanciaEjes: 1.4, giroMax: 0.5, giroV: 10,
     agarre: 12, agarreMano: 12, derrapa: false, manoFreno: 9, roce: 1.4, aire: 0.00015,
     largo: 2.1, ancho: 0.8, radioRueda: 0.3, inclinMax: 0.785,
+  }),
+  // Agua. Aquí `giroV` es la velocidad (m/s) a la que gira más; `giroW` el giro máximo (rad/s); `resLin`/`resCuad` la resistencia del
+  // agua (m/s² = resLin·v + resCuad·v²); `agarre` el agarre lateral; `giroAcel` cuánto mejora el giro acelerando; `kInc` suaviza el ladeo.
+  lancha: Object.freeze({
+    agua: true, brinca: false,
+    vMax: 22, acel: 5, freno: 5, vReversa: 3, giroW: 0.9, giroV: 8.8, giroAcel: 0, agarre: 2.2, resLin: 0.35, resCuad: 0.02,
+    inclinMax: 0.18, kInc: 40,
+    distanciaEjes: 3.7, giroMax: 0.5, agarreMano: 2.2, derrapa: false, manoFreno: 0, roce: 0, aire: 0,
+    largo: 6.2, ancho: 2.3, radioRueda: 1,
+  }),
+  motoagua: Object.freeze({
+    agua: true, brinca: true,
+    vMax: 26, acel: 8, freno: 7, vReversa: 3, giroW: 1.6, giroV: 10.4, giroAcel: 0.5, agarre: 3.2, resLin: 0.5, resCuad: 0.03,
+    inclinMax: 0.5, kInc: 25,
+    distanciaEjes: 1.9, giroMax: 0.5, agarreMano: 3.2, derrapa: false, manoFreno: 0, roce: 0, aire: 0,
+    largo: 3.1, ancho: 1.2, radioRueda: 1,
   }),
 });
 
@@ -40,6 +63,10 @@ const ROCE_TIERRA = 5;     // m/s² de roce extra en la tierra…
 const VMAX_TIERRA = 0.55;  // …y una resistencia que deja la velocidad máxima en esta fracción de vMax
 const AGARRE_TIERRA = 0.6; // el agarre se multiplica por esto en la tierra (derrapa más fácil)
 const VIBRA_KMH = 90;      // a esta velocidad en tierra la vibración llega a su máximo
+const V_ARENA = 2;         // agua: en la arena la velocidad máxima…
+const FRENA_ARENA = 30;    // …y qué tan fuerte la frena si llegó rápido (m/s²)
+const K_BAJO = 0.6;        // agua baja: vMax × esto
+const PLANEO = 0.12;       // lo que sube el casco al ir a vMax (m)
 const MARCHAS = [0.14, 0.27, 0.43, 0.62, 0.82, 1]; // tope de cada marcha, como fracción de vMax
 
 const fin = Number.isFinite;
@@ -59,19 +86,24 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     vibra: 0,                 // 0..1: sacudida por ir en tierra (0 en asfalto y en acotamiento)
     rodar: 0,                 // ángulo acumulado de las llantas (rad), para dibujarlas girando
     _g: VEHICULOS[t].agarre,  // agarre de atrás en uso (baja con el freno de mano)
+    estela: 0,                // 0..1: espuma que deja en el agua (siempre 0 en tierra)
+    _t: 0,                    // tiempo acumulado (s): las olas lo usan
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
   };
 }
 
 /** Si algún campo se volvió NaN/infinito (o nunca existió) lo regresa a un valor sano. Nunca deja NaN en el estado. */
 function limpiar(e, P) {
-  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  if (P.agua) d._sal = 0;
   for (const k in d) if (typeof e[k] !== 'number' || !fin(e[k])) e[k] = d[k];
   if (!(e.marcha >= 1 && e.marcha <= 6)) e.marcha = 1;
   e.marcha = Math.round(e.marcha);
   e.choque = clamp(e.choque, 0, 1);
   e.rpm = clamp(e.rpm, 0, 1);
   e.vibra = clamp(e.vibra, 0, 1);
+  e.estela = clamp(e.estela, 0, 1);
+  if (P.agua) e._sal = clamp(e._sal, 0, 5);
   e.v = clamp(e.v, -P.vMax * 2, P.vMax * 2);
   e.vLat = clamp(e.vLat, -P.vMax * 2, P.vMax * 2);
   e._g = clamp(e._g, 0.1, 100);
@@ -87,9 +119,18 @@ function kTierra(P) {
 }
 
 /** Superficie en (x, z): protege contra una función que lanza o devuelve algo raro (entonces, asfalto). */
-function superficieEn(f, x, z) {
-  if (!f) return 'asfalto';
-  try { const r = f(x, z); return r === 'tierra' || r === 'acotamiento' ? r : 'asfalto'; } catch (err) { return 'asfalto'; }
+function superficieEn(f, x, z, def = 'asfalto') {
+  if (!f) return def;
+  try {
+    const r = f(x, z);
+    return r === 'tierra' || r === 'acotamiento' || r === 'agua' || r === 'bajo' || r === 'arena' ? r : def;
+  } catch (err) { return def; }
+}
+
+/** Altura de la ola en (x, z, t): protege contra una función que lanza o devuelve algo raro (entonces 0). */
+function olaEn(f, x, z, t) {
+  if (!f) return 0;
+  try { const r = f(x, z, t); return typeof r === 'number' && fin(r) ? clamp(r, -2, 2) : 0; } catch (err) { return 0; }
 }
 
 // ---------------------------------------------------------------- choques
@@ -267,9 +308,102 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   e.rpm += (rpmObj - e.rpm) * (1 - Math.exp(-12 * h));
 }
 
+
+// ---------------------------------------------------------------- un sub-paso en el agua
+function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
+  const { acel: a, freno: b, giro } = ent;
+  const piso = sup ? superficieEn(sup, e.x, e.z, 'agua') : 'agua';
+  const arena = piso === 'arena';
+  const vEf = arena ? V_ARENA : piso === 'bajo' ? P.vMax * K_BAJO : P.vMax;
+  const D = (s) => P.resLin * s + P.resCuad * s * s;       // resistencia del agua (m/s²) a la rapidez s ≥ 0
+  const v0 = e.v;
+  e._t += h;
+
+  // --- motor (el empuje deja la velocidad en vEf a todo gas), reversa suave y resistencia del agua
+  let dv = 0, frenaAlto = false, reversa = false;
+  if (a > 0.02) {
+    if (e.v > -0.3) { const u = clamp(e.v / vEf, 0, 1); dv += u < 1 ? a * (D(Math.max(0, e.v)) + P.acel * (1 - u * u)) : 0; }
+    else dv += P.freno;                                      // acelerar con la reversa puesta = frenar
+  }
+  if (b > 0.02) {
+    if (e.v > 0.5) { dv -= P.freno * b; frenaAlto = a < 0.1; }
+    else if (a < 0.1 && e.v > -P.vReversa) { dv -= P.acel * 0.6 * b; reversa = true; }
+  }
+  let v = e.v + dv * h;
+  if (frenaAlto && v < 0.5) v = 0.5;
+  if (reversa && v < -P.vReversa) v = -P.vReversa;
+  v -= signo(v) * Math.min(Math.abs(v), D(Math.abs(v)) * h); // el agua frena sola; nunca cruza el cero
+  if (arena && Math.abs(v) > V_ARENA) v = signo(v) * Math.max(V_ARENA, Math.abs(v) - FRENA_ARENA * h);
+  e.v = clamp(v, -Math.max(P.vReversa, V_ARENA), P.vMax);
+  const aLong = (e.v - v0) / h;
+  const vab = Math.abs(e.v);
+
+  // --- timón: giro ∝ f(v) (casi nada parada, máximo a media velocidad); la moto gira mejor acelerando
+  e.giroRueda += (giro - e.giroRueda) * (1 - Math.exp(-7 * h));
+  const s = e.v / P.giroV;
+  const w = e.giroRueda * P.giroW * ((2 * s) / (1 + s * s)) * (1 + P.giroAcel * a) * (arena ? 0.3 : 1);
+
+  // --- el casco gira y la velocidad real sigue igual en el mundo; el agarre lateral es bajo (derrapa de lado sin perder el control)
+  const d = w * h, cd = Math.cos(d), sd = Math.sin(d);
+  let vf = e.v * cd + e.vLat * sd, vl = -e.v * sd + e.vLat * cd;
+  e.rumbo += d;
+  const mag = Math.hypot(vf, vl);
+  vl *= Math.exp(-P.agarre * (arena ? 3 : 1) * h);
+  vf = signo(vf) * Math.sqrt(Math.max(0, mag * mag - vl * vl));
+  const roz = 1 - 0.2 * h * clamp(Math.abs(vl) / 6, 0, 1);
+  e.v = vf * roz; e.vLat = vl * roz;
+
+  // --- avanzar
+  const fx = -Math.sin(e.rumbo), fz = -Math.cos(e.rumbo), lx = -Math.cos(e.rumbo), lz = Math.sin(e.rumbo);
+  e.x += (e.v * fx + e.vLat * lx) * h;
+  e.z += (e.v * fz + e.vLat * lz) * h;
+  e.odometro += Math.abs(e.v) * h;
+  e.rodar = 0; e.derrapando = false; e.vibra = 0; e._tope = !!e._tope;
+
+  // --- olas: altura bajo el casco y pendiente (de largo y de lado)
+  let hC = 0, pitchO = 0, rollO = 0;
+  if (ola) {
+    const t = e._t, L = P.largo / 3, W = P.ancho / 2;
+    hC = olaEn(ola, e.x, e.z, t);
+    const hF = olaEn(ola, e.x + fx * L, e.z + fz * L, t), hB = olaEn(ola, e.x - fx * L, e.z - fz * L, t);
+    const hL = olaEn(ola, e.x + lx * W, e.z + lz * W, t), hR = olaEn(ola, e.x - lx * W, e.z - lz * W, t);
+    pitchO = clamp(Math.atan((hF - hB) / (2 * L)) * 0.8, -0.25, 0.25);
+    rollO = clamp(-Math.atan((hL - hR) / (2 * W)) * 0.8, -0.25, 0.25);
+  }
+  const cabObj = pitchO + 0.1 * clamp(aLong / P.acel, -0.5, 1);
+  const incObj = clamp(Math.atan((e.v * w) / P.kInc), -P.inclinMax, P.inclinMax) * clamp(vab / 3, 0, 1) + rollO;
+  e.cabeceo += (cabObj - e.cabeceo) * (1 - Math.exp(-8 * h));
+  e.inclinacion += (incObj - e.inclinacion) * (1 - Math.exp(-9 * h));
+  e.cabeceo = clamp(e.cabeceo, -0.4, 0.4);
+
+  // --- brinquito de la moto en las crestas (a más de 60 km/h) y altura: ola + planeo + brinco
+  const cresta = hC > 0.2;
+  if (P.brinca && cresta && !e._tope && e._sal <= 0 && kmh(vab) > 60) {
+    e._vy = 2 + 2.6 * clamp((kmh(vab) - 60) / 40, 0, 1);
+    e._sal = 1e-4;
+  }
+  e._tope = cresta;
+  if (e._sal > 0) {
+    e._sal += e._vy * h; e._vy -= 22 * h;
+    if (e._sal <= 0) { e._sal = 0; e._vy = 0; }
+  }
+  e.y = hC + PLANEO * clamp(vab / P.vMax, 0, 1) + e._sal;
+
+  // --- espuma de la estela
+  e.estela += (clamp(vab / P.vMax, 0, 1) - e.estela) * (1 - Math.exp(-6 * h));
+
+  // --- choques (los mismos de siempre)
+  for (let i = 0; i < 3; i++) if (!chocarUnaVez(e, P, cajas, lim, h)) break;
+
+  // --- rpm (una sola marcha)
+  const rpmObj = clamp(0.22 + 0.7 * clamp(vab / P.vMax, 0, 1) + 0.08 * a, 0, 1);
+  e.rpm += (rpmObj - e.rpm) * (1 - Math.exp(-12 * h));
+  e.marcha = 1;
+}
+
 /**
  * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool } y el `entorno`
- * { cajas, limites, topes, superficie } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
+ * { cajas, limites, topes, superficie, ola } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
  * jamás deja NaN aunque la entrada traiga basura.
  */
 export function paso(estado, entrada, dt, entorno) {
@@ -288,10 +422,15 @@ export function paso(estado, entrada, dt, entorno) {
   const topes = Array.isArray(env.topes) ? env.topes.filter(cajaOk) : [];
   const lim = cajaOk(env.limites) ? env.limites : null;
   const sup = typeof env.superficie === 'function' ? env.superficie : null;
+  const ola = typeof env.ola === 'function' ? env.ola : null;
   const rapidez = Math.hypot(estado.v, estado.vLat);
   const n = clamp(Math.ceil(Math.max(T / DT_PASO, (rapidez * T) / DIST_PASO)), 1, MAX_PASOS);
   const h = T / n;
-  for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes, sup);
+  if (P.agua) for (let i = 0; i < n; i++) subpasoAgua(estado, P, ent, h, cajas, lim, sup, ola);
+  else {
+    for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes, sup);
+    estado._t += T;
+  }
   limpiar(estado, P);
   return estado;
 }

@@ -1,10 +1,14 @@
-// Vehículos de «Manejar por México» (SPEC-manejo §4.4): un carro deportivo y una moto de pista (y, para el tránsito de la carretera, un sedán y una camioneta), ORIGINALES (nada de marcas, logotipos ni
+// Vehículos de «Manejar por México» (SPEC-manejo §4.4): un carro deportivo y una moto de pista (y, para el tránsito de la carretera, un sedán y una camioneta; y, para el mar, una lancha y una moto acuática), ORIGINALES (nada de marcas, logotipos ni
 // formas copiadas de un carro o una moto de verdad), armados con primitivas y color por vértice con sombreado plano.
 //
 // Lógica PURA (sin DOM ni WebGL). Los modelos miran a −z, el origen está en el suelo al centro (1 unidad = 1 metro, +y arriba, +x a la
 // derecha de quien mira hacia adelante). La escena los dibuja con m4.componer({ t, ry: rumbo }) y gira cada rueda alrededor de x.
 //
-//   mallaVehiculo(tipo, { color }) → { cuerpo, rueda, ruedas: [{x, y, z, delantera, lado}], piloto?, ojo: [x, y, z], largo, ancho, alto }
+//   mallaVehiculo(tipo, { color }) → { cuerpo, rueda, ruedas: [{x, y, z, delantera, lado}], piloto?, ojo: [x, y, z], largo, ancho, alto, agua }
+//   · Agua (SPEC-manejo-mar-en-vivo §3): 'lancha' y 'motoagua' dan `{ cuerpo, rueda: null, ruedas: [], piloto, estela, ojo, largo, ancho, alto,
+//     agua: true }`. El origen queda en la línea de flotación, al centro, mirando a −z; el `color` pinta el casco y la franja. `piloto` es una
+//     persona sentada con chaleco salvavidas naranja (gorra en la lancha, casco ligero en la moto). `estela`: malla plana (y = 0,03) de espuma en V
+//     que nace en la popa (z ≥ 0) y mide 1 de largo en +z y 1 de ancho total: la escena la escala con la velocidad. Los de tierra traen `agua: false`.
 //   · `cuerpo`: todo lo que no gira ni es el piloto (carrocería, vidrios, faros, calaveras, alerón, tablero y volante, o en la moto el
 //     carenado, el tanque, el asiento, el manubrio, las horquillas y el escape).
 //   · `rueda`: UNA malla (llanta oscura + rin claro con cinco rayos oscuros para que se note que gira), centrada en su eje, que va a
@@ -366,20 +370,189 @@ function camioneta(base) {
   return { malla: unir([b.malla(), volante]), ojo: [-0.4, 1.5, -0.1], largo: 5.2, ancho: 1.9, alto: 1.8 };
 }
 
-// ------------------------------------------------------------------------------------------------ API
-const COLORES = { deportivo: '#e4572e', moto: '#1f7aa8', sedan: '#2f6db5', camioneta: '#b04a2f' };
+// ------------------------------------------------------------------------------------------------ lancha y moto acuática (mar)
+const PIEL = '#c98e63', CHALECO = '#f2701a', CROMO = '#aeb4bc';
+/** Esfera achatada/estirada puesta en `c` (para cabezas, gorras y cascos). */
+function bola(r, c, e, col) { return transformar(esfera(r, 5, 10, col, { suave: true }), m4.componer({ t: c, e })); }
 
-/** Malla de un vehículo: tipo 'deportivo' | 'moto' | 'sedan' | 'camioneta' (cualquier otro se toma como deportivo). `color` (hex o [r,g,b]) pinta la carrocería. */
+/** Estela: espuma plana (y = 0,03) en V que nace en la popa (z ≥ 0) y mide 1 de largo (+z) por 1 de ancho total. Casi blanca con un toque azul. */
+function estelaMalla() {
+  const b = new Cons(), y = 0.03;
+  const cerca = H('#f4fbff'), media = H('#dcefff'), lejos = H('#bfe0f5');
+  const tira = (x0, z0, x1, z1, g0, g1) => b.poli([[x0 - g0, y, z0], [x0 + g0, y, z0], [x1 + g1, y, z1], [x1 - g1, y, z1]], [0, 1, 0], media);
+  b.poli([[-0.1, y, 0], [0.1, y, 0], [0.3, y, 1], [-0.3, y, 1]], [0, 1, 0], cerca);          // estela central, la más blanca
+  for (const s of [-1, 1]) {
+    tira(s * 0.14, 0, s * 0.44, 1, 0.05, 0.06);                                              // brazo de la V
+    tira(s * 0.18, 0.1, s * 0.34, 0.55, 0.02, 0.025);                                         // hilo de espuma entre el brazo y el centro
+  }
+  // Manchas de espuma sueltas, más azuladas hacia el final.
+  const parche = (cx, cz, r, col) => b.poli([[cx - r, y, cz], [cx, y, cz - r * 0.8], [cx + r, y, cz], [cx, y, cz + r * 0.8]], [0, 1, 0], col);
+  parche(0, 0.35, 0.06, cerca); parche(-0.18, 0.72, 0.05, lejos); parche(0.18, 0.78, 0.05, lejos); parche(0, 0.95, 0.06, lejos);
+  return b.malla();
+}
+
+function lancha(base) {
+  const b = new Cons();
+  const crema = H('#f3eee2'), oscuro = H('#1a1c20'), vidrio = H('#1d3342'), gris = H('#2f3137'), franja = aclarar(base, 0.82), asiento = H('#e9e4d6');
+  // Casco en V: proa afilada y alta, quilla angosta, popa ancha con espejo.
+  const casco = [
+    { z: -2.9, wb: 0.02, wt: 0.04, yb: 0.14, yt: 0.74 },
+    { z: -2.4, wb: 0.12, wt: 0.46, yb: -0.02, yt: 0.7 },
+    { z: -1.6, wb: 0.26, wt: 0.88, yb: -0.22, yt: 0.64 },
+    { z: -0.6, wb: 0.36, wt: 1.1, yb: -0.32, yt: 0.58 },
+    { z: 1.0, wb: 0.46, wt: 1.15, yb: -0.34, yt: 0.56 },
+    { z: 2.9, wb: 0.5, wt: 1.1, yb: -0.28, yt: 0.58 },
+  ];
+  b.loft(casco, base);
+  // Franja clara a lo largo de cada costado y borda blanca.
+  for (const s of [-1, 1]) {
+    b.poli([costado(casco, s, -2.3, 0.62, 0.015), costado(casco, s, 2.8, 0.62, 0.015), costado(casco, s, 2.8, 0.8, 0.015), costado(casco, s, -2.3, 0.8, 0.015)], [s, 0, 0], franja);
+    b.poli([costado(casco, s, -2.3, 0.3, 0.015), costado(casco, s, 2.8, 0.3, 0.015), costado(casco, s, 2.8, 0.44, 0.015), costado(casco, s, -2.3, 0.44, 0.015)], [s, 0, 0], oscurecer(base, 0.3));
+  }
+  // Cubierta clara: proa, cabina y piso del puesto de mando.
+  b.caja(-0.5, 0.56, -2.6, 0.5, 0.68, -1.0, crema);
+  b.caja(-0.95, 0.5, -1.0, 0.95, 0.6, 2.6, crema);
+  b.caja(-0.62, 0.62, -0.95, 0.62, 0.66, -0.2, H('#d8d2c2'));           // tapa de la cabina
+  // Parabrisas: marco cromado y vidrio inclinado.
+  const vz0 = -0.75, vz1 = -0.28, vy0 = 0.62, vy1 = 1.25;
+  b.poli([[-0.9, vy0, vz0], [0.9, vy0, vz0], [0.8, vy1, vz1], [-0.8, vy1, vz1]], [0, 0.4, 1], vidrio);
+  for (const s of [-1, 1]) b.barra([s * 0.9, vy0, vz0], [s * 0.8, vy1, vz1], 0.05, CROMO);
+  b.barra([-0.8, vy1, vz1], [0.8, vy1, vz1], 0.05, CROMO);
+  b.barra([-0.9, vy0, vz0], [0.9, vy0, vz0], 0.05, CROMO);
+  // Consola con el volante, asientos de piloto y copiloto, y banca de popa.
+  b.caja(-0.85, 0.6, -0.55, -0.05, 0.92, -0.2, gris);
+  b.caja(-0.75, 0.92, -0.5, -0.45, 0.98, -0.3, H('#12141a'));            // tablero
+  b.caja(0.1, 0.6, -0.5, 0.85, 0.88, -0.22, gris);                      // consola del copiloto
+  for (const x of [-0.45, 0.45]) {
+    b.caja(x - 0.3, 0.6, 0.0, x + 0.3, 0.84, 0.55, asiento);            // cojín
+    b.caja(x - 0.3, 0.84, 0.5, x + 0.3, 1.24, 0.62, asiento);           // respaldo
+    b.caja(x - 0.06, 0.6, 0.15, x + 0.06, 0.64, 0.4, gris);             // base
+  }
+  b.caja(-0.88, 0.6, 1.6, 0.88, 0.84, 2.35, asiento);                   // banca de popa
+  b.caja(-0.88, 0.84, 2.25, 0.88, 1.12, 2.4, asiento);
+  const volante = transformar(toro(0.17, 0.022, 6, 14, H('#15161a')), m4.componer({ t: [-0.45, 1.05, -0.25], rx: 1.0 }));
+  // Barandal cromado de la proa.
+  for (const [x0, z0, x1, z1] of [[-0.42, -2.0, -0.18, -2.5], [0.42, -2.0, 0.18, -2.5], [-0.18, -2.5, 0.18, -2.5]]) {
+    b.barra([x0, 0.68, z0], [x0, 0.98, z0], 0.04, CROMO);
+    if (x1 !== x0 || z1 !== z0) { b.barra([x0, 0.98, z0], [x1, 0.98, z1], 0.04, CROMO); b.barra([x1, 0.68, z1], [x1, 0.98, z1], 0.04, CROMO); }
+  }
+  b.barra([-0.18, 0.98, -2.5], [0.18, 0.98, -2.5], 0.04, CROMO);
+  // Luces de navegación y cornamusa.
+  b.caja(-0.6, 0.66, -2.0, -0.52, 0.72, -1.93, H('#d62a1c'));
+  b.caja(0.52, 0.66, -2.0, 0.6, 0.72, -1.93, H('#1fa15a'));
+  b.caja(-0.05, 0.68, -2.3, 0.05, 0.74, -2.15, CROMO);
+  // Motor fuera de borda atrás: tapa, pata sumergida y hélice.
+  b.caja(-0.24, 0.5, 2.92, 0.24, 1.08, 3.1, oscuro);
+  b.caja(-0.2, 1.08, 2.94, 0.2, 1.16, 3.08, aclarar(base, 0.2));
+  b.caja(-0.08, -0.6, 2.96, 0.08, 0.5, 3.1, oscurecer(gris, 0.2));
+  b.caja(-0.2, -0.7, 2.94, 0.2, -0.58, 3.1, oscurecer(gris, 0.2));
+  b.caja(-0.02, -0.82, 2.96, 0.02, -0.46, 3.1, CROMO);
+  b.caja(-0.3, 0.46, 2.88, 0.3, 0.52, 2.92, gris);                      // soporte del motor
+
+  // Piloto: sentado al volante con chaleco salvavidas naranja y gorra.
+  const p = new Cons(), pantalon = H('#35506b'), camisa = H('#f2f2ee'), chaleco = H(CHALECO), piel = H(PIEL), gorraC = aclarar(base, 0.1);
+  const px = -0.45, cadera = [px, 0.9, 0.28], hombros = [px, 1.34, 0.22];
+  const dt = [hombros[0] - cadera[0], hombros[1] - cadera[1], hombros[2] - cadera[2]], lt = Math.hypot(...dt), ey = dt.map((v) => v / lt);
+  p.cajaO([px, 1.12, 0.25], [1, 0, 0], ey, [0, -ey[2], ey[1]], 0.2, lt / 2 + 0.02, 0.12, camisa);           // torso
+  p.cajaO([px, 1.14, 0.25], [1, 0, 0], ey, [0, -ey[2], ey[1]], 0.225, lt / 2 - 0.04, 0.14, chaleco);         // chaleco
+  p.caja(px - 0.04, 1.2, 0.1, px + 0.04, 1.4, 0.12, H('#1a1c20'));                                           // cierre del chaleco
+  for (const s of [-1, 1]) {
+    p.barra([px + s * 0.22, 1.28, 0.2], [px + s * 0.2, 1.06, -0.2], 0.09, camisa);                           // brazo
+    p.caja(px + s * 0.2 - 0.045, 1.0, -0.28, px + s * 0.2 + 0.045, 1.1, -0.18, piel);                       // mano
+    p.barra([px + s * 0.12, 0.88, 0.3], [px + s * 0.14, 0.88, -0.24], 0.14, pantalon);                       // muslo
+    p.barra([px + s * 0.14, 0.88, -0.24], [px + s * 0.15, 0.62, -0.26], 0.11, pantalon);                     // pierna
+    p.caja(px + s * 0.15 - 0.06, 0.6, -0.4, px + s * 0.15 + 0.06, 0.66, -0.2, H('#f4f4f2'));                  // tenis
+  }
+  p.caja(px - 0.05, 1.34, 0.18, px + 0.05, 1.42, 0.28, piel);                                                // cuello
+  const cabeza = bola(0.15, [px, 1.55, 0.22], [0.95, 1.05, 1], piel);
+  const gorra = bola(0.16, [px, 1.6, 0.22], [1, 0.62, 1.02], gorraC);
+  p.caja(px - 0.13, 1.6, -0.08, px + 0.13, 1.63, -0.02, gorraC);                                             // visera
+  return { malla: unir([b.malla(), volante]), piloto: unir([p.malla(), cabeza, gorra]), estela: estelaMalla(), ojo: [px, 1.55, 0.22], largo: 6.2, ancho: 2.3, alto: 1.8 };
+}
+
+function motoagua(base) {
+  const b = new Cons();
+  const oscuro = H('#1a1c20'), gris = H('#33363d'), blanco = H('#f3f3ef'), acento = aclarar(base, 0.6);
+  // Casco corto: proa levantada, fondo en V suave, popa ancha.
+  const casco = [
+    { z: -1.5, wb: 0.03, wt: 0.1, yb: 0.12, yt: 0.46 },
+    { z: -1.0, wb: 0.18, wt: 0.36, yb: -0.08, yt: 0.52 },
+    { z: -0.2, wb: 0.28, wt: 0.5, yb: -0.2, yt: 0.5 },
+    { z: 0.8, wb: 0.32, wt: 0.52, yb: -0.22, yt: 0.46 },
+    { z: 1.5, wb: 0.28, wt: 0.46, yb: -0.16, yt: 0.44 },
+  ];
+  b.loft(casco, base);
+  // Capó delantero (en el acento claro) con el faro y la tapa del motor; carenado del manubrio.
+  b.loft([
+    { z: -1.15, wb: 0.12, wt: 0.1, yb: 0.5, yt: 0.62 },
+    { z: -0.75, wb: 0.34, wt: 0.26, yb: 0.5, yt: 0.86 },
+    { z: -0.25, wb: 0.36, wt: 0.26, yb: 0.5, yt: 0.9 },
+    { z: 0.1, wb: 0.34, wt: 0.22, yb: 0.5, yt: 0.8 },
+  ], acento);
+  b.loft([{ z: -0.62, wb: 0.2, wt: 0.14, yb: 0.86, yt: 0.9 }, { z: -0.38, wb: 0.16, wt: 0.08, yb: 0.9, yt: 1.08 }], H('#1b2a3a')); // parabrisas
+  b.caja(-0.1, 0.62, -1.16, 0.1, 0.68, -1.1, H('#fff4c8'));                // luz de proa
+  // Asiento largo y respaldo corto.
+  b.loft([{ z: 0.08, wb: 0.2, wt: 0.16, yb: 0.5, yt: 0.72 }, { z: 0.7, wb: 0.2, wt: 0.17, yb: 0.5, yt: 0.78 }, { z: 1.35, wb: 0.22, wt: 0.17, yb: 0.46, yt: 0.7 }], gris);
+  b.caja(-0.16, 0.74, 1.3, 0.16, 0.9, 1.4, oscuro);
+  // Plataformas para los pies con franja del color, y defensas de hule a los lados.
+  for (const s of [-1, 1]) {
+    b.caja(s * 0.3, 0.4, 0.15, s * 0.55, 0.48, 1.42, gris);
+    b.caja(s * 0.5, 0.48, 0.15, s * 0.55, 0.52, 1.42, acento);
+    b.barra([s * 0.55, 0.5, -0.7], [s * 0.56, 0.48, 1.4], 0.07, oscuro);         // defensa lateral
+    b.barra([s * 0.55, 0.5, -0.7], [s * 0.08, 0.5, -1.38], 0.07, oscuro);        // defensa de proa
+    b.poli([costado(casco, s, -0.7, 0.55, 0.012), costado(casco, s, 1.3, 0.55, 0.012), costado(casco, s, 1.3, 0.75, 0.012), costado(casco, s, -0.7, 0.75, 0.012)], [s, 0, 0], blanco); // franja blanca
+  }
+  // Manubrio: columna inclinada, barra y puños.
+  b.barra([0, 0.82, -0.5], [0, 1.1, -0.36], 0.07, CROMO);
+  b.barra([-0.34, 1.12, -0.34], [0.34, 1.12, -0.34], 0.04, oscuro);
+  for (const s of [-1, 1]) {
+    b.caja(s * 0.36 - 0.04, 1.08, -0.4, s * 0.36 + 0.04, 1.16, -0.28, oscuro);
+    b.barra([s * 0.34, 1.12, -0.34], [s * 0.3, 1.2, -0.3], 0.03, CROMO);      // palanca
+  }
+  // Popa: tobera de la turbina, luz y placa de popa.
+  const tobera = transformar(cilindro(0.1, 0.14, 0.2, 8, gris), m4.componer({ t: [0, 0.02, 1.3], rx: Math.PI / 2 }));
+  b.caja(-0.12, -0.04, 1.4, 0.12, 0.14, 1.5, oscuro);
+  b.caja(-0.08, 0.38, 1.44, 0.08, 0.44, 1.5, H('#d62a1c'));
+
+  // Piloto: sentado, un poco inclinado hacia el manubrio; chaleco salvavidas, shorts y casco ligero.
+  const p = new Cons(), chaleco = H(CHALECO), short = H('#2b4f7d'), piel = H(PIEL), cascoC = H('#f7f7f2');
+  const cadera = [0, 0.82, 0.62], hombros = [0, 1.32, 0.2];
+  const dt = [hombros[0] - cadera[0], hombros[1] - cadera[1], hombros[2] - cadera[2]], lt = Math.hypot(...dt), ey = dt.map((v) => v / lt);
+  p.cajaO([0, 1.07, 0.41], [1, 0, 0], ey, [0, -ey[2], ey[1]], 0.22, lt / 2 + 0.03, 0.14, chaleco);           // torso con chaleco
+  p.cajaO([0, 1.07, 0.41], [1, 0, 0], ey, [0, -ey[2], ey[1]], 0.07, lt / 2 - 0.1, 0.152, H('#fff0c8'));        // banda reflejante
+  for (const s of [-1, 1]) {
+    p.barra([s * 0.22, 1.28, 0.18], [s * 0.34, 1.12, -0.3], 0.09, piel);                                     // brazo
+    p.caja(s * 0.34 - 0.05, 1.07, -0.37, s * 0.34 + 0.05, 1.17, -0.28, H('#1a1c20'));                         // guante
+    p.barra([s * 0.14, 0.82, 0.62], [s * 0.34, 0.66, 0.1], 0.14, short);                                     // muslo
+    p.barra([s * 0.34, 0.66, 0.1], [s * 0.4, 0.52, 0.5], 0.1, piel);                                         // pierna
+    p.caja(s * 0.4 - 0.06, 0.48, 0.38, s * 0.4 + 0.06, 0.56, 0.64, H('#f4f4f2'));                             // tenis
+  }
+  p.caja(-0.05, 1.3, 0.12, 0.05, 1.38, 0.22, piel);
+  const cabeza = bola(0.14, [0, 1.48, 0.1], [0.95, 1, 1.05], piel);
+  const cascoM = bola(0.17, [0, 1.52, 0.1], [0.98, 0.9, 1.1], cascoC);
+  p.caja(-0.1, 1.46, -0.1, 0.1, 1.54, -0.04, H('#12202e'));                                                  // visor corto
+  p.caja(-0.02, 1.64, 0.0, 0.02, 1.69, 0.28, base);                                                          // franja del casco
+  return { malla: unir([b.malla(), tobera]), piloto: unir([p.malla(), cabeza, cascoM]), estela: estelaMalla(), ojo: [0, 1.5, 0.1], largo: 3.1, ancho: 1.2, alto: 1.7 };
+}
+
+// ------------------------------------------------------------------------------------------------ API
+const COLORES = { deportivo: '#e4572e', moto: '#1f7aa8', sedan: '#2f6db5', camioneta: '#b04a2f', lancha: '#1f6fb0', motoagua: '#e0701f' };
+
+/** Malla de un vehículo: tipo 'deportivo' | 'moto' | 'sedan' | 'camioneta' | 'lancha' | 'motoagua' (cualquier otro se toma como deportivo). `color` (hex o [r,g,b]) pinta la carrocería. */
 export function mallaVehiculo(tipo, { color: col } = {}) {
   const esMoto = tipo === 'moto';
-  const elegido = col === undefined || col === null ? COLORES[tipo === 'moto' || tipo === 'sedan' || tipo === 'camioneta' ? tipo : 'deportivo'] : col;
+  const elegido = col === undefined || col === null ? COLORES[COLORES[tipo] ? tipo : 'deportivo'] : col;
   const base = color.mezclar(elegido, elegido, 0); // hex o [r,g,b] → [r,g,b] (si no sirve, gris)
+  if (tipo === 'lancha' || tipo === 'motoagua') {
+    const q = tipo === 'lancha' ? lancha(base) : motoagua(base);
+    return { cuerpo: q.malla, rueda: null, ruedas: [], piloto: q.piloto, estela: q.estela, ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto, agua: true };
+  }
   if (esMoto) {
     const m = moto(base);
     return {
       cuerpo: m.malla, rueda: construirRueda(0.32, 0.16, 0.21),
       ruedas: [{ x: 0, y: 0.32, z: -0.7, delantera: true, lado: 1 }, { x: 0, y: 0.32, z: 0.7, delantera: false, lado: 1 }],
-      piloto: m.piloto, ojo: m.ojo, largo: m.largo, ancho: m.ancho, alto: m.alto,
+      piloto: m.piloto, ojo: m.ojo, largo: m.largo, ancho: m.ancho, alto: m.alto, agua: false,
     };
   }
   if (tipo === 'sedan') {
@@ -390,7 +563,7 @@ export function mallaVehiculo(tipo, { color: col } = {}) {
         { x: -0.79, y: 0.32, z: -1.35, delantera: true, lado: -1 }, { x: 0.79, y: 0.32, z: -1.35, delantera: true, lado: 1 },
         { x: -0.79, y: 0.32, z: 1.35, delantera: false, lado: -1 }, { x: 0.79, y: 0.32, z: 1.35, delantera: false, lado: 1 },
       ],
-      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto,
+      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto, agua: false,
     };
   }
   if (tipo === 'camioneta') {
@@ -401,7 +574,7 @@ export function mallaVehiculo(tipo, { color: col } = {}) {
         { x: -0.8, y: 0.38, z: -1.55, delantera: true, lado: -1 }, { x: 0.8, y: 0.38, z: -1.55, delantera: true, lado: 1 },
         { x: -0.8, y: 0.38, z: 1.65, delantera: false, lado: -1 }, { x: 0.8, y: 0.38, z: 1.65, delantera: false, lado: 1 },
       ],
-      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto,
+      ojo: q.ojo, largo: q.largo, ancho: q.ancho, alto: q.alto, agua: false,
     };
   }
   const d = deportivo(base);
@@ -411,6 +584,6 @@ export function mallaVehiculo(tipo, { color: col } = {}) {
       { x: -0.84, y: 0.34, z: -1.3, delantera: true, lado: -1 }, { x: 0.84, y: 0.34, z: -1.3, delantera: true, lado: 1 },
       { x: -0.84, y: 0.34, z: 1.3, delantera: false, lado: -1 }, { x: 0.84, y: 0.34, z: 1.3, delantera: false, lado: 1 },
     ],
-    ojo: d.ojo, largo: d.largo, ancho: d.ancho, alto: d.alto,
+    ojo: d.ojo, largo: d.largo, ancho: d.ancho, alto: d.alto, agua: false,
   };
 }

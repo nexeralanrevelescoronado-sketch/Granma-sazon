@@ -4,6 +4,8 @@
 //
 // Celular: la mitad izquierda es el volante (deslizar el dedo a los lados desde donde se tocó), abajo a la derecha los pedales
 // (acelerar y frenar) y el botón de freno de mano. Los pedales son botones con `data-pedal`, los pone la vista.
+// Con el juego girado 90° (pantalla horizontal en un teléfono vertical, js/manejo/horizontal.js) el volante se lee en el eje girado.
+import { ejeHorizontal } from './horizontal.js';
 
 const lim = (x, a, b) => (x > a ? (x < b ? x : b) : a);
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
@@ -31,9 +33,11 @@ const TECLAS = {
 /**
  * Escucha teclado, toques y control de juego sobre `zona` (el elemento de la escena). `pedales` es el contenedor de los botones
  * con `data-pedal="acel|freno|mano"`. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
- * botón Y/triángulo del control.
+ * botón Y/triángulo del control. `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
  */
-export function crearControles({ zona, pedales, alCamara } = {}) {
+export function crearControles({ zona, pedales, alCamara, girada } = {}) {
+  const estaGirada = () => (typeof girada === 'function' ? !!girada() : false);
+  const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
   const toque = { volante: null, x0: 0, giro: 0 }; // dedo del volante
   const pedal = { acel: new Set(), freno: new Set(), mano: new Set() }; // dedos sobre cada pedal
@@ -53,12 +57,12 @@ export function crearControles({ zona, pedales, alCamara } = {}) {
   // volante: un dedo en la mitad izquierda de la escena
   oir(zona, 'pointerdown', (e) => {
     if (e.pointerType === 'mouse' || toque.volante !== null) return;
-    const r = zona.getBoundingClientRect();
-    if (e.clientX - r.left > r.width * 0.5) return;
-    toque.volante = e.pointerId; toque.x0 = e.clientX; toque.giro = 0;
+    const p = eje(e);
+    if (p.x > p.ancho * 0.5) return;
+    toque.volante = e.pointerId; toque.x0 = p.x; toque.giro = 0;
     try { zona.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
   });
-  oir(zona, 'pointermove', (e) => { if (e.pointerId === toque.volante) toque.giro = giroDeArrastre(e.clientX - toque.x0); });
+  oir(zona, 'pointermove', (e) => { if (e.pointerId === toque.volante) toque.giro = giroDeArrastre(eje(e).x - toque.x0); });
   const finVolante = (e) => { if (e.pointerId === toque.volante) { toque.volante = null; toque.giro = 0; } };
   oir(zona, 'pointerup', finVolante); oir(zona, 'pointercancel', finVolante);
 

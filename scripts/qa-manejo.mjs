@@ -10,7 +10,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-11', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
 
 const b = await chromium.launch({ args: GL });
 for (const ancho of [390, 1280]) {
@@ -19,7 +19,7 @@ for (const ancho of [390, 1280]) {
   const ctx = await b.newContext({ viewport: { width: ancho, height: movil ? 844 : 800 }, serviceWorkers: 'block', hasTouch: movil, isMobile: movil, deviceScaleFactor: 1 });
   const pg = await ctx.newPage(), errores = [];
   pg.on('pageerror', (e) => errores.push(e.message));
-  pg.on('console', (m) => { if ((m.type() === 'error' || (m.type() === 'warning' && /manejo|escena/i.test(m.text()))) && !/favicon|Failed to load resource/.test(m.text())) errores.push(m.text()); });
+  pg.on('console', (m) => { if ((m.type() === 'error' || (m.type() === 'warning' && /manejo|escena/i.test(m.text()))) && !/favicon|Failed to load resource|\/api\/manejo\/publica\//.test(m.text())) errores.push(m.text()); });
   await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__s')) { sessionStorage.setItem('__s', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoApp);
   await pg.goto(B + '#/manejar');
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
@@ -127,6 +127,8 @@ for (const ancho of [390, 1280]) {
   }
 
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal');
+  // aquí no hay servidor de salas (como cuando falla la señal o el servicio está apagado): se juega a solas y sin avisos
+  ok((await pg.locator('.mj-vivo').count()) === 0 && (await pg.locator('.mj-amigos').count()) === 0 && (await pg.locator('.mj').count()) === 1, 'sin servidor de salas se juega a solas, sin avisos');
   const st = await api((m) => m.estadisticas());
   ok(st.triangulos > 0, `dibuja la ciudad (${st.triangulos} triángulos, ${st.llamadas} dibujos por cuadro)`);
   await pg.click('a[href="#/camino"]');

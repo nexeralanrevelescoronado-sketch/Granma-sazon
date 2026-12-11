@@ -1,7 +1,7 @@
 // Pruebas de «Manejar con amigos» en línea: la función de Pages (functions/api/manejo/[[ruta]].js) y el Durable Object
 // (servidor/salas/sala.js) con un ctx y WebSockets de mentira, sin red ni Cloudflare.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { atender, ORIGEN, cupoDe, codigoValido } from '../functions/api/manejo/[[ruta]].js';
+import { atender, ORIGEN, cupoDe, codigoValido, lugarPublico, SALAS_PUBLICAS } from '../functions/api/manejo/[[ruta]].js';
 import { Sala, ESPERA_VACIA_MS, VIDA_MAX_MS, CUENTA_MS, CARRERA_MAX_MS } from '../servidor/salas/sala.js';
 import { limpiarApodo } from '../servidor/comun/apodo.js';
 
@@ -139,7 +139,7 @@ test('Sala: crear guarda la configuración, la alarma a 10 min y no deja crear d
 test('Sala: hola, bienvenida y entra; número libre más bajo; veh válido', async () => {
   const S = await salaCreada(), a = await entrar(S, 'Ana', 'moto'), b = await entrar(S, 'Beto', 'cohete');
   const bien = a.ultimo('bienvenida');
-  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [] });
+  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [], publica: false });
   assert.deepEqual(b.ultimo('bienvenida').jugadores, [{ n: 1, apodo: 'Ana', veh: 'moto' }, { n: 2, apodo: 'Beto', veh: 'deportivo' }], 'incluye a la persona; el vehículo raro pasa a deportivo');
   assert.equal(b.ultimo('bienvenida').n, 2);
   assert.deepEqual(a.ultimo('entra'), { t: 'entra', n: 2, apodo: 'Beto', veh: 'deportivo' }); assert.equal(b.tipos('entra').length, 0, 'a uno mismo no se le avisa que entró');
@@ -325,4 +325,59 @@ test('Sala: el Worker no responde nada público (404) y la sala no guarda más q
   const S = await salaCreada('pista:ovalo', 4), a = await entrar(S, 'Ana'); await decir(S, a, { t: 'empezar' }); await decir(S, a, { t: 'meta', tiempo: 40 }); await decir(S, a, POS);
   assert.deepEqual([...S.ctx.datos.keys()], ['cfg']); assert.deepEqual(Object.keys(S.ctx.datos.get('cfg')).sort(), ['creada', 'cupo', 'lugar', 'metas', 'ronda', 'salida']);
   assert.deepEqual(Object.keys(S.ctx.datos.get('cfg').metas[0]).sort(), ['apodo', 'n', 'tiempo']);
+});
+
+// ------------------------------------------------------------------ salas abiertas (SPEC-manejo-mar-en-vivo §5)
+const WS = { cab: { Upgrade: 'websocket' } };
+test('abierta: lugares que valen (ciudad, mar, paseo y viaje) y los que no (pistas, basura)', () => {
+  assert.equal(lugarPublico(['ciudad']), 'ciudad'); assert.equal(lugarPublico(['mar']), 'mar');
+  assert.equal(lugarPublico(['paseo', 'guadalajara']), 'paseo:guadalajara');
+  assert.equal(lugarPublico(['viaje', 'guadalajara', 'tequila']), 'viaje:guadalajara:tequila');
+  for (const malo of [[], ['pista', 'curvas'], ['viaje', 'a', 'a'], ['viaje', 'a'], ['paseo'], ['paseo', 'A B'], ['ciudad', 'x'], ['mar', 'x'], ['viaje', 'a', 'b', 'c'], null]) assert.equal(lugarPublico(malo), null, JSON.stringify(malo));
+  assert.equal(cupoDe('mar'), 8, 'el mar también vale para salas con código');
+});
+test('abierta: la primera persona abre la sala 1 del lugar y la siguiente cae en la misma', async () => {
+  const env = envSalas();
+  const r1 = await atender(pedir('/api/manejo/publica/mar', WS), env); assert.equal(r1.status, 101);
+  const r2 = await atender(pedir('/api/manejo/publica/mar', WS), env); assert.equal(r2.status, 101);
+  assert.deepEqual([...env.salas.keys()], ['pub:mar:1']);
+  const S = env.salas.get('pub:mar:1'), [a, b] = S.ctx.sockets;
+  await decir(S, a, { t: 'hola', apodo: 'Colibrí 27', veh: 'lancha' }); await decir(S, b, { t: 'hola', apodo: 'Ajolote 8', veh: 'motoagua' });
+  const bien = b.ultimo('bienvenida');
+  assert.equal(bien.lugar, 'mar'); assert.equal(bien.cupo, 8); assert.equal(bien.publica, true);
+  assert.deepEqual(bien.jugadores.map((j) => j.veh), ['lancha', 'motoagua'], 'la lancha y la moto acuática son vehículos válidos');
+  await decir(S, a, { t: 'empezar' }); assert.equal(b.tipos('salida').length, 0, 'en una sala abierta nadie da salidas de carrera');
+});
+test('abierta: cada lugar tiene sus salas (el paseo de un lugar no se junta con el de otro)', async () => {
+  const env = envSalas();
+  for (const ruta of ['ciudad', 'paseo/tequila', 'paseo/guadalajara', 'viaje/guadalajara/tequila']) assert.equal((await atender(pedir(`/api/manejo/publica/${ruta}`, WS), env)).status, 101);
+  assert.deepEqual([...env.salas.keys()].sort(), ['pub:ciudad:1', 'pub:paseo:guadalajara:1', 'pub:paseo:tequila:1', 'pub:viaje:guadalajara:tequila:1']);
+});
+test('abierta: cuando una sala se llena (8) la siguiente persona pasa a la sala 2; con todas llenas avisa «llena»', async () => {
+  const env = envSalas();
+  for (let i = 0; i < 9; i++) assert.equal((await atender(pedir('/api/manejo/publica/ciudad', WS), env)).status, 101);
+  assert.equal(env.salas.get('pub:ciudad:1').ctx.sockets.length, 8); assert.equal(env.salas.get('pub:ciudad:2').ctx.sockets.length, 1);
+  for (let i = 9; i < 8 * SALAS_PUBLICAS; i++) await atender(pedir('/api/manejo/publica/ciudad', WS), env);
+  const r = await atender(pedir('/api/manejo/publica/ciudad', WS), env); assert.equal(r.status, 503); assert.equal((await r.json()).error, 'llena');
+});
+test('abierta: origen ajeno 403, sin WebSocket 426, lugar que no vale 400, y una pista nunca abre sala', async () => {
+  const env = envSalas();
+  assert.equal((await atender(pedir('/api/manejo/publica/ciudad', { ...WS, origen: 'https://otro.example' }), env)).status, 403);
+  assert.equal((await atender(pedir('/api/manejo/publica/ciudad'), env)).status, 426);
+  assert.equal((await atender(pedir('/api/manejo/publica/pista/curvas', WS), env)).status, 400);
+  assert.equal((await atender(pedir('/api/manejo/publica/%E0%A4%A', WS), env)).status, 400);
+  assert.equal(env.salas.size, 0, 'nada de eso crea una sala');
+  const S = nuevaSala();
+  assert.equal((await S.sala.fetch(new Request('https://sala/entrar?pub=1&lugar=pista:curvas&cupo=8', { headers: { Upgrade: 'websocket' } }))).status, 404);
+  assert.equal((await S.sala.fetch(new Request('https://sala/entrar?pub=1&lugar=mar&cupo=99', { headers: { Upgrade: 'websocket' } }))).status, 404);
+  assert.equal(S.ctx.datos.size, 0);
+});
+test('abierta: /cupo solo dice si existe y cuántos hay; la sala se borra al salir todos igual que las de código', async () => {
+  const S = nuevaSala();
+  assert.deepEqual(await (await S.sala.fetch(new Request('https://sala/cupo'))).json(), { existe: false, n: 0, cupo: 0 });
+  assert.equal((await S.sala.fetch(new Request('https://sala/entrar?pub=1&lugar=mar&cupo=8', { headers: { Upgrade: 'websocket' } }))).status, 101);
+  const a = S.ctx.sockets.at(-1); await decir(S, a, { t: 'hola', apodo: 'Tucán 5', veh: 'lancha' });
+  assert.deepEqual(await (await S.sala.fetch(new Request('https://sala/cupo'))).json(), { existe: true, n: 1, cupo: 8 });
+  assert.deepEqual(Object.keys(S.ctx.datos.get('cfg')).sort(), ['creada', 'cupo', 'lugar', 'metas', 'publica', 'ronda', 'salida'], 'no guarda nada de las personas');
+  await S.sala.webSocketClose(a, 1000); assert.equal(S.ctx.datos.size, 0); assert.equal(S.ctx.alarma, null);
 });

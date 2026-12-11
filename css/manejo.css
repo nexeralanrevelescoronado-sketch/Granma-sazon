@@ -111,9 +111,10 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-pos{display:flex;align-items:center;gap:4px;padding:0 4px;font:800 1.05rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 .mj-reloj{margin-left:6px;font-weight:800;font-variant-numeric:tabular-nums}
 /* en carrera el nombre de la pista se corta si no cabe; la vuelta y el reloj siempre se ven */
-.mj-carrera .mj-ruta{display:flex;align-items:center;justify-content:center;gap:4px}
-.mj-carrera .mj-ruta b{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.mj-carrera .mj-falta,.mj-carrera .mj-reloj{flex:none}
+.mj-carrera .mj-ruta,.mj-reto .mj-ruta{display:flex;align-items:center;justify-content:center;gap:4px}
+.mj-carrera .mj-ruta b,.mj-reto .mj-ruta b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mj-carrera .mj-falta,.mj-carrera .mj-reloj,.mj-reto .mj-falta,.mj-reto .mj-reloj{flex:none}
+.mj-reto .mj-ruta{margin:0}
 .mj-cuenta{position:absolute;left:50%;top:42%;min-width:2.2ch;margin:0;padding:.08em .42em;border-radius:28px;transform:translate(-50%,-50%);
   background:rgba(32,22,14,.82);color:#fff;font:900 clamp(3.6rem,16vw,6.5rem)/1 var(--sans,system-ui,sans-serif);text-align:center;
   font-variant-numeric:tabular-nums;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none}
@@ -131,7 +132,7 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-amigos>*{pointer-events:auto}
 .mj-sala{position:absolute;left:max(10px,env(safe-area-inset-left));top:62px;width:min(11rem,44%);padding:8px 10px;border-radius:14px;
   background:rgba(32,22,14,.8);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22);font:700 .82rem/1.25 var(--sans,system-ui,sans-serif)}
-.mj:has(.mj-viaje) .mj-sala{top:122px}
+.mj:has(.mj-viaje:not([hidden])) .mj-sala{top:122px}
 .mj:has([data-llegada]:not([hidden])) .mj-sala{display:none}  /* el resultado manda: lleva los tiempos de todos */
 .mj-sala-cod{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
 .mj-sala-cod b{font-size:1rem;letter-spacing:.1em;font-variant-numeric:tabular-nums}
@@ -153,12 +154,46 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-metas li[data-yo] b{color:var(--verde-ink,#256F69)}
 .mj-metas span{font-variant-numeric:tabular-nums}
 
+/* ------------------------------------------------------------------ parte E: pantalla horizontal, en vivo abierto e interruptor */
+/* mientras se maneja en teléfono el juego ocupa toda la pantalla: se esconden el encabezado y la barra de la app */
+html.mj-horizontal #encabezado,html.mj-horizontal #nav{display:none!important}
+/* girado 90° en un teléfono vertical: el juego mide como un teléfono acostado, así que no aplican los ajustes de «pantalla angosta» */
+.mj[data-girada="1"] .mj-der{flex-direction:row}
+.mj[data-girada="1"] .mj-gestos{top:62px}
+.mj[data-girada="1"] .mj-tablero{gap:8px;padding:4px 8px 4px 12px}
+/* en vivo: un botón chico con cuántas personas hay; al tocarlo se abre la lista (plegada no estorba al volante) */
+.mj-vivo{width:auto;max-width:min(13rem,56%);padding:0;background:none;box-shadow:none}
+.mj-vivo-btn{min-height:44px;padding:0 12px;gap:6px;border-color:rgba(255,255,255,.35);background:rgba(32,22,14,.8);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22);
+  font-variant-numeric:tabular-nums}
+.mj-vivo [data-vivo-panel]{width:13rem;max-width:100%;max-height:calc(100vh - 220px);overflow:auto;margin-top:6px;padding:8px 10px;border-radius:14px;
+  background:rgba(32,22,14,.86);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+.mj[data-girada="1"] .mj-vivo [data-vivo-panel]{max-height:calc(100vw - 150px)}
+.mj-vivo .mj-quien li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;min-height:44px}
+.mj-quien-n{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mj-quien li[data-oculto] .mj-quien-n{opacity:.6;text-decoration:line-through}
+.mj-ocultar{box-shadow:none;border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.12)}
+.mj-ocultar[aria-pressed="true"]{background:rgba(255,255,255,.3)}
+.mj-vivo-apagar{width:100%;min-height:44px;margin-top:8px;padding:0 10px;font-size:.85rem;box-shadow:none}
+/* interruptor «Jugar con otras personas» de la tarjeta de inicio */
+.mj-vivo-fila{margin:0 0 12px;padding:8px 10px;border-radius:16px;border:2px solid var(--mj-borde);background:#fff}
+.mj-vivo-fila .mj-nota{margin:4px 0 0}
+.mj-interruptor{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:44px;padding:0;border:0;background:none;
+  color:var(--cafe,#4A2E1B);font:800 .98rem/1.2 var(--sans,system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+.mj-int-riel{flex:none;position:relative;width:48px;height:28px;border-radius:999px;background:#8C7A6B;box-shadow:inset 0 0 0 2px rgba(74,46,27,.25)}
+.mj-int-riel i{position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mj-interruptor[aria-checked="true"] .mj-int-riel{background:var(--verde-ink,#256F69)}
+.mj-interruptor[aria-checked="true"] .mj-int-riel i{transform:translateX(20px)}
+.mj-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none;color:var(--verde-ink,#256F69);
+  font:800 .85rem/1.2 var(--sans,system-ui,sans-serif);text-decoration:underline;cursor:pointer;touch-action:manipulation}
+.mj-inicio [hidden]{display:none!important}
+
 /* ------------------------------------------------------------------ movimiento (solo si se permite) */
 @media (prefers-reduced-motion:no-preference){
   .mj-aviso:not([hidden]),.mj-letrero:not([hidden]){animation:mj-entra 220ms var(--mj-ease)}
   .mj-burbuja:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
   @keyframes mj-burbuja{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .mj-pista{transition:opacity 260ms var(--mj-ease)}
+  .mj-int-riel i{transition:transform 160ms var(--mj-ease)}
   /* cada cifra de la cuenta entra una vez (de 0,9 a 1 con opacidad), 200 ms */
   .mj-cuenta.mj-entra{animation:mj-cuenta 200ms var(--mj-ease)}
   @keyframes mj-cuenta{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -173,4 +208,7 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-der{flex-direction:column}
   .mj-gestos{top:166px}  /* en teléfono la cámara, el vehículo y el reinicio van en columna arriba a la derecha */
   .mj-destinos{grid-template-columns:1fr 1fr}
+  /* cinco lugares no caben en un renglón angosto: tres arriba y dos abajo, con el nombre completo */
+  .mj-modo{display:flex;flex-wrap:wrap;justify-content:center}
+  .mj-modo .mj-opcion{flex:1 1 30%}
 }

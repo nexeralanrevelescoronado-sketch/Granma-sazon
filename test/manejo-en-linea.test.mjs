@@ -91,6 +91,9 @@ test('sin conexión o sin jugador no manda pos; sin p si no hay progreso', () =>
   m.sala.paso(0.016, jug(), true);
   assert.equal(m.ws().enviados.length, 0);
   m.ws().abrir();
+  m.sala.paso(0.016, jug(), true);
+  assert.equal(m.ws().tipos('pos').length, 0, 'sin bienvenida aún no hay nadie a quien mandarle');
+  m.ws().recibir(bienvenida());
   m.sala.paso(0.016, null, true);
   m.sala.paso(0.016, { x: NaN, z: 0, rumbo: 0 }, true);
   assert.equal(m.ws().tipos('pos').length, 0);
@@ -366,7 +369,8 @@ test('info(): forma y contenido; cajas() vacío; reiniciar() no hace nada', () =
   const { sala, ws } = conectado();
   ws().recibir({ t: 'anfitrion', n: 2 });
   const i = sala.info();
-  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'ronda', 'salida', 'yo'].sort());
+  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'publica', 'ronda', 'salida', 'yo'].sort());
+  assert.equal(i.publica, false);
   assert.equal(i.yo, 1);
   assert.equal(i.lugar, 'ciudad');
   assert.equal(i.cupo, 8);
@@ -376,4 +380,54 @@ test('info(): forma y contenido; cajas() vacío; reiniciar() no hace nada', () =
   ws().recibir(pos(2, 1, 1));
   sala.reiniciar();
   assert.equal(sala.autos.length, 1);
+});
+
+// ------------------------------------------------------------------ en vivo abierto (SPEC-manejo-mar-en-vivo §5)
+test('gasto cuidado: sola en la sala no manda posiciones; en cuanto entra alguien manda la suya de inmediato', () => {
+  const m = montar(); m.ws().abrir();
+  m.ws().recibir(bienvenida({ jugadores: [{ n: 1, apodo: 'Lupe', veh: 'deportivo' }], publica: true }));
+  assert.equal(m.sala.info().publica, true);
+  for (let k = 0; k < 20; k++) { m.avanzar(200); m.sala.paso(0.2, jug(k, 0), true); }
+  assert.equal(m.ws().tipos('pos').length, 0, 'nadie la vería: no se gasta nada');
+  m.ws().recibir({ t: 'entra', n: 2, apodo: 'Ajolote 8', veh: 'lancha' });
+  m.sala.paso(0.016, jug(30, 0), true);
+  assert.equal(m.ws().tipos('pos').length, 1, 'quien llega la ve desde el primer momento');
+  m.ws().recibir({ t: 'sale', n: 2 });
+  m.avanzar(500); m.sala.paso(0.016, jug(40, 0), true);
+  assert.equal(m.ws().tipos('pos').length, 1, 'se fue: otra vez sola');
+});
+test('gasto cuidado: parada manda una posición cada 2 s; al moverse vuelve a 8 por segundo', () => {
+  const m = conectado();
+  const quieta = { x: 5, y: 0, z: 5, rumbo: 1, v: 0, inclinacion: 0, cabeceo: 0, giroRueda: 0 };
+  m.sala.paso(0.016, quieta, true);
+  assert.equal(m.ws().tipos('pos').length, 1);
+  for (let k = 0; k < 39; k++) { m.avanzar(100); m.sala.paso(0.1, quieta, true); } // 3,9 s parada
+  assert.equal(m.ws().tipos('pos').length, 2, 'una al empezar y otra a los 2 s');
+  for (let k = 0; k < 8; k++) { m.avanzar(125); m.sala.paso(0.125, { ...quieta, x: 5 + k, v: 8 }, true); }
+  assert.equal(m.ws().tipos('pos').length, 10, 'moviéndose manda cada 125 ms');
+});
+test('vehículos del mar: lancha y moto acuática pasan tal cual; uno desconocido es el deportivo', () => {
+  const m = montar({ veh: 'lancha' }); m.ws().abrir();
+  assert.equal(m.ws().enviados[0].veh, 'lancha');
+  m.ws().recibir(bienvenida({ lugar: 'mar', jugadores: [{ n: 1, apodo: 'Lupe', veh: 'lancha' }, { n: 2, apodo: 'Beto', veh: 'motoagua' }, { n: 3, apodo: 'Caro', veh: 'cohete' }] }));
+  m.ws().recibir(pos(2, 1, 1)); m.ws().recibir(pos(3, 2, 2));
+  assert.deepEqual(m.sala.autos.map((a) => a.tipo), ['motoagua', 'deportivo']);
+  assert.equal(m.sala.cambiarVeh('motoagua'), true);
+  assert.deepEqual(m.ws().tipos('veh').at(-1), { t: 'veh', veh: 'motoagua' });
+});
+test('ocultar a alguien: deja de dibujarse solo aquí, sigue en la lista marcado, y se puede volver a ver', () => {
+  const m = conectado();
+  m.ws().recibir(pos(2, 1, 1));
+  assert.equal(m.sala.autos.length, 1);
+  const antes = m.ws().enviados.length;
+  assert.equal(m.sala.ocultar(2), true);
+  assert.equal(m.sala.autos.length, 0);
+  m.ws().recibir(pos(2, 3, 3));
+  assert.equal(m.sala.autos.length, 0, 'sus posiciones se ignoran');
+  assert.equal(m.sala.info().jugadores.find((j) => j.n === 2).oculto, true);
+  assert.equal(m.ws().enviados.length, antes, 'el servidor no se entera');
+  assert.equal(m.sala.ocultar(2, false), false);
+  m.ws().recibir(pos(2, 4, 4));
+  assert.equal(m.sala.autos.length, 1);
+  assert.equal(m.sala.ocultar(9), false, 'a quien no está no se le oculta');
 });

@@ -1,26 +1,38 @@
 // Manejar con amigos: crea salas y deja entrar por WebSocket (SPEC-manejo-en-linea §2.1 y §3). Código propio, sin librerías.
 //   POST /api/manejo/crear { lugar }                         → { ok, codigo, lugar, cupo }
 //   GET  /api/manejo/sala/{CODIGO}  (Upgrade: websocket)     → se conecta a la sala (Durable Object «Sala», Worker granma-salas)
+//   GET  /api/manejo/publica/{lugar} (Upgrade: websocket)    → sala abierta del lugar (SPEC-manejo-mar-en-vivo §5): `ciudad`, `mar`,
+//        `paseo/{id}` o `viaje/{o}/{d}`. Se prueba `pub:{lugar}:1`, `:2`… y se entra a la primera donde quepa alguien más.
 // Privacidad (aprobado por el dueño, dic 2026): solo el apodo, la sala y la posición mientras se juega. Aquí no se guarda nada:
 // esta función solo reparte; la sala se borra cuando se va la última persona (ver servidor/salas/sala.js).
 import { PISTAS } from '../../../js/manejo/pista.js';
 
-export const ORIGEN = 'https://granmasazon.app', INTENTOS = 5, CUPO_PASEO = 8;
+export const ORIGEN = 'https://granmasazon.app', INTENTOS = 5, CUPO_PASEO = 8, SALAS_PUBLICAS = 12;
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';     // sin 0/O ni 1/I/L, que se confunden al dictarlos
 const json = (obj, estado = 200) => new Response(JSON.stringify(obj), { status: estado, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 const origenBueno = (req, env) => { const o = req.headers.get('Origin'); return !!o && (o === ORIGEN || (!!env.ORIGEN_DE_PRUEBA && o === env.ORIGEN_DE_PRUEBA)); };
 export const codigoValido = (c) => typeof c === 'string' && new RegExp(`^[${LETRAS}]{5}$`).test(c);
 const nuevoCodigo = () => { const b = crypto.getRandomValues(new Uint8Array(5)); return [...b].map((x) => LETRAS[x % LETRAS.length]).join(''); };
 
-// Cupo según el lugar, o null si el lugar no vale. «ciudad» y viajes: 8; arrancón: 2; circuito: 4.
+// Cupo según el lugar, o null si el lugar no vale. «ciudad», «mar» y viajes: 8; arrancón: 2; circuito: 4.
 export function cupoDe(lugar) {
   if (typeof lugar !== 'string' || lugar.length > 120) return null;
-  if (lugar === 'ciudad') return CUPO_PASEO;
+  if (lugar === 'ciudad' || lugar === 'mar') return CUPO_PASEO;
   let m = /^viaje:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/.exec(lugar);
   if (m) return m[1] !== m[2] ? CUPO_PASEO : null;
   m = /^pista:([a-z0-9-]{1,40})$/.exec(lugar);
   const pista = m && PISTAS.find((p) => p.id === m[1]);
   return pista ? (pista.clase === 'arrancon' ? 2 : 4) : null;
+}
+
+/** Lugar de una sala abierta a partir de la ruta (`ciudad`, `mar`, `paseo/{id}`, `viaje/{o}/{d}`), o null. Las pistas no tienen sala abierta. */
+export function lugarPublico(partes) {
+  const [a, b, c, d] = Array.isArray(partes) ? partes : [];
+  const id = (x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x);
+  if ((a === 'ciudad' || a === 'mar') && b === undefined) return a;
+  if (a === 'paseo' && id(b) && c === undefined) return `paseo:${b}`;
+  if (a === 'viaje' && id(b) && id(c) && b !== c && d === undefined) return `viaje:${b}:${c}`;
+  return null;
 }
 
 async function leer(req) { try { const t = await req.text(); if (t.length > 1024) return null; return JSON.parse(t); } catch { return null; } }
@@ -49,6 +61,20 @@ export async function atender(request, env) {
     let codigo = ""; try { codigo = decodeURIComponent(s[1]).toUpperCase(); } catch { codigo = ""; } if (!codigoValido(codigo)) return json({ ok: false, error: 'codigo' }, 400);
     if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket' }, 426);
     return sala(env, codigo).fetch(new Request('https://sala/entrar', request));
+  }
+  const p = /^\/api\/manejo\/publica\/(.+)$/.exec(ruta);
+  if (p && m === 'GET') {
+    let partes = []; try { partes = p[1].split('/').map((x) => decodeURIComponent(x)); } catch { partes = []; }
+    const lugar = lugarPublico(partes); if (!lugar) return json({ ok: false, error: 'lugar' }, 400);
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket' }, 426);
+    for (let k = 1; k <= SALAS_PUBLICAS; k++) {
+      const s2 = sala(env, `pub:${lugar}:${k}`);
+      let c = null; try { const r = await s2.fetch('https://sala/cupo'); c = r.status === 200 ? await r.json() : null; } catch { return json({ ok: false, error: 'sala' }, 502); }
+      if (!c) return json({ ok: false, error: 'sala' }, 502);
+      if (c.existe && c.n >= c.cupo) continue;                                   // llena: se prueba la que sigue
+      return s2.fetch(new Request(`https://sala/entrar?pub=1&lugar=${encodeURIComponent(lugar)}&cupo=${CUPO_PASEO}`, request));
+    }
+    return json({ ok: false, error: 'llena' }, 503);
   }
   return json({ ok: false, error: 'no-existe' }, 404);
 }

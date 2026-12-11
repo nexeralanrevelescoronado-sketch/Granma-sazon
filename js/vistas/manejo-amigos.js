@@ -4,6 +4,8 @@
 //   · el «puente» que junta el tránsito local con los carros de los amigos (para la escena y para el árbitro de la carrera);
 //   · la capa del juego: quién está, el código para invitar, los saludos fijos y el apodo encima de cada carro.
 // Privacidad (aprobada por el dueño): solo viaja el apodo, el código de la sala y por dónde va el carro mientras se juega. Sin chat.
+// En vivo abierto (SPEC-manejo-mar-en-vivo §5): en la ciudad, un viaje, un paseo o el mar la persona se junta con quien esté ahí. En esas
+// salas el apodo NO se escribe: la app pone uno al azar («Colibrí 27»), así no viajan nombres reales; y cada quien puede ocultar a otra.
 import { u } from '../state.js';
 import { crearSalaEnLinea } from '../manejo/en-linea.js';
 import { sfx } from '../audio.js';
@@ -16,7 +18,8 @@ const RE_ID = /^[a-z0-9-]{1,40}$/;
 /** Partes de la ruta después del código → lugar del servidor: ['ciudad'] · ['pista', id] · ['viaje', o, d]. */
 export function lugarDeArgs(partes) {
   const [a, b, c] = Array.isArray(partes) ? partes.map((p) => decodeURIComponent(String(p ?? ''))) : [];
-  if (a === 'ciudad') return 'ciudad';
+  if (a === 'ciudad' && b === undefined) return 'ciudad';
+  if (a === 'mar') return 'mar';
   if (a === 'pista' && PISTAS.some((p) => p.id === b)) return `pista:${b}`;
   if (a === 'viaje' && RE_ID.test(b) && RE_ID.test(c) && b !== c) return `viaje:${b}:${c}`;
   return null;
@@ -25,11 +28,11 @@ export const rutaSala = (codigo, lugar) => `#/manejar/sala/${codigo}/${String(lu
 export const enlaceInvitacion = (codigo, lugar) => `https://granmasazon.app/${rutaSala(codigo, lugar)}`;
 
 // ---------------------------------------------------------------- la sala viva (una a la vez)
-let viva = null; // { codigo, cliente }
+let viva = null; // { codigo, cliente, publica? }
 export const salaViva = (codigo) => (viva && viva.codigo === codigo ? viva.cliente : null);
 export function cerrarSala() { const v = viva; viva = null; if (v) { try { v.cliente.cerrar(); } catch { /* ya */ } } }
 /** Al desmontar la vista: si la nueva ruta ya no es esta sala, se sale de ella (y el servidor la borra si era el último). */
-export function cerrarSiSalio() { if (viva && !location.hash.startsWith(`#/manejar/sala/${viva.codigo}/`)) cerrarSala(); }
+export function cerrarSiSalio() { if (viva && (viva.publica || !location.hash.startsWith(`#/manejar/sala/${viva.codigo}/`))) cerrarSala(); }
 
 const urlSala = (codigo) => `${location.protocol === 'http:' ? 'ws:' : 'wss:'}//${location.host}/api/manejo/sala/${codigo}`;
 
@@ -57,16 +60,19 @@ export async function crearSala(lugar) {
 
 /** Conecta a una sala y espera la bienvenida → { ok, cliente, bienvenida } | { ok: false, error }. */
 export function entrarSala({ codigo, apodo, veh, espera = 9000 }) {
+  return conectar({ url: urlSala(codigo), apodo, veh, espera, clave: codigo, publica: false });
+}
+function conectar({ url, apodo, veh, espera, clave: codigo, publica }) {
   cerrarSala();
   return new Promise((resolver) => {
     let cliente;
-    try { cliente = crearSalaEnLinea({ url: urlSala(codigo), apodo, veh }); } catch { resolver({ ok: false, error: 'red' }); return; }
+    try { cliente = crearSalaEnLinea({ url, apodo, veh }); } catch { resolver({ ok: false, error: 'red' }); return; }
     let listo = false;
     const quitar = [];
     const fin = (r) => {
       if (listo) return; listo = true; clearTimeout(t);
       for (const q of quitar) { try { q(); } catch { /* ya */ } }
-      if (r.ok) viva = { codigo, cliente }; else { try { cliente.cerrar(); } catch { /* ya */ } }
+      if (r.ok) viva = { codigo, cliente, publica }; else { try { cliente.cerrar(); } catch { /* ya */ } }
       resolver(r);
     };
     const t = setTimeout(() => fin({ ok: false, error: navigator.onLine === false ? 'red' : 'no-existe' }), espera);
@@ -75,6 +81,42 @@ export function entrarSala({ codigo, apodo, veh, espera = 9000 }) {
     // si la primera conexión no llega a abrir (código que no existe, sin red), el cliente se pone a reintentar: se avisa de una vez
     quitar.push(cliente.on('estado', (s) => { if (s === 'reconectando' || s === 'cerrado') fin({ ok: false, error: navigator.onLine === false ? 'red' : 'no-existe' }); }));
   });
+}
+
+// ---------------------------------------------------------------- en vivo abierto
+const ANIMALES = ['Colibrí', 'Jaguar', 'Quetzal', 'Ajolote', 'Águila', 'Coyote', 'Tortuga', 'Delfín', 'Mariposa', 'Venado', 'Tucán', 'Ocelote', 'Cenzontle', 'Armadillo', 'Iguana', 'Pelícano', 'Ballena', 'Tlacuache', 'Guacamaya', 'Conejo'];
+export const RE_APODO_AUTO = new RegExp(`^(${ANIMALES.join('|')}) ([1-9]|[1-9][0-9])$`);
+/** Apodo al azar para las salas abiertas («Colibrí 27»): un animal de México y un número del 1 al 99. Nunca lo escribe la persona. */
+export function apodoAuto(azar = Math.random) {
+  const dado = (k) => { const x = Math.floor(Number(azar()) * k); return Number.isFinite(x) ? Math.min(k - 1, Math.max(0, x)) : 0; };
+  const a = dado(ANIMALES.length), n = 1 + dado(99);
+  return `${ANIMALES[a]} ${n}`;
+}
+/** Ruta de la sala abierta de un lugar: 'ciudad' · 'mar' · 'paseo:{id}' · 'viaje:{o}:{d}' (las pistas no tienen). null si no vale. */
+export function rutaPublica(lugar) {
+  const [a, b, c, d] = String(lugar ?? '').split(':');
+  if ((a === 'ciudad' || a === 'mar') && b === undefined) return a;
+  if (a === 'paseo' && RE_ID.test(b || '') && c === undefined) return `paseo/${b}`;
+  if (a === 'viaje' && RE_ID.test(b || '') && RE_ID.test(c || '') && b !== c && d === undefined) return `viaje/${b}/${c}`;
+  return null;
+}
+const urlPublica = (ruta) => `${location.protocol === 'http:' ? 'ws:' : 'wss:'}//${location.host}/api/manejo/publica/${ruta}`;
+
+/**
+ * Entra a la sala abierta del lugar → { ok, cliente, bienvenida, apodo } | { ok: false, error }. Si el apodo al azar ya lo trae alguien
+ * de la sala, se saca otro (hasta 3 veces). `apodo` es el que la persona ya tenía (si es de los automáticos); si no, uno nuevo.
+ */
+export async function entrarPublica({ lugar, apodo, veh, espera = 9000, azar = Math.random }) {
+  const ruta = rutaPublica(lugar);
+  if (!ruta) return { ok: false, error: 'lugar' };
+  let ap = RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar), ultimo = { ok: false, error: 'red' };
+  for (let k = 0; k < 3; k++) {
+    ultimo = await conectar({ url: urlPublica(ruta), apodo: ap, veh, espera, clave: `pub:${lugar}`, publica: true });
+    if (ultimo.ok) return { ...ultimo, apodo: ap };
+    if (ultimo.error !== 'apodo-repetido') break;
+    ap = apodoAuto(azar);
+  }
+  return ultimo;
 }
 
 /** Lugar de salida de la persona número n en una pista: adelante los primeros; el último lugar es la salida de siempre. */
@@ -113,18 +155,26 @@ function claxon() { try { sfx(392, 0.18, 0, 'square', 0.06); sfx(494, 0.18, 0, '
 
 /**
  * Capa del juego en línea sobre la vista. Devuelve { cuadro(), destruir() }: `cuadro` acomoda las etiquetas cada cuadro.
- * @param {{ mj: HTMLElement, escena, cliente, codigo: string, lugar: string, carrera: boolean, alEmpezar(): void }} op
+ * @param {{ mj: HTMLElement, escena, cliente, codigo: string, lugar: string, carrera: boolean, alEmpezar(): void, publica?: boolean, alApagar?(): void }} op
+ * En las salas abiertas (`publica`) la lista va plegada, cada quien puede dejar de ver a otra persona y «Jugar a solas» llama a `alApagar`.
  */
-export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, alEmpezar }) {
+export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, alEmpezar, publica = false, alApagar }) {
   const capa = document.createElement('div');
   capa.className = 'mj-amigos';
   capa.innerHTML = `
-    <div class="mj-sala" role="group" aria-label="${u('Sala en línea', 'Online room')}">
+    ${publica ? `<div class="mj-sala mj-vivo" role="group" aria-label="${u('En vivo', 'Live')}">
+      <button type="button" class="mj-btn mj-vivo-btn" data-accion="vivo-lista" aria-expanded="false" aria-label="${u('Quién está aquí', 'Who is here')}"><span aria-hidden="true">🌐</span> <b data-vivo-n>1</b></button>
+      <div data-vivo-panel hidden>
+        <ul class="mj-quien" data-quien aria-live="polite"></ul>
+        <p class="mj-espera" data-vivo-nadie hidden>${u('Aún no hay nadie más por aquí.', 'No one else is around yet.')}</p>
+        <button type="button" class="mj-btn mj-sec mj-vivo-apagar" data-accion="vivo-apagar">${u('Jugar a solas', 'Play alone')}</button>
+      </div>
+    </div>` : `<div class="mj-sala" role="group" aria-label="${u('Sala en línea', 'Online room')}">
       <p class="mj-sala-cod"><span>${u('Sala', 'Room')}</span> <b data-sala-codigo>${esc(codigo)}</b>
         <a class="mj-btn mj-sec mj-invitar" data-invitar target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(u('¡Vamos a manejar juntos en Granma Sazón! Entra con el código ', 'Let’s drive together in Granma Sazón! Join with code ') + codigo + ': ' + enlaceInvitacion(codigo, lugar))}">${u('Invitar', 'Invite')}</a></p>
       <ul class="mj-quien" data-quien aria-live="polite"></ul>
       ${carrera ? `<p class="mj-espera" data-espera hidden></p><button type="button" class="mj-btn mj-primario" data-accion="sala-empezar" hidden>🏁 ${u('Empezar carrera', 'Start race')}</button>` : ''}
-    </div>
+    </div>`}
     <div class="mj-gestos" role="group" aria-label="${u('Saludos', 'Greetings')}">
       ${Object.keys(GESTOS).map((g) => `<button type="button" class="mj-btn mj-icono" data-gesto="${g}" aria-label="${NOMBRE_GESTO[g]()}">${GESTOS[g]}</button>`).join('')}
     </div>
@@ -133,9 +183,11 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   mj.appendChild(capa);
   const $ = (s) => capa.querySelector(s);
   const elQuien = $('[data-quien]'), elEtq = $('[data-etiquetas]'), elBur = $('[data-burbuja]'), elEsp = $('[data-espera]'), btnEmp = $('[data-accion="sala-empezar"]');
+  const elVivoN = $('[data-vivo-n]'), elNadie = $('[data-vivo-nadie]'), elPanel = $('[data-vivo-panel]'), btnVivo = $('[data-accion="vivo-lista"]');
   const etiquetas = new Map(); // n → elemento
   let tBur = 0;
 
+  const oculto = (n) => !!(cliente.info().jugadores || []).find((x) => x.n === n && x.oculto);
   function apodoDe(n) { const j = (cliente.info().jugadores || []).find((x) => x.n === n); return j ? j.apodo : ''; }
   function colorDe(n) { const a = cliente.autos.find((x) => x.n === n); return a ? a.color : null; }
   function pintarQuien() {
@@ -143,8 +195,10 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     const lista = [...(inf.jugadores || [])].sort((a, b) => a.n - b.n);
     elQuien.innerHTML = lista.map((j) => {
       const yo = j.n === inf.yo, col = yo ? "var(--mj-yo, #fff)" : j.color || colorDe(j.n) || "#ccc";
-      return `<li${yo ? ' data-yo' : ''}><i style="background:${esc(col)}"></i>${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}${j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}</li>`;
+      const ocultar = publica && !yo ? `<button type="button" class="mj-btn mj-icono mj-ocultar" data-ocultar="${j.n}" aria-pressed="${!!j.oculto}" aria-label="${esc(j.oculto ? u(`Volver a ver a ${j.apodo}`, `Show ${j.apodo} again`) : u(`Dejar de ver a ${j.apodo}`, `Hide ${j.apodo}`))}">${j.oculto ? '🙈' : '👁️'}</button>` : '';
+      return `<li${yo ? ' data-yo' : ''}${j.oculto ? ' data-oculto' : ''}><i style="background:${esc(col)}"></i><span class="mj-quien-n">${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}</span>${!publica && j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}${ocultar}</li>`;
     }).join('');
+    if (publica) { elVivoN.textContent = String(lista.length); elNadie.hidden = lista.length > 1; }
     if (carrera) {
       const enCurso = carreraEnCurso(inf);
       const soyAnfitrion = inf.anfitrion === inf.yo;
@@ -166,14 +220,14 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   }
 
   const quitar = [
-    cliente.on('entra', (j) => { pintarQuien(); if (j && j.apodo) burbuja(u(`${j.apodo} entró a la sala`, `${j.apodo} joined the room`)); }),
+    cliente.on('entra', (j) => { pintarQuien(); if (j && j.apodo) burbuja(publica ? u(`${j.apodo} anda por aquí`, `${j.apodo} is around`) : u(`${j.apodo} entró a la sala`, `${j.apodo} joined the room`)); }),
     cliente.on('sale', () => pintarQuien()),
     cliente.on('anfitrion', () => pintarQuien()),
     cliente.on('veh', () => pintarQuien()),
     cliente.on('salida', () => pintarQuien()),
     cliente.on('metas', () => pintarQuien()),
     cliente.on('bienvenida', () => pintarQuien()),
-    cliente.on('gesto', (m) => { if (!m || !GESTOS[m.g]) return; burbuja(`${apodoDe(m.n)} ${GESTOS[m.g]}`); if (m.g === 'claxon') claxon(); }),
+    cliente.on('gesto', (m) => { if (!m || !GESTOS[m.g] || oculto(m.n)) return; burbuja(`${apodoDe(m.n)} ${GESTOS[m.g]}`); if (m.g === 'claxon') claxon(); }),
     cliente.on('estado', (s) => { capa.dataset.estado = s; if (s === 'reconectando') burbuja(u('Se fue la señal… volviendo a entrar', 'Signal lost… reconnecting')); }),
   ];
   pintarQuien();
@@ -185,6 +239,9 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     if (!b || !capa.contains(b)) return;
     if (b.dataset.gesto) { cliente.gesto(b.dataset.gesto); if (b.dataset.gesto === 'claxon') claxon(); burbuja(`${u('Tú', 'You')} ${GESTOS[b.dataset.gesto]}`); }
     else if (b.dataset.accion === 'sala-empezar') { cliente.empezar(); if (typeof alEmpezar === 'function') alEmpezar(); }
+    else if (b.dataset.accion === 'vivo-apagar') { if (typeof alApagar === 'function') alApagar(); }
+    else if (b.dataset.accion === 'vivo-lista') { const abre = elPanel.hidden; elPanel.hidden = !abre; btnVivo.setAttribute('aria-expanded', String(abre)); }
+    else if (b.dataset.ocultar) { const n = Number(b.dataset.ocultar); cliente.ocultar(n, b.getAttribute('aria-pressed') !== 'true'); pintarQuien(); }
   }
   capa.addEventListener('click', alClic);
 

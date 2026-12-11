@@ -724,3 +724,22 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
   (ya es parada) y otros dos pueblos de Michoacán que también caían dentro del emblema de una parada.
 - **Es dibujo:** los pines son ilustraciones hechas con código, no fotos.
 - **Siguiente:** más pueblos y playas de todo el país (fase 2) y su contenido ligero por región (fase 3).
+
+## Manejar, parte E: el mar, personas, en vivo abierto y pantalla horizontal (dic 2026)
+
+- **Qué pidió el dueño:** lancha y moto acuática que vayan por el mar, que al jugar siempre se active el modo horizontal y que se vean en
+  vivo las personas y los carros de quienes están jugando. Eligió «abierto para todos» (activado para todos, no solo quien lo encienda).
+- **El mar** (`#/manejar/mar`, `js/manejo/mar.js` y `reglas-mar.js`): una bahía inventada con playa, muelle, faro, tres islas y rocas. La
+  lancha y la moto acuática no tienen frenos (el agua las frena), derrapan suave, se mecen con las olas y dejan estela. Cerca de la playa el
+  límite es 15 km/h. El «Reto de las boyas» es contra el reloj (9 puertas), sin rivales; el récord se guarda solo en el teléfono.
+- **Personas** (`js/manejo/peatones.js`): 28 por ciudad (22 caminan por las banquetas y 6 platican en la plaza), en 6 variantes. No se les
+  puede atropellar: se hacen a un lado. Pasar despacio junto a ellas suma puntos; pasar rápido los quita.
+- **En vivo abierto** (`servidor/salas/README.md`): salas abiertas por lugar (ciudad, paseos, viajes y mar), hasta 8 personas, apodo al azar
+  («Colibrí 27»), sin chat, con botón para dejar de ver a alguien y para jugar a solas. Las carreras siguen siendo por código con amigos.
+  Subió la versión del aviso de privacidad (`VERSION_LEGAL` 2026-12-12): toda la gente lo vuelve a ver una vez.
+- **Pantalla horizontal** (`js/manejo/horizontal.js`): al tocar «Empezar» en teléfono o tableta se intenta fijar la orientación (Android); si
+  no se puede (iPhone), el juego se dibuja girado y la persona voltea el teléfono. La tarjeta de inicio se queda vertical. En computadora no cambia.
+- **Límite que hay que vigilar:** el tope diario del plan gratis de Cloudflare. Las cifras exactas de Durable Objects no se pudieron volver a
+  leer en su documentación el día del cambio (ver `servidor/salas/README.md`); si se llega al tope, cada quien juega a solas hasta el día siguiente.
+- **Falta probar en teléfonos de verdad:** el giro en iPhone, el bloqueo de orientación en Android y dos personas en redes distintas.
+

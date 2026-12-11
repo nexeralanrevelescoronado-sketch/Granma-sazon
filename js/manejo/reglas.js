@@ -184,5 +184,7 @@ export function crearArbitro(ciudad) {
     return { puntos, estrellas, infracciones, aciertos, mensaje: mensajes[estrellas] };
   }
 
-  return { revisar, puntos: () => puntos, resumen, limiteEn };
+  /** Suma o quita puntos desde afuera (las personas de las banquetas: js/manejo/peatones.js); siempre entre 0 y 100. */
+  function ajustar(p) { if (fin(p)) puntos = Math.max(0, Math.min(100, puntos + p)); return puntos; }
+  return { revisar, puntos: () => puntos, resumen, limiteEn, ajustar };
 }

@@ -1,0 +1,187 @@
+# SPEC — Manejar por México, parte C: carreras (arrancones y pistas)
+
+Sigue a `SPEC-manejo.md` (parte A) y `SPEC-manejo-carretera.md` (parte B) y respeta todas sus reglas y convenciones: 1 unidad = 1 m,
+norte = −z, este = +x, `adelante = (−sin r, 0, −cos r)`, giro positivo = izquierda, `lado` + = a la derecha viendo hacia donde avanza la
+pista, lógica pura sin DOM ni WebGL y probada en Node, semilla en todo lo que se genera (nada de `Math.random()`), textos bilingües y
+amables, juego original y sin marcas.
+
+Pedido del dueño (dic 2026): «que puedan jugar carreras como tipo arrancones tipo México, pero con señalamientos y todo bien». Las carreras
+son **solo en pista cerrada** (así lo dice la pantalla): en la ciudad y en la carretera siguen las reglas de buen conductor. Hay dos clases:
+
+- **Arrancón**: recta de 201 m (octavo de milla) o 402 m (cuarto de milla), dos carriles, contra **un** rival, salida con **árbol de
+  luces** (3 amarillas y verde). Cuenta el tiempo de reacción, el tiempo a la meta y la velocidad al cruzarla. Salir antes de la verde es
+  «salida adelantada»: se repite la salida, sin castigo.
+- **Circuito**: pista cerrada de 2 o 3 vueltas contra **3** rivales que maneja la app, con puntos de control (no se vale cortar camino),
+  posición, tiempo y mejor vuelta.
+
+Los nombres de las pistas son inventados (no son autódromos reales). Los choques solo rebotan; nadie se lastima. Todo es dibujo con código.
+
+## 1. Piezas y quién las escribe
+
+| Archivo | Qué es | Quién |
+|---|---|---|
+| `js/manejo/pista.js` + `test/manejo-pista.test.mjs` | Catálogo de pistas, trazo, consultas, mallas, árbol de luces, parrilla, puntos de control | ayudante 1 |
+| `js/manejo/rivales.js`, `js/manejo/carrera.js` + `test/manejo-carrera.test.mjs` | Rivales que manejan solos con la física real, árbitro de la carrera | ayudante 2 |
+| `js/manejo/escena.js`, `js/vistas/manejo.js`, `css/manejo.css`, `scripts/qa-manejo-carreras.mjs`, docs | Dibujar rivales y luces, modo «Carreras», tablero, cuenta, resultados, récords, QA | principal |
+
+## 2. `js/manejo/pista.js` (ayudante 1)
+
+```js
+export const PISTAS = [ { id, nombre: { es, en }, clase: 'arrancon' | 'circuito', descripcion: { es, en } }, … ];
+export function crearPista(id, { semilla = 1 } = {}) → pista    // id desconocido → 'arrancon-402'
+```
+
+### 2.1 Catálogo (exactamente estos 5, en este orden)
+| id | nombre | clase | vueltas | rivales | forma |
+|---|---|---|---|---|---|
+| `arrancon-201` | Arrancón de 201 m / 201 m drag strip | arrancon | 1 | 1 | recta al norte, meta a 201 m |
+| `arrancon-402` | Arrancón de 402 m / 402 m drag strip | arrancon | 1 | 1 | recta al norte, meta a 402 m |
+| `ovalo` | El Óvalo / The Oval | circuito | 3 | 3 | dos rectas de ~380 m y dos curvas de radio ~110 m (vuelta ≈ 1450 m) |
+| `curvas` | Circuito de las Curvas / Curves Circuit | circuito | 2 | 3 | vuelta de 1900–2300 m: recta principal ≥ 350 m, curvas de radio 35–180 m, una chicana; nunca se cruza (≥ 40 m entre tramos no vecinos) |
+| `calle` | Calle cerrada del Centro / Downtown Closed Street | circuito | 2 | 3 | calles rectas norte-sur y este-oeste (un rectángulo con una «L» o un escalón), esquinas redondeadas de radio 18–25 m, vuelta 1300–1700 m |
+
+`descripcion`: una frase corta y amable (p. ej. «Dos carriles, una recta y el árbol de luces. ¡Sal con la verde!»). La forma de cada circuito
+es fija (la `semilla` solo cambia detalles: colores de la gente, posiciones de árboles, etc.).
+
+### 2.2 Sección y piso
+- **Arrancón**: dos carriles de 5 m (asfalto de −5 a +5), raya blanca al centro. Carril del jugador = derecho (`lado = +2,5`), rival
+  = izquierdo (`lado = −2,5`). Muros de concreto a ±6,5 desde 30 m antes de la salida hasta el final; después de la meta, **zona de frenado**
+  de 300 m y al fondo una cama de arena y barrera de llantas. Todo alineado a los ejes (corre al norte), así que los muros son cajas largas.
+- **Circuito**: asfalto de 12 m (±6), raya blanca en las orillas, **pianos** rojo y blanco en las curvas (por fuera y por dentro), zona de
+  escape hasta ±9 (`'acotamiento'`) y pasto más allá (`'tierra'`, frena). En `calle`: asfalto de 11 m, banquetas y vallas metálicas a ±7,5
+  (sí son cajas, alineadas a los ejes en las rectas; en las esquinas redondeadas van cuadritos chicos, como en la caseta).
+- `superficie(x, z)` → `'asfalto' | 'acotamiento' | 'tierra'` según `|lado|` (arrancón: asfalto ±5, acotamiento ±6,5; calle: asfalto ±5,5,
+  acotamiento ±7,5).
+
+### 2.3 Lo que devuelve
+```js
+{
+  tipo: 'pista', id, nombre, clase, cerrada,           // cerrada = true en circuitos
+  vueltas, rivales,                                    // de la tabla
+  largo,                                               // circuito: largo de una vuelta; arrancón: distancia de la salida a la meta (201 o 402)
+  ancho,                                               // del asfalto
+  trazo,                                               // Float32Array [x0, z0, x1, z1, …] cada 2 m por el centro (el circuito no repite el último punto)
+  puntoEn(s),                                          // { x, z, rumbo } en el centro; circuito: s se envuelve (módulo largo); arrancón: acotado a −60..largo+300
+  proyectar(x, z, pista?),                             // { s, lado, tx, tz } (s en 0..largo en circuito; en arrancón puede ser < 0 o > largo)
+  curvaturaEn(s),                                      // 1/m con signo (+ = curva a la izquierda); 0 en recta
+  superficie(x, z),
+  limites: { x0, z0, x1, z1 },                         // caja del trazo + 120 m
+  salida: { x, z, rumbo },                             // el jugador: arrancón s = 0, lado +2,5; circuito: última fila de la parrilla, por dentro
+  parrilla: [{ x, z, rumbo }],                         // los rivales (tantos como `rivales`): arrancón s = 0, lado −2,5; circuito: filas de 2, cada 8 m hacia atrás desde s = −6
+  meta: { s },                                         // arrancón: largo; circuito: 0 (la línea de salida y meta)
+  controles: [s, …],                                   // circuito: 4 a 8 puntos de control repartidos (el último antes de la meta); arrancón: []
+  arbol: { x, z, rumbo, luces: [{ x, y, z, color: 'amarillo' | 'verde' | 'rojo', n }] },
+  //   arrancón: un poste entre los dos carriles, 1 m antes de la raya de salida, mirando hacia quien sale; por cada carril, 3 amarillas
+  //   (n = 1, 2, 3 de arriba abajo), una verde (n = 4) y una roja (n = 5, la de salida adelantada). Circuito: un pórtico sobre la recta de
+  //   salida con una fila de 3 amarillas y una verde por lado. La escena enciende las que diga la carrera; la malla solo trae el poste y
+  //   las cajitas negras.
+  cajas: [{ x0, z0, x1, z1 }],                         // muros, vallas, tribunas, torre, barreras de llantas, casas. Nada sobre el asfalto.
+  topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [],   // compatibilidad con la escena
+  limite: null,                                        // en pista no hay límite de velocidad
+  mallas: { suelo, pista, detalles },
+}
+```
+
+### 2.4 Mallas (formato de `mallas.js`, cada una ≤ 150 000 vértices, `Uint32` solo si pasa de 65 535, todas pasan `validar`)
+- `suelo`: pasto (y = 0) que cubre `limites` + 500 m, con montañas lejanas (`montana()`, a más de 200 m del trazo).
+- `pista`: asfalto, rayas, pianos, parrilla pintada, raya de salida y la **meta a cuadros**; la escena la dibuja como calcomanía; y ≤ 0,03.
+- `detalles` (lo que hace que «se vea de carreras, con señalamientos y todo bien»):
+  - Todas: tribuna escalonada con **gente sencilla y quieta** (cuerpo y cabeza de colores, sin caras ni marcas), torre de control, banderas
+    de colores, **papel picado** (tiras de banderitas de colores sobre la salida), portal de meta con viga a cuadros, árbol de luces o pórtico.
+  - Arrancón: letreros de distancia cada 50 m a los lados («50», «100», … en dígitos de bloque, como las señales de la parte B), letrero de
+    **meta** y de **zona de frenado**, conos en la salida, muros con franjas.
+  - Circuito: letreros de curva (flecha) antes de las curvas, letreros de **frenado** «150 / 100 / 50» antes de las curvas cerradas,
+    barreras de llantas por fuera de las curvas (≥ 10 m de la orilla), árboles a > 25 m, conos en la chicana. `calle`: casas y edificios de
+    colores a los lados (detrás de las vallas), postes de luz, papel picado cruzando la calle cada ~120 m.
+- Rendimiento: crear cualquier pista tarda < 300 ms en Node.
+
+### 2.5 Pruebas (`test/manejo-pista.test.mjs`)
+Catálogo exacto; determinismo; `puntoEn`/`proyectar` inversas (< 0,5 m, con y sin pista; en el circuito también cerca de s = 0 al
+envolver); el circuito cierra (el último punto a ≤ 2,5 m del primero y rumbo continuo) y no se cruza; largos y radios de la tabla;
+`curvaturaEn` ≈ 1/radio en las curvas del óvalo; `superficie` por `lado`; salida y parrilla sobre el asfalto, separadas ≥ 6 m entre sí y
+sin cajas a 3 m; **un auto (círculo de 1,1 m) por cualquier `lado` dentro de ±3,9 (arrancón: en su carril, ±2,5) no roza ninguna caja**
+(muestreo cada 0,5 m); controles en orden y dentro de la vuelta; luces del árbol con sus 5 (arrancón) o 4 (circuito) por lado; mallas
+válidas y bajo presupuesto; tiempo < 300 ms.
+
+## 3. Rivales y carrera (ayudante 2)
+
+### 3.1 `js/manejo/rivales.js`
+```js
+export function crearRivales(pista, { tipo = 'deportivo', cantidad = pista.rivales, semilla = 1, nivel = 0.6 } = {})
+  → { autos, paso(dt, jugador, corriendo), cajas(), reiniciar() }
+```
+- Cada rival maneja con la **física real** (`crearEstado` y `paso` de `fisica.js`, del mismo `tipo` que el jugador: carro contra carros,
+  moto contra motos), con un «piloto» que calcula `{ acel, freno, giro, mano: false }`:
+  - **Dirección**: persigue un punto adelante en su línea (`s + max(8, 0,7·v)`) a su `lado` objetivo; el giro sale del ángulo entre su
+    rumbo y ese punto (acotado a −1..1).
+  - **Velocidad**: mira la curvatura de los próximos `v²/(2·freno) + 30` m y frena a tiempo para no pasar de `√(aLat / |k|)` en ninguna
+    (aLat según `nivel`, de ~7 a ~10 m/s² para el carro; afínalo con las pruebas para que no se salga).
+  - **Nivel**: cada rival tiene su habilidad (`nivel` ± un poquito por semilla, distinta entre ellos): un `nivel` alto es más rápido y
+    frena más tarde. Con `nivel = 0,6` una persona que maneja bien puede ganar; con 0,3, casi siempre.
+  - **Rebasar**: si hay alguien (otro rival o el jugador) adelante a menos de 14 m y con `|lado|` parecido, se abre 3 m hacia el lado con
+    más espacio (sin salirse del asfalto) y vuelve a su línea después.
+  - **Arrancón**: espera la verde; reacciona en 0,20–0,45 s (según nivel y semilla), acelera a fondo derecho por su carril (`lado −2,5`),
+    al cruzar la meta frena suave en la zona de frenado.
+- `autos`: `[{ x, z, rumbo, v, tipo, color, rodar, inclinacion, cabeceo, giroRueda, s, vuelta, progreso, termino, tiempoFinal }]`
+  (las propiedades de la física se copian del estado interno cada `paso`). `progreso` = `vuelta·largo + s`, siempre creciente al avanzar;
+  `vuelta` cuenta desde 0 y sube al cruzar la meta hacia adelante (en el arrancón, `progreso = s`). `termino` = true al completar
+  `pista.vueltas` (arrancón: al pasar `meta.s`), con `tiempoFinal` = segundos desde la verde.
+- `paso(dt, jugador, corriendo)`: si `corriendo` es false, todos frenan en su lugar (mano). El entorno de cada rival = `pista.cajas` + las
+  cajas del **jugador** (cuadros del ancho del vehículo a lo largo de él, como en `trafico.js`) + las de los **otros rivales**; así se
+  empujan y rebotan como cualquier choque (nunca atraviesan a nadie). `jugador` = estado de la física del jugador (puede ser null).
+- `cajas()`: cuadros a lo largo de cada rival (igual que `trafico.js`), para el entorno del jugador.
+- `reiniciar()`: todos vuelven a su lugar de la `parrilla`, parados, con contadores en cero.
+- Colores distintos y alegres por rival (semilla). Rendimiento: `paso` de 3 rivales < 1,5 ms.
+
+### 3.2 `js/manejo/carrera.js`
+```js
+export const CUENTA_S = 3;   // segundos de amarillas antes de la verde
+export function crearCarrera(pista, { rivales, vueltas = pista.vueltas } = {})
+  → { revisar(prev, cur, t, dt) → eventos[], puntos(), limiteEn(), avance(x, z), fase(t), cuenta(t), focosEn(t), estado(), reiniciar(), corriendo(t) }
+```
+Misma forma de árbitro que `reglas.js` (la escena lo llama cada cuadro); eventos `{ tipo, puntos: 0, texto: { es, en }, … }`.
+- **Reloj**: la primera llamada a `revisar` (o la primera después de `reiniciar()`) fija `t0`. `fase(t)`: `'cuenta'` mientras
+  `t − t0 < CUENTA_S`, luego `'corriendo'`, y `'fin'` cuando el jugador termina. `cuenta(t)` → 3, 2, 1 durante la cuenta (cada segundo) y 0
+  desde la verde hasta 1 s después; `null` el resto. `corriendo(t)` = fase `'corriendo'` o `'fin'` (los rivales siguen hasta terminar).
+- `focosEn(t)` → las luces de `pista.arbol.luces` que van encendidas: amarilla n se prende al segundo n−1 de la cuenta y se apagan todas con la
+  verde; la verde dura encendida hasta 3 s después de la salida; la roja solo 1 s después de una salida adelantada.
+- **Salida adelantada**: si durante la cuenta el jugador se aleja más de 1 m de `pista.salida` → evento `{ tipo: 'adelanto', volver: true }`
+  («¡Uy, te adelantaste! Espera la luz verde.» / «Oops, you jumped the start! Wait for the green light.») y la cuenta empieza de nuevo
+  (la vista regresa al jugador y a los rivales a su lugar). Sin castigo.
+- **Reacción** (arrancón): segundos desde la verde hasta que el jugador avanza 0,5 m → evento `{ tipo: 'reaccion', valor }`
+  («Reacción: 0,42 s»).
+- **Vueltas** (circuito): una vuelta cuenta al cruzar la meta hacia adelante **si** se pasó por todos los `controles` de esa vuelta en
+  orden (a menos de 20 m de cada uno a lo largo, por la pista: `|lado| < 12`). Si faltó alguno → evento `{ tipo: 'control' }` («Esa vuelta
+  no cuenta: hay que pasar por toda la pista.») y no sube la vuelta. Eventos `{ tipo: 'vuelta', vuelta, tiempo }` («Vuelta 2 de 3 ·
+  1:02,3») y `{ tipo: 'ultima' }` («¡Última vuelta!»). **Sentido contrario**: más de 2 s avanzando al revés a más de 5 m/s → evento
+  `{ tipo: 'sentido' }` («Vas al revés: da la vuelta.»), otra vez hasta 8 s después. La salida de la parrilla (que está antes de la meta)
+  no cuenta como vuelta.
+- **Posición**: por `progreso` (el del jugador se calcula igual que el de los rivales) entre el jugador y los rivales; quien ya terminó va
+  adelante en el orden en que terminó.
+- **Final**: cuando el jugador completa las vueltas (arrancón: pasa la meta) → evento `{ tipo: 'final', posicion, total, tiempo,
+  mejorVuelta, reaccion, velocidad }` (velocidad en km/h al cruzar) con un texto amable según el lugar («¡Ganaste!», «¡Segundo lugar, muy
+  bien!», «¡Tercer lugar!», «¡Terminaste la carrera!»). Una sola vez.
+- `estado()` → `{ fase, cuenta, vuelta (1-based, acotada a vueltas), vueltas, posicion, total, tiempo, mejorVuelta, reaccion }`
+  (`tiempo` en s desde la verde; 0 antes).
+- `avance(x, z)` → `{ s, largo: largo × vueltas, vuelta, vueltas, posicion, total }` (`s` = progreso del jugador acotado a 0..largo×vueltas).
+- `puntos()` → null; `limiteEn()` → null (en pista no hay límite).
+- `reiniciar()` → todo en cero, `t0` pendiente (la vista llama también a `rivales.reiniciar()` a través de la escena).
+
+### 3.3 Pruebas (`test/manejo-carrera.test.mjs`)
+Con pistas reales de `pista.js` (si aún no existe, una falsa con la misma forma: un óvalo y una recta). Rivales: deterministas; esperan la
+verde; en cada circuito un rival solo da una vuelta completa **sin salirse del asfalto más de 2 s seguidos**, sin NaN, en un tiempo razonable
+(óvalo con carro: 40–75 s); tres rivales juntos terminan las vueltas sin trabarse (ninguno queda parado > 5 s después de la salida); niveles
+distintos dan tiempos distintos (mayor nivel, menor tiempo); en el arrancón el rival tarda 8–14 s en 402 m con carro; motos también corren;
+nunca se atraviesan (distancia entre centros ≥ 1 m con carros). Carrera: cuenta y focos en su tiempo; adelanto (y la cuenta se reinicia);
+reacción; vuelta válida e inválida (atajo); sentido contrario; posiciones; final una sola vez con sus datos; `reiniciar`; entradas raras sin NaN.
+
+## 4. Pegamento (principal)
+- **Escena**: dibuja `mundo.trafico.autos` con piloto (moto), inclinación y cabeceo cuando los traen; las luces de `arbitro.focosEn(t)`
+  (esferas más grandes que las de los semáforos); la malla `pista` como calcomanía; `reiniciar()` también llama `arbitro.reiniciar()` si
+  existe; `info.carrera = arbitro.estado()` si existe; los rivales esperan con `rivales.paso(dt, e, arbitro.corriendo(t))`.
+- **Vista**: tercer modo «Carreras» 🏁 en la tarjeta de inicio con la lista de pistas (nombre, descripción, récord guardado) y el aviso
+  «Las carreras, solo en pista cerrada». Ruta `#/manejar/carrera/{id}`. Tablero en carrera: velocidad, **posición** («1.º de 4») y **vuelta**
+  («2/3») o tiempo; cuenta grande 3·2·1·¡Ya! en el centro; resultado con lugar, tiempo, mejor vuelta o reacción y velocidad, y el **récord**
+  (se guarda en el teléfono solo el mejor tiempo por pista y vehículo: avance del juego). Botones «Otra vez», «Otra pista», «Volver al
+  Camino». La cuenta y el resultado respetan «reducir movimiento» (sin animación, solo cambia el texto).
+- QA en navegador a 390 y 1280 px (`scripts/qa-manejo-carreras.mjs`).

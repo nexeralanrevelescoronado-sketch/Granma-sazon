@@ -110,6 +110,10 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-cerrada{font-weight:700}
 .mj-pos{display:flex;align-items:center;gap:4px;padding:0 4px;font:800 1.05rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
 .mj-reloj{margin-left:6px;font-weight:800;font-variant-numeric:tabular-nums}
+/* en carrera el nombre de la pista se corta si no cabe; la vuelta y el reloj siempre se ven */
+.mj-carrera .mj-ruta{display:flex;align-items:center;justify-content:center;gap:4px}
+.mj-carrera .mj-ruta b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mj-carrera .mj-falta,.mj-carrera .mj-reloj{flex:none}
 .mj-cuenta{position:absolute;left:50%;top:42%;min-width:2.2ch;margin:0;padding:.08em .42em;border-radius:28px;transform:translate(-50%,-50%);
   background:rgba(32,22,14,.82);color:#fff;font:900 clamp(3.6rem,16vw,6.5rem)/1 var(--sans,system-ui,sans-serif);text-align:center;
   font-variant-numeric:tabular-nums;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none}

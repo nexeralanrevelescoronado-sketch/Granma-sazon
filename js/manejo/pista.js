@@ -589,7 +589,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
   if (arr) {
     const zA = 1.5;
     for (const lado of [-1, 1]) {
-      for (let n = 1; n <= 5; n++) luces.push({ x: lado * 0.8, y: 3.4 - 0.4 * (n - 1), z: zA, color: n <= 3 ? 'amarillo' : n === 4 ? 'verde' : 'rojo', n, lado });
+      for (let n = 1; n <= 5; n++) luces.push({ x: lado * 0.34, y: 3.6 - 0.5 * (n - 1), z: zA, color: n <= 3 ? 'amarillo' : n === 4 ? 'verde' : 'rojo', n, lado });
     }
     arbol = { x: 0, z: 1, rumbo: PI, luces };
   } else {
@@ -707,7 +707,9 @@ export function crearPista(id, { semilla = 1 } = {}) {
       // conos en la salida (fuera del asfalto)
       conos([-8, -4, 0, 4, 8].flatMap((s) => [{ x: -5.6, z: -s }, { x: 5.6, z: -s }]));
       // árbol de luces: poste y cajitas negras
-      D.caja(-1.3, 0, 0.8, 1.3, 3.9, 1.2, C.negro);
+      // delgado, como los de verdad: un poste y arriba la columna de luces (si fuera ancho taparía la vista de la salida)
+      D.caja(-0.09, 0, 0.92, 0.09, 1.3, 1.08, C.negro);
+      D.caja(-0.62, 1.3, 0.8, 0.62, 3.9, 1.2, C.negro);
       for (const l of luces) D.caja(l.x - 0.2, l.y - 0.2, 1.2, l.x + 0.2, l.y + 0.2, l.z, C.hule);
       // gradas con gente y torre de control (alineadas a los ejes)
       const largoT = Math.min(120, L - 60);

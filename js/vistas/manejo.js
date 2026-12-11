@@ -124,7 +124,7 @@ export async function montar(main, { args = [] } = {}) {
       <div class="mj-barra" aria-hidden="true"><i data-progreso></i></div>
     </div>` : ''}
     ${carrera ? `<div class="mj-viaje mj-carrera" data-carrera>
-      <p class="mj-ruta"><b>${esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en))}</b> <span class="mj-falta" data-vuelta></span> <span class="mj-reloj" data-reloj>${fmtTiempo(0, carrera.arrancon)}</span></p>
+      <p class="mj-ruta"><b>${esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en))}</b> <span class="mj-falta" data-vuelta ${carrera.arrancon ? 'hidden' : ''}></span> <span class="mj-reloj" data-reloj>${fmtTiempo(0, carrera.arrancon)}</span></p>
       <div class="mj-barra" aria-hidden="true"><i data-progreso></i></div>
     </div>
     <p class="mj-cuenta" data-cuenta aria-live="assertive" hidden></p>` : ''}
@@ -243,13 +243,13 @@ export async function montar(main, { args = [] } = {}) {
   let ultProg = -1, ultFalta = -1;
   // ---------------------------------------------------------------- carrera: lugar, vuelta, reloj y la cuenta 3·2·1·¡Ya!
   const elPos = $('[data-pos]'), elVuelta = $('[data-vuelta]'), elReloj = $('[data-reloj]'), elCuenta = $('[data-cuenta]');
-  let ultPos = '', ultVuelta = '', ultReloj = '', ultCuenta;
+  let ultPos = '', ultVuelta = null, ultReloj = '', ultCuenta, enEspera = true;
   function pintarCarrera(c, av) {
-    if (!jugando) { carrera.arbitro.reiniciar(); return; } // la cuenta empieza al tocar «Empezar», no mientras se elige
+    if (enEspera) { carrera.arbitro.reiniciar(); return; } // la cuenta empieza al tocar «Empezar», no mientras se elige la pista
     const pos = c.posicion && c.total ? `${ordinal(c.posicion)}/${c.total}` : '—';
     if (pos !== ultPos) { ultPos = pos; elPos.textContent = pos; }
-    const vu = carrera.arrancon ? `${carrera.datos.largo} m` : `${u('Vuelta', 'Lap')} ${c.vuelta || 1}/${c.vueltas || 1}`;
-    if (vu !== ultVuelta) { ultVuelta = vu; elVuelta.textContent = vu; }
+    const vu = carrera.arrancon ? '' : `${u('Vuelta', 'Lap')} ${c.vuelta || 1}/${c.vueltas || 1}`;
+    if (vu !== ultVuelta) { ultVuelta = vu; elVuelta.textContent = vu; elVuelta.hidden = !vu; }
     const rel = fmtTiempo(c.tiempo || 0, carrera.arrancon);
     if (rel !== ultReloj) { ultReloj = rel; elReloj.textContent = rel; }
     if (av && elProg) {
@@ -365,7 +365,7 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'reiniciar') escena.reiniciar();
     else if (a === 'empezar') empezar();
     else if (a === 'otra') { $('[data-llegada]').hidden = true; llego = false; escena.reiniciar(); jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true }); }
-    else if (a === 'pistas') { $('[data-llegada]').hidden = true; llego = false; ponerModo('carreras'); $('[data-inicio]').hidden = false; }
+    else if (a === 'pistas') { $('[data-llegada]').hidden = true; llego = false; enEspera = true; escena.reiniciar(); ponerModo('carreras'); $('[data-inicio]').hidden = false; }
     else if (a === 'seguir') { $('[data-llegada]').hidden = true; ponerOrigen(viaje ? viaje.d.id : null); ponerModo('carretera'); $('[data-inicio]').hidden = false; }
   });
 
@@ -421,7 +421,7 @@ export async function montar(main, { args = [] } = {}) {
     if (modo === 'carreras' && !carrera) return;
     if (modo === 'ciudad' && (viaje || carrera)) { location.hash = '#/manejar'; return; }
     if (modo === 'carretera' && carrera) return;
-    if (carrera) { llego = false; escena.reiniciar(); } // todos a la parrilla y la cuenta empieza ahora
+    if (carrera) { llego = false; enEspera = false; escena.reiniciar(); } // todos a la parrilla y la cuenta empieza ahora
     $('[data-inicio]').hidden = true; jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true });
   }
   if (selOrigen) selOrigen.addEventListener('change', () => ponerOrigen(selOrigen.value));

@@ -67,6 +67,8 @@ for (const ancho of [390, 1280]) {
   ok(await pg.locator('.mj-carrera').isVisible() && await pg.locator('[data-limite]').isHidden(), 'el tablero de carrera reemplaza al límite de velocidad');
   const rivalesN = await api((m) => m.trafico.autos.length);
   ok(rivalesN === 1, `un rival en el arrancón (${rivalesN})`);
+  await pg.waitForTimeout(300);
+  ok(await pg.locator('[data-vuelta]').isHidden(), 'en el arrancón no hay pastilla de vuelta (la distancia ya está en el nombre)');
   await pg.click('[data-accion="empezar"]');
   const t3 = await esperarTexto('[data-cuenta]', /3/, 2000);
   ok(t3 === '3', `empieza la cuenta («${t3}»)`);
@@ -95,8 +97,11 @@ for (const ancho of [390, 1280]) {
   ok(fin, 'al cruzar la meta aparece el resultado');
   const res = (await textoVisible('[data-llegada]')).replace(/\s+/g, ' ');
   ok(/Tiempo|Time/.test(res) && /Lugar|Place/.test(res), `el resultado dice lugar y tiempo («${res.slice(0, 120)}»)`);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(1200);
   await pg.screenshot({ path: join(CAPT, `carreras-resultado-${ancho}.png`) });
+  const tras = await api((m) => ({ s: m.mundo.proyectar(m.estado().x, m.estado().z).s, fase: m.arbitro.estado().fase }));
+  ok(tras.s > 300 && tras.fase === 'fin', `con el resultado en pantalla el vehículo se queda donde llegó (s ${tras.s.toFixed(0)} m, ${tras.fase})`);
+  ok(!(await textoVisible('[data-aviso]')).match(/adelant|jump/i), 'y no aparece un aviso de salida adelantada');
   const rec = await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('granma:v1')).manejo.records; } catch { return null; } });
   ok(rec && Number.isFinite(rec['arrancon-402:deportivo']), `guarda el récord en el teléfono (${rec && rec['arrancon-402:deportivo']} s)`);
   if (movil) {

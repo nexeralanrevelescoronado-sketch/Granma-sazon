@@ -9,7 +9,7 @@
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
 //     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
 //   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo),
-//          mundo, ciudad (= mundo), trafico, destruir() }
+//          mundo, ciudad (= mundo), trafico, arbitro, destruir() }
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
@@ -295,6 +295,7 @@ export function montarManejo(contenedor, op = {}) {
     ciudad,
     mundo: ciudad,
     trafico,
+    arbitro,
     fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
     cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
     camara: () => cam.modo,

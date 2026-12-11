@@ -3,6 +3,8 @@
 // mientras juega, la posición de su carro, que NO se guarda: se reenvía a los demás y se olvida. Sin chat libre (solo 3 saludos fijos).
 // En el almacenamiento solo vive la configuración de la sala (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso).
 // Todo se borra cuando se va la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada aunque siga gente.
+// Salas abiertas (SPEC-manejo-mar-en-vivo §5, aprobado por el dueño en dic 2026): las mismas reglas y los mismos datos; la sala nace
+// sola cuando llega la primera persona a un lugar (ciudad, paseo, viaje o mar) y la Function reparte a la gente con `/cupo`.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -11,7 +13,7 @@ export const ESPERA_HOLA_MS = 10 * 1000;            // quien no saluda con «hol
 export const CUENTA_MS = 5000;                      // de «empezar» a la salida
 export const CARRERA_MAX_MS = 15 * 60 * 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
-const VEHICULOS = ['deportivo', 'moto'], GESTOS = ['claxon', 'saludo', 'bien'];
+const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien'];
 const PI = Math.PI;
 
 const veh = (v) => (VEHICULOS.includes(v) ? v : 'deportivo');
@@ -42,6 +44,7 @@ export class Sala {
     const ruta = new URL(request.url).pathname.replace(/\/+$/, '');
     if (ruta === '/crear' && request.method === 'POST') return this.crear(request);
     if (ruta === '/entrar') return this.entrar(request);
+    if (ruta === '/cupo') return this.cuantos();
     return new Response('', { status: 404 });
   }
 
@@ -55,11 +58,27 @@ export class Sala {
     return new Response('', { status: 200 });
   }
 
+  /** Para repartir a la gente en las salas abiertas: si existe, cuántas conexiones tiene y cuántas caben. No dice quién está. */
+  async cuantos() {
+    const cfg = await this.leerCfg();
+    return new Response(JSON.stringify({ existe: !!cfg, n: this.ctx.getWebSockets().length, cupo: cfg ? cfg.cupo : 0 }), { headers: { 'Content-Type': 'application/json' } });
+  }
+
+  /** Sala abierta (SPEC-manejo-mar-en-vivo §5): no la crea nadie con código; nace cuando llega la primera persona a ese lugar. */
+  async abrirPublica(url, ahora) {
+    const lugar = url.searchParams.get('lugar') || '', cupo = Number(url.searchParams.get('cupo'));
+    if (!lugar || lugar.length > 120 || lugar.startsWith('pista:') || !Number.isInteger(cupo) || cupo < 2 || cupo > 8) return null;
+    const cfg = { lugar, cupo, creada: ahora, salida: null, metas: [], ronda: 0, publica: true };
+    await this.guardarCfg(cfg);
+    return cfg;
+  }
+
   async entrar(request) {
     if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return new Response('', { status: 426 });
-    const cfg = await this.leerCfg();
+    const ahora = this.reloj(), url = new URL(request.url);
+    let cfg = await this.leerCfg();
+    if (!cfg && url.searchParams.get('pub') === '1') cfg = await this.abrirPublica(url, ahora);
     if (!cfg) return new Response('', { status: 404 });
-    const ahora = this.reloj();
     const llena = this.ctx.getWebSockets().length >= cfg.cupo;
     const [cliente, servidor] = this.plataforma.par();
     this.ctx.acceptWebSocket(servidor);
@@ -133,7 +152,7 @@ export class Sala {
     Object.assign(a, { n, apodo, veh: veh(d.veh) }); ws.serializeAttachment(a);
     const jugadores = this.jugadores().map(({ a: j }) => ({ n: j.n, apodo: j.apodo, veh: j.veh }));
     const anfitrion = this.anfitrionDe();
-    enviar(ws, { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg) });
+    enviar(ws, { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica });
     this.difundir({ t: 'entra', n, apodo, veh: a.veh }, ws);
     if (anfitrion !== antes) this.difundir({ t: 'anfitrion', n: anfitrion }, ws);
     // ya saludaron todos: la alarma vuelve al límite de 2 h desde que se creó la sala

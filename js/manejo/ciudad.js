@@ -442,6 +442,7 @@ function generar(sem, N, nivel) {
   const bloqueRect = (ix, iz) => ({ x0: xs[ix] + hw[ix], z0: zs[iz] + hw[iz], x1: xs[ix + 1] - hw[ix + 1], z1: zs[iz + 1] - hw[iz + 1] });
   const coloresAcera = [H('#cfc7b8'), H('#d4ccbd'), H('#c9c1b2')];
   const arbolesAcera = []; // [x, z]
+  const banquetas = [];    // una por manzana: el rectángulo de la banqueta (borde exterior), su lote (el borde de adentro) y si es la plaza o el templo
 
   /** Una fachada completa: zócalo, cornisa, puerta, ventanas con marco, postigos, balcones y toldo. */
   function fachada(F, o) {
@@ -679,6 +680,7 @@ function generar(sem, N, nivel) {
     for (let iz = 0; iz < N; iz++) {
       const r = bloqueRect(ix, iz), lot = { x0: r.x0 + BANQ, z0: r.z0 + BANQ, x1: r.x1 - BANQ, z1: r.z1 - BANQ };
       S.caja(r.x0, 0, r.z0, r.x1, H_BANQ, r.z1, coloresAcera[(ix + iz) % 3]);
+      banquetas.push({ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, lote: lot, plaza: ix === c0 && iz === c0, templo: ix === c0 && iz === c0 - 1 });
       if (ix === c0 && iz === c0) { lotePlaza = lot; plaza(lot); } else if (ix === c0 && iz === c0 - 1) { loteTemplo = lot; construirTemplo(lot); } else manzanaConCasas(lot);
       // árboles y postes de la banqueta (a 1,5 m del borde), saltando lo que ya ocupa el lugar
       const lados = [
@@ -802,7 +804,7 @@ function generar(sem, N, nivel) {
 
   return {
     semilla: sem, bloques: N,
-    limites, salida, limite: 40, limiteAvenida: 60, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos,
+    limites, salida, limite: 40, limiteAvenida: 60, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas,
     plaza: { x: pcx, z: pcz, lote: lotePlaza }, templo, loteTemplo,
     mallas: { suelo: S.todo(), calles: K.todo(), edificios: E.todo(), detalles: D.todo() },
   };

@@ -10,11 +10,14 @@
 // uno en el origen); quien aún no manda posición sí aparece en `info().jugadores`.
 //
 // Privacidad (aprobada por el dueño): solo se manda el apodo, el vehículo, la posición y el progreso mientras se juega. Sin chat.
+// Gasto cuidado (SPEC-manejo-mar-en-vivo §5): quien está solo en la sala no manda posiciones (nadie las vería) y quien está parado manda
+// una cada 2 s. Cada quien puede ocultar a otra persona: deja de dibujarse en SU teléfono (el servidor no se entera).
 
 const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
 const GESTOS = ['claxon', 'saludo', 'bien'];
 const ESPERAS_MS = [1000, 2000, 4000, 8000, 16000]; // reconexión: 1, 2, 4, 8 y 16 s
 const ENVIO_MS = 125;          // 8 posiciones por segundo como máximo
+const ENVIO_QUIETO_MS = 2000;  // parado y sin moverse: una cada 2 s (avisa que sigue ahí sin gastar)
 const ATRASO_MS = 150;         // se dibuja a los demás 150 ms en el pasado
 const EXTRAPOLA_MS = 250;      // si faltan datos, se sigue su rumbo hasta 250 ms
 const QUIETO_MS = 3000;        // sin datos 3 s → `quieto`
@@ -32,7 +35,8 @@ const envolverPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Ma
 /** Interpola ángulos por el camino corto; el resultado queda en (−π, π]. */
 const mezclarAng = (a, b, k) => envolverPi(a + envolverPi(b - a) * k);
 const mezclar = (a, b, k) => a + (b - a) * k;
-const normVeh = (v) => (v === 'moto' ? 'moto' : 'deportivo');
+const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'];
+const normVeh = (v) => (VEHICULOS.includes(v) ? v : 'deportivo');
 // color por número empezando en el 2.º de la lista: el primero (rojo) es el del carro propio, y así el amigo n.º 1 no se confunde con uno
 const colorDe = (n) => COLORES[((Math.trunc(n) % COLORES.length) + COLORES.length) % COLORES.length];
 const numeroOk = (n) => Number.isInteger(n) && n >= 1 && n <= 64;
@@ -68,7 +72,9 @@ export function crearSalaEnLinea(o = {}) {
   let cerradoPorMi = false;
   let intentos = 0;
   let espera = null;
-  let yo = null, lugar = null, cupo = null, anfitrion = null, salida = null, ronda = 0, metas = [];
+  let yo = null, lugar = null, cupo = null, anfitrion = null, salida = null, ronda = 0, metas = [], publica = false;
+  const ocultos = new Set();
+  const enviado = { x: NaN, z: NaN, r: NaN };
   let progreso = null;
   let ultimoEnvio = -Infinity, ultimoGesto = -Infinity;
   let difReloj = 0, mejorIda = Infinity;
@@ -122,6 +128,7 @@ export function crearSalaEnLinea(o = {}) {
     if (!numeroOk(m.n) || m.n === yo) return;
     const j = roster.get(m.n);
     if (!j) return; // aún no lo conocemos: su `entra` va primero
+    if (ocultos.has(m.n)) return;
     if (!esNum(m.x) || !esNum(m.z) || !esNum(m.r)) return;
     const mu = { t: ahora(), x: m.x, y: num(m.y), z: m.z, r: m.r, v: num(m.v), i: num(m.i), c: num(m.c), g: num(m.g) };
     let p = pistas.get(m.n);
@@ -161,13 +168,15 @@ export function crearSalaEnLinea(o = {}) {
         salida = esNum(m.salida) ? m.salida : null;
         ronda = esNum(m.ronda) ? m.ronda : 0;
         metas = leerMetas(m.metas);
+        publica = m.publica === true;
+        ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
         if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh);
         emitir('bienvenida', info());
         return;
       }
       case 'entra': {
         const j = altaJugador(m.n, m.apodo, m.veh);
-        if (j) emitir('entra', { ...j });
+        if (j) { ultimoEnvio = -Infinity; enviado.x = NaN; emitir('entra', { ...j }); } // que vea dónde estoy desde el primer momento
         return;
       }
       case 'sale': {
@@ -175,7 +184,7 @@ export function crearSalaEnLinea(o = {}) {
         const j = roster.get(m.n);
         const p = pistas.get(m.n);
         if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(m.n); }
-        roster.delete(m.n);
+        roster.delete(m.n); ocultos.delete(m.n);
         emitir('sale', { n: m.n, apodo: j ? j.apodo : '' });
         return;
       }
@@ -318,8 +327,11 @@ export function crearSalaEnLinea(o = {}) {
     const d = esNum(dt) ? Math.min(Math.max(dt, 0), DT_MAX) : 0;
     pasoOtros(d);
     if (estado !== 'conectado' || !jugador || !esNum(jugador.x) || !esNum(jugador.z) || !esNum(jugador.rumbo)) return;
+    if (!roster.size) return;                          // sola o solo en la sala: nadie lo vería
     const T = ahora();
     if (T - ultimoEnvio < ENVIO_MS) return;
+    const parado = Math.abs(num(jugador.v)) < 0.3 && Math.abs(jugador.x - enviado.x) < 0.05 && Math.abs(jugador.z - enviado.z) < 0.05 && Math.abs(envolverPi(jugador.rumbo - enviado.r)) < 0.01;
+    if (parado && T - ultimoEnvio < ENVIO_QUIETO_MS) return;
     const m = {
       t: 'pos',
       x: redondear(jugador.x, 2), y: redondear(num(jugador.y), 2), z: redondear(jugador.z, 2),
@@ -327,16 +339,16 @@ export function crearSalaEnLinea(o = {}) {
       i: redondear(num(jugador.inclinacion), 3), c: redondear(num(jugador.cabeceo), 3), g: redondear(envolverPi(num(jugador.giroRueda)), 3),
     };
     if (esNum(progreso) && progreso >= 0 && progreso <= 100000) m.p = redondear(progreso, 1);
-    if (enviar(m)) ultimoEnvio = T;
+    if (enviar(m)) { ultimoEnvio = T; enviado.x = jugador.x; enviado.z = jugador.z; enviado.r = jugador.rumbo; }
   }
 
   // ---------------------------------------------------------------- API
   function info() {
     const jugadores = [];
     if (yo != null) jugadores.push({ n: yo, apodo, veh, color: colorDe(yo) });
-    for (const j of roster.values()) jugadores.push({ ...j });
+    for (const j of roster.values()) jugadores.push({ ...j, oculto: ocultos.has(j.n) });
     jugadores.sort((a, b) => a.n - b.n);
-    return { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })) };
+    return { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica };
   }
 
   conectar();
@@ -358,6 +370,16 @@ export function crearSalaEnLinea(o = {}) {
     empezar() { return enviar({ t: 'empezar' }); },
     meta(tiempo) { return esNum(tiempo) && tiempo > 0 ? enviar({ t: 'meta', tiempo: redondear(tiempo, 2) }) : false; },
     cambiarVeh(v) { veh = normVeh(v); return enviar({ t: 'veh', veh }); },
+    /** Ocultar (o volver a ver) a alguien: solo en este teléfono. Devuelve si quedó oculto. */
+    ocultar(n, si = true) {
+      if (!roster.has(n)) return false;
+      if (si) {
+        ocultos.add(n);
+        const p = pistas.get(n);
+        if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(n); }
+      } else ocultos.delete(n);
+      return ocultos.has(n);
+    },
     cerrar() { if (estado !== 'cerrado' || ws) cerrarDefinitivo(); },
     horaServidor: () => reloj() + difReloj,
     on,

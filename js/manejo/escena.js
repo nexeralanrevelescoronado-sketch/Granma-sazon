@@ -8,7 +8,7 @@
 //     una pista (crearPista, parte C); `arbitro` el suyo (crearArbitro, crearArbitroCarretera o crearCarrera) y `trafico` el de
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
 //     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
-//   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo),
+//   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo), fijarSalida({x,z,rumbo}), aPantalla(x,y,z),
 //          mundo, ciudad (= mundo), trafico, arbitro, destruir() }
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
@@ -123,7 +123,7 @@ export function montarManejo(contenedor, op = {}) {
     veh.radioRueda = Math.max(0.15, (ymax - ymin) / 2 || 0.33);
   }
   subirVehiculo();
-  const s0 = ciudad.salida;
+  let s0 = ciudad.salida;
   let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
   const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined };
   const cam = crearCamaraManejo();
@@ -134,17 +134,20 @@ export function montarManejo(contenedor, op = {}) {
   const mRuedas = [0, 1, 2, 3].map(() => new Float32Array(16));
   const mFocos = focos.map(() => new Float32Array(16));
   focos.forEach((f, i) => m4.trasladar(f.x, f.y, f.z, mFocos[i]));
-  // autos del tránsito: su malla se sube la primera vez que aparece cada uno (cuerpo y rueda), y sus matrices se reutilizan
-  const autosGL = [];
-  function glAuto(i, a) {
-    if (autosGL[i]) return autosGL[i];
-    const v = mallaVehiculo(a.tipo, { color: a.color });
-    let ymin = Infinity, ymax = -Infinity;
-    for (let k = 1; k < v.rueda.pos.length; k += 3) { ymin = Math.min(ymin, v.rueda.pos[k]); ymax = Math.max(ymax, v.rueda.pos[k]); }
-    autosGL[i] = { v, cuerpo: r.subir(v.cuerpo), rueda: r.subir(v.rueda), piloto: v.piloto ? r.subir(v.piloto) : -1, radio: Math.max(0.15, (ymax - ymin) / 2 || 0.33),
-      m: new Float32Array(16), ruedas: v.ruedas.slice(0, 4).map(() => new Float32Array(16)), sombra: new Float32Array(16) };
-    return autosGL[i];
+  // autos del tránsito, rivales y amigos en línea: cada malla (tipo + color) se sube una sola vez y la comparten los autos iguales; las
+  // matrices son por lugar en el arreglo. Así un amigo que sale de la sala o cambia de vehículo no se queda con la malla de otro.
+  const mallasAuto = new Map(), matsAuto = [];
+  function glAuto(a) {
+    const clave = `${a.tipo}|${a.color}`;
+    let g = mallasAuto.get(clave);
+    if (!g) {
+      const v = mallaVehiculo(a.tipo, { color: a.color });
+      g = { v, cuerpo: r.subir(v.cuerpo), rueda: r.subir(v.rueda), piloto: v.piloto ? r.subir(v.piloto) : -1 };
+      mallasAuto.set(clave, g);
+    }
+    return g;
   }
+  const matAuto = (i) => matsAuto[i] || (matsAuto[i] = { m: new Float32Array(16), ruedas: [0, 1, 2, 3].map(() => new Float32Array(16)), sombra: new Float32Array(16) });
   const objetos = [];
   let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
   const previo = { x: 0, z: 0, v: 0, rumbo: 0 };
@@ -195,20 +198,21 @@ export function montarManejo(contenedor, op = {}) {
     if (trafico) {
       trafico.autos.forEach((a, i) => {
         if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || Math.hypot(a.x - e.x, a.z - e.z) > niebla.fin) return;
-        const g = glAuto(i, a);
+        const g = glAuto(a), mt = matAuto(i);
         if (g.cuerpo < 0) return;
         // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
-        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, g.m);
-        objetos.push({ id: g.cuerpo, programa: 'solido', modelo: g.m });
-        if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: g.m });
+        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mt.m);
+        objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
+        if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m });
         const giro = fin(a.rodar, 0);
-        g.v.ruedas.slice(0, 4).forEach((rw, k) => {
+        for (let k = 0; k < 4 && k < g.v.ruedas.length; k++) {
+          const rw = g.v.ruedas[k];
           m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(a.giroRueda) : 0, rx: -giro }, mTmp);
-          m4.multiplicar(g.m, mTmp, g.ruedas[k]);
-          objetos.push({ id: g.rueda, programa: 'solido', modelo: g.ruedas[k] });
-        });
-        m4.componer({ t: [a.x, 0.03, a.z], ry: fin(a.rumbo), e: [g.v.ancho * 0.62, 1, g.v.largo * 0.58] }, g.sombra);
-        objetos.push({ id: idSombra, programa: 'sombra', modelo: g.sombra });
+          m4.multiplicar(mt.m, mTmp, mt.ruedas[k]);
+          objetos.push({ id: g.rueda, programa: 'solido', modelo: mt.ruedas[k] });
+        }
+        m4.componer({ t: [a.x, 0.03, a.z], ry: fin(a.rumbo), e: [g.v.ancho * 0.62, 1, g.v.largo * 0.58] }, mt.sombra);
+        objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.sombra });
       });
     }
     // plumas de la caseta
@@ -288,7 +292,7 @@ export function montarManejo(contenedor, op = {}) {
   const despertarAudio = () => { try { desbloquear(); } catch { /* sin audio */ } };
   oir(doc, 'pointerdown', despertarAudio, { capture: true, passive: true });
   oir(doc, 'keydown', despertarAudio, { capture: true });
-  r.alRecuperar(() => { subirVehiculo(); autosGL.length = 0; evaluar(); });
+  r.alRecuperar(() => { subirVehiculo(); evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
   medir();
 
   return {
@@ -317,6 +321,17 @@ export function montarManejo(contenedor, op = {}) {
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
     },
     teletransportar(x, z, rumbo) { e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
+    /** Otro lugar de salida para «reiniciar» (en línea cada quien sale de su lugar de la parrilla). */
+    fijarSalida(p) { if (p && Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.rumbo)) s0 = { x: p.x, z: p.z, rumbo: p.rumbo }; },
+    /** Punto del mundo → píxeles del contenedor con la cámara del último cuadro (para las etiquetas con apodo). null si queda detrás. */
+    aPantalla(x, y, z) {
+      const vx = Vm[0] * x + Vm[4] * y + Vm[8] * z + Vm[12], vy = Vm[1] * x + Vm[5] * y + Vm[9] * z + Vm[13];
+      const vz = Vm[2] * x + Vm[6] * y + Vm[10] * z + Vm[14], vw = Vm[3] * x + Vm[7] * y + Vm[11] * z + Vm[15];
+      const cx = Pm[0] * vx + Pm[4] * vy + Pm[8] * vz + Pm[12] * vw, cy = Pm[1] * vx + Pm[5] * vy + Pm[9] * vz + Pm[13] * vw;
+      const cw = Pm[3] * vx + Pm[7] * vy + Pm[11] * vz + Pm[15] * vw;
+      if (!(cw > 0.1) || !W || !H) return null;
+      return { x: (cx / cw * 0.5 + 0.5) * W, y: (0.5 - cy / cw * 0.5) * H, d: cw };
+    },
     reducirMovimiento(v) { reducir = !!v; },
     pausar(v) { pausado = !!v; evaluar(); },
     estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length }),

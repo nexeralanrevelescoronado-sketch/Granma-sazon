@@ -57,7 +57,8 @@ function textoFinal(posicion, total) {
 /**
  * Árbitro de una carrera.
  * @param pista `crearPista` de pista.js (o algo con su forma: clase, cerrada, largo, vueltas, proyectar, salida, controles, arbol)
- * @param {{rivales?: {autos: Array}, vueltas?: number}} opc  `rivales`: lo que devuelve `crearRivales` (sus `autos` dan la posición)
+ * @param {{rivales?: {autos: Array}, vueltas?: number, salida?: {x, z}|(() => {x, z})}} opc  `rivales`: lo que devuelve `crearRivales` (sus
+ *   `autos` dan la posición); `salida`: otro lugar de salida para la persona (en línea, su lugar de la parrilla)
  * @returns {{ revisar, puntos, limiteEn, avance, fase, cuenta, focosEn, estado, reiniciar, corriendo }}
  */
 export function crearCarrera(pista, opc) {
@@ -174,7 +175,7 @@ export function crearCarrera(pista, opc) {
     sActual = p.s; ladoActual = p.lado;
 
     // --- salida adelantada: moverse durante la cuenta. Se repite la cuenta, sin castigo (la vista regresa a todos a su lugar)
-    if (!terminado && e < CUENTA_S && T >= graciaHasta && salida_ok() && Math.hypot(qx - pi.salida.x, qz - pi.salida.z) > ADELANTO_M) {
+    if (!terminado && e < CUENTA_S && T >= graciaHasta && salida_ok() && Math.hypot(qx - miSalida().x, qz - miSalida().z) > ADELANTO_M) {
       evento(salida, 'adelanto', TEXTOS.adelanto, { volver: true });
       t0 = T; tAdelanto = T; graciaHasta = T + GRACIA_ADELANTO;
       sAnt = null; g = 0; gMax = 0; inv = 0; ptr = 0; contrario = 0;
@@ -199,7 +200,7 @@ export function crearCarrera(pista, opc) {
 
     // --- reacción (arrancón): de la luz verde a avanzar 0,5 m
     if (!circuito && salida_ok()) {
-      const dist = Math.hypot(qx - pi.salida.x, qz - pi.salida.z);
+      const dist = Math.hypot(qx - miSalida().x, qz - miSalida().z);
       if (enMarcha && !reaccionMedida && dist >= REACCION_M) {
         const f = dist > distAnt ? clamp((REACCION_M - distAnt) / (dist - distAnt), 0, 1) : 1;
         const tCruce = tAntes + dtReal * f;
@@ -260,7 +261,13 @@ export function crearCarrera(pista, opc) {
   }
 
   /** ¿La pista trae la salida? */
-  function salida_ok() { return !!pi.salida && fin(pi.salida.x) && fin(pi.salida.z); }
+  /** Lugar de salida de la persona: el de la pista, o el que diga `opc.salida` (en línea cada quien sale de su lugar de la parrilla). */
+  function miSalida() {
+    let s = null;
+    try { s = typeof o.salida === 'function' ? o.salida() : o.salida; } catch { s = null; }
+    return s && fin(s.x) && fin(s.z) ? s : pi.salida;
+  }
+  function salida_ok() { const s = miSalida(); return !!s && fin(s.x) && fin(s.z); }
 
   function terminar(salida, tCruce, est, velocidad) {
     if (terminado) return;

@@ -1,0 +1,366 @@
+// Manejar con amigos, parte D: cliente en línea (SPEC-manejo-en-linea §4 y §5). Lógica pura: sin DOM, sin WebGL y sin depender de que exista
+// un WebSocket real (el constructor, el reloj y los temporizadores se inyectan, así se prueba en Node).
+//
+// Convenciones (las de todo el juego): norte = −z; rumbo r: adelante = (−sin r, 0, −cos r), r crece a la izquierda; los ángulos se
+// interpolan por el camino corto.
+//
+// Cómo lo lee la escena: `autos` es un arreglo que se muta en sitio (siempre el mismo objeto, también al reconectar o cerrar); cada auto
+// se dibuja con mallaVehiculo(auto.tipo, { color: auto.color }) y m4.componer({ t: [x, y, z], ry: rumbo, rx: cabeceo, rz: inclinacion });
+// las ruedas giran `auto.rodar` radianes (ya acumulado). Un auto entra a `autos` hasta que llega SU PRIMERA `pos` (así nunca se dibuja
+// uno en el origen); quien aún no manda posición sí aparece en `info().jugadores`.
+//
+// Privacidad (aprobada por el dueño): solo se manda el apodo, el vehículo, la posición y el progreso mientras se juega. Sin chat.
+
+const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
+const GESTOS = ['claxon', 'saludo', 'bien'];
+const ESPERAS_MS = [1000, 2000, 4000, 8000, 16000]; // reconexión: 1, 2, 4, 8 y 16 s
+const ENVIO_MS = 125;          // 8 posiciones por segundo como máximo
+const ATRASO_MS = 150;         // se dibuja a los demás 150 ms en el pasado
+const EXTRAPOLA_MS = 250;      // si faltan datos, se sigue su rumbo hasta 250 ms
+const QUIETO_MS = 3000;        // sin datos 3 s → `quieto`
+const MUESTRAS_MAX = 20;
+const GESTO_MS = 1000;
+const RADIO_RUEDA = 0.33;
+const DT_MAX = 0.25;
+const FATALES = ['llena', 'apodo', 'apodo-repetido']; // con estos errores NO se reconecta
+
+const fin = Number.isFinite;
+const esNum = (v) => typeof v === 'number' && fin(v);
+const num = (v, d = 0) => (esNum(v) ? v : d);
+const redondear = (v, d) => { const k = 10 ** d; return Math.round(v * k) / k; };
+const envolverPi = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+/** Interpola ángulos por el camino corto; el resultado queda en (−π, π]. */
+const mezclarAng = (a, b, k) => envolverPi(a + envolverPi(b - a) * k);
+const mezclar = (a, b, k) => a + (b - a) * k;
+const normVeh = (v) => (v === 'moto' ? 'moto' : 'deportivo');
+// color por número empezando en el 2.º de la lista: el primero (rojo) es el del carro propio, y así el amigo n.º 1 no se confunde con uno
+const colorDe = (n) => COLORES[((Math.trunc(n) % COLORES.length) + COLORES.length) % COLORES.length];
+const numeroOk = (n) => Number.isInteger(n) && n >= 1 && n <= 64;
+const texto = (s) => (typeof s === 'string' ? s.slice(0, 24) : '');
+
+/**
+ * @param {{ url:string, apodo:string, veh:string, WebSocket?:Function, ahora?:()=>number, reloj?:()=>number,
+ *           temporizador?:{ poner:Function, quitar:Function } }} o
+ *   url: dirección del WebSocket. WebSocket: constructor (por defecto el global). ahora: milisegundos monótonos (por defecto
+ *   performance.now) para interpolar y limitar envíos. reloj: milisegundos de pared (por defecto Date.now) para `horaServidor`.
+ *   temporizador: { poner(fn, ms) → id, quitar(id) } para las esperas de reconexión (por defecto setTimeout/clearTimeout).
+ */
+export function crearSalaEnLinea(o = {}) {
+  const WS = o.WebSocket || globalThis.WebSocket;
+  const ahora = typeof o.ahora === 'function' ? o.ahora : (globalThis.performance && typeof globalThis.performance.now === 'function' ? () => globalThis.performance.now() : () => Date.now());
+  const reloj = typeof o.reloj === 'function' ? o.reloj : () => Date.now();
+  const poner = (o.temporizador && o.temporizador.poner) || ((f, ms) => setTimeout(f, ms));
+  const quitar = (o.temporizador && o.temporizador.quitar) || ((id) => clearTimeout(id));
+  const url = String(o.url || '');
+  const apodo = String(o.apodo || '');
+  let veh = normVeh(o.veh);
+
+  /** El mismo arreglo siempre (se muta en sitio). */
+  const autos = [];
+  /** n → { n, apodo, veh, color } de TODOS los de la sala menos uno mismo. */
+  const roster = new Map();
+  /** n → { auto, muestras:[{ t, x, y, z, r, v, i, c, g }] } (solo quien ya mandó `pos`). */
+  const pistas = new Map();
+  const oyentes = new Map();
+
+  let ws = null;
+  let estado = 'conectando';
+  let cerradoPorMi = false;
+  let intentos = 0;
+  let espera = null;
+  let yo = null, lugar = null, cupo = null, anfitrion = null, salida = null, ronda = 0, metas = [];
+  let progreso = null;
+  let ultimoEnvio = -Infinity, ultimoGesto = -Infinity;
+  let difReloj = 0, mejorIda = Infinity;
+
+  // ---------------------------------------------------------------- eventos
+  function emitir(tipo, dato) {
+    const fns = oyentes.get(tipo);
+    if (!fns) return;
+    for (const f of [...fns]) { try { f(dato); } catch (e) { /* un oyente que falla no tumba al cliente */ } }
+  }
+  function on(tipo, fn) {
+    if (typeof fn !== 'function') return () => {};
+    if (!oyentes.has(tipo)) oyentes.set(tipo, new Set());
+    oyentes.get(tipo).add(fn);
+    return () => { const s = oyentes.get(tipo); if (s) s.delete(fn); };
+  }
+  function ponerEstado(e) {
+    if (estado === e) return;
+    estado = e;
+    emitir('estado', e);
+  }
+
+  // ---------------------------------------------------------------- envío
+  function enviar(obj) {
+    if (estado !== 'conectado' || !ws || ws.readyState !== 1) return false;
+    try { ws.send(JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+
+  // ---------------------------------------------------------------- los demás
+  function limpiarOtros() {
+    autos.length = 0;
+    pistas.clear();
+    roster.clear();
+  }
+  function altaJugador(n, ap, v) {
+    if (!numeroOk(n) || n === yo) return null;
+    const j = { n, apodo: texto(ap), veh: normVeh(v), color: colorDe(n) };
+    roster.set(n, j);
+    return j;
+  }
+  function marcarTermino() {
+    const hechos = new Set(metas.map((m) => m.n));
+    for (const [n, p] of pistas) p.auto.termino = hechos.has(n);
+  }
+  function leerMetas(lista) {
+    const sal = [];
+    if (Array.isArray(lista)) for (const m of lista) if (m && numeroOk(m.n)) sal.push({ n: m.n, apodo: texto(m.apodo), tiempo: num(m.tiempo, 0) });
+    return sal;
+  }
+  function recibirPos(m) {
+    if (!numeroOk(m.n) || m.n === yo) return;
+    const j = roster.get(m.n);
+    if (!j) return; // aún no lo conocemos: su `entra` va primero
+    if (!esNum(m.x) || !esNum(m.z) || !esNum(m.r)) return;
+    const mu = { t: ahora(), x: m.x, y: num(m.y), z: m.z, r: m.r, v: num(m.v), i: num(m.i), c: num(m.c), g: num(m.g) };
+    let p = pistas.get(m.n);
+    if (!p) {
+      const auto = {
+        n: j.n, apodo: j.apodo, x: mu.x, y: mu.y, z: mu.z, rumbo: envolverPi(mu.r), v: mu.v, tipo: j.veh, color: j.color, rodar: 0,
+        inclinacion: mu.i, cabeceo: mu.c, giroRueda: mu.g, progreso: 0, termino: metas.some((q) => q.n === j.n), quieto: false,
+      };
+      p = { auto, muestras: [] };
+      pistas.set(m.n, p);
+      autos.push(auto);
+    }
+    p.muestras.push(mu);
+    if (p.muestras.length > MUESTRAS_MAX) p.muestras.shift();
+    if (esNum(m.p)) p.auto.progreso = m.p;
+  }
+
+  function recibir(m) {
+    switch (m.t) {
+      case 'hora': {
+        if (!esNum(m.c) || !esNum(m.s)) return;
+        const llegada = reloj();
+        const ida = llegada - m.c;
+        if (ida < 0 || ida >= mejorIda) return; // solo cuenta la medida con menor ida y vuelta
+        mejorIda = ida;
+        difReloj = m.s - (m.c + llegada) / 2;
+        return;
+      }
+      case 'bienvenida': {
+        if (!numeroOk(m.n)) return;
+        intentos = 0;
+        limpiarOtros();
+        yo = m.n;
+        lugar = typeof m.lugar === 'string' ? m.lugar : null;
+        cupo = esNum(m.cupo) ? m.cupo : null;
+        anfitrion = numeroOk(m.anfitrion) ? m.anfitrion : null;
+        salida = esNum(m.salida) ? m.salida : null;
+        ronda = esNum(m.ronda) ? m.ronda : 0;
+        metas = leerMetas(m.metas);
+        if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh);
+        emitir('bienvenida', info());
+        return;
+      }
+      case 'entra': {
+        const j = altaJugador(m.n, m.apodo, m.veh);
+        if (j) emitir('entra', { ...j });
+        return;
+      }
+      case 'sale': {
+        if (!numeroOk(m.n)) return;
+        const j = roster.get(m.n);
+        const p = pistas.get(m.n);
+        if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(m.n); }
+        roster.delete(m.n);
+        emitir('sale', { n: m.n, apodo: j ? j.apodo : '' });
+        return;
+      }
+      case 'veh': {
+        const j = roster.get(m.n);
+        if (!j) return;
+        j.veh = normVeh(m.veh);
+        const p = pistas.get(m.n);
+        if (p) p.auto.tipo = j.veh;
+        emitir('veh', { n: j.n, veh: j.veh });
+        return;
+      }
+      case 'anfitrion': {
+        if (!numeroOk(m.n)) return;
+        anfitrion = m.n;
+        emitir('anfitrion', m.n);
+        return;
+      }
+      case 'pos': recibirPos(m); return;
+      case 'gesto': {
+        if (!numeroOk(m.n) || !GESTOS.includes(m.g)) return;
+        const j = roster.get(m.n);
+        emitir('gesto', { n: m.n, apodo: j ? j.apodo : '', g: m.g });
+        return;
+      }
+      case 'salida': {
+        if (!esNum(m.en)) return;
+        salida = m.en;
+        if (esNum(m.ronda)) ronda = m.ronda;
+        metas = [];
+        marcarTermino();
+        emitir('salida', { en: m.en, ahora: esNum(m.ahora) ? m.ahora : null, ronda });
+        return;
+      }
+      case 'metas': {
+        if (esNum(m.ronda)) { if (m.ronda < ronda) return; ronda = m.ronda; }
+        metas = leerMetas(m.lista);
+        marcarTermino();
+        emitir('metas', { ronda, lista: metas.map((q) => ({ ...q })) });
+        return;
+      }
+      case 'error': {
+        const e = typeof m.e === 'string' ? m.e : 'desconocido';
+        emitir('error', e);
+        if (FATALES.includes(e)) cerrarDefinitivo();
+        return;
+      }
+      default: // lo que no se entiende se ignora
+    }
+  }
+
+  // ---------------------------------------------------------------- conexión
+  function cerrarSocket() {
+    const w = ws;
+    ws = null;
+    if (w) { w.onopen = w.onmessage = w.onclose = w.onerror = null; try { w.close(); } catch (e) { /* ya estaba cerrado */ } }
+  }
+  function cerrarDefinitivo() {
+    cerradoPorMi = true;
+    if (espera != null) { quitar(espera); espera = null; }
+    cerrarSocket();
+    limpiarOtros();
+    yo = null;
+    ponerEstado('cerrado');
+  }
+  function alCaer(w) {
+    if (w !== ws) return; // un socket viejo
+    ws = null;
+    if (cerradoPorMi) return;
+    limpiarOtros(); // los autos de los demás llegarán de nuevo con la bienvenida
+    yo = null;
+    if (intentos < ESPERAS_MS.length) {
+      const ms = ESPERAS_MS[intentos++];
+      ponerEstado('reconectando');
+      espera = poner(() => { espera = null; if (!cerradoPorMi) conectar(); }, ms);
+    } else {
+      cerradoPorMi = true;
+      ponerEstado('cerrado');
+    }
+  }
+  function conectar() {
+    let w;
+    try { w = new WS(url); } catch (e) { ws = {}; alCaer(ws); return; }
+    ws = w;
+    w.onopen = () => {
+      if (w !== ws) return;
+      ponerEstado('conectado');
+      enviar({ t: 'hola', apodo, veh });
+      mejorIda = Infinity;
+      for (let k = 0; k < 3; k++) enviar({ t: 'hora', c: reloj() });
+    };
+    w.onmessage = (ev) => {
+      if (w !== ws) return;
+      let m;
+      try { m = JSON.parse(ev && ev.data); } catch (e) { return; }
+      if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
+      try { recibir(m); } catch (e) { /* mensaje raro: se ignora */ }
+    };
+    w.onclose = () => alCaer(w);
+    w.onerror = () => { /* el cierre llega solo por onclose */ };
+  }
+
+  // ---------------------------------------------------------------- cada cuadro
+  function pasoOtros(dt) {
+    const T = ahora();
+    const t = T - ATRASO_MS;
+    for (const p of pistas.values()) {
+      const ms = p.muestras;
+      const a = p.auto;
+      const ult = ms[ms.length - 1];
+      let x, y, z, r, v, i, c, g;
+      if (t >= ult.t) {
+        // faltan datos más nuevos: se sigue su rumbo, a lo más 250 ms
+        const e = Math.min(t - ult.t, EXTRAPOLA_MS) / 1000;
+        x = ult.x - Math.sin(ult.r) * ult.v * e;
+        z = ult.z - Math.cos(ult.r) * ult.v * e;
+        y = ult.y; r = ult.r; v = ult.v; i = ult.i; c = ult.c; g = ult.g;
+      } else if (t <= ms[0].t) {
+        const q = ms[0];
+        x = q.x; y = q.y; z = q.z; r = q.r; v = q.v; i = q.i; c = q.c; g = q.g;
+      } else {
+        let k = 1;
+        while (k < ms.length - 1 && ms[k].t < t) k++;
+        const q0 = ms[k - 1], q1 = ms[k];
+        const f = q1.t > q0.t ? (t - q0.t) / (q1.t - q0.t) : 1;
+        x = mezclar(q0.x, q1.x, f); y = mezclar(q0.y, q1.y, f); z = mezclar(q0.z, q1.z, f);
+        v = mezclar(q0.v, q1.v, f);
+        r = mezclarAng(q0.r, q1.r, f); i = mezclarAng(q0.i, q1.i, f); c = mezclarAng(q0.c, q1.c, f); g = mezclarAng(q0.g, q1.g, f);
+      }
+      const quieto = T - ult.t >= QUIETO_MS;
+      if (quieto) v = 0;
+      a.x = x; a.y = y; a.z = z; a.rumbo = envolverPi(r); a.v = v;
+      a.inclinacion = i; a.cabeceo = c; a.giroRueda = g;
+      a.quieto = quieto;
+      a.rodar += (v * dt) / RADIO_RUEDA;
+    }
+  }
+
+  function paso(dt, jugador /* , corriendo */) {
+    const d = esNum(dt) ? Math.min(Math.max(dt, 0), DT_MAX) : 0;
+    pasoOtros(d);
+    if (estado !== 'conectado' || !jugador || !esNum(jugador.x) || !esNum(jugador.z) || !esNum(jugador.rumbo)) return;
+    const T = ahora();
+    if (T - ultimoEnvio < ENVIO_MS) return;
+    const m = {
+      t: 'pos',
+      x: redondear(jugador.x, 2), y: redondear(num(jugador.y), 2), z: redondear(jugador.z, 2),
+      r: redondear(jugador.rumbo, 3), v: redondear(num(jugador.v), 1),
+      i: redondear(num(jugador.inclinacion), 3), c: redondear(num(jugador.cabeceo), 3), g: redondear(envolverPi(num(jugador.giroRueda)), 3),
+    };
+    if (esNum(progreso) && progreso >= 0 && progreso <= 100000) m.p = redondear(progreso, 1);
+    if (enviar(m)) ultimoEnvio = T;
+  }
+
+  // ---------------------------------------------------------------- API
+  function info() {
+    const jugadores = [];
+    if (yo != null) jugadores.push({ n: yo, apodo, veh, color: colorDe(yo) });
+    for (const j of roster.values()) jugadores.push({ ...j });
+    jugadores.sort((a, b) => a.n - b.n);
+    return { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })) };
+  }
+
+  conectar();
+
+  return {
+    autos,
+    paso,
+    cajas: () => [],
+    reiniciar() { /* los demás son personas: no se recolocan */ },
+    fijarCarrera(c) { if (c && esNum(c.progreso)) progreso = c.progreso; },
+    gesto(g) {
+      if (!GESTOS.includes(g)) return false;
+      const T = ahora();
+      if (estado !== 'conectado' || T - ultimoGesto < GESTO_MS) return false;
+      if (!enviar({ t: 'gesto', g })) return false;
+      ultimoGesto = T;
+      return true;
+    },
+    empezar() { return enviar({ t: 'empezar' }); },
+    meta(tiempo) { return esNum(tiempo) && tiempo > 0 ? enviar({ t: 'meta', tiempo: redondear(tiempo, 2) }) : false; },
+    cambiarVeh(v) { veh = normVeh(v); return enviar({ t: 'veh', veh }); },
+    cerrar() { if (estado !== 'cerrado' || ws) cerrarDefinitivo(); },
+    horaServidor: () => reloj() + difReloj,
+    on,
+    info,
+  };
+}

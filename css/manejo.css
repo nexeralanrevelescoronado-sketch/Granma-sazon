@@ -119,9 +119,45 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
   font-variant-numeric:tabular-nums;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none}
 .mj-cuenta[data-verde="1"]{background:#1F6B3A;border:4px solid #fff}
 
+/* ------------------------------------------------------------------ con amigos (parte D): sala, quién está, saludos y apodos */
+.mj-campo input{min-height:44px;width:min(60%,12rem);padding:0 12px;border-radius:12px;border:2px solid var(--mj-borde);background:#fff;
+  color:var(--cafe,#4A2E1B);font:700 1rem/1.2 var(--sans,system-ui,sans-serif)}
+.mj-campo input[data-codigo]{width:7.5rem;text-transform:uppercase;letter-spacing:.12em;font-variant-numeric:tabular-nums;text-align:center}
+.mj-campo input[readonly]{background:#F4EDE2}
+.mj-sala-nueva{margin:0 0 6px}
+.mj-o{margin:10px 0 4px!important}
+.mj-sala-aviso{margin:10px 0 0!important;font-weight:700;color:#8A3A2A}
+.mj-amigos{position:absolute;inset:0;pointer-events:none}
+.mj-amigos>*{pointer-events:auto}
+.mj-sala{position:absolute;left:max(10px,env(safe-area-inset-left));top:62px;width:min(11rem,44%);padding:8px 10px;border-radius:14px;
+  background:rgba(32,22,14,.8);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.22);font:700 .82rem/1.25 var(--sans,system-ui,sans-serif)}
+.mj:has(.mj-viaje) .mj-sala{top:122px}
+.mj:has([data-llegada]:not([hidden])) .mj-sala{display:none}  /* el resultado manda: lleva los tiempos de todos */
+.mj-sala-cod{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px}
+.mj-sala-cod b{font-size:1rem;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+.mj-invitar{min-height:44px;padding:0 12px;font-size:.82rem;box-shadow:none}
+.mj-quien{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.mj-quien li{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mj-quien i{flex:none;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.7)}
+.mj-quien small{opacity:.8}
+.mj-espera{margin:6px 0 0;font-size:.78rem;opacity:.9}
+.mj-sala .mj-primario{width:100%;min-height:44px;margin-top:8px;padding:0 10px;font-size:.88rem}
+.mj-gestos{position:absolute;right:max(10px,env(safe-area-inset-right));top:62px;display:flex;flex-direction:column;gap:6px}
+.mj-gestos .mj-icono{font-size:1.25rem}
+.mj-burbuja{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:84px;max-width:min(60%,20rem);margin:0;padding:8px 14px;border-radius:14px;
+  background:var(--mj-papel);border:2px solid var(--mj-borde);font:800 .92rem/1.25 var(--sans,system-ui,sans-serif);pointer-events:none}
+.mj-etiquetas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.mj-etq{position:absolute;left:0;top:0;padding:2px 8px;border-radius:999px;background:rgba(32,22,14,.8);color:#fff;
+  font:800 .78rem/1.2 var(--sans,system-ui,sans-serif);white-space:nowrap;will-change:transform}
+.mj-metas{margin:0 0 10px;padding:0 0 0 1.6em;text-align:left;font:700 .95rem/1.5 var(--sans,system-ui,sans-serif)}
+.mj-metas li[data-yo] b{color:var(--verde-ink,#256F69)}
+.mj-metas span{font-variant-numeric:tabular-nums}
+
 /* ------------------------------------------------------------------ movimiento (solo si se permite) */
 @media (prefers-reduced-motion:no-preference){
   .mj-aviso:not([hidden]),.mj-letrero:not([hidden]){animation:mj-entra 220ms var(--mj-ease)}
+  .mj-burbuja:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+  @keyframes mj-burbuja{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .mj-pista{transition:opacity 260ms var(--mj-ease)}
   /* cada cifra de la cuenta entra una vez (de 0,9 a 1 con opacidad), 200 ms */
   .mj-cuenta.mj-entra{animation:mj-cuenta 200ms var(--mj-ease)}
@@ -135,5 +171,6 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-vel{min-width:64px}
   .mj-vel b{font-size:1.4rem}
   .mj-der{flex-direction:column}
+  .mj-gestos{top:166px}  /* en teléfono la cámara, el vehículo y el reinicio van en columna arriba a la derecha */
   .mj-destinos{grid-template-columns:1fr 1fr}
 }

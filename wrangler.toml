@@ -17,3 +17,10 @@ database_id = "5d9ba687-5ca9-4792-bba2-f643e0ec783b"
 # Identificador de la app web de Google para «Entrar con Google» (es público, no es secreto). Vacío = el botón no aparece.
 GOOGLE_CLIENT_ID = ""
 VAPID_PUBLICA = "BKv4rsSwut8pNXL1Bc2IjLEh3vZ1F6o_mXJAkdnbGAIHnxuBQ1H94ekDZY7py5y6H82MBoZz4TwoRK2nNYfjw_8"
+
+# Manejar con amigos (functions/api/manejo/): cada sala es un Durable Object «Sala» del Worker granma-salas (servidor/salas/).
+# Pages no puede definir Durable Objects: los usa desde ese Worker. Guarda solo el apodo, la sala y la posición mientras se juega.
+[[durable_objects.bindings]]
+name = "SALAS"
+class_name = "Sala"
+script_name = "granma-salas"

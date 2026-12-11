@@ -76,8 +76,8 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-nota{font-size:.82rem!important;color:var(--muted,#7A5B45)}
 
 /* ------------------------------------------------------------------ carretera (parte B): ciudad o carretera, origen y destinos */
-.mj-modo{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
-.mj-modo .mj-opcion{min-height:64px;min-width:110px}
+.mj-modo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:4px 0 10px}
+.mj-modo .mj-opcion{min-height:64px;min-width:0}
 .mj-campo{display:flex;align-items:center;justify-content:center;gap:8px;margin:4px 0 10px;font:700 .95rem/1.2 var(--sans,system-ui,sans-serif)}
 .mj-campo select{min-height:44px;max-width:60%;padding:0 10px;border-radius:12px;border:2px solid var(--mj-borde);background:#fff;color:var(--cafe,#4A2E1B);
   font:700 .95rem/1.2 var(--sans,system-ui,sans-serif)}
@@ -104,10 +104,28 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
   box-shadow:0 8px 18px rgba(0,0,0,.25);pointer-events:none}
 .mj:has(.mj-viaje) .mj-letrero{top:174px}
 
+/* ------------------------------------------------------------------ carreras (parte C): nivel, pistas, lugar, reloj y cuenta */
+.mj-niveles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.mj-niveles .mj-opcion{min-width:0;min-height:48px;padding:8px 6px}
+.mj-cerrada{font-weight:700}
+.mj-pos{display:flex;align-items:center;gap:4px;padding:0 4px;font:800 1.05rem/1 var(--sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+.mj-reloj{margin-left:6px;font-weight:800;font-variant-numeric:tabular-nums}
+/* en carrera el nombre de la pista se corta si no cabe; la vuelta y el reloj siempre se ven */
+.mj-carrera .mj-ruta{display:flex;align-items:center;justify-content:center;gap:4px}
+.mj-carrera .mj-ruta b{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mj-carrera .mj-falta,.mj-carrera .mj-reloj{flex:none}
+.mj-cuenta{position:absolute;left:50%;top:42%;min-width:2.2ch;margin:0;padding:.08em .42em;border-radius:28px;transform:translate(-50%,-50%);
+  background:rgba(32,22,14,.82);color:#fff;font:900 clamp(3.6rem,16vw,6.5rem)/1 var(--sans,system-ui,sans-serif);text-align:center;
+  font-variant-numeric:tabular-nums;box-shadow:0 12px 30px rgba(0,0,0,.3);pointer-events:none}
+.mj-cuenta[data-verde="1"]{background:#1F6B3A;border:4px solid #fff}
+
 /* ------------------------------------------------------------------ movimiento (solo si se permite) */
 @media (prefers-reduced-motion:no-preference){
   .mj-aviso:not([hidden]),.mj-letrero:not([hidden]){animation:mj-entra 220ms var(--mj-ease)}
   .mj-pista{transition:opacity 260ms var(--mj-ease)}
+  /* cada cifra de la cuenta entra una vez (de 0,9 a 1 con opacidad), 200 ms */
+  .mj-cuenta.mj-entra{animation:mj-cuenta 200ms var(--mj-ease)}
+  @keyframes mj-cuenta{from{opacity:0;transform:translate(-50%,-50%) scale(.9)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
   @keyframes mj-entra{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
 }
 html[data-oculta] .mj *{animation-play-state:paused!important}

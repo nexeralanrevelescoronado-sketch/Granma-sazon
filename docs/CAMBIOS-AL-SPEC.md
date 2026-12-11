@@ -743,3 +743,12 @@ El dueño vio el mapa «2 / 6 capítulos» y pidió muchos más. Se amplió **el
   leer en su documentación el día del cambio (ver `servidor/salas/README.md`); si se llega al tope, cada quien juega a solas hasta el día siguiente.
 - **Falta probar en teléfonos de verdad:** el giro en iPhone, el bloqueo de orientación en Android y dos personas en redes distintas.
 
+## Manejar, parte F: mover el celular para girar y frases para cotorrear (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-mar-en-vivo.md` §8.
+
+- **Manejar moviendo el celular** (`js/manejo/inclinar.js`): el teléfono se inclina a los lados como volante. Viene activado en teléfonos y
+  se apaga con su interruptor; el dedo sigue sirviendo y manda mientras toca. La lectura del sensor se queda en el teléfono.
+- **Frases fijas:** botón 💬 con ocho frases que se eligen de una lista. Sigue sin haber chat ni dónde escribir; por la sala viaja solo la clave.
+- El aviso de privacidad dice las dos cosas, **sin** subir `VERSION_LEGAL`: no se manda ni se guarda ningún dato nuevo de las personas.
+- **Falta probar en teléfonos de verdad:** hacia qué lado gira al inclinar, en iPhone y en Android.

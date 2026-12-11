@@ -14,7 +14,8 @@
 // una cada 2 s. Cada quien puede ocultar a otra persona: deja de dibujarse en SU teléfono (el servidor no se entera).
 
 const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
-const GESTOS = ['claxon', 'saludo', 'bien'];
+// saludos y frases fijas: por la sala viaja solo la clave; cada quien la lee en su idioma (no hay texto libre)
+const GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
 const ESPERAS_MS = [1000, 2000, 4000, 8000, 16000]; // reconexión: 1, 2, 4, 8 y 16 s
 const ENVIO_MS = 125;          // 8 posiciones por segundo como máximo
 const ENVIO_QUIETO_MS = 2000;  // parado y sin moverse: una cada 2 s (avisa que sigue ahí sin gastar)

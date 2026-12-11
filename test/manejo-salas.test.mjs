@@ -206,6 +206,10 @@ test('Sala: saludos fijos, uno por segundo; veh se avisa a los demás', async ()
   await decir(S, b, { t: 'gesto', g: 'bien' }); assert.equal(a.tipos('gesto').length, 1, 'cada quien tiene su propio segundo');
   await decir(S, a, { t: 'gesto', g: 'texto libre' }); S.T.t += 5000; await decir(S, a, { t: 'gesto', g: 'hola, ¿qué tal?' });
   assert.equal(b.tipos('gesto').length, 2, 'nada de texto libre');
+  // frases fijas para cotorrear: viaja la clave (cada quien la lee en su idioma), con el mismo límite de una por segundo
+  for (const g of ['chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito']) { S.T.t += 1000; await decir(S, a, { t: 'gesto', g }); assert.deepEqual(b.ultimo('gesto'), { t: 'gesto', n: 1, g }); }
+  S.T.t += 1000; await decir(S, a, { t: 'gesto', g: '¡Qué chido!' }); await decir(S, a, { t: 'gesto', g: 'CHIDO' });
+  assert.equal(b.tipos('gesto').length, 10, 'la frase escrita no pasa: solo su clave');
   await decir(S, a, { t: 'veh', veh: 'moto' }); assert.deepEqual(b.ultimo('veh'), { t: 'veh', n: 1, veh: 'moto' });
   await decir(S, a, { t: 'veh', veh: 'tanque' }); assert.equal(b.ultimo('veh').veh, 'deportivo');
 });

@@ -151,6 +151,13 @@ export function crearPuente(base) {
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const GESTOS = { claxon: '📯', saludo: '👋', bien: '👏' };
 const NOMBRE_GESTO = { claxon: () => u('Tocar el claxon', 'Honk'), saludo: () => u('Saludar', 'Wave'), bien: () => u('¡Bien!', 'Nice!') };
+/** Frases fijas para cotorrear sin chat: nadie escribe, así que no caben malas palabras. Por la sala viaja solo la clave. */
+export const FRASES = {
+  chido: () => u('¡Qué chido!', 'So cool!'), vamonos: () => u('¡Vámonos!', 'Let’s go!'), sigueme: () => u('¡Sígueme!', 'Follow me!'), esperame: () => u('¡Espérame!', 'Wait for me!'),
+  orale: () => u('¡Órale!', 'Wow!'), gracias: () => u('¡Gracias!', 'Thanks!'), viaje: () => u('¡Buen viaje!', 'Have a nice trip!'), bonito: () => u('¡Qué bonito!', 'How pretty!'),
+};
+/** Lo que se lee en la burbuja: el dibujito del saludo o la frase, en el idioma de quien la ve. */
+const textoGesto = (g) => (GESTOS[g] ? GESTOS[g] : FRASES[g] ? FRASES[g]() : '');
 function claxon() { try { sfx(392, 0.18, 0, 'square', 0.06); sfx(494, 0.18, 0, 'square', 0.05); } catch { /* sin sonido */ } }
 
 /**
@@ -177,6 +184,10 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     </div>`}
     <div class="mj-gestos" role="group" aria-label="${u('Saludos', 'Greetings')}">
       ${Object.keys(GESTOS).map((g) => `<button type="button" class="mj-btn mj-icono" data-gesto="${g}" aria-label="${NOMBRE_GESTO[g]()}">${GESTOS[g]}</button>`).join('')}
+      <button type="button" class="mj-btn mj-icono" data-accion="frases" aria-expanded="false" aria-label="${u('Frases divertidas', 'Fun phrases')}">💬</button>
+      <div class="mj-frases" data-frases role="group" aria-label="${u('Frases divertidas', 'Fun phrases')}" hidden>
+        ${Object.keys(FRASES).map((g) => `<button type="button" class="mj-btn mj-frase" data-gesto="${g}">${esc(FRASES[g]())}</button>`).join('')}
+      </div>
     </div>
     <p class="mj-burbuja" data-burbuja role="status" aria-live="polite" hidden></p>
     <div class="mj-etiquetas" data-etiquetas aria-hidden="true"></div>`;
@@ -184,6 +195,8 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   const $ = (s) => capa.querySelector(s);
   const elQuien = $('[data-quien]'), elEtq = $('[data-etiquetas]'), elBur = $('[data-burbuja]'), elEsp = $('[data-espera]'), btnEmp = $('[data-accion="sala-empezar"]');
   const elVivoN = $('[data-vivo-n]'), elNadie = $('[data-vivo-nadie]'), elPanel = $('[data-vivo-panel]'), btnVivo = $('[data-accion="vivo-lista"]');
+  const elFrases = $('[data-frases]'), btnFrases = $('[data-accion="frases"]');
+  const abrirFrases = (si) => { elFrases.hidden = !si; btnFrases.setAttribute('aria-expanded', String(!!si)); };
   const etiquetas = new Map(); // n → elemento
   let tBur = 0;
 
@@ -227,7 +240,7 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     cliente.on('salida', () => pintarQuien()),
     cliente.on('metas', () => pintarQuien()),
     cliente.on('bienvenida', () => pintarQuien()),
-    cliente.on('gesto', (m) => { if (!m || !GESTOS[m.g] || oculto(m.n)) return; burbuja(`${apodoDe(m.n)} ${GESTOS[m.g]}`); if (m.g === 'claxon') claxon(); }),
+    cliente.on('gesto', (m) => { const t = m ? textoGesto(m.g) : ''; if (!t || oculto(m.n)) return; burbuja(`${apodoDe(m.n)}${FRASES[m.g] ? ':' : ''} ${t}`); if (m.g === 'claxon') claxon(); }),
     cliente.on('estado', (s) => { capa.dataset.estado = s; if (s === 'reconectando') burbuja(u('Se fue la señal… volviendo a entrar', 'Signal lost… reconnecting')); }),
   ];
   pintarQuien();
@@ -237,13 +250,17 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   function alClic(ev) {
     const b = ev.target.closest('button');
     if (!b || !capa.contains(b)) return;
-    if (b.dataset.gesto) { cliente.gesto(b.dataset.gesto); if (b.dataset.gesto === 'claxon') claxon(); burbuja(`${u('Tú', 'You')} ${GESTOS[b.dataset.gesto]}`); }
+    if (b.dataset.gesto) { const g = b.dataset.gesto; cliente.gesto(g); if (g === 'claxon') claxon(); burbuja(`${u('Tú', 'You')}${FRASES[g] ? ':' : ''} ${textoGesto(g)}`); abrirFrases(false); }
+    else if (b.dataset.accion === 'frases') abrirFrases(elFrases.hidden);
     else if (b.dataset.accion === 'sala-empezar') { cliente.empezar(); if (typeof alEmpezar === 'function') alEmpezar(); }
     else if (b.dataset.accion === 'vivo-apagar') { if (typeof alApagar === 'function') alApagar(); }
     else if (b.dataset.accion === 'vivo-lista') { const abre = elPanel.hidden; elPanel.hidden = !abre; btnVivo.setAttribute('aria-expanded', String(abre)); }
     else if (b.dataset.ocultar) { const n = Number(b.dataset.ocultar); cliente.ocultar(n, b.getAttribute('aria-pressed') !== 'true'); pintarQuien(); }
   }
   capa.addEventListener('click', alClic);
+  // las frases se cierran al tocar fuera (el juego sigue: no tapa el volante ni los pedales)
+  const alTocarFuera = (ev) => { if (!elFrases.hidden && !(ev.target.closest && ev.target.closest('.mj-gestos'))) abrirFrases(false); };
+  mj.addEventListener('pointerdown', alTocarFuera);
 
   // etiquetas con el apodo encima de cada carro (solo transform: no mueve el diseño)
   function cuadro() {
@@ -268,6 +285,6 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     cuadro,
     pintar: pintarQuien,
     burbuja,
-    destruir() { for (const q of quitar) { try { q(); } catch { /* ya */ } } clearInterval(tPintar); clearTimeout(tBur); capa.removeEventListener('click', alClic); capa.remove(); },
+    destruir() { for (const q of quitar) { try { q(); } catch { /* ya */ } } clearInterval(tPintar); clearTimeout(tBur); capa.removeEventListener('click', alClic); mj.removeEventListener('pointerdown', alTocarFuera); capa.remove(); },
   };
 }

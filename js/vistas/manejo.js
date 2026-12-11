@@ -27,6 +27,7 @@ import { crearPeatones } from '../manejo/peatones.js';
 import { crearMar } from '../manejo/mar.js';
 import { crearArbitroMar } from '../manejo/reglas-mar.js';
 import { crearHorizontal } from '../manejo/horizontal.js';
+import { crearInclinar } from '../manejo/inclinar.js';
 import { PISTAS, crearPista } from '../manejo/pista.js';
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera } from '../manejo/carrera.js';
@@ -248,6 +249,10 @@ export async function montar(main, { args = [] } = {}) {
         <p class="mj-nota" data-vivo-si>${u('Verás a quien ande por aquí y te verán como', 'You’ll see whoever is around and they’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo y por dónde va tu vehículo en el juego. Sin chat.', 'Only that nickname and where your vehicle is in the game are shared. No chat.')} <button type="button" class="mj-enlace" data-accion="vivo-apodo">${u('Otro apodo', 'Another nickname')}</button></p>
         <p class="mj-nota" data-vivo-no hidden>${u('Jugarás a solas: no se manda nada.', 'You’ll play alone: nothing is sent.')}</p>
       </div>` : ''}
+      <div class="mj-vivo-fila" data-inclinar-fila hidden>
+        <button type="button" class="mj-interruptor" role="switch" data-accion="inclinar-cambiar" aria-checked="false"><span class="mj-int-riel" aria-hidden="true"><i></i></span><span>${u('Manejar moviendo el celular', 'Steer by moving your phone')}</span></button>
+        <p class="mj-nota" data-inclinar-nota></p>
+      </div>
       <button type="button" class="mj-btn mj-primario" data-accion="empezar">${u('Empezar', 'Start')}</button>
       <p class="mj-nota">${u('Los carros, las motos, las lanchas, las personas y los lugares son dibujos hechos con código.', 'The cars, bikes, boats, people and places are drawings made with code.')}</p>
     </div>
@@ -309,7 +314,10 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => escena.destruir());
   mj.__manejo = escena; // para las pruebas en navegador (no es global)
 
-  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada() });
+  // el teléfono como volante (se inclina a los lados): la lectura del sensor se queda en el teléfono
+  const inclinar = crearInclinar({ girada: () => horizontal.girada() });
+  limpiezas.push(() => inclinar.destruir());
+  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
   limpiezas.push(() => controles.destruir());
   let jugando = false;
   escena.fijarEntrada((dt) => (jugando ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
@@ -323,7 +331,7 @@ export async function montar(main, { args = [] } = {}) {
     if (info.puntos !== ultPts) { ultPts = info.puntos; elPts.textContent = String(info.puntos); }
     const exceso = info.kmh > info.limite + 3;
     if (exceso !== ultExceso) { ultExceso = exceso; elVel.dataset.exceso = exceso ? '1' : '0'; }
-    if (!pistaFuera && controles.usaVolante()) { pistaFuera = true; pista.dataset.fuera = '1'; }
+    if (!pistaFuera && (controles.usaVolante() || inclinar.usado())) { pistaFuera = true; pista.dataset.fuera = '1'; }
     if (carrera && info.carrera) pintarCarrera(info.carrera, info.avance);
     if (sala && sala.cliente && carrera && info.avance) sala.cliente.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
@@ -494,9 +502,10 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'vehiculo') ponerVehiculo(otroDe(tipo));
     else if (a === 'vivo-cambiar') ponerVivo(pref.enVivo === false);
     else if (a === 'vivo-apodo') otroApodo();
+    else if (a === 'inclinar-cambiar') ponerInclinar(pref.inclinar === false);
     else if (a === 'reiniciar') { if (!(sala && carrera && !enEspera)) escena.reiniciar(); } // en una carrera en línea no se reinicia a media carrera
-    else if (a === 'sala-crear') salaCrear();
-    else if (a === 'sala-entrar') salaEntrar();
+    else if (a === 'sala-crear') { prepararInclinar(); salaCrear(); }
+    else if (a === 'sala-entrar') { prepararInclinar(); salaEntrar(); }
     else if (a === 'sala-otra') { if (sala && sala.cliente) sala.cliente.empezar(); }
     else if (a === 'empezar') empezar();
     else if (a === 'otra') { $('[data-llegada]').hidden = true; llego = false; escena.reiniciar(); jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true }); }
@@ -569,7 +578,39 @@ export async function montar(main, { args = [] } = {}) {
     if (carrera) { llego = false; enEspera = false; escena.reiniciar(); } // todos a la parrilla y la cuenta empieza ahora
     $('[data-inicio]').hidden = true; jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true });
     horizontal.activar(true); // dentro del toque, para que el teléfono deje fijar la orientación
+    prepararInclinar();       // también dentro del toque: el iPhone solo deja pedir el permiso del sensor así
     conectarVivo();
+  }
+  // ---------------------------------------------------------------- manejar moviendo el celular (viene activado en teléfonos; se apaga con su interruptor)
+  let inclinarNegado = false;
+  function pintarInclinar() {
+    const fila = $('[data-inclinar-fila]');
+    if (!fila) return;
+    const hay = inclinar.disponible(), si = hay && pref.inclinar !== false;
+    fila.hidden = !hay;
+    $('[data-accion="inclinar-cambiar"]').setAttribute('aria-checked', String(si));
+    $('[data-inclinar-nota]').textContent = inclinarNegado
+      ? u('Tu teléfono no dio permiso para leer el movimiento. Puedes girar con el dedo.', 'Your phone didn’t allow reading motion. You can steer with your finger.')
+      : si ? u('Inclina el celular a los lados, como un volante. También puedes girar con el dedo.', 'Tilt your phone to the sides, like a steering wheel. You can also steer with your finger.')
+        : u('Girarás deslizando el dedo.', 'You’ll steer by sliding your finger.');
+    if (!pistaFuera) pista.textContent = si && !inclinarNegado ? u('Inclina el celular para girar', 'Tilt your phone to steer') : u('Desliza aquí para girar', 'Slide here to steer');
+  }
+  /** Se llama dentro de un toque. Si no hay sensor o no dan permiso, se sigue girando con el dedo, sin avisos que estorben. */
+  function prepararInclinar() {
+    if (!inclinar.disponible() || pref.inclinar === false) { inclinar.activar(false); return; }
+    inclinar.pedir().then((r) => {
+      if (!mj.isConnected) return;
+      inclinarNegado = r === 'no';
+      if (inclinarNegado) { pref.inclinar = false; guardar(); }
+      inclinar.activar(r === 'si' && pref.inclinar !== false);
+      pintarInclinar();
+    });
+  }
+  function ponerInclinar(si) {
+    pref.inclinar = !!si; guardar();
+    inclinarNegado = false;
+    if (si) prepararInclinar(); else inclinar.activar(false);
+    pintarInclinar();
   }
   // ---------------------------------------------------------------- en vivo abierto: entra sola a la sala del lugar; si no se puede, se juega a solas
   function pintarVivo() {
@@ -610,6 +651,7 @@ export async function montar(main, { args = [] } = {}) {
   if (selOrigen) selOrigen.addEventListener('change', () => ponerOrigen(selOrigen.value));
   ponerOrigen(viaje ? viaje.o.id : null);
   ponerModo(modo);
+  pintarInclinar();
   // al cambiar de pestaña se sueltan los pedales (si no, al volver seguiría acelerando)
   const alOcultar = () => { if (document.hidden) controles.soltar(); };
   document.addEventListener('visibilitychange', alOcultar);

@@ -238,6 +238,10 @@ test('gesto: 1 por segundo en el cliente; empezar, meta y cambiarVeh solo conect
   m.avanzar(1000);
   assert.equal(m.sala.gesto('bien'), true);
   assert.deepEqual(m.ws().tipos('gesto').map((g) => g.g), ['claxon', 'bien']);
+  // frases fijas: se manda la clave, nunca un texto
+  m.avanzar(1000); assert.equal(m.sala.gesto('chido'), true);
+  m.avanzar(1000); assert.equal(m.sala.gesto('¡Qué chido!'), false);
+  assert.deepEqual(m.ws().tipos('gesto').map((g) => g.g), ['claxon', 'bien', 'chido']);
   m.sala.empezar();
   m.sala.meta(31.2345);
   m.sala.meta(-3);

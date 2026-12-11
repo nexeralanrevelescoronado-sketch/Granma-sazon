@@ -5,6 +5,7 @@
 // Celular: la mitad izquierda es el volante (deslizar el dedo a los lados desde donde se tocó), abajo a la derecha los pedales
 // (acelerar y frenar) y el botón de freno de mano. Los pedales son botones con `data-pedal`, los pone la vista.
 // Con el juego girado 90° (pantalla horizontal en un teléfono vertical, js/manejo/horizontal.js) el volante se lee en el eje girado.
+// Si la persona lo activó, el teléfono también es volante: se inclina a los lados (js/manejo/inclinar.js). El dedo manda mientras toca.
 import { ejeHorizontal } from './horizontal.js';
 
 const lim = (x, a, b) => (x > a ? (x < b ? x : b) : a);
@@ -34,8 +35,9 @@ const TECLAS = {
  * Escucha teclado, toques y control de juego sobre `zona` (el elemento de la escena). `pedales` es el contenedor de los botones
  * con `data-pedal="acel|freno|mano"`. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
  * botón Y/triángulo del control. `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
+ * `inclinar` (opcional) es el lector del sensor: `{ leer(dt) → giro −1..1 }`.
  */
-export function crearControles({ zona, pedales, alCamara, girada } = {}) {
+export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {}) {
   const estaGirada = () => (typeof girada === 'function' ? !!girada() : false);
   const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
@@ -105,7 +107,9 @@ export function crearControles({ zona, pedales, alCamara, girada } = {}) {
     entrada.acel = Math.max(t('acel') ? 1 : 0, pedal.acel.size ? 1 : 0, m ? m.acel : 0);
     entrada.freno = Math.max(t('freno') ? 1 : 0, pedal.freno.size ? 1 : 0, m ? m.freno : 0);
     entrada.mano = t('mano') || pedal.mano.size > 0 || !!(m && m.mano);
-    const tactil = toque.volante !== null ? toque.giro : 0;
+    // el sensor se lee siempre (para que su suavizado no se atrase), pero el dedo en el volante manda
+    const inclinado = inclinar ? fin(inclinar.leer(dt)) : 0;
+    const tactil = toque.volante !== null ? toque.giro : inclinado;
     entrada.giro = lim(giroTeclas + tactil + (m ? m.giro : 0), -1, 1);
     return entrada;
   }

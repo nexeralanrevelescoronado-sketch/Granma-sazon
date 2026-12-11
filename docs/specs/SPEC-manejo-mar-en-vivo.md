@@ -129,7 +129,7 @@ esté en ese mismo lugar (hasta 8 por sala). Viene prendido; se apaga con el int
   dibujo, no la ubicación real de nadie. No se guarda nada; la sala se borra cuando salen todos o a las 2 horas.
 - **Apodo automático:** en las salas abiertas no se escribe el apodo: la app pone uno al azar («Colibrí 27», «Ajolote 8»…) que se puede
   cambiar por otro al azar. Así no viajan nombres reales ni palabras feas. El apodo escrito queda solo para las salas con código.
-- **Sin chat:** solo los tres saludos de siempre. Cada quien puede **ocultar** a otra persona (deja de verla; solo en su teléfono).
+- **Sin chat:** los tres saludos de siempre y, desde la parte F (§8), ocho frases fijas. Cada quien puede **ocultar** a otra persona (deja de verla; solo en su teléfono).
 - **Carreras:** siguen siendo con código entre amigos (alguien da la salida).
 - **Gasto cuidado:** quien está solo en la sala no manda posiciones; parado se manda una cada 2 s.
 
@@ -154,3 +154,37 @@ Mientras se maneja (tarjeta de inicio cerrada) en un teléfono o tableta (`point
 
 - `test/manejo-mar.test.mjs`, `test/manejo-agua.test.mjs`, `test/manejo-peatones.test.mjs`, y las de salas y cliente ampliadas.
 - QA con navegador real a 390 y 1280: `scripts/qa-manejo-mar.mjs` (mar, horizontal, personas, sala abierta con dos navegadores).
+
+## 8. Parte F: manejar moviendo el celular y frases para cotorrear (dic 2026)
+
+Pedido del dueño: «que el carro se mueva moviendo el celular» y que el juego en vivo tenga cotorreo sin ninguna mala palabra
+(eligió «frases divertidas fijas»).
+
+### 8.1 Manejar moviendo el celular (`js/manejo/inclinar.js`)
+
+- El teléfono se inclina a los lados como un volante. Se lee `deviceorientation` (beta y gamma) y de ahí se saca cuánto sube o baja el lado
+  derecho **del juego**, tomando en cuenta el ángulo de la pantalla y si el juego va girado 90° con CSS (§6). Esa medida sirve igual con el
+  teléfono parado (volante) o acostado (charola), sin los saltos de los ángulos sueltos.
+- 3° de zona muerta, volante completo a los 28°, suavizado de ~70 ms. Si el sensor calla más de 0,6 s el volante vuelve solo al centro.
+- **El dedo manda:** mientras se toca el volante de la pantalla, la inclinación no cuenta. Teclado y control de juego siguen igual.
+- Viene **activado** en pantallas táctiles con sensor; se apaga con el interruptor «Manejar moviendo el celular» de la tarjeta de inicio
+  (`pref.inclinar`, solo en el teléfono). En computadora no se ofrece.
+- **Permiso:** el iPhone pide permiso para el sensor y solo dentro de un toque: se pide al tocar «Empezar» (o al crear o entrar a una sala).
+  Solo un «no» claro apaga el interruptor y lo dice en la tarjeta; si el navegador no decide o no hay sensor, se sigue con el dedo, sin avisos.
+- **Privacidad:** la lectura del sensor no sale del teléfono ni se guarda (está dicho en el aviso de privacidad).
+- La tarjeta de inicio creció: «Empezar» queda fijo abajo de la tarjeta para que siempre se vea.
+
+### 8.2 Frases fijas (`js/vistas/manejo-amigos.js`, `servidor/salas/sala.js`)
+
+- Botón 💬 junto a los saludos: abre ocho frases («¡Qué chido!», «¡Vámonos!», «¡Sígueme!», «¡Espérame!», «¡Órale!», «¡Gracias!»,
+  «¡Buen viaje!», «¡Qué bonito!»). Se **eligen**, no se escriben: no hay dónde teclear, así que no caben malas palabras.
+- Por la sala viaja solo la clave (`chido`, `vamonos`…), con el mismo mensaje `gesto` y el mismo límite de uno por segundo; cada quien la
+  lee en su idioma. El servidor rechaza cualquier clave que no esté en su lista.
+- Los saludos y el botón 💬 van en cuadro de 2 × 2 para no llegar a los pedales con el teléfono acostado.
+
+### 8.3 Pruebas
+
+`test/manejo-inclinar.test.mjs` (signos en cada acomodo de la pantalla, zona muerta, permiso, sensor callado, frases sin palabras feas),
+más casos en `test/manejo-salas.test.mjs` y `test/manejo-en-linea.test.mjs`; `scripts/qa-manejo-mar.mjs` inclina un teléfono simulado y
+manda una frase entre dos navegadores. **Falta en teléfonos de verdad:** que el giro vaya hacia el lado correcto en iPhone y Android, con
+el teléfono hacia la izquierda y hacia la derecha.

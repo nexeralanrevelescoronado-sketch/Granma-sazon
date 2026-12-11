@@ -27,7 +27,7 @@ Quien maneja en la ciudad, en un paseo, en un viaje o en el mar entra sola a la 
 
 Solo existe el apodo, el número en la sala, el vehículo y, mientras se juega, la posición (que se reenvía y no se guarda). En el
 almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso). Todo se borra
-cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos fijos.
+cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos y ocho frases fijas (por la sala viaja solo la clave, p. ej. `chido`; cada quien la lee en su idioma).
 
 ## Volver a publicar el Worker
 

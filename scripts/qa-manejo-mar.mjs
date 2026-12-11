@@ -92,6 +92,13 @@ ok(tam.every((t) => t >= 44), `botones de al menos 44 px (mínimo ${Math.round(M
 ok(await pg.evaluate(() => { const c = document.querySelector('[data-inicio]'); return c.scrollWidth <= c.clientWidth + 1; }), 'la tarjeta no se desborda a lo ancho');
 ok(!(await pg.evaluate(() => document.documentElement.classList.contains('mj-horizontal'))), 'con la tarjeta abierta la app se ve como siempre (vertical)');
 ok(conexiones === 0, 'antes de «Empezar» no se conecta a nada');
+// manejar moviendo el celular: viene activado en el teléfono y se puede apagar
+ok(await granma.visible('[data-inclinar-fila]') && (await pg.getAttribute('[data-accion="inclinar-cambiar"]', 'aria-checked')) === 'true', '«Manejar moviendo el celular» viene activado en el teléfono');
+ok(/como un volante/.test(await granma.texto('[data-inclinar-nota]')) && /con el dedo/.test(await granma.texto('[data-inclinar-nota]')), 'dice cómo se usa y que el dedo sigue sirviendo');
+await pg.click('[data-accion="inclinar-cambiar"]');
+ok((await pg.getAttribute('[data-accion="inclinar-cambiar"]', 'aria-checked')) === 'false' && (await granma.guardado()).inclinar === false && /deslizando el dedo/.test(await granma.texto('[data-inclinar-nota]')), 'se apaga con su interruptor y se recuerda');
+await pg.click('[data-accion="inclinar-cambiar"]');
+ok((await pg.getAttribute('[data-accion="inclinar-cambiar"]', 'aria-checked')) === 'true' && (await granma.guardado()).inclinar === true, 'y se vuelve a prender');
 const np = await granma.api((m) => (m.peatones ? m.peatones.personas.length : 0));
 ok(np === 28, `en la ciudad hay personas en las banquetas (${np})`);
 await pg.screenshot({ path: join(CAPT, 'mar-tarjeta-390.png') });
@@ -119,6 +126,24 @@ const giro = async (y0, y1) => {
 };
 const gDer = await giro(200, 290), gIzq = await giro(290, 200);
 ok(gDer < -0.05 && gIzq > 0.05, `el volante gira en el eje del juego (derecha ${gDer.toFixed(2)}, izquierda ${gIzq.toFixed(2)})`);
+// manejar moviendo el celular: con el juego girado, el lado derecho del juego es la parte de abajo del teléfono (beta > 0 = baja)
+const inclinar = async (beta, ms = 700, dedo = null) => {
+  await pg.evaluate(([b, t]) => { clearInterval(window.__inc); window.__inc = setInterval(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: 0 })), 16); setTimeout(() => clearInterval(window.__inc), t + 400); }, [beta, ms]);
+  if (dedo) await pg.evaluate(([a, b]) => { const z = document.querySelector('.mj-escena'), ev = (t, y) => z.dispatchEvent(new PointerEvent(t, { pointerId: 9, pointerType: 'touch', clientX: 200, clientY: y, bubbles: true })); ev('pointerdown', a); ev('pointermove', b); }, dedo);
+  await pg.waitForTimeout(ms);
+  const g = await granma.api((m) => m.estado().giroRueda);
+  if (dedo) await pg.evaluate(() => document.querySelector('.mj-escena').dispatchEvent(new PointerEvent('pointerup', { pointerId: 9, pointerType: 'touch', bubbles: true })));
+  return g;
+};
+ok(/Inclina el celular/.test(await granma.texto('[data-pista]')), 'la pista dice «Inclina el celular para girar»');
+const iDer = await inclinar(20), iIzq = await inclinar(-20);
+ok(iDer < -0.05 && iIzq > 0.05, `al inclinar el celular el vehículo gira (derecha ${iDer.toFixed(2)}, izquierda ${iIzq.toFixed(2)})`);
+const iDedo = await inclinar(20, 700, [290, 200]);
+ok(iDedo > 0.05, `el dedo en el volante manda sobre la inclinación (${iDedo.toFixed(2)})`);
+await pg.evaluate(() => clearInterval(window.__inc)); await pg.waitForTimeout(1600);
+const iCentro = await granma.api((m) => m.estado().giroRueda);
+ok(Math.abs(iCentro) < 0.03, `sin lecturas del sensor el volante vuelve solo al centro (${iCentro.toFixed(2)})`);
+ok(await pg.evaluate(() => document.querySelector('[data-pista]').dataset.fuera === '1'), 'ya que se usó, la pista se quita');
 const fuera = await pg.evaluate(() => [...document.querySelectorAll('.mj-arriba .mj-btn, .mj-pedal, .mj-tablero')].filter((x) => x.offsetParent && !x.hidden).filter((x) => { const r = x.getBoundingClientRect(); return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1; }).length);
 ok(fuera === 0, `los botones, el tablero y los pedales quedan dentro de la pantalla (${fuera} fuera)`);
 
@@ -130,6 +155,7 @@ ok(RE_APODO.test((await granma.guardado()).apodoVivo || ''), 'el apodo automáti
 await pg.screenshot({ path: join(CAPT, 'mar-horizontal-390.png') });
 await beto.abrir('#/manejar');
 ok(!(await beto.pg.evaluate(() => document.documentElement.classList.contains('mj-horizontal'))), 'en la computadora no cambia nada');
+ok(!(await beto.visible('[data-inclinar-fila]')), 'en la computadora no se ofrece mover el celular');
 await beto.pg.click('[data-accion="empezar"]');
 ok(await beto.esperar(() => beto.visible('.mj-vivo'), 8000), 'Beto entra a la misma sala abierta');
 ok(!(await beto.pg.evaluate(() => document.documentElement.classList.contains('mj-horizontal') || document.querySelector('.mj').dataset.girada === '1')), 'en la computadora el juego no se gira');
@@ -142,6 +168,25 @@ ok(!(await beto.visible('[data-invitar]')) && !(await beto.visible('[data-sala-c
 ok((await beto.pg.locator('input, textarea').filter({ visible: true }).count()) === 0, 'no hay dónde escribir: no hay chat');
 await beto.pg.click('[data-gesto="saludo"]');
 ok(await granma.esperar(async () => /👋/.test(await granma.texto('[data-burbuja]')), 3000), 'a Granma le llega el saludo de Beto');
+// frases fijas para cotorrear: se elige de una lista (no se escribe) y cada quien la lee en su idioma
+await beto.pg.waitForTimeout(1100);
+ok(!(await beto.visible('[data-frases]')), 'las frases están plegadas: no tapan el juego');
+await beto.pg.click('[data-accion="frases"]');
+const frases = await beto.pg.$$eval('[data-frases] [data-gesto]', (xs) => xs.map((x) => { const r = x.getBoundingClientRect(); return { t: x.textContent.trim(), h: Math.round(r.height), w: Math.round(r.width) }; }));
+ok(await beto.visible('[data-frases]') && frases.length === 8 && frases.every((f) => f.h >= 44 && f.w >= 44), `el botón 💬 abre 8 frases de al menos 44 px (${frases.map((f) => f.t).join(' · ')})`);
+ok((await beto.pg.locator('input, textarea, [contenteditable]').filter({ visible: true }).count()) === 0, 'las frases se eligen: sigue sin haber dónde escribir');
+await beto.pg.screenshot({ path: join(CAPT, 'mar-frases-1280.png') });
+await beto.pg.click('[data-frases] [data-gesto="chido"]');
+ok(await granma.esperar(async () => /^.+: ¡Qué chido!$/.test(await granma.texto('[data-burbuja]')), 3000), `a Granma le llega la frase con el apodo («${await granma.texto('[data-burbuja]')}»)`);
+ok(/¡Qué chido!/.test(await beto.texto('[data-burbuja]')) && !(await beto.visible('[data-frases]')), 'a Beto le sale su frase y la lista se cierra sola');
+// en el teléfono acostado la lista cabe en la pantalla y se cierra al tocar fuera
+await pg.click('[data-accion="frases"]');
+const cabe = await pg.evaluate(() => { const r = document.querySelector('[data-frases]').getBoundingClientRect(); return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.width > 100 && r.height > 100; });
+ok(cabe, 'en el teléfono acostado la lista de frases cabe en la pantalla');
+await pg.screenshot({ path: join(CAPT, 'mar-frases-390.png') });
+await pg.evaluate(() => document.querySelector('.mj-escena').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 3, pointerType: 'touch', clientX: 200, clientY: 700, bubbles: true })));
+await pg.evaluate(() => document.querySelector('.mj-escena').dispatchEvent(new PointerEvent('pointerup', { pointerId: 3, pointerType: 'touch', bubbles: true })));
+ok(!(await granma.visible('[data-frases]')), 'y se cierra al tocar fuera');
 // Granma avanza y Beto la ve moverse
 const x0 = await beto.api((m) => { const a = m.trafico.autos[0]; return [a.x, a.z]; });
 await aFondo(granma); await pg.waitForTimeout(2500); await quieto(granma);

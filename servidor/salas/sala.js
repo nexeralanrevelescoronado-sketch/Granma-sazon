@@ -1,6 +1,6 @@
 // Salas de «Manejar con amigos» (SPEC-manejo-en-linea): un Durable Object por sala, con la API de hibernación de Cloudflare.
 // PRIVACIDAD (aprobado por el dueño, dic 2026): lo único que existe de una persona es su APODO, su número en la sala, su vehículo y,
-// mientras juega, la posición de su carro, que NO se guarda: se reenvía a los demás y se olvida. Sin chat libre (solo 3 saludos fijos).
+// mientras juega, la posición de su carro, que NO se guarda: se reenvía a los demás y se olvida. Sin chat libre: solo 3 saludos y 8 frases fijas (viaja la clave, nunca texto escrito).
 // En el almacenamiento solo vive la configuración de la sala (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso).
 // Todo se borra cuando se va la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada aunque siga gente.
 // Salas abiertas (SPEC-manejo-mar-en-vivo §5, aprobado por el dueño en dic 2026): las mismas reglas y los mismos datos; la sala nace
@@ -13,7 +13,7 @@ export const ESPERA_HOLA_MS = 10 * 1000;            // quien no saluda con «hol
 export const CUENTA_MS = 5000;                      // de «empezar» a la salida
 export const CARRERA_MAX_MS = 15 * 60 * 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
-const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien'];
+const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
 const PI = Math.PI;
 
 const veh = (v) => (VEHICULOS.includes(v) ? v : 'deportivo');

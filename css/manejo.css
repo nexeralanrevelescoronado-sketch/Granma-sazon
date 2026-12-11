@@ -61,7 +61,8 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 }
 
 /* ------------------------------------------------------------------ tarjeta de inicio */
-.mj-inicio{position:absolute;left:50%;top:50%;width:min(92%,26rem);max-height:calc(100% - 24px);overflow:auto;transform:translate(-50%,-50%);
+/* la tarjeta deja libre la barra de arriba: el botón de salir (✕) nunca queda tapado, por larga que sea */
+.mj-inicio{position:absolute;left:50%;top:calc(50% + 28px);width:min(92%,26rem);max-height:calc(100% - 80px);overflow:auto;transform:translate(-50%,-50%);
   padding:20px 18px 16px;border-radius:22px;background:var(--mj-papel);border:2px solid var(--mj-borde);text-align:center;
   box-shadow:0 18px 40px rgba(74,46,27,.3)}
 .mj-inicio h2{margin:0 0 6px}
@@ -143,8 +144,13 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-quien small{opacity:.8}
 .mj-espera{margin:6px 0 0;font-size:.78rem;opacity:.9}
 .mj-sala .mj-primario{width:100%;min-height:44px;margin-top:8px;padding:0 10px;font-size:.88rem}
-.mj-gestos{position:absolute;right:max(10px,env(safe-area-inset-right));top:62px;display:flex;flex-direction:column;gap:6px}
+.mj-gestos{position:absolute;right:max(10px,env(safe-area-inset-right));top:62px;display:grid;grid-template-columns:44px 44px;gap:6px}  /* 2 × 2: no llega a los pedales */
 .mj-gestos .mj-icono{font-size:1.25rem}
+/* frases fijas para cotorrear (sin chat): se abren a la izquierda de los saludos, desde su botón */
+.mj-frases{position:absolute;right:calc(100% + 8px);top:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:16rem;max-width:calc(100vmin - 124px);
+  padding:8px;border-radius:18px;background:var(--mj-papel);border:2px solid var(--mj-borde);box-shadow:0 8px 22px rgba(32,22,14,.28);transform-origin:100% 0}
+.mj-frases[hidden]{display:none}
+.mj-frase{width:100%;padding:0 8px;font-size:.88rem;box-shadow:none;white-space:nowrap}
 .mj-burbuja{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:84px;max-width:min(60%,20rem);margin:0;padding:8px 14px;border-radius:14px;
   background:var(--mj-papel);border:2px solid var(--mj-borde);font:800 .92rem/1.25 var(--sans,system-ui,sans-serif);pointer-events:none}
 .mj-etiquetas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -186,11 +192,15 @@ html.mj-horizontal #encabezado,html.mj-horizontal #nav{display:none!important}
 .mj-enlace{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;border:0;background:none;color:var(--verde-ink,#256F69);
   font:800 .85rem/1.2 var(--sans,system-ui,sans-serif);text-decoration:underline;cursor:pointer;touch-action:manipulation}
 .mj-inicio [hidden]{display:none!important}
+/* «Empezar» siempre a la vista: con los dos interruptores la tarjeta ya no cabe entera en un teléfono chico y se desliza por dentro */
+.mj-inicio > [data-accion="empezar"]{position:sticky;bottom:6px;z-index:1;width:100%;box-shadow:0 3px 0 #1B5450,0 0 0 12px #FFF8EB}  /* la franja de papel tapa lo que pasa por debajo */
 
 /* ------------------------------------------------------------------ movimiento (solo si se permite) */
 @media (prefers-reduced-motion:no-preference){
   .mj-aviso:not([hidden]),.mj-letrero:not([hidden]){animation:mj-entra 220ms var(--mj-ease)}
   .mj-burbuja:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+  .mj-frases:not([hidden]){animation:mj-frases 160ms var(--mj-ease)}
+  @keyframes mj-frases{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
   @keyframes mj-burbuja{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .mj-pista{transition:opacity 260ms var(--mj-ease)}
   .mj-int-riel i{transition:transform 160ms var(--mj-ease)}

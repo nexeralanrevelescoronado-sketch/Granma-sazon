@@ -4,8 +4,10 @@
 //
 // montarManejo(contenedor, op) → api | null (null si no hay WebGL: la vista avisa con cariño).
 //   op: { tipo: 'deportivo'|'moto', color, reducir, semilla, mundo?, alCuadro(info), alEventos(eventos) }
-//     `mundo` (opcional) = { datos, arbitro, trafico? }: `datos` es una ciudad (crearCiudad) o una carretera (crearCarretera, parte B),
-//     `arbitro` el suyo (crearArbitro o crearArbitroCarretera) y `trafico` el de crearTrafico. Sin `mundo`, la ciudad de prueba.
+//     `mundo` (opcional) = { datos, arbitro, trafico? }: `datos` es una ciudad (crearCiudad), una carretera (crearCarretera, parte B) o
+//     una pista (crearPista, parte C); `arbitro` el suyo (crearArbitro, crearArbitroCarretera o crearCarrera) y `trafico` el de
+//     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
+//     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
 //   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo),
 //          mundo, ciudad (= mundo), trafico, destruir() }
 import { m4 } from '../camino/mates.js';
@@ -22,6 +24,7 @@ import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 const ahora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const COLORES_FOCO = { rojo: [1, 0.12, 0.08], amarillo: [1, 0.78, 0.1], verde: [0.15, 1, 0.45] };
+const DECALES = new Set(['calles', 'carretera', 'pista']); // el piso pintado: se dibuja como calcomanía sobre el suelo
 const VEHICULOS_COLOR = { deportivo: '#C8102E', moto: '#1D5FBF' };
 
 /** Un motor sintetizado: dos osciladores (diente de sierra y cuadrada una octava abajo) por un filtro; la ganancia sube con el acelerador. */
@@ -94,7 +97,7 @@ export function montarManejo(contenedor, op = {}) {
   for (const [k, m] of Object.entries(ciudad.mallas || {})) {
     if (!m || !m.pos || !m.pos.length) continue;
     const id = r.subir(m);
-    if (id >= 0) estaticas.push({ id, programa: k === 'mar' ? 'agua' : 'solido', modelo: null, decal: k === 'calles' || k === 'carretera' });
+    if (id >= 0) estaticas.push({ id, programa: k === 'mar' ? 'agua' : 'solido', modelo: null, decal: DECALES.has(k) });
   }
   // plumas de la caseta (barras rojas y blancas que suben cuando un vehículo llega despacio)
   const plumas = (ciudad.caseta && Array.isArray(ciudad.caseta.plumas) ? ciudad.caseta.plumas : []).filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.z));
@@ -102,6 +105,9 @@ export function montarManejo(contenedor, op = {}) {
   const estPluma = plumas.map(() => ({ ang: 0, m: new Float32Array(16) }));
   const idFoco = {};
   for (const [c, rgb] of Object.entries(COLORES_FOCO)) idFoco[c] = r.subir(esfera(0.17, 6, 10, rgb, { suave: true }));
+  // luces del árbol de salida de la carrera: más grandes que las de un semáforo (se ven desde la parrilla)
+  const idLuz = {}, mLuces = [];
+  if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
   const idSombra = r.subir(mallaSombra());
 
   // vehículo
@@ -135,7 +141,7 @@ export function montarManejo(contenedor, op = {}) {
     const v = mallaVehiculo(a.tipo, { color: a.color });
     let ymin = Infinity, ymax = -Infinity;
     for (let k = 1; k < v.rueda.pos.length; k += 3) { ymin = Math.min(ymin, v.rueda.pos[k]); ymax = Math.max(ymax, v.rueda.pos[k]); }
-    autosGL[i] = { v, cuerpo: r.subir(v.cuerpo), rueda: r.subir(v.rueda), radio: Math.max(0.15, (ymax - ymin) / 2 || 0.33),
+    autosGL[i] = { v, cuerpo: r.subir(v.cuerpo), rueda: r.subir(v.rueda), piloto: v.piloto ? r.subir(v.piloto) : -1, radio: Math.max(0.15, (ymax - ymin) / 2 || 0.33),
       m: new Float32Array(16), ruedas: v.ruedas.slice(0, 4).map(() => new Float32Array(16)), sombra: new Float32Array(16) };
     return autosGL[i];
   }
@@ -159,6 +165,17 @@ export function montarManejo(contenedor, op = {}) {
       const f = focos[i], cruce = cruces.find((c) => c.id === f.cruce) || { fase: 0 };
       if (colorSemaforo(cruce, f.eje, t) === f.color) objetos.push({ id: idFoco[f.color], programa: 'solido', modelo: mFocos[i] });
     }
+    // luces del árbol de salida (las que la carrera diga que van encendidas)
+    if (typeof arbitro.focosEn === 'function') {
+      const luces = arbitro.focosEn(t) || [];
+      for (let i = 0; i < luces.length; i++) {
+        const l = luces[i], id = l && idLuz[l.color];
+        if (!(id >= 0) || !Number.isFinite(l.x) || !Number.isFinite(l.z)) continue;
+        if (!mLuces[i]) mLuces[i] = new Float32Array(16);
+        m4.trasladar(l.x, fin(l.y, 2), l.z, mLuces[i]);
+        objetos.push({ id, programa: 'solido', modelo: mLuces[i] });
+      }
+    }
     // vehículo: posición, rumbo, cabeceo (frenar/acelerar) e inclinación (moto)
     m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
     const enPrimera = cam.modo === 'primera';
@@ -180,11 +197,13 @@ export function montarManejo(contenedor, op = {}) {
         if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || Math.hypot(a.x - e.x, a.z - e.z) > niebla.fin) return;
         const g = glAuto(i, a);
         if (g.cuerpo < 0) return;
-        m4.componer({ t: [a.x, 0, a.z], ry: fin(a.rumbo) }, g.m);
+        // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
+        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, g.m);
         objetos.push({ id: g.cuerpo, programa: 'solido', modelo: g.m });
+        if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: g.m });
         const giro = fin(a.rodar, 0);
         g.v.ruedas.slice(0, 4).forEach((rw, k) => {
-          m4.componer({ t: [rw.x, rw.y, rw.z], rx: -giro }, mTmp);
+          m4.componer({ t: [rw.x, rw.y, rw.z], ry: rw.delantera ? fin(a.giroRueda) : 0, rx: -giro }, mTmp);
           m4.multiplicar(g.m, mTmp, g.ruedas[k]);
           objetos.push({ id: g.rueda, programa: 'solido', modelo: g.ruedas[k] });
         });
@@ -222,7 +241,7 @@ export function montarManejo(contenedor, op = {}) {
     const ent = entradaFn(dt);
     previo.x = e.x; previo.z = e.z; previo.v = e.v; previo.rumbo = e.rumbo;
     if (trafico) {
-      trafico.paso(dt, e);
+      trafico.paso(dt, e, typeof arbitro.corriendo === 'function' ? !!arbitro.corriendo(t) : true);
       // las cajas del tránsito se suman a las fijas en el mismo arreglo (sin crear basura cada cuadro)
       cajasCuadro.length = cajasBase.length;
       for (const b of trafico.cajas()) cajasCuadro.push(b);
@@ -245,6 +264,7 @@ export function montarManejo(contenedor, op = {}) {
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
+    info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
     if (typeof op.alCuadro === 'function') op.alCuadro(info);
   }
   function evaluar() {
@@ -290,7 +310,11 @@ export function montarManejo(contenedor, op = {}) {
     tiempo: () => t,
     estado: () => e,
     puntos: () => arbitro.puntos(),
-    reiniciar() { e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo }); cam.listo = false; if (trafico && trafico.reiniciar) trafico.reiniciar(e); },
+    reiniciar() {
+      e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo }); cam.listo = false;
+      if (trafico && trafico.reiniciar) trafico.reiniciar(e);
+      if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
+    },
     teletransportar(x, z, rumbo) { e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
     reducirMovimiento(v) { reducir = !!v; },
     pausar(v) { pausado = !!v; evaluar(); },

@@ -752,3 +752,12 @@ Spec: `docs/specs/SPEC-manejo-mar-en-vivo.md` §8.
 - **Frases fijas:** botón 💬 con ocho frases que se eligen de una lista. Sigue sin haber chat ni dónde escribir; por la sala viaja solo la clave.
 - El aviso de privacidad dice las dos cosas, **sin** subir `VERSION_LEGAL`: no se manda ni se guarda ningún dato nuevo de las personas.
 - **Falta probar en teléfonos de verdad:** hacia qué lado gira al inclinar, en iPhone y en Android.
+
+## Manejar, parte G: carreras en lancha (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-mar-en-vivo.md` §9.
+
+- Pista nueva **Regata de la Bahía** (`regata`) en el mar: circuito marcado con boyas, pórtico flotante con árbol de luces, dos vueltas
+  contra tres lanchas o motos acuáticas. El catálogo de pistas pasa de 5 a 6.
+- Se reúsan el mar, los rivales, el árbitro y las salas; no cambia el servidor ni lo que se manda (la sala ya aceptaba lancha y moto acuática).
+- Botón «🏁 Carrera: Regata de la Bahía» en el panel del mar.

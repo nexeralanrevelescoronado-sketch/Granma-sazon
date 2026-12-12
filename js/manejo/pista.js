@@ -21,6 +21,7 @@
 //  · Letreros: cifras y pictogramas de bloques (flechas, cuadros, chevrones) y las letras M, E, T, A de «META»: sin fuentes ni marcas.
 import { m4, clamp } from '../camino/mates.js';
 import { color, montana, unir, transformar, cilindro, esfera } from '../camino/mallas.js';
+import { crearMar } from './mar.js';
 
 // ------------------------------------------------------------------------------------------------ catálogo
 export const PISTAS = [
@@ -34,6 +35,8 @@ export const PISTAS = [
     descripcion: { es: 'Curvas abiertas, curvas cerradas y una chicana. Dos vueltas, ¡frena a tiempo!', en: 'Wide turns, tight turns and a chicane. Two laps, brake in time!' } },
   { id: 'calle', nombre: { es: 'Calle cerrada del Centro', en: 'Downtown Closed Street' }, clase: 'circuito',
     descripcion: { es: 'Las calles del Centro cerradas para la fiesta: esquinas redondas y casas de colores.', en: 'Downtown streets closed for the party: round corners and colorful houses.' } },
+  { id: 'regata', nombre: { es: 'Regata de la Bahía', en: 'Bay Regatta' }, clase: 'circuito', agua: true,
+    descripcion: { es: 'En lancha o moto acuática por mar abierto: sigue las boyas, dos vueltas contra tres rivales.', en: 'By motorboat or water bike on open sea: follow the buoys, two laps against three rivals.' } },
 ];
 
 const PI = Math.PI, TAU = PI * 2;
@@ -60,6 +63,13 @@ const DEFS = {
     id: 'calle', clase: 'circuito', vueltas: 2, rivales: 3, ancho: 11, acot: 7.5, calle: true,
     verts: [[0, 0], [0, 400], [330, 400], [330, 200], [200, 200], [200, 0]],
     radios: [20, 20, 20, 20, 20, 20],
+  },
+  // regata: en el mar de crearMar, al norte de la bahía (z −260…−600), en agua honda: el faro queda al oeste y la roca grande
+  // en medio del circuito, lejos de las boyas
+  regata: {
+    id: 'regata', clase: 'circuito', agua: true, vueltas: 2, rivales: 3, ancho: 24, acot: 24,
+    verts: [[-250, 260], [-250, 600], [60, 560], [290, 600], [290, 280], [30, 320]],
+    radios: [60, 60, 90, 60, 60, 90],
   },
 };
 
@@ -313,7 +323,7 @@ function crearGeoRecta(largo) {
 }
 
 // ------------------------------------------------------------------------------------------------ geometría: circuito cerrado
-function crearGeoCircuito(segs, semiAsfalto, semiAcot) {
+function crearGeoCircuito(segs, semiAsfalto, semiAcot, enSuLugar = false) {
   const ult = segs[segs.length - 1], total = ult.s0 + ult.len;
   const giroTotal = segs.reduce((a, g) => a + g.k * g.len, 0);
   const N = Math.round(total / PASO), paso = total / N, largo = total;
@@ -324,7 +334,8 @@ function crearGeoCircuito(segs, semiAsfalto, semiAcot) {
     const p = evalSegs(segs, sp);
     X[i] = p.x; Z[i] = p.z; T[i] = p.T + extra;
   }
-  const ox = X[0], oz = Z[0];
+  // la salida va en el origen; la regata se queda donde está su polígono (en mar abierto, lejos de las islas)
+  const ox = enSuLugar ? 0 : X[0], oz = enSuLugar ? 0 : Z[0];
   for (let i = 0; i <= N; i++) { X[i] -= ox; Z[i] -= oz; }
   const T0 = T[0];
   if (Math.abs(T0) > 1e-9) for (let i = 0; i <= N; i++) T[i] -= T0; // la recta principal mira al norte
@@ -511,6 +522,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
   const def = DEFS[id] || DEFS['arrancon-402'];
   const info = PISTAS.find((p) => p.id === def.id);
   const sem = ((Math.floor(num(semilla, 1)) >>> 0) ^ hashTexto(def.id)) >>> 0 || 1;
+  if (def.agua) return crearRegata(def, info, sem, semilla);
   const arr = def.clase === 'arrancon';
 
   // ---------------------------------------------------------------------------------- geometría
@@ -871,6 +883,82 @@ export function crearPista(id, { semilla = 1 } = {}) {
     largo: arr ? def.largo : largo, ancho: def.ancho, paso: geo.paso,
     trazo: geo.trazo, puntoEn, proyectar: geo.proyectar, curvaturaEn: geo.curvaturaEn, superficie: geo.superficie,
     limites, salida, parrilla, meta, controles, arbol, cajas: cajasOk, curvas: geo.curvas,
+    topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [], limite: null,
+    mallas,
+  };
+}
+
+// ------------------------------------------------------------------------------------------------ la regata (carrera en el mar)
+/**
+ * Regata de la Bahía: el mismo contrato de pista, pero en el mar de crearMar (lancha o moto acuática). El trazo es un circuito
+ * cerrado de 24 m de ancho marcado con dos filas de boyas; no hay asfalto: `superficie` y `ola` son las del mar, y fuera de las
+ * boyas se puede navegar (solo se pierde tiempo). Salida, meta y árbol de luces van en un pórtico que flota sobre dos pontones.
+ */
+function crearRegata(def, info, sem, semilla) {
+  const mar = crearMar({ semilla: num(semilla, 1) });
+  const segs = segsDePoligono(def.verts, def.radios);
+  const geo = crearGeoCircuito(segs, def.ancho / 2, def.acot, true);
+  const { largo, puntoEn, lateral } = geo;
+  const HALF = def.ancho / 2, dentro = geo.giroTotal > 0 ? -1 : 1;
+  const slot = (s, lado) => { const p = lateral(s, lado); return { x: p.x, z: p.z, rumbo: p.rumbo }; };
+  // las lanchas son largas (6,2 m): las filas de la parrilla van cada 12 m y bien separadas a los lados
+  const parrilla = [slot(-8, -4.5), slot(-8, 4.5), slot(-20, -dentro * 4.5)];
+  const salida = slot(-20, dentro * 4.5);
+  const meta = { s: 0 };
+  const controles = [1, 2, 3, 4, 5].map((k) => (largo * k) / 6).concat([largo - 30]);
+  const p0 = puntoEn(0), GX = p0.x, GZ = p0.z, PORT = HALF + 2.5; // la recta de salida va exacta al norte (rumbo 0)
+  const luces = [];
+  for (const lado of [-1, 1]) for (let n = 1; n <= 4; n++) luces.push({ x: GX + lado * (4.3 - 0.8 * n), y: 6.1, z: GZ + 1.0, color: n <= 3 ? 'amarillo' : 'verde', n, lado });
+  const arbol = { x: GX, z: GZ, rumbo: PI, luces };
+  const cajas = mar.cajas.slice();
+
+  const construirDetalles = () => {
+    const D = new Cons(), rng = crearRng(sem ^ 0x51ed27);
+    const boyaN = proto(unir([esfera(0.55, 6, 8, C.naranja), cilindro(0.1, 0.1, 0.5, 6, C.blanco)].map((m, i) => (i ? transformar(m, m4.componer({ t: [0, 0.5, 0] })) : m))));
+    const boyaB = proto(unir([esfera(0.55, 6, 8, C.blanco), cilindro(0.1, 0.1, 0.5, 6, C.naranja)].map((m, i) => (i ? transformar(m, m4.componer({ t: [0, 0.5, 0] })) : m))));
+    const boyaGrande = proto(unir([cilindro(1.0, 1.2, 2.6, 10, C.amarillo), transformar(cilindro(0.15, 0.15, 1.4, 6, C.negro), m4.componer({ t: [0, 2.6, 0] })), transformar(esfera(0.35, 6, 8, C.rojo), m4.componer({ t: [0, 4.1, 0] }))]));
+    // dos filas de boyas que marcan el canal (cada 12 m, alternando colores); cerca del pórtico no van para que no estorben
+    let k = 0;
+    for (let s = 6; s < largo - 6; s += 12, k++) {
+      if (s < 14 || s > largo - 14) continue;
+      for (const sg of [-1, 1]) { const p = lateral(s, sg * (HALF + 1)); D.inst(k % 2 ? boyaB : boyaN, p.x, -0.15, p.z, 0, 1, 1, 1); }
+    }
+    // boya grande amarilla por fuera de cada vuelta: avisa que viene la curva
+    for (const a of geo.curvas) {
+      if (a.angulo < 0.3) continue;
+      const p = lateral((a.s0 + a.s1) / 2, a.giro * (HALF + 5));
+      D.inst(boyaGrande, p.x, -0.6, p.z, rng() * TAU, 1, 1, 1);
+      cajas.push({ x0: p.x - 1.2, z0: p.z - 1.2, x1: p.x + 1.2, z1: p.z + 1.2 });
+      // flecha que dice hacia dónde gira, 40 m antes, del lado de afuera
+      const q = lateral(mod(a.s0 - 40, largo), a.giro * (HALF + 4)), r = q.rumbo, f = [-Math.sin(r), -Math.cos(r)];
+      D.caja(q.x - 1.4, -0.4, q.z - 1.4, q.x + 1.4, 0.5, q.z + 1.4, C.blanco); // pontón de la señal
+      placa(D, q.x, q.z, -f[0], -f[1], 1.0, 2.4, 1.6, C.amarillo, C.negro, dibujaFlecha(-a.giro, C.negro));
+    }
+    // pórtico de salida y meta sobre dos pontones (la recta va al norte: marco alineado a los ejes)
+    const FP = crearMarco(GX, GZ, [0, -1], [1, 0]);
+    for (const sg of [-1, 1]) {
+      cajaO(D, FP, -2.2, -0.6, sg * PORT - 1.4, 2.2, 0.55, sg * PORT + 1.4, C.blanco, C.rojo);          // pontón
+      cajaO(D, FP, -0.4, 0.55, sg * PORT - 0.4, 0.4, 7.6, sg * PORT + 0.4, C.negro);                    // columna
+      cajas.push({ x0: GX + sg * PORT - 1.4, z0: GZ - 2.2, x1: GX + sg * PORT + 1.4, z1: GZ + 2.2 });
+    }
+    viga(D, FP, PORT + 0.4, 6.6, 7.6);
+    for (const sg of [-1, 1]) cajaO(D, FP, -0.5, 5.6, sg * 4.4, 0.9, 6.6, sg * 0.9, C.negro);
+    for (const l of luces) D.caja(l.x - 0.3, l.y - 0.3, GZ + 0.9, l.x + 0.3, l.y + 0.3, l.z, C.hule);
+    // la raya de meta: una fila de boyitas a cuadros entre los pontones (flotan, no chocan)
+    for (let b = -HALF + 0.6, i = 0; b <= HALF - 0.6; b += 1.2, i++) D.caja(GX + b - 0.5, -0.1, GZ - 0.5, GX + b + 0.5, 0.18, GZ + 0.5, i % 2 ? C.negro : C.blanco);
+    // banderas y papel picado sobre los pontones de la salida
+    for (const sg of [-1, 1]) for (const dz of [-1.6, 1.6]) bandera(D, GX + sg * (PORT + 1.0), GZ + dz, rng);
+    papelPicado(D, GX - PORT - 1.1, GZ - 30, GX + PORT + 1.1, GZ - 30, 7.0, rng);
+    for (const sg of [-1, 1]) D.caja(GX + sg * (PORT + 1.1) - 0.8, -0.5, GZ - 30.8, GX + sg * (PORT + 1.1) + 0.8, 0.3, GZ - 29.2, C.blanco);
+    return D.malla();
+  };
+
+  const mallas = { suelo: mar.mallas.suelo, mar: mar.mallas.mar, detalles: unir([mar.mallas.detalles, construirDetalles()]) };
+  return {
+    tipo: 'mar', agua: true, id: def.id, nombre: info.nombre, descripcion: info.descripcion, clase: 'circuito', cerrada: true, semilla: sem,
+    vueltas: def.vueltas, rivales: def.rivales, largo, ancho: def.ancho, paso: geo.paso,
+    trazo: geo.trazo, puntoEn, proyectar: geo.proyectar, curvaturaEn: geo.curvaturaEn, superficie: mar.superficie, ola: mar.ola,
+    limites: mar.limites, salida, parrilla, meta, controles, arbol, cajas, curvas: geo.curvas,
     topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [], limite: null,
     mallas,
   };

@@ -8,6 +8,7 @@ const IDS = ['arrancon-201', 'arrancon-402', 'ovalo', 'curvas', 'calle'];
 const TABLA = {
   'arrancon-201': { clase: 'arrancon', vueltas: 1, rivales: 1 }, 'arrancon-402': { clase: 'arrancon', vueltas: 1, rivales: 1 },
   ovalo: { clase: 'circuito', vueltas: 3, rivales: 3 }, curvas: { clase: 'circuito', vueltas: 2, rivales: 3 }, calle: { clase: 'circuito', vueltas: 2, rivales: 3 },
+  regata: { clase: 'circuito', vueltas: 2, rivales: 3 }, // la del mar: sus pruebas van en manejo-regata.test.mjs
 };
 const POR = Object.fromEntries(IDS.map((id) => [id, crearPista(id)]));
 const CIRCUITOS = IDS.filter((id) => TABLA[id].clase === 'circuito');
@@ -23,8 +24,8 @@ const rango = (P) => (P.clase === 'arrancon' ? [-60, P.largo + 300] : [0, P.larg
 const ladoAsfalto = (P) => P.ancho / 2;
 
 // ------------------------------------------------------------------------------------------------ catálogo y forma
-test('pista: catálogo exacto de 5 pistas con nombres bilingües', () => {
-  assert.deepEqual(PISTAS.map((p) => p.id), IDS);
+test('pista: catálogo exacto de 6 pistas (5 en tierra y la regata) con nombres bilingües', () => {
+  assert.deepEqual(PISTAS.map((p) => p.id), [...IDS, 'regata']);
   for (const p of PISTAS) {
     assert.equal(p.clase, TABLA[p.id].clase);
     for (const k of ['nombre', 'descripcion']) assert.ok(p[k].es.length > 3 && p[k].en.length > 3, `${p.id} ${k} es/en`);

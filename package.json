@@ -19,6 +19,7 @@
     "qa:manejo-carretera": "node scripts/qa-manejo-carretera.mjs",
     "qa:manejo-carreras": "node scripts/qa-manejo-carreras.mjs",
     "qa:manejo-en-linea": "node scripts/qa-manejo-en-linea.mjs",
+    "qa:manejo-carreras-vivo": "node scripts/qa-manejo-carreras-vivo.mjs",
     "qa:manejo-mar": "node scripts/qa-manejo-mar.mjs",
     "qa:manejo-lugares": "node scripts/qa-manejo-lugares.mjs",
     "qa:rutas": "node scripts/qa-rutas.mjs",

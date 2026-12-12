@@ -5,6 +5,10 @@
 // Todo se borra cuando se va la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada aunque siga gente.
 // Salas abiertas (SPEC-manejo-mar-en-vivo §5, aprobado por el dueño en dic 2026): las mismas reglas y los mismos datos; la sala nace
 // sola cuando llega la primera persona a un lugar (ciudad, paseo, viaje o mar) y la Function reparte a la gente con `/cupo`.
+// Carreras abiertas (SPEC-manejo-lugares §7, aprobado por el dueño en dic 2026): cada pista tiene UNA sala abierta (`pub:pista:{id}`).
+// Cada quien entra a «correr» (se anota en la fila) o a «ver». Nadie es anfitrión: con alguien anotado empieza una cuenta de 20 s y,
+// si se llena la parrilla, sale enseguida. Quien acaba de correr pasa al final de la fila. Mismos datos que las demás salas, más el
+// papel (corre o ve) y el tiempo de la carrera, que se olvidan al borrarse la sala.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -12,6 +16,13 @@ export const VIDA_MAX_MS = 2 * 3600 * 1000;         // límite duro de una sala
 export const ESPERA_HOLA_MS = 10 * 1000;            // quien no saluda con «hola» se cierra
 export const CUENTA_MS = 5000;                      // de «empezar» a la salida
 export const CARRERA_MAX_MS = 15 * 60 * 1000;
+export const ESPECTADORES = 8;                      // carreras abiertas: además de la parrilla, hasta 8 personas viendo
+export const LLAMADO_MS = 20 * 1000;                // cuenta antes de salir si la parrilla no está llena
+export const DESCANSO_MS = 8 * 1000;                // al terminar una vuelta, tiempo para ver los resultados antes de la siguiente
+export const CARRERA_PUB_MS = 6 * 60 * 1000;        // una vuelta abierta se da por terminada a los 6 min de la salida
+export const HOLGURA_META_S = 2;                    // el tiempo de llegada puede ser hasta 2 s menor que el reloj de la sala (lo que tarda la red) y nunca más de 1 s mayor
+export const GRACIA_META_MS = 60 * 1000;                // carrera abierta: 60 s después del primero en llegar se cierra (nadie la atora)                    // el tiempo que manda quien llega debe cuadrar con el reloj de la sala
+const ROL_CADA_MS = 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
 const PI = Math.PI;
@@ -23,6 +34,12 @@ const bytes = (s) => new TextEncoder().encode(s).length;
 const enviar = (ws, obj) => { try { ws.send(JSON.stringify(obj)); } catch { /* conexión ya cerrada */ } };
 const cerrar = (ws, codigo, razon = '') => { try { ws.close(codigo, razon); } catch { /* ya estaba cerrada */ } };
 const adjunto = (ws) => { try { return ws.deserializeAttachment() || {}; } catch { return {}; } };
+/** Hora (del servidor) en que llegó el primero de la vuelta, o null si nadie ha llegado. */
+const primeraMeta = (cfg) => (Array.isArray(cfg.metas) && cfg.metas.length && cfg.salida != null ? cfg.salida + Math.min(...cfg.metas.map((m) => m.tiempo)) * 1000 : null);
+const esCarreraPub = (cfg) => !!(cfg && cfg.publica && cfg.carrera);
+/** Cuántas conexiones caben: la parrilla y, en las carreras abiertas, también quienes ven. */
+export const capacidad = (cfg) => (cfg ? cfg.cupo + (esCarreraPub(cfg) ? ESPECTADORES : 0) : 0);
+const corriendo = (cfg) => esCarreraPub(cfg) && cfg.salida != null && cfg.cerro !== cfg.ronda;
 
 export class Sala {
   constructor(ctx, env) {
@@ -61,14 +78,21 @@ export class Sala {
   /** Para repartir a la gente en las salas abiertas: si existe, cuántas conexiones tiene y cuántas caben. No dice quién está. */
   async cuantos() {
     const cfg = await this.leerCfg();
-    return new Response(JSON.stringify({ existe: !!cfg, n: this.ctx.getWebSockets().length, cupo: cfg ? cfg.cupo : 0 }), { headers: { 'Content-Type': 'application/json' } });
+    const r = { existe: !!cfg, n: this.ctx.getWebSockets().length, cupo: capacidad(cfg) };
+    if (esCarreraPub(cfg)) { // solo cuántos corren y cuántos ven (para el tablero «Carreras en vivo»): nunca quiénes
+      const j = this.jugadores();
+      r.carrera = { parrilla: cfg.cupo, corren: j.filter(({ a }) => a.rol === 'corre').length, ven: j.filter(({ a }) => a.rol !== 'corre').length, corriendo: corriendo(cfg) };
+    }
+    return new Response(JSON.stringify(r), { headers: { 'Content-Type': 'application/json' } });
   }
 
   /** Sala abierta (SPEC-manejo-mar-en-vivo §5): no la crea nadie con código; nace cuando llega la primera persona a ese lugar. */
   async abrirPublica(url, ahora) {
-    const lugar = url.searchParams.get('lugar') || '', cupo = Number(url.searchParams.get('cupo'));
-    if (!lugar || lugar.length > 120 || lugar.startsWith('pista:') || !Number.isInteger(cupo) || cupo < 2 || cupo > 8) return null;
+    const lugar = url.searchParams.get('lugar') || '', cupo = Number(url.searchParams.get('cupo')), carrera = url.searchParams.get('carrera') === '1';
+    // las pistas solo como carrera abierta, y la carrera abierta solo en pistas
+    if (!lugar || lugar.length > 120 || lugar.startsWith('pista:') !== carrera || !Number.isInteger(cupo) || cupo < 2 || cupo > 8) return null;
     const cfg = { lugar, cupo, creada: ahora, salida: null, metas: [], ronda: 0, publica: true };
+    if (carrera) Object.assign(cfg, { carrera: true, corredores: [], llamado: null, libre: 0, cerro: 0 });
     await this.guardarCfg(cfg);
     return cfg;
   }
@@ -79,21 +103,23 @@ export class Sala {
     let cfg = await this.leerCfg();
     if (!cfg && url.searchParams.get('pub') === '1') cfg = await this.abrirPublica(url, ahora);
     if (!cfg) return new Response('', { status: 404 });
-    const llena = this.ctx.getWebSockets().length >= cfg.cupo;
+    const llena = this.ctx.getWebSockets().length >= capacidad(cfg);
     const [cliente, servidor] = this.plataforma.par();
     this.ctx.acceptWebSocket(servidor);
     if (llena) { enviar(servidor, { t: 'error', e: 'llena' }); cerrar(servidor, 4001, 'llena'); }
     else {
       servidor.serializeAttachment({ n: null, t0: ahora, malos: 0 });
-      // hay gente: la alarma vigila a quien no salude y, después, el límite de 2 h
-      await this.ctx.storage.setAlarm(Math.min(cfg.creada + VIDA_MAX_MS, ahora + ESPERA_HOLA_MS));
+      // hay gente: la alarma vigila a quien no salude y, después, el límite de 2 h (en las carreras abiertas, también la cuenta y la vuelta)
+      if (esCarreraPub(cfg)) await this.programar(cfg, ahora);
+      else await this.ctx.storage.setAlarm(Math.min(cfg.creada + VIDA_MAX_MS, ahora + ESPERA_HOLA_MS));
     }
     return this.plataforma.respuesta101(cliente);
   }
 
   // ------------------------------------------------------------------ ayudas
-  conectados(excepto = null) { return this.ctx.getWebSockets().filter((w) => w !== excepto); }
-  jugadores(excepto = null) {
+  // `saliendo`: el socket que se está cerrando (en Cloudflare puede seguir en getWebSockets() mientras se atiende su cierre)
+  conectados(excepto = this.saliendo || null) { return this.ctx.getWebSockets().filter((w) => w !== excepto); }
+  jugadores(excepto = this.saliendo || null) {
     return this.conectados(excepto).map((w) => ({ w, a: adjunto(w) })).filter(({ a }) => a.n != null).sort((x, y) => x.a.n - y.a.n);
   }
   anfitrionDe(excepto = null) { const j = this.jugadores(excepto); return j.length ? j[0].a.n : null; }
@@ -101,10 +127,68 @@ export class Sala {
   listaMetas(cfg) { return [...cfg.metas].sort((a, b) => a.tiempo - b.tiempo || a.n - b.n); }
   // Carrera en curso: desde que se da «empezar» hasta que todos los conectados mandan meta, o 15 min después de la salida.
   enCurso(cfg, ahora) {
+    if (esCarreraPub(cfg)) return this.enCursoPub(cfg, ahora);
     if (cfg.salida == null || ahora >= cfg.salida + CARRERA_MAX_MS) return false;
     const con = this.jugadores().map(({ a }) => a.n);
     return !con.every((n) => cfg.metas.some((m) => m.n === n));
   }
+  // Carrera abierta: sigue mientras alguno de quienes salieron (y siguen conectados) no ha llegado, hasta 6 min.
+  enCursoPub(cfg, ahora) {
+    if (cfg.salida == null || ahora >= cfg.salida + CARRERA_PUB_MS) return false;
+    const primera = primeraMeta(cfg);
+    if (primera != null && ahora >= primera + GRACIA_META_MS) return false;  // quien no llega en 60 s tras el primero no detiene a los demás
+    const con = new Set(this.jugadores().map(({ a }) => a.n));
+    return (cfg.corredores || []).some((n) => con.has(n) && !cfg.metas.some((m) => m.n === n));
+  }
+  /** La fila para correr: quienes están anotados, en el orden en que se anotaron. */
+  fila() {
+    return this.jugadores().filter(({ a }) => a.rol === 'corre').sort((x, y) => (x.a.anotado ?? 0) - (y.a.anotado ?? 0) || x.a.n - y.a.n).map(({ a }) => a.n);
+  }
+  /** Una sola alarma para todo: quien no saluda, la cuenta de salida, el fin de la vuelta, el descanso y el límite de 2 h. */
+  async programar(cfg, ahora) {
+    const tiempos = [cfg.creada + VIDA_MAX_MS];
+    for (const w of this.conectados()) { const a = adjunto(w); if (a.n == null) tiempos.push((a.t0 ?? ahora) + ESPERA_HOLA_MS + 1); }
+    if (esCarreraPub(cfg)) {
+      if (cfg.llamado != null) tiempos.push(cfg.llamado);
+      if (corriendo(cfg)) { tiempos.push(cfg.salida + CARRERA_PUB_MS); const p = primeraMeta(cfg); if (p != null) tiempos.push(p + GRACIA_META_MS); }
+      if (cfg.libre > ahora) tiempos.push(cfg.libre);
+    }
+    await this.ctx.storage.setAlarm(Math.max(Math.min(...tiempos), ahora + 250));   // nunca en el pasado
+  }
+  /**
+   * Carrera abierta: cierra la vuelta que terminó, lleva la cuenta de salida y arranca la siguiente. Sin anfitrión: lo decide la sala.
+   * Avisa a todos cómo va la fila (`fila`) y deja la alarma lista para lo que sigue.
+   */
+  async revisarArranque(cfg, ahora) {
+    if (!esCarreraPub(cfg)) return;
+    let guardar = false;
+    if (corriendo(cfg) && !this.enCursoPub(cfg, ahora)) {          // terminó la vuelta: quienes corrieron pasan al final de la fila
+      cfg.cerro = cfg.ronda; cfg.libre = ahora + DESCANSO_MS; guardar = true;
+      let k = 0;
+      for (const { w, a } of this.jugadores()) {
+        if (cfg.corredores.includes(a.n) && a.rol === 'corre') a.anotado = ahora + (k++);
+        a.va = false; w.serializeAttachment(a);                       // ya nadie corre: nadie manda posiciones hasta la siguiente
+      }
+    }
+    if (!corriendo(cfg)) {
+      const fila = this.fila();
+      if (!fila.length) { if (cfg.llamado != null) { cfg.llamado = null; guardar = true; } }
+      else {
+        const base = Math.max(ahora, cfg.libre || 0), lleno = fila.length >= cfg.cupo;
+        const en = lleno ? Math.min(base, cfg.llamado ?? Infinity) : cfg.llamado ?? Math.max(ahora + LLAMADO_MS, base);
+        if (en <= ahora) {                                           // ¡a correr! la parrilla son los primeros de la fila
+          cfg.corredores = fila.slice(0, cfg.cupo); cfg.salida = ahora + CUENTA_MS; cfg.metas = []; cfg.ronda++; cfg.llamado = null;
+          for (const { w, a } of this.jugadores()) { a.va = cfg.corredores.includes(a.n); w.serializeAttachment(a); } // solo ellos mandan posición
+          await this.guardarCfg(cfg); guardar = false;
+          this.difundir({ t: 'salida', en: cfg.salida, ahora, ronda: cfg.ronda, corredores: cfg.corredores });
+        } else if (en !== cfg.llamado) { cfg.llamado = en; guardar = true; }
+      }
+    }
+    if (guardar) await this.guardarCfg(cfg);
+    this.difundir({ t: 'fila', fila: this.fila(), llamado: cfg.llamado, ronda: cfg.ronda, corredores: cfg.corredores, corriendo: corriendo(cfg) });
+    await this.programar(cfg, ahora);
+  }
+
   // Cierra a quien no mandó «hola» a tiempo.
   revisarSinHola(ahora) {
     for (const w of this.conectados()) { const a = adjunto(w); if (a.n == null && ahora - (a.t0 ?? ahora) > ESPERA_HOLA_MS) cerrar(w, 1008, 'sin-hola'); }
@@ -134,6 +218,7 @@ export class Sala {
         return this.difundir({ t: 'gesto', n: a.n, g: d.g }, ws);
       }
       case 'veh': { a.veh = veh(d.veh); ws.serializeAttachment(a); return this.difundir({ t: 'veh', n: a.n, veh: a.veh }, ws); }
+      case 'rol': return this.rol(ws, a, d, cfg, ahora, malo);
       case 'empezar': return this.empezar(ws, a, cfg, ahora);
       case 'meta': return this.meta(ws, a, d, cfg, ahora, malo);
       default: return malo();
@@ -147,14 +232,19 @@ export class Sala {
     const otros = this.jugadores(ws);
     if (otros.some(({ a: o }) => o.apodo.toLowerCase() === apodo.toLowerCase())) return enviar(ws, { t: 'error', e: 'apodo-repetido' });
     let n = 1; while (otros.some(({ a: o }) => o.n === n)) n++;          // el número libre más bajo
-    if (n > cfg.cupo) { enviar(ws, { t: 'error', e: 'llena' }); return cerrar(ws, 4001, 'llena'); }
-    const antes = this.anfitrionDe(ws);
-    Object.assign(a, { n, apodo, veh: veh(d.veh) }); ws.serializeAttachment(a);
-    const jugadores = this.jugadores().map(({ a: j }) => ({ n: j.n, apodo: j.apodo, veh: j.veh }));
+    if (n > capacidad(cfg)) { enviar(ws, { t: 'error', e: 'llena' }); return cerrar(ws, 4001, 'llena'); }
+    const antes = this.anfitrionDe(ws), pub = esCarreraPub(cfg);
+    Object.assign(a, { n, apodo, veh: veh(d.veh) });
+    if (pub) { a.rol = d.rol === 'corre' ? 'corre' : 've'; a.anotado = a.rol === 'corre' ? ahora : null; }
+    ws.serializeAttachment(a);
+    const jugadores = this.jugadores().map(({ a: j }) => (pub ? { n: j.n, apodo: j.apodo, veh: j.veh, rol: j.rol } : { n: j.n, apodo: j.apodo, veh: j.veh }));
     const anfitrion = this.anfitrionDe();
-    enviar(ws, { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica });
-    this.difundir({ t: 'entra', n, apodo, veh: a.veh }, ws);
+    const b = { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica };
+    if (pub) b.carrera = { rol: a.rol, fila: this.fila(), llamado: cfg.llamado, corredores: cfg.corredores, corriendo: corriendo(cfg) };
+    enviar(ws, b);
+    this.difundir(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, ws);
     if (anfitrion !== antes) this.difundir({ t: 'anfitrion', n: anfitrion }, ws);
+    if (pub) return this.revisarArranque(cfg, ahora);
     // ya saludaron todos: la alarma vuelve al límite de 2 h desde que se creó la sala
     if (this.conectados().every((w) => adjunto(w).n != null)) await this.ctx.storage.setAlarm(cfg.creada + VIDA_MAX_MS);
   }
@@ -165,6 +255,7 @@ export class Sala {
     if (Math.abs(d.x) > 100000 || Math.abs(d.z) > 100000 || Math.abs(d.y) > 1000 || Math.abs(d.v) > 200 || Math.abs(d.r) > 10000) return malo();
     if (Math.abs(d.i) > PI || Math.abs(d.c) > PI || Math.abs(d.g) > PI) return malo();
     if (d.p !== undefined && (d.p < 0 || d.p > 100000)) return malo();
+    if (a.rol && a.va !== true) return;                      // carrera abierta: solo quien salió en esta vuelta tiene carro en la pista
     // máximo 20 por segundo por conexión (ventana de 1 s guardada en el adjunto, no en la base)
     if (a.vs == null || ahora - a.vs >= 1000) { a.vs = ahora; a.vc = 0; }
     if (a.vc >= MAX_POS_POR_SEG) return;
@@ -175,6 +266,7 @@ export class Sala {
   }
 
   async empezar(ws, a, cfg, ahora) {
+    if (esCarreraPub(cfg)) return;                           // en las carreras abiertas nadie es anfitrión: sale sola
     if (a.n !== this.anfitrionDe()) return enviar(ws, { t: 'error', e: 'no-eres-anfitrion' });
     if (!cfg.lugar.startsWith('pista:')) return;
     if (this.enCurso(cfg, ahora)) return enviar(ws, { t: 'error', e: 'carrera-en-curso' });
@@ -186,15 +278,41 @@ export class Sala {
   async meta(ws, a, d, cfg, ahora, malo) {
     if (!fin(d.tiempo) || d.tiempo < 1 || d.tiempo > 3600) return malo();
     if (!this.enCurso(cfg, ahora) || cfg.metas.some((m) => m.n === a.n)) return;
+    if (esCarreraPub(cfg)) {
+      // con desconocidos: solo llega quien salió en esta vuelta y su tiempo tiene que cuadrar con el reloj de la sala
+      if (!cfg.corredores.includes(a.n)) return;
+      // nunca antes de la verde ni más de 1 s por encima del reloj (la red solo puede hacer que llegue tarde, no antes)
+      const reloj = (ahora - cfg.salida) / 1000;
+      if (reloj <= 0 || d.tiempo > reloj + 1 || d.tiempo < reloj - HOLGURA_META_S) return malo();
+    }
     cfg.metas.push({ n: a.n, apodo: a.apodo, tiempo: red(d.tiempo, 3) });
     await this.guardarCfg(cfg);
     this.difundir({ t: 'metas', ronda: cfg.ronda, lista: this.listaMetas(cfg) });
+    if (esCarreraPub(cfg)) await this.revisarArranque(cfg, ahora);
+  }
+
+  /** Carrera abierta: anotarse para correr («corre») o solo ver («ve»). Una vez por segundo como máximo. */
+  async rol(ws, a, d, cfg, ahora, malo) {
+    if (!esCarreraPub(cfg) || (d.rol !== 'corre' && d.rol !== 've')) return malo();
+    if (a.lr != null && ahora - a.lr < ROL_CADA_MS) return;
+    a.lr = ahora;
+    if (a.rol === d.rol) { ws.serializeAttachment(a); return; }
+    a.rol = d.rol; a.anotado = d.rol === 'corre' ? ahora : null;
+    if (d.rol === 've') a.va = false;
+    ws.serializeAttachment(a);
+    if (d.rol === 've' && corriendo(cfg) && cfg.corredores.includes(a.n)) { cfg.corredores = cfg.corredores.filter((n) => n !== a.n); await this.guardarCfg(cfg); }
+    this.difundir({ t: 'rol', n: a.n, rol: a.rol });
+    return this.revisarArranque(cfg, ahora);
   }
 
   // ------------------------------------------------------------------ cierre
   async webSocketClose(ws, codigo) { await this.salio(ws, codigo); }
   async webSocketError(ws) { await this.salio(ws, 1011); }
   async salio(ws, codigo) {
+    this.saliendo = ws;
+    try { await this.salioDe(ws, codigo); } finally { this.saliendo = null; }
+  }
+  async salioDe(ws, codigo) {
     const ok = Number.isInteger(codigo) && codigo >= 1000 && codigo <= 4999 && ![1004, 1005, 1006, 1015].includes(codigo);
     cerrar(ws, ok ? codigo : 1000);
     const a = adjunto(ws), quedan = this.conectados(ws);
@@ -203,6 +321,12 @@ export class Sala {
       const despues = this.anfitrionDe(ws), antes = despues == null ? a.n : Math.min(a.n, despues);   // el que se va cuenta como conectado
       this.difundir({ t: 'sale', n: a.n }, ws);
       if (despues !== antes) this.difundir({ t: 'anfitrion', n: despues }, ws);
+      const cfg = await this.leerCfg();
+      if (esCarreraPub(cfg)) {
+        // quien se va deja la vuelta (así nadie que llegue después con su número hereda su lugar)
+        if (cfg.corredores.includes(a.n)) { cfg.corredores = cfg.corredores.filter((n) => n !== a.n); await this.guardarCfg(cfg); }
+        await this.revisarArranque(cfg, this.reloj());
+      }
     }
   }
 
@@ -214,6 +338,7 @@ export class Sala {
     if (ahora >= limite) { for (const w of todos) cerrar(w, 4002, 'sala-vencida'); await this.borrarTodo(); return; }
     if (!todos.length) { await this.borrarTodo(); return; }                  // nadie entró (o ya nadie queda)
     this.revisarSinHola(ahora);
+    if (esCarreraPub(cfg)) return this.revisarArranque(cfg, ahora);   // la cuenta, la vuelta y el descanso
     const pendientes = this.conectados().map((w) => adjunto(w)).filter((a) => a.n == null);
     const siguiente = pendientes.length ? Math.min(limite, Math.min(...pendientes.map((a) => (a.t0 ?? ahora) + ESPERA_HOLA_MS + 1))) : limite;
     await this.ctx.storage.setAlarm(Math.max(siguiente, ahora + 1000));   // nunca en el pasado

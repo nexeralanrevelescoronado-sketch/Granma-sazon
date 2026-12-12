@@ -3,6 +3,10 @@
 //   GET  /api/manejo/sala/{CODIGO}  (Upgrade: websocket)     → se conecta a la sala (Durable Object «Sala», Worker granma-salas)
 //   GET  /api/manejo/publica/{lugar} (Upgrade: websocket)    → sala abierta del lugar (SPEC-manejo-mar-en-vivo §5): `ciudad`, `mar`,
 //        `paseo/{id}` o `viaje/{o}/{d}`. Se prueba `pub:{lugar}:1`, `:2`… y se entra a la primera donde quepa alguien más.
+//   GET  /api/manejo/carrera/{pista} (Upgrade: websocket)   → carrera abierta de esa pista (SPEC-manejo-lugares §7): una sola sala
+//        `pub:pista:{id}` con la parrilla (2 o 4) y hasta 8 personas viendo.
+//   POST /api/manejo/carreras                                → tablero «Carreras en vivo»: por pista, cuántos corren y cuántos ven
+//        (solo números: nunca apodos). Es POST para que el navegador mande el origen y se revise igual que lo demás.
 // Privacidad (aprobado por el dueño, dic 2026): solo el apodo, la sala y la posición mientras se juega. Aquí no se guarda nada:
 // esta función solo reparte; la sala se borra cuando se va la última persona (ver servidor/salas/sala.js).
 import { PISTAS } from '../../../js/manejo/pista.js';
@@ -35,6 +39,9 @@ export function lugarPublico(partes) {
   if (a === 'viaje' && id(b) && id(c) && b !== c && d === undefined) return `viaje:${b}:${c}`;
   return null;
 }
+
+/** Pista de una carrera abierta a partir de su id, o null. */
+export const pistaAbierta = (id) => (typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id) ? PISTAS.find((p) => p.id === id) || null : null);
 
 async function leer(req) { try { const t = await req.text(); if (t.length > 1024) return null; return JSON.parse(t); } catch { return null; } }
 const sala = (env, codigo) => env.SALAS.get(env.SALAS.idFromName(codigo));
@@ -77,7 +84,38 @@ export async function atender(request, env) {
     }
     return json({ ok: false, error: 'llena' }, 503);
   }
+  const cr = /^\/api\/manejo\/carrera\/([^/]+)$/.exec(ruta);
+  if (cr && m === 'GET') {
+    let id = ''; try { id = decodeURIComponent(cr[1]); } catch { id = ''; }
+    const pista = pistaAbierta(id); if (!pista) return json({ ok: false, error: 'lugar' }, 400);
+    if ((request.headers.get('Upgrade') || '').toLowerCase() !== 'websocket') return json({ ok: false, error: 'websocket' }, 426);
+    const lugar = `pista:${pista.id}`;
+    return sala(env, `pub:${lugar}`).fetch(new Request(`https://sala/entrar?pub=1&carrera=1&lugar=${encodeURIComponent(lugar)}&cupo=${cupoDe(lugar)}`, request));
+  }
+  if (ruta === '/api/manejo/carreras') {
+    if (m !== 'POST') return json({ ok: false, error: 'no-existe' }, 404);
+    // se recuerda 5 s en este isolate: muchas personas viendo el tablero no despiertan las salas a cada rato
+    const ahora = Date.now();
+    if (tablero.pistas && ahora - tablero.t < TABLERO_MS) return json({ ok: true, pistas: tablero.pistas });
+    const pistas = await Promise.all(PISTAS.map(async (p) => {
+      const base = { id: p.id, parrilla: cupoDe(`pista:${p.id}`), corren: 0, ven: 0, corriendo: false };
+      try {
+        const r = await sala(env, `pub:pista:${p.id}`).fetch('https://sala/cupo');
+        const c = r.status === 200 ? await r.json() : null, k = c && c.existe && c.carrera;
+        if (!k) return base;
+        const n = (x) => (Number.isInteger(x) && x >= 0 && x <= 99 ? x : 0);
+        return { ...base, corren: n(k.corren), ven: n(k.ven), corriendo: k.corriendo === true };
+      } catch { return base; }
+    }));
+    tablero.t = ahora; tablero.pistas = pistas;
+    return json({ ok: true, pistas });
+  }
   return json({ ok: false, error: 'no-existe' }, 404);
 }
+
+const TABLERO_MS = 5000;
+const tablero = { t: 0, pistas: null };
+/** Para las pruebas: que el siguiente tablero pregunte a las salas. */
+export function olvidarTablero() { tablero.t = 0; tablero.pistas = null; }
 
 export const onRequest = ({ request, env }) => atender(request, env);

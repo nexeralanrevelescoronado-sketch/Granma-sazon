@@ -819,3 +819,13 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 («Personas del malecón»).
 - Por cortesía, quien ya esperó pasa primero: nadie se queda atorado frente a la cebra.
 - Son de adorno y de cada teléfono: no viajan por internet ni se guardan. Las personas de la ciudad no cambian.
 
+## Manejar, parte J: carreras en vivo (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §7.
+
+- Cada pista tiene su carrera en vivo: se entra a **correr** (te anotas en la fila) o a **solo ver**, con un apodo al azar.
+- Sale sola a los 20 s o en cuanto se llena la parrilla; los demás esperan la siguiente. Si nadie más llega, corres contra los rivales de la app.
+- Quien mira ve la carrera detrás de quien va adelante y puede cambiar a otra persona. Al terminar, todos ven las llegadas.
+- Tablero «Carreras en vivo» arriba de la tarjeta de Carreras, con cuántos corren y miran en cada pista.
+- El aviso de privacidad sube a la versión `2026-12-12.2`: ahora también viaja si corres o miras y tu tiempo de carrera (se borra al salir todos).
+

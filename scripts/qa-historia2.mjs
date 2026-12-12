@@ -130,7 +130,7 @@ console.log('7) Historia 3 (las fiestas) y las recetas de fiesta');
   ok((await pg.locator('.globo .l2').allTextContents()).join(' ').includes('Dale, dale, dale, no pierdas el tino, porque si lo pierdes, pierdes el camino'), 'la piñata trae su verso completo');
   await pg.screenshot({ path: join(CAPT, '57-pinata.png'), fullPage: true });
   await ir(pg, '#/recetas', '.enlace-tarjeta');
-  ok((await pg.locator('.enlace-tarjeta').count()) === recs.length && recs.length >= 13 && /fiestas|celebration/.test(await pg.locator('main h2.mt2').allTextContents().then((t) => t.join(' '))) && await sinDesborde(pg), `${recs.length} recetas; las de fiesta van juntas con su título`);
+  ok((await pg.locator('a.enlace-tarjeta[href^="#/receta/"]').count()) === recs.length && recs.length >= 13 && /fiestas|celebration/.test(await pg.locator('main h2.mt2').allTextContents().then((t) => t.join(' '))) && await sinDesborde(pg), `${recs.length} recetas; las de fiesta van juntas con su título`);
   for (const id of ['rosca', 'chiles-en-nogada', 'birria']) {
     const r = recs.find((x) => x.id === id); await ir(pg, `#/receta/${id}`, '.pasos .paso');
     const v = await pg.evaluate(() => ({ pasos: document.querySelectorAll('.pasos .paso').length, texto: document.querySelector('main').textContent, cronos: document.querySelectorAll('[data-crono], .crono, [data-reset]').length }));

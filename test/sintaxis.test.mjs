@@ -50,3 +50,10 @@ test('cada import apunta a un archivo que existe y a nombres que sí se exportan
   }
   assert.deepEqual(malos, [], malos.join('\n'));
 });
+
+test('las pruebas en navegador usan la versión vigente del aviso de privacidad (si no, se quedan atoradas en «aceptar»)', () => {
+  const vigente = readFileSync(join(R, 'js', 'legal.js'), 'utf8').match(/VERSION_LEGAL = '([^']+)'/)[1], viejas = [];
+  for (const n of readdirSync(join(R, 'scripts')).filter((n) => /^qa-.*\.mjs$/.test(n)))
+    for (const m of readFileSync(join(R, 'scripts', n), 'utf8').matchAll(/legal:\s*'([0-9-]+)'/g)) if (m[1] !== vigente) viejas.push(`${n}: ${m[1]}`);
+  assert.deepEqual(viejas, [], `cambia a '${vigente}': ${viejas.join(', ')}`);
+});

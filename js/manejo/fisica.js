@@ -161,10 +161,11 @@ function rebotar(e, nx, nz, h) {
 /** Un pase: empuja el vehículo fuera de cajas y de la orilla; devuelve true si tocó algo. */
 function chocarUnaVez(e, P, cajas, lim, h) {
   let toco = false;
-  const r = P.ancho / 2 + 0.15;
+  const r = P.ancho / 2 + 0.15, alcance = P.largo / 2 + 1; // ningún círculo del vehículo pasa de largo/2 desde su centro
   for (let i = 0; i < 2; i++) {
     const centro = () => { const q = circulos(e, P).c[i]; return [q.cx, q.cz]; }; // se recalcula tras cada empuje
     for (const b of cajas) {
+      if (e.x + alcance < b.x0 || e.x - alcance > b.x1 || e.z + alcance < b.z0 || e.z - alcance > b.z1) continue; // lejos: ni se mira
       const [cx, cz] = centro();
       const px = clamp(cx, b.x0, b.x1), pz = clamp(cz, b.z0, b.z1);
       const dx = cx - px, dz = cz - pz, d2 = dx * dx + dz * dz;

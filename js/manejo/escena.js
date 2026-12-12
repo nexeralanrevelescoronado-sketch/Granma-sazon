@@ -95,8 +95,11 @@ export function montarManejo(contenedor, op = {}) {
   const h = new Date().getHours() + new Date().getMinutes() / 60;
   const amb = ambienteDe(Math.min(17.2, Math.max(8.5, h)));
   // en carretera se ve más lejos (el horizonte abierto); en la ciudad la niebla tapa pronto las cuadras lejanas
-  const niebla = esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
-  r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: amb.niebla.color, ...niebla } });
+  // en la carretera de montaña hay neblina ligera: empieza más cerca y es más clara (SPEC-manejo-lugares §3)
+  const sierra = ciudad.estilo === 'montana';
+  const niebla = sierra ? { inicio: 70, fin: 620 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
+  const colorNiebla = sierra && Array.isArray(amb.niebla.color) ? amb.niebla.color.map((v) => v + (0.88 - v) * 0.5) : amb.niebla.color;
+  r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
 
   // mallas estáticas del mundo: el piso de calles o carretera va como calcomanía (sin pelear con el suelo) y el mar con el agua
   const estaticas = [];

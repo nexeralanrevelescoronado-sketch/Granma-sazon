@@ -772,3 +772,14 @@ Spec: `docs/specs/SPEC-manejo-lugares.md`.
 - Se puede jugar con amigos y en las salas abiertas, con cupo de paseo. No cambia lo que se manda al servidor.
 - Siguen, en PR aparte: carretera de montaña, desierto y dunas, malecón de playa.
 
+## Manejar, parte I: lugares nuevos — la carretera de montaña (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §3.
+
+- En «Pasear» hay un tercer lugar: la **Carretera de montaña** (`#/manejar/mundo/montana`). Son 2,7 km de sierra con curvas a 40 y 60 km/h,
+  pinos, cerros pegados al camino, defensas metálicas, una caseta, un túnel de 110 m, dos miradores y neblina ligera. Termina en la entrada
+  del Pueblo mágico.
+- Sale de `crearCarretera` con `estilo: 'montana'`. Las demás carreteras quedan idénticas.
+- La física de choques descarta primero las cajas lejanas, y los choques dan lo mismo que antes.
+- Las descripciones de los botones de lugar se acortaron para que la lista quepa en celular.
+

@@ -3,7 +3,7 @@
 Pedido del dueño: «agregar más lugares para manejar». Eligió cuatro y van en este orden, uno por PR:
 
 1. **Pueblo mágico** (este documento, §2) — hecho.
-2. Carretera de montaña — pendiente.
+2. Carretera de montaña (§3) — hecha.
 3. Desierto y dunas — pendiente.
 4. Malecón de playa — pendiente.
 
@@ -13,7 +13,8 @@ Todo lo de los lugares es **dibujo hecho con código** (como la ciudad): no son 
 
 - El modo de la ciudad se llama ahora **«Pasear» / «Explore»**. Dentro trae una lista (`role="radiogroup"`, botones `data-mundo` de al
   menos 44 px) con **La ciudad** y los lugares extra. El que está activo lleva `aria-checked="true"`.
-- El catálogo vive en `js/manejo/mundos.js` (`MUNDOS`, `MUNDOS_EXTRA`, `esMundoExtra`). La ciudad no tiene ruta propia (`#/manejar`).
+- El catálogo vive en `js/manejo/mundos.js` (`MUNDOS`, `MUNDOS_EXTRA`, `esMundoExtra`, `mundoDe`). Cada lugar dice su `clase`: `'ciudad'`
+  (sale de `crearCiudad`) o `'carretera'` (sale de `crearCarretera` con un estilo). La vista los arma con `armarLugar(id)`. La ciudad no tiene ruta propia (`#/manejar`).
   Cada lugar extra tiene la suya: `#/manejar/mundo/{id}`. Un id que no existe regresa a la ciudad.
 - **Con amigos y en vivo abierto:** un lugar extra es un lugar de sala más (`#/manejar/sala/{CÓDIGO}/{id}`). Tiene cupo de paseo (8) y se
   ve a quien ande por ahí. El servidor (`functions/api/manejo/`) lo acepta con `esMundoExtra`. No cambia lo que se manda: el apodo, la sala
@@ -36,7 +37,55 @@ banquetas, el templo, la plaza, las personas que caminan, el árbitro y la físi
 Tope de vértices: el mismo de la ciudad (118 000 por malla). Con la semilla 7 el pueblo mide calles ≈ 55 000, edificios ≈ 104 000 y
 detalles ≈ 101 000. El empedrado se hizo con piedras grandes a propósito: con piedras de 1,1 × 1,7 m las calles pasaban de 100 000.
 
-## 3. Cómo se comprueba
+## 3. Carretera de montaña (`montana`)
+
+Sale del generador de carreteras: `crearCarretera({ estilo: 'montana', semilla: 7, origen: La sierra, destino: Pueblo mágico })` en
+`js/manejo/carretera.js`. Usa el árbitro y el tránsito de las carreteras. Las demás carreteras no cambian: mismo trazo, mismas mallas y mismas
+cajas (lo vigila una prueba).
+
+**Trazo y velocidad**
+- Mide 2,7 km. Los km del tablero son los del juego, no se escalan como en los viajes.
+- Las curvas son de radio 85 a 225 m, más seguidas que en los viajes y con rampa de 30 m.
+- Límites: **60 km/h** en lo normal y **40** en las curvas de radio menor a 260 m. No hay tramos de 80 ni de 110.
+- Siguen igual que en los viajes: 20 en la caseta, 40 en la entrada y las señales de curva 45 m antes.
+
+**Paisaje**
+- Bosque con 1,7 veces más árboles.
+- 36 cerros de pino y roca pegados al camino, entre 60 y 230 m.
+- Montañas lejanas más altas, algunas con nieve.
+- Sin cercas de alambre.
+
+**Defensas metálicas**
+- Van del lado de afuera de cada curva: lámina con postes.
+- Cada 1,25 m tienen una caja de choque. Las cajas quedan a más de 6,4 m del centro y no invaden el acotamiento.
+
+**Túnel**
+- Mide 110 m y va en una recta fija, al 60 % del camino.
+- Por dentro: muros y bóveda de concreto, lámparas cada 12 m y andenes que cuentan como camino (no dan aviso de tierra).
+- Por fuera: un cerro verde con roca encima. A cada lado de la boca hay dos cerros altos, y la boca lleva un marco de cantera clara.
+- Muros con choque por dentro, en el frente del cerro y en sus faldas. Adentro no hay señales: se recorren a la entrada o a la salida.
+- Letrero: «Túnel a 150 m: maneja con calma».
+
+**Miradores**
+- Hay dos, al 20 % y al 48 % del camino. Cada uno va del lado derecho y en una recta de 50 m.
+- Tienen piso de grava con entrada y salida en diagonal, de 12 m de ancho. Ese piso cuenta como camino.
+- Tienen barandal de madera con choque, dos bancas que miran hacia afuera, un catalejo y un letrero café con binoculares.
+- Enfrente no se ponen árboles ni cerros, para que se vea la sierra.
+- Letrero: «Mirador a 200 m: puedes orillarte a ver la sierra».
+
+**Neblina:** en `escena.js` la niebla empieza a 70 m (no a 240) y termina a 620 m, con un color más claro.
+
+**Llegada y lo demás**
+- Arriba se ve la ruta «La sierra → Pueblo mágico» con su barra de avance.
+- Al pasar la meta sale «¡Llegaste al Pueblo mágico!» con el botón «Pasear por el pueblo» (`#/manejar/mundo/pueblo`). No aparece «Seguir a
+  otro lugar».
+- No hay personas caminando (no hay banquetas).
+- En salas y en vivo abierto funciona como un lugar más, con cupo de paseo.
+
+**Física:** los choques revisan primero si una caja está cerca del vehículo, a menos de la mitad de su largo más 1 m. Solo con las cercanas
+se hace la cuenta completa. Así cientos de cajas (muros y defensas) no hacen lenta la física, y los choques dan lo mismo que antes.
+
+## 4. Cómo se comprueba
 
 - `test/manejo-lugares.test.mjs`:
   - el catálogo;
@@ -45,11 +94,22 @@ detalles ≈ 101 000. El empedrado se hizo con piedras grandes a propósito: con
   - el mismo número da el mismo pueblo;
   - salas (ruta, cupo y servidor);
   - la vista (ruta, botones, «Pasear»).
+- `test/manejo-lugares.test.mjs`, parte de la montaña:
+  - el catálogo y las salas;
+  - largo, límites, caseta y destino;
+  - túnel recto de 110 m, con muros, andén firme y sin señales;
+  - miradores en recta, con piso firme y barandal;
+  - mallas válidas y deterministas;
+  - las otras carreteras sin cambios;
+  - la vista sin personas en la sierra.
 - `npm run qa:manejo-lugares` (navegador real a 390 y 1280 px):
   - «Pasear» con la lista y sus botones de al menos 44 px;
   - entrar al pueblo y que quede marcado, con la tarjeta que lo explica;
   - manejar, con el límite bajo;
   - primera persona y la captura del centro con el papel picado y el templo;
   - sin desborde;
+  - la montaña: elegirla, ver la ruta y los límites de sierra, y capturas afuera del túnel, adentro y en el mirador;
+  - el muro del túnel detiene el carro;
+  - la llegada al pueblo;
   - un lugar inventado regresa a la ciudad;
   - sin errores en consola.

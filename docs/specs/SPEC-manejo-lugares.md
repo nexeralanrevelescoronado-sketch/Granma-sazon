@@ -5,7 +5,7 @@ Pedido del dueño: «agregar más lugares para manejar». Eligió cuatro y van e
 1. **Pueblo mágico** (este documento, §2) — hecho.
 2. Carretera de montaña (§3) — hecha.
 3. Desierto y dunas (§4) — hecho.
-4. Malecón de playa — pendiente.
+4. Malecón de playa (§5) — hecho.
 
 Todo lo de los lugares es **dibujo hecho con código** (como la ciudad): no son fotos ni lugares reales, y se dice así en la tarjeta de inicio.
 
@@ -113,10 +113,49 @@ Sale del generador de carreteras: `crearCarretera({ estilo: 'desierto', semilla:
 **Aire:** en `escena.js` la niebla empieza a 320 m y termina a 1500 m, con un tono de arena.
 
 **Llegada:** arriba se ve «El desierto → La bahía» con su barra. Al pasar la meta sale «¡Llegaste a la bahía!». El botón lleva a pasear por la
-ciudad; cuando exista el malecón, llevará ahí. No aparece «Seguir a otro lugar». No hay personas caminando. En salas y en vivo abierto es un
+ciudad; ahora lleva al malecón («Seguir por el malecón»). No aparece «Seguir a otro lugar». No hay personas caminando. En salas y en vivo abierto es un
 lugar más, con cupo de paseo.
 
-## 5. Cómo se comprueba
+## 5. Malecón de playa (`malecon`)
+
+Sale del generador de carreteras: `crearCarretera({ estilo: 'malecon', semilla: 7, origen: La bahía, destino: Punta del Faro })` en
+`js/manejo/carretera.js`. Usa el árbitro y el tránsito de las carreteras. Las demás carreteras no cambian.
+
+**Trazo y velocidad**
+- Mide 2,2 km, con curvas suaves (radio de 320 m o más) como la orilla de una bahía. El mar va a la derecha de punta a punta.
+- **40 km/h todo el camino**: es una avenida de ciudad junto al mar. La señal de 40 se repite al inicio, a los 700 m y a los 1300 m.
+- No hay caseta (en una avenida no se cobra).
+
+**El paseo (lado del mar)**
+- Banqueta ancha de 8 m un poco más alta que la calle, con guarnición, piso con juntas y una cenefa de barro a lo largo.
+- Palmas en jardineras de barro cada 22 m, faroles de dos brazos cada 30 m y bancas viendo al mar cada 44 m.
+- Al final del paseo, un **pretil** blanco con tapa azul gris que detiene el carro (cuadritos de choque cada 2,5 m: no cabe un carro entre ellos).
+- El paseo cuenta como tierra: si te subes, el árbitro avisa que vuelvas al camino.
+- Después del pretil, la playa con sombrillas y toallas; el agua empieza a 40 m del centro, con espuma y agua bajita clara en la orilla.
+
+**Enfrente (lado de la ciudad)**
+- Banqueta de 4,5 m y casas de uno y dos pisos de colores, con calles que llegan al malecón y una calle frente a cada cruce.
+- Tres hoteles altos (21, 24 y 30 m) con balcones, que se ven desde lejos.
+
+**Cruces peatonales**
+- Cuatro, al 18, 36, 60 y 70 % del camino, todos en recta. Cebra blanca de orilla a orilla y doble raya continua cerca.
+- Un **tope** a 9 m de cada lado de cada cruce: a más de unos 25 km/h el carro brinca y pierde velocidad (es la manera amable de enseñar a bajarle).
+- Señal amarilla de peatones (rombo con una persona caminando) unos 45 m antes de cada cruce, en los dos sentidos.
+- Letreros: «Malecón: 40 km/h y paso a los peatones» al empezar y «Cruce peatonal con tope: baja despacito y cede el paso» antes del primero.
+
+**Muelle y faro**
+- Muelle de madera al 47 % del camino, entre el segundo y el tercer cruce: entra 115 m al mar, con pilotes, barandal, un farol en la punta y dos
+  lanchas amarradas. Letrero: «Muelle a 200 m: mira las lanchas».
+- **El faro**, pasando la meta: torre blanca con franjas rojas de 23 m sobre una isla de roca, con su linterna, balcón y la casita del farero.
+  Se ve desde los últimos cientos de metros.
+
+**Aire:** en `escena.js` la niebla empieza a 300 m y termina a 1400 m, con un tono azul claro de brisa de mar.
+
+**Llegada:** arriba se ve «La bahía → Punta del Faro» con su barra. Al pasar la meta sale «¡Llegaste a Punta del Faro!» y el botón «Subirte a una
+lancha» lleva al mar (`#/manejar/mar`). Así se puede ir del desierto al malecón y del malecón a la lancha. No aparece «Seguir a otro lugar». No hay
+personas caminando (las personas solo están en la ciudad). En salas y en vivo abierto es un lugar más, con cupo de paseo.
+
+## 6. Cómo se comprueba
 
 - `test/manejo-lugares.test.mjs`:
   - el catálogo;
@@ -140,6 +179,13 @@ lugar más, con cupo de paseo.
   - el parador en recta, con piso firme, la mesa que detiene, su letrero y sin señales encima;
   - mallas válidas y deterministas;
   - la vista y la escena.
+- `test/manejo-lugares.test.mjs`, parte del malecón:
+  - el catálogo y las salas;
+  - largo, mar a la derecha, 40 en todo el camino, sin caseta, origen y destino;
+  - los cuatro cruces en recta, con un tope de cada lado en los dos carriles, su señal antes, su letrero y la cebra;
+  - el camino libre de punta a punta, el paseo como tierra y el pretil sin huecos de más de 1,5 m;
+  - el faro y los hoteles en las mallas, mallas válidas y deterministas;
+  - la vista (el desierto sigue al malecón y el malecón a la lancha), su texto honesto y la escena.
 - `npm run qa:manejo-lugares` (navegador real a 390 y 1280 px):
   - «Pasear» con la lista y sus botones de al menos 44 px;
   - entrar al pueblo y que quede marcado, con la tarjeta que lo explica;
@@ -149,6 +195,9 @@ lugar más, con cupo de paseo.
   - la montaña: elegirla, ver la ruta y los límites de sierra, y capturas afuera del túnel, adentro y en el mirador;
   - el muro del túnel detiene el carro;
   - la llegada al pueblo;
-  - el desierto: elegirlo, ver la ruta y sus límites, capturas en las dunas y en el parador, el 50 del tablero en las dunas y la llegada a la bahía;
+  - el desierto: elegirlo, ver la ruta y sus límites, capturas en las dunas y en el parador, el 50 del tablero en las dunas y la llegada a la bahía,
+    con el botón que sigue al malecón;
+  - el malecón: elegirlo, ver la ruta, los cuatro cruces y el 40 del tablero, capturas en un cruce, el tope, el paseo, el muelle y el faro, el
+    paseo como tierra y la llegada a Punta del Faro con el botón a la lancha;
   - un lugar inventado regresa a la ciudad;
   - sin errores en consola.

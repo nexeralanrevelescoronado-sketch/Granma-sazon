@@ -228,3 +228,86 @@ test('vista: el desierto tiene su ruta, su texto honesto y su llegada; la escena
   const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
   assert.match(e, /estilo === 'desierto'/);
 });
+
+// ------------------------------------------------------------------------------------------------ malecón de playa (§5)
+const MALECON = { estilo: 'malecon', semilla: 7, origen: { id: 'bahia', nombre: { es: 'La bahía', en: 'The bay' } }, destino: { id: 'faro', nombre: { es: 'Punta del Faro', en: 'Lighthouse Point' } } };
+const malecon = crearCarretera(MALECON);
+const dentroDe = (c, x, z) => c.some((b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1);
+
+test('malecón: está en el catálogo como carretera y se juega en salas', () => {
+  assert.equal(mundoDe('malecon').clase, 'carretera');
+  assert.ok(MUNDOS_EXTRA.includes('malecon'));
+  assert.equal(lugarDeArgs(['malecon']), 'malecon');
+  assert.equal(cupoDe('malecon'), CUPO_PASEO);
+  assert.equal(lugarPublico(rutaPublica('malecon').split('/')), 'malecon');
+});
+
+test('malecón: 2,2 km junto al mar (a la derecha), a 40 km/h todo el camino, sin caseta, de la bahía a Punta del Faro', () => {
+  assert.equal(malecon.estilo, 'malecon');
+  assert.equal(malecon.largo, 2200); assert.equal(malecon.km, 2.2);
+  assert.equal(malecon.costa, 'der');
+  assert.equal(malecon.caseta, null);
+  assert.ok(!malecon.senales.some((sg) => sg.tipo === 'caseta') && !malecon.letreros.some((l) => /Caseta/.test(l.texto.es)));
+  assert.deepEqual(malecon.tramos, [{ s0: 0, s1: 2200, limite: 40 }]);
+  assert.ok(malecon.senales.filter((sg) => sg.tipo === 'velocidad' && sg.valor === 40).length >= 3, 'el 40 se recuerda varias veces');
+  assert.equal(malecon.origen.nombre.es, 'La bahía'); assert.equal(malecon.destino.nombre.es, 'Punta del Faro');
+  assert.ok(malecon.mallas.mar && verts(malecon.mallas.mar) > 1000, 'hay mar');
+});
+
+test('malecón: cuatro cruces peatonales en recta, cada uno con un tope de cada lado, su señal y un letrero que lo enseña', () => {
+  const { cruces, muelle } = malecon.malecon;
+  assert.equal(cruces.length, 4);
+  for (const c of cruces) {
+    assert.ok(Math.abs(malecon.puntoEn(c - 20).rumbo - malecon.puntoEn(c + 20).rumbo) < 1e-9, `el cruce de ${c} está en recta`);
+    for (const dS of [-9, 9]) for (const lado of [-1.8, 1.8]) assert.ok(dentroDe(malecon.topes, ...fuera(malecon, c + dS, lado)), `tope en ${c + dS}, carril ${lado}`);
+    assert.ok(malecon.senales.some((sg) => sg.tipo === 'peatones' && sg.sentido === 1 && sg.s > c - 60 && sg.s < c - 20), `señal antes del cruce ${c}`);
+  }
+  assert.ok(malecon.topes.length >= 8);
+  const letrero = malecon.letreros.find((l) => /Cruce peatonal/.test(l.texto.es));
+  assert.ok(letrero && letrero.s < cruces[0] && /Crosswalk/.test(letrero.texto.en));
+  assert.ok(muelle > cruces[1] && muelle < cruces[2], 'el muelle queda entre dos cruces');
+  // las rayas blancas de la cebra cruzan el camino
+  const c = malecon.mallas.carretera; let blancos = 0;
+  for (let i = 0; i < c.col.length; i += 3) if (Math.abs(c.pos[i + 1] - 0.03) < 1e-4 && c.col[i] > 0.9 && c.col[i + 1] > 0.9 && c.col[i + 2] > 0.88) blancos++;
+  assert.ok(blancos >= 4 * 10 * 4, `vértices blancos de la cebra: ${blancos}`);
+});
+
+test('malecón: el camino queda libre, el paseo es banqueta y el pretil detiene antes de la playa', () => {
+  for (let s = 0; s <= malecon.largo; s += 2) for (const lado of [-5, -1.8, 1.8, 5]) assert.ok(!dentroDe(malecon.cajas, ...fuera(malecon, s, lado)), `algo estorba en ${s}, ${lado}`);
+  const [px, pz] = fuera(malecon, 500, 10);
+  assert.equal(malecon.superficie(px, pz), 'tierra', 'el paseo no es para el carro');
+  // el pretil choca en cuadritos: entre uno y otro no cabe un carro (ningún hueco de más de 1,5 m)
+  let hueco = 0, mayor = 0;
+  for (let s = 0; s <= malecon.largo; s += 0.25) {
+    hueco = dentroDe(malecon.cajas, ...fuera(malecon, s, 6.1 + 8 - 0.15)) ? 0 : hueco + 0.25;
+    mayor = Math.max(mayor, hueco);
+  }
+  assert.ok(mayor <= 1.5, `hueco en el pretil de ${mayor} m`);
+});
+
+test('malecón: muelle, faro y hoteles en las mallas, válidas bajo el tope, y el mismo número da el mismo malecón', () => {
+  for (const [nombre, m] of Object.entries(malecon.mallas)) {
+    assert.ok(verts(m) > 0 && verts(m) < 120000, `${nombre}: ${verts(m)}`);
+    assert.equal(m.pos.length, m.nor.length); assert.equal(m.pos.length, m.col.length);
+    let max = 0; for (const i of m.idx) if (i > max) max = i;
+    assert.ok(max < verts(m), nombre);
+    for (const v of m.pos) assert.ok(Number.isFinite(v), nombre);
+  }
+  const d = malecon.mallas.detalles; let techoFaro = 0, alto = 0;
+  for (let i = 1; i < d.pos.length; i += 3) { if (Math.abs(d.pos[i] - 23.3) < 0.01) techoFaro++; if (d.pos[i] > 20) alto++; }
+  assert.ok(techoFaro > 0, 'la punta del faro');
+  assert.ok(alto > 30, 'los hoteles y el faro se ven de lejos');
+  const otra = crearCarretera(MALECON);
+  assert.deepEqual(Array.from(otra.mallas.detalles.pos.slice(0, 900)), Array.from(d.pos.slice(0, 900)));
+  assert.deepEqual(otra.malecon, malecon.malecon);
+});
+
+test('vista: el desierto sigue al malecón y el malecón a la lancha; texto honesto y su aire de mar', () => {
+  const v = readFileSync(new URL('../js/vistas/manejo.js', import.meta.url), 'utf8');
+  assert.match(v, /desierto: \{\s*de: \{ id: 'desierto'[^\n]*pasear: 'malecon'/);
+  assert.match(v, /malecon: \{\s*de: \{ id: 'bahia'[^\n]*a: \{ id: 'faro'[^\n]*pasear: 'mar'/);
+  assert.match(v, /id === 'mar' \? '#\/manejar\/mar'/);
+  assert.match(v, /lugarMundo === 'malecon' \? u\('Recorre el malecón[^']*dibujado con código: no es ningún malecón real/);
+  const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
+  assert.match(e, /estilo === 'malecon'/);
+});

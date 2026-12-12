@@ -4,6 +4,7 @@
 //   pueblo · el pueblo mágico: calles empedradas, plaza con kiosco, templo, casas bajas con tejas, bugambilias y papel picado
 //   montana · la carretera de montaña: curvas de sierra, pinos, miradores, túnel y neblina; termina en la entrada del pueblo mágico
 //   desierto · la carretera del desierto: rectas largas, sahuaros, un parador con palapa y una zona de dunas con arena en el camino (50 km/h)
+//   malecon · el malecón de playa: avenida junto al mar a 40 km/h, paseo con palmas, cruces peatonales con tope, muelle y faro
 // `clase` dice con qué generador sale: 'ciudad' (crearCiudad) o 'carretera' (crearCarretera con el estilo del mismo id).
 export const MUNDOS = [
   { id: 'ciudad', clase: 'ciudad', icono: '🏙️', nombre: { es: 'La ciudad', en: 'The town' },
@@ -14,6 +15,8 @@ export const MUNDOS = [
     descripcion: { es: 'Curvas, túnel, miradores y neblina.', en: 'Curves, a tunnel, lookouts and mist.' } },
   { id: 'desierto', clase: 'carretera', icono: '🏜️', nombre: { es: 'Desierto y dunas', en: 'Desert and dunes' },
     descripcion: { es: 'Rectas largas, dunas y un parador.', en: 'Long roads, dunes and a rest stop.' } },
+  { id: 'malecon', clase: 'carretera', icono: '🏖️', nombre: { es: 'Malecón de playa', en: 'Beach boardwalk' },
+    descripcion: { es: 'Mar, palmas, cruces peatonales y faro.', en: 'Sea, palms, crosswalks and a lighthouse.' } },
 ];
 /** El lugar del catálogo con ese id, o null. */
 export const mundoDe = (id) => MUNDOS.find((m) => m.id === id) || null;

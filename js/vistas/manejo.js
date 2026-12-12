@@ -36,6 +36,7 @@ import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 import { montarAventon } from './manejo-aventon.js';
+import { montarParadas } from './manejo-paradas.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -434,8 +435,8 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => inclinar.destruir());
   const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
   limpiezas.push(() => controles.destruir());
-  let jugando = false, montado = false; // montado: va de pasajera en el vehículo de otra persona (aventón): no maneja
-  escena.fijarEntrada((dt) => (jugando && !montado ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false, enParada = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. En los dos, no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado && !enParada ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -452,6 +453,7 @@ export async function montar(main, { args = [] } = {}) {
     if (clCarrera && carrera && info.avance) clCarrera.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
     if (aventon) aventon.cuadro();
+    if (paradasUI && jugando) paradasUI.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
@@ -831,7 +833,13 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null;
+  // paradas para comer y turistear (SPEC-manejo-paradas): en los lugares que las tienen, nunca en una carrera ni en el mar
+  if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {
+    paradasUI = montarParadas({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
+      alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); } });
+    limpiezas.push(() => { if (paradasUI) { paradasUI.destruir(); paradasUI = null; } enParada = false; });
+  }
   // aventón (SPEC-manejo-aventon): en las salas con amigos y en las abiertas, nunca en una carrera
   function ponerAventon(cliente) {
     quitarAventon();

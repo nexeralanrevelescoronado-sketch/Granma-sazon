@@ -14,6 +14,8 @@
 //          seguir(fn|null), mostrarPropio(bool), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
 //   `seguir(fn)`: para «solo ver» una carrera en vivo. Mientras `fn()` dé un vehículo ({x,z,rumbo,…}), la cámara lo sigue en tercera persona y el
 //   vehículo propio no se dibuja; si da null, vuelve al propio. `seguir(null)` lo apaga.
+//   `foto(fn)`: foto del recuerdo (SPEC-manejo-paradas). En el siguiente cuadro, justo después de dibujar, `fn(dataURL|null)` recibe la imagen del
+//   mundo 3D (sin botones). Se queda en el teléfono.
 //   `pasajeros(fn)`: aventón (SPEC-manejo-aventon). Cada cuadro `fn()` da [{ veh: 'propio' | auto, k, persona }] y se dibuja a cada persona
 //   sentada en el asiento `k` de ese vehículo (ASIENTOS de vehiculos.js; k = −1 es quien maneja el carro). Nada de esto se mueve solo.
 import { m4 } from '../camino/mates.js';
@@ -185,6 +187,7 @@ export function montarManejo(contenedor, op = {}) {
   // aventón: personas sentadas (cuerpo y piernas dobladas); las mallas se suben la primera vez que alguien se sube
   const glSentada = new Map(), matsSentada = [];
   let pasajerosFn = null;
+  let fotoFn = null; // foto del recuerdo (paradas): se lee el lienzo justo después de dibujar, cuando WebGL todavía tiene la imagen
   function glDeSentada(k) {
     const t = (((k | 0) % 6) + 6) % 6;
     let g = glSentada.get(t);
@@ -394,6 +397,7 @@ export function montarManejo(contenedor, op = {}) {
     matrices(c, W / Math.max(1, H), Vm, Pm);
     armarObjetos();
     r.dibujar({ vista: Vm, proyeccion: Pm, ojo: c.ojo, foco: 0, tiempo: t, objetos });
+    if (fotoFn) { const f = fotoFn; fotoFn = null; let url = null; try { url = lienzo.toDataURL('image/jpeg', 0.9); } catch { url = null; } f(url); }
     motor.actual.poner(fin(e.rpm), fin(ent.acel), true);
     info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
@@ -453,6 +457,8 @@ export function montarManejo(contenedor, op = {}) {
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
     },
+    /** Foto del recuerdo: `fn(dataURL|null)` recibe la imagen del siguiente cuadro (solo el mundo 3D, sin botones). Se queda en el teléfono. */
+    foto(fn) { fotoFn = typeof fn === 'function' ? fn : null; },
     /** Aventón: quién va sentado y dónde (ver arriba). `null` lo apaga. */
     pasajeros(fn) { pasajerosFn = typeof fn === 'function' ? fn : null; },
     seguir(fn) { seguirFn = typeof fn === 'function' ? fn : null; if (!seguirFn) { seguido = null; cam.listo = false; } },

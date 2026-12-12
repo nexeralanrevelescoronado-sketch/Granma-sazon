@@ -1,0 +1,81 @@
+# SPEC — Manejar: paradas para comer y turistear (dic 2026)
+
+Pedido del dueño: que las personas puedan ir juntas a turistear y a comer en lugares del juego. Es la parte **L** de tres: K (aventón),
+L (este documento) y M (hablar en vivo por voz, siempre con solicitud).
+
+## 1. Dónde hay paradas
+
+Cada mundo devuelve `paradas: [{ id, tipo, x, z, rumbo }]`. `(x, z)` es el lugar del camino donde uno se orilla; `rumbo`, hacia dónde mira
+el frente del puesto (convención del juego). El catálogo y el dibujo del puesto están en `js/manejo/paradas.js` (lógica pura).
+
+| Lugar | Paradas |
+|---|---|
+| Ciudad (y los paseos, que usan la misma ciudad) | 🌮 Puesto de tacos (lado este de la plaza), 🍮 Dulcería (lado oeste), ⛪ El templo de la plaza (en la calle, frente al portón) |
+| Pueblo mágico | 🥘 Fonda del mercado (este), 🍮 Dulcería (oeste), ⛪ El templo |
+| Carretera de montaña | 🏞️ Mirador de la sierra (en el piso de grava de cada uno de los dos miradores) |
+| Desierto | 🌵 Fonda del parador (un puesto junto a la palapa) |
+| Malecón | 🦐 Mariscos de la playa (en el paseo, 16 m después del muelle) y ⚓ El muelle |
+
+- No hay paradas en las carreras, en el mar ni en los viajes por carretera comunes.
+- Los puestos de la plaza van en la orilla de la plaza, junto a un jardín: la banqueta queda libre y la gente camina por enfrente, bajo la
+  orilla del toldo (que queda a 1,9 m o más). En el malecón el puesto va detrás de los carriles por donde camina la gente (8,3 y 9,1 m).
+- El puesto (`dibujarPuesto`): postes, mostrador con frente de color, barra de atrás con ollas, toldo de rayas inclinado con su faldita y
+  letrero; los colores del toldo son los del tipo. Tiene caja de choque y no se encima con árboles ni postes.
+
+## 2. Bajarse
+
+- Con una parada a 9 m o menos (`RADIO_PARADA`) y el vehículo casi parado (1,6 m/s o menos, `VEL_PARADA`), abajo al centro sale
+  **«🌮 Bajarse a comer: Puesto de tacos»** o **«🏞️ Bajarse a mirar: …»** (`[data-pa="entrar"]`, 52 px). Si también se ofrece el
+  aventón, el botón de la parada se sube un renglón.
+- Letreros flotantes con el icono y el nombre sobre las paradas a 120 m o menos (`.mj-pa-etq`, solo `transform`).
+- De pasajera (aventón) también se puede bajar: cuenta la posición y la velocidad del vehículo en que va.
+
+## 3. La hoja
+
+- `[data-pa-hoja]`, `role="dialog"`, `aria-modal="true"`; al abrir, el foco va a ✕ «Volver al camino»; Escape, ✕ o tocar el fondo la
+  cierran y el foco regresa al botón. Mientras está abierta **el vehículo no avanza** (bandera `enParada` en `manejo.js`, igual que de
+  pasajera) y se esconden pedales, pista y aventón (`.mj[data-parada="1"]`).
+- **Granma comenta** (frase del tipo, con «mijo/mija» según lo que eligió la persona).
+- **Puesto (comida):** el menú son recetas de la app (`platillos`, ids de `data/recetas.json`; una prueba revisa que existan). De cada
+  platillo: el nombre en el idioma que se aprende y en el propio, el resumen, tres palabras de `aprende` en los dos idiomas, **«🍽️ Pedir»**
+  (queda «✓ ¡Provecho!» y se guarda en `manejo.probados`, con el avance) y **«Ver la receta»** (`#/receta/{id}`). Las recetas se cargan la
+  primera vez que se abre un puesto, no en el arranque.
+
+| Puesto | Menú |
+|---|---|
+| Tacos | tacos al pastor, esquites, agua de jamaica, horchata |
+| Dulcería | jericalla, arroz con leche, cocada, agua de limón con chía |
+| Mercado | pozole, enchiladas, chilaquiles rojos, champurrado |
+| Parador | machacado con huevo, gorditas laguneras, frijoles charros, agua de tamarindo |
+| Mariscos | aguachile de camarón cocido, pescado zarandeado, agua de jamaica, cocada |
+
+- **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
+  sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
+  lancha/boat).
+- **La mesa juntos (en línea):** «🪑 En la mesa contigo: Ana, Beto» (o «Mirando contigo:» en una vista) con quienes están a 25 m o menos
+  de la parada, sin una misma, sin ocultos y sin pasajeras (`enLaMesa`). Sale de las posiciones que la sala ya comparte: **no se manda
+  nada nuevo**. A solas dice que por ahora estás tú.
+- **Foto del recuerdo:** «📸 Foto del recuerdo» pide a la escena el siguiente cuadro (`escena.foto(fn)`: se lee el lienzo justo después de
+  dibujar, porque WebGL no guarda la imagen). Solo sale el mundo 3D, sin botones. Se arma una postal en el teléfono: marco crema, el
+  lugar y la fecha con «Granma Sazón» (JPEG, hasta 1280 px de ancho). **«⬇️ Guardar foto»** la descarga y **«📤 Compartir»** (solo si el
+  teléfono puede compartir archivos) abre el menú del teléfono. La foto no se sube a ningún lado.
+
+## 4. Movimiento y accesibilidad
+
+- Solo entran el botón (opacidad y 6 px, 200 ms), el fondo (opacidad, 200 ms) y la hoja (opacidad y 6 px, 220 ms), con `ease-out`
+  fuerte y dentro de `prefers-reduced-motion: no-preference`; con «reducir movimiento» aparecen sin moverse. Nada en bucle.
+- Botones y enlaces de la hoja de 44 px o más; la hoja cabe en la pantalla (desplaza por dentro) a 390 y 1280 px; textos con contraste
+  ≥ 4,5:1.
+
+## 5. Privacidad
+
+No hay datos nuevos de las personas: la mesa usa las posiciones que ya viajan por la sala, la foto se queda en el teléfono y «Pedir» se
+guarda con el avance (como todo lo demás del juego). Por eso no cambia el aviso de privacidad ni el Worker de salas.
+
+## 6. Pruebas
+
+- Node: `test/manejo-paradas.test.mjs` (catálogo bilingüe y recetas que existen; paradas de ciudad, pueblo, sierra, desierto y malecón
+  en el camino y sin chocar; banqueta libre frente a los puestos; reglas para bajarse; la mesa; el dibujo del puesto).
+- Navegador: `npm run qa:manejo-paradas` (390 con «reducir movimiento» y 1280): letrero, botón, hoja, foco, «mija», menú bilingüe y
+  enlace a la receta, el carro no avanza con la hoja abierta, «Pedir» guardado, zonas táctiles, sin desborde, postal no negra, Escape,
+  templo, mirador, mercado y mariscos, sin errores.

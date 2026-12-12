@@ -15,6 +15,7 @@
 // 17 m (2 + 2 carriles de 3,5 m con un camellón de 3 m en medio, que se interrumpe en cada cruce).
 import { m4 } from '../camino/mates.js';
 import { color, cilindro, esfera, montana, unir, transformar } from '../camino/mallas.js';
+import { dibujarPuesto } from './paradas.js';
 
 // ------------------------------------------------------------------------------------------------ medidas
 const PASO = 60;          // distancia entre ejes de calles
@@ -206,6 +207,7 @@ function generar(sem, N, nivel, pueblo = false) {
   // Constructores de cada malla pública.
   const S = new Cons(), K = new Cons(), E = new Cons(), D = new Cons(); // suelo, calles, edificios, detalles
   const cajas = [], topes = [], senales = [], focos = [], lineasAlto = [], calles = [], zonas = [];
+  const paradas = []; // puestos para comer y el templo para mirar (SPEC-manejo-paradas): dónde orillarse y qué hay
   const ocupados = []; // [x, z, r]: cosas de la banqueta (postes, señales) para que los árboles no se les encimen
   const libre = (x, z, r) => !ocupados.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
   const caja2 = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
@@ -631,6 +633,15 @@ function generar(sem, N, nivel, pueblo = false) {
       cajas.push(horizontal ? { x0: cx + bx - 1.05, z0: cz + bz - 0.35, x1: cx + bx + 1.05, z1: cz + bz + 0.35 } : { x0: cx + bx - 0.35, z0: cz + bz - 1.05, x1: cx + bx + 0.35, z1: cz + bz + 1.05 });
     }
     for (const [fx, fz] of [[-16, -2.9], [16, 2.9], [2.9, -16], [-2.9, 16]]) { poner(D.extras, protoFarol, cx + fx, 0.22, cz + fz); caja2(cx + fx, cz + fz, 0.3); }
+    // dos puestos en la orilla de la plaza, junto a un jardín, con el frente hacia la calle (este y oeste), lejos de los topes y de los
+    // caminos; la banqueta queda libre: la gente pasa por enfrente, bajo la orilla del toldo
+    const puestos = pueblo ? [['mercado', 1], ['dulceria', -1]] : [['tacos', 1], ['dulceria', -1]];
+    for (const [tipo, sx] of puestos) {
+      const borde = sx > 0 ? lot.x1 + BANQ : lot.x0 - BANQ, xf = (sx > 0 ? lot.x1 : lot.x0) - sx * 0.1, zp = cz + sx * 12;
+      cajas.push(dibujarPuesto(D, { x: xf, z: zp, rumbo: -sx * Math.PI / 2, tipo, y0: 0.2 }));
+      ocupados.push([borde - sx * 1.5, zp, 4.0]); // sin árbol ni poste enfrente del puesto
+      paradas.push({ id: `${tipo}-plaza`, tipo, x: borde + sx * 2.2, z: zp, rumbo: -sx * Math.PI / 2 });
+    }
   }
 
   /** El templo de dos torres frente a la plaza (su fachada mira al sur, hacia la plaza). */
@@ -709,6 +720,7 @@ function generar(sem, N, nivel, pueblo = false) {
     cajas.push({ x0: cx - 13, z0: zi, x1: cx + 13, z1: zf + 0.4 });
     for (const sx of [-1, 1]) for (const zz of [zf + 2.8, zf - 10, zf - 22]) { arbolEn(D.extras, cx + sx * 17, zz, 1.2); caja2(cx + sx * 17, zz, 0.4); }
     templo = { x0: lot.x0, z0: lot.z0, x1: lot.x1, z1: lot.z1, fachada: { x: cx, z: zf }, torres: [x0 + 3.1, x0 + 19.8 + 3.1] };
+    paradas.push({ id: 'templo', tipo: 'templo', x: cx, z: lot.z1 + BANQ + 2.5, rumbo: Math.PI }); // en la calle, frente al portón
   }
 
   // Manzanas: banqueta, árboles, edificios.
@@ -862,7 +874,7 @@ function generar(sem, N, nivel, pueblo = false) {
 
   return {
     semilla: sem, bloques: N, estilo: pueblo ? 'pueblo' : 'ciudad',
-    limites, salida, limite: VEL_CALLE, limiteAvenida: VEL_AV, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas,
+    limites, salida, limite: VEL_CALLE, limiteAvenida: VEL_AV, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas, paradas,
     plaza: { x: pcx, z: pcz, lote: lotePlaza }, templo, loteTemplo,
     mallas: { suelo: S.todo(), calles: K.todo(), edificios: E.todo(), detalles: D.todo() },
   };

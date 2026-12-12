@@ -842,3 +842,15 @@ Spec: `docs/specs/SPEC-manejo-aventon.md`.
 - El aviso de privacidad sube a la versión `2026-12-12.3`: ahora también se comparte con quién vas de pasajera (y se agregó en inglés la
   frase de las carreras en vivo, que faltaba).
 
+
+## Manejar, parte L: comer y turistear (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-paradas.md`.
+
+- Puestos y miradores en los lugares del juego: en la plaza de la ciudad, puesto de tacos, dulcería y el templo; en el pueblo, fonda del
+  mercado, dulcería y templo; en la sierra, los dos miradores; en el desierto, la fonda del parador; en el malecón, mariscos y el muelle.
+- Al orillarte junto a uno y casi parar sale **«Bajarse a comer»** o **«Bajarse a mirar»**. Granma comenta; el menú enseña cada platillo
+  en los dos idiomas con sus palabras y lleva a su receta; los miradores dejan palabras para aprender.
+- En línea, **«En la mesa contigo»** muestra a quienes están junto a la parada (sin mandar nada nuevo).
+- **Foto del recuerdo**: una postal con marco, el lugar y la fecha que se queda en el teléfono; se puede guardar o compartir.
+- Con la hoja abierta el carro no avanza. Sin datos nuevos de las personas: no cambia el aviso de privacidad.

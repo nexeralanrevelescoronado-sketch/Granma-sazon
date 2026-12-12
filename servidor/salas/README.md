@@ -47,6 +47,8 @@ Spec: `docs/specs/SPEC-manejo-aventon.md`.
 - Cupo de pasajeras: deportivo 3, moto 1, lancha 3, moto acuática 1 (`CUPO_PASAJEROS`, igual que `ASIENTOS` en `js/manejo/vehiculos.js`).
   Si quien maneja cambia a un vehículo más chico, se bajan las que ya no caben. Si se va, se bajan todas.
 - Una solicitud cada 3 s, vence a los 20 s; tras un «ahora no», 30 s antes de volver a pedirle a la misma persona.
+  El «ahora no» se recuerda por persona (que otra diga que no no lo borra). Como los números se reúsan, al salir alguien se
+  olvidan las solicitudes y los «ahora no» que apuntaban a su número.
 - Quien va de pasajera no manda `pos` (la sala las ignora). No hay aventón en las carreras abiertas ni en las salas de pista.
 - Todo vive en el adjunto de la conexión (`con`, `k`, la solicitud pendiente): no se guarda en el almacenamiento de la sala.
 

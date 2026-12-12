@@ -674,3 +674,28 @@ test('Aventón: una solicitud cada 3 s, y quien sale o cambia a un vehículo má
   assert.deepEqual(C.tipos('baja'), [{ t: 'baja', n: 2, con: 1 }], 'si quien maneja se va, nadie se queda arriba');
   assert.equal(S.sala.viajes().length, 0);
 });
+
+test('Aventón (seguridad): el «ahora no» de una persona no se borra porque otra también diga que no', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana'), B = await entrar(S, 'Beto'), C = await entrar(S, 'Caro');
+  await decir(S, B, { t: 'aventon', a: 1 }); await decir(S, A, { t: 'aventon-r', n: 2, si: false });
+  S.T.t += 4000;
+  await decir(S, B, { t: 'aventon', a: 3 }); await decir(S, C, { t: 'aventon-r', n: 2, si: false });
+  S.T.t += 4000; limpiar(A, B);
+  await decir(S, B, { t: 'aventon', a: 1 });
+  assert.equal(A.tipos('aventon').length, 0, 'Ana dijo que no hace 8 s: todavía no se le puede volver a pedir');
+  assert.equal(B.ultimo('aventon-no').e, 'espera');
+});
+
+test('Aventón (seguridad): si quien recibió la solicitud se va, quien llega con su número no puede subir a nadie con ella', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana'), B = await entrar(S, 'Beto');
+  await decir(S, B, { t: 'aventon', a: 1 });
+  A.close(1000); await S.sala.webSocketClose(A, 1000);
+  const N = await entrar(S, 'Nadia');
+  assert.equal(N.ultimo('bienvenida').n, 1, 'Nadia toma el número 1, que quedó libre');
+  limpiar(B);
+  await decir(S, N, { t: 'aventon-r', n: 2, si: true });
+  assert.equal(B.tipos('sube').length, 0, 'Beto le pidió a Ana, no a Nadia: no se sube');
+  assert.equal(B.tipos('aventon-no').length, 0, 'ni le llega un «no» de alguien a quien no le pidió');
+});

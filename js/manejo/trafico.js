@@ -45,11 +45,12 @@ function azar(semilla) {
  * Tránsito de la carretera.
  * @param carretera lo que devuelve crearCarretera (o algo con su misma forma)
  * @param {{semilla?: number, cantidad?: number}} opc  `cantidad` por defecto 8 (la mitad en cada sentido)
- * @returns {{ autos, paso(dt, jugador), cajas(), reiniciar(jugador) }}
+ * @returns {{ autos, paso(dt, jugador), cajas(), reiniciar(jugador), ponerAlto(fn) }}
  *   autos: [{ x, z, rumbo, v, tipo: 'sedan'|'camioneta', color, sentido: 1|-1, s, rodar }]
  *   paso(dt, jugador): avanza `dt` s; `jugador` = { x, z, rumbo?, v? } (el estado de la física). Sin NaN con entradas raras.
  *   cajas(): [{ x0, z0, x1, z1 }] varios cuadros por auto (alineados a los ejes) para `entorno.cajas` de la física del jugador.
  *   reiniciar(jugador): recoloca todo (misma semilla, mismos autos) al menos a 150 m del jugador; deja el mismo arreglo `autos`.
+ *   ponerAlto(fn): `fn(s, sentido)` da la raya donde pararse porque alguien cruza (las cebras del malecón) o null.
  */
 export function crearTrafico(carretera, opciones) {
   const { semilla = 1, cantidad = 8 } = opciones && typeof opciones === 'object' ? opciones : {};
@@ -63,6 +64,7 @@ export function crearTrafico(carretera, opciones) {
   const proyectar = typeof c.proyectar === 'function' ? c.proyectar : null;
 
   let rng = azar(base);
+  let altoEn = null;                        // (s, sentido) → s de la raya donde pararse, o null (ponerAlto)
   const autos = [];
   let pista = null;                         // última `s` del jugador, para buscar solo cerca
   const jug = { x: 0, z: 0, s: 25, lado: LADO, tx: 0, tz: -1, v: 0, rumbo: 0, ok: false }; // último jugador conocido
@@ -115,6 +117,10 @@ export function crearTrafico(carretera, opciones) {
     if (casetaS !== null) {                          // a 15 km/h en la caseta (y unos metros después)
       const hacia = (casetaS - a.s) * sg;
       if (hacia >= -12) { const vc = KMH_CASETA / 3.6; v = Math.min(v, Math.sqrt(vc * vc + 2 * FRENO_COMODO * Math.max(0, hacia))); }
+    }
+    if (altoEn) { // alguien cruza la calle adelante (las cebras del malecón): se paran en la raya hasta que llegue a la banqueta
+      const raya = altoEn(a.s, sg);
+      if (raya !== null && fin(raya)) { const dr = (raya - a.s) * sg; v = Math.min(v, dr <= 0.3 ? 0 : Math.sqrt(2 * FRENO_SEGURO * dr)); }
     }
     const dFin = sg > 0 ? largo - FIN - a.s : a.s - FIN; // se paran en la punta del camino
     v = Math.min(v, dFin <= 0.3 ? 0 : Math.sqrt(2 * FRENO_COMODO * dFin));
@@ -243,5 +249,7 @@ export function crearTrafico(carretera, opciones) {
 
   // el jugador inicial es la salida del camino (s = 25, carril derecho), hasta que llegue uno real
   reiniciar(c.salida ? { x: num(c.salida.x), z: num(c.salida.z), rumbo: num(c.salida.rumbo), v: 0 } : null);
-  return { autos, paso, cajas, reiniciar };
+  /** `fn(s, sentido)` → la `s` de la raya donde debe pararse un auto (alguien cruza adelante) o null. Sin `fn`, nadie los para. */
+  const ponerAlto = (fn) => { altoEn = typeof fn === 'function' ? fn : null; };
+  return { autos, paso, cajas, reiniciar, ponerAlto };
 }

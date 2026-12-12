@@ -171,6 +171,27 @@ for (const ancho of [390, 1280]) {
   };
   await verM('cruce', mal.info.cruces[0] - 40, 1.8);
   await verM('tope', mal.info.cruces[0] - 22, 1.8);
+  // las personas del malecón: pasean, cruzan por la cebra y dan las gracias si el carro les espera
+  ok(await api((m) => m.peatones && m.peatones.personas.length) === 32, 'pasean y cruzan 32 personas en el malecón');
+  const c0 = mal.info.cruces[0];
+  const esperarCruce = async () => {
+    await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); }, c0 - 70);
+    await pg.waitForFunction((s) => { const m = document.querySelector('.mj').__manejo; return m.peatones.alto(s, 1) !== null; }, c0 - 70, { timeout: 40000, polling: 100 }).catch(() => {});
+    return api((m, s) => m.peatones.alto(s, 1), c0 - 70);
+  };
+  ok(await esperarCruce() !== null, 'alguien cruza por la primera cebra');
+  await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); }, c0 - 9);
+  await pg.waitForTimeout(1200);
+  await pg.screenshot({ path: join(CAPT, `lugares-malecon-cruzan-${ancho}.png`) });
+  await pg.waitForFunction(() => /Gracias por esperar|Thanks for waiting/.test(document.querySelector('[data-aviso]')?.textContent || ''), null, { timeout: 20000, polling: 100 }).catch(() => {});
+  ok(/Gracias por esperar|Thanks for waiting/.test(await pg.textContent('[data-aviso]')), 'al esperar en la raya le dan las gracias');
+  await pg.waitForTimeout(3000);
+  ok(await esperarCruce() !== null, 'alguien vuelve a cruzar');
+  await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); }, c0 - 14);
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForFunction(() => /iba cruzando|was crossing/.test(document.querySelector('[data-aviso]')?.textContent || ''), null, { timeout: 8000, polling: 50 }).catch(() => {});
+  await pg.keyboard.up('ArrowUp');
+  ok(/iba cruzando|was crossing/.test(await pg.textContent('[data-aviso]')), 'si no espera, el aviso amable explica la cebra');
   await verM('paseo', 600, 3, -0.3);
   await verM('muelle', mal.info.muelle - 45, 1.8, -0.5);
   await verM('faro', 2200 - 260, 1.8);

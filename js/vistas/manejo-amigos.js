@@ -6,6 +6,8 @@
 // Privacidad (aprobada por el dueño): solo viaja el apodo, el código de la sala y por dónde va el carro mientras se juega. Sin chat.
 // En vivo abierto (SPEC-manejo-mar-en-vivo §5): en la ciudad, un viaje, un paseo o el mar la persona se junta con quien esté ahí. En esas
 // salas el apodo NO se escribe: la app pone uno al azar («Colibrí 27»), así no viajan nombres reales; y cada quien puede ocultar a otra.
+// Carreras en vivo (SPEC-manejo-lugares §7): cada pista tiene su sala abierta; se entra a correr (anotada en la fila) o solo a ver, con el
+// mismo apodo al azar. El tablero «Carreras en vivo» pregunta solo cuántas personas corren y miran en cada pista (números, sin apodos).
 import { u } from '../state.js';
 import { crearSalaEnLinea } from '../manejo/en-linea.js';
 import { sfx } from '../audio.js';
@@ -64,11 +66,11 @@ export async function crearSala(lugar) {
 export function entrarSala({ codigo, apodo, veh, espera = 9000 }) {
   return conectar({ url: urlSala(codigo), apodo, veh, espera, clave: codigo, publica: false });
 }
-function conectar({ url, apodo, veh, espera, clave: codigo, publica }) {
+function conectar({ url, apodo, veh, espera, clave: codigo, publica, rol }) {
   cerrarSala();
   return new Promise((resolver) => {
     let cliente;
-    try { cliente = crearSalaEnLinea({ url, apodo, veh }); } catch { resolver({ ok: false, error: 'red' }); return; }
+    try { cliente = crearSalaEnLinea(rol ? { url, apodo, veh, rol } : { url, apodo, veh }); } catch { resolver({ ok: false, error: 'red' }); return; }
     let listo = false;
     const quitar = [];
     const fin = (r) => {
@@ -121,6 +123,40 @@ export async function entrarPublica({ lugar, apodo, veh, espera = 9000, azar = M
   return ultimo;
 }
 
+// ---------------------------------------------------------------- carreras en vivo
+export const pistaVivo = (id) => (PISTAS.some((p) => p.id === id) ? id : null);
+/** Ruta de la vista: correr (anotada) o solo ver una carrera en vivo. */
+export const rutaVivo = (id, rol) => `#/manejar/vivo/${encodeURIComponent(id)}/${rol === 'corre' ? 'corre' : 've'}`;
+const urlCarrera = (id) => `${location.protocol === 'http:' ? 'ws:' : 'wss:'}//${location.host}/api/manejo/carrera/${encodeURIComponent(id)}`;
+
+/** Entra a la sala abierta de una pista → { ok, cliente, bienvenida, apodo } | { ok: false, error }. Mismo apodo al azar que en vivo. */
+export async function entrarCarreraVivo({ pista, rol, apodo, veh, espera = 9000, azar = Math.random }) {
+  const id = pistaVivo(pista);
+  if (!id) return { ok: false, error: 'lugar' };
+  const r0 = rol === 'corre' ? 'corre' : 've';
+  let ap = RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar), ultimo = { ok: false, error: 'red' };
+  for (let k = 0; k < 3; k++) {
+    ultimo = await conectar({ url: urlCarrera(id), apodo: ap, veh, espera, clave: `pub:pista:${id}`, publica: true, rol: r0 });
+    if (ultimo.ok) return { ...ultimo, apodo: ap };
+    if (ultimo.error !== 'apodo-repetido') break;
+    ap = apodoAuto(azar);
+  }
+  return ultimo;
+}
+
+/** El tablero: cuántas personas corren y miran en cada pista → { ok, pistas: [{ id, parrilla, corren, ven, corriendo }] } | { ok: false }. */
+export async function pedirCarreras(f = typeof fetch === 'function' ? fetch : null) {
+  if (!f) return { ok: false };
+  try {
+    const r = await f('/api/manejo/carreras', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    const d = await r.json().catch(() => null);
+    if (!r.ok || !d || d.ok !== true || !Array.isArray(d.pistas)) return { ok: false };
+    const n = (x) => (Number.isInteger(x) && x >= 0 && x < 1000 ? x : 0);
+    const pistas = d.pistas.filter((p) => p && pistaVivo(p.id)).map((p) => ({ id: p.id, parrilla: n(p.parrilla), corren: n(p.corren), ven: n(p.ven), corriendo: p.corriendo === true }));
+    return { ok: true, pistas };
+  } catch { return { ok: false }; }
+}
+
 /** Lugar de salida de la persona número n en una pista: adelante los primeros; el último lugar es la salida de siempre. */
 export function salidaDe(datos, n) {
   const lugares = [...(Array.isArray(datos.parrilla) ? datos.parrilla : []), datos.salida].filter(Boolean);
@@ -166,17 +202,26 @@ function claxon() { try { sfx(392, 0.18, 0, 'square', 0.06); sfx(494, 0.18, 0, '
  * Capa del juego en línea sobre la vista. Devuelve { cuadro(), destruir() }: `cuadro` acomoda las etiquetas cada cuadro.
  * @param {{ mj: HTMLElement, escena, cliente, codigo: string, lugar: string, carrera: boolean, alEmpezar(): void, publica?: boolean, alApagar?(): void }} op
  * En las salas abiertas (`publica`) la lista va plegada, cada quien puede dejar de ver a otra persona y «Jugar a solas» llama a `alApagar`.
+ * En una carrera en vivo (`vivo`, además de `publica`) arriba va cómo va la fila («Sale en 12 s»), el botón para anotarse o solo ver
+ * (`alAnotar(si)`) y, mientras se mira, «Ver a otro» (`alOtro()`); «Salir» llama a `alApagar`.
  */
-export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, alEmpezar, publica = false, alApagar }) {
+export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, alEmpezar, publica = false, alApagar, vivo = false, alAnotar, alOtro }) {
   const capa = document.createElement('div');
   capa.className = 'mj-amigos';
   capa.innerHTML = `
-    ${publica ? `<div class="mj-sala mj-vivo" role="group" aria-label="${u('En vivo', 'Live')}">
+    ${publica ? `<div class="mj-sala mj-vivo" role="group" aria-label="${vivo ? u('Carrera en vivo', 'Live race') : u('En vivo', 'Live')}">
+      ${vivo ? `<div class="mj-fila-vivo">
+        <p class="mj-fila-estado" data-fila-estado aria-live="polite"></p>
+        <div class="mj-fila-botones">
+          <button type="button" class="mj-btn mj-primario" data-accion="vivo-anotar" aria-pressed="false"></button>
+          <button type="button" class="mj-btn mj-sec" data-accion="vivo-otro" hidden>🎥 ${u('Ver a otro', 'Watch another')}</button>
+        </div>
+      </div>` : ''}
       <button type="button" class="mj-btn mj-vivo-btn" data-accion="vivo-lista" aria-expanded="false" aria-label="${u('Quién está aquí', 'Who is here')}"><span aria-hidden="true">🌐</span> <b data-vivo-n>1</b></button>
       <div data-vivo-panel hidden>
         <ul class="mj-quien" data-quien aria-live="polite"></ul>
         <p class="mj-espera" data-vivo-nadie hidden>${u('Aún no hay nadie más por aquí.', 'No one else is around yet.')}</p>
-        <button type="button" class="mj-btn mj-sec mj-vivo-apagar" data-accion="vivo-apagar">${u('Jugar a solas', 'Play alone')}</button>
+        <button type="button" class="mj-btn mj-sec mj-vivo-apagar" data-accion="vivo-apagar">${vivo ? u('Salir de la carrera en vivo', 'Leave the live race') : u('Jugar a solas', 'Play alone')}</button>
       </div>
     </div>` : `<div class="mj-sala" role="group" aria-label="${u('Sala en línea', 'Online room')}">
       <p class="mj-sala-cod"><span>${u('Sala', 'Room')}</span> <b data-sala-codigo>${esc(codigo)}</b>
@@ -211,10 +256,11 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     elQuien.innerHTML = lista.map((j) => {
       const yo = j.n === inf.yo, col = yo ? "var(--mj-yo, #fff)" : j.color || colorDe(j.n) || "#ccc";
       const ocultar = publica && !yo ? `<button type="button" class="mj-btn mj-icono mj-ocultar" data-ocultar="${j.n}" aria-pressed="${!!j.oculto}" aria-label="${esc(j.oculto ? u(`Volver a ver a ${j.apodo}`, `Show ${j.apodo} again`) : u(`Dejar de ver a ${j.apodo}`, `Hide ${j.apodo}`))}">${j.oculto ? '🙈' : '👁️'}</button>` : '';
-      return `<li${yo ? ' data-yo' : ''}${j.oculto ? ' data-oculto' : ''}><i style="background:${esc(col)}"></i><span class="mj-quien-n">${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}</span>${!publica && j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}${ocultar}</li>`;
+      const papel = vivo ? `<span class="mj-papel" aria-label="${esc(j.rol === 'corre' ? u('corre', 'racing') : u('mira', 'watching'))}">${j.rol === 'corre' ? '🏁' : '👀'}</span>` : '';
+      return `<li${yo ? ' data-yo' : ''}${j.oculto ? ' data-oculto' : ''}><i style="background:${esc(col)}"></i>${papel}<span class="mj-quien-n">${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}</span>${!publica && j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}${ocultar}</li>`;
     }).join('');
     if (publica) { elVivoN.textContent = String(lista.length); elNadie.hidden = lista.length > 1; }
-    if (carrera) {
+    if (carrera && !vivo) {
       const enCurso = carreraEnCurso(inf);
       const soyAnfitrion = inf.anfitrion === inf.yo;
       btnEmp.hidden = !soyAnfitrion || enCurso;
@@ -229,6 +275,33 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     const metas = Array.isArray(inf.metas) ? inf.metas : [];
     return metas.length < (inf.jugadores || []).length;
   }
+  // ---- carrera en vivo: cómo va la fila (se repinta cada medio segundo por la cuenta regresiva)
+  const elFila = $('[data-fila-estado]'), btnAnotar = $('[data-accion="vivo-anotar"]'), btnOtro = $('[data-accion="vivo-otro"]');
+  let ultFila = '';
+  function pintarFila() {
+    if (!vivo) return;
+    const inf = cliente.info(), c = inf.carrera || {}, yo = inf.yo;
+    const corredores = Array.isArray(c.corredores) ? c.corredores : [], fila = Array.isArray(c.fila) ? c.fila : [];
+    const anotada = c.rol === 'corre', corro = !!c.corriendo && corredores.includes(yo);
+    const lugarFila = fila.indexOf(yo) + 1;
+    const falta = Number.isFinite(c.llamado) ? Math.max(0, Math.ceil((c.llamado - cliente.horaServidor()) / 1000)) : null;
+    let txt;
+    if (corro) txt = u('¡Estás corriendo!', 'You’re racing!');
+    else if (c.corriendo) txt = anotada ? u(`Carrera en curso. Vas en la fila para la siguiente${lugarFila ? ` (${ordinalFila(lugarFila)})` : ''}.`, `Race in progress. You’re in line for the next one${lugarFila ? ` (${ordinalFila(lugarFila)})` : ''}.`)
+      : u(`Carrera en curso: ${corredores.length} ${corredores.length === 1 ? 'corre' : 'corren'}.`, `Race in progress: ${corredores.length} racing.`);
+    else if (falta !== null) txt = anotada ? u(`¡Sales en ${falta} s! Vas en la fila${lugarFila ? ` (${ordinalFila(lugarFila)})` : ''}.`, `You start in ${falta} s! You’re in line${lugarFila ? ` (${ordinalFila(lugarFila)})` : ''}.`)
+      : u(`La siguiente sale en ${falta} s. Anótate si quieres correr.`, `The next one starts in ${falta} s. Sign up if you want to race.`);
+    else txt = anotada ? u('Estás en la fila: la carrera sale en cuanto se acomode la parrilla.', 'You’re in line: the race starts as soon as the grid is ready.')
+      : u('Nadie se ha anotado. ¡Anótate y corre! Si nadie llega, corres contra rivales de la app.', 'No one has signed up. Sign up and race! If no one comes, you race the app’s rivals.');
+    if (txt !== ultFila) { ultFila = txt; elFila.textContent = txt; }
+    const etq = corro ? `🏳️ ${u('Dejar la carrera', 'Leave the race')}` : anotada ? `👀 ${u('Mejor solo ver', 'Just watch')}` : `🏁 ${u('Anotarme', 'Sign up')}`;
+    if (btnAnotar.textContent !== etq) btnAnotar.textContent = etq;
+    btnAnotar.setAttribute('aria-pressed', String(anotada));
+    btnAnotar.classList.toggle('mj-primario', !anotada); btnAnotar.classList.toggle('mj-sec', anotada);
+    const verOtro = !!c.corriendo && !corro && corredores.length > 1;
+    if (btnOtro.hidden === verOtro) btnOtro.hidden = !verOtro;
+  }
+  const ordinalFila = (n) => u(`${n}.º`, `#${n}`);
   function burbuja(txt) {
     elBur.textContent = txt; elBur.hidden = false;
     clearTimeout(tBur); tBur = setTimeout(() => { elBur.hidden = true; }, 2400);
@@ -239,15 +312,19 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     cliente.on('sale', () => pintarQuien()),
     cliente.on('anfitrion', () => pintarQuien()),
     cliente.on('veh', () => pintarQuien()),
-    cliente.on('salida', () => pintarQuien()),
+    cliente.on('salida', () => { pintarQuien(); pintarFila(); }),
     cliente.on('metas', () => pintarQuien()),
-    cliente.on('bienvenida', () => pintarQuien()),
+    cliente.on('bienvenida', () => { pintarQuien(); pintarFila(); }),
+    cliente.on('rol', () => { pintarQuien(); pintarFila(); }),
+    cliente.on('fila', () => pintarFila()),
     cliente.on('gesto', (m) => { const t = m ? textoGesto(m.g) : ''; if (!t || oculto(m.n)) return; burbuja(`${apodoDe(m.n)}${FRASES[m.g] ? ':' : ''} ${t}`); if (m.g === 'claxon') claxon(); }),
     cliente.on('estado', (s) => { capa.dataset.estado = s; if (s === 'reconectando') burbuja(u('Se fue la señal… volviendo a entrar', 'Signal lost… reconnecting')); }),
   ];
   pintarQuien();
   // la lista se repinta un ratito después de que llega la primera posición de alguien (ahí ya tiene color)
   const tPintar = setInterval(pintarQuien, 2000);
+  pintarFila();
+  const tFila = vivo ? setInterval(pintarFila, 500) : 0;
 
   function alClic(ev) {
     const b = ev.target.closest('button');
@@ -256,6 +333,8 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     else if (b.dataset.accion === 'frases') abrirFrases(elFrases.hidden);
     else if (b.dataset.accion === 'sala-empezar') { cliente.empezar(); if (typeof alEmpezar === 'function') alEmpezar(); }
     else if (b.dataset.accion === 'vivo-apagar') { if (typeof alApagar === 'function') alApagar(); }
+    else if (b.dataset.accion === 'vivo-anotar') { const c = cliente.info().carrera || {}; if (typeof alAnotar === 'function') alAnotar(c.rol !== 'corre'); }
+    else if (b.dataset.accion === 'vivo-otro') { if (typeof alOtro === 'function') alOtro(); }
     else if (b.dataset.accion === 'vivo-lista') { const abre = elPanel.hidden; elPanel.hidden = !abre; btnVivo.setAttribute('aria-expanded', String(abre)); }
     else if (b.dataset.ocultar) { const n = Number(b.dataset.ocultar); cliente.ocultar(n, b.getAttribute('aria-pressed') !== 'true'); pintarQuien(); }
   }
@@ -285,8 +364,8 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
 
   return {
     cuadro,
-    pintar: pintarQuien,
+    pintar() { pintarQuien(); pintarFila(); },
     burbuja,
-    destruir() { for (const q of quitar) { try { q(); } catch { /* ya */ } } clearInterval(tPintar); clearTimeout(tBur); capa.removeEventListener('click', alClic); mj.removeEventListener('pointerdown', alTocarFuera); capa.remove(); },
+    destruir() { for (const q of quitar) { try { q(); } catch { /* ya */ } } clearInterval(tPintar); clearInterval(tFila); clearTimeout(tBur); capa.removeEventListener('click', alClic); mj.removeEventListener('pointerdown', alTocarFuera); capa.remove(); },
   };
 }

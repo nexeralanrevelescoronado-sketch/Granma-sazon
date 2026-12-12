@@ -222,3 +222,36 @@ salas y en vivo abierto es un lugar más, con cupo de paseo.
     paseo como tierra y la llegada a Punta del Faro con el botón a la lancha;
   - un lugar inventado regresa a la ciudad;
   - sin errores en consola.
+  - carreras en vivo (`npm run qa:manejo-carreras-vivo`, ver §7).
+
+## 7. Carreras en vivo (dic 2026)
+
+Pedido del dueño: «bots pero también personas en línea reales; en vivo, que puedan ver los arrancones y carreras y anotarse». Aprobado con su
+«sí», con la actualización del aviso de privacidad.
+
+- **Una sala abierta por pista** (`pub:pista:{id}`, Durable Object `Sala`): `GET /api/manejo/carrera/{pista}` (WebSocket). Caben la parrilla
+  de la pista (2 en los arrancones, 4 en los circuitos y la regata) más **8 que solo miran** (`ESPECTADORES`).
+- **Dos papeles** (`rol`): `corre` (anotada en la fila) o `ve` (solo mira). Se cambia con el mensaje `rol` (uno por segundo, como mucho).
+  Se entra con el mismo apodo al azar de las salas abiertas («Colibrí 27»).
+- **Sin anfitrión**: con alguien en la fila, la carrera sale sola a los **20 s** (`LLAMADO_MS`) o **en cuanto se llena la parrilla**. Corren
+  los primeros de la fila; los demás esperan la siguiente. Al terminar (llegaron todos, se fueron o pasaron **6 minutos**, `CARRERA_PUB_MS`)
+  hay **8 s de descanso** (`DESCANSO_MS`) y quienes corrieron vuelven al final de la fila (siguen corriendo mientras no elijan «Solo ver»).
+- **La hora es la de la sala**: el mensaje `salida` trae `en` (la verde, 5 s después). Cada teléfono prende las luces 3 s antes, de modo que la
+  verde cae a la misma hora para todos, y el tiempo de llegada se mide con el reloj de la sala; la sala solo acepta tiempos que cuadren con
+  su reloj (hasta 2 s menos por lo que tarda la red y nunca más de 1 s de más, `HOLGURA_META_S`), nunca antes de la verde y solo de quien
+  está corriendo; 60 s después del primero en llegar la vuelta se cierra (`GRACIA_META_MS`), y solo quien corre esa vuelta manda posición. Quien solo mira no manda posiciones.
+- **Si sale una sola persona**, corre contra los rivales de la app (los mismos de la carrera a solas, nivel normal); quien mira no los ve.
+- **Quien mira** no tiene vehículo en la pista: la cámara (`escena.seguir`) va detrás de quien va adelante (cambia solo si le saca más de
+  15 m) y «🎥 Ver a otro» pasa a otra persona. El tablero marca la velocidad de a quien sigue.
+- **La barra de la carrera** (arriba a la izquierda) dice cómo va la fila («¡Sales en 12 s! Vas en la fila (1.º)», «Carrera en curso: 2
+  corren») y trae «🏁 Anotarme» / «👀 Mejor solo ver» / «🏳️ Dejar la carrera». Al terminar, a todos les salen las llegadas con los tiempos.
+- **Tablero «Carreras en vivo»**: arriba de la tarjeta de Carreras (desde cualquier lugar: Carreras está en el menú de la tarjeta de inicio).
+  Por pista dice cuántos se anotaron de cuántos caben, cuántos miran y si hay una en curso, con «👀 Ver» y «🏁 Anotarme»
+  (`#/manejar/vivo/{pista}/{ve|corre}`). Pregunta cada 15 s mientras está a la vista (`POST /api/manejo/carreras`): solo números, sin apodos.
+- **Privacidad**: además de lo de las salas abiertas viaja el papel (corre o mira) y, si corre, el tiempo de llegada. Nada se guarda: la
+  sala se borra cuando salen todos (a más tardar a las 2 horas). Aviso de privacidad `2026-12-12.2`.
+- **Cómo se comprueba**: `test/manejo-salas.test.mjs` (cupo y espectadores, cuenta de 20 s, parrilla llena, fila y descanso, límite de 6
+  min, tiempos fuera del reloj, lo que se guarda y se borra), `test/manejo-en-linea.test.mjs` (papel, fila y salida en el cliente) y
+  `npm run qa:manejo-carreras-vivo` (navegador real, 390 y 1280 px, con la sala de verdad y sus alarmas): tablero, anotarse, solo ver, la
+  parrilla llena que sale de inmediato, tiempos de los dos, mirar con la cámara que sigue, correr sola contra los rivales, llegadas para
+  quien mira, salir y que la sala se borre, botones de 44 px, sin encimarse, sin desborde y sin errores.

@@ -435,3 +435,47 @@ test('ocultar a alguien: deja de dibujarse solo aquí, sigue en la lista marcado
   assert.equal(m.sala.autos.length, 1);
   assert.equal(m.sala.ocultar(9), false, 'a quien no está no se le oculta');
 });
+
+// ------------------------------------------------------------------ carreras abiertas (SPEC-manejo-lugares §7)
+test('carrera abierta: el hola lleva el papel; la fila, la cuenta y la salida se leen; solo manda posiciones quien salió', () => {
+  const m = montar({ rol: 've', url: 'wss://x/api/manejo/carrera/ovalo' });
+  m.ws().abrir();
+  assert.deepEqual(m.ws().enviados[0], { t: 'hola', apodo: 'Lupe', veh: 'deportivo', rol: 've' });
+  m.ws().recibir(bienvenida({ lugar: 'pista:ovalo', cupo: 4, publica: true, jugadores: [{ n: 1, apodo: 'Lupe', veh: 'deportivo', rol: 've' }, { n: 2, apodo: 'Beto', veh: 'moto', rol: 'corre' }],
+    carrera: { rol: 've', fila: [2], llamado: 1_700_000_020_000, corredores: [], corriendo: false } }));
+  const inf = m.sala.info();
+  assert.deepEqual(inf.carrera, { rol: 've', fila: [2], llamado: 1_700_000_020_000, corredores: [], corriendo: false });
+  assert.equal(inf.jugadores.find((j) => j.n === 2).rol, 'corre');
+  m.avanzar(1000); m.sala.paso(0.1, jug(1, 1));
+  assert.equal(m.ws().tipos('pos').length, 0, 'quien solo ve no manda su carro');
+  // se anota y sale en la vuelta
+  assert.equal(m.sala.anotar(true), true);
+  assert.deepEqual(m.ws().tipos('rol').at(-1), { t: 'rol', rol: 'corre' });
+  m.ws().recibir({ t: 'rol', n: 1, rol: 'corre' });
+  m.ws().recibir({ t: 'fila', fila: [2, 1], llamado: 1_700_000_010_000, ronda: 0, corredores: [], corriendo: false });
+  assert.deepEqual(m.sala.info().carrera.fila, [2, 1]);
+  m.avanzar(1000); m.sala.paso(0.1, jug(2, 2));
+  assert.equal(m.ws().tipos('pos').length, 0, 'anotada pero sin salir todavía: no manda');
+  const salidas = [];
+  m.sala.on('salida', (x) => salidas.push(x));
+  m.ws().recibir({ t: 'salida', en: 1_700_000_015_000, ahora: 1_700_000_010_000, ronda: 1, corredores: [2, 1] });
+  assert.equal(salidas.length, 1);
+  assert.deepEqual(m.sala.info().carrera.corredores, [2, 1]);
+  assert.equal(m.sala.info().carrera.corriendo, true);
+  m.avanzar(1000); m.sala.paso(0.1, jug(3, 3));
+  assert.equal(m.ws().tipos('pos').length, 1, 'ya salió: manda su carro');
+  // números raros en la fila se descartan
+  m.ws().recibir({ t: 'fila', fila: [2, 'x', -1, 1.5, 99], llamado: 'mañana', ronda: 1, corredores: null, corriendo: 'sí' });
+  assert.deepEqual(m.sala.info().carrera, { rol: 'corre', fila: [2], llamado: null, corredores: [], corriendo: false });
+  // al reconectar vuelve a entrar con el mismo papel
+  m.ws().caer(); m.disparar(); m.ws().abrir();
+  assert.equal(m.ws().enviados[0].rol, 'corre');
+});
+
+test('sala de siempre: sin papel ni datos de carrera abierta', () => {
+  const { sala, ws } = conectado();
+  assert.equal(sala.info().carrera, undefined);
+  ws().recibir({ t: 'fila', fila: [1], llamado: 5, corriendo: true });
+  assert.equal(sala.info().carrera, undefined, 'una sala con código ignora la fila');
+  assert.equal(ws().enviados[0].rol, undefined);
+});

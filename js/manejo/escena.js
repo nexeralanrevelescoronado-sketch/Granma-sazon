@@ -11,7 +11,9 @@
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
 //     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
 //   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo), fijarSalida({x,z,rumbo}), aPantalla(x,y,z),
-//          mundo, ciudad (= mundo), trafico, arbitro, destruir() }
+//          seguir(fn|null), mostrarPropio(bool), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
+//   `seguir(fn)`: para «solo ver» una carrera en vivo. Mientras `fn()` dé un vehículo ({x,z,rumbo,…}), la cámara lo sigue en tercera persona y el
+//   vehículo propio no se dibuja; si da null, vuelve al propio. `seguir(null)` lo apaga.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
@@ -141,6 +143,8 @@ export function montarManejo(contenedor, op = {}) {
   let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
   const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined, ola: typeof ciudad.ola === 'function' ? ciudad.ola : undefined };
   const cam = crearCamaraManejo();
+  const camVer = crearCamaraManejo(); // la de «solo ver»: siempre en tercera persona, detrás de quien va corriendo
+  let seguirFn = null, seguido = null, focoX = 0, focoZ = 0, propio = true;
   const motor = { actual: crearMotor(tipo) };
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
@@ -173,6 +177,8 @@ export function montarManejo(contenedor, op = {}) {
     }
     return g;
   }
+  /** La malla (medidas y ojo) de un vehículo del tránsito o de otra persona: para la cámara de «solo ver». */
+  const mallaDe = (a) => (a && a.tipo ? glAuto(a).v : veh);
   const matAuto = (i) => matsAuto[i] || (matsAuto[i] = { m: new Float32Array(16), ruedas: [0, 1, 2, 3].map(() => new Float32Array(16)), sombra: new Float32Array(16), estela: new Float32Array(16) });
   const objetos = [];
   let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
@@ -205,7 +211,12 @@ export function montarManejo(contenedor, op = {}) {
         objetos.push({ id, programa: 'solido', modelo: mLuces[i] });
       }
     }
-    // vehículo: posición, rumbo, cabeceo (frenar/acelerar) e inclinación (moto)
+    // vehículo: posición, rumbo, cabeceo (frenar/acelerar) e inclinación (moto); al «solo ver» no se dibuja (está parado en la salida)
+    if (!seguido && propio) armarPropio();
+    // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
+    armarResto();
+  }
+  function armarPropio() {
     m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
     const enPrimera = cam.modo === 'primera';
     // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
@@ -221,10 +232,11 @@ export function montarManejo(contenedor, op = {}) {
     m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
     ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
-    // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
+  }
+  function armarResto() {
     if (trafico) {
       trafico.autos.forEach((a, i) => {
-        if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || Math.hypot(a.x - e.x, a.z - e.z) > niebla.fin) return;
+        if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || Math.hypot(a.x - focoX, a.z - focoZ) > niebla.fin) return;
         const g = glAuto(a), mt = matAuto(i);
         if (g.cuerpo < 0) return;
         // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
@@ -249,7 +261,7 @@ export function montarManejo(contenedor, op = {}) {
       for (let i = 0; i < lista.length; i++) {
         const q = lista[i];
         if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z)) continue;
-        const d = Math.hypot(q.x - e.x, q.z - e.z);
+        const d = Math.hypot(q.x - focoX, q.z - focoZ);
         if (d > 150) continue;
         const g = glPersona[(((q.tipo | 0) % 6) + 6) % 6];
         if (!g || g.cuerpo < 0) continue;
@@ -315,16 +327,24 @@ export function montarManejo(contenedor, op = {}) {
     }
     if (ev && ev.length && typeof op.alEventos === 'function') op.alEventos(ev);
     if (e.choque > 0.35 && typeof navigator !== 'undefined' && navigator.vibrate && !reducir) { try { navigator.vibrate(18); } catch { /* sin vibrar */ } }
-    const c = pasoCamara(cam, e, veh, dt, { reducir });
-    if (cam.modo === 'tercera') c.ojo = alejarDeCajas(c.ojo, [e.x, 0, e.z], cajasBase);
+    // «solo ver»: la cámara va detrás del vehículo que se sigue (otra persona de la carrera); si ya no está, vuelve al propio
+    let sig = null;
+    if (seguirFn) { try { sig = seguirFn(); } catch { sig = null; } }
+    if (!(sig && Number.isFinite(sig.x) && Number.isFinite(sig.z) && Number.isFinite(sig.rumbo))) sig = null;
+    if (sig !== seguido && (!sig || !seguido || sig.n !== seguido.n)) camVer.listo = false; // otro vehículo: la cámara salta, no viaja
+    seguido = sig;
+    const foco = seguido || e;
+    focoX = foco.x; focoZ = foco.z;
+    const c = seguido ? pasoCamara(camVer, seguido, mallaDe(seguido), dt, { reducir }) : pasoCamara(cam, e, veh, dt, { reducir });
+    if (seguido || cam.modo === 'tercera') c.ojo = alejarDeCajas(c.ojo, [foco.x, 0, foco.z], cajasBase);
     // fuera del asfalto la cámara tiembla un poquito (no con «reducir movimiento»)
     const vibra = fin(e.vibra);
-    if (vibra > 0 && !reducir) { c.ojo[1] += Math.sin(t * 47) * 0.035 * vibra; c.ojo[0] += Math.sin(t * 31) * 0.02 * vibra; }
+    if (vibra > 0 && !reducir && !seguido) { c.ojo[1] += Math.sin(t * 47) * 0.035 * vibra; c.ojo[0] += Math.sin(t * 31) * 0.02 * vibra; }
     matrices(c, W / Math.max(1, H), Vm, Pm);
     armarObjetos();
     r.dibujar({ vista: Vm, proyeccion: Pm, ojo: c.ojo, foco: 0, tiempo: t, objetos });
     motor.actual.poner(fin(e.rpm), fin(ent.acel), true);
-    info.kmh = Math.round(Math.abs(e.v) * 3.6); info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
+    info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
@@ -382,6 +402,10 @@ export function montarManejo(contenedor, op = {}) {
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
     },
+    seguir(fn) { seguirFn = typeof fn === 'function' ? fn : null; if (!seguirFn) { seguido = null; cam.listo = false; } },
+    siguiendo: () => seguido,
+    /** Dibujar o no el vehículo propio (quien solo mira una carrera no tiene vehículo en la pista). */
+    mostrarPropio(v) { propio = v !== false; },
     teletransportar(x, z, rumbo) { e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
     /** Otro lugar de salida para «reiniciar» (en línea cada quien sale de su lugar de la parrilla). */
     fijarSalida(p) { if (p && Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.rumbo)) s0 = { x: p.x, z: p.z, rumbo: p.rumbo }; },

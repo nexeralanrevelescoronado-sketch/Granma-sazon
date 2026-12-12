@@ -1,10 +1,11 @@
 # Salas de «Manejar» en línea: cómo están armadas
 
-Specs: `docs/specs/SPEC-manejo-en-linea.md` (con amigos, por código) y `docs/specs/SPEC-manejo-mar-en-vivo.md` §5 (en vivo abierto).
+Specs: `docs/specs/SPEC-manejo-en-linea.md` (con amigos, por código), `docs/specs/SPEC-manejo-mar-en-vivo.md` §5 (en vivo abierto) y
+`docs/specs/SPEC-manejo-lugares.md` §7 (carreras en vivo).
 
 | Pieza | Dónde vive | Qué hace |
 |---|---|---|
-| Función de Pages | `functions/api/manejo/[[ruta]].js` (se publica sola con cada cambio en `main`) | Revisa el origen, crea salas (`POST /api/manejo/crear`), pasa el WebSocket a la sala (`GET /api/manejo/sala/{CÓDIGO}`) y reparte las salas abiertas (`GET /api/manejo/publica/{lugar}`) |
+| Función de Pages | `functions/api/manejo/[[ruta]].js` (se publica sola con cada cambio en `main`) | Revisa el origen, crea salas (`POST /api/manejo/crear`), pasa el WebSocket a la sala (`GET /api/manejo/sala/{CÓDIGO}`) reparte las salas abiertas (`GET /api/manejo/publica/{lugar}`), pasa a la carrera en vivo de una pista (`GET /api/manejo/carrera/{pista}`) y da el tablero (`POST /api/manejo/carreras`) |
 | Durable Object `Sala` | Worker `granma-salas` en Cloudflare (código: `sala.js`, configuración: `wrangler.toml` de esta carpeta) | Una sala por código o por lugar abierto: apodos, números, posiciones reenviadas, saludos, salida de la carrera y tiempos |
 | Apodos | `servidor/comun/apodo.js` | Las mismas reglas que la lotería en familia (1 a 16 letras o números, sin palabras feas) |
 | Cliente | `js/manejo/en-linea.js` y `js/vistas/manejo-amigos.js` | Conexión, interpolación de los demás carros, lista, saludos y etiquetas |
@@ -16,17 +17,29 @@ Quien maneja en la ciudad, en un paseo, en un viaje o en el mar entra sola a la 
 
 - El nombre de la sala es fijo: `pub:{lugar}:{k}`, con `k` de 1 a 12 (`SALAS_PUBLICAS`) y hasta 8 personas cada una. La función pregunta a
   cada sala cuánta gente tiene (`GET /cupo`) y manda a la primera con lugar; si las 12 están llenas contesta 503 y se juega a solas.
-- Lugares: `ciudad`, `mar`, `paseo:{id}` y `viaje:{origen}:{destino}`. Las pistas no tienen sala abierta: las carreras siguen siendo por código.
+- Lugares: `ciudad`, `mar`, los de «Pasear», `paseo:{id}` y `viaje:{origen}:{destino}`. Las pistas tienen su propia sala abierta: ver abajo.
 - La sala se crea al entrar la primera persona (`/entrar?pub=1&lugar=…&cupo=8`) y se borra igual que las demás.
 - El apodo nunca lo escribe la persona: es un animal de México y un número («Colibrí 27»), al azar.
 - Sin chat. Cada quien puede dejar de ver a otra persona (solo en su pantalla).
 - Para gastar poco: quien está sola en su sala no manda posiciones, y quien está quieta manda una cada 2 segundos.
 - **Interruptor para apagarlo todo:** quitar la ruta `publica` de la función (o contestar 503) deja a todos jugando a solas, sin tocar la app.
 
+## Carreras en vivo (parte J)
+
+- Una sala por pista: `pub:pista:{id}` (`/entrar?pub=1&carrera=1&lugar=pista:{id}&cupo={parrilla}`). Caben la parrilla más 8 que miran.
+- Cada quien entra con `rol` `corre` o `ve` (mensaje `hola`) y lo cambia con `{t:'rol'}` (uno por segundo). Quien mira no manda posiciones.
+- Sin anfitrión: `revisarArranque` arma la salida a los 20 s de que alguien se anota o en cuanto se llena la parrilla (`{t:'salida', en,
+  corredores}`) y avisa cómo va la fila (`{t:'fila', fila, llamado, ronda, corredores, corriendo}`). Una sola alarma (`programar`) cubre la
+  cuenta, el descanso de 8 s, el límite de 6 minutos de cada carrera y las 2 horas de vida.
+- `meta` solo vale de quien corre esa vuelta, después de la verde y si cuadra con el reloj de la sala (hasta 2 s menos, nunca más de 1 s de más).
+  `pos` solo la manda quien corre esa vuelta (`a.va`). La vuelta se cierra 60 s después del primero en llegar. `empezar` no aplica.
+- El tablero (`POST /api/manejo/carreras`) se recuerda 5 s en la función: muchas personas viéndolo no despiertan las salas a cada rato.
+- `GET /cupo` también trae `carrera: { parrilla, corren, ven, corriendo }` (solo números): con eso arma el tablero la función.
+
 ## Privacidad
 
-Solo existe el apodo, el número en la sala, el vehículo y, mientras se juega, la posición (que se reenvía y no se guarda). En el
-almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso). Todo se borra
+Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira y, mientras se juega, la posición (que se reenvía y no se guarda). En el
+almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso; en las carreras en vivo además quiénes corren esa vuelta, por número). Todo se borra
 cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos y ocho frases fijas (por la sala viaja solo la clave, p. ej. `chido`; cada quien la lee en su idioma).
 
 ## Volver a publicar el Worker

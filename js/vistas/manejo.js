@@ -6,6 +6,7 @@
 //   #/manejar/carrera/{pista}/{vehículo}/{nivel}  carreras en pista cerrada (parte C, SPEC-manejo-carreras §4): arrancones y circuitos
 //   #/manejar/sala/{CÓDIGO}/{lugar}    con amigos en línea (parte D, SPEC-manejo-en-linea §6): ciudad, mar, viaje/{o}/{d} o pista/{id}
 //   #/manejar/mar                     el mar (parte E, SPEC-manejo-mar-en-vivo): lancha o moto acuática, y el reto de las boyas
+//   #/manejar/vivo/{pista}/{corre|ve}  carreras en vivo (SPEC-manejo-lugares §7): la sala abierta de una pista, para correr o solo ver
 // Parte E: en la ciudad caminan personas por las banquetas; en ciudad, carretera y mar se juega «en vivo» con quien ande por ahí
 // (activado, con interruptor para jugar a solas); y en teléfonos el juego se ve siempre en horizontal mientras se maneja.
 // Pantalla completa entre el encabezado y la barra de abajo, como el Camino. Arma la escena (js/manejo/escena.js),
@@ -32,8 +33,8 @@ import { crearInclinar } from '../manejo/inclinar.js';
 import { PISTAS, crearPista } from '../manejo/pista.js';
 import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js';
 import { crearRivales } from '../manejo/rivales.js';
-import { crearCarrera } from '../manejo/carrera.js';
-import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO } from './manejo-amigos.js';
+import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
+import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -113,6 +114,18 @@ const ordinal = (n) => u(`${n}.º`, `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n =
 
 const NOMBRE = { deportivo: () => u('Carro deportivo', 'Sports car'), moto: () => u('Moto de pista', 'Track bike'), lancha: () => u('Lancha', 'Motorboat'), motoagua: () => u('Moto acuática', 'Water bike') };
 const ICONO = { deportivo: '🏎️', moto: '🏍️', lancha: '🛥️', motoagua: '🚤' };
+/** Lo que dice cada pista en el tablero «Carreras en vivo»: cuántos corren de cuántos caben y cuántos miran (`d` null: aún no se sabe). */
+function cuentaTablero(p, d) {
+  if (!d) return `<span class="mj-tenue">${u('Viendo quién está…', 'Checking who’s there…')}</span>`;
+  const enCurso = d.corriendo ? ` · <b>${u('En curso', 'Racing')}</b>` : '';
+  return `<span aria-hidden="true">🏁</span> ${d.corren}/${d.parrilla} <span class="solo-lector">${u('se anotaron para correr', 'signed up to race')}</span> · <span aria-hidden="true">👀</span> ${d.ven} <span class="solo-lector">${u('miran', 'watching')}</span>${enCurso}`;
+}
+function filaTablero(p, d) {
+  const n = esc(u(p.nombre.es, p.nombre.en));
+  return `<li data-tablero="${esc(p.id)}"><span class="mj-envivo-n"><b>${n}</b><small data-cuenta-vivo>${cuentaTablero(p, d)}</small></span>
+    <span class="mj-envivo-ir"><a class="mj-btn mj-sec" href="${rutaVivo(p.id, 've')}" aria-label="${u(`Ver la carrera: ${n}`, `Watch the race: ${n}`)}">👀 ${u('Ver', 'Watch')}</a>
+    <a class="mj-btn mj-primario" href="${rutaVivo(p.id, 'corre')}" aria-label="${u(`Anotarme para correr: ${n}`, `Sign up to race: ${n}`)}">🏁 ${u('Anotarme', 'Sign up')}</a></span></li>`;
+}
 /** 83,4 s → «1:23,4» (el reto de las boyas). */
 const fmtReto = (seg) => fmtTiempo(seg, false);
 
@@ -129,7 +142,7 @@ export async function montar(main, { args = [] } = {}) {
   let lugares = [];
   try { lugares = lugaresManejo(await cargarCamino()); } catch { lugares = []; } // sin los lugares solo queda la ciudad de prueba
   const lugar = (id) => lugares.find((l) => l.id === id) || null;
-  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null, lugarMundo = null, ruta = null;
+  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null, lugarMundo = null, ruta = null, envivo = null;
   if (modoRuta === 'sala' && normCodigo(a1) && lugarDeArgs(args.slice(2))) {
     // con amigos: el mundo sale del lugar de la sala; los amigos entran por el «puente» (fantasmas: no chocan)
     const codigo = normCodigo(a1), lugarSala = lugarDeArgs(args.slice(2)), [clase, x1, x2] = lugarSala.split(':');
@@ -151,6 +164,26 @@ export async function montar(main, { args = [] } = {}) {
       sala = { codigo, lugar: lugarSala, puente, cliente: null };
       mundo = { datos, arbitro: arb, trafico: puente };
     }
+  } else if (modoRuta === 'vivo' && pistaVivo(a1)) {
+    // carrera en vivo: la sala abierta de la pista. Corren quienes se anotan (por el «puente», fantasmas); si sale una sola persona, corre
+    // contra los rivales de la app (los mismos de la carrera a solas). Quien solo mira no tiene vehículo en la pista: la cámara sigue a otro.
+    const info = PISTAS.find((p) => p.id === a1);
+    const veh = info.agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+    const datos = crearPista(a1, { semilla: 7 });
+    const bots = crearRivales(datos, { tipo: veh, semilla: 11, nivel: NIVELES.normal });
+    const SIN = [];
+    const ev = { id: a1, rol: a2 === 'corre' ? 'corre' : 've', bots, conBots: false, cliente: null, salida: null, corredores: [], sigue: null, lider: null, vista: '', entrando: false };
+    const baseBots = {
+      get autos() { return ev.conBots ? bots.autos : SIN; },
+      paso(dt, j, c) { if (ev.conBots) bots.paso(dt, j, c); },
+      cajas() { return ev.conBots ? bots.cajas() : SIN; },
+      reiniciar(e) { bots.reiniciar(e); },
+    };
+    ev.puente = crearPuente(baseBots);
+    const arbitro = crearCarrera(datos, { rivales: { get autos() { return ev.conBots ? bots.autos : ev.puente.amigos.autos; } }, salida: () => ev.salida });
+    carrera = { id: a1, veh, niv: 'normal', datos, info, arrancon: datos.clase === 'arrancon', arbitro, vivo: true };
+    envivo = ev;
+    mundo = { datos, arbitro, trafico: ev.puente };
   } else if (modoRuta === 'viaje') {
     const o = lugar(a1), d = lugar(a2), plan = o && d ? planViaje(o, d) : null;
     if (plan) {
@@ -204,7 +237,7 @@ export async function montar(main, { args = [] } = {}) {
   }
   const agua = !!(mar || (carrera && carrera.datos.agua)); // en el mar y en la regata se navega (lancha o moto acuática)
   const FLOTA = agua ? FLOTA_AGUA : ['deportivo', 'moto'];
-  const modoDelMundo = mar ? 'mar' : viaje ? 'carretera' : carrera ? 'carreras' : 'ciudad';
+  const modoDelMundo = envivo ? 'vivo' : mar ? 'mar' : viaje ? 'carretera' : carrera ? 'carreras' : 'ciudad';
   if (!RE_APODO_AUTO.test(pref.apodoVivo || '')) pref.apodoVivo = apodoAuto(); // solo en el teléfono, hasta que se entra a una sala abierta
   const origenElegido = () => (viaje ? viaje.o : lugar(pref.ultimo) || lugar(ORIGEN_INICIAL) || lugares[0] || null);
 
@@ -249,8 +282,8 @@ export async function montar(main, { args = [] } = {}) {
     </div>
     <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
-      <h2 id="mj-ini-t">${sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
-      ${!paseo && !sala ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
+      <h2 id="mj-ini-t">${envivo ? u('Carrera en vivo', 'Live race') : sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
+      ${!paseo && !sala && !envivo ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
         <button type="button" class="mj-opcion" role="radio" data-modo="ciudad" aria-checked="false"><span aria-hidden="true">🏙️</span>${u('Pasear', 'Explore')}</button>
         ${lugares.length ? `<button type="button" class="mj-opcion" role="radio" data-modo="carretera" aria-checked="false"><span aria-hidden="true">🛣️</span>${u('Carretera', 'Highway')}</button>` : ''}
         <button type="button" class="mj-opcion" role="radio" data-modo="mar" aria-checked="false"><span aria-hidden="true">🌊</span>${u('Mar', 'Sea')}</button>
@@ -275,8 +308,25 @@ export async function montar(main, { args = [] } = {}) {
         <button type="button" class="mj-btn ${sala ? 'mj-primario' : 'mj-sec'}" data-accion="sala-entrar">${u('Entrar a la sala', 'Join room')}</button>
         <p class="mj-sala-aviso" data-sala-aviso role="alert" hidden></p>
       </div>
-      <div data-panel="carreras" ${carrera && !sala ? '' : 'hidden'}>
-        ${carrera ? `<p>${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>` : ''}
+      ${envivo ? `<div data-panel="vivo">
+        <p><b>${esc(u(carrera.info.nombre.es, carrera.info.nombre.en))}.</b> ${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>
+        <p class="mj-nota">${u('Corre o mira con quien ande en esta pista. Si te anotas, sales en cuanto se llene la parrilla o en 20 segundos; si nadie más llega, corres contra los rivales de la app. Te verán como', 'Race or watch with whoever is on this track. If you sign up, you start as soon as the grid fills or in 20 seconds; if no one else comes, you race the app’s rivals. They’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo, si corres o miras y, mientras corres, por dónde va tu vehículo y tu tiempo. Sin chat.', 'Only that nickname, whether you race or watch and, while racing, where your vehicle is and your time are shared. No chat.')}</p>
+        <div class="mj-acciones mj-vivo-entrar">
+          <button type="button" class="mj-btn ${envivo.rol === 'corre' ? 'mj-primario' : 'mj-sec'}" data-accion="vivo-correr">🏁 ${u('Correr', 'Race')}</button>
+          <button type="button" class="mj-btn ${envivo.rol === 'corre' ? 'mj-sec' : 'mj-primario'}" data-accion="vivo-ver">👀 ${u('Solo ver', 'Just watch')}</button>
+        </div>
+        <p class="mj-sala-aviso" data-vivo-aviso role="alert" hidden></p>
+        <a class="mj-enlace" href="${rutaCarrera(carrera.id, carrera.veh, 'normal')}">${u('Ver todas las carreras en vivo o practicar a solas', 'See all live races or practice alone')}</a>
+      </div>` : ''}
+      <div data-panel="carreras" ${carrera && !sala && !envivo ? '' : 'hidden'}>
+        <section class="mj-envivo" aria-labelledby="mj-envivo-t">
+          <h3 id="mj-envivo-t"><span aria-hidden="true">🔴</span> ${u('Carreras en vivo', 'Live races')}</h3>
+          <p class="mj-nota">${u('Corre o mira con otras personas. Te ven con un apodo al azar y, mientras corres, por dónde va tu vehículo.', 'Race or watch with other people. They see you with a random nickname and, while you race, where your vehicle is.')}</p>
+          <ul class="mj-envivo-lista" data-envivo-lista>${PISTAS.map((p) => filaTablero(p, null)).join('')}</ul>
+          <p class="mj-nota" data-envivo-nota hidden>${u('No pudimos ver quién está corriendo ahorita. Puedes entrar igual.', 'We couldn’t see who is racing right now. You can still join.')}</p>
+        </section>
+        <h3 class="mj-sub">${u('A solas, contra los rivales de la app', 'Alone, against the app’s rivals')}</h3>
+        ${carrera && !envivo ? `<p>${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>` : ''}
         <p class="mj-nota mj-cerrada">${agua ? u('Las carreras en el mar, solo en el canal de boyas y lejos de la playa. Cerca de la gente se va despacito.', 'Sea races only in the buoy channel, far from the beach. Near people we go slowly.') : u('Las carreras, solo en pista cerrada. En la calle y en la carretera se maneja con calma.', 'Racing only on a closed track. On streets and highways we drive calmly.')}</p>
         <div class="mj-niveles" role="radiogroup" aria-label="${u('Qué tan rápido van los rivales', 'How fast the rivals go')}">
           ${Object.keys(NIVELES).map((k) => `<button type="button" class="mj-opcion" role="radio" data-nivel="${k}" aria-checked="${(carrera ? carrera.niv : pref.nivel || 'normal') === k}">${NOMBRE_NIVEL[k]()}</button>`).join('')}
@@ -324,7 +374,11 @@ export async function montar(main, { args = [] } = {}) {
         <button type="button" class="mj-btn mj-sec" data-accion="seguir">${u('Seguir a otro lugar', 'Go somewhere else')}</button>
         <a class="mj-btn mj-sec" href="#/camino">${u('Volver al Camino', 'Back to the Road')}</a>
       </div>
-      ${sala && carrera ? `<ol class="mj-metas" data-metas></ol>
+      ${envivo ? `<ol class="mj-metas" data-metas></ol>
+      <div class="mj-acciones">
+        <button type="button" class="mj-btn mj-primario" data-accion="vivo-seguir">${u('Seguir aquí', 'Stay here')}</button>
+        <a class="mj-btn mj-sec" href="${rutaCarrera(carrera.id, carrera.veh, 'normal')}">${u('Otras carreras', 'Other races')}</a>
+      </div>` : sala && carrera ? `<ol class="mj-metas" data-metas></ol>
       <div class="mj-acciones">
         <button type="button" class="mj-btn mj-primario" data-accion="sala-otra" hidden>${u('Otra carrera', 'Race again')}</button>
         <p class="mj-nota" data-sala-espera></p>
@@ -393,7 +447,8 @@ export async function montar(main, { args = [] } = {}) {
     if (exceso !== ultExceso) { ultExceso = exceso; elVel.dataset.exceso = exceso ? '1' : '0'; }
     if (!pistaFuera && (controles.usaVolante() || inclinar.usado())) { pistaFuera = true; pista.dataset.fuera = '1'; }
     if (carrera && info.carrera) pintarCarrera(info.carrera, info.avance);
-    if (sala && sala.cliente && carrera && info.avance) sala.cliente.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
+    const clCarrera = (sala && sala.cliente) || (envivo && envivo.cliente);
+    if (clCarrera && carrera && info.avance) clCarrera.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
@@ -517,6 +572,7 @@ export async function montar(main, { args = [] } = {}) {
   // ---------------------------------------------------------------- resultado de la carrera: lugar, tiempos y récord (solo en el teléfono)
   function resultado(ev) {
     jugando = false; controles.soltar();
+    if (envivo) { resultadoVivo(ev); return; }
     if (sala) { resultadoSala(ev); return; }
     const clave = `${carrera.id}:${carrera.veh}`;
     const rec = pref.records && typeof pref.records === 'object' ? pref.records : {};
@@ -546,7 +602,7 @@ export async function montar(main, { args = [] } = {}) {
   }
   function ponerVehiculo(t) {
     // en carrera los rivales son del mismo tipo: cambiar de vehículo arma otra carrera
-    if (carrera && !sala && t !== carrera.veh) {
+    if (carrera && !sala && !envivo && t !== carrera.veh) {
       if (!FLOTA.includes(t)) return;
       if (agua) pref.vehiculoMar = t; else pref.vehiculo = t;
       guardar(); location.hash = rutaCarrera(carrera.id, t, carrera.niv); return;
@@ -557,7 +613,7 @@ export async function montar(main, { args = [] } = {}) {
     mj.querySelectorAll('[data-elige]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.elige === tipo)));
     if (agua) pref.vehiculoMar = tipo; else pref.vehiculo = tipo;
     guardar();
-    const cl = (sala && sala.cliente) || (vivo && vivo.cliente);
+    const cl = (sala && sala.cliente) || (vivo && vivo.cliente) || (envivo && envivo.cliente);
     if (cl) cl.cambiarVeh(tipo);
     if (mar) pintarRecordReto();
   }
@@ -580,7 +636,10 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'vivo-cambiar') ponerVivo(pref.enVivo === false);
     else if (a === 'vivo-apodo') otroApodo();
     else if (a === 'inclinar-cambiar') ponerInclinar(pref.inclinar === false);
-    else if (a === 'reiniciar') { if (!(sala && carrera && !enEspera)) escena.reiniciar(); } // en una carrera en línea no se reinicia a media carrera
+    else if (a === 'reiniciar') { if (!((sala || envivo) && carrera && !enEspera) && !(envivo && envivo.vista === 'mira')) escena.reiniciar(); }
+    else if (a === 'vivo-correr') entrarVivo('corre');
+    else if (a === 'vivo-ver') entrarVivo('ve');
+    else if (a === 'vivo-seguir') { $('[data-llegada]').hidden = true; llego = false; aplicarVivo(true); } // en una carrera en línea no se reinicia a media carrera
     else if (a === 'sala-crear') { prepararInclinar(); salaCrear(); }
     else if (a === 'sala-entrar') { prepararInclinar(); salaEntrar(); }
     else if (a === 'sala-otra') { if (sala && sala.cliente) sala.cliente.empezar(); }
@@ -590,6 +649,27 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'seguir') { $('[data-llegada]').hidden = true; ponerOrigen(viaje ? viaje.d.id : null); ponerModo('carretera'); $('[data-inicio]').hidden = false; horizontal.activar(false); }
   });
 
+  // ---------------------------------------------------------------- tablero «Carreras en vivo» (cada 15 s mientras se ve; solo números)
+  let tTablero = 0, pidiendoTablero = false;
+  function tablero(si) {
+    clearInterval(tTablero); tTablero = 0;
+    if (!si || !$('[data-envivo-lista]')) return;
+    pintarTablero(); tTablero = setInterval(pintarTablero, 15000);
+  }
+  async function pintarTablero() {
+    if (pidiendoTablero || $('[data-inicio]').hidden || document.hidden) return;
+    pidiendoTablero = true;
+    const r = await pedirCarreras();
+    pidiendoTablero = false;
+    if (!mj.isConnected) return;
+    const nota = $('[data-envivo-nota]'); if (nota) nota.hidden = r.ok;
+    if (!r.ok) return;
+    for (const d of r.pistas) {
+      const p = PISTAS.find((q) => q.id === d.id), el = mj.querySelector(`[data-tablero="${d.id}"] [data-cuenta-vivo]`);
+      if (p && el) el.innerHTML = cuentaTablero(p, d);
+    }
+  }
+  limpiezas.push(() => clearInterval(tTablero));
   // ---------------------------------------------------------------- elegir ciudad o carretera, de dónde sale y a dónde va
   let modo = sala ? 'amigos' : modoDelMundo;
   const selOrigen = $('[data-origen]');
@@ -597,7 +677,7 @@ export async function montar(main, { args = [] } = {}) {
     // el mar es otro mundo (y otros vehículos): al elegirlo, o al volver de él a la ciudad, se arma de una vez
     if (m === 'mar' && !mar) { location.hash = '#/manejar/mar'; return; }
     if (m === 'ciudad' && mar) { location.hash = '#/manejar'; return; }
-    modo = m === 'carreras' || m === 'amigos' || m === 'mar' ? m : m === 'carretera' && lugares.length ? 'carretera' : 'ciudad';
+    modo = m === 'carreras' || m === 'amigos' || m === 'mar' || (m === 'vivo' && envivo) ? m : m === 'carretera' && lugares.length ? 'carretera' : 'ciudad';
     mj.querySelectorAll('[data-modo]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.modo === modo)));
     mj.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== modo; });
     // el vehículo y «jugar con otras personas» son de este mundo: se esconden mientras se elige otro
@@ -606,8 +686,9 @@ export async function montar(main, { args = [] } = {}) {
     if (elElige) elElige.hidden = !aqui && !!mar;
     if (elFila) elFila.hidden = modo !== modoDelMundo;
     // «Empezar» solo sirve donde ya está armado el mundo: en carretera sin viaje se elige primero a dónde
-    $('[data-accion="empezar"]').hidden = (modo === 'carretera' && !viaje) || (modo === 'carreras' && !carrera) || modo === 'amigos';
+    $('[data-accion="empezar"]').hidden = (modo === 'carretera' && !viaje) || (modo === 'carreras' && !carrera) || modo === 'amigos' || !!envivo;
     if (modo === 'carreras') pintarPistas();
+    tablero(modo === 'carreras');
   }
   // ---------------------------------------------------------------- elegir pista y nivel de los rivales
   let nivelElegido = carrera ? carrera.niv : NIVELES[pref.nivel] ? pref.nivel : 'normal';
@@ -636,7 +717,7 @@ export async function montar(main, { args = [] } = {}) {
     location.hash = rutaMundo(id);
   }
   function irPista(id) {
-    if (carrera && carrera.id === id) { empezar(); return; }
+    if (carrera && carrera.id === id && !envivo) { empezar(); return; }
     const p = PISTAS.find((q) => q.id === id);
     if (p) location.hash = rutaCarrera(id, vehPara(p), nivelElegido);
   }
@@ -657,7 +738,8 @@ export async function montar(main, { args = [] } = {}) {
     location.hash = `#/manejar/viaje/${encodeURIComponent(o)}/${encodeURIComponent(destinoId)}`;
   }
   function empezar() {
-    if (modo === 'amigos' || sala) return;
+    if (modo === 'amigos' || sala || envivo) return;
+    tablero(false);
     if (modo === 'carretera' && !viaje) return;
     if (modo === 'carreras' && !carrera) return;
     if (modo === 'ciudad' && (viaje || carrera || mar)) { location.hash = '#/manejar'; return; }
@@ -826,6 +908,172 @@ export async function montar(main, { args = [] } = {}) {
     otra.hidden = !soyAnf || faltan.length > 0;
     espera.textContent = faltan.length ? u(`Faltan por llegar: ${faltan.join(', ')}.`, `Still racing: ${faltan.join(', ')}.`) : soyAnf ? '' : u('Esperando a que el anfitrión empiece otra.', 'Waiting for the host to start another one.');
   }
+  // ---------------------------------------------------------------- carreras en vivo: correr (en la fila) o solo ver
+  let quitarVivo = [], tVivo = 0, ultAnotar = 0, enRonda = false;
+  const elVivoAviso = $('[data-vivo-aviso]');
+  async function entrarVivo(rol) {
+    if (!envivo || envivo.cliente || envivo.entrando) return;
+    envivo.rol = rol; envivo.entrando = true;
+    elVivoAviso.textContent = u('Entrando…', 'Joining…'); elVivoAviso.hidden = false;
+    prepararInclinar(); horizontal.activar(true); // dentro del toque (el teléfono solo deja fijar la orientación así)
+    let r;
+    try { r = await entrarCarreraVivo({ pista: envivo.id, rol, apodo: pref.apodoVivo, veh: tipo }); } catch { r = { ok: false, error: 'red' }; }
+    envivo.entrando = false;
+    if (!mj.isConnected) { if (r.ok) { try { r.cliente.cerrar(); } catch { /* ya */ } } return; }
+    if (!r.ok) { elVivoAviso.textContent = textoError(r.error); horizontal.activar(false); return; }
+    elVivoAviso.hidden = true;
+    if (r.apodo && r.apodo !== pref.apodoVivo) { pref.apodoVivo = r.apodo; guardar(); }
+    const c = r.cliente;
+    envivo.cliente = c; envivo.puente.conectar(c);
+    c.cambiarVeh(tipo);
+    capa = montarCapaAmigos({ mj, escena, cliente: c, codigo: '', lugar: `pista:${envivo.id}`, carrera: true, publica: true, vivo: true, alAnotar: anotarVivo, alOtro: verOtro,
+      alApagar: () => { location.hash = rutaCarrera(carrera.id, carrera.veh, 'normal'); } });
+    quitarVivo = [c.on('salida', salidaVivo), c.on('fila', filaVivo), c.on('rol', () => aplicarVivo()), c.on('metas', pintarMetasVivo), c.on('bienvenida', () => { enRonda = !!(c.info().carrera || {}).corriendo; aplicarVivo(); })];
+    $('[data-inicio]').hidden = true;
+    const k = c.info().carrera || {};
+    envivo.corredores = Array.isArray(k.corredores) ? k.corredores.slice() : [];
+    enRonda = !!k.corriendo;
+    aplicarVivo();
+  }
+  /** Anotarse para correr o solo ver (el servidor acepta un cambio por segundo). */
+  function anotarVivo(si) {
+    if (!envivo || !envivo.cliente) return;
+    const ahora = performance.now();
+    if (ahora - ultAnotar < 1100) return;
+    ultAnotar = ahora;
+    envivo.cliente.anotar(si);
+  }
+  /**
+   * Qué hace la persona ahora: «corre» (salió en esta carrera), «calienta» (anotada, esperando su salida: maneja por la pista),
+   * «mira» (hay carrera y no va en ella: la cámara sigue a quien va adelante) o «espera» (solo ve y no hay carrera).
+   */
+  function aplicarVivo(forzar) {
+    if (!envivo || !envivo.cliente) return;
+    const inf = envivo.cliente.info(), k = inf.carrera || {};
+    envivo.corredores = Array.isArray(k.corredores) ? k.corredores.slice() : [];
+    const corro = !!k.corriendo && envivo.corredores.includes(inf.yo);
+    const vista = corro ? 'corre' : k.corriendo ? 'mira' : k.rol === 'corre' ? 'calienta' : 'espera';
+    if (!k.corriendo) envivo.conBots = false;
+    if (vista === envivo.vista && !forzar) return;
+    const antes = envivo.vista;
+    envivo.vista = vista;
+    const resultados = !$('[data-llegada]').hidden;
+    // el tablero de la carrera vuelve a cero (si no, quien mira vería el lugar y el reloj de la carrera anterior)
+    if (vista !== 'corre' && !resultados) {
+      ultPos = '—'; elPos.textContent = ultPos; ultReloj = fmtTiempo(0, carrera.arrancon); elReloj.textContent = ultReloj;
+      if (elProg) { ultProg = 0; elProg.style.transform = 'scaleX(0)'; }
+    }
+    if (vista === 'corre') { escena.seguir(null); escena.mostrarPropio(true); return; }
+    if (vista === 'mira') {
+      jugando = false; controles.soltar(); enEspera = true;
+      envivo.sigue = null; envivo.lider = null;
+      escena.mostrarPropio(false); escena.seguir(objetivoVivo);
+      return;
+    }
+    escena.seguir(null);
+    envivo.salida = null; escena.fijarSalida(carrera.datos.salida);
+    escena.mostrarPropio(vista === 'calienta');
+    enEspera = true;
+    if (antes === 'mira' || antes === 'espera' || antes === '' || forzar) escena.reiniciar(); // a la salida, para calentar mientras llega su turno
+    jugando = vista === 'calienta' && !resultados;
+    if (!jugando) controles.soltar();
+  }
+  /** La cámara de quien mira: la persona elegida con «Ver a otro» o, si no, quien va adelante (cambia solo si le saca más de 15 m). */
+  function objetivoVivo() {
+    const c = envivo && envivo.cliente;
+    if (!c) return null;
+    let elegido = null, lider = null, actual = null;
+    for (const a of c.autos) {
+      if (!a || !Number.isFinite(a.x) || !envivo.corredores.includes(a.n)) continue;
+      if (a.n === envivo.sigue) elegido = a;
+      if (a.n === envivo.lider) actual = a;
+      if (!lider || (a.progreso || 0) > (lider.progreso || 0)) lider = a;
+    }
+    if (elegido) return elegido;
+    if (actual && lider && (lider.progreso || 0) - (actual.progreso || 0) < 15) return actual;
+    if (lider) envivo.lider = lider.n;
+    return lider;
+  }
+  function verOtro() {
+    const c = envivo && envivo.cliente;
+    if (!c) return;
+    const hay = envivo.corredores.filter((n) => c.autos.some((a) => a && a.n === n && Number.isFinite(a.x)));
+    if (!hay.length) return;
+    const ahora = (escena.siguiendo() || {}).n;
+    envivo.sigue = hay[(hay.indexOf(ahora) + 1) % hay.length];
+    const ap = ((c.info().jugadores || []).find((j) => j.n === envivo.sigue) || {}).apodo;
+    if (capa && ap) capa.burbuja(u(`Viendo a ${ap}`, `Watching ${ap}`));
+  }
+  /** Salió una carrera: quien va en ella pasa a su lugar de la parrilla y la cuenta de luces termina justo a la hora de la sala. */
+  function salidaVivo(m) {
+    if (!envivo || !envivo.cliente || !m || !Number.isFinite(m.en)) return;
+    const c = envivo.cliente, inf = c.info(), k = inf.carrera || {}, cs = Array.isArray(k.corredores) ? k.corredores : [];
+    clearTimeout(tVivo);
+    enRonda = true; envivo.vista = '';
+    $('[data-llegada]').hidden = true; llego = false;
+    if (!cs.includes(inf.yo)) { envivo.conBots = false; aplicarVivo(); return; }
+    envivo.conBots = cs.length === 1; // nadie más se anotó: los rivales de la app ocupan la parrilla
+    const slot = envivo.conBots ? (Array.isArray(carrera.datos.parrilla) ? carrera.datos.parrilla.length : 0) + 1 : cs.indexOf(inf.yo) + 1;
+    envivo.salida = salidaDe(carrera.datos, slot); escena.fijarSalida(envivo.salida);
+    envivo.en = m.en;
+    aplicarVivo();
+    enEspera = true; jugando = true; escena.reiniciar();
+    const hora = c.horaServidor(), falta = Math.max(0, m.en - CUENTA_S * 1000 - hora);
+    if (capa) capa.burbuja(envivo.conBots ? u('Nadie más se anotó: corres contra los rivales de la app.', 'No one else signed up: you race the app’s rivals.')
+      : u(`¡A la parrilla! Sales en ${Math.max(1, Math.ceil((m.en - hora) / 1000))} s.`, `To the grid! You start in ${Math.max(1, Math.ceil((m.en - hora) / 1000))} s.`));
+    tVivo = setTimeout(() => { enEspera = false; escena.reiniciar(); jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true }); }, falta);
+  }
+  function filaVivo() {
+    if (!envivo || !envivo.cliente) return;
+    const k = envivo.cliente.info().carrera || {};
+    if (enRonda && !k.corriendo) { enRonda = false; clearTimeout(tVivo); finRondaVivo(); }
+    else if (k.corriendo) enRonda = true;
+    aplicarVivo();
+  }
+  /** Terminó la carrera (llegaron todos o se acabó el tiempo): a todos se les muestran las llegadas. */
+  function finRondaVivo() {
+    const inf = envivo.cliente.info();
+    if ($('[data-llegada]').hidden) {
+      jugando = false; controles.soltar();
+      $('[data-llegada-t]').textContent = `🏁 ${u('Terminó la carrera', 'The race is over')}`;
+      $('[data-llegada-p]').textContent = (inf.metas || []).length ? u('Así llegaron:', 'Here’s how they finished:') : u('Esta vez nadie llegó a la meta.', 'No one reached the finish this time.');
+      $('[data-llegada]').hidden = false;
+      $('[data-accion="vivo-seguir"]').focus({ preventScroll: true });
+    }
+    pintarMetasVivo();
+  }
+  function resultadoVivo(ev) {
+    const c = envivo.cliente;
+    // el tiempo es el del reloj de la sala (desde la verde de todos): así cuadra con el servidor aunque alguien se adelante en la salida
+    const tSala = c && Number.isFinite(envivo.en) ? (c.horaServidor() - envivo.en) / 1000 : NaN;
+    const tiempo = Number.isFinite(tSala) && tSala > 0 ? tSala : ev.tiempo;
+    if (c && Number.isFinite(tiempo) && tiempo > 0) c.meta(tiempo);
+    const lineas = [u(`Tu tiempo: ${fmtTiempo(tiempo, carrera.arrancon)}.`, `Your time: ${fmtTiempo(tiempo, carrera.arrancon)}.`)];
+    if (envivo.conBots && ev.posicion) lineas.push(u(`Lugar contra los rivales de la app: ${ordinal(ev.posicion)} de ${ev.total}.`, `Place against the app’s rivals: ${ordinal(ev.posicion)} of ${ev.total}.`));
+    $('[data-llegada-t]').textContent = envivo.conBots ? `${['🥇', '🥈', '🥉'][ev.posicion - 1] || '🏁'} ${u('¡Llegaste!', 'You made it!')}` : `🏁 ${u('¡Llegaste!', 'You made it!')}`;
+    $('[data-llegada-p]').textContent = lineas.join(' ');
+    $('[data-llegada]').hidden = false;
+    $('[data-accion="vivo-seguir"]').focus({ preventScroll: true });
+    pintarMetasVivo();
+  }
+  function pintarMetasVivo() {
+    const ol = $('[data-metas]');
+    if (!ol || !envivo || !envivo.cliente) return;
+    const inf = envivo.cliente.info(), k = inf.carrera || {}, lista = Array.isArray(inf.metas) ? inf.metas : [];
+    ol.innerHTML = lista.map((m) => `<li${m.n === inf.yo ? ' data-yo' : ''}><b>${esc(m.apodo)}</b> <span>${fmtTiempo(m.tiempo, carrera.arrancon)}</span></li>`).join('');
+    const mio = lista.findIndex((m) => m.n === inf.yo);
+    const final = !k.corriendo || envivo.corredores.every((n) => lista.some((m) => m.n === n));
+    if (mio >= 0 && final && !envivo.conBots && lista.length > 1 && !$('[data-llegada]').hidden) {
+      const lugarSala = mio + 1;
+      $('[data-llegada-t]').textContent = `${['🥇', '🥈', '🥉'][lugarSala - 1] || '🏁'} ${lugarSala === 1 ? u('¡Ganaste!', 'You won!') : u(`¡Llegaste en ${ordinal(lugarSala)} lugar!`, `You finished ${ordinal(lugarSala)}!`)}`;
+      if (elPos) { ultPos = `${ordinal(lugarSala)}/${lista.length}`; elPos.textContent = ultPos; }
+    }
+  }
+  limpiezas.push(() => {
+    for (const q of quitarVivo) { try { q(); } catch { /* ya */ } }
+    quitarVivo = []; clearTimeout(tVivo);
+    if (envivo) { escena.seguir(null); envivo.puente.conectar(null); if (envivo.cliente && capa) { capa.destruir(); capa = null; } }
+  });
   limpiezas.push(cerrarSiSalio); // al irse a otra ruta se sale de la sala (si era el último, el servidor la borra)
   if (sala) {
     const viva = salaViva(sala.codigo);
@@ -837,6 +1085,7 @@ export async function montar(main, { args = [] } = {}) {
     }
     return limpiar;
   }
+  if (envivo) { $(`[data-accion="${envivo.rol === 'corre' ? 'vivo-correr' : 'vivo-ver'}"]`).focus({ preventScroll: true }); return limpiar; }
   $('[data-accion="empezar"]').focus({ preventScroll: true });
   return limpiar;
 }

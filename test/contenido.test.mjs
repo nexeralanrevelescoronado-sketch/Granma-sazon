@@ -741,7 +741,7 @@ test('recordatorio diario: el teléfono arma el aviso (idioma, mijo/mija, si ya 
 
 test('aviso de privacidad y términos: se aceptan al empezar, dicen lo que la app hace de verdad y se vuelven a pedir si cambian', async () => {
   const { VERSION_LEGAL, RESPONSABLE, avisoHTML, terminosHTML, resumen } = await import('../js/legal.js');
-  assert.match(VERSION_LEGAL, /^\d{4}-\d{2}-\d{2}$/); assert.deepEqual(Object.keys(RESPONSABLE).sort(), ['correo', 'domicilio', 'nombre']);
+  assert.match(VERSION_LEGAL, /^\d{4}-\d{2}-\d{2}(\.\d+)?$/); // fecha, y si cambia dos veces el mismo día, .2, .3… assert.deepEqual(Object.keys(RESPONSABLE).sort(), ['correo', 'domicilio', 'nombre']);
   for (const idioma of ['es', 'en']) {
     const a = avisoHTML(idioma), t = terminosHTML(idioma), es = idioma === 'es';
     assert.ok((a.match(/<h3>/g) || []).length >= 9 && (t.match(/<h3>/g) || []).length >= 6, `${idioma}: aviso y términos completos`);

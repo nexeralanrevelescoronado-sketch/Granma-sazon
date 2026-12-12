@@ -1,8 +1,8 @@
 // Pruebas de «Manejar con amigos» en línea: la función de Pages (functions/api/manejo/[[ruta]].js) y el Durable Object
 // (servidor/salas/sala.js) con un ctx y WebSockets de mentira, sin red ni Cloudflare.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { atender, ORIGEN, cupoDe, codigoValido, lugarPublico, SALAS_PUBLICAS } from '../functions/api/manejo/[[ruta]].js';
-import { Sala, ESPERA_VACIA_MS, VIDA_MAX_MS, CUENTA_MS, CARRERA_MAX_MS } from '../servidor/salas/sala.js';
+import { atender, ORIGEN, cupoDe, codigoValido, lugarPublico, SALAS_PUBLICAS, pistaAbierta, olvidarTablero } from '../functions/api/manejo/[[ruta]].js';
+import { Sala, ESPERA_VACIA_MS, VIDA_MAX_MS, CUENTA_MS, CARRERA_MAX_MS, ESPECTADORES, LLAMADO_MS, DESCANSO_MS, CARRERA_PUB_MS, capacidad, GRACIA_META_MS } from '../servidor/salas/sala.js';
 import { limpiarApodo } from '../servidor/comun/apodo.js';
 
 // ------------------------------------------------------------------ mentiras
@@ -384,4 +384,208 @@ test('abierta: /cupo solo dice si existe y cuántos hay; la sala se borra al sal
   assert.deepEqual(await (await S.sala.fetch(new Request('https://sala/cupo'))).json(), { existe: true, n: 1, cupo: 8 });
   assert.deepEqual(Object.keys(S.ctx.datos.get('cfg')).sort(), ['creada', 'cupo', 'lugar', 'metas', 'publica', 'ronda', 'salida'], 'no guarda nada de las personas');
   await S.sala.webSocketClose(a, 1000); assert.equal(S.ctx.datos.size, 0); assert.equal(S.ctx.alarma, null);
+});
+
+// ------------------------------------------------------------------ carreras abiertas (SPEC-manejo-lugares §7)
+async function entrarCarrera(S, apodo, rol, lugar = 'pista:ovalo', cupo = 4) {
+  const antes = S.ctx.sockets.length;
+  const r = await S.sala.fetch(new Request(`https://sala/entrar?pub=1&carrera=1&lugar=${encodeURIComponent(lugar)}&cupo=${cupo}`, { headers: { Upgrade: 'websocket' } }));
+  assert.equal(r.status, 101);
+  const ws = S.ctx.sockets.length > antes ? S.ctx.sockets.at(-1) : null;
+  if (ws && apodo) await decir(S, ws, { t: 'hola', apodo, veh: 'deportivo', rol });
+  return ws;
+}
+const cfgDe = (S) => S.ctx.datos.get('cfg');
+
+test('Pages: la carrera abierta entra por la pista (una sala por pista) y el tablero solo da números', async () => {
+  const env = envSalas();
+  olvidarTablero();
+  assert.equal(pistaAbierta('ovalo').id, 'ovalo');
+  for (const malo of ['', 'nada', '../x', 'OVALO', null, 'a'.repeat(41)]) assert.equal(pistaAbierta(malo), null, String(malo));
+  assert.equal((await J(await atender(pedir('/api/manejo/carrera/nada'), env))).estado, 400);
+  assert.equal((await J(await atender(pedir('/api/manejo/carrera/ovalo'), env))).estado, 426, 'sin websocket');
+  assert.equal((await J(await atender(pedir('/api/manejo/carrera/ovalo', { origen: 'https://otro.example', cab: { Upgrade: 'websocket' } }), env))).estado, 403);
+  const r = await atender(pedir('/api/manejo/carrera/arrancon-201', { cab: { Upgrade: 'websocket' } }), env);
+  assert.equal(r.status, 101);
+  const S = env.salas.get('pub:pista:arrancon-201');
+  assert.ok(S, 'una sola sala por pista, sin número');
+  assert.deepEqual({ cupo: cfgDe(S).cupo, carrera: cfgDe(S).carrera, publica: cfgDe(S).publica }, { cupo: 2, carrera: true, publica: true });
+  await decir(S, S.ctx.sockets[0], { t: 'hola', apodo: 'Jaguar 3', veh: 'deportivo', rol: 'corre' });
+  await entrarCarrera(S, 'Quetzal 9', 've', 'pista:arrancon-201', 2);
+  const t = await J(await atender(pedir('/api/manejo/carreras', { cuerpo: {} }), env));
+  assert.equal(t.estado, 200);
+  assert.equal(t.pistas.length, 6);
+  const a = t.pistas.find((p) => p.id === 'arrancon-201');
+  assert.deepEqual(a, { id: 'arrancon-201', parrilla: 2, corren: 1, ven: 1, corriendo: false });
+  assert.deepEqual(t.pistas.find((p) => p.id === 'regata'), { id: 'regata', parrilla: 4, corren: 0, ven: 0, corriendo: false });
+  assert.ok(!JSON.stringify(t).includes('Jaguar'), 'el tablero nunca dice quién está');
+  // el tablero se recuerda 5 s: muchas personas viéndolo no despiertan las salas a cada rato
+  await entrarCarrera(S, 'Tucán 4', 've', 'pista:arrancon-201', 2);
+  const t2 = await J(await atender(pedir('/api/manejo/carreras', { cuerpo: {} }), env));
+  assert.equal(t2.pistas.find((p) => p.id === 'arrancon-201').ven, 1, 'dentro de 5 s contesta lo mismo sin preguntar');
+  olvidarTablero();
+  const t3 = await J(await atender(pedir('/api/manejo/carreras', { cuerpo: {} }), env));
+  assert.equal(t3.pistas.find((p) => p.id === 'arrancon-201').ven, 2);
+  assert.equal((await J(await atender(pedir('/api/manejo/carreras'), env))).estado, 404, 'solo POST');
+  assert.equal((await J(await atender(pedir('/api/manejo/carreras', { cuerpo: {}, origen: null }), env))).estado, 403, 'sin origen no');
+});
+
+test('Sala: las pistas solo abren como carrera, y la carrera solo en pistas; caben la parrilla y 8 que ven', async () => {
+  for (const [lugar, carrera, ok] of [['pista:ovalo', '1', true], ['pista:ovalo', '0', false], ['ciudad', '1', false], ['ciudad', '0', true]]) {
+    const S = nuevaSala();
+    await S.sala.fetch(new Request(`https://sala/entrar?pub=1&carrera=${carrera}&lugar=${lugar}&cupo=4`, { headers: { Upgrade: 'websocket' } }));
+    assert.equal(!!cfgDe(S), ok, `${lugar} carrera=${carrera}`);
+  }
+  const S = nuevaSala();
+  const ws = [];
+  for (let k = 0; k < 4 + ESPECTADORES; k++) ws.push(await entrarCarrera(S, `Tucán ${k + 1}`, k < 2 ? 'corre' : 've'));
+  assert.equal(capacidad(cfgDe(S)), 12);
+  assert.ok(ws.every((w) => w.cerrado === null));
+  let extra = null; const par = S.sala.plataforma.par;
+  S.sala.plataforma.par = () => { const p = par(); extra = p[1]; return p; };
+  await entrarCarrera(S, null);
+  assert.equal(extra.cerrado, 4001, 'la 13.ª ya no cabe');
+  assert.equal(extra.ultimo('error').e, 'llena');
+  assert.equal(S.ctx.sockets.length, 12);
+  const c = await (await S.sala.fetch(new Request('https://sala/cupo'))).json();
+  assert.deepEqual(c.carrera, { parrilla: 4, corren: 2, ven: 10, corriendo: false });
+});
+
+test('Sala: con alguien anotado hay cuenta de 20 s; sale a la hora sin anfitrión, y quien ve no manda carro', async () => {
+  const S = nuevaSala(), t0 = S.T.t;
+  const A = await entrarCarrera(S, 'Ajolote 1', 'corre'), V = await entrarCarrera(S, 'Venado 2', 've');
+  assert.equal(A.ultimo('bienvenida').carrera.rol, 'corre');
+  assert.equal(V.ultimo('bienvenida').carrera.rol, 've');
+  assert.equal(cfgDe(S).llamado, t0 + LLAMADO_MS, 'la cuenta de 20 s empieza con la primera persona anotada');
+  assert.equal(S.ctx.alarma, t0 + LLAMADO_MS, 'la alarma despierta justo al terminar la cuenta');
+  assert.deepEqual(V.ultimo('fila').fila, [1]);
+  await decir(S, A, { t: 'empezar' });
+  assert.equal(cfgDe(S).salida, null, 'nadie puede adelantar la salida');
+  S.T.t = t0 + LLAMADO_MS; await S.sala.alarm();
+  const sal = V.ultimo('salida');
+  assert.ok(sal, 'salió sola');
+  assert.equal(sal.en, S.T.t + CUENTA_MS);
+  assert.deepEqual(sal.corredores, [1]);
+  limpiar(A, V);
+  await decir(S, V, POS); await decir(S, A, POS);
+  assert.equal(A.tipos('pos').length, 0, 'quien solo ve no tiene carro en la pista');
+  assert.equal(V.tipos('pos').length, 1, 'quien corre sí');
+  // llega: el tiempo tiene que cuadrar con el reloj de la sala
+  S.T.t = sal.en + 30_000;
+  await decir(S, A, { t: 'meta', tiempo: 5 });
+  assert.equal(cfgDe(S).metas.length, 0, 'un tiempo que no cuadra no cuenta');
+  await decir(S, A, { t: 'meta', tiempo: 29.2 });
+  assert.equal(cfgDe(S).metas.length, 1);
+  const f = V.ultimo('fila');
+  assert.equal(f.corriendo, false, 'terminó la vuelta');
+  assert.equal(cfgDe(S).libre, S.T.t + DESCANSO_MS, 'descanso para ver resultados');
+  assert.equal(cfgDe(S).llamado, S.T.t + LLAMADO_MS, 'sigue anotada: otra cuenta');
+  await decir(S, V, { t: 'meta', tiempo: 29 });
+  assert.equal(cfgDe(S).metas.length, 1, 'quien no corrió no llega');
+});
+
+test('Sala: parrilla llena sale enseguida; quien corrió pasa al final de la fila; quien se va deja la vuelta', async () => {
+  const S = nuevaSala(), L = 'pista:arrancon-201';
+  const A = await entrarCarrera(S, 'Coyote 1', 'corre', L, 2), B = await entrarCarrera(S, 'Iguana 2', 'corre', L, 2);
+  const s1 = B.ultimo('salida');
+  assert.ok(s1, 'con la parrilla llena no hay que esperar');
+  assert.deepEqual(s1.corredores, [1, 2]);
+  const C = await entrarCarrera(S, 'Conejo 3', 'corre', L, 2);
+  assert.deepEqual(C.ultimo('fila').fila, [1, 2, 3]);
+  S.T.t = s1.en + 10_000;
+  await decir(S, A, { t: 'meta', tiempo: 10 });
+  await decir(S, B, { t: 'meta', tiempo: 10.2 });
+  assert.deepEqual(C.ultimo('fila').fila, [3, 1, 2], 'quien esperaba va primero');
+  assert.equal(cfgDe(S).llamado, S.T.t + DESCANSO_MS, 'parrilla llena: sale al acabar el descanso');
+  S.T.t += DESCANSO_MS; await S.sala.alarm();
+  const s2 = C.ultimo('salida');
+  assert.deepEqual(s2.corredores, [3, 1]);
+  // A se va a media vuelta: deja su lugar; C llega y la vuelta termina
+  A.close(1000); await S.sala.webSocketClose(A, 1000);
+  assert.deepEqual(cfgDe(S).corredores, [3]);
+  S.T.t = s2.en + 12_000;
+  await decir(S, C, { t: 'meta', tiempo: 12 });
+  assert.equal(C.ultimo('fila').corriendo, false);
+  // dejar de correr y volver: una vez por segundo y solo «corre» o «ve»
+  limpiar(B);
+  await decir(S, B, { t: 'rol', rol: 've' });
+  assert.equal(B.ultimo('rol').rol, 've');
+  await decir(S, B, { t: 'rol', rol: 'corre' });
+  assert.equal(B.tipos('rol').length, 1, 'muy seguido: se ignora');
+  await decir(S, B, { t: 'rol', rol: 'jefe' });
+  await decir(S, B, { t: 'rol', rol: 'jefe' });
+  assert.ok(B.adj.malos >= 2);
+});
+
+test('Sala: una vuelta abierta termina sola a los 6 minutos y la sala solo guarda su configuración', async () => {
+  const S = nuevaSala();
+  const A = await entrarCarrera(S, 'Ballena 4', 'corre');
+  S.T.t = cfgDe(S).llamado; await S.sala.alarm();
+  assert.ok(A.ultimo('salida'));
+  S.T.t = cfgDe(S).salida + CARRERA_PUB_MS; await S.sala.alarm();
+  assert.equal(A.ultimo('fila').corriendo, false, 'nadie se queda esperando para siempre');
+  assert.deepEqual([...S.ctx.datos.keys()], ['cfg']);
+  const llaves = Object.keys(cfgDe(S)).sort();
+  assert.deepEqual(llaves, ['carrera', 'cerro', 'corredores', 'creada', 'cupo', 'libre', 'llamado', 'lugar', 'metas', 'publica', 'ronda', 'salida']);
+  A.close(1000); await S.sala.webSocketClose(A, 1000);
+  assert.equal(S.ctx.datos.size, 0, 'al irse la última persona no queda nada');
+});
+
+test('Sala (seguridad): en la carrera abierta solo quien salió en esta vuelta manda posición, y solo mientras corre', async () => {
+  const S = nuevaSala(), L = 'pista:arrancon-201';
+  const A = await entrarCarrera(S, 'Coyote 1', 'corre', L, 2), B = await entrarCarrera(S, 'Iguana 2', 'corre', L, 2);
+  const C = await entrarCarrera(S, 'Conejo 3', 'corre', L, 2);             // anotada, pero en la fila para la siguiente
+  const s1 = A.ultimo('salida');
+  assert.deepEqual(s1.corredores, [1, 2]);
+  limpiar(A, B, C);
+  S.T.t = s1.en + 1000;
+  await decir(S, C, POS);
+  assert.equal(A.tipos('pos').length + B.tipos('pos').length, 0, 'quien espera en la fila no tiene carro en la pista');
+  await decir(S, A, POS);
+  assert.equal(B.tipos('pos').length, 1, 'quien corre sí');
+  S.T.t = s1.en + 10_000;
+  await decir(S, A, { t: 'meta', tiempo: 10 }); await decir(S, B, { t: 'meta', tiempo: 10 });
+  assert.equal(C.ultimo('fila').corriendo, false);
+  limpiar(A, B, C);
+  S.T.t += 1100;
+  await decir(S, A, POS);
+  assert.equal(B.tipos('pos').length + C.tipos('pos').length, 0, 'al terminar la vuelta nadie manda carro hasta la siguiente');
+});
+
+test('Sala (seguridad): la meta no vale antes de la verde ni con un tiempo mejor que el reloj de la sala', async () => {
+  const S = nuevaSala(), L = 'pista:arrancon-201';
+  const A = await entrarCarrera(S, 'Coyote 1', 'corre', L, 2), B = await entrarCarrera(S, 'Iguana 2', 'corre', L, 2);
+  const s1 = A.ultimo('salida');
+  S.T.t = s1.en - 1000;
+  await decir(S, A, { t: 'meta', tiempo: 2 });
+  assert.equal(cfgDe(S).metas.length, 0, 'antes de la verde no hay llegada');
+  S.T.t = s1.en + 10_000;
+  await decir(S, A, { t: 'meta', tiempo: 7 });
+  assert.equal(cfgDe(S).metas.length, 0, 'tres segundos menos que el reloj: no');
+  await decir(S, A, { t: 'meta', tiempo: 10.4 });
+  assert.equal(cfgDe(S).metas.length, 1, 'con el tiempo del reloj (o un poquito por la red) sí');
+  assert.ok(A.adj.malos >= 2);
+  await decir(S, B, { t: 'meta', tiempo: 8.5 });
+  assert.equal(cfgDe(S).metas.length, 2, 'un tiempo un poco menor por lo que tarda la red (hasta 2 s) sí se acepta');
+});
+
+test('Sala (seguridad): 60 s después del primero en llegar la vuelta se cierra aunque alguien no termine', async () => {
+  const S = nuevaSala(), L = 'pista:arrancon-201';
+  const A = await entrarCarrera(S, 'Coyote 1', 'corre', L, 2), B = await entrarCarrera(S, 'Iguana 2', 'corre', L, 2);
+  const s1 = A.ultimo('salida');
+  S.T.t = s1.en + 10_000;
+  await decir(S, A, { t: 'meta', tiempo: 10 });
+  assert.equal(B.ultimo('fila').corriendo, true, 'B sigue en carrera');
+  assert.equal(S.ctx.alarma, s1.en + 10_000 + GRACIA_META_MS, 'la alarma queda para cerrar la vuelta');
+  S.T.t = S.ctx.alarma; await S.sala.alarm();
+  assert.equal(B.ultimo('fila').corriendo, false, 'quien se quedó parado ya no detiene a los demás');
+});
+
+test('Sala (seguridad): quien se va no se queda en la fila aunque su conexión siga listada mientras se cierra', async () => {
+  const S = nuevaSala(), L = 'pista:ovalo';
+  const A = await entrarCarrera(S, 'Coyote 1', 'corre', L, 4), B = await entrarCarrera(S, 'Iguana 2', 've', L, 4);
+  A.alCerrar = undefined;                                      // como en Cloudflare: sigue en getWebSockets() durante su cierre
+  A.close(1000); await S.sala.webSocketClose(A, 1000);
+  assert.deepEqual(B.ultimo('fila').fila, [], 'la fila ya no la incluye');
+  assert.equal(cfgDe(S).llamado, null, 'sin nadie anotado no hay cuenta');
 });

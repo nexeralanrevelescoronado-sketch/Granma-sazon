@@ -59,6 +59,9 @@ export function crearSalaEnLinea(o = {}) {
   const url = String(o.url || '');
   const apodo = String(o.apodo || '');
   let veh = normVeh(o.veh);
+  // carreras abiertas (SPEC-manejo-lugares §7): `rol` «corre» (anotada en la fila) o «ve» (solo mira); sin `rol` es una sala de siempre
+  let rol = o.rol === 'corre' || o.rol === 've' ? o.rol : null;
+  let carreraPub = false, fila = [], llamado = null, corredores = [], corriendo = false;
 
   /** El mismo arreglo siempre (se muta en sitio). */
   const autos = [];
@@ -110,9 +113,10 @@ export function crearSalaEnLinea(o = {}) {
     pistas.clear();
     roster.clear();
   }
-  function altaJugador(n, ap, v) {
+  function altaJugador(n, ap, v, r) {
     if (!numeroOk(n) || n === yo) return null;
     const j = { n, apodo: texto(ap), veh: normVeh(v), color: colorDe(n) };
+    if (r === 'corre' || r === 've') j.rol = r;
     roster.set(n, j);
     return j;
   }
@@ -124,6 +128,14 @@ export function crearSalaEnLinea(o = {}) {
     const sal = [];
     if (Array.isArray(lista)) for (const m of lista) if (m && numeroOk(m.n)) sal.push({ n: m.n, apodo: texto(m.apodo), tiempo: num(m.tiempo, 0) });
     return sal;
+  }
+  const numeros = (l) => (Array.isArray(l) ? l.filter(numeroOk).slice(0, 64) : []);
+  function leerCarrera(c) {
+    if (c.rol === 'corre' || c.rol === 've') rol = c.rol;
+    fila = numeros(c.fila);
+    llamado = esNum(c.llamado) ? c.llamado : null;
+    corredores = numeros(c.corredores);
+    corriendo = c.corriendo === true;
   }
   function recibirPos(m) {
     if (!numeroOk(m.n) || m.n === yo) return;
@@ -170,13 +182,15 @@ export function crearSalaEnLinea(o = {}) {
         ronda = esNum(m.ronda) ? m.ronda : 0;
         metas = leerMetas(m.metas);
         publica = m.publica === true;
+        carreraPub = !!(m.carrera && typeof m.carrera === 'object');
+        if (carreraPub) leerCarrera(m.carrera);
         ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
-        if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh);
+        if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol);
         emitir('bienvenida', info());
         return;
       }
       case 'entra': {
-        const j = altaJugador(m.n, m.apodo, m.veh);
+        const j = altaJugador(m.n, m.apodo, m.veh, m.rol);
         if (j) { ultimoEnvio = -Infinity; enviado.x = NaN; emitir('entra', { ...j }); } // que vea dónde estoy desde el primer momento
         return;
       }
@@ -211,9 +225,24 @@ export function crearSalaEnLinea(o = {}) {
         emitir('gesto', { n: m.n, apodo: j ? j.apodo : '', g: m.g });
         return;
       }
+      case 'rol': {
+        if (!numeroOk(m.n) || (m.rol !== 'corre' && m.rol !== 've')) return;
+        if (m.n === yo) rol = m.rol;
+        else { const j = roster.get(m.n); if (!j) return; j.rol = m.rol; }
+        emitir('rol', { n: m.n, rol: m.rol });
+        return;
+      }
+      case 'fila': {
+        if (!carreraPub) return;
+        leerCarrera(m);
+        if (esNum(m.ronda) && m.ronda >= ronda) ronda = m.ronda;
+        emitir('fila', info());
+        return;
+      }
       case 'salida': {
         if (!esNum(m.en)) return;
         salida = m.en;
+        if (carreraPub) { corredores = numeros(m.corredores); corriendo = true; llamado = null; }
         if (esNum(m.ronda)) ronda = m.ronda;
         metas = [];
         marcarTermino();
@@ -273,7 +302,7 @@ export function crearSalaEnLinea(o = {}) {
     w.onopen = () => {
       if (w !== ws) return;
       ponerEstado('conectado');
-      enviar({ t: 'hola', apodo, veh });
+      enviar(rol ? { t: 'hola', apodo, veh, rol } : { t: 'hola', apodo, veh });
       mejorIda = Infinity;
       for (let k = 0; k < 3; k++) enviar({ t: 'hora', c: reloj() });
     };
@@ -329,6 +358,7 @@ export function crearSalaEnLinea(o = {}) {
     pasoOtros(d);
     if (estado !== 'conectado' || !jugador || !esNum(jugador.x) || !esNum(jugador.z) || !esNum(jugador.rumbo)) return;
     if (!roster.size) return;                          // sola o solo en la sala: nadie lo vería
+    if (carreraPub && (rol !== 'corre' || !corredores.includes(yo))) return; // en la carrera abierta solo manda quien salió en esta vuelta
     const T = ahora();
     if (T - ultimoEnvio < ENVIO_MS) return;
     const parado = Math.abs(num(jugador.v)) < 0.3 && Math.abs(jugador.x - enviado.x) < 0.05 && Math.abs(jugador.z - enviado.z) < 0.05 && Math.abs(envolverPi(jugador.rumbo - enviado.r)) < 0.01;
@@ -346,10 +376,12 @@ export function crearSalaEnLinea(o = {}) {
   // ---------------------------------------------------------------- API
   function info() {
     const jugadores = [];
-    if (yo != null) jugadores.push({ n: yo, apodo, veh, color: colorDe(yo) });
+    if (yo != null) jugadores.push(rol ? { n: yo, apodo, veh, color: colorDe(yo), rol } : { n: yo, apodo, veh, color: colorDe(yo) });
     for (const j of roster.values()) jugadores.push({ ...j, oculto: ocultos.has(j.n) });
     jugadores.sort((a, b) => a.n - b.n);
-    return { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica };
+    const r = { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica };
+    if (carreraPub) r.carrera = { rol, fila: fila.slice(), llamado, corredores: corredores.slice(), corriendo };
+    return r;
   }
 
   conectar();
@@ -369,6 +401,8 @@ export function crearSalaEnLinea(o = {}) {
       return true;
     },
     empezar() { return enviar({ t: 'empezar' }); },
+    /** Carrera abierta: anotarse para correr (true) o solo ver (false). */
+    anotar(si) { const r = si ? 'corre' : 've'; if (!enviar({ t: 'rol', rol: r })) return false; return true; },
     meta(tiempo) { return esNum(tiempo) && tiempo > 0 ? enviar({ t: 'meta', tiempo: redondear(tiempo, 2) }) : false; },
     cambiarVeh(v) { veh = normVeh(v); return enviar({ t: 'veh', veh }); },
     /** Ocultar (o volver a ver) a alguien: solo en este teléfono. Devuelve si quedó oculto. */

@@ -808,3 +808,14 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5.
   una lancha» lleva al mar.
 - En el malecón el horizonte toma un tono azul claro de brisa.
 - Con esto quedan hechos los cuatro lugares que se eligieron: pueblo mágico, carretera de montaña, desierto y dunas, y malecón de playa.
+
+## Manejar, parte J: personas en el malecón (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §5 («Personas del malecón»).
+
+- En el malecón ya hay gente: 26 personas pasean por el paseo y por la banqueta de enfrente, y 6 cruzan la calle por las cebras.
+- La enseñanza: si alguien va cruzando, el carro espera a que llegue a la banqueta. Si esperas, te saluda y te da las gracias (+1 punto); si te metes
+  a la cebra, un aviso amable explica por qué (−5). Los carros de la computadora también se paran en la raya.
+- Por cortesía, quien ya esperó pasa primero: nadie se queda atorado frente a la cebra.
+- Son de adorno y de cada teléfono: no viajan por internet ni se guardan. Las personas de la ciudad no cambian.
+

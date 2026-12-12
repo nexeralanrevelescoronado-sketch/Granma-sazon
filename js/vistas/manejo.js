@@ -24,6 +24,7 @@ import { crearTrafico } from '../manejo/trafico.js';
 import { crearCiudad } from '../manejo/ciudad.js';
 import { crearArbitro } from '../manejo/reglas.js';
 import { crearPeatones } from '../manejo/peatones.js';
+import { crearPeatonesMalecon } from '../manejo/peatones-malecon.js';
 import { crearMar } from '../manejo/mar.js';
 import { crearArbitroMar } from '../manejo/reglas-mar.js';
 import { crearHorizontal } from '../manejo/horizontal.js';
@@ -187,6 +188,11 @@ export async function montar(main, { args = [] } = {}) {
   if (!mundo) { const datos = crearCiudad({ semilla: 7 }); mundo = { datos, arbitro: crearArbitro(datos) }; } // la ciudad de prueba
   // en la ciudad caminan personas por las banquetas (cada teléfono tiene las suyas: son de adorno y no se comparten)
   if (!viaje && !carrera && !mar && !ruta) mundo.peatones = crearPeatones(mundo.datos, { semilla: paseo ? semillaCiudad(paseo.id) : 7 });
+  // en el malecón pasean por el paseo y la banqueta, y algunas cruzan por las cebras: el tránsito (y el jugador) les ceden el paso
+  if (lugarMundo === 'malecon' && mundo.datos.malecon) {
+    mundo.peatones = crearPeatonesMalecon(mundo.datos, { semilla: 7 });
+    if (mundo.trafico && typeof mundo.trafico.ponerAlto === 'function') mundo.trafico.ponerAlto(mundo.peatones.alto);
+  }
   // en vivo abierto: en ciudad, paseo, carretera y mar entra quien ande por ahí (por el «puente», como los amigos: no chocan)
   if (!sala && !carrera) {
     const lugarVivo = mar ? 'mar' : lugarMundo || (viaje ? `viaje:${viaje.o.id}:${viaje.d.id}` : paseo ? `paseo:${paseo.id}` : 'ciudad');

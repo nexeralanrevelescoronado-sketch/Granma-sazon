@@ -264,7 +264,7 @@ export function montarManejo(contenedor, op = {}) {
           m4.multiplicar(mt.m, mTmp, mt.p[k]);
           objetos.push({ id: g.pierna, programa: 'solido', modelo: mt.p[k] });
         }
-        if (d < 70) { m4.componer({ t: [q.x, ALTO_BANQUETA + 0.03, q.z], e: [0.5, 1, 0.5] }, mt.s); objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.s }); }
+        if (d < 70) { m4.componer({ t: [q.x, fin(q.y) + ALTO_BANQUETA + 0.03, q.z], e: [0.5, 1, 0.5] }, mt.s); objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.s }); }
       }
     }
     // plumas de la caseta

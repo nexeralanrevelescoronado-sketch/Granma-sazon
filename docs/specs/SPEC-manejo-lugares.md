@@ -152,10 +152,31 @@ Sale del generador de carreteras: `crearCarretera({ estilo: 'malecon', semilla: 
 **Aire:** en `escena.js` la niebla empieza a 300 m y termina a 1400 m, con un tono azul claro de brisa de mar.
 
 **Llegada:** arriba se ve «La bahía → Punta del Faro» con su barra. Al pasar la meta sale «¡Llegaste a Punta del Faro!» y el botón «Subirte a una
-lancha» lleva al mar (`#/manejar/mar`). Así se puede ir del desierto al malecón y del malecón a la lancha. No aparece «Seguir a otro lugar». No hay
-personas caminando (las personas solo están en la ciudad). En salas y en vivo abierto es un lugar más, con cupo de paseo.
+lancha» lleva al mar (`#/manejar/mar`). Así se puede ir del desierto al malecón y del malecón a la lancha. No aparece «Seguir a otro lugar». En
+salas y en vivo abierto es un lugar más, con cupo de paseo.
+
+**Personas del malecón** (`js/manejo/peatones-malecon.js`, `crearPeatonesMalecon`): misma forma que las de la ciudad (`personas`, `paso`, `revisar`,
+`reiniciar`), dibujadas con las mismas figuras. Son de adorno y de cada teléfono: no se comparten en línea ni se guardan.
+- **Pasean** 26 personas por cuatro carriles: dos en el paseo (a 8,3 y 9,1 m del centro, entre los faroles y la cenefa) y dos en la banqueta de
+  enfrente (a 7,7 y 8,7 m). Nunca bajan a la calle; en las puntas dan la vuelta y se pasan al otro carril. Si un vehículo se les acerca a 4 m se
+  detienen y siguen cuando se aleja a 5,5 m.
+- **Cruzan** 6 personas, solo por las cebras (dos en el primer y tercer cruce, una en los otros). Esperan en la orilla de 7 a 18 s y cruzan a
+  1,45 m/s (unos 9 s) cuando ningún vehículo llega a la cebra en menos de 4 s. Un vehículo parado junto a la cebra pasa primero (cortesía: así
+  quien espera nunca se queda atorado). Sobre la cebra bajan a la altura de la calle, con su sombra.
+- **El tránsito les cede el paso**: `crearTrafico` tiene `ponerAlto(fn)`; con `alto(s, sentido)` de las personas, cada auto se para con su centro a
+  5,5 m de la cebra (la defensa queda antes de la pintura) mientras alguien cruza, y sigue cuando llega a la banqueta.
+- **Lo que enseña** (avisos del árbitro, tipo `peaton`):
+  - si te paras antes de la cebra mientras alguien cruza, al llegar a la banqueta te saluda: «¡Gracias por esperar! Cruzó con calma» (+1);
+  - si entras a la cebra a más de 3 km/h mientras alguien cruza: «Alguien iba cruzando: en la cebra se espera a que llegue a la banqueta» (−5);
+  - si te subes al paseo o a la banqueta y pasas rápido junto a alguien: «Cuidado: las banquetas son de las personas» (−5).
 
 ## 6. Cómo se comprueba
+
+- `test/manejo-peatones-malecon.test.mjs`, personas del malecón: deterministas y sin NaN con datos raros; quien pasea nunca baja a la calle y quien
+  cruza solo pisa la calle en la cebra; el tránsito se para en la raya (ningún auto a menos de 3,5 m de quien cruza); esperar da las gracias,
+  meterse a la cebra da el aviso, y quien espera no se queda atorado; la vista y la escena las conectan.
+- `scripts/qa-manejo-lugares.mjs` (navegador real, 390 y 1280 px): 32 personas, alguien cruza, al esperar en la raya salen las gracias y al
+  meterse sale el aviso; captura `lugares-malecon-cruzan-*.png`.
 
 - `test/manejo-lugares.test.mjs`:
   - el catálogo;

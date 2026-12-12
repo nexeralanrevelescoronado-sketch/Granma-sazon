@@ -65,12 +65,29 @@ const FLOTA_AGUA = ['lancha', 'motoagua'];
 /** Arma un lugar de MUNDOS que no es la ciudad (SPEC-manejo-lugares). */
 const crearLugar = (id) => crearCiudad({ semilla: 7, estilo: id });
 const rutaMundo = (id) => (id === 'ciudad' ? '#/manejar' : `#/manejar/mundo/${encodeURIComponent(id)}`);
-const SIERRA_DE = { id: 'sierra', nombre: { es: 'La sierra', en: 'The sierra' } }, SIERRA_A = { id: 'pueblo', nombre: { es: 'Pueblo mágico', en: 'Magic town' } };
-/** Arma un lugar del catálogo: sus datos, su árbitro, su tránsito y, si es una carretera (la de montaña), el recorrido con su llegada. */
+/** Las carreteras del catálogo (SPEC-manejo-lugares §3 y §4): de dónde a dónde van, a qué lugar se sigue al llegar y sus textos. */
+const RUTAS_LUGAR = {
+  montana: {
+    de: { id: 'sierra', nombre: { es: 'La sierra', en: 'The sierra' } }, a: { id: 'pueblo', nombre: { es: 'Pueblo mágico', en: 'Magic town' } }, pasear: 'pueblo',
+    aria: { es: 'Carretera de montaña en 3D.', en: '3D mountain road.' },
+    llegada: { es: '¡Llegaste al Pueblo mágico!', en: 'You made it to the Magic town!' },
+    cruce: { es: 'Cruzaste la sierra.', en: 'You crossed the mountains.' },
+    boton: { es: 'Pasear por el pueblo', en: 'Explore the town' },
+  },
+  desierto: {
+    de: { id: 'desierto', nombre: { es: 'El desierto', en: 'The desert' } }, a: { id: 'bahia', nombre: { es: 'La bahía', en: 'The bay' } }, pasear: 'ciudad',
+    aria: { es: 'Carretera del desierto en 3D.', en: '3D desert road.' },
+    llegada: { es: '¡Llegaste a la bahía!', en: 'You made it to the bay!' },
+    cruce: { es: 'Cruzaste el desierto.', en: 'You crossed the desert.' },
+    boton: { es: 'Pasear por la ciudad', en: 'Drive around town' },
+  },
+};
+/** Arma un lugar del catálogo: sus datos, su árbitro, su tránsito y, si es una carretera (montaña o desierto), el recorrido con su llegada. */
 function armarLugar(id) {
-  if ((mundoDe(id) || {}).clase === 'carretera') {
-    const datos = crearCarretera({ estilo: 'montana', semilla: 7, origen: SIERRA_DE, destino: SIERRA_A });
-    return { datos, arbitro: crearArbitroCarretera(datos), trafico: crearTrafico(datos, { semilla: 7 }), ruta: { o: datos.origen, d: datos.destino, km: datos.km, pasear: rutaMundo('pueblo') } };
+  const rl = RUTAS_LUGAR[id];
+  if ((mundoDe(id) || {}).clase === 'carretera' && rl) {
+    const datos = crearCarretera({ estilo: id, semilla: 7, origen: rl.de, destino: rl.a });
+    return { datos, arbitro: crearArbitroCarretera(datos), trafico: crearTrafico(datos, { semilla: 7 }), ruta: { o: datos.origen, d: datos.destino, km: datos.km, pasear: rutaMundo(rl.pasear), textos: rl } };
   }
   const datos = crearLugar(id);
   return { datos, arbitro: crearArbitro(datos), trafico: null, ruta: null };
@@ -182,7 +199,7 @@ export async function montar(main, { args = [] } = {}) {
   mj.className = 'mj';
   mj.innerHTML = `
     <h1 class="solo-lector">${u('Manejar por México', 'Drive through Mexico')}</h1>
-    <div class="mj-escena" aria-label="${agua ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : ruta ? u('Carretera de montaña en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D mountain road. Slide your finger on the left half to steer.') : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
+    <div class="mj-escena" aria-label="${agua ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : ruta ? u(`${ruta.textos.aria.es} Desliza el dedo en la mitad izquierda para girar.`, `${ruta.textos.aria.en} Slide your finger on the left half to steer.`) : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
     <div class="mj-arriba">
       <a class="mj-btn mj-icono" href="#/camino" aria-label="${u('Salir al Camino', 'Back to the Road')}">✕</a>
       <div class="mj-tablero" role="group" aria-label="${u('Tablero', 'Dashboard')}">
@@ -261,7 +278,7 @@ export async function montar(main, { args = [] } = {}) {
       </div>
       <div data-panel="ciudad" ${viaje || carrera || sala || mar ? 'hidden' : ''}>
         ${!paseo && !sala ? `<div class="mj-destinos mj-mundos" role="radiogroup" aria-label="${u('Dónde pasear', 'Where to explore')}">${MUNDOS.map((m) => `<button type="button" class="mj-opcion mj-destino" role="radio" data-mundo="${m.id}" aria-checked="${(lugarMundo || (viaje || carrera || mar ? '' : 'ciudad')) === m.id}"><b><span aria-hidden="true">${m.icono}</span> ${esc(u(m.nombre.es, m.nombre.en))}</b><span>${esc(u(m.descripcion.es, m.descripcion.en))}</span></button>`).join('')}</div>` : ''}
-        <p>${lugarMundo === 'montana' ? u('Sube por la sierra: curvas cerradas a 40 km/h, pinos, una caseta, un túnel y dos miradores donde te puedes orillar a ver el paisaje. Al final llegas al pueblo mágico. Es una carretera inventada, dibujada con código: no es ninguna carretera real.', 'Climb through the mountains: tight curves at 40 km/h, pine trees, a toll booth, a tunnel and two lookouts where you can pull over to enjoy the view. At the end you reach the magic town. It’s a made-up road drawn with code, not a real one.') : lugarMundo === 'pueblo' ? u('Recorre el pueblo despacito: aquí no hay semáforos, solo ALTO y topes, y la gente camina por las banquetas. Es un pueblo inventado, dibujado con código: no es ningún pueblo real.', 'Explore the town slowly: there are no traffic lights here, only STOP signs and speed bumps, and people walk on the sidewalks. It’s a made-up town drawn with code, not a real place.') : paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
+        <p>${lugarMundo === 'desierto' ? u('Cruza el desierto: rectas largas, sahuaros, una caseta y un parador con palapa donde te puedes orillar a descansar. En la zona de dunas el viento sube arena al camino: baja a 50 km/h y guíate por las estacas amarillas. Es una carretera inventada, dibujada con código: no es ninguna carretera real.', 'Cross the desert: long straight roads, saguaros, a toll booth and a rest stop with a palapa where you can pull over and rest. In the dunes the wind blows sand onto the road: slow down to 50 km/h and follow the yellow posts. It’s a made-up road drawn with code, not a real one.') : lugarMundo === 'montana' ? u('Sube por la sierra: curvas cerradas a 40 km/h, pinos, una caseta, un túnel y dos miradores donde te puedes orillar a ver el paisaje. Al final llegas al pueblo mágico. Es una carretera inventada, dibujada con código: no es ninguna carretera real.', 'Climb through the mountains: tight curves at 40 km/h, pine trees, a toll booth, a tunnel and two lookouts where you can pull over to enjoy the view. At the end you reach the magic town. It’s a made-up road drawn with code, not a real one.') : lugarMundo === 'pueblo' ? u('Recorre el pueblo despacito: aquí no hay semáforos, solo ALTO y topes, y la gente camina por las banquetas. Es un pueblo inventado, dibujado con código: no es ningún pueblo real.', 'Explore the town slowly: there are no traffic lights here, only STOP signs and speed bumps, and people walk on the sidewalks. It’s a made-up town drawn with code, not a real place.') : paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
       </div>
       <div data-panel="carretera" ${viaje && !sala ? '' : 'hidden'}>
         ${viaje ? `<p>${u(`Maneja de ${esc(nom(viaje.o))} a ${esc(nom(viaje.d))}: ve por tu carril, pasa despacito por la caseta y cuida la velocidad.`, `Drive from ${esc(nom(viaje.o))} to ${esc(nom(viaje.d))}: keep to your lane, go slow through the toll booth and watch your speed.`)}</p>` : ''}
@@ -457,12 +474,13 @@ export async function montar(main, { args = [] } = {}) {
 
   // ---------------------------------------------------------------- llegada: se guarda el lugar (solo el avance del juego) y se ofrece seguir
   function llegar() {
-    if (ruta) { // la carretera de montaña termina en la entrada del pueblo mágico
+    if (ruta) { // las carreteras del catálogo terminan en un lugar para pasear (la de montaña, en el pueblo mágico)
       jugando = false; controles.soltar();
-      $('[data-llegada-t]').textContent = u(`¡Llegaste al ${nom(ruta.d)}!`, `You made it to the ${nom(ruta.d)}!`);
-      $('[data-llegada-p]').textContent = u(`Cruzaste la sierra. Puntos de buen conductor: ${escena.puntos()}.`, `You crossed the mountains. Good driver points: ${escena.puntos()}.`);
+      const tx = ruta.textos;
+      $('[data-llegada-t]').textContent = u(tx.llegada.es, tx.llegada.en);
+      $('[data-llegada-p]').textContent = u(`${tx.cruce.es} Puntos de buen conductor: ${escena.puntos()}.`, `${tx.cruce.en} Good driver points: ${escena.puntos()}.`);
       const pasear = $('[data-pasear]');
-      pasear.setAttribute('href', ruta.pasear); pasear.textContent = u('Pasear por el pueblo', 'Explore the town');
+      pasear.setAttribute('href', ruta.pasear); pasear.textContent = u(tx.boton.es, tx.boton.en);
       const seguir = $('[data-accion="seguir"]'); if (seguir) seguir.hidden = true;
       $('[data-llegada]').hidden = false;
       pasear.focus({ preventScroll: true });

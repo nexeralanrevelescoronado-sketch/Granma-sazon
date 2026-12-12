@@ -784,3 +784,14 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §3.
 - La física de choques descarta primero las cajas lejanas, y los choques dan lo mismo que antes.
 - Las descripciones de los botones de lugar se acortaron para que la lista quepa en celular.
 
+## Manejar, parte J: lugares nuevos — desierto y dunas (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §4.
+
+- En «Pasear» hay un cuarto lugar: **Desierto y dunas** (`#/manejar/mundo/desierto`). Son 3,2 km de desierto con rectas largas, curvas suaves,
+  sahuaros, una caseta, un parador con palapa a la derecha y una zona de dunas donde el viento sube arena al camino (50 km/h, estacas amarillas
+  en la orilla). Termina en «La bahía»; por ahora el botón de llegada lleva a pasear por la ciudad, y cuando exista el malecón llevará ahí.
+- Sale de `crearCarretera` con `estilo: 'desierto'`. Las carreteras de siempre y la de montaña quedan idénticas.
+- La vista arma las carreteras del catálogo desde una sola tabla (`RUTAS_LUGAR`): de dónde a dónde van, el botón de llegada y sus textos.
+- En el desierto el horizonte se ve más lejos y con tono de arena.
+

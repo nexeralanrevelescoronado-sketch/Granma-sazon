@@ -480,7 +480,7 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
   await ctx.route('**/js/camino/escena3d.js', async (route) => { const r = await route.fetch(); let t = await r.text(); t = t.replace('m4.multiplicar(Ps, V, vpE);', 'm4.multiplicar(Ps, V, vpE); window.__vpE = vpE; window.__WH = [W, H]; window.__PAR = paradas; window.__ET = et; window.__CAM = camara;'); await route.fulfill({ response: r, body: t }); });
   const pg = await ctx.newPage(); pg.on('pageerror', (e) => errores.push(`15 pageerror: ${e.message}`));
-  await pg.addInitScript(INIT); await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase());
+  await pg.addInitScript(INIT); await pg.addInitScript((e) => { try { if (!sessionStorage.getItem('__sembrado')) { sessionStorage.setItem('__sembrado', '1'); localStorage.setItem('granma:v1', e); } } catch { /* sin almacenamiento */ } }, estadoBase('en', camino({ pos: { x: -43.75, z: -0.5, rumbo: 0 } }))); // en tierra, lejos de toda parada: sin el botón «Entrar» encima de los emblemas
   await pg.goto(B + '#/camino'); await pg.waitForSelector('.cm3d-lienzo', { timeout: 60000, state: 'attached' }); await dormir(2800);
   const pos = async () => { await pg.evaluate(() => window.dispatchEvent(new Event('pagehide'))); await dormir(250); return (await leer(pg)).camino.pos; };
 
@@ -489,6 +489,7 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
   const blanco = await pg.evaluate(async (aqui) => {
     const { proyectarConMatriz } = await import('/js/camino/camara.js'), a = { x: 0, y: 0, visible: false, d: 0 }, c = { x: 0, y: 0, visible: false, d: 0 };
     const cm = document.querySelector('.cm').getBoundingClientRect(), lienzo = document.querySelector('.cm3d-lienzo'), [W, H] = window.__WH, cand = [], segs = [];
+    const botones = [...document.querySelectorAll('.cm-hud button, .cm-hud a')].filter((e) => !e.closest('[hidden]')).map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
     window.__PAR.forEach((p, i) => { // el emblema de cada lugar: segmento del suelo a lo alto, en px del lienzo
       proyectarConMatriz(window.__vpE, p.x, p.y || 0, p.z, W, H, a); proyectarConMatriz(window.__vpE, p.x, window.__ET[i].ancla, p.z, W, H, c);
       segs.push({ id: p.id, p, ax: a.x, ay: a.y, bx: c.x, by: c.y, vis: a.visible && c.visible });
@@ -499,6 +500,8 @@ console.log('\n— 15) Celular: tocar un lugar, girar con dos dedos y mover «To
       if (!s.vis || x < 40 || x > W - 40 || y < 120 || y > 600) continue;
       if (aqui && Math.hypot(s.p.x - aqui.x, s.p.z - aqui.z) < 4) continue; // no el lugar donde ya está parado el monito
       if (segs.some((o) => o !== s && o.vis && dist(o, x, y) < 25)) continue; // el toque cae a ~8 px de su emblema: otro a menos de 25 px podría ganarle
+      // el dedo no es un punto: el navegador (como el teléfono) manda un toque que cae a pocos px de un botón a ese botón, así que se busca un emblema libre
+      if (botones.some((r) => cm.left + x > r.left - 30 && cm.left + x < r.right + 30 && cm.top + y > r.top - 30 && cm.top + y < r.bottom + 30)) continue;
       const e = document.elementFromPoint(cm.left + x, cm.top + y); // la zona del toque debe ser el lienzo (no una etiqueta ni un botón)
       if (e === lienzo) cand.push({ id: s.id, x: cm.left + x, y: cm.top + y, d: Math.hypot(x - W / 2, y - H / 2) });
     }

@@ -3,7 +3,8 @@
 //   ciudad · la ciudad de prueba (calles con semáforos, ALTO y topes)
 //   pueblo · el pueblo mágico: calles empedradas, plaza con kiosco, templo, casas bajas con tejas, bugambilias y papel picado
 //   montana · la carretera de montaña: curvas de sierra, pinos, miradores, túnel y neblina; termina en la entrada del pueblo mágico
-// `clase` dice con qué generador sale: 'ciudad' (crearCiudad) o 'carretera' (crearCarretera con estilo 'montana').
+//   desierto · la carretera del desierto: rectas largas, sahuaros, un parador con palapa y una zona de dunas con arena en el camino (50 km/h)
+// `clase` dice con qué generador sale: 'ciudad' (crearCiudad) o 'carretera' (crearCarretera con el estilo del mismo id).
 export const MUNDOS = [
   { id: 'ciudad', clase: 'ciudad', icono: '🏙️', nombre: { es: 'La ciudad', en: 'The town' },
     descripcion: { es: 'Semáforos, ALTO, topes y avenida.', en: 'Traffic lights, STOP signs and bumps.' } },
@@ -11,6 +12,8 @@ export const MUNDOS = [
     descripcion: { es: 'Empedrado, papel picado y 30 km/h.', en: 'Cobblestones, papel picado, 30 km/h.' } },
   { id: 'montana', clase: 'carretera', icono: '⛰️', nombre: { es: 'Carretera de montaña', en: 'Mountain road' },
     descripcion: { es: 'Curvas, túnel, miradores y neblina.', en: 'Curves, a tunnel, lookouts and mist.' } },
+  { id: 'desierto', clase: 'carretera', icono: '🏜️', nombre: { es: 'Desierto y dunas', en: 'Desert and dunes' },
+    descripcion: { es: 'Rectas largas, dunas y un parador.', en: 'Long roads, dunes and a rest stop.' } },
 ];
 /** El lugar del catálogo con ese id, o null. */
 export const mundoDe = (id) => MUNDOS.find((m) => m.id === id) || null;

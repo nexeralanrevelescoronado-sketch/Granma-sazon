@@ -4,7 +4,7 @@ Pedido del dueño: «agregar más lugares para manejar». Eligió cuatro y van e
 
 1. **Pueblo mágico** (este documento, §2) — hecho.
 2. Carretera de montaña (§3) — hecha.
-3. Desierto y dunas — pendiente.
+3. Desierto y dunas (§4) — hecho.
 4. Malecón de playa — pendiente.
 
 Todo lo de los lugares es **dibujo hecho con código** (como la ciudad): no son fotos ni lugares reales, y se dice así en la tarjeta de inicio.
@@ -85,7 +85,38 @@ cajas (lo vigila una prueba).
 **Física:** los choques revisan primero si una caja está cerca del vehículo, a menos de la mitad de su largo más 1 m. Solo con las cercanas
 se hace la cuenta completa. Así cientos de cajas (muros y defensas) no hacen lenta la física, y los choques dan lo mismo que antes.
 
-## 4. Cómo se comprueba
+## 4. Desierto y dunas (`desierto`)
+
+Sale del generador de carreteras: `crearCarretera({ estilo: 'desierto', semilla: 7, origen: El desierto, destino: La bahía })` en
+`js/manejo/carretera.js`. Usa el árbitro y el tránsito de las carreteras. Las demás carreteras y la de montaña no cambian.
+
+**Trazo y velocidad**
+- Mide 3,2 km (los km del tablero son los del juego). Paisaje de desierto de punta a punta: sahuaros, biznagas, gobernadora, yucas y rocas ocres.
+- Las curvas son las de siempre (radio de 230 m o más), pero las rectas salen más largas y seguidas.
+- Límites de siempre: 80 normal, 60 en curvas, 110 en rectas largas, 20 en la caseta y 40 en la entrada. En la **zona de dunas, 50**.
+- Ningún tramo mide menos de 100 m (lo que sobra entre dos tramos toma el límite más bajo de sus vecinos), para que no haya señales cada 40 m.
+
+**Zona de dunas**
+- Va del 50 % al 68 % del camino y es recta.
+- El acotamiento está cubierto de arena y hay lenguas de arena que entran a los carriles. Siguen siendo camino: no dan aviso de tierra.
+- Estacas amarillas cada 20 m a los dos lados marcan la orilla.
+- Junto al camino hay dunas: lomas bajas y alargadas color arena. También hay sueltas en el resto del camino. Cerca de la zona no hay plantas.
+- Letrero: «Zona de dunas: arena en el camino, baja a 50».
+
+**Parador**
+- Uno, al 24 % del camino, del lado derecho y en una recta de 50 m. Piso de grava de 12 m con entrada y salida en diagonal (cuenta como camino).
+- Palapa de palma sobre cuatro horcones, mesa con dos bancas a la sombra, un bote de basura y letrero café con una palapa en blanco.
+  Los horcones, la mesa y el bote detienen el carro.
+- Enfrente no hay dunas ni plantas. Las señales no caen encima.
+- Letrero: «Parador a 300 m: descansa y toma agua».
+
+**Aire:** en `escena.js` la niebla empieza a 320 m y termina a 1500 m, con un tono de arena.
+
+**Llegada:** arriba se ve «El desierto → La bahía» con su barra. Al pasar la meta sale «¡Llegaste a la bahía!». El botón lleva a pasear por la
+ciudad; cuando exista el malecón, llevará ahí. No aparece «Seguir a otro lugar». No hay personas caminando. En salas y en vivo abierto es un
+lugar más, con cupo de paseo.
+
+## 5. Cómo se comprueba
 
 - `test/manejo-lugares.test.mjs`:
   - el catálogo;
@@ -102,6 +133,13 @@ se hace la cuenta completa. Así cientos de cajas (muros y defensas) no hacen le
   - mallas válidas y deterministas;
   - las otras carreteras sin cambios;
   - la vista sin personas en la sierra.
+- `test/manejo-lugares.test.mjs`, parte del desierto:
+  - el catálogo y las salas;
+  - largo, paisaje, límites (con 50 y 110) y tramos de al menos 100 m;
+  - la zona de dunas recta, a 50, con su señal al entrar, su letrero, la arena (que sigue siendo camino) y las estacas;
+  - el parador en recta, con piso firme, la mesa que detiene, su letrero y sin señales encima;
+  - mallas válidas y deterministas;
+  - la vista y la escena.
 - `npm run qa:manejo-lugares` (navegador real a 390 y 1280 px):
   - «Pasear» con la lista y sus botones de al menos 44 px;
   - entrar al pueblo y que quede marcado, con la tarjeta que lo explica;
@@ -111,5 +149,6 @@ se hace la cuenta completa. Así cientos de cajas (muros y defensas) no hacen le
   - la montaña: elegirla, ver la ruta y los límites de sierra, y capturas afuera del túnel, adentro y en el mirador;
   - el muro del túnel detiene el carro;
   - la llegada al pueblo;
+  - el desierto: elegirlo, ver la ruta y sus límites, capturas en las dunas y en el parador, el 50 del tablero en las dunas y la llegada a la bahía;
   - un lugar inventado regresa a la ciudad;
   - sin errores en consola.

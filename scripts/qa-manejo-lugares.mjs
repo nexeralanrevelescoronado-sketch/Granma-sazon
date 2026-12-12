@@ -105,6 +105,46 @@ for (const ancho of [390, 1280]) {
   await pg.screenshot({ path: join(CAPT, `lugares-montana-llegada-${ancho}.png`) });
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en la montaña');
 
+  // el desierto: rectas, sahuaros, parador con palapa y zona de dunas a 50 km/h; llega a la bahía
+  await pg.goto(B + '#/manejar');
+  await pg.waitForSelector('[data-mundo="desierto"]', { timeout: 60000 });
+  await pg.click('[data-mundo="desierto"]');
+  await pg.waitForFunction(() => location.hash === '#/manejar/mundo/desierto', null, { timeout: 10000 });
+  await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
+  await pg.waitForTimeout(900);
+  ok((await pg.getAttribute('[data-mundo="desierto"]', 'aria-checked')) === 'true', 'el desierto queda marcado');
+  ok(/dunas|dunes/i.test(await pg.textContent('[data-inicio]')), 'la tarjeta explica el desierto');
+  ok(/El desierto|The desert/.test(await pg.textContent('[data-viaje]')), 'arriba se ve la ruta: El desierto → La bahía');
+  await pg.screenshot({ path: join(CAPT, `lugares-desierto-inicio-${ancho}.png`) });
+  await pg.click('[data-accion="empezar"]');
+  const des = await api((m) => ({ estilo: m.mundo.estilo, dunas: m.mundo.dunas, parador: m.mundo.paradores[0], lim: m.mundo.tramos.map((t) => t.limite) }));
+  ok(des.estilo === 'desierto' && des.dunas && des.parador, 'hay zona de dunas y parador');
+  ok(des.lim.includes(50) && des.lim.includes(110), `límites del desierto (${[...new Set(des.lim)].join(', ')} km/h)`);
+  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(1500); await pg.keyboard.up('ArrowUp');
+  ok(Number(await pg.textContent('[data-kmh]')) > 5, 'se maneja por el desierto');
+  await pg.screenshot({ path: join(CAPT, `lugares-desierto-${ancho}.png`) });
+  const verD = async (nombre, s, lado, mira = 0) => {
+    await api((m, s, lado, mira) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * lado, p.z + d[1] * lado, p.rumbo + mira); }, s, lado, mira);
+    await pg.waitForTimeout(900);
+    await pg.screenshot({ path: join(CAPT, `lugares-desierto-${nombre}-${ancho}.png`) });
+  };
+  await verD('dunas', des.dunas.s0 + 60, 1.8);
+  await verD('parador', des.parador.s - 30, 1.8, -0.35);
+  ok(await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; return c.superficie(p.x + d[0] * 10, p.z + d[1] * 10); }, des.parador.s) === 'acotamiento', 'el parador es piso firme (no da aviso de tierra)');
+  // al entrar a las dunas el tablero muestra el límite de 50
+  await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); }, des.dunas.s0 + 100);
+  await pg.waitForTimeout(600);
+  ok(/50/.test(await pg.textContent('[data-limite]').catch(() => '')), 'en las dunas el tablero marca 50');
+  await api((m) => { const c = m.mundo, p = c.puntoEn(c.meta.s - 25), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); });
+  await pg.waitForTimeout(300);
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForSelector('[data-llegada]:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await pg.keyboard.up('ArrowUp');
+  ok(/bahía|bay/i.test(await pg.textContent('[data-llegada-t]')), 'llegaste a la bahía');
+  ok(await pg.locator('[data-accion="seguir"]').isHidden(), 'no ofrece «Seguir a otro lugar»');
+  await pg.screenshot({ path: join(CAPT, `lugares-desierto-llegada-${ancho}.png`) });
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en el desierto');
+
   await pg.goto(B + '#/manejar/mundo/nada');
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
   ok((await pg.getAttribute('[data-mundo="ciudad"]', 'aria-checked')) === 'true', 'un lugar que no existe regresa a la ciudad');

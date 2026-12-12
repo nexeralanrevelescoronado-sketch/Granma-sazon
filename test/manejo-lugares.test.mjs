@@ -146,9 +146,85 @@ test('montaña: mallas válidas bajo el tope, el mismo número da la misma sierr
 
 test('vista: la montaña sale de crearCarretera con estilo montaña y llega al pueblo', () => {
   const v = readFileSync(new URL('../js/vistas/manejo.js', import.meta.url), 'utf8');
-  assert.match(v, /crearCarretera\(\{ estilo: 'montana'/);
-  assert.match(v, /pasear: rutaMundo\('pueblo'\)/);
+  assert.match(v, /crearCarretera\(\{ estilo: id,/, 'cada carretera del catálogo sale con el estilo de su id');
+  assert.match(v, /montana: \{\s*de: \{ id: 'sierra'[^\n]*a: \{ id: 'pueblo'[^\n]*pasear: 'pueblo'/);
   assert.match(v, /!viaje && !carrera && !mar && !ruta\) mundo\.peatones/, 'en la sierra no hay banquetas ni personas');
   const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
   assert.match(e, /estilo === 'montana'/, 'la neblina de la sierra');
+});
+
+// ------------------------------------------------------------------------------------------------ desierto y dunas (§4)
+const DESIERTO = { estilo: 'desierto', semilla: 7, origen: { id: 'desierto', nombre: { es: 'El desierto', en: 'The desert' } }, destino: { id: 'bahia', nombre: { es: 'La bahía', en: 'The bay' } } };
+const desierto = crearCarretera(DESIERTO);
+
+test('desierto: está en el catálogo como carretera y se juega en salas', () => {
+  assert.equal(mundoDe('desierto').clase, 'carretera');
+  assert.ok(MUNDOS_EXTRA.includes('desierto'));
+  assert.equal(lugarDeArgs(['desierto']), 'desierto');
+  assert.equal(cupoDe('desierto'), CUPO_PASEO);
+  assert.equal(lugarPublico(rutaPublica('desierto').split('/')), 'desierto');
+});
+
+test('desierto: 3,2 km de paisaje de desierto, con caseta, rectas de 110 y llegada a la bahía', () => {
+  assert.equal(desierto.estilo, 'desierto');
+  assert.equal(desierto.largo, 3200); assert.equal(desierto.km, 3.2);
+  assert.deepEqual(desierto.paisaje, ['desierto', 'desierto']);
+  assert.equal(desierto.costa, null); assert.equal(desierto.tunel, null); assert.deepEqual(desierto.miradores, []);
+  const lims = new Set(desierto.tramos.map((t) => t.limite));
+  for (const l of lims) assert.ok([20, 40, 50, 60, 80, 110].includes(l), `límite ${l}`);
+  assert.ok(lims.has(110) && lims.has(50) && lims.has(20), [...lims].join(','));
+  for (const t of desierto.tramos) if (t.limite !== 20) assert.ok(t.s1 - t.s0 >= 100, `tramo corto ${t.s0}-${t.s1}`);
+  assert.equal(desierto.destino.nombre.es, 'La bahía');
+});
+
+test('desierto: la zona de dunas es recta, va a 50 km/h, con su letrero, arena en el camino y estacas amarillas', () => {
+  const z = desierto.dunas;
+  assert.equal(z.limite, 50);
+  assert.ok(z.s1 - z.s0 >= 500, 'la zona mide al menos medio kilómetro');
+  for (let s = z.s0; s < z.s1; s += 5) assert.ok(Math.abs(desierto.puntoEn(s).rumbo - desierto.puntoEn(s + 5).rumbo) < 1e-9, `curva en ${s}`);
+  for (let s = z.s0; s < z.s1; s += 25) assert.equal(desierto.tramos.find((t) => s >= t.s0 && s < t.s1).limite, 50, `a ${s} m`);
+  const avisa = desierto.senales.find((sg) => sg.tipo === 'velocidad' && sg.valor === 50 && sg.sentido === 1);
+  assert.ok(avisa && avisa.s >= z.s0 && avisa.s < z.s0 + 30, 'la señal de 50 está al entrar a las dunas');
+  const letrero = desierto.letreros.find((l) => /dunas/.test(l.texto.es));
+  assert.ok(letrero && letrero.s < z.s0 && /dunes/i.test(letrero.texto.en));
+  assert.equal(desierto.superficie(...fuera(desierto, (z.s0 + z.s1) / 2, 1.8)), 'asfalto', 'con arena encima sigue siendo camino');
+  // la malla de la carretera trae color de arena entre la orilla del carril y el acotamiento dentro de la zona
+  const c = desierto.mallas.carretera; let arena = 0;
+  for (let i = 0; i < c.col.length; i += 3) if (Math.abs(c.col[i] - 0.86) < 0.08 && Math.abs(c.col[i + 1] - 0.75) < 0.08 && Math.abs(c.col[i + 2] - 0.56) < 0.08) arena++;
+  assert.ok(arena > 200, `vértices de arena: ${arena}`);
+});
+
+test('desierto: un parador a la derecha, en recta, con piso firme, palapa y mesa que detienen, y su letrero', () => {
+  assert.equal(desierto.paradores.length, 1);
+  const pa = desierto.paradores[0];
+  assert.equal(pa.lado, 1);
+  assert.ok(Math.abs(desierto.puntoEn(pa.s0).rumbo - desierto.puntoEn(pa.s1).rumbo) < 1e-9, 'el parador está en una recta');
+  assert.equal(desierto.superficie(...fuera(desierto, pa.s, 10)), 'acotamiento');
+  assert.equal(desierto.superficie(...fuera(desierto, pa.s, -10)), 'tierra');
+  const [x, z] = fuera(desierto, pa.s, 6.1 + 7);
+  assert.ok(desierto.cajas.some((b) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1), 'la mesa de la palapa detiene');
+  assert.ok(Math.abs(pa.s - desierto.caseta.s) > 150 && pa.s1 < desierto.dunas.s0);
+  assert.ok(desierto.letreros.some((l) => /Parador/.test(l.texto.es) && l.s < pa.s0));
+  for (const sg of desierto.senales) if (sg.sentido > 0) assert.ok(!(sg.s > pa.s0 - 16 && sg.s < pa.s1 + 16), `señal encima del parador en ${sg.s}`);
+});
+
+test('desierto: mallas válidas bajo el tope y el mismo número da el mismo desierto', () => {
+  for (const [nombre, m] of Object.entries(desierto.mallas)) {
+    assert.ok(verts(m) > 0 && verts(m) < 120000, `${nombre}: ${verts(m)}`);
+    assert.equal(m.pos.length, m.nor.length); assert.equal(m.pos.length, m.col.length);
+    let max = 0; for (const i of m.idx) if (i > max) max = i;
+    assert.ok(max < verts(m), nombre);
+    for (const v of m.pos) assert.ok(Number.isFinite(v), nombre);
+  }
+  const otra = crearCarretera(DESIERTO);
+  assert.deepEqual(Array.from(otra.mallas.suelo.pos.slice(0, 900)), Array.from(desierto.mallas.suelo.pos.slice(0, 900)));
+  assert.deepEqual(otra.tramos, desierto.tramos);
+});
+
+test('vista: el desierto tiene su ruta, su texto honesto y su llegada; la escena le da su aire de arena', () => {
+  const v = readFileSync(new URL('../js/vistas/manejo.js', import.meta.url), 'utf8');
+  assert.match(v, /desierto: \{\s*de: \{ id: 'desierto'[^\n]*a: \{ id: 'bahia'/);
+  assert.match(v, /lugarMundo === 'desierto' \? u\('Cruza el desierto[^']*dibujada con código: no es ninguna carretera real/);
+  const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
+  assert.match(e, /estilo === 'desierto'/);
 });

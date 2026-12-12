@@ -96,9 +96,12 @@ export function montarManejo(contenedor, op = {}) {
   const amb = ambienteDe(Math.min(17.2, Math.max(8.5, h)));
   // en carretera se ve más lejos (el horizonte abierto); en la ciudad la niebla tapa pronto las cuadras lejanas
   // en la carretera de montaña hay neblina ligera: empieza más cerca y es más clara (SPEC-manejo-lugares §3)
-  const sierra = ciudad.estilo === 'montana';
-  const niebla = sierra ? { inicio: 70, fin: 620 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
-  const colorNiebla = sierra && Array.isArray(amb.niebla.color) ? amb.niebla.color.map((v) => v + (0.88 - v) * 0.5) : amb.niebla.color;
+  // en el desierto el aire es seco: se ve más lejos y el horizonte toma un tono de arena (§4)
+  const sierra = ciudad.estilo === 'montana', desierto = ciudad.estilo === 'desierto';
+  const niebla = sierra ? { inicio: 70, fin: 620 } : desierto ? { inicio: 320, fin: 1500 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
+  const ARENA = [0.93, 0.84, 0.68];
+  const colorNiebla = !Array.isArray(amb.niebla.color) ? amb.niebla.color : sierra ? amb.niebla.color.map((v) => v + (0.88 - v) * 0.5)
+    : desierto ? amb.niebla.color.map((v, i) => v + (ARENA[i] - v) * 0.3) : amb.niebla.color;
   r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
 
   // mallas estáticas del mundo: el piso de calles o carretera va como calcomanía (sin pelear con el suelo) y el mar con el agua

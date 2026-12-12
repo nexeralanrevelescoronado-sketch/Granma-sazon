@@ -6,6 +6,7 @@
 // Privacidad (aprobado por el dueño, dic 2026): solo el apodo, la sala y la posición mientras se juega. Aquí no se guarda nada:
 // esta función solo reparte; la sala se borra cuando se va la última persona (ver servidor/salas/sala.js).
 import { PISTAS } from '../../../js/manejo/pista.js';
+import { esMundoExtra } from '../../../js/manejo/mundos.js';
 
 export const ORIGEN = 'https://granmasazon.app', INTENTOS = 5, CUPO_PASEO = 8, SALAS_PUBLICAS = 12;
 const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';     // sin 0/O ni 1/I/L, que se confunden al dictarlos
@@ -14,10 +15,10 @@ const origenBueno = (req, env) => { const o = req.headers.get('Origin'); return 
 export const codigoValido = (c) => typeof c === 'string' && new RegExp(`^[${LETRAS}]{5}$`).test(c);
 const nuevoCodigo = () => { const b = crypto.getRandomValues(new Uint8Array(5)); return [...b].map((x) => LETRAS[x % LETRAS.length]).join(''); };
 
-// Cupo según el lugar, o null si el lugar no vale. «ciudad», «mar» y viajes: 8; arrancón: 2; circuito: 4.
+// Cupo según el lugar, o null si el lugar no vale. «ciudad», «mar», los lugares de MUNDOS (pueblo…) y viajes: 8; arrancón: 2; circuito: 4.
 export function cupoDe(lugar) {
   if (typeof lugar !== 'string' || lugar.length > 120) return null;
-  if (lugar === 'ciudad' || lugar === 'mar') return CUPO_PASEO;
+  if (lugar === 'ciudad' || lugar === 'mar' || esMundoExtra(lugar)) return CUPO_PASEO;
   let m = /^viaje:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/.exec(lugar);
   if (m) return m[1] !== m[2] ? CUPO_PASEO : null;
   m = /^pista:([a-z0-9-]{1,40})$/.exec(lugar);
@@ -29,7 +30,7 @@ export function cupoDe(lugar) {
 export function lugarPublico(partes) {
   const [a, b, c, d] = Array.isArray(partes) ? partes : [];
   const id = (x) => typeof x === 'string' && /^[a-z0-9-]{1,40}$/.test(x);
-  if ((a === 'ciudad' || a === 'mar') && b === undefined) return a;
+  if ((a === 'ciudad' || a === 'mar' || esMundoExtra(a)) && b === undefined) return a;
   if (a === 'paseo' && id(b) && c === undefined) return `paseo:${b}`;
   if (a === 'viaje' && id(b) && id(c) && b !== c && d === undefined) return `viaje:${b}:${c}`;
   return null;

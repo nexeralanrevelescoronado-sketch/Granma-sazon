@@ -54,6 +54,8 @@ const C = {
   cristal: H('#31465e'), marco: H('#f7f0df'), tejas: H('#b5502f'), cal: H('#f1e4c8'), piedra: H('#e3d3b5'), camino: H('#cdb48f'),
   pasto: H('#6f9a4c'), tierra: H('#7a5a3c'), poste: H('#4b5057'), negro: H('#1d1f23'), luz: H('#fff1c2'),
 };
+/** Piedras del empedrado del pueblo (cantera gris, rosada y café). */
+const PIEDRAS = ['#8f8578', '#968a7c', '#888074', '#9b8f81', '#8b7f71', '#938984'].map(H);
 const c01 = (x) => (x > 0 ? (x < 1 ? x : 1) : 0);
 /** Variación suave de un color (k = cuánto, ±). */
 function variar(c, rng, k = 0.07) {
@@ -174,21 +176,25 @@ const TOPE_VERTICES = 118000; // cada malla pública debe quedar bajo ~120 000 v
  * Ciudad de prueba. `bloques` = manzanas por lado (3 a 8; 5 por defecto, de ~440 m por lado). Con muchas manzanas se baja el detalle
  * (ventanas con repisa, postigos, balcones, toldos…) hasta que cada malla quepa en el tope de vértices; es determinista igual.
  */
-export function crearCiudad({ semilla = 1, bloques = 5 } = {}) {
+export function crearCiudad({ semilla = 1, bloques = 5, estilo = 'ciudad' } = {}) {
   const sem = Number.isFinite(semilla) ? Math.floor(semilla) : 1;
+  const pueblo = estilo === 'pueblo';
   const N = Number.isFinite(bloques) ? Math.max(3, Math.min(8, Math.round(bloques))) : 5; // bloques por lado
   let c = null;
   for (const nivel of N <= 5 ? [2, 1, 0, -1, -2] : [1, 0, -1, -2]) {
-    c = generar(sem, N, nivel);
+    c = generar(sem, N, nivel, pueblo);
     if (c.mallas.edificios.pos.length / 3 <= TOPE_VERTICES && c.mallas.detalles.pos.length / 3 <= TOPE_VERTICES) break;
   }
   return c;
 }
 
 /** `nivel` de detalle: 2 todo; 1 sin repisas ni postigos; 0 sin travesaños, balcones ni toldos; −1 sin zócalo y árboles más espaciados; −2 sin cornisa. */
-function generar(sem, N, nivel) {
+/** `pueblo`: el pueblo mágico (SPEC-manejo-lugares §2): calles empedradas sin rayas, sin semáforos (solo ALTO y topes), casas de uno o
+ *  dos pisos con tejas y bugambilias, faroles, papel picado sobre las calles, sierra alrededor y velocidad de 30 (40 en la calzada). */
+function generar(sem, N, nivel, pueblo = false) {
   const rng = crearRng(sem);
   const c0 = Math.floor(N / 2);                              // índice de la cuadra de la plaza
+  const VEL_AV = pueblo ? 40 : 60, VEL_CALLE = pueblo ? 30 : 40;  // el pueblo va despacito
 
   // Ejes de las calles: xs[i] (calles que van de norte a sur) y zs[j] (de este a oeste); la primera y la última son la avenida.
   const xs = [], zs = [], hw = [];
@@ -212,7 +218,7 @@ function generar(sem, N, nivel) {
     for (let j = 0; j <= N; j++) {
       const av = i === 0 || i === N || j === 0 || j === N;
       const princ = i === c0 || i === c0 + 1 || j === c0 || j === c0 + 1;
-      const semaforo = !plazaEsq(i, j) && (av || princ);
+      const semaforo = !pueblo && !plazaEsq(i, j) && (av || princ);
       const cr = { id: `c${i}_${j}`, x: xs[i], z: zs[j], semaforo, alto: !semaforo, fase: Math.round(rng() * CICLO * 100) / 100 };
       cruces.push(cr); cruce[i].push(cr);
     }
@@ -237,7 +243,27 @@ function generar(sem, N, nivel) {
 
   // ---------------------------------------------------------------------------------- asfalto
   // Bandas verticales completas y tramos horizontales entre ellas: nada se encima.
-  const asf = (x0, z0, x1, z1) => K.suelo(x0, z0, x1, z1, 0, variar(C.asfalto, rng, 0.015));
+  const asf = (x0, z0, x1, z1) => (pueblo ? empedrado(x0, z0, x1, z1) : K.suelo(x0, z0, x1, z1, 0, variar(C.asfalto, rng, 0.015)));
+  /** Empedrado: hileras de piedra de 1,5 m a lo ancho, cada hilera partida en piedras de ~2,6 m cuatrapeadas (cada piedra con su
+   *  tono, todos cercanos para que se lea como piedra y no como franjas), y una cintilla de laja lisa al centro (a lo largo). */
+  function empedrado(x0, z0, x1, z1) {
+    const largoX = x1 - x0 >= z1 - z0, a0 = largoX ? x0 : z0, a1 = largoX ? x1 : z1, b0 = largoX ? z0 : x0, b1 = largoX ? z1 : x1;
+    const n = Math.max(1, Math.round((a1 - a0) / 1.5)), w = (a1 - a0) / n;
+    const m = Math.max(1, Math.round((b1 - b0) / 2.6)), q = (b1 - b0) / m;
+    for (let k = 0; k < n; k++) {
+      const t0 = a0 + k * w, t1 = t0 + w, corre = k % 2 ? q / 2 : 0;
+      for (let r = 0; r <= m; r++) {
+        const u0 = Math.max(b0, b0 + r * q - corre), u1 = Math.min(b1, b0 + (r + 1) * q - corre);
+        if (u1 - u0 < 0.05) continue;
+        const c = variar(PIEDRAS[Math.floor(rng() * PIEDRAS.length)], rng, 0.025);
+        if (largoX) K.suelo(t0, u0, t1, u1, 0, c); else K.suelo(u0, t0, u1, t1, 0, c);
+      }
+    }
+    if (b1 - b0 < 14) { // la cintilla solo en calles (en los cruces y la calzada ancha no)
+      const m = (b0 + b1) / 2, c = H('#d9cdb6');
+      if (largoX) K.suelo(a0, m - 0.6, a1, m + 0.6, 0.006, c); else K.suelo(m - 0.6, a0, m + 0.6, a1, 0.006, c);
+    }
+  }
   for (let i = 0; i <= N; i++) asf(xs[i] - hw[i], Z0 - HW_AV, xs[i] + hw[i], Z1 + HW_AV);
   for (let j = 0; j <= N; j++) for (let i = 0; i < N; i++) asf(xs[i] + hw[i], zs[j] - hw[j], xs[i + 1] - hw[i + 1], zs[j] + hw[j]);
 
@@ -252,7 +278,8 @@ function generar(sem, N, nivel) {
   const rayaSol = (eje, p, a, b, ancho, c) => (eje === 'z' ? raya(p - ancho / 2, a, p + ancho / 2, b, c) : raya(a, p - ancho / 2, b, p + ancho / 2, c));
   const margenLinea = D_ALTO + 0.5;
   // Calles verticales (norte-sur) y horizontales (este-oeste): entre un cruce y el siguiente, sin pintar dentro del cruce.
-  for (let i = 0; i <= N; i++) {
+  // (el empedrado del pueblo no lleva rayas)
+  for (let i = 0; i <= (pueblo ? -1 : N); i++) {
     for (let j = 0; j < N; j++) {
       const a = zs[j] + hw[j] + margenLinea, b = zs[j + 1] - hw[j + 1] - margenLinea;
       if (hw[i] === HW_AV) { // avenida: amarilla sólida junto al camellón, blanca discontinua entre carriles, blanca sólida junto a la banqueta
@@ -264,7 +291,7 @@ function generar(sem, N, nivel) {
       } else rayaDisc('z', xs[i], a, b, 0.15, C.amarillo);
     }
   }
-  for (let j = 0; j <= N; j++) {
+  for (let j = 0; j <= (pueblo ? -1 : N); j++) {
     for (let i = 0; i < N; i++) {
       const a = xs[i] + hw[i] + margenLinea, b = xs[i + 1] - hw[i + 1] - margenLinea;
       if (hw[j] === HW_AV) {
@@ -300,7 +327,7 @@ function generar(sem, N, nivel) {
         lineasAlto.push({ cruce: cr.id, eje: b.eje, tipo: cr.semaforo ? 'semaforo' : 'alto', x0, z0, x1, z1, dir: [b.dir[0], b.dir[1]] });
         raya(Math.min(x0, x1) - (vert ? 0 : 0.2), Math.min(z0, z1) - (vert ? 0.2 : 0), Math.max(x0, x1) + (vert ? 0 : 0.2), Math.max(z0, z1) + (vert ? 0.2 : 0), C.blanco);
         // Paso de cebra: franjas largas en el sentido de la marcha, repartidas a lo ancho de la calle.
-        for (let l = -hwA + 0.8; l <= hwA - 0.79; l += 1.0) {
+        for (let l = -hwA + 0.8; l <= (pueblo ? -99 : hwA - 0.79); l += 1.0) {
           if (cc && Math.abs(l) < cc + 0.5) continue; // en la avenida queda el camellón como isla
           const a0 = e + 0.5, a1 = e + 3.0;
           const sx = vert ? cx + l : cx + b.out[0] * a0, sz = vert ? cz + b.out[1] * a0 : cz + l;
@@ -367,20 +394,20 @@ function generar(sem, N, nivel) {
   const veloc = (x, z, d, valor) => { senales.push({ tipo: 'velocidad', x, z, rumbo: rumboDe(-d[0], -d[1]), valor }); ocupados.push([x, z, 1.2]); };
   // Avenida (60): después de cada esquina, a la derecha, en cada sentido.
   {
-    const o = HW_AV + 0.9, t = HW_AV + 11.5;
-    veloc(X0 + o, Z1 - t, [0, -1], 60); veloc(X0 - o, Z0 + t, [0, 1], 60);   // avenida del oeste: al norte (derecha = este), al sur (derecha = oeste)
-    veloc(X1 + o, Z1 - t, [0, -1], 60); veloc(X1 - o, Z0 + t, [0, 1], 60);   // avenida del este
-    veloc(X0 + t, Z0 + o, [1, 0], 60); veloc(X1 - t, Z0 - o, [-1, 0], 60);   // avenida del norte: al este (derecha = sur), al oeste (derecha = norte)
-    veloc(X0 + t, Z1 + o, [1, 0], 60); veloc(X1 - t, Z1 - o, [-1, 0], 60);   // avenida del sur
+    const o = HW_AV + 0.9, t = HW_AV + 11.5, V = VEL_AV;
+    veloc(X0 + o, Z1 - t, [0, -1], V); veloc(X0 - o, Z0 + t, [0, 1], V);   // avenida del oeste: al norte (derecha = este), al sur (derecha = oeste)
+    veloc(X1 + o, Z1 - t, [0, -1], V); veloc(X1 - o, Z0 + t, [0, 1], V);   // avenida del este
+    veloc(X0 + t, Z0 + o, [1, 0], V); veloc(X1 - t, Z0 - o, [-1, 0], V);   // avenida del norte: al este (derecha = sur), al oeste (derecha = norte)
+    veloc(X0 + t, Z1 + o, [1, 0], V); veloc(X1 - t, Z1 - o, [-1, 0], V);   // avenida del sur
   }
   // Calles (40): a la entrada de cada calle interior, viniendo de la avenida, a la derecha.
   for (let i = 1; i < N; i++) {
-    veloc(xs[i] - HW_CALLE - 0.9, Z0 + HW_AV + 11.5, [0, 1], 40); // sur, viniendo del norte (derecha = oeste)
-    veloc(xs[i] + HW_CALLE + 0.9, Z1 - HW_AV - 11.5, [0, -1], 40); // norte, viniendo del sur (derecha = este)
+    veloc(xs[i] - HW_CALLE - 0.9, Z0 + HW_AV + 11.5, [0, 1], VEL_CALLE); // sur, viniendo del norte (derecha = oeste)
+    veloc(xs[i] + HW_CALLE + 0.9, Z1 - HW_AV - 11.5, [0, -1], VEL_CALLE); // norte, viniendo del sur (derecha = este)
   }
   for (let j = 1; j < N; j++) {
-    veloc(X0 + HW_AV + 11.5, zs[j] + HW_CALLE + 0.9, [1, 0], 40);  // este, viniendo del oeste (derecha = sur)
-    veloc(X1 - HW_AV - 11.5, zs[j] - HW_CALLE - 0.9, [-1, 0], 40); // oeste, viniendo del este (derecha = norte)
+    veloc(X0 + HW_AV + 11.5, zs[j] + HW_CALLE + 0.9, [1, 0], VEL_CALLE);  // este, viniendo del oeste (derecha = sur)
+    veloc(X1 - HW_AV - 11.5, zs[j] - HW_CALLE - 0.9, [-1, 0], VEL_CALLE); // oeste, viniendo del este (derecha = norte)
   }
 
   // ---------------------------------------------------------------------------------- camellón de la avenida (sólido)
@@ -498,7 +525,8 @@ function generar(sem, N, nivel) {
     fachada(F, op);
     for (const ex of extremos) fachada(marco(ex, x0, z0, x1, z1), { pisos, col, puerta: false, balcones: false, toldo: false });
     const D0 = ladoFrente === 'n' || ladoFrente === 's' ? z1 - z0 : x1 - x0;
-    if (pisos <= 2 && rng() < 0.4) { // techo de tejas a dos aguas con el caballete paralelo a la calle
+    if (pueblo && rng() < 0.3) bugambilia(F, pisos);
+    if (pisos <= 2 && rng() < (pueblo ? 0.75 : 0.4)) { // techo de tejas a dos aguas con el caballete paralelo a la calle
       const alza = 1.5 + rng() * 0.8, w = F.w, cT = variar(C.tejas, rng, 0.06);
       E.poli([pt(F, 0, Hh, 0), pt(F, w, Hh, 0), pt(F, w, Hh + alza, -D0 / 2), pt(F, 0, Hh + alza, -D0 / 2)], [F.n[0], 1, F.n[1]], cT);
       E.poli([pt(F, 0, Hh + alza, -D0 / 2), pt(F, w, Hh + alza, -D0 / 2), pt(F, w, Hh, -D0), pt(F, 0, Hh, -D0)], [-F.n[0], 1, -F.n[1]], oscurecer(cT, 0.08));
@@ -510,6 +538,15 @@ function generar(sem, N, nivel) {
     }
   }
 
+  /** Bugambilia que cuelga de lo alto de una fachada: racimos de flores rosas y moradas con hojas (pueblo). */
+  function bugambilia(F, pisos) {
+    const Hh = pisos * PISO + 0.4, a = 0.8 + rng() * Math.max(0.5, F.w - 3.5), largo = 1.8 + rng() * 1.6;
+    const flor = [H('#d6407f'), H('#c2378f'), H('#e05a9a'), H('#a8327a')], hoja = H('#4f7a3a');
+    for (let k = 0; k < 9; k++) {
+      const x = a + rng() * largo, y = Hh - 0.3 - rng() * (pisos > 1 ? 3.6 : 1.6), r = 0.25 + rng() * 0.3, c = k % 4 === 3 ? hoja : flor[Math.floor(rng() * flor.length)];
+      cajaL(E, F, x - r, y - r, 0.05, x + r, y + r, 0.3 + rng() * 0.25, c);
+    }
+  }
   /** Reparte `largo` en tramos de 7 a 12 m. */
   function dividir(largo) {
     const n = Math.max(1, Math.round(largo / 9.5)), ws = [];
@@ -524,7 +561,7 @@ function generar(sem, N, nivel) {
     ultimoColor = k;
     return variar(FACHADAS[k], rng, 0.07);
   };
-  const elegirPisos = () => { const r = rng(); return r < 0.3 ? 1 : r < 0.74 ? 2 : r < 0.9 ? 3 : 4; };
+  const elegirPisos = () => { const r = rng(); return pueblo ? (r < 0.45 ? 1 : 2) : r < 0.3 ? 1 : r < 0.74 ? 2 : r < 0.9 ? 3 : 4; };
 
   /** Casas pegadas en hilera por los cuatro lados de la manzana; el patio del centro no se ve. */
   function manzanaConCasas(lot) {
@@ -695,7 +732,7 @@ function generar(sem, N, nivel) {
           if (libre(x, z, 0.8)) { arbolEn(D.extras, x, z); arbolesAcera.push([x, z]); caja2(x, z, 0.35); ocupados.push([x, z, 1.2]); }
           if (k < nT - 1) {
             const tx = l.x0 + ux * (t + paso / 2), tz = l.z0 + uz * (t + paso / 2);
-            if (libre(tx, tz, 0.8)) { poner(D.extras, protoPoste, tx, 0, tz, rumboDe(l.d[0], l.d[1])); caja2(tx, tz, 0.3); ocupados.push([tx, tz, 1.0]); }
+            if (libre(tx, tz, 0.8)) { poner(D.extras, pueblo ? protoFarol : protoPoste, tx, 0, tz, rumboDe(l.d[0], l.d[1])); caja2(tx, tz, 0.3); ocupados.push([tx, tz, 1.0]); }
           }
         }
       }
@@ -756,6 +793,27 @@ function generar(sem, N, nivel) {
     }
   }
 
+  // ---------------------------------------------------------------------------------- pueblo: papel picado sobre las calles
+  if (pueblo) {
+    const PAPEL = ['#d6407f', '#e9c46a', '#2f8f4e', '#4f78b3', '#e07a5f', '#8fb8a9', '#c9a0dc', '#f4a261'].map(H);
+    /** Una tira de papel picado de (x0,z0) a (x1,z1) a la altura y, con su panza; las banderitas se ven por los dos lados. */
+    const tira = (x0, z0, x1, z1, y) => {
+      const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.floor(L / 0.65)), ux = (x1 - x0) / L, uz = (z1 - z0) / L, nx = -uz, nz = ux;
+      const p = (t) => [x0 + (x1 - x0) * t, y - 0.8 * Math.sin(Math.PI * t), z0 + (z1 - z0) * t];
+      for (let k = 0; k < n; k++) {
+        const a = p(k / n), b = p((k + 1) / n), c = PAPEL[Math.floor(rng() * PAPEL.length)];
+        const cuerda = [a, [a[0], a[1] + 0.04, a[2]], [b[0], b[1] + 0.04, b[2]], b];
+        D.poli(cuerda, [nx, 0, nz], C.blanco); D.poli(cuerda, [-nx, 0, -nz], C.blanco);
+        const m = p((k + 0.5) / n), w = (L / n) * 0.42, alto = 0.5 + 0.1 * rng();
+        const ban = [[m[0] - ux * w, m[1], m[2] - uz * w], [m[0] + ux * w, m[1], m[2] + uz * w], [m[0] + ux * w, m[1] - alto, m[2] + uz * w], [m[0] - ux * w, m[1] - alto, m[2] - uz * w]];
+        D.poli(ban, [nx, 0, nz], c); D.poli(ban, [-nx, 0, -nz], c);
+      }
+    };
+    const orilla = HW_CALLE + BANQ - 0.3; // de fachada a fachada
+    for (let i = 1; i < N; i++) for (let j = 0; j < N; j++) for (const f of [0.33, 0.67]) { const z = zs[j] + (zs[j + 1] - zs[j]) * f; tira(xs[i] - orilla, z, xs[i] + orilla, z, 6.4); }
+    for (let j = 1; j < N; j++) for (let i = 0; i < N; i++) for (const f of [0.33, 0.67]) { const x = xs[i] + (xs[i + 1] - xs[i]) * f; tira(x, zs[j] - orilla, x, zs[j] + orilla, 6.4); }
+  }
+
   // ---------------------------------------------------------------------------------- orilla del mundo: cerca baja
   {
     const m = 0.6, cerca = H('#8a6a48');
@@ -779,7 +837,7 @@ function generar(sem, N, nivel) {
     const rb = (a) => medio / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); // distancia a la orilla en esa dirección
     const verdes = [H('#7c9a58'), H('#8a9e5c'), H('#9a9a5a'), H('#6f8f55'), H('#a08f58')];
     for (let k = 0; k < 24; k++) { // cerros cercanos y bajos
-      const a = (TAU * k) / 24 + (rng() - 0.5) * 0.18, rad = 55 + rng() * 60, alto = 14 + rng() * 26, d = rb(a) + rad + 30 + rng() * 80;
+      const a = (TAU * k) / 24 + (rng() - 0.5) * 0.18, rad = 55 + rng() * 60, alto = (pueblo ? 40 : 14) + rng() * (pueblo ? 45 : 26), d = rb(a) + rad + 30 + rng() * 80;
       S.extras.push(transformar(montana(rad, alto, verdes[Math.floor(rng() * verdes.length)], { lados: 12, anillos: 4, semilla: sem * 31 + k }), m4.componer({ t: [mx + Math.cos(a) * d, -0.1, mz + Math.sin(a) * d], ry: rng() * TAU })));
     }
     const lejos = [H('#7f93a8'), H('#8aa0b2'), H('#76899f')];
@@ -794,17 +852,17 @@ function generar(sem, N, nivel) {
   }
 
   // ---------------------------------------------------------------------------------- zonas, salida, resultado
-  zonas.push({ x0: limites.x0, z0: limites.z0, x1: limites.x1, z1: Z0 + HW_AV, limite: 60 });
-  zonas.push({ x0: limites.x0, z0: Z1 - HW_AV, x1: limites.x1, z1: limites.z1, limite: 60 });
-  zonas.push({ x0: limites.x0, z0: Z0 + HW_AV, x1: X0 + HW_AV, z1: Z1 - HW_AV, limite: 60 });
-  zonas.push({ x0: X1 - HW_AV, z0: Z0 + HW_AV, x1: limites.x1, z1: Z1 - HW_AV, limite: 60 });
-  zonas.push({ x0: X0 + HW_AV, z0: Z0 + HW_AV, x1: X1 - HW_AV, z1: Z1 - HW_AV, limite: 40 });
+  zonas.push({ x0: limites.x0, z0: limites.z0, x1: limites.x1, z1: Z0 + HW_AV, limite: VEL_AV });
+  zonas.push({ x0: limites.x0, z0: Z1 - HW_AV, x1: limites.x1, z1: limites.z1, limite: VEL_AV });
+  zonas.push({ x0: limites.x0, z0: Z0 + HW_AV, x1: X0 + HW_AV, z1: Z1 - HW_AV, limite: VEL_AV });
+  zonas.push({ x0: X1 - HW_AV, z0: Z0 + HW_AV, x1: limites.x1, z1: Z1 - HW_AV, limite: VEL_AV });
+  zonas.push({ x0: X0 + HW_AV, z0: Z0 + HW_AV, x1: X1 - HW_AV, z1: Z1 - HW_AV, limite: VEL_CALLE });
   // Sale en el carril de afuera de la avenida del sur, rumbo al este (a la derecha de quien va al este queda el sur).
   const salida = { x: (xs[0] + xs[1]) / 2, z: Z1 + HW_AV - 1.75, rumbo: -Math.PI / 2 };
 
   return {
-    semilla: sem, bloques: N,
-    limites, salida, limite: 40, limiteAvenida: 60, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas,
+    semilla: sem, bloques: N, estilo: pueblo ? 'pueblo' : 'ciudad',
+    limites, salida, limite: VEL_CALLE, limiteAvenida: VEL_AV, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas,
     plaza: { x: pcx, z: pcz, lote: lotePlaza }, templo, loteTemplo,
     mallas: { suelo: S.todo(), calles: K.todo(), edificios: E.todo(), detalles: D.todo() },
   };

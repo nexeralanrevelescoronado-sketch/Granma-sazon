@@ -15,7 +15,7 @@ const leer = (r) => JSON.parse(readFileSync(join(R, r), 'utf8'));
 const mundo = crearMundo({ mapa: leer('data/mapa-mexico.json'), camino: leer('data/camino.json') });
 const say = mundo.pueblos.find((q) => q.id === 'sayulita');
 ok(!!say && mundo.pueblos.length === leer('data/camino.json').pueblos.length, `el mundo coloca los ${mundo.pueblos.length} pueblos sobre tierra`);
-const estado = (pos) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, camino: { v: 1, sellos: {}, pos, ligero: false, visto: true, intereses: [], viaje: null } });
+const estado = (pos) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, camino: { v: 1, sellos: {}, pos, ligero: false, visto: true, intereses: [], viaje: null } });
 const b = await chromium.launch({ args: GL });
 for (const ancho of [390, 1280]) {
   console.log(`\n— ${ancho} px`);

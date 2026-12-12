@@ -829,3 +829,16 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §7.
 - Tablero «Carreras en vivo» arriba de la tarjeta de Carreras, con cuántos corren y miran en cada pista.
 - El aviso de privacidad sube a la versión `2026-12-12.2`: ahora también viaja si corres o miras y tu tiempo de carrera (se borra al salir todos).
 
+## Manejar, parte K: aventón (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-aventon.md`.
+
+- En las salas de paseo (ciudad, pueblos, viajes, mar y salas con código que no son de pista), al estar parada junto a otra persona sale
+  **«Pedir aventón a…»**. A la otra le llega «… quiere subirse a tu carro» con **«Sí, súbete»** y **«Ahora no»** (a los 15 s es «ahora no»).
+- Si acepta, te subes: la cámara la sigue, tu tablero marca su velocidad, se dibuja tu figura en su asiento y tu carro se queda estacionado.
+  Con **«Bajarme»** (o si quien maneja te baja) tu carro te alcanza a un lado del suyo.
+- Asientos: deportivo 3, moto 1, lancha 3, moto acuática 1. En las carreras no hay aventón.
+- Si ocultaste a alguien, sus solicitudes se contestan «ahora no» solas.
+- El aviso de privacidad sube a la versión `2026-12-12.3`: ahora también se comparte con quién vas de pasajera (y se agregó en inglés la
+  frase de las carreras en vivo, que faltaba).
+

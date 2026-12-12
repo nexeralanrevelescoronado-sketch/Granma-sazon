@@ -373,7 +373,7 @@ test('info(): forma y contenido; cajas() vacío; reiniciar() no hace nada', () =
   const { sala, ws } = conectado();
   ws().recibir({ t: 'anfitrion', n: 2 });
   const i = sala.info();
-  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'publica', 'ronda', 'salida', 'yo'].sort());
+  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'publica', 'ronda', 'salida', 'viajes', 'yo'].sort());
   assert.equal(i.publica, false);
   assert.equal(i.yo, 1);
   assert.equal(i.lugar, 'ciudad');
@@ -478,4 +478,85 @@ test('sala de siempre: sin papel ni datos de carrera abierta', () => {
   ws().recibir({ t: 'fila', fila: [1], llamado: 5, corriendo: true });
   assert.equal(sala.info().carrera, undefined, 'una sala con código ignora la fila');
   assert.equal(ws().enviados[0].rol, undefined);
+});
+
+// ------------------------------------------------------------------ aventón (SPEC-manejo-aventon)
+import { candidatoAventon, lugarAlBajar, figuraDe } from '../js/vistas/manejo-aventon.js';
+
+test('aventón: pedir, que le llegue a quien maneja y que todos sepan quién va con quién', () => {
+  const m = conectado();
+  const ev = { aventon: [], no: [], sube: [], baja: [] };
+  m.sala.on('aventon', (x) => ev.aventon.push(x)); m.sala.on('aventon-no', (x) => ev.no.push(x));
+  m.sala.on('sube', (x) => ev.sube.push(x)); m.sala.on('baja', (x) => ev.baja.push(x));
+  assert.equal(m.sala.pedirAventon(2), true);
+  assert.deepEqual(m.ws().tipos('aventon').at(-1), { t: 'aventon', a: 2 });
+  assert.equal(m.sala.pedirAventon(2), false, 'una cada 3 s');
+  assert.equal(m.sala.pedirAventon(9), false, 'a quien no está, no');
+  m.ws().recibir({ t: 'aventon-no', n: 2 });
+  assert.deepEqual(ev.no, [{ n: 2, apodo: 'Beto', e: '' }]);
+  m.ws().recibir({ t: 'aventon', n: 2 });
+  assert.deepEqual(ev.aventon, [{ n: 2, apodo: 'Beto' }], 'Beto me pide aventón');
+  m.sala.responderAventon(2, true);
+  assert.deepEqual(m.ws().tipos('aventon-r').at(-1), { t: 'aventon-r', n: 2, si: true });
+  m.ws().recibir({ t: 'sube', n: 2, con: 1, k: 0 });
+  assert.deepEqual(m.sala.viajes(), [{ n: 2, con: 1, k: 0 }]);
+  assert.equal(m.sala.monta(), null, 'yo manejo');
+  m.ws().recibir({ t: 'sube', n: 2, con: 2, k: 0 });
+  m.ws().recibir({ t: 'sube', n: 'x', con: 1, k: 0 }); m.ws().recibir({ t: 'sube', n: 2, con: 1, k: 99 });
+  assert.deepEqual(m.sala.viajes(), [{ n: 2, con: 1, k: 0 }], 'los viajes raros se ignoran');
+  m.ws().recibir({ t: 'sale', n: 2 });
+  assert.deepEqual(m.sala.viajes(), [], 'quien se va ya no va en ningún lado');
+});
+
+test('aventón: de pasajera no se mandan posiciones; al bajarse se vuelve a manejar de inmediato', () => {
+  const m = conectado();
+  m.ws().recibir({ t: 'sube', n: 1, con: 2, k: 0 });
+  assert.deepEqual(m.sala.monta(), { con: 2, k: 0 });
+  m.avanzar(1000); m.sala.paso(0.1, jug(5, 5));
+  assert.equal(m.ws().tipos('pos').length, 0, 'su carro se queda estacionado');
+  assert.equal(m.sala.bajar(), true);
+  assert.deepEqual(m.ws().tipos('bajar').at(-1), { t: 'bajar' });
+  m.ws().recibir({ t: 'baja', n: 1, con: 2 });
+  assert.equal(m.sala.monta(), null);
+  m.sala.paso(0.1, jug(5, 5));
+  assert.equal(m.ws().tipos('pos').length, 1);
+  assert.equal(m.sala.bajar(), false, 'ya no va de pasajera');
+});
+
+test('aventón: a quien oculté se le contesta «ahora no» sin preguntarme, y la bienvenida trae los viajes', () => {
+  const m = conectado();
+  const pedidos = []; m.sala.on('aventon', (x) => pedidos.push(x));
+  m.sala.ocultar(2, true);
+  m.ws().recibir({ t: 'aventon', n: 2 });
+  assert.equal(pedidos.length, 0);
+  assert.deepEqual(m.ws().tipos('aventon-r').at(-1), { t: 'aventon-r', n: 2, si: false });
+  m.ws().recibir(bienvenida({ viajes: [{ n: 2, con: 1, k: 1 }, { n: 1, con: 1, k: 0 }, 'x'] }));
+  assert.deepEqual(m.sala.viajes(), [{ n: 2, con: 1, k: 1 }], 'nadie va de pasajera consigo misma');
+});
+
+test('aventón: si alguien reaparece lejos (se bajó de un aventón), no cruza la ciudad deslizándose', () => {
+  const m = conectado();
+  m.ws().recibir(pos(2, 0, 0)); m.avanzar(100); m.ws().recibir(pos(2, 1, 0));
+  m.avanzar(100); m.ws().recibir(pos(2, 500, 300));
+  m.avanzar(400); m.sala.paso(0.016, null);
+  const a = m.sala.autos.find((x) => x.n === 2);
+  assert.ok(Math.hypot(a.x - 500, a.z - 300) < 1, `está en el lugar nuevo (${a.x}, ${a.z})`);
+});
+
+test('aventón: a quién se le puede pedir (cerca, casi parados, con lugar) y dónde se queda una al bajarse', () => {
+  const e = { x: 0, z: 0, v: 0 };
+  const autos = [{ n: 2, x: 5, z: 0, v: 0.5, tipo: 'deportivo' }, { n: 3, x: 3, z: 0, v: 8, tipo: 'deportivo' }, { n: 4, x: 20, z: 0, v: 0, tipo: 'moto' }];
+  assert.equal(candidatoAventon({ yo: 1, e, autos, viajes: [] })?.n, 2, 'el 3 va rápido y el 4 está lejos');
+  assert.equal(candidatoAventon({ yo: 1, e: { ...e, v: 6 }, autos, viajes: [] }), null, 'yo voy rápido');
+  assert.equal(candidatoAventon({ yo: 1, e, autos, viajes: [{ n: 1, con: 4, k: 0 }] }), null, 'ya voy de pasajera');
+  assert.equal(candidatoAventon({ yo: 1, e, autos, viajes: [{ n: 5, con: 1, k: 0 }] }), null, 'llevo a alguien');
+  assert.equal(candidatoAventon({ yo: 1, e, autos, viajes: [], ocultos: new Set([2]) }), null, 'a quien oculté no');
+  const lejos = [{ n: 2, x: 10, z: 0, v: 0, tipo: 'deportivo' }];
+  assert.equal(candidatoAventon({ yo: 1, e, autos: lejos, viajes: [] }), null, 'a 10 m todavía no');
+  assert.equal(candidatoAventon({ yo: 1, e, autos: lejos, viajes: [], actual: 2 })?.n, 2, 'pero si ya se le ofrecía, sigue (sin parpadear)');
+  const moto = [{ n: 4, x: 2, z: 0, v: 0, tipo: 'moto' }];
+  assert.equal(candidatoAventon({ yo: 1, e, autos: moto, viajes: [{ n: 6, con: 4, k: 0 }] }), null, 'la moto va llena');
+  const p = lugarAlBajar({ x: 10, z: 10, rumbo: 0, tipo: 'deportivo' });
+  assert.deepEqual([Math.round(p.x * 10) / 10, p.z, p.rumbo], [13.4, 10, 0], 'a la derecha (al este si va hacia el norte)');
+  assert.ok([1, 2, 3, 4, 5, 6, 7, 8].every((n) => figuraDe(n) >= 0 && figuraDe(n) <= 5));
 });

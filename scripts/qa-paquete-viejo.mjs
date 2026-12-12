@@ -11,7 +11,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
   if (!existsSync(f) || statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(readFileSync(f)); }).listen(0);
 const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
-const estado = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 5, t: Date.now() }, caps: {}, recetas: {}, dias: {} });
+const estado = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, vidas: { n: 5, t: Date.now() }, caps: {}, recetas: {}, dias: {} });
 const reg = JSON.parse(readFileSync(join(R, 'data/regiones.json'), 'utf8')), todas = JSON.parse(readFileSync(join(R, 'data/recetas.json'), 'utf8'));
 const viejas = todas.slice(0, 5), idsViejas = new Set(viejas.map((r) => r.id));
 const sinaloa = reg.regiones.find((g) => g.id === 'sinaloa');

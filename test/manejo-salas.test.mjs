@@ -2,7 +2,8 @@
 // (servidor/salas/sala.js) con un ctx y WebSockets de mentira, sin red ni Cloudflare.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { atender, ORIGEN, cupoDe, codigoValido, lugarPublico, SALAS_PUBLICAS, pistaAbierta, olvidarTablero } from '../functions/api/manejo/[[ruta]].js';
-import { Sala, ESPERA_VACIA_MS, VIDA_MAX_MS, CUENTA_MS, CARRERA_MAX_MS, ESPECTADORES, LLAMADO_MS, DESCANSO_MS, CARRERA_PUB_MS, capacidad, GRACIA_META_MS } from '../servidor/salas/sala.js';
+import { Sala, ESPERA_VACIA_MS, VIDA_MAX_MS, CUENTA_MS, CARRERA_MAX_MS, ESPECTADORES, LLAMADO_MS, DESCANSO_MS, CARRERA_PUB_MS, capacidad, GRACIA_META_MS, CUPO_PASAJEROS, AVENTON_ESPERA_MS, AVENTON_NO_MS } from '../servidor/salas/sala.js';
+import { ASIENTOS, cupoPasajeros } from '../js/manejo/vehiculos.js';
 import { limpiarApodo } from '../servidor/comun/apodo.js';
 
 // ------------------------------------------------------------------ mentiras
@@ -139,7 +140,7 @@ test('Sala: crear guarda la configuración, la alarma a 10 min y no deja crear d
 test('Sala: hola, bienvenida y entra; número libre más bajo; veh válido', async () => {
   const S = await salaCreada(), a = await entrar(S, 'Ana', 'moto'), b = await entrar(S, 'Beto', 'cohete');
   const bien = a.ultimo('bienvenida');
-  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [], publica: false });
+  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [], publica: false, viajes: [] });
   assert.deepEqual(b.ultimo('bienvenida').jugadores, [{ n: 1, apodo: 'Ana', veh: 'moto' }, { n: 2, apodo: 'Beto', veh: 'deportivo' }], 'incluye a la persona; el vehículo raro pasa a deportivo');
   assert.equal(b.ultimo('bienvenida').n, 2);
   assert.deepEqual(a.ultimo('entra'), { t: 'entra', n: 2, apodo: 'Beto', veh: 'deportivo' }); assert.equal(b.tipos('entra').length, 0, 'a uno mismo no se le avisa que entró');
@@ -588,4 +589,88 @@ test('Sala (seguridad): quien se va no se queda en la fila aunque su conexión s
   A.close(1000); await S.sala.webSocketClose(A, 1000);
   assert.deepEqual(B.ultimo('fila').fila, [], 'la fila ya no la incluye');
   assert.equal(cfgDe(S).llamado, null, 'sin nadie anotado no hay cuenta');
+});
+
+// ------------------------------------------------------------------ aventón (SPEC-manejo-aventon)
+test('Aventón: el cupo de pasajeros del servidor es el mismo que el de los asientos que se dibujan', () => {
+  for (const t of Object.keys(ASIENTOS)) assert.equal(CUPO_PASAJEROS[t], cupoPasajeros(t), t);
+  assert.deepEqual(Object.keys(CUPO_PASAJEROS).sort(), Object.keys(ASIENTOS).sort());
+});
+
+test('Aventón: la solicitud le llega solo a quien maneja; si dice que sí, todos ven quién se subió y en qué asiento', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana'), B = await entrar(S, 'Beto'), C = await entrar(S, 'Caro');
+  limpiar(A, B, C);
+  await decir(S, B, { t: 'aventon', a: 1 });
+  assert.deepEqual(A.ultimo('aventon'), { t: 'aventon', n: 2 }, 'a Ana le llega');
+  assert.equal(C.tipos('aventon').length, 0, 'a nadie más');
+  await decir(S, A, { t: 'aventon-r', n: 2, si: true });
+  for (const w of [A, B, C]) assert.deepEqual(w.ultimo('sube'), { t: 'sube', n: 2, con: 1, k: 0 });
+  limpiar(A, B, C);
+  await decir(S, B, { t: 'pos', ...POS, t: 'pos' });
+  assert.equal(A.tipos('pos').length, 0, 'de pasajera no manda posiciones');
+  const D = await entrar(S, 'Dani');
+  assert.deepEqual(D.ultimo('bienvenida').viajes, [{ n: 2, con: 1, k: 0 }], 'quien llega después la ve sentada');
+  await decir(S, B, { t: 'bajar' });
+  for (const w of [A, C, D]) assert.deepEqual(w.ultimo('baja'), { t: 'baja', n: 2, con: 1 });
+});
+
+test('Aventón: «ahora no» avisa solo a quien pidió y no se le puede volver a pedir en 30 s; la solicitud vence a los 20 s', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana'), B = await entrar(S, 'Beto');
+  await decir(S, B, { t: 'aventon', a: 1 });
+  await decir(S, A, { t: 'aventon-r', n: 2, si: false });
+  assert.deepEqual(B.ultimo('aventon-no'), { t: 'aventon-no', n: 1 });
+  S.T.t += 5000; limpiar(A, B);
+  await decir(S, B, { t: 'aventon', a: 1 });
+  assert.equal(A.tipos('aventon').length, 0, 'no le vuelve a llegar');
+  assert.equal(B.ultimo('aventon-no').e, 'espera');
+  S.T.t += AVENTON_NO_MS; limpiar(A, B);
+  await decir(S, B, { t: 'aventon', a: 1 });
+  assert.equal(A.tipos('aventon').length, 1, 'pasado el rato, sí');
+  S.T.t += AVENTON_ESPERA_MS + 1;
+  await decir(S, A, { t: 'aventon-r', n: 2, si: true });
+  assert.equal(B.tipos('sube').length, 0, 'un «sí» a una solicitud vencida no sube a nadie');
+});
+
+test('Aventón (seguridad): nadie sube a otra persona sin que ella lo pida, ni a un vehículo lleno, ni en una pista', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana', 'moto'), B = await entrar(S, 'Beto'), C = await entrar(S, 'Caro');
+  await decir(S, A, { t: 'aventon-r', n: 2, si: true });
+  assert.equal(B.tipos('sube').length, 0, 'sin solicitud no se sube nadie');
+  await decir(S, B, { t: 'aventon', a: 1 }); await decir(S, A, { t: 'aventon-r', n: 2, si: true });
+  assert.equal(A.ultimo('sube').k, 0);
+  limpiar(A, B, C);
+  await decir(S, C, { t: 'aventon', a: 1 });
+  assert.equal(A.tipos('aventon').length, 0); assert.equal(C.ultimo('aventon-no').e, 'lleno', 'en la moto solo cabe una persona');
+  S.T.t += 4000;
+  await decir(S, C, { t: 'aventon', a: 2 });
+  assert.equal(C.ultimo('aventon-no').e, 'no-se-puede', 'no se le pide a quien va de pasajera');
+  S.T.t += 4000;
+  await decir(S, C, { t: 'aventon', a: 3 });
+  assert.equal(C.ultimo('aventon-no').e, 'no-se-puede', 'ni a una misma');
+  await decir(S, C, { t: 'bajar', n: 2 });
+  assert.equal(A.tipos('baja').length, 0, 'solo quien maneja baja a sus pasajeras');
+  const P = await salaCreada('pista:ovalo');
+  const X = await entrar(P, 'Equis'), Y = await entrar(P, 'Ye');
+  await decir(P, Y, { t: 'aventon', a: 1 });
+  assert.equal(X.tipos('aventon').length, 0, 'en las carreras no hay aventón');
+});
+
+test('Aventón: una solicitud cada 3 s, y quien sale o cambia a un vehículo más chico baja a quienes llevaba', async () => {
+  const S = await salaCreada('ciudad');
+  const A = await entrar(S, 'Ana'), B = await entrar(S, 'Beto'), C = await entrar(S, 'Caro');
+  await decir(S, B, { t: 'aventon', a: 1 }); await decir(S, A, { t: 'aventon-r', n: 2, si: true });
+  S.T.t += 1000; limpiar(A);
+  await decir(S, C, { t: 'aventon', a: 1 }); await decir(S, C, { t: 'aventon', a: 1 });
+  assert.equal(A.tipos('aventon').length, 1, 'la segunda en menos de 3 s no llega');
+  await decir(S, A, { t: 'aventon-r', n: 3, si: true });
+  assert.deepEqual(C.ultimo('sube'), { t: 'sube', n: 3, con: 1, k: 1 }, 'el siguiente asiento libre');
+  limpiar(A, B, C);
+  await decir(S, A, { t: 'veh', veh: 'moto' });
+  assert.deepEqual(B.tipos('baja'), [{ t: 'baja', n: 3, con: 1 }], 'en la moto solo cabe una: se baja la del asiento 2');
+  limpiar(B, C);
+  A.close(1000); await S.sala.webSocketClose(A, 1000);
+  assert.deepEqual(C.tipos('baja'), [{ t: 'baja', n: 2, con: 1 }], 'si quien maneja se va, nadie se queda arriba');
+  assert.equal(S.sala.viajes().length, 0);
 });

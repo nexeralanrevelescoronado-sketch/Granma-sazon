@@ -15,7 +15,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
 
 const camino = (extra = {}) => ({ v: 1, sellos: {}, pos: null, ligero: false, visto: true, intereses: [], viaje: null, ...extra });
-const estadoBase = (aprende = 'en', cam = camino()) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: cam });
+const estadoBase = (aprende = 'en', cam = camino()) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-12.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: cam });
 // Se cuentan las pérdidas y recuperaciones de contexto; con window.__sinGL el navegador dice que no hay WebGL.
 const INIT = () => {
   window.__ctx = { perdido: 0, recuperado: 0 };

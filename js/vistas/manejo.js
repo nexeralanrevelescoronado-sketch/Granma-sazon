@@ -29,6 +29,7 @@ import { crearArbitroMar } from '../manejo/reglas-mar.js';
 import { crearHorizontal } from '../manejo/horizontal.js';
 import { crearInclinar } from '../manejo/inclinar.js';
 import { PISTAS, crearPista } from '../manejo/pista.js';
+import { MUNDOS, MUNDOS_EXTRA, esMundoExtra } from '../manejo/mundos.js';
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera } from '../manejo/carrera.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO } from './manejo-amigos.js';
@@ -61,6 +62,9 @@ const ORIGEN_INICIAL = 'guadalajara';
 const NIVELES = { tranquilo: 0.35, normal: 0.6, rapido: 0.85 };
 const NOMBRE_NIVEL = { tranquilo: () => u('Tranquilo', 'Easy'), normal: () => u('Normal', 'Normal'), rapido: () => u('Rápido', 'Fast') };
 const FLOTA_AGUA = ['lancha', 'motoagua'];
+/** Arma un lugar de MUNDOS que no es la ciudad (SPEC-manejo-lugares). */
+const crearLugar = (id) => crearCiudad({ semilla: 7, estilo: id });
+const rutaMundo = (id) => (id === 'ciudad' ? '#/manejar' : `#/manejar/mundo/${encodeURIComponent(id)}`);
 const vehDeAgua = (v) => (FLOTA_AGUA.includes(v) ? v : 'lancha');
 const rutaCarrera = (id, veh, niv) => `#/manejar/carrera/${encodeURIComponent(id)}/${veh}/${niv}`;
 /** 95,34 s → «1:35,3» (circuito) o «9,84 s» (arrancón, con centésimas). */
@@ -90,7 +94,7 @@ export async function montar(main, { args = [] } = {}) {
   let lugares = [];
   try { lugares = lugaresManejo(await cargarCamino()); } catch { lugares = []; } // sin los lugares solo queda la ciudad de prueba
   const lugar = (id) => lugares.find((l) => l.id === id) || null;
-  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null;
+  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null, lugarMundo = null;
   if (modoRuta === 'sala' && normCodigo(a1) && lugarDeArgs(args.slice(2))) {
     // con amigos: el mundo sale del lugar de la sala; los amigos entran por el «puente» (fantasmas: no chocan)
     const codigo = normCodigo(a1), lugarSala = lugarDeArgs(args.slice(2)), [clase, x1, x2] = lugarSala.split(':');
@@ -100,6 +104,7 @@ export async function montar(main, { args = [] } = {}) {
       if (plan) { datos = crearCarretera(plan); viaje = { o, d, plan, datos }; base = crearTrafico(datos, { semilla: plan.semilla }); arb = crearArbitroCarretera(datos); }
     } else if (clase === 'pista') datos = crearPista(x1, { semilla: 7 });
     else if (clase === 'mar') { datos = crearMar({ semilla: 7 }); arb = crearArbitroMar(datos); mar = { datos }; }
+    else if (esMundoExtra(clase)) { datos = crearLugar(clase); arb = crearArbitro(datos); lugarMundo = clase; }
     else { datos = crearCiudad({ semilla: 7 }); arb = crearArbitro(datos); }
     if (datos) {
       const puente = crearPuente(base);
@@ -134,6 +139,10 @@ export async function montar(main, { args = [] } = {}) {
     paseo = lugar(a1);
     const datos = crearCiudad({ semilla: semillaCiudad(paseo.id) });
     mundo = { datos, arbitro: crearArbitro(datos) };
+  } else if (modoRuta === 'mundo' && esMundoExtra(a1)) {
+    lugarMundo = a1;
+    const datos = crearLugar(a1);
+    mundo = { datos, arbitro: crearArbitro(datos) };
   } else if (modoRuta === 'mar') {
     const datos = crearMar({ semilla: 7 });
     mar = { datos };
@@ -144,7 +153,7 @@ export async function montar(main, { args = [] } = {}) {
   if (!viaje && !carrera && !mar) mundo.peatones = crearPeatones(mundo.datos, { semilla: paseo ? semillaCiudad(paseo.id) : 7 });
   // en vivo abierto: en ciudad, paseo, carretera y mar entra quien ande por ahí (por el «puente», como los amigos: no chocan)
   if (!sala && !carrera) {
-    const lugarVivo = mar ? 'mar' : viaje ? `viaje:${viaje.o.id}:${viaje.d.id}` : paseo ? `paseo:${paseo.id}` : 'ciudad';
+    const lugarVivo = mar ? 'mar' : lugarMundo || (viaje ? `viaje:${viaje.o.id}:${viaje.d.id}` : paseo ? `paseo:${paseo.id}` : 'ciudad');
     if (rutaPublica(lugarVivo)) {
       const puente = crearPuente(mundo.trafico || null);
       mundo.trafico = puente;
@@ -200,7 +209,7 @@ export async function montar(main, { args = [] } = {}) {
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
       <h2 id="mj-ini-t">${sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
       ${!paseo && !sala ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
-        <button type="button" class="mj-opcion" role="radio" data-modo="ciudad" aria-checked="false"><span aria-hidden="true">🏙️</span>${u('Ciudad', 'Town')}</button>
+        <button type="button" class="mj-opcion" role="radio" data-modo="ciudad" aria-checked="false"><span aria-hidden="true">🏙️</span>${u('Pasear', 'Explore')}</button>
         ${lugares.length ? `<button type="button" class="mj-opcion" role="radio" data-modo="carretera" aria-checked="false"><span aria-hidden="true">🛣️</span>${u('Carretera', 'Highway')}</button>` : ''}
         <button type="button" class="mj-opcion" role="radio" data-modo="mar" aria-checked="false"><span aria-hidden="true">🌊</span>${u('Mar', 'Sea')}</button>
         <button type="button" class="mj-opcion" role="radio" data-modo="carreras" aria-checked="false"><span aria-hidden="true">🏁</span>${u('Carreras', 'Races')}</button>
@@ -213,6 +222,7 @@ export async function montar(main, { args = [] } = {}) {
           <label class="mj-campo">${u('Dónde', 'Where')} <select data-sala-lugar>
             <option value="ciudad">${u('La ciudad', 'The town')}</option>
             <option value="mar"${mar ? ' selected' : ''}>🌊 ${u('El mar', 'The sea')}</option>
+            ${MUNDOS.filter((m) => esMundoExtra(m.id)).map((m) => `<option value="${m.id}"${lugarMundo === m.id ? ' selected' : ''}>${m.icono} ${esc(u(m.nombre.es, m.nombre.en))}</option>`).join('')}
             ${viaje ? `<option value="viaje:${esc(viaje.o.id)}:${esc(viaje.d.id)}">${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}</option>` : ''}
             ${PISTAS.map((p) => `<option value="pista:${esc(p.id)}">🏁 ${esc(u(p.nombre.es, p.nombre.en))} (${p.clase === 'arrancon' ? u('2 personas', '2 people') : u('hasta 4', 'up to 4')})</option>`).join('')}
           </select></label>
@@ -238,7 +248,8 @@ export async function montar(main, { args = [] } = {}) {
         <p class="mj-nota">${u('El mar, las islas y el muelle son un dibujo: no son un lugar real.', 'The sea, the islands and the pier are a drawing, not a real place.')}</p>
       </div>
       <div data-panel="ciudad" ${viaje || carrera || sala || mar ? 'hidden' : ''}>
-        <p>${paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
+        ${!paseo && !sala ? `<div class="mj-destinos mj-mundos" role="radiogroup" aria-label="${u('Dónde pasear', 'Where to explore')}">${MUNDOS.map((m) => `<button type="button" class="mj-opcion mj-destino" role="radio" data-mundo="${m.id}" aria-checked="${(lugarMundo || (viaje || carrera || mar ? '' : 'ciudad')) === m.id}"><b><span aria-hidden="true">${m.icono}</span> ${esc(u(m.nombre.es, m.nombre.en))}</b><span>${esc(u(m.descripcion.es, m.descripcion.en))}</span></button>`).join('')}</div>` : ''}
+        <p>${lugarMundo === 'pueblo' ? u('Recorre el pueblo despacito: aquí no hay semáforos, solo ALTO y topes, y la gente camina por las banquetas. Es un pueblo inventado, dibujado con código: no es ningún pueblo real.', 'Explore the town slowly: there are no traffic lights here, only STOP signs and speed bumps, and people walk on the sidewalks. It’s a made-up town drawn with code, not a real place.') : paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
       </div>
       <div data-panel="carretera" ${viaje && !sala ? '' : 'hidden'}>
         ${viaje ? `<p>${u(`Maneja de ${esc(nom(viaje.o))} a ${esc(nom(viaje.d))}: ve por tu carril, pasa despacito por la caseta y cuida la velocidad.`, `Drive from ${esc(nom(viaje.o))} to ${esc(nom(viaje.d))}: keep to your lane, go slow through the toll booth and watch your speed.`)}</p>` : ''}
@@ -507,6 +518,7 @@ export async function montar(main, { args = [] } = {}) {
     if (b.dataset.modo) { ponerModo(b.dataset.modo); return; }
     if (b.dataset.destino) { irA(b.dataset.destino); return; }
     if (b.dataset.pistaid) { irPista(b.dataset.pistaid); return; }
+    if (b.dataset.mundo) { irMundo(b.dataset.mundo); return; }
     if (b.dataset.nivel) { ponerNivel(b.dataset.nivel); return; }
     const a = b.dataset.accion;
     if (a === 'camara') cambiarCamara();
@@ -562,6 +574,12 @@ export async function montar(main, { args = [] } = {}) {
     nivelElegido = k; pref.nivel = k; guardar();
     mj.querySelectorAll('[data-nivel]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.nivel === k)));
     if (carrera && carrera.niv !== k) location.hash = rutaCarrera(carrera.id, carrera.veh, k);
+  }
+  /** Pasear en otro lugar (la ciudad o uno de MUNDOS); si ya es este, a manejar. */
+  function irMundo(id) {
+    if (!MUNDOS.some((m) => m.id === id)) return;
+    if ((lugarMundo || (viaje || carrera || mar || paseo ? null : 'ciudad')) === id) { empezar(); return; }
+    location.hash = rutaMundo(id);
   }
   function irPista(id) {
     if (carrera && carrera.id === id) { empezar(); return; }

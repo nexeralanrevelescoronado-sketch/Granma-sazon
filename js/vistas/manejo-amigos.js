@@ -10,6 +10,7 @@ import { u } from '../state.js';
 import { crearSalaEnLinea } from '../manejo/en-linea.js';
 import { sfx } from '../audio.js';
 import { PISTAS } from '../manejo/pista.js';
+import { esMundoExtra } from '../manejo/mundos.js';
 
 export const RE_CODIGO = /^[A-HJKMNP-Z2-9]{5}$/;
 export const normCodigo = (c) => { const s = String(c ?? '').trim().toUpperCase(); return RE_CODIGO.test(s) ? s : null; };
@@ -20,6 +21,7 @@ export function lugarDeArgs(partes) {
   const [a, b, c] = Array.isArray(partes) ? partes.map((p) => decodeURIComponent(String(p ?? ''))) : [];
   if (a === 'ciudad' && b === undefined) return 'ciudad';
   if (a === 'mar') return 'mar';
+  if (esMundoExtra(a) && b === undefined) return a;
   if (a === 'pista' && PISTAS.some((p) => p.id === b)) return `pista:${b}`;
   if (a === 'viaje' && RE_ID.test(b) && RE_ID.test(c) && b !== c) return `viaje:${b}:${c}`;
   return null;
@@ -92,10 +94,10 @@ export function apodoAuto(azar = Math.random) {
   const a = dado(ANIMALES.length), n = 1 + dado(99);
   return `${ANIMALES[a]} ${n}`;
 }
-/** Ruta de la sala abierta de un lugar: 'ciudad' · 'mar' · 'paseo:{id}' · 'viaje:{o}:{d}' (las pistas no tienen). null si no vale. */
+/** Ruta de la sala abierta de un lugar: 'ciudad' · 'mar' · un lugar de MUNDOS (pueblo…) · 'paseo:{id}' · 'viaje:{o}:{d}' (las pistas no tienen). null si no vale. */
 export function rutaPublica(lugar) {
   const [a, b, c, d] = String(lugar ?? '').split(':');
-  if ((a === 'ciudad' || a === 'mar') && b === undefined) return a;
+  if ((a === 'ciudad' || a === 'mar' || esMundoExtra(a)) && b === undefined) return a;
   if (a === 'paseo' && RE_ID.test(b || '') && c === undefined) return `paseo/${b}`;
   if (a === 'viaje' && RE_ID.test(b || '') && RE_ID.test(c || '') && b !== c && d === undefined) return `viaje/${b}/${c}`;
   return null;

@@ -761,3 +761,14 @@ Spec: `docs/specs/SPEC-manejo-mar-en-vivo.md` §9.
   contra tres lanchas o motos acuáticas. El catálogo de pistas pasa de 5 a 6.
 - Se reúsan el mar, los rivales, el árbitro y las salas; no cambia el servidor ni lo que se manda (la sala ya aceptaba lancha y moto acuática).
 - Botón «🏁 Carrera: Regata de la Bahía» en el panel del mar.
+
+## Manejar, parte H: lugares nuevos — el pueblo mágico (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md`.
+
+- El modo «Ciudad» se llama ahora **«Pasear»** y trae una lista de lugares: la ciudad y el **Pueblo mágico** (`#/manejar/mundo/pueblo`).
+- El pueblo sale del generador de la ciudad con `estilo: 'pueblo'`. Tiene calles empedradas, cero semáforos (todo es ALTO) y límites de 30
+  y 40 km/h. Sus casas son de 1 o 2 pisos con tejas y bugambilias, con faroles y papel picado sobre las calles, y la sierra queda alrededor.
+- Se puede jugar con amigos y en las salas abiertas, con cupo de paseo. No cambia lo que se manda al servidor.
+- Siguen, en PR aparte: carretera de montaña, desierto y dunas, malecón de playa.
+

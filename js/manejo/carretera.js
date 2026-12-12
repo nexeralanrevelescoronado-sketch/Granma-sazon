@@ -40,6 +40,9 @@ const SEP_VECINO = 400;          // tramos a menos de esta distancia por el cami
 const TUNEL_LARGO = 110, TUNEL_ANCHO = 7.6;   // sierra: túnel de 110 m; sus muros, a 7,6 m del centro (deja un andén de 1,5 m)
 const MIRADOR_ANCHO = 12;        // sierra: el piso del mirador va del acotamiento 12 m hacia afuera (el parador del desierto mide lo mismo)
 const LIM_DUNAS = 50;            // desierto: en la zona de dunas la arena cruza el camino y se va a 50 km/h
+const LIM_MALECON = 40;          // malecón: avenida junto al mar con cruces peatonales, a 40 km/h todo el camino
+const PASEO = 8;                 // malecón: el paseo (banqueta ancha) va del acotamiento 8 m hacia el mar; ahí está el barandal
+const MAR_MALECON = 40;          // malecón: el agua empieza a 40 m del centro (entre el barandal y el agua, la playa)
 
 const TAU = Math.PI * 2, MEDIO = Math.PI / 2;
 const num = (x, d) => (Number.isFinite(x) ? x : d);
@@ -674,12 +677,16 @@ export function crearCarretera(opciones = {}) {
   const sierra = o.estilo === 'montana';
   // el desierto (SPEC-manejo-lugares §4): rectas largas, una zona de dunas donde la arena cruza el camino (50 km/h) y un parador con palapa
   const dunas = o.estilo === 'desierto';
-  const km = sierra ? 2.7 : dunas ? 3.2 : Number.isFinite(o.km) && o.km > 0 ? o.km : 100; // en estos lugares los km son los del juego
-  const largo = sierra ? 2700 : dunas ? 3200 : clamp(km * 6, 1800, 4200);
+  // el malecón (SPEC-manejo-lugares §5): avenida junto al mar, paseo con palmas y faroles, playa, cruces peatonales con topes, muelle y faro
+  const malecon = o.estilo === 'malecon';
+  const km = sierra ? 2.7 : dunas ? 3.2 : malecon ? 2.2 : Number.isFinite(o.km) && o.km > 0 ? o.km : 100; // en estos lugares los km son los del juego
+  const largo = sierra ? 2700 : dunas ? 3200 : malecon ? 2200 : clamp(km * 6, 1800, 4200);
   const semilla = Number.isFinite(o.semilla) ? Math.floor(o.semilla) : 1;
-  const pp = sierra ? ['bosque', 'bosque'] : dunas ? ['desierto', 'desierto'] : Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
+  const pp = sierra ? ['bosque', 'bosque'] : dunas ? ['desierto', 'desierto'] : malecon ? ['selva', 'selva'] : Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
   const paisaje = [pais1(pp[0]), pais1(pp[1] === undefined ? pp[0] : pp[1])];
-  const costa = !sierra && !dunas && (o.costa === 'izq' || o.costa === 'der') ? o.costa : null;
+  const costa = malecon ? 'der' : !sierra && !dunas && (o.costa === 'izq' || o.costa === 'der') ? o.costa : null;
+  const costaS0 = malecon ? 0 : largo * 0.5;                    // desde dónde hay mar (en el malecón, todo el camino)
+  const marD0 = malecon ? MAR_MALECON : 90;                     // a cuántos metros del centro empieza el agua
   const sem = (Math.imul(semilla | 0, 2654435761) ^ hashTexto(origen.id) ^ Math.imul(hashTexto(destino.id), 31)) >>> 0 || 1;
 
   const sc = Math.round((0.35 * largo) / PASO) * PASO;           // la caseta
@@ -695,8 +702,13 @@ export function crearCarretera(opciones = {}) {
   /** Miradores y paradores: el piso de grava a la derecha, que cuenta como camino. */
   const apartaderos = miradores.concat(paradores);
   const enApartadero = (s, mas = 0) => apartaderos.some((mi) => s > mi.s0 - mas && s < mi.s1 + mas);
+  // malecón: cuatro cruces peatonales (con un tope antes de cada lado), el muelle y el faro en la punta, pasando la meta
+  const cruces = malecon ? [0.18, 0.36, 0.6, 0.7].map((f) => Math.round((f * largo) / PASO) * PASO) : [];
+  const sMuelle = malecon ? Math.round((0.47 * largo) / PASO) * PASO : null;
+  const enCruce = (s, mas = 0) => cruces.some((c) => Math.abs(s - c) < 2 + mas);
   const tz = trazar(sem, largo, sc, sierra ? { kmax: 1 / 85, rampa: 6, rectas: [[tunel.s0 - 45, tunel.s1 + 35], ...miradores.map((mi) => [mi.s0 - 30, mi.s1 + 25])] }
-    : dunas ? { kmax: KMAX, rampa: RAMPA, suave: true, rectas: [[zonaDunas.s0 - 60, zonaDunas.s1 + 40], ...paradores.map((pa) => [pa.s0 - 30, pa.s1 + 25])] } : null);
+    : dunas ? { kmax: KMAX, rampa: RAMPA, suave: true, rectas: [[zonaDunas.s0 - 60, zonaDunas.s1 + 40], ...paradores.map((pa) => [pa.s0 - 30, pa.s1 + 25])] }
+    : malecon ? { kmax: 1 / 320, rampa: RAMPA, suave: true, rectas: [...cruces.map((c) => [c - 40, c + 40]), [sMuelle - 30, sMuelle + 30]] } : null);
   const { X, Z, T, K, m } = tz;
   const sI = (i) => (i < m ? i * PASO : largo);                  // distancia a lo largo del punto i
   const lenSeg = (i) => (i < m - 1 ? PASO : largo - PASO * (m - 1));
@@ -778,7 +790,8 @@ export function crearCarretera(opciones = {}) {
     return { s: mej.i * PASO + mej.t * lenSeg(mej.i), dist: d, lado: mej.ex * mej.rx + mej.ez * mej.rz >= 0 ? d : -d };
   };
 
-  const tramos = dunas ? fijarTramo(tramosDe(K, m, largo, sc, false), zonaDunas.s0, zonaDunas.s1, LIM_DUNAS) : tramosDe(K, m, largo, sc, sierra);
+  const tramos = malecon ? [{ s0: 0, s1: largo, limite: LIM_MALECON }]
+    : dunas ? fijarTramo(tramosDe(K, m, largo, sc, false), zonaDunas.s0, zonaDunas.s1, LIM_DUNAS) : tramosDe(K, m, largo, sc, sierra);
   const sal = lateral(25, X_CARRIL);
   const salida = { x: sal.x, z: sal.z, rumbo: sal.rumbo };
   const sArco = largo - 90;                                   // el arco de bienvenida
@@ -817,10 +830,10 @@ export function crearCarretera(opciones = {}) {
   // ---------------------------------------------------------------------------------- malla: carretera
   const construirCarretera = () => {
     const B = new Cons(), ruido = crearRuido(sem + 11);
-    const enConcreto = (s) => s > sc - 14 && s < sc + 14;
+    const enConcreto = (s) => !malecon && s > sc - 14 && s < sc + 14;
     const asf = (s) => (enConcreto(s) ? C.concreto : mul(C.asfalto, 0.93 + 0.14 * ruido(s, 3, 22)));
     const tierraBorde = (s) => { const w = mezclaBio(s); return mezcla(mezcla(PAL[paisaje[0]].suelo, PAL[paisaje[1]].suelo, w), H('#8a7355'), 0.4); };
-    for (const [s0, s1] of tunel ? [[0, tunel.s0], [tunel.s1, largo]] : [[0, largo]]) { // dentro del túnel no hay tierra a la orilla
+    for (const [s0, s1] of malecon ? [] : tunel ? [[0, tunel.s0], [tunel.s1, largo]] : [[0, largo]]) { // dentro del túnel no hay tierra a la orilla
       cinta(B, -ORILLA - 2.2, -ORILLA, 0.008, s0, s1, tierraBorde);
       cinta(B, ORILLA, ORILLA + 2.2, 0.008, s0, s1, tierraBorde);
     }
@@ -831,7 +844,7 @@ export function crearCarretera(opciones = {}) {
     // línea blanca de la orilla
     for (const sg of [-1, 1]) cinta(B, sg * CARRIL - 0.07 + (sg > 0 ? -0.07 : 0.07), sg * CARRIL + 0.07 + (sg > 0 ? -0.07 : 0.07), 0.024, 0, largo, C.blanco);
     // doble raya amarilla: continua en curvas y cerca de la caseta, discontinua en las rectas
-    const continua = (s) => Math.abs(K[Math.min(m - 1, Math.floor(s / PASO))]) > 1 / 1500 || (s > sc - 250 && s < sc + 60);
+    const continua = (s) => Math.abs(K[Math.min(m - 1, Math.floor(s / PASO))]) > 1 / 1500 || (!malecon && s > sc - 250 && s < sc + 60) || enCruce(s, 28);
     for (const a of [-0.235, 0.105]) {
       let s = 0;
       while (s < largo) {
@@ -862,6 +875,18 @@ export function crearCarretera(opciones = {}) {
         sP += l + 10 + rA() * 18;
       }
     }
+    if (malecon) { // el paseo del malecón (hacia el mar) y la banqueta de enfrente, más altos que la calle y con su guarnición
+      const piso = H('#e8dcc2'), junta = H('#cbb994'), cenefa = H('#c4653f'), guar = H('#e9e5dc'), banq = H('#cfc9bc'), y = 0.16;
+      cinta(B, ORILLA + 0.3, ORILLA + PASEO, y, 0, largo, (sP) => mul(piso, 0.95 + 0.08 * ruido(sP, 21, 14)));
+      cinta(B, ORILLA + 3.3, ORILLA + 3.9, y + 0.004, 0, largo, cenefa);                    // la cenefa de barro a lo largo del paseo
+      for (let sP = 2; sP < largo - 1; sP += 4) cinta(B, ORILLA + 0.3, ORILLA + PASEO, y + 0.003, sP, sP + 0.12, junta); // juntas del piso
+      cinta(B, -ORILLA - 4.5, -ORILLA - 0.3, y, 0, largo, (sP) => mul(banq, 0.95 + 0.08 * ruido(sP, 17, 12)));
+      for (const sg of [-1, 1]) {
+        cinta(B, sg > 0 ? ORILLA : -ORILLA - 0.3, sg > 0 ? ORILLA + 0.3 : -ORILLA, y + 0.002, 0, largo, guar);
+        tiraS(B, sg * ORILLA, 0.012, sg * ORILLA, y + 0.002, 0, largo, mul(guar, 0.85), sg);
+      }
+      for (const c of cruces) for (let a = -ORILLA + 0.35; a < ORILLA - 0.5; a += 1.1) cinta(B, a, a + 0.55, 0.03, c - 2, c + 2, C.blanco); // cebra
+    }
     if (sierra) {
       const anden = H('#9a968c'); // andenes del túnel (banqueta angosta junto a cada muro)
       cinta(B, -TUNEL_ANCHO - 0.4, -ORILLA, 0.03, tunel.s0, tunel.s1, anden);
@@ -889,9 +914,10 @@ export function crearCarretera(opciones = {}) {
       c = lm(c, lm(pa.hierba, pb.hierba, w), clamp((ruido2(x, z, 75) - 0.52) * 3, 0, 1) * 0.6);   // manchones de pasto
       c = mul(c, 0.86 + 0.28 * ruido2(x + 500, z - 300, 42));
       const ls = Math.sqrt(d2);
-      if (costa && sN > largo * 0.5) { // arena junto al mar: del lado de la costa, en la segunda mitad
+      if (costa && sN >= costaS0) { // arena junto al mar: del lado de la costa (en la segunda mitad; en el malecón, todo el camino)
         const p = puntoEn(sN), dd = derecha(p.rumbo), lado = (x - p.x) * dd[0] + (z - p.z) * dd[1];
-        if (costa === 'der' ? lado > 0 : lado < 0) c = lm(c, arena, clamp((ls - 25) / 55, 0, 1) * suavizar((sN - largo * 0.5) / 250));
+        if (malecon) c = lado > 0 ? lm(c, arena, clamp((ls - 12) / 3, 0, 1)) : lm(c, H('#b9b2a4'), clamp((44 - ls) / 10, 0, 1)); // del otro lado, la ciudad
+        else if (costa === 'der' ? lado > 0 : lado < 0) c = lm(c, arena, clamp((ls - 25) / 55, 0, 1) * suavizar((sN - largo * 0.5) / 250));
       }
       return ls > 250 ? mul(c, 1 - 0.08 * clamp((ls - 250) / 500, 0, 1)) : c;
     };
@@ -906,7 +932,7 @@ export function crearCarretera(opciones = {}) {
     for (let q = 0, hechos = 0; q < 160 && hechos < nMont; q++) {
       const s = -200 + rng() * (largo + 400), sg = rng() < 0.5 ? -1 : 1, rad = 110 + rng() * 180;
       const sd = clamp(s, 0, largo), dd = 250 + rad * 1.6 + rng() * 180, p = lateral(sd, sg * dd); // la base llega a ~1,5 radios
-      if (costa && ((costa === 'der' && sg > 0) || (costa === 'izq' && sg < 0)) && s > largo * 0.42) continue;
+      if (costa && ((costa === 'der' && sg > 0) || (costa === 'izq' && sg < 0)) && s > costaS0 - largo * 0.08) continue;
       if (cerca(p.x, p.z).dist < 250 + rad * 1.6) continue;
       if (p.x < x0 + rad * 1.2 || p.x > x0 + W - rad * 1.2 || p.z < z0 + rad * 1.2 || p.z > z0 + Hh - rad * 1.2) continue;
       const w = mezclaBio(sd), pal = mezcla(PAL[paisaje[0]].monte, PAL[paisaje[1]].monte, w);
@@ -951,24 +977,38 @@ export function crearCarretera(opciones = {}) {
   const construirMar = () => {
     if (!costa) return null;
     const sg = costa === 'der' ? 1 : -1, C0 = 24, B = new Cons(), vistos = new Set();
+    // en el malecón, la orilla del agua es una franja que sigue el camino (abajo) y la rejilla empieza debajo de ella
+    const d0 = malecon ? marD0 + 50 - C0 : 90;
     const zonaAgua = (x, z) => {
       const c = cerca(x, z);
-      return c.dist >= 90 && sg * c.lado > 0 && c.s >= largo * 0.5 - 60 && c.s <= largo - 30 && c.dist <= 900;
+      return c.dist >= d0 && sg * c.lado > 0 && (malecon || (c.s >= largo * 0.5 - 60 && c.s <= largo - 30)) && c.dist <= 900;
     };
     const centros = [];
-    for (let s = largo * 0.5 - 60; s <= largo - 30; s += C0) for (let d = 90; d <= 900; d += C0) {
-      const p = lateral(s, sg * d), ix = Math.floor(p.x / C0), iz = Math.floor(p.z / C0), k = ix * 100003 + iz;
-      if (vistos.has(k)) continue;
-      vistos.add(k);
-      const cx = (ix + 0.5) * C0, cz = (iz + 0.5) * C0;
+    const probar = (cx, cz) => {
       let bien = true;
       for (const [ex, ez] of [[0.5, 0.5], [-0.5, 0.5], [0.5, -0.5], [-0.5, -0.5]]) if (!zonaAgua(cx + ex * C0, cz + ez * C0)) { bien = false; break; }
       if (bien) centros.push([cx, cz]);
+    };
+    if (malecon) { // todo el rededor del camino (también frente a la punta, donde está el faro)
+      for (let ix = Math.floor((limites.x0 - 900) / C0); ix <= Math.ceil((limites.x1 + 900) / C0); ix++) for (let iz = Math.floor((limites.z0 - 900) / C0); iz <= Math.ceil((limites.z1 + 900) / C0); iz++) probar((ix + 0.5) * C0, (iz + 0.5) * C0);
+    } else {
+      for (let s = largo * 0.5 - 60; s <= largo - 30; s += C0) for (let d = 90; d <= 900; d += C0) {
+        const p = lateral(s, sg * d), ix = Math.floor(p.x / C0), iz = Math.floor(p.z / C0), k = ix * 100003 + iz;
+        if (vistos.has(k)) continue;
+        vistos.add(k);
+        probar((ix + 0.5) * C0, (iz + 0.5) * C0);
+      }
     }
     for (const [cx, cz] of centros) {
-      const c = cerca(cx, cz), prof = clamp((c.dist - 90) / 500, 0, 1);
+      const c = cerca(cx, cz), prof = clamp((c.dist - marD0) / 500, 0, 1);
       const col = mezcla(mezcla(H('#5cc2c4'), H('#1f86ad'), prof), H('#176b94'), clamp((c.dist - 500) / 400, 0, 1));
       B.suelo(cx - C0 / 2, cz - C0 / 2, cx + C0 / 2, cz + C0 / 2, 0.2, col);
+    }
+    if (malecon) { // la orilla: arena mojada, espuma y el agua bajita y clara, siguiendo la curva del camino
+      cinta(B, marD0 - 4, marD0 - 0.6, 0.02, 0, largo, H('#cbb487'));
+      cinta(B, marD0 - 0.8, marD0 + 0.8, 0.215, 0, largo, H('#eef6f1'));
+      cinta(B, marD0 + 0.6, marD0 + 18, 0.21, 0, largo, H('#7fd3c9'));
+      cinta(B, marD0 + 18, marD0 + 50, 0.21, 0, largo, mezcla(H('#7fd3c9'), H('#5cc2c4'), 0.6));
     }
     return B.malla();
   };
@@ -978,10 +1018,10 @@ export function crearCarretera(opciones = {}) {
     const B = new Cons(), rng = crearRng(sem ^ 0x2545f491), cajasP = [];
     const rocaDe = (b) => (b === 'desierto' ? 'rocaOcre' : b === 'agave' ? 'rocaRoja' : b === 'matorral' || b === 'valle' ? 'rocaOcre' : 'rocaGris');
     const ocupado = (tope) => B.n >= tope;
-    const enCostaMar = (c) => costa && (costa === 'der' ? c.lado > 0 : c.lado < 0) && c.s > largo * 0.5 - 100 && c.dist > 70;
+    const enCostaMar = (c) => costa && (costa === 'der' ? c.lado > 0 : c.lado < 0) && c.s > costaS0 - 100 && c.dist > (malecon ? ORILLA : 70);
     const entrada = (c) => c.s > largo - 330 && c.dist < 40;
     /** Sierra: lo que queda libre (el cerro del túnel, el piso del mirador y la vista enfrente de él). */
-    const reservado = (c, arbol) => (dunas && enDunas(c.s, 40) && c.dist < 160) || (dunas && c.lado > 0 && enApartadero(c.s, arbol ? 30 : 2) && c.dist < ORILLA + MIRADOR_ANCHO + 8) || sierra && ((enTunel(c.s, 16) && c.dist < TUNEL_ANCHO + 34) || (c.lado > 0 && enMirador(c.s, arbol ? 55 : 2) && c.dist < (arbol ? 150 : ORILLA + MIRADOR_ANCHO + 2)));
+    const reservado = (c, arbol) => (malecon && c.lado < 0 && c.dist < 40) || (dunas && enDunas(c.s, 40) && c.dist < 160) || (dunas && c.lado > 0 && enApartadero(c.s, arbol ? 30 : 2) && c.dist < ORILLA + MIRADOR_ANCHO + 8) || sierra && ((enTunel(c.s, 16) && c.dist < TUNEL_ANCHO + 34) || (c.lado > 0 && enMirador(c.s, arbol ? 55 : 2) && c.dist < (arbol ? 150 : ORILLA + MIRADOR_ANCHO + 2)));
     const tinte = () => { const t = 0.88 + rng() * 0.22; return [t * (1 + (rng() - 0.5) * 0.08), t, t * (1 + (rng() - 0.5) * -0.08)]; };
     const sitio = (def, x, z, c) => {
       const [nombre, , e0, e1, solido] = def, b = c.bio;
@@ -1030,7 +1070,7 @@ export function crearCarretera(opciones = {}) {
       B.inst(P, p.x, 0, p.z, rng() * TAU, e, e * (0.8 + rng() * 0.5), e, tinte());
     }
     // 4. cercas de alambre en tramos
-    for (const sg of sierra ? [] : [-1, 1]) {
+    for (const sg of sierra || malecon ? [] : [-1, 1]) {
       let s = 60 + rng() * 300;
       while (s < largo - 520 && !ocupado(TOPE_VERTICES - 4000)) {
         if (rng() < 0.32) {
@@ -1068,7 +1108,7 @@ export function crearCarretera(opciones = {}) {
       const len = 110 + rng() * 110;
       const sg = rng() < 0.5 ? -1 : 1, d0 = 14.5 + rng() * 7, ancho = (bio === 'agave' ? 34 : 38) + rng() * 28;
       const s0 = s, s1 = Math.min(s + len, largo - 360);
-      const en = costa && (costa === 'der' ? sg > 0 : sg < 0) && s1 > largo * 0.5;
+      const en = costa && (costa === 'der' ? sg > 0 : sg < 0) && s1 > costaS0;
       if ((bio === 'agave' || bio === 'valle') && rng() < (bio === 'agave' ? 0.85 : 0.7) && Math.abs((s0 + s1) / 2 - sc) > 170 && !en && s1 - s0 > 60 && presupuesto > 0) {
         const sueloC = bio === 'agave' ? H('#a85a3a') : H('#6b4a30'), a = sg > 0 ? d0 - 1.2 : -(d0 + ancho), b = sg > 0 ? d0 + ancho : -(d0 - 1.2);
         cinta(B, a, b, 0.06, s0, s1, (ss) => mul(sueloC, 0.92 + 0.16 * ruido(ss, sg * 7, 14)));
@@ -1113,7 +1153,7 @@ export function crearCarretera(opciones = {}) {
   const kmFaltan = (s) => Math.max(0, Math.round(km * (largo - s) / largo));
   const sKm = [300, Math.round(largo / 2)];            // donde hay letrero verde con los km que faltan
   for (const s of sKm) letreros.push({ s, sentido: 1, texto: mkTexto(`${destino.nombre.es} ${kmFaltan(s)} km`, `${destino.nombre.en} ${kmFaltan(s)} km`) });
-  letreros.push({ s: Math.max(40, sc - 250), sentido: 1, texto: mkTexto('Caseta a 1 km', 'Toll booth in 1 km') });
+  if (!malecon) letreros.push({ s: Math.max(40, sc - 250), sentido: 1, texto: mkTexto('Caseta a 1 km', 'Toll booth in 1 km') });
   letreros.push({ s: sArco, sentido: 1, texto: mkTexto(`Bienvenidos a ${destino.nombre.es}`, `Welcome to ${destino.nombre.en}`) });
   if (sierra) {
     for (const mi of miradores) letreros.push({ s: mi.s0 - 200, sentido: 1, texto: mkTexto('Mirador a 200 m: puedes orillarte a ver la sierra', 'Lookout in 200 m: you can pull over to see the mountains') });
@@ -1123,10 +1163,15 @@ export function crearCarretera(opciones = {}) {
     for (const pa of paradores) letreros.push({ s: pa.s0 - 300, sentido: 1, texto: mkTexto('Parador a 300 m: descansa y toma agua', 'Rest stop in 300 m: take a break and drink water') });
     letreros.push({ s: zonaDunas.s0 - 220, sentido: 1, texto: mkTexto('Zona de dunas: arena en el camino, baja a 50', 'Dunes ahead: sand on the road, slow to 50') });
   }
+  if (malecon) {
+    letreros.push({ s: 60, sentido: 1, texto: mkTexto('Malecón: 40 km/h y paso a los peatones', 'Seafront: 40 km/h, people cross here') });
+    letreros.push({ s: cruces[0] - 110, sentido: 1, texto: mkTexto('Cruce peatonal con tope: baja despacito y cede el paso', 'Crosswalk with a speed bump: slow down and let people cross') });
+    letreros.push({ s: sMuelle - 200, sentido: 1, texto: mkTexto('Muelle a 200 m: mira las lanchas', 'Pier in 200 m: look at the boats') });
+  }
   letreros.sort((a, b) => a.s - b.s);
 
   const topes = [];
-  const caseta = (() => {
+  const caseta = malecon ? null : (() => {
     const p = puntoEn(sc), d = derecha(p.rumbo);
     const pluma = (sentido) => {
       const q = lateral(sc, 0.65 * sentido);
@@ -1165,7 +1210,11 @@ export function crearCarretera(opciones = {}) {
       }
     }
   }
-  ponSenal('caseta', Math.max(25, sc - 250), 1);
+  if (!malecon) ponSenal('caseta', Math.max(25, sc - 250), 1);
+  if (malecon) {
+    for (const c of cruces) { ponSenal('peatones', c - 45, 1); ponSenal('peatones', c + 45, -1); }
+    for (const sP of [700, 1300]) ponSenal('velocidad', sP, 1, LIM_MALECON); // en el malecón se recuerda el límite cada tanto
+  }
   for (const s of sKm) ponSenal('distancia', s, 1, kmFaltan(s));
   const arcoP = puntoEn(sArco);
   senales.push({ tipo: 'bienvenida', s: sArco, x: arcoP.x, z: arcoP.z, rumbo: arcoP.rumbo + Math.PI, sentido: 1 });
@@ -1199,6 +1248,16 @@ export function crearCarretera(opciones = {}) {
           [[0.26, 0.26], [0.055, 0.225], [0.225, 0.055]],
         ];
         for (const f of flecha) pl(dm(f), C.negro, 0.024);
+      } else if (sg.tipo === 'peatones') { // rombo amarillo con una persona caminando
+        poste(0, 2.5);
+        const cy = 2.2, Pp = (pts) => pts.map(([a, y]) => [a, cy + y]);
+        disco(cy, 0.72, 4, 0, 0, C.negro, true); disco(cy, 0.64, 4, 0, 0.012, H('#f2c230'));
+        disco(cy + 0.27, 0.075, 10, 0, 0.024, C.negro);                                               // cabeza
+        pl(Pp([[-0.07, -0.05], [0.07, -0.05], [0.06, 0.18], [-0.06, 0.18]]), C.negro, 0.024);         // cuerpo
+        pl(Pp([[-0.07, -0.05], [-0.01, -0.05], [-0.13, -0.33], [-0.2, -0.33]]), C.negro, 0.024);      // pierna de atrás
+        pl(Pp([[0.01, -0.05], [0.07, -0.05], [0.2, -0.33], [0.13, -0.33]]), C.negro, 0.024);          // pierna de adelante
+        pl(Pp([[0.05, 0.15], [0.09, 0.11], [0.2, 0.0], [0.16, -0.03]]), C.negro, 0.024);              // brazo
+        pl(Pp([[-0.36, -0.42], [0.36, -0.42], [0.36, -0.37], [-0.36, -0.37]]), C.negro, 0.024);       // la raya del cruce
       } else if (sg.tipo === 'caseta') {
         poste(0, 2.5);
         const cy = 2.1;
@@ -1223,22 +1282,22 @@ export function crearCarretera(opciones = {}) {
     }
     // ------------------------------ postes de kilometraje y fantasmas
     for (let s = 100; s < largo; s += 100) {
-      if (enTunel(s, 4) || enMirador(s, 16)) continue;
+      if (malecon || enTunel(s, 4) || enMirador(s, 16)) continue;
       const q = lateral(s, 7.2), nx = -Math.sin(q.rumbo), nz = -Math.cos(q.rumbo);
       const F = crearMarco(q.x, q.z, [nx, nz], [-nz, nx]);
       cajaO(D, F, -0.07, 0, -0.13, 0.07, 1.0, 0.13, C.blanco, aclarar(C.blanco, 0.0));
       cajaO(D, F, -0.075, 0.78, -0.135, 0.075, 0.9, 0.135, H('#2c6fb0'));
     }
     for (let i = 4; i < m - 60; i++) {
-      if (sierra || Math.abs(K[i]) <= 1 / 400 || i % 4) continue; // en la sierra van defensas metálicas (abajo)
+      if (sierra || malecon || Math.abs(K[i]) <= 1 / 400 || i % 4) continue; // en la sierra van defensas metálicas (abajo)
       for (const sg of [-1, 1]) {
         const q = lateral(i * PASO, 6.9 * sg);
         D.caja(q.x - 0.05, 0, q.z - 0.05, q.x + 0.05, 0.9, q.z + 0.05, C.blanco);
         D.caja(q.x - 0.055, 0.55, q.z - 0.055, q.x + 0.055, 0.7, q.z + 0.055, H('#e07a1f'));
       }
     }
-    // ------------------------------ caseta de cobro
-    {
+    // ------------------------------ caseta de cobro (el malecón no tiene)
+    if (!malecon) {
       const p = puntoEn(sc), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ub = derecha(p.rumbo), F = crearMarco(p.x, p.z, ua, ub);
       const crema = H('#e8dcc0'), isla = H('#b9b4a8');
       cajaO(D, F, -11, 0, -0.65, 11, 0.18, 0.65, isla, aclarar(isla, 0.06));
@@ -1276,7 +1335,7 @@ export function crearCarretera(opciones = {}) {
         for (let k = 0; k < 9; k++) cajaO(D, F, -0.45, 0.0, -CARRIL + k * 0.8, 0.45, 0.09, -CARRIL + (k + 1) * 0.8, k % 2 ? C.negro : C.amarillo);
       }
       const nCasas = 5;
-      for (const sg of [-1, 1]) {
+      for (const sg of malecon ? [-1] : [-1, 1]) { // en el malecón, del lado del mar está el paseo
         for (let k = 0; k < nCasas; k++) {
           const s = largo - 288 + k * 50 + (rng() - 0.5) * 12, p = puntoEn(s), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], dd = derecha(p.rumbo);
           const A = 8 + rng() * 3, Bd = 6 + rng() * 2, d0 = 15 + rng() * 6, alto = rng() < 0.3 ? 6.4 : 3.4 + rng() * 0.8;
@@ -1298,7 +1357,7 @@ export function crearCarretera(opciones = {}) {
       }
       // árboles de calle
       const pool = protos.encino;
-      for (let s = largo - 265; s < largo - 25; s += 50) for (const sg of [-1, 1]) {
+      for (let s = largo - 265; s < largo - 25; s += 50) for (const sg of malecon ? [-1] : [-1, 1]) {
         const q = lateral(s + 25 + (rng() - 0.5) * 6, sg * 12.9), P = pool[Math.floor(rng() * pool.length)], e = 0.8 + rng() * 0.3;
         D.inst(P, q.x, 0, q.z, rng() * TAU, e, e, e, [0.95, 1, 0.95]);
         cajas.push({ x0: q.x - 0.3, z0: q.z - 0.3, x1: q.x + 0.3, z1: q.z + 0.3 });
@@ -1331,6 +1390,7 @@ export function crearCarretera(opciones = {}) {
     }
     if (sierra) construirSierra(D, protos, rng);
     if (dunas) construirParador(D, rng);
+    if (malecon) construirMalecon(D, protos, rng);
     return D.malla();
   };
 
@@ -1506,6 +1566,134 @@ export function crearCarretera(opciones = {}) {
     void rng;
   }
 
+  /** Malecón: el pretil hacia la playa, palmas en jardineras, faroles, bancas viendo al mar, sombrillas en la arena, los edificios de
+   *  enfrente con tres hoteles, los topes de los cruces peatonales, el muelle con sus lanchas y el faro en la punta. */
+  function construirMalecon(D, protos, rng) {
+    const y = 0.16, blanco = H('#f3efe6'), capa = H('#7fa3b5'), barro = H('#b5502f'), tierraJ = H('#6b4a2e'), negroF = H('#2b2e33');
+    const madera = H('#8a6a48'), maderaO = H('#5e4128'), luz = H('#fff1c2'), A = ORILLA + PASEO; // A: el pretil
+    const marcoEn = (sP, lado, fuera = 1) => { const p = puntoEn(sP), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], d = derecha(p.rumbo), ub = [d[0] * fuera, d[1] * fuera]; return crearMarco(p.x + d[0] * lado, p.z + d[1] * lado, ua, ub); };
+    const ocupado = (sP, mas) => enCruce(sP, mas) || Math.abs(sP - sMuelle) < 4 + mas;
+
+    // ------------------------------ pretil: muro bajo y blanco entre el paseo y la playa (choca cada 2,5 m)
+    cinta(D, A - 0.95, A - 0.35, y + 0.006, 0, largo, H('#bfae8c'));                     // la sombrita del pretil sobre el paseo
+    tiraS(D, A - 0.35, y, A - 0.35, 0.95, 0, largo, H('#fbf8f1'), 1);
+    tiraS(D, A - 0.42, 0.95, A - 0.42, 1.04, 0, largo, capa, 1);                        // el borde de la tapa, que se ve desde la calle
+    cinta(D, A - 0.42, A + 0.09, 1.04, 0, largo, capa);
+    tiraS(D, A + 0.05, 0.95, A + 0.05, 0, 0, largo, mul(blanco, 0.9), 1);
+    for (let sP = 0; sP <= largo; sP += 2.5) { const q = lateral(sP, A - 0.15); bloque(q.x, q.z, 0.6); }
+
+    // ------------------------------ palmas en jardineras de barro, a la mitad del paseo
+    const palmas = protos.palma;
+    for (let sP = 14; sP < largo - 10; sP += 22) {
+      if (ocupado(sP, 5)) continue;
+      const F = marcoEn(sP, ORILLA + 5.4), q = F.P(0, 0, 0), P = palmas[Math.floor(rng() * palmas.length)], e = 0.85 + rng() * 0.3;
+      cajaO(D, F, -0.7, y, -0.7, 0.7, y + 0.4, 0.7, barro, tierraJ);
+      D.inst(P, q[0], y + 0.4, q[2], rng() * TAU, e, e, e, [1, 1, 1]);
+      bloque(q[0], q[2], 0.75);
+    }
+    // ------------------------------ faroles de dos brazos junto a la guarnición (en la entrada ya hay postes)
+    for (let sP = 25; sP < largo - 290; sP += 30) {
+      if (ocupado(sP, 3)) continue;
+      const F = marcoEn(sP, ORILLA + 1.0), q = F.P(0, 0, 0);
+      tubo(D, [q[0], y, q[2]], [q[0], 4.5, q[2]], 0.1, 0.06, 6, negroF, negroF);
+      cajaO(D, F, -0.04, 4.36, -1.1, 0.04, 4.44, 1.1, negroF);
+      for (const b of [-1.05, 1.05]) { cajaO(D, F, -0.18, 3.95, b - 0.18, 0.18, 4.36, b + 0.18, luz); cajaO(D, F, -0.24, 4.36, b - 0.24, 0.24, 4.46, b + 0.24, negroF); }
+      bloque(q[0], q[2], 0.2);
+    }
+    // ------------------------------ bancas viendo al mar (el respaldo hacia la calle)
+    for (let sP = 25; sP < largo - 20; sP += 44) {
+      if (ocupado(sP, 4)) continue;
+      const F = marcoEn(sP, A - 1.1);
+      cajaO(D, F, -0.95, 0.44, -0.24, 0.95, 0.52, 0.24, madera);
+      cajaO(D, F, -0.95, 0.6, -0.3, 0.95, 0.98, -0.24, madera);
+      for (const a of [-0.8, 0.8]) cajaO(D, F, a - 0.05, y, -0.26, a + 0.05, 0.6, 0.22, negroF);
+      cajas.push(aabbDe(F, -1, -0.32, 1, 0.3));
+    }
+    // ------------------------------ sombrillas y toallas en la arena
+    const telas = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#457b9d', '#f3efe6'].map(H);
+    for (let sP = 20 + rng() * 20; sP < largo - 10; sP += 38 + rng() * 30) {
+      if (Math.abs(sP - sMuelle) < 12) continue;
+      const lado = A + 5 + rng() * (marD0 - A - 12), F = marcoEn(sP, lado), q = F.P(0, 0, 0), tela = telas[Math.floor(rng() * telas.length)];
+      tubo(D, [q[0], 0, q[2]], [q[0], 2.3, q[2]], 0.04, 0.04, 4, blanco, blanco);
+      tubo(D, [q[0], 1.85, q[2]], [q[0], 2.45, q[2]], 1.35, 0.05, 8, tela, aclarar(tela, 0.1));
+      cajaO(D, F, -0.5, 0, 0.9, 0.5, 0.03, 2.5, telas[Math.floor(rng() * telas.length)]);
+    }
+
+    // ------------------------------ los edificios de enfrente: casas de uno y dos pisos, con calles que cruzan y tres hoteles
+    const hoteles = [0.27, 0.53, 0.72].map((f) => Math.round(f * largo));
+    const hotel = (sH, alto, pared) => {
+      const Aw = 20, Bd = 14, F = marcoEn(sH, -(12 + Bd / 2), -1), ub = F.ub, fr = -Bd / 2 - 0.02;
+      cajaO(D, F, -Aw / 2, 0, -Bd / 2, Aw / 2, alto, Bd / 2, pared, aclarar(pared, 0.05));
+      cajaO(D, F, -Aw / 2 - 0.2, alto, -Bd / 2 - 0.2, Aw / 2 + 0.2, alto + 0.5, Bd / 2 + 0.2, aclarar(pared, 0.1));
+      D.poli([F.P(-Aw / 2 + 2, 0.2, fr), F.P(Aw / 2 - 2, 0.2, fr), F.P(Aw / 2 - 2, 2.9, fr), F.P(-Aw / 2 + 2, 2.9, fr)], [-ub[0], 0, -ub[1]], C.cristal);
+      for (let yv = 4; yv < alto - 1.6; yv += 3) {
+        D.poli([F.P(-Aw / 2 + 0.8, yv, fr), F.P(Aw / 2 - 0.8, yv, fr), F.P(Aw / 2 - 0.8, yv + 1.6, fr), F.P(-Aw / 2 + 0.8, yv + 1.6, fr)], [-ub[0], 0, -ub[1]], C.cristal);
+        cajaO(D, F, -Aw / 2 + 0.5, yv - 0.35, -Bd / 2 - 0.9, Aw / 2 - 0.5, yv - 0.2, -Bd / 2, blanco);
+      }
+      cajas.push(aabbDe(F, -Aw / 2, -Bd / 2, Aw / 2, Bd / 2));
+    };
+    hotel(hoteles[0], 24, H('#f4d6c6')); hotel(hoteles[1], 30, H('#f1e4c8')); hotel(hoteles[2], 21, H('#8fb8a9'));
+    for (let sP = 26; sP < largo - 312;) {
+      const Aw = 8.5 + rng() * 5.5, sC = sP + Aw / 2;
+      const h = hoteles.find((x) => sP + Aw > x - 12 && sP < x + 12);
+      if (h !== undefined) { sP = h + 13; continue; }
+      if (enCruce(sC, Aw / 2 + 5)) { sP += 4; continue; }                         // frente a cada cruce, una calle
+      if (rng() < 0.12) { sP += 13; continue; }                                    // y otras calles que llegan al malecón
+      const Bd = 9 + rng() * 3, alto = rng() < 0.45 ? 6.5 + rng() * 0.6 : 3.6 + rng() * 0.7;
+      const F = marcoEn(sC, -(11.4 + Bd / 2), -1);
+      casa(D, F, Aw, Bd, alto, rng);
+      cajas.push(aabbDe(F, -Aw / 2, -Bd / 2, Aw / 2, Bd / 2));
+      sP += Aw + 0.3 + rng() * 1.2;
+    }
+
+    // ------------------------------ un tope antes de cada cruce peatonal, en los dos sentidos
+    for (const c of cruces) for (const dS of [-9, 9]) {
+      const F = marcoEn(c + dS, 0);
+      topes.push(aabbDe(F, -0.5, -CARRIL, 0.5, CARRIL));
+      for (let k = 0; k < 9; k++) cajaO(D, F, -0.45, 0, -CARRIL + k * 0.8, 0.45, 0.09, -CARRIL + (k + 1) * 0.8, k % 2 ? C.negro : C.amarillo);
+    }
+
+    // ------------------------------ el muelle de madera, con barandal, un farol en la punta y dos lanchas amarradas
+    {
+      const F = marcoEn(sMuelle, 0), b0 = A + 0.05, b1 = marD0 + 75;
+      cajaO(D, F, -1.7, 0.86, b0, 1.7, 1.0, b1, madera, aclarar(madera, 0.06), maderaO);
+      for (let b = b0 + 3; b <= b1; b += 6) for (const a of [-1.55, 1.55]) {
+        const q = F.P(a, 0, b);
+        tubo(D, [q[0], -0.6, q[2]], [q[0], 0.88, q[2]], 0.15, 0.15, 6, maderaO, maderaO);
+        tubo(D, [q[0], 1.0, q[2]], [q[0], 1.9, q[2]], 0.06, 0.06, 4, madera, madera);
+      }
+      for (const a of [-1.55, 1.55]) cajaO(D, F, a - 0.06, 1.8, b0 + 3, a + 0.06, 1.92, b1, madera);
+      const qf = F.P(0, 0, b1 - 1);
+      tubo(D, [qf[0], 1.0, qf[2]], [qf[0], 3.6, qf[2]], 0.08, 0.06, 6, negroF, negroF);
+      cajaO(D, crearMarco(qf[0], qf[2], F.ua, F.ub), -0.22, 3.6, -0.22, 0.22, 4.1, 0.22, luz, negroF);
+      for (const [a, b, col] of [[3.7, b1 - 8, H('#2b5d8a')], [-3.9, b1 - 22, H('#c0392b')]]) {
+        cajaO(D, F, a - 1.1, 0.12, b - 3, a + 1.1, 0.75, b + 3, blanco, aclarar(blanco, 0.02), col);
+        cajaO(D, F, a - 1.13, 0.42, b - 3.02, a + 1.13, 0.58, b + 3.02, col);
+        cajaO(D, F, a - 0.7, 0.75, b - 0.6, a + 0.7, 0.95, b + 0.6, madera);           // el asiento
+        D.poli([F.P(a - 1.1, 0.75, b + 3), F.P(a + 1.1, 0.75, b + 3), F.P(a, 0.75, b + 4.4)], [0, 1, 0], blanco); // la proa
+        for (const sa of [-1, 1]) D.doble([F.P(a + sa * 1.1, 0.12, b + 3), F.P(a + sa * 1.1, 0.75, b + 3), F.P(a, 0.75, b + 4.4)], [F.ua[0] * sa, 0, F.ua[1] * sa], col);
+      }
+    }
+
+    // ------------------------------ el faro en la punta: una isla de roca y la torre blanca con franjas rojas
+    {
+      const p = puntoEn(largo), t = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], d = derecha(p.rumbo);
+      const fx = p.x + t[0] * 70 + d[0] * 64, fz = p.z + t[1] * 70 + d[1] * 64, roca = H('#7d776c'), rocaC = H('#a19a8c');
+      tubo(D, [fx, -0.6, fz], [fx, 3.4, fz], 15, 6.5, 9, mul(roca, 0.9), rocaC, 0, 0.3);
+      tubo(D, [fx, 3.4, fz], [fx, 3.6, fz], 6.5, 0.1, 9, rocaC, rocaC);
+      for (const [ox, oz, r, h2] of [[12, -9, 5, 2.4], [-11, 10, 4, 1.8], [9, 13, 3.4, 1.5], [-14, -6, 3, 1.3]]) tubo(D, [fx + ox, -0.6, fz + oz], [fx + ox, h2, fz + oz], r, r * 0.35, 7, roca, rocaC, 0, ox);
+      const tramosF = [[3.5, 7.5, 2.2, 1.95, blanco], [7.5, 11.5, 1.95, 1.7, C.rojo], [11.5, 15.5, 1.7, 1.48, blanco], [15.5, 19.4, 1.48, 1.28, C.rojo]];
+      for (const [y0, y1, r0, r1, col] of tramosF) tubo(D, [fx, y0, fz], [fx, y1, fz], r0, r1, 14, col, col);
+      tubo(D, [fx, 19.4, fz], [fx, 19.75, fz], 2.0, 2.0, 14, negroF, negroF);                 // el balcón
+      tubo(D, [fx, 19.75, fz], [fx, 21.6, fz], 1.05, 1.05, 10, luz, luz);                     // la linterna
+      tubo(D, [fx, 21.6, fz], [fx, 21.7, fz], 1.35, 1.35, 10, C.rojo, C.rojo);
+      tubo(D, [fx, 21.7, fz], [fx, 23.3, fz], 1.35, 0.12, 10, C.rojo, oscurecer(C.rojo, 0.1)); // el techo
+      const Fc = crearMarco(fx + t[0] * 3.6, fz + t[1] * 3.6, t, d);
+      cajaO(D, Fc, -1.6, 3.4, -2.2, 1.6, 6.2, 2.2, blanco, C.rojo);                          // la casita del farero
+    }
+    void y;
+  }
+
   /** Una casita de pueblo: paredes de colores, techo de tejas o azotea con tinaco, puerta y ventanas hacia el camino. */
   function casa(D, F, A, Bd, alto, rng) {
     const pared = FACHADAS[Math.floor(rng() * FACHADAS.length)], puerta = PUERTAS[Math.floor(rng() * PUERTAS.length)], toldo = TOLDOS[Math.floor(rng() * TOLDOS.length)];
@@ -1549,9 +1737,10 @@ export function crearCarretera(opciones = {}) {
   if (marMalla) mallas.mar = marMalla;
 
   return {
-    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
+    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : malecon ? 'malecon' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
     tunel: tunel && { s0: tunel.s0, s1: tunel.s1, ancho: tunel.ancho }, miradores: miradores.map((mi) => ({ s: mi.s, s0: mi.s0, s1: mi.s1, lado: mi.lado })),
     paradores: paradores.map((pa) => ({ s: pa.s, s0: pa.s0, s1: pa.s1, lado: pa.lado })), dunas: zonaDunas && { s0: zonaDunas.s0, s1: zonaDunas.s1, limite: LIM_DUNAS },
+    malecon: malecon ? { cruces: cruces.slice(), muelle: sMuelle, paseo: [ORILLA, ORILLA + PASEO], agua: marD0, limite: LIM_MALECON } : null,
     trazo: (() => { const t = new Float32Array((m + 1) * 2); for (let i = 0; i <= m; i++) { t[2 * i] = X[i]; t[2 * i + 1] = Z[i]; } return t; })(),
     puntoEn, proyectar, superficie,
     limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes,

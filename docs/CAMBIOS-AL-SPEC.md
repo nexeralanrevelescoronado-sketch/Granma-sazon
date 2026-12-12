@@ -795,3 +795,16 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §4.
 - La vista arma las carreteras del catálogo desde una sola tabla (`RUTAS_LUGAR`): de dónde a dónde van, el botón de llegada y sus textos.
 - En el desierto el horizonte se ve más lejos y con tono de arena.
 
+## Manejar, parte J: lugares nuevos — malecón de playa (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §5.
+
+- En «Pasear» hay un quinto lugar: **Malecón de playa** (`#/manejar/mundo/malecon`). Son 2,2 km de avenida junto al mar a 40 km/h, con un paseo de
+  palmas, faroles y bancas, un pretil que detiene el carro, la playa con sombrillas, casas de colores y tres hoteles enfrente, cuatro cruces
+  peatonales con un tope de cada lado y su señal de peatones, un muelle con lanchas y un faro al final. Va de «La bahía» a «Punta del Faro».
+- Lo que enseña: en la ciudad junto al mar se va a 40 y en cada cruce se baja despacito y se deja pasar a la gente (los topes lo recuerdan).
+- Sale de `crearCarretera` con `estilo: 'malecon'`; no tiene caseta. Las demás carreteras quedan idénticas.
+- Los lugares quedan encadenados: al llegar a la bahía (desierto) el botón dice «Seguir por el malecón», y al llegar a Punta del Faro, «Subirte a
+  una lancha» lleva al mar.
+- En el malecón el horizonte toma un tono azul claro de brisa.
+- Con esto quedan hechos los cuatro lugares que se eligieron: pueblo mágico, carretera de montaña, desierto y dunas, y malecón de playa.

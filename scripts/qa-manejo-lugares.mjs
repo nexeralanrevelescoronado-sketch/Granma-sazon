@@ -144,6 +144,48 @@ for (const ancho of [390, 1280]) {
   ok(await pg.locator('[data-accion="seguir"]').isHidden(), 'no ofrece «Seguir a otro lugar»');
   await pg.screenshot({ path: join(CAPT, `lugares-desierto-llegada-${ancho}.png`) });
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en el desierto');
+  ok((await pg.getAttribute('[data-pasear]', 'href')) === '#/manejar/mundo/malecon', 'del desierto se sigue por el malecón');
+
+  // el malecón: avenida junto al mar a 40, cruces peatonales con tope, muelle y faro; al llegar se sube a la lancha
+  await pg.goto(B + '#/manejar');
+  await pg.waitForSelector('[data-mundo="malecon"]', { timeout: 60000 });
+  await pg.click('[data-mundo="malecon"]');
+  await pg.waitForFunction(() => location.hash === '#/manejar/mundo/malecon', null, { timeout: 10000 });
+  await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
+  await pg.waitForTimeout(900);
+  ok((await pg.getAttribute('[data-mundo="malecon"]', 'aria-checked')) === 'true', 'el malecón queda marcado');
+  ok(/peatonal|crosswalk/i.test(await pg.textContent('[data-inicio]')), 'la tarjeta explica el malecón');
+  ok(/bahía|bay/i.test(await pg.textContent('[data-viaje]')), 'arriba se ve la ruta: La bahía → Punta del Faro');
+  await pg.screenshot({ path: join(CAPT, `lugares-malecon-inicio-${ancho}.png`) });
+  await pg.click('[data-accion="empezar"]');
+  const mal = await api((m) => ({ estilo: m.mundo.estilo, info: m.mundo.malecon, lim: m.mundo.tramos.map((t) => t.limite), topes: m.mundo.topes.length }));
+  ok(mal.estilo === 'malecon' && mal.info && mal.info.cruces.length === 4, 'hay cuatro cruces peatonales');
+  ok(mal.lim.length === 1 && mal.lim[0] === 40, `todo a 40 km/h (${mal.lim.join(', ')})`);
+  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(1500); await pg.keyboard.up('ArrowUp');
+  ok(Number(await pg.textContent('[data-kmh]')) > 5, 'se maneja por el malecón');
+  ok(/40/.test(await pg.textContent('[data-limite]').catch(() => '')), 'el tablero marca 40');
+  const verM = async (nombre, s, lado, mira = 0) => {
+    await api((m, s, lado, mira) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * lado, p.z + d[1] * lado, p.rumbo + mira); }, s, lado, mira);
+    await pg.waitForTimeout(900);
+    await pg.screenshot({ path: join(CAPT, `lugares-malecon-${nombre}-${ancho}.png`) });
+  };
+  await verM('cruce', mal.info.cruces[0] - 40, 1.8);
+  await verM('tope', mal.info.cruces[0] - 22, 1.8);
+  await verM('paseo', 600, 3, -0.3);
+  await verM('muelle', mal.info.muelle - 45, 1.8, -0.5);
+  await verM('faro', 2200 - 260, 1.8);
+  ok(await api((m) => { const c = m.mundo, p = c.puntoEn(500), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; return c.superficie(p.x + d[0] * 10, p.z + d[1] * 10); }) === 'tierra', 'el paseo no es para el carro');
+  await api((m) => { const c = m.mundo, p = c.puntoEn(c.meta.s - 25), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); });
+  await pg.waitForTimeout(300);
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForSelector('[data-llegada]:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await pg.keyboard.up('ArrowUp');
+  ok(/Punta del Faro|Lighthouse Point/.test(await pg.textContent('[data-llegada-t]')), 'llegaste a Punta del Faro');
+  ok((await pg.getAttribute('[data-pasear]', 'href')) === '#/manejar/mar', 'el botón lleva a la lancha');
+  ok(/lancha|boat/i.test(await pg.textContent('[data-pasear]')), 'el botón dice «Subirte a una lancha»');
+  ok(await pg.locator('[data-accion="seguir"]').isHidden(), 'no ofrece «Seguir a otro lugar» en el malecón');
+  await pg.screenshot({ path: join(CAPT, `lugares-malecon-llegada-${ancho}.png`) });
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en el malecón');
 
   await pg.goto(B + '#/manejar/mundo/nada');
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });

@@ -575,3 +575,17 @@ details.creditos summary{min-height:44px;display:flex;align-items:center;cursor:
 details.creditos h3{font-size:.95rem;margin:12px 0 4px}
 details.creditos ul{padding-left:1.1rem;margin:0}
 details.creditos li{margin-bottom:6px}
+/* Convivir con cariño: la opción que «casi» (se vale volver a intentar) va en ámbar suave, no en rojo de error */
+.opcion.casi{border-color:#C98A12;background:#FFF6E0}
+.cv-ambitos{margin-top:8px}
+.cv-pasos{padding-left:1.4em;display:grid;gap:10px}
+.cv-frases{list-style:none;padding:0;display:grid;gap:10px}
+.cv-frases li{display:grid;gap:2px}
+.cv-dice{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cv-situacion{font-size:1.05rem}
+.cv-caso .opciones{margin-top:10px}
+.cv-retro{margin-top:12px}
+@media (prefers-reduced-motion:no-preference){
+  .cv-retro{animation:cv-entra 220ms cubic-bezier(0.23,1,0.32,1) both}
+  @keyframes cv-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

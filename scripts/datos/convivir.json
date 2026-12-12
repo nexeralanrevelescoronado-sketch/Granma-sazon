@@ -1,0 +1,2300 @@
+{
+ "ambitos": [
+  {
+   "id": "familia",
+   "icono": "🏡",
+   "es": "En familia",
+   "en": "With family"
+  },
+  {
+   "id": "amigos",
+   "icono": "🧒",
+   "es": "Con amigos",
+   "en": "With friends"
+  },
+  {
+   "id": "trabajo",
+   "icono": "💼",
+   "es": "En el trabajo y la escuela",
+   "en": "At work and school"
+  },
+  {
+   "id": "pareja",
+   "icono": "💞",
+   "es": "En pareja",
+   "en": "As a couple"
+  },
+  {
+   "id": "vecinos",
+   "icono": "🏘️",
+   "es": "Con vecinos y gente nueva",
+   "en": "With neighbors and new people"
+  }
+ ],
+ "bienvenida": {
+  "es": "Mijo, aquí aprendemos a llevarnos bonito con la gente: en la casa, con los amigos, en el trabajo y hasta con el vecino. Escoge dónde quieres practicar y te cuento cómo le hago yo.",
+  "en": "Mijo, here we learn to get along well with people: at home, with friends, at work and even with the neighbor. Choose where you want to practice and I will tell you how I do it."
+ },
+ "abuelo": {
+  "es": "Las palabras se aprenden en un día; el trato, toda la vida.",
+  "en": "Words are learned in a day; how we treat people, over a lifetime."
+ },
+ "lecciones": [
+  {
+   "id": "escuchar",
+   "icono": "👂",
+   "titulo": {
+    "es": "Escuchar de verdad",
+    "en": "Truly listening"
+   },
+   "abuelo": {
+    "tema": "amistad",
+    "es": "Escuchar es regalar tu tiempo sin mirar el reloj.",
+    "en": "Listening is giving your time without looking at the clock.",
+    "clave": [
+     {
+      "es": "escuchar",
+      "en": "listening"
+     },
+     {
+      "es": "tiempo",
+      "en": "time"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Escuchar bien es dar tu atención completa.",
+      "en": "Listening well is giving your full attention."
+     },
+     "mal": [
+      {
+       "es": "Escuchar es esperar tu turno para hablar.",
+       "en": "Listening is waiting for your turn to talk."
+      },
+      {
+       "es": "Escuchar es solo para los días libres.",
+       "en": "Listening is only for days off."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, tu abuelo no hablaba mucho, pero cuando yo le contaba algo dejaba la taza en la mesa y me miraba. Así supe que de verdad me escuchaba. Guarda el teléfono, mira a los ojos y deja que la otra persona termine: es de las cosas más bonitas que puedes dar.",
+    "en": "Mijo, your grandpa did not talk much, but when I told him something he put his cup down on the table and looked at me. That is how I knew he was truly listening. Put your phone away, look the person in the eyes and let them finish: it is one of the loveliest things you can give."
+   },
+   "pasos": [
+    {
+     "es": "Deja lo que estás haciendo y mira a la persona.",
+     "en": "Stop what you are doing and look at the person."
+    },
+    {
+     "es": "Déjala terminar, sin interrumpir ni corregir.",
+     "en": "Let them finish, without interrupting or correcting."
+    },
+    {
+     "es": "Repite con tus palabras lo que entendiste.",
+     "en": "Repeat in your own words what you understood."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Te escucho.",
+     "en": "I am listening."
+    },
+    {
+     "es": "¿Entendí bien? Me dices que…",
+     "en": "Did I get it right? You are telling me that…"
+    },
+    {
+     "es": "Cuéntame más.",
+     "en": "Tell me more."
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu hermana llega triste de la escuela y empieza a contarte lo que pasó, pero tú estás viendo un video.",
+      "en": "Your sister comes home sad from school and starts telling you what happened, but you are watching a video."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Pauso el video, la miro y le digo: «Te escucho, cuéntame».",
+        "en": "I pause the video, look at her and say: \"I am listening, tell me.\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Con ese gesto ella sabe que importa más que el video.",
+        "en": "That is it, mijo! With that gesture she knows she matters more than the video."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo «ajá» mientras sigo viendo el video.",
+        "en": "I say \"uh-huh\" while I keep watching the video."
+       },
+       "r": {
+        "es": "Casi, mijo. Ella nota cuando la mitad de ti está en otro lado. Pausa el video un ratito.",
+        "en": "Almost, mijo. She can tell when half of you is somewhere else. Pause the video for a little while."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le doy un consejo rápido antes de que termine de contar.",
+        "en": "I give her quick advice before she finishes telling me."
+       },
+       "r": {
+        "es": "Tu intención es buena, mijo. Primero déjala terminar: a veces solo quiere que la escuchen.",
+        "en": "Your intention is good, mijo. First let her finish: sometimes she only wants to be heard."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Tu amigo te cuenta que su perrito está enfermo.",
+      "en": "Your friend tells you that his puppy is sick."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le pregunto: «¿Cómo está tu perrito? ¿Y tú cómo te sientes?».",
+        "en": "I ask: \"How is your puppy? And how are you feeling?\""
+       },
+       "r": {
+        "es": "Muy bien, mijo. Preguntar cómo se siente le dice que te importa.",
+        "en": "Very good, mijo. Asking how he feels tells him that you care."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le cuento que mi perrito también se enfermó una vez y sigo hablando de mí.",
+        "en": "I tell him my puppy got sick once too and I keep talking about myself."
+       },
+       "r": {
+        "es": "Compartir está bien, mijo, pero regresa la plática a tu amigo: hoy le toca a él.",
+        "en": "Sharing is fine, mijo, but bring the conversation back to your friend: today it is his turn."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que no se preocupe, que seguro no es nada.",
+        "en": "I tell him not to worry, that it is surely nothing."
+       },
+       "r": {
+        "es": "Quieres animarlo, y eso es bonito. Primero escucha cómo se siente; luego lo animas.",
+        "en": "You want to cheer him up, and that is lovely. First listen to how he feels; then cheer him up."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "En una junta o en clase, una compañera explica una idea distinta a la tuya.",
+      "en": "In a meeting or in class, a classmate explains an idea that is different from yours."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "La dejo terminar y le pregunto algo para entenderla mejor.",
+        "en": "I let her finish and ask her something to understand her better."
+       },
+       "r": {
+        "es": "¡Así se hace! Entender primero hace que luego también te escuchen a ti.",
+        "en": "Well done! Understanding first makes others listen to you later too."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Mientras habla, pienso en qué le voy a contestar.",
+        "en": "While she talks, I think about what I am going to answer."
+       },
+       "r": {
+        "es": "Nos pasa a todos, mijo. Pero si piensas en tu respuesta, te pierdes la mitad de su idea.",
+        "en": "It happens to all of us, mijo. But if you think about your answer, you miss half of her idea."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "La interrumpo para explicar mi idea, que es más rápida.",
+        "en": "I interrupt her to explain my idea, which is faster."
+       },
+       "r": {
+        "es": "Las prisas nos ganan a todos. Espera tu turno: tu idea también va a brillar.",
+        "en": "Hurry gets the best of all of us. Wait for your turn: your idea will shine too."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Tu pareja te cuenta que tuvo un día difícil.",
+      "en": "Your partner tells you they had a hard day."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Me siento a su lado y le digo: «Cuéntame, aquí estoy».",
+        "en": "I sit next to them and say: \"Tell me, I am here.\""
+       },
+       "r": {
+        "es": "Qué bonito, mijo. A veces el mejor regalo es una silla al lado y un oído atento.",
+        "en": "How lovely, mijo. Sometimes the best gift is a chair next to them and an attentive ear."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que mi día estuvo peor.",
+        "en": "I tell them my day was worse."
+       },
+       "r": {
+        "es": "Los dos días cuentan, mijo. Primero escucha el suyo; después le cuentas el tuyo.",
+        "en": "Both days matter, mijo. First listen to theirs; then tell them about yours."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le doy la solución de inmediato para que ya no se preocupe.",
+        "en": "I give them the solution right away so they stop worrying."
+       },
+       "r": {
+        "es": "Ayudar es bueno. Antes pregúntale: «¿Quieres un consejo o que solo te escuche?».",
+        "en": "Helping is good. First ask: \"Do you want advice or do you just want me to listen?\""
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Una vecina mayor te platica de cuando la calle era de tierra.",
+      "en": "An older neighbor tells you about when the street was a dirt road."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le hago preguntas: «¿Y a qué jugaban de niños?».",
+        "en": "I ask her questions: \"And what did you play as children?\""
+       },
+       "r": {
+        "es": "¡Eso! Las personas mayores son libros abiertos; tus preguntas les dan alegría.",
+        "en": "That is it! Older people are open books; your questions bring them joy."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le sonrío y miro el reloj varias veces.",
+        "en": "I smile at her and look at the clock several times."
+       },
+       "r": {
+        "es": "Se nota la prisa, mijo. Si tienes poco tiempo, díselo con cariño y quedan de platicar otro día.",
+        "en": "The hurry shows, mijo. If you have little time, tell her kindly and plan to chat another day."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que eso ya lo vi en internet.",
+        "en": "I tell her I already saw that on the internet."
+       },
+       "r": {
+        "es": "Puede ser, mijo, pero escucharlo de quien lo vivió es otra cosa. Déjala contarte.",
+        "en": "Maybe, mijo, but hearing it from someone who lived it is different. Let her tell you."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy escucha a alguien cinco minutos sin mirar el teléfono.",
+    "en": "Today, listen to someone for five minutes without looking at your phone."
+   }
+  },
+  {
+   "id": "gracias",
+   "icono": "🙏",
+   "titulo": {
+    "es": "Dar las gracias",
+    "en": "Saying thank you"
+   },
+   "abuelo": {
+    "tema": "familia",
+    "es": "Las gracias dichas con detalle valen el doble.",
+    "en": "A thank-you said with details is worth double.",
+    "clave": [
+     {
+      "es": "gracias",
+      "en": "thank-you"
+     },
+     {
+      "es": "detalle",
+      "en": "details"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Agradecer algo concreto se siente más sincero.",
+      "en": "Thanking someone for something specific feels more sincere."
+     },
+     "mal": [
+      {
+       "es": "Dar las gracias es solo para los regalos grandes.",
+       "en": "Saying thanks is only for big gifts."
+      },
+      {
+       "es": "Con pensarlo basta; no hace falta decirlo.",
+       "en": "Thinking it is enough; there is no need to say it."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, mi mamá decía: «Las gracias no cuestan y valen mucho». Y yo aprendí algo más: cuando dices qué te gustó, la otra persona se siente vista. No es lo mismo «gracias por la comida» que «gracias, la salsa te quedó como me gusta».",
+    "en": "Mijo, my mom used to say: \"Thanks cost nothing and are worth a lot.\" And I learned something else: when you say what you liked, the other person feels seen. \"Thanks for the food\" is not the same as \"thank you, the salsa came out just how I like it.\""
+   },
+   "pasos": [
+    {
+     "es": "Di el nombre de la persona.",
+     "en": "Say the person's name."
+    },
+    {
+     "es": "Di qué hizo, con detalle.",
+     "en": "Say what they did, with details."
+    },
+    {
+     "es": "Di cómo te ayudó o cómo te hizo sentir.",
+     "en": "Say how it helped you or how it made you feel."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Gracias por…, me ayudó mucho.",
+     "en": "Thank you for…, it helped me a lot."
+    },
+    {
+     "es": "Me alegraste el día.",
+     "en": "You made my day."
+    },
+    {
+     "es": "Valoro mucho que…",
+     "en": "I really appreciate that…"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu papá te arregló la bicicleta.",
+      "en": "Your dad fixed your bicycle."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Gracias, papá, ahora sí frena bien y puedo ir a la escuela».",
+        "en": "I say: \"Thanks, Dad, now it brakes well and I can ride to school.\""
+       },
+       "r": {
+        "es": "¡Así, mijo! Con el detalle sabe que su esfuerzo sirvió.",
+        "en": "Like that, mijo! With the details he knows his effort was worth it."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo «gracias» rápido y me voy.",
+        "en": "I say \"thanks\" quickly and leave."
+       },
+       "r": {
+        "es": "Ya es algo bueno, mijo. Si le dices qué te gustó, le das todavía más gusto.",
+        "en": "That is already good, mijo. If you tell him what you liked, you make him even happier."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "No digo nada; lo hizo porque es mi papá.",
+        "en": "I say nothing; he did it because he is my dad."
+       },
+       "r": {
+        "es": "Aunque lo haga con gusto, un «gracias» le alegra el día. Pruébalo, mijo.",
+        "en": "Even if he does it gladly, a \"thank you\" makes his day. Try it, mijo."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Un amigo te prestó sus apuntes cuando faltaste a clase.",
+      "en": "A friend lent you his notes when you missed class."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le devuelvo los apuntes y le digo: «Gracias, con tus apuntes entendí el tema».",
+        "en": "I give the notes back and say: \"Thanks, your notes helped me understand the topic.\""
+       },
+       "r": {
+        "es": "Muy bien, mijo. Así sabe que su ayuda valió la pena.",
+        "en": "Very good, mijo. That way he knows his help was worth it."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Se los devuelvo cuando me acuerdo.",
+        "en": "I give them back whenever I remember."
+       },
+       "r": {
+        "es": "Devolver a tiempo también es dar las gracias, mijo. Y si además se lo dices, mejor.",
+        "en": "Giving things back on time is also a way of saying thanks, mijo. And if you also tell him, even better."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que su letra es difícil de leer.",
+        "en": "I tell him his handwriting is hard to read."
+       },
+       "r": {
+        "es": "Jaja, puede ser, mijo. Pero primero agradece; los comentarios pueden esperar.",
+        "en": "Ha, maybe, mijo. But first say thanks; comments can wait."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Un compañero se quedó un rato más para ayudarte a terminar.",
+      "en": "A coworker stayed a little longer to help you finish."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo frente al equipo: «Gracias a Luis terminamos a tiempo».",
+        "en": "I say in front of the team: \"Thanks to Luis we finished on time.\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Reconocer frente a otros es un regalo doble.",
+        "en": "That is it, mijo! Recognizing someone in front of others is a double gift."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le mando un pulgar arriba y ya.",
+        "en": "I send him a thumbs-up and that is all."
+       },
+       "r": {
+        "es": "Algo es algo, mijo. Unas palabras con detalle le llegan más.",
+        "en": "It is something, mijo. A few words with details mean more to him."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Pienso que luego le tocará a él pedirme un favor.",
+        "en": "I think that later it will be his turn to ask me for a favor."
+       },
+       "r": {
+        "es": "Ayudarse es bonito, mijo, pero no es una cuenta de favores. Hoy solo agradece.",
+        "en": "Helping each other is lovely, mijo, but it is not a tally of favors. Today, just say thanks."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Tu pareja preparó la cena aunque tuvo mucho trabajo.",
+      "en": "Your partner made dinner even though they had a lot of work."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Gracias por la cena; sé que tuviste un día largo».",
+        "en": "I say: \"Thank you for dinner; I know you had a long day.\""
+       },
+       "r": {
+        "es": "Qué bonito, mijo. Ver su esfuerzo es la mejor forma de agradecer.",
+        "en": "How lovely, mijo. Noticing their effort is the best way to say thanks."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Ceno en silencio mientras veo el teléfono.",
+        "en": "I eat dinner in silence while I look at my phone."
+       },
+       "r": {
+        "es": "La cena sabe mejor con plática, mijo. Deja el teléfono y dale las gracias.",
+        "en": "Dinner tastes better with conversation, mijo. Put the phone down and thank them."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que a la sopa le faltó sal.",
+        "en": "I tell them the soup needed salt."
+       },
+       "r": {
+        "es": "Quizá sí, mijo, pero primero las gracias; la sal se pasa en la mesa.",
+        "en": "Maybe so, mijo, but thanks come first; the salt can be passed at the table."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Un vecino recibió tu paquete cuando no estabas.",
+      "en": "A neighbor received your package when you were not home."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le llevo unas galletas y le digo: «Gracias por cuidarme el paquete».",
+        "en": "I take him some cookies and say: \"Thank you for keeping my package safe.\""
+       },
+       "r": {
+        "es": "¡Así se hace, mijo! Un detalle así hace buenos vecinos.",
+        "en": "Well done, mijo! A gesture like that makes good neighbors."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Recojo el paquete sin decir mucho.",
+        "en": "I pick up the package without saying much."
+       },
+       "r": {
+        "es": "Te faltó lo mejor, mijo: un «gracias» con una sonrisa.",
+        "en": "You missed the best part, mijo: a \"thank you\" with a smile."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que la próxima vez lo deje en la puerta.",
+        "en": "I tell him to leave it at the door next time."
+       },
+       "r": {
+        "es": "Tal vez lo prefieras así, mijo. Primero agradece el favor; luego, con calma, le dices qué te acomoda.",
+        "en": "Maybe you prefer it that way, mijo. First thank him for the favor; then, calmly, tell him what works for you."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy da las gracias a tres personas diciendo qué hicieron.",
+    "en": "Today, thank three people and say what they did."
+   }
+  },
+  {
+   "id": "perdon",
+   "icono": "🕊️",
+   "titulo": {
+    "es": "Pedir perdón de corazón",
+    "en": "Apologizing from the heart"
+   },
+   "abuelo": {
+    "tema": "amistad",
+    "es": "Un perdón sincero no trae «pero».",
+    "en": "A sincere apology does not come with a \"but.\"",
+    "clave": [
+     {
+      "es": "perdón",
+      "en": "apology"
+     },
+     {
+      "es": "sincero",
+      "en": "sincere"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Al disculparte, no pongas excusas.",
+      "en": "When you apologize, do not make excuses."
+     },
+     "mal": [
+      {
+       "es": "Es mejor esperar a que el otro se olvide.",
+       "en": "It is better to wait for the other person to forget."
+      },
+      {
+       "es": "El perdón solo cuenta si se dice muy fuerte.",
+       "en": "An apology only counts if it is said very loudly."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, una vez rompí el jarrón favorito de mi hermana y le dije: «Perdón, pero estaba en la orilla». ¡Uy! Ese «pero» lo echó a perder. Al otro día le dije: «Perdón, rompí tu jarrón. Te ayudo a buscar otro». Y nos abrazamos.",
+    "en": "Mijo, once I broke my sister's favorite vase and told her: \"Sorry, but it was on the edge.\" Oh! That \"but\" ruined it. The next day I told her: \"I am sorry, I broke your vase. I will help you find another one.\" And we hugged."
+   },
+   "pasos": [
+    {
+     "es": "Di qué hiciste, sin excusas.",
+     "en": "Say what you did, without excuses."
+    },
+    {
+     "es": "Reconoce cómo le afectó.",
+     "en": "Recognize how it affected them."
+    },
+    {
+     "es": "Ofrece arreglarlo y di qué harás distinto.",
+     "en": "Offer to make it right and say what you will do differently."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Perdón, me equivoqué.",
+     "en": "I am sorry, I made a mistake."
+    },
+    {
+     "es": "Entiendo que te molestó porque…",
+     "en": "I understand it bothered you because…"
+    },
+    {
+     "es": "¿Cómo lo puedo arreglar?",
+     "en": "How can I make it right?"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Le contestaste mal a tu mamá porque estabas de malas.",
+      "en": "You answered your mom rudely because you were in a bad mood."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Perdón, mamá, te contesté mal. No fue justo para ti».",
+        "en": "I say: \"I am sorry, Mom, I answered you rudely. It was not fair to you.\""
+       },
+       "r": {
+        "es": "Eso es valentía, mijo. Un perdón así deja la casa en paz.",
+        "en": "That is courage, mijo. An apology like that brings peace to the house."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo: «Perdón, pero tú empezaste».",
+        "en": "I say: \"Sorry, but you started it.\""
+       },
+       "r": {
+        "es": "Ese «pero» le quita fuerza al perdón, mijo. Quítalo y verás.",
+        "en": "That \"but\" takes the strength out of the apology, mijo. Drop it and you will see."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Espero a que se le pase y hago como si nada.",
+        "en": "I wait for it to pass and act like nothing happened."
+       },
+       "r": {
+        "es": "A veces se pasa, mijo, pero queda una espinita. Unas palabras sinceras la sacan.",
+        "en": "Sometimes it passes, mijo, but a little thorn stays. A few sincere words take it out."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Olvidaste el cumpleaños de tu mejor amiga.",
+      "en": "You forgot your best friend's birthday."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le llamo: «Perdón, se me pasó tu día. ¿Te invito un pan dulce hoy?».",
+        "en": "I call her: \"I am sorry, I missed your day. Can I treat you to a sweet bread today?\""
+       },
+       "r": {
+        "es": "¡Qué bonito, mijo! Reconocerlo y celebrarla aunque sea tarde vale mucho.",
+        "en": "How lovely, mijo! Admitting it and celebrating her, even late, means a lot."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que tuve muchas cosas que hacer.",
+        "en": "I tell her I had a lot of things to do."
+       },
+       "r": {
+        "es": "Puede ser cierto, mijo, pero suena a excusa. Primero el perdón; luego lo demás.",
+        "en": "It may be true, mijo, but it sounds like an excuse. First the apology; then the rest."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le mando un mensaje con muchas caritas y ya.",
+        "en": "I send her a message with lots of smiley faces and that is all."
+       },
+       "r": {
+        "es": "Las caritas alegran, mijo, pero una llamada con tu voz dice más.",
+        "en": "Smiley faces are cheerful, mijo, but a call with your voice says more."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Entregaste tarde tu parte y el equipo se retrasó.",
+      "en": "You turned in your part late and the team fell behind."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo al equipo: «Perdón, me retrasé. Hoy me quedo a ayudar a ponernos al día».",
+        "en": "I tell the team: \"I am sorry, I was late. Today I will stay to help us catch up.\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Reconocer y ofrecer ayuda da confianza al equipo.",
+        "en": "That is it, mijo! Admitting it and offering help builds the team's trust."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Digo que la computadora estaba lenta.",
+        "en": "I say the computer was slow."
+       },
+       "r": {
+        "es": "Puede que sí, mijo, pero el equipo necesita oír que te importa. Empieza con «perdón».",
+        "en": "Maybe so, mijo, but the team needs to hear that you care. Start with \"I am sorry.\""
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "No digo nada y espero que nadie lo note.",
+        "en": "I say nothing and hope nobody notices."
+       },
+       "r": {
+        "es": "Da pena, lo sé, mijo. Pero decirlo primero te quita un peso de encima.",
+        "en": "It is embarrassing, I know, mijo. But saying it first takes a weight off you."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Llegaste tarde a una cita sin avisar.",
+      "en": "You arrived late to a date without letting them know."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Perdón por no avisar; te hice esperar. La próxima vez te escribo».",
+        "en": "I say: \"Sorry for not letting you know; I made you wait. Next time I will text you.\""
+       },
+       "r": {
+        "es": "Muy bien, mijo. Reconocer su espera y decir qué harás distinto lo arregla.",
+        "en": "Very good, mijo. Recognizing their wait and saying what you will do differently makes it right."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo: «Tampoco es para tanto».",
+        "en": "I say: \"It is not such a big deal.\""
+       },
+       "r": {
+        "es": "Para ti quizá no, mijo, pero tu pareja esperó. Reconocerlo le da paz.",
+        "en": "Maybe not for you, mijo, but your partner waited. Recognizing it brings them peace."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le compro un regalo y no hablamos del tema.",
+        "en": "I buy them a gift and we do not talk about it."
+       },
+       "r": {
+        "es": "El regalo es bonito, mijo, pero las palabras cierran el asunto. Dile qué pasó.",
+        "en": "The gift is lovely, mijo, but words close the matter. Tell them what happened."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Tu pelota rompió una maceta del vecino.",
+      "en": "Your ball broke your neighbor's flowerpot."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Toco su puerta: «Perdón, fue mi pelota. ¿Le ayudo a comprar otra maceta?».",
+        "en": "I knock on his door: \"I am sorry, it was my ball. Can I help you buy another flowerpot?\""
+       },
+       "r": {
+        "es": "¡Qué valiente, mijo! Dar la cara es lo que más se agradece.",
+        "en": "How brave, mijo! Owning up is what people appreciate most."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me escondo y espero que crea que fue el viento.",
+        "en": "I hide and hope he thinks it was the wind."
+       },
+       "r": {
+        "es": "¡Ay, mijo! Da nervios, lo sé. Pero dar la cara te deja dormir tranquilo.",
+        "en": "Oh, mijo! It makes you nervous, I know. But owning up lets you sleep peacefully."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que su maceta estaba muy cerca de la calle.",
+        "en": "I tell him his flowerpot was too close to the street."
+       },
+       "r": {
+        "es": "Eso puede hablarse después, mijo. Primero el perdón por la maceta.",
+        "en": "That can be talked about later, mijo. First, apologize for the flowerpot."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy pide perdón por algo pequeño, sin decir «pero».",
+    "en": "Today, apologize for something small, without saying \"but.\""
+   }
+  },
+  {
+   "id": "calma",
+   "icono": "🌬️",
+   "titulo": {
+    "es": "Calmarse antes de hablar",
+    "en": "Calming down before you talk"
+   },
+   "abuelo": {
+    "tema": "amistad",
+    "es": "Respira antes de responder: las palabras no se recogen.",
+    "en": "Breathe before you answer: words cannot be taken back.",
+    "clave": [
+     {
+      "es": "respira",
+      "en": "breathe"
+     },
+     {
+      "es": "palabras",
+      "en": "words"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Calmarte primero evita decir cosas que no quieres decir.",
+      "en": "Calming down first keeps you from saying things you do not mean."
+     },
+     "mal": [
+      {
+       "es": "Hay que responder rápido para ganar la discusión.",
+       "en": "You must answer fast to win the argument."
+      },
+      {
+       "es": "Enojarse está prohibido.",
+       "en": "Getting angry is forbidden."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, el enojo es como la leche en la lumbre: si no la cuidas, se sube y se tira. Cuando sientas que hierves, respira hondo cuatro veces, toma agua o sal a caminar un ratito. Después hablas. Enojarse es normal; lo que importa es qué haces con el enojo.",
+    "en": "Mijo, anger is like milk on the stove: if you do not watch it, it boils over. When you feel yourself boiling, take four deep breaths, drink some water or go for a short walk. Then you talk. Getting angry is normal; what matters is what you do with the anger."
+   },
+   "pasos": [
+    {
+     "es": "Nota las señales: calor en la cara o los puños apretados.",
+     "en": "Notice the signs: a hot face or clenched fists."
+    },
+    {
+     "es": "Respira hondo cuatro veces o pide una pausa.",
+     "en": "Take four deep breaths or ask for a break."
+    },
+    {
+     "es": "Habla ya en calma, empezando con «yo me siento…».",
+     "en": "Talk once you are calm, starting with \"I feel…\""
+    }
+   ],
+   "frases": [
+    {
+     "es": "Necesito un momento para calmarme.",
+     "en": "I need a moment to calm down."
+    },
+    {
+     "es": "Ahorita siento mucho enojo; ¿hablamos en un rato?",
+     "en": "Right now I feel very angry; can we talk in a little while?"
+    },
+    {
+     "es": "Me siento… cuando…",
+     "en": "I feel… when…"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu hermano tomó tu cargador sin pedirlo y tu teléfono se quedó sin batería.",
+      "en": "Your brother took your charger without asking and your phone ran out of battery."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Respiro y luego le digo: «Me molesta que tomes mis cosas sin pedirlas. Pídemelas, ¿sí?».",
+        "en": "I breathe and then say: \"It bothers me when you take my things without asking. Please ask me, okay?\""
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Así entiende qué te molestó sin que se arme el pleito.",
+        "en": "Very good, mijo! That way he understands what bothered you without starting a fight."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le hablo muy fuerte en ese momento para que aprenda.",
+        "en": "I speak very loudly to him right then so he learns."
+       },
+       "r": {
+        "es": "Se entiende el enojo, mijo. Pero si hablas fuerte, él oye el volumen y no el mensaje. Primero respira.",
+        "en": "The anger makes sense, mijo. But if you talk loudly, he hears the volume and not the message. Breathe first."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Escondo su cargador para que vea lo que se siente.",
+        "en": "I hide his charger so he sees how it feels."
+       },
+       "r": {
+        "es": "Jaja, así se quedan los dos sin cargador, mijo. Mejor díselo con calma.",
+        "en": "Ha, that way you both end up without a charger, mijo. Better tell him calmly."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "En un juego, tu amigo hace trampa y gana.",
+      "en": "In a game, your friend cheats and wins."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Tomo aire y le digo: «Oye, así no vale. ¿Jugamos otra con las reglas?».",
+        "en": "I take a breath and say: \"Hey, that does not count. Shall we play again with the rules?\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Dijiste lo que pasó y dejaste la puerta abierta para seguir jugando.",
+        "en": "That is it, mijo! You said what happened and left the door open to keep playing."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Dejo de jugar y me voy sin decir nada.",
+        "en": "I stop playing and leave without saying anything."
+       },
+       "r": {
+        "es": "Irte un ratito para calmarte está bien, mijo; solo regresa a decir qué pasó.",
+        "en": "Leaving for a little while to calm down is fine, mijo; just come back and say what happened."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que ya nunca voy a jugar con él.",
+        "en": "I tell him I will never play with him again."
+       },
+       "r": {
+        "es": "El enojo exagera, mijo. «Nunca» es mucho tiempo. Respira y habla del juego de hoy.",
+        "en": "Anger exaggerates, mijo. \"Never\" is a long time. Breathe and talk about today's game."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Tu jefa o tu maestra te corrige frente a otros y sientes calor en la cara.",
+      "en": "Your boss or your teacher corrects you in front of others and your face feels hot."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Respiro, digo «Lo reviso» y después le pido hablar a solas.",
+        "en": "I breathe, say \"I will look at it,\" and later ask to talk to her in private."
+       },
+       "r": {
+        "es": "¡Qué madurez, mijo! Calmarte primero te deja hablar con claridad.",
+        "en": "How mature, mijo! Calming down first lets you speak clearly."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le contesto en ese momento, con todo el enojo.",
+        "en": "I answer her right then, with all my anger."
+       },
+       "r": {
+        "es": "Se entiende, mijo, pero con el enojo encima salen palabras que luego pesan. Respira primero.",
+        "en": "That makes sense, mijo, but with anger on top, words come out that weigh on you later. Breathe first."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me guardo todo y me quejo con otros a sus espaldas.",
+        "en": "I keep it all inside and complain to others behind her back."
+       },
+       "r": {
+        "es": "Desahogarse ayuda, mijo, pero hablar con ella es lo que arregla. Búscala con calma.",
+        "en": "Letting off steam helps, mijo, but talking with her is what fixes it. Find her when you are calm."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Discuten por quién lava los trastes y la plática se calienta.",
+      "en": "You argue about who washes the dishes and the conversation heats up."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Digo: «Me estoy enojando; hagamos una pausa de diez minutos y seguimos».",
+        "en": "I say: \"I am getting angry; let us take a ten-minute break and continue.\""
+       },
+       "r": {
+        "es": "¡Así se hace, mijo! Una pausa a tiempo salva la plática.",
+        "en": "Well done, mijo! A timely break saves the conversation."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Saco todo lo que me ha molestado en el año.",
+        "en": "I bring up everything that has bothered me all year."
+       },
+       "r": {
+        "es": "¡Uy, mijo! Eso es echarle leña al fuego. Un tema a la vez.",
+        "en": "Oh, mijo! That is adding wood to the fire. One topic at a time."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me encierro y no hablo en todo el día.",
+        "en": "I shut myself in and do not talk all day."
+       },
+       "r": {
+        "es": "Tomar distancia está bien, mijo, pero ponle hora al regreso para que no se quede el silencio.",
+        "en": "Taking some distance is fine, mijo, but set a time to come back so the silence does not stay."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Un vecino pone música muy alta en la noche.",
+      "en": "A neighbor plays very loud music at night."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Espero a calmarme y al otro día le digo: «Vecino, en la noche se oye mucho la música. ¿Le baja después de las diez?».",
+        "en": "I wait to calm down and the next day I say: \"Neighbor, the music is very loud at night. Could you turn it down after ten?\""
+       },
+       "r": {
+        "es": "Muy bien, mijo. Pedirlo con calma casi siempre funciona.",
+        "en": "Very good, mijo. Asking calmly almost always works."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Pongo mi música más alta para que vea.",
+        "en": "I play my music louder so he sees."
+       },
+       "r": {
+        "es": "Jaja, así quedan dos fiestas y nadie duerme, mijo. Mejor platiquen.",
+        "en": "Ha, that way there are two parties and nobody sleeps, mijo. Better talk."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "No digo nada y el enojo me dura toda la semana.",
+        "en": "I say nothing and the anger lasts me all week."
+       },
+       "r": {
+        "es": "Guardarlo pesa, mijo. Decirlo con calma te quita ese peso.",
+        "en": "Holding it in is heavy, mijo. Saying it calmly takes that weight off."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy, antes de responder algo que te moleste, respira hondo cuatro veces.",
+    "en": "Today, before answering something that bothers you, take four deep breaths."
+   }
+  },
+  {
+   "id": "limites",
+   "icono": "🛑",
+   "titulo": {
+    "es": "Decir que no con cariño",
+    "en": "Saying no with kindness"
+   },
+   "abuelo": {
+    "tema": "familia",
+    "es": "Un «no» amable cuida dos corazones: el tuyo y el del otro.",
+    "en": "A kind \"no\" takes care of two hearts: yours and the other person's.",
+    "clave": [
+     {
+      "es": "amable",
+      "en": "kind"
+     },
+     {
+      "es": "corazones",
+      "en": "hearts"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Puedes decir que no con respeto y seguir queriendo a la persona.",
+      "en": "You can say no respectfully and still care about the person."
+     },
+     "mal": [
+      {
+       "es": "Decir que no siempre rompe una amistad.",
+       "en": "Saying no always breaks a friendship."
+      },
+      {
+       "es": "Hay que decir que sí a todo para caer bien.",
+       "en": "You must say yes to everything to be liked."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, yo antes decía que sí a todo: hacía tamales para toda la colonia y ya no me quedaba tiempo para mí. Un día aprendí a decir: «Esta vez no puedo, pero el mes que entra con gusto». Y fíjate: me siguieron queriendo igual, y yo andaba más contenta.",
+    "en": "Mijo, I used to say yes to everything: I made tamales for the whole neighborhood and had no time left for myself. One day I learned to say: \"This time I cannot, but next month, gladly.\" And look: they kept loving me just the same, and I was happier."
+   },
+   "pasos": [
+    {
+     "es": "Agradece que te tomen en cuenta.",
+     "en": "Thank them for thinking of you."
+    },
+    {
+     "es": "Di que no, claro y corto, sin muchas excusas.",
+     "en": "Say no, clearly and briefly, without a lot of excuses."
+    },
+    {
+     "es": "Si quieres, ofrece otra opción.",
+     "en": "If you want, offer another option."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Gracias por pensar en mí, pero esta vez no puedo.",
+     "en": "Thanks for thinking of me, but this time I cannot."
+    },
+    {
+     "es": "Eso no me gusta; por favor no lo hagas.",
+     "en": "I do not like that; please do not do it."
+    },
+    {
+     "es": "Hoy no, ¿qué tal otro día?",
+     "en": "Not today, how about another day?"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu tía insiste en que comas otro plato y ya no puedes más.",
+      "en": "Your aunt insists that you eat another plate and you cannot eat any more."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Gracias, tía, está riquísimo, pero ya no me cabe. ¿Me lo llevo para mañana?».",
+        "en": "I say: \"Thank you, Auntie, it is delicious, but I am full. Can I take some for tomorrow?\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Le diste las gracias y cuidaste tu panza.",
+        "en": "That is it, mijo! You thanked her and took care of your tummy."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me lo como aunque me sienta mal.",
+        "en": "I eat it even though I feel sick."
+       },
+       "r": {
+        "es": "Qué buen corazón, mijo, pero cuidar tu cuerpo también es respeto. Puedes decir que no con cariño.",
+        "en": "What a good heart, mijo, but taking care of your body is also respect. You can say no kindly."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que ya deje de insistir.",
+        "en": "I tell her to stop insisting."
+       },
+       "r": {
+        "es": "Se entiende, mijo, pero así puede sonar brusco. Agradece primero y luego di que no.",
+        "en": "That makes sense, mijo, but it can sound abrupt. Thank her first and then say no."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Tus amigos quieren copiar tu tarea.",
+      "en": "Your friends want to copy your homework."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Les digo: «No se la paso, pero si quieren les explico cómo la hice».",
+        "en": "I tell them: \"I will not give it to you, but if you want I will explain how I did it.\""
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Dijiste que no y aun así les ayudaste.",
+        "en": "Very good, mijo! You said no and still helped them."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Se la paso para que no se enojen.",
+        "en": "I give it to them so they do not get upset."
+       },
+       "r": {
+        "es": "Querer ayudar es bonito, mijo, pero así no aprenden. Ayúdales explicando.",
+        "en": "Wanting to help is lovely, mijo, but that way they do not learn. Help them by explaining."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Les digo que ellos nunca estudian.",
+        "en": "I tell them they never study."
+       },
+       "r": {
+        "es": "Ese comentario los puede hacer sentir mal, mijo. Dile que no a la tarea, no a ellos.",
+        "en": "That comment could make them feel bad, mijo. Say no to the homework, not to them."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Te piden quedarte otra vez hasta tarde y ya tenías un plan con tu familia.",
+      "en": "They ask you to stay late again and you already had plans with your family."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Digo: «Hoy no puedo quedarme; mañana llego temprano para avanzar».",
+        "en": "I say: \"I cannot stay today; tomorrow I will come in early to get ahead.\""
+       },
+       "r": {
+        "es": "¡Así se hace, mijo! Cuidaste tu tiempo y ofreciste una salida.",
+        "en": "Well done, mijo! You protected your time and offered a solution."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Digo que sí y cancelo con mi familia otra vez.",
+        "en": "I say yes and cancel with my family again."
+       },
+       "r": {
+        "es": "Tu familia también cuenta, mijo. Un «hoy no puedo» dicho con respeto se entiende.",
+        "en": "Your family matters too, mijo. A respectful \"I cannot today\" is understood."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me voy sin avisar.",
+        "en": "I leave without saying anything."
+       },
+       "r": {
+        "es": "Así se quedan con la duda, mijo. Mejor dilo claro antes de irte.",
+        "en": "That leaves them wondering, mijo. Better say it clearly before you leave."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Tu pareja quiere ver una película de miedo y a ti no te gustan.",
+      "en": "Your partner wants to watch a scary movie and you do not like them."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Esa no me gusta; ¿vemos una de risa o escogemos juntos?».",
+        "en": "I say: \"I do not like that kind; shall we watch a comedy or choose together?\""
+       },
+       "r": {
+        "es": "Muy bien, mijo. Dijiste lo que te gusta y buscaron algo para los dos.",
+        "en": "Very good, mijo. You said what you like and looked for something for both of you."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "La veo con los ojos cerrados para no decir nada.",
+        "en": "I watch it with my eyes closed so I do not have to say anything."
+       },
+       "r": {
+        "es": "Jaja, así no la disfrutas, mijo. Decir lo que te gusta también es convivir.",
+        "en": "Ha, that way you do not enjoy it, mijo. Saying what you like is part of getting along too."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que tiene mal gusto para las películas.",
+        "en": "I tell them they have bad taste in movies."
+       },
+       "r": {
+        "es": "Mejor habla de lo que te gusta a ti, mijo, no de su gusto. Así nadie se siente mal.",
+        "en": "Better talk about what you like, mijo, not about their taste. That way nobody feels bad."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Un vecino te pide prestado tu carro.",
+      "en": "A neighbor asks to borrow your car."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Mi carro no lo presto, pero si quiere le ayudo a pedir un taxi».",
+        "en": "I say: \"I do not lend my car, but if you want I can help you call a taxi.\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Un «no» claro con una mano tendida.",
+        "en": "That is it, mijo! A clear \"no\" with a helping hand."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Se lo presto aunque me quede con la preocupación.",
+        "en": "I lend it to him even though it leaves me worried."
+       },
+       "r": {
+        "es": "Qué generoso corazón, mijo, pero tu tranquilidad también importa. Puedes decir que no.",
+        "en": "What a generous heart, mijo, but your peace of mind matters too. You can say no."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le invento que está descompuesto.",
+        "en": "I make up that it is broken."
+       },
+       "r": {
+        "es": "Una mentirita trae otra, mijo. Un «no» claro y amable es más sencillo.",
+        "en": "One little lie brings another, mijo. A clear and kind \"no\" is simpler."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy di un «no» amable a algo que no quieres hacer, y ofrece otra opción.",
+    "en": "Today, say a kind \"no\" to something you do not want to do, and offer another option."
+   }
+  },
+  {
+   "id": "acuerdos",
+   "icono": "🤝",
+   "titulo": {
+    "es": "Cuando no estamos de acuerdo",
+    "en": "When we disagree"
+   },
+   "abuelo": {
+    "tema": "familia",
+    "es": "Se puede pensar distinto y comer en la misma mesa.",
+    "en": "People can think differently and eat at the same table.",
+    "clave": [
+     {
+      "es": "distinto",
+      "en": "differently"
+     },
+     {
+      "es": "mesa",
+      "en": "table"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "No estar de acuerdo no rompe el cariño.",
+      "en": "Disagreeing does not break the affection."
+     },
+     "mal": [
+      {
+       "es": "Hay que ganar todas las discusiones.",
+       "en": "You have to win every argument."
+      },
+      {
+       "es": "Si piensan distinto, mejor ya no se hablen.",
+       "en": "If you think differently, it is better to stop talking."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, en mi casa unos querían el mole con más chile y otros con menos. ¿Sabes qué hicimos? Dos ollas. Cuando no estén de acuerdo, primero entiendan qué quiere cada quien y busquen algo que sirva a los dos. Casi siempre hay una segunda olla.",
+    "en": "Mijo, in my house some wanted the mole spicier and others milder. Do you know what we did? Two pots. When you disagree, first understand what each person wants and look for something that works for both. There is almost always a second pot."
+   },
+   "pasos": [
+    {
+     "es": "Pregunta qué necesita la otra persona y por qué.",
+     "en": "Ask what the other person needs and why."
+    },
+    {
+     "es": "Di lo que tú necesitas, sin atacar.",
+     "en": "Say what you need, without attacking."
+    },
+    {
+     "es": "Busquen juntos una opción que sirva a los dos.",
+     "en": "Look together for an option that works for both."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Entiendo tu punto; yo lo veo distinto.",
+     "en": "I understand your point; I see it differently."
+    },
+    {
+     "es": "¿Qué es lo más importante para ti?",
+     "en": "What matters most to you?"
+    },
+    {
+     "es": "¿Y si probamos…?",
+     "en": "What if we try…?"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu hermano quiere ver futbol y tú una película, y solo hay una tele.",
+      "en": "Your brother wants to watch soccer and you want a movie, and there is only one TV."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le propongo: «Vemos el primer tiempo y luego la película, ¿va?».",
+        "en": "I suggest: \"We watch the first half and then the movie, deal?\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Una segunda olla, como en mi casa.",
+        "en": "That is it, mijo! A second pot, just like in my house."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le quito el control porque llegué primero.",
+        "en": "I take the remote from him because I got there first."
+       },
+       "r": {
+        "es": "Llegar primero no siempre gana, mijo. Busquen un trato que sirva a los dos.",
+        "en": "Getting there first does not always win, mijo. Find a deal that works for both of you."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me voy a mi cuarto y no le hablo.",
+        "en": "I go to my room and do not talk to him."
+       },
+       "r": {
+        "es": "Darse espacio está bien un rato, mijo, pero hablarlo es lo que arregla.",
+        "en": "Giving each other space is fine for a while, mijo, but talking it over is what fixes it."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Tus amigos no se ponen de acuerdo en a qué jugar.",
+      "en": "Your friends cannot agree on what to play."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Propongo: «Votamos, o jugamos un juego de cada quien».",
+        "en": "I suggest: \"Let us vote, or play one game chosen by each person.\""
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Así todos tienen su turno y nadie se queda fuera.",
+        "en": "Very good, mijo! That way everyone gets a turn and nobody is left out."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Juego solo lo que yo quiero, o no juego.",
+        "en": "I only play what I want, or I do not play."
+       },
+       "r": {
+        "es": "Tu gusto cuenta, mijo, y el de ellos también. Busquen un juego para todos.",
+        "en": "Your taste matters, mijo, and so does theirs. Look for a game for everyone."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Dejo que siempre decidan los demás, aunque nunca juegue lo que me gusta.",
+        "en": "I always let the others decide, even if I never play what I like."
+       },
+       "r": {
+        "es": "Ceder es bonito, mijo, pero tu gusto también cuenta. Dilo.",
+        "en": "Giving in is kind, mijo, but your taste counts too. Say it."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Tú y una compañera tienen ideas distintas para un proyecto.",
+      "en": "You and a classmate have different ideas for a project."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Tu idea es rápida y la mía es barata; ¿las juntamos?».",
+        "en": "I say: \"Your idea is fast and mine is cheap; shall we combine them?\""
+       },
+       "r": {
+        "es": "¡Así se hace, mijo! Juntar lo mejor de las dos ideas hace un mejor proyecto.",
+        "en": "Well done, mijo! Combining the best of both ideas makes a better project."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo al jefe o a la maestra que su idea no sirve.",
+        "en": "I tell the boss or the teacher that her idea is no good."
+       },
+       "r": {
+        "es": "Mejor habla primero con ella, mijo, y busquen lo bueno de las dos.",
+        "en": "Better talk to her first, mijo, and look for the good in both."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Hago mi parte a mi manera sin decirle nada.",
+        "en": "I do my part my way without telling her anything."
+       },
+       "r": {
+        "es": "Así el proyecto queda en dos pedazos, mijo. Platíquenlo y pónganse de acuerdo.",
+        "en": "That way the project ends up in two pieces, mijo. Talk it over and agree."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "No se ponen de acuerdo en dónde pasar las vacaciones.",
+      "en": "You cannot agree on where to spend your vacation."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Cada quien dice qué le importa más y buscamos un lugar con algo para los dos.",
+        "en": "Each of us says what matters most and we look for a place with something for both."
+       },
+       "r": {
+        "es": "Qué bonito, mijo. Escucharse primero hace un viaje que disfrutan los dos.",
+        "en": "How lovely, mijo. Listening to each other first makes a trip you both enjoy."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Digo que sí, pero me quejo todo el viaje.",
+        "en": "I say yes, but I complain the whole trip."
+       },
+       "r": {
+        "es": "Así nadie disfruta, mijo. Mejor dilo antes de salir.",
+        "en": "That way nobody enjoys it, mijo. Better say it before you leave."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Recuerdo todas las veces que se hizo lo que quería mi pareja.",
+        "en": "I bring up every time we did what my partner wanted."
+       },
+       "r": {
+        "es": "Las cuentas viejas calientan la plática, mijo. Hablen de este viaje.",
+        "en": "Old scores heat up the conversation, mijo. Talk about this trip."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "En la junta de vecinos no se ponen de acuerdo sobre el color del portón.",
+      "en": "At the neighborhood meeting, people cannot agree on the color of the gate."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Propongo ver muestras de color y votar.",
+        "en": "I suggest looking at color samples and voting."
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Una forma justa de decidir deja contentos a casi todos.",
+        "en": "Very good, mijo! A fair way to decide leaves almost everyone happy."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Digo que quien no esté de acuerdo mejor no opine.",
+        "en": "I say that whoever disagrees should not give an opinion."
+       },
+       "r": {
+        "es": "Todos los vecinos cuentan, mijo. Escuchar a todos hace mejores acuerdos.",
+        "en": "All the neighbors count, mijo. Listening to everyone makes better agreements."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me salgo de la junta.",
+        "en": "I walk out of the meeting."
+       },
+       "r": {
+        "es": "Tu voz hace falta, mijo. Quédate y propón algo.",
+        "en": "Your voice is needed, mijo. Stay and suggest something."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy, cuando no estés de acuerdo con alguien, pregúntale: «¿Qué es lo más importante para ti?».",
+    "en": "Today, when you disagree with someone, ask them: \"What matters most to you?\""
+   }
+  },
+  {
+   "id": "animar",
+   "icono": "🌻",
+   "titulo": {
+    "es": "Ver y decir lo bueno",
+    "en": "Noticing and saying the good"
+   },
+   "abuelo": {
+    "tema": "amistad",
+    "es": "Una palabra buena a tiempo es como agua en el camino.",
+    "en": "A good word at the right time is like water on the road.",
+    "clave": [
+     {
+      "es": "palabra",
+      "en": "word"
+     },
+     {
+      "es": "camino",
+      "en": "road"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Reconocer lo bueno de otros les da fuerza.",
+      "en": "Recognizing the good in others gives them strength."
+     },
+     "mal": [
+      {
+       "es": "Los elogios solo sirven si son exagerados.",
+       "en": "Praise only works if it is exaggerated."
+      },
+      {
+       "es": "Es mejor fijarse solo en lo que falta.",
+       "en": "It is better to notice only what is missing."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, cuando yo empezaba a cocinar, mi abuela me decía: «Esa tortilla te quedó redondita». ¡Y era la única redonda de veinte! Pero yo me sentía la mejor cocinera del mundo y seguí practicando. Fíjate en lo bueno de la gente y díselo: les das alas.",
+    "en": "Mijo, when I was starting to cook, my grandma would tell me: \"That tortilla came out nice and round.\" And it was the only round one out of twenty! But I felt like the best cook in the world and I kept practicing. Notice the good in people and tell them: you give them wings."
+   },
+   "pasos": [
+    {
+     "es": "Fíjate en algo concreto que la persona hizo bien.",
+     "en": "Notice something specific the person did well."
+    },
+    {
+     "es": "Díselo pronto, con tus propias palabras.",
+     "en": "Tell them soon, in your own words."
+    },
+    {
+     "es": "Celebra el esfuerzo, no solo el resultado.",
+     "en": "Celebrate the effort, not just the result."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Me gustó mucho cómo…",
+     "en": "I really liked how…"
+    },
+    {
+     "es": "Se nota que le echaste ganas.",
+     "en": "You can tell you put in a lot of effort."
+    },
+    {
+     "es": "Vas muy bien, sigue así.",
+     "en": "You are doing great, keep it up."
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "Tu hermanito hizo un dibujo para ti, aunque no se entiende muy bien.",
+      "en": "Your little brother made a drawing for you, although it is hard to tell what it is."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «¡Qué colores tan alegres! ¿Me cuentas qué dibujaste?».",
+        "en": "I say: \"What cheerful colors! Will you tell me what you drew?\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Celebraste su esfuerzo y le diste la palabra.",
+        "en": "That is it, mijo! You celebrated his effort and let him talk."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que el perro parece un gato.",
+        "en": "I tell him the dog looks like a cat."
+       },
+       "r": {
+        "es": "Jaja, quizá sí, mijo. Pero primero celebra su esfuerzo; luego le preguntas qué es.",
+        "en": "Ha, maybe so, mijo. But first celebrate his effort; then ask him what it is."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Lo dejo en la mesa sin decir nada.",
+        "en": "I leave it on the table without saying anything."
+       },
+       "r": {
+        "es": "Él esperaba tu reacción, mijo. Una palabra bonita le alegra el día.",
+        "en": "He was waiting for your reaction, mijo. A kind word makes his day."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "Tu amiga estaba nerviosa, pero cantó en el festival.",
+      "en": "Your friend was nervous, but she sang at the festival."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Te vi nerviosa y aun así cantaste. ¡Eso fue valiente!».",
+        "en": "I say: \"I saw you were nervous and you sang anyway. That was brave!\""
+       },
+       "r": {
+        "es": "Qué bonito, mijo. Le dijiste lo que más necesitaba oír.",
+        "en": "How lovely, mijo. You told her what she most needed to hear."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que se le fue un poquito la voz.",
+        "en": "I tell her that her voice cracked a little."
+       },
+       "r": {
+        "es": "Puede ser, mijo, pero hoy le toca escuchar lo valiente que fue.",
+        "en": "Maybe so, mijo, but today she gets to hear how brave she was."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le doy un «me gusta» a su video y ya.",
+        "en": "I give her video a \"like\" and that is all."
+       },
+       "r": {
+        "es": "Algo es algo, mijo. Unas palabras tuyas le llegan más.",
+        "en": "It is something, mijo. A few words from you mean more to her."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Un compañero nuevo terminó su primera tarea difícil.",
+      "en": "A new coworker finished his first difficult task."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Qué bien resolviste eso; me ayudó a mí también».",
+        "en": "I say: \"You solved that really well; it helped me too.\""
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Así se siente parte del equipo.",
+        "en": "Very good, mijo! That way he feels part of the team."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Pienso que es su trabajo y no digo nada.",
+        "en": "I think it is his job and say nothing."
+       },
+       "r": {
+        "es": "Es su trabajo, sí, mijo, y aun así una palabra buena le da ánimo.",
+        "en": "It is his job, yes, mijo, and still a good word encourages him."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo cómo lo habría hecho yo, más rápido.",
+        "en": "I tell him how I would have done it, faster."
+       },
+       "r": {
+        "es": "Tus consejos sirven, mijo, pero primero celebra lo que logró.",
+        "en": "Your advice is useful, mijo, but first celebrate what he achieved."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Tu pareja empezó a hacer ejercicio y ya lleva una semana.",
+      "en": "Your partner started exercising and has kept it up for a week."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Admiro que te levantes temprano a caminar; se nota tu esfuerzo».",
+        "en": "I say: \"I admire that you get up early to walk; your effort shows.\""
+       },
+       "r": {
+        "es": "¡Así, mijo! Un ánimo así ayuda a seguir.",
+        "en": "Like that, mijo! Encouragement like that helps them keep going."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo: «A ver cuánto te dura».",
+        "en": "I say: \"Let us see how long it lasts.\""
+       },
+       "r": {
+        "es": "Aunque sea en broma, mijo, esa frase desanima. Mejor échale porras.",
+        "en": "Even as a joke, mijo, that phrase is discouraging. Better cheer them on."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "No digo nada para no presionar.",
+        "en": "I say nothing so I do not put pressure on them."
+       },
+       "r": {
+        "es": "Qué buena intención, mijo, pero un ánimo suave no presiona: ayuda.",
+        "en": "What a good intention, mijo, but gentle encouragement does not pressure: it helps."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "El señor de la tiendita pintó su fachada.",
+      "en": "The man at the corner store painted the front of his store."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le digo: «Le quedó muy bonita la tienda; alegra la calle».",
+        "en": "I say: \"Your store looks beautiful; it brightens up the street.\""
+       },
+       "r": {
+        "es": "¡Eso, mijo! Un comentario así hace barrio.",
+        "en": "That is it, mijo! A comment like that builds a neighborhood."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "No le digo nada porque no lo conozco bien.",
+        "en": "I do not say anything because I do not know him well."
+       },
+       "r": {
+        "es": "Un comentario bonito es la mejor forma de empezar a conocerse, mijo.",
+        "en": "A kind comment is the best way to start getting to know each other, mijo."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le digo que el color está muy llamativo.",
+        "en": "I tell him the color is very loud."
+       },
+       "r": {
+        "es": "Puede que no sea tu color, mijo, pero fíjate en lo bueno: se ve cuidada.",
+        "en": "It may not be your color, mijo, but notice the good: it looks well cared for."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy dile a tres personas algo bueno y concreto que notaste en ellas.",
+    "en": "Today, tell three people something good and specific that you noticed about them."
+   }
+  },
+  {
+   "id": "acercarse",
+   "icono": "👋",
+   "titulo": {
+    "es": "Acercarse e incluir",
+    "en": "Reaching out and including others"
+   },
+   "abuelo": {
+    "tema": "amistad",
+    "es": "Quien saluda primero abre la puerta para los dos.",
+    "en": "Whoever says hello first opens the door for both.",
+    "clave": [
+     {
+      "es": "saluda",
+      "en": "hello"
+     },
+     {
+      "es": "puerta",
+      "en": "door"
+     }
+    ],
+    "q": {
+     "ok": {
+      "es": "Dar el primer paso hace más fácil conocer a alguien.",
+      "en": "Taking the first step makes it easier to meet someone."
+     },
+     "mal": [
+      {
+       "es": "Hay que esperar a que los demás te hablen primero.",
+       "en": "You should wait for others to talk to you first."
+      },
+      {
+       "es": "Saludar solo sirve con quien ya conoces.",
+       "en": "Saying hello only works with people you already know."
+      }
+     ]
+    }
+   },
+   "granma": {
+    "es": "Mijo, cuando llegué a vivir a otra ciudad no conocía a nadie. Una vecina me tocó la puerta con un plato de frijoles y me dijo: «Bienvenida, aquí estamos». ¡Hasta hoy somos amigas! Si ves a alguien solo o nuevo, acércate: un saludo y una pregunta bastan.",
+    "en": "Mijo, when I moved to another city I did not know anyone. A neighbor knocked on my door with a plate of beans and said: \"Welcome, we are here for you.\" We are friends to this day! If you see someone alone or new, go over: a hello and a question are enough."
+   },
+   "pasos": [
+    {
+     "es": "Saluda con una sonrisa y di tu nombre.",
+     "en": "Say hello with a smile and say your name."
+    },
+    {
+     "es": "Haz una pregunta sencilla sobre la otra persona.",
+     "en": "Ask a simple question about the other person."
+    },
+    {
+     "es": "Invítala a unirse a lo que están haciendo.",
+     "en": "Invite them to join what you are doing."
+    }
+   ],
+   "frases": [
+    {
+     "es": "Hola, soy… ¿Cómo te llamas?",
+     "en": "Hi, I am… What is your name?"
+    },
+    {
+     "es": "¿Quieres jugar con nosotros?",
+     "en": "Do you want to play with us?"
+    },
+    {
+     "es": "¿Qué te gusta hacer?",
+     "en": "What do you like to do?"
+    }
+   ],
+   "casos": {
+    "familia": {
+     "situacion": {
+      "es": "En la fiesta familiar llega un primo que casi no conoce a nadie.",
+      "en": "At the family party, a cousin arrives who hardly knows anyone."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Me acerco, le digo mi nombre y lo invito a jugar lotería.",
+        "en": "I go over, tell him my name and invite him to play lotería."
+       },
+       "r": {
+        "es": "¡Eso, mijo! Con eso ya se siente en casa.",
+        "en": "That is it, mijo! With that he already feels at home."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me quedo con mis primos de siempre; ya se acomodará.",
+        "en": "I stay with my usual cousins; he will fit in eventually."
+       },
+       "r": {
+        "es": "Tal vez sí, mijo, pero un empujoncito tuyo lo hace sentir en familia.",
+        "en": "Maybe so, mijo, but a little push from you makes him feel like family."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le pido a otro primo que vaya él a hablarle.",
+        "en": "I ask another cousin to go talk to him instead."
+       },
+       "r": {
+        "es": "Puedes ir con tu primo, mijo, pero tú también puedes dar el primer paso.",
+        "en": "You can go with your cousin, mijo, but you can also take the first step."
+       }
+      }
+     ]
+    },
+    "amigos": {
+     "situacion": {
+      "es": "En el recreo ves a una niña nueva comiendo sola.",
+      "en": "At recess you see a new girl eating alone."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le pregunto si quiere sentarse con nosotros.",
+        "en": "I ask her if she wants to sit with us."
+       },
+       "r": {
+        "es": "¡Qué buen corazón, mijo! Una invitación así no se olvida.",
+        "en": "What a good heart, mijo! An invitation like that is never forgotten."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Pienso que seguro prefiere estar sola.",
+        "en": "I think she probably prefers to be alone."
+       },
+       "r": {
+        "es": "Puede ser, mijo, pero preguntar no cuesta nada. Si dice que no, la respetas.",
+        "en": "Maybe, mijo, but asking costs nothing. If she says no, you respect it."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le hablo, pero solo de mí todo el tiempo.",
+        "en": "I talk to her, but only about myself the whole time."
+       },
+       "r": {
+        "es": "Qué bueno que te acercaste, mijo. Ahora hazle preguntas a ella también.",
+        "en": "How good that you went over, mijo. Now ask her questions too."
+       }
+      }
+     ]
+    },
+    "trabajo": {
+     "situacion": {
+      "es": "Llega una persona nueva a tu trabajo o a tu salón.",
+      "en": "A new person arrives at your work or your classroom."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le enseño dónde está todo y la invito a comer con el grupo.",
+        "en": "I show her where everything is and invite her to eat with the group."
+       },
+       "r": {
+        "es": "¡Muy bien, mijo! Así su primer día es más fácil.",
+        "en": "Very good, mijo! That way her first day is easier."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Espero a que ella me hable primero.",
+        "en": "I wait for her to talk to me first."
+       },
+       "r": {
+        "es": "Ella también está esperando, mijo. Saluda tú primero.",
+        "en": "She is waiting too, mijo. Say hello first."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le cuento todos los chismes del lugar.",
+        "en": "I tell her all the gossip about the place."
+       },
+       "r": {
+        "es": "Querer platicar es bueno, mijo, pero los chismes no dan buena bienvenida. Mejor enséñale el lugar.",
+        "en": "Wanting to chat is good, mijo, but gossip is not a good welcome. Better show her around."
+       }
+      }
+     ]
+    },
+    "pareja": {
+     "situacion": {
+      "es": "Van a una reunión donde tu pareja no conoce a nadie.",
+      "en": "You go to a gathering where your partner does not know anyone."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Le presento a mis amigos y busco temas en los que pueda participar.",
+        "en": "I introduce them to my friends and look for topics they can join in on."
+       },
+       "r": {
+        "es": "Qué bonito, mijo. Así los dos disfrutan la reunión.",
+        "en": "How lovely, mijo. That way you both enjoy the gathering."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Me voy a platicar con mis amigos y me olvido de mi pareja un buen rato.",
+        "en": "I go chat with my friends and forget about my partner for a good while."
+       },
+       "r": {
+        "es": "Se entiende la emoción, mijo, pero no dejes a tu pareja solita. Inclúyela en la plática.",
+        "en": "The excitement makes sense, mijo, but do not leave your partner alone. Include them in the conversation."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Le pido que se presente solita con todos.",
+        "en": "I ask them to introduce themselves to everyone on their own."
+       },
+       "r": {
+        "es": "Es más fácil si tú le presentas a la gente, mijo. Dale una mano.",
+        "en": "It is easier if you introduce people to them, mijo. Give them a hand."
+       }
+      }
+     ]
+    },
+    "vecinos": {
+     "situacion": {
+      "es": "Se mudó una familia nueva a tu calle.",
+      "en": "A new family moved onto your street."
+     },
+     "opciones": [
+      {
+       "ok": true,
+       "t": {
+        "es": "Les llevo pan dulce y les digo mi nombre y en qué casa vivo.",
+        "en": "I take them some sweet bread and tell them my name and which house I live in."
+       },
+       "r": {
+        "es": "¡Eso, mijo! Como la vecina de los frijoles.",
+        "en": "That is it, mijo! Just like the neighbor with the beans."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Los observo desde la ventana unos días.",
+        "en": "I watch them from the window for a few days."
+       },
+       "r": {
+        "es": "Jaja, la curiosidad es normal, mijo. Pero salir a saludar es más bonito.",
+        "en": "Ha, curiosity is normal, mijo. But going out to say hello is lovelier."
+       }
+      },
+      {
+       "ok": false,
+       "t": {
+        "es": "Espero a la junta de vecinos para conocerlos.",
+        "en": "I wait for the neighborhood meeting to meet them."
+       },
+       "r": {
+        "es": "Puede tardar mucho, mijo. Un saludo hoy les ayuda a sentirse en casa.",
+        "en": "That could take a long time, mijo. A hello today helps them feel at home."
+       }
+      }
+     ]
+    }
+   },
+   "reto": {
+    "es": "Hoy saluda a alguien nuevo y hazle una pregunta.",
+    "en": "Today, say hello to someone new and ask them a question."
+   }
+  }
+ ]
+}

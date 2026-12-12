@@ -34,7 +34,7 @@ const fuente = (n) => JSON.parse(readFileSync(j('scripts', 'datos', `${n}.json`)
 const historia2 = fuente('historia2');
 const historia3 = fuente('historia3');
 const historia4 = fuente('historia4');
-for (const n of ['historia2', 'historia3', 'historia4', 'coloquial', 'reglas', 'platicas', 'loteria', 'convivencia', 'juegos-calle', 'rondas']) escribir(j('data', `${n}.json`), n === 'historia2' ? historia2 : n === 'historia3' ? historia3 : n === 'historia4' ? historia4 : fuente(n));
+for (const n of ['historia2', 'historia3', 'historia4', 'coloquial', 'reglas', 'platicas', 'loteria', 'convivencia', 'convivir', 'juegos-calle', 'rondas']) escribir(j('data', `${n}.json`), n === 'historia2' ? historia2 : n === 'historia3' ? historia3 : n === 'historia4' ? historia4 : fuente(n));
 // Lotería de Granma: si hay ilustración (assets/loteria/<id>.webp) la carta la usa; si no, se dibuja con CSS.
 { const l = fuente('loteria'); for (const c of l.cartas) if (existsSync(j('assets', 'loteria', `${c.id}.webp`))) c.img = `assets/loteria/${c.id}.webp`; escribir(j('data', 'loteria.json'), l); }
 escribir(j('data', 'recetas.json'), recetas);
@@ -166,7 +166,7 @@ escribir(j('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 
 // ---- 3) nucleo (cache de la app) + version por contenido
 const nucleo = [
-  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/escrituras.json', 'data/mapa-escrituras.json', 'data/loteria.json', 'data/convivencia.json', 'data/juegos-calle.json', 'data/rondas.json',
+  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/escrituras.json', 'data/mapa-escrituras.json', 'data/loteria.json', 'data/convivencia.json', 'data/convivir.json', 'data/juegos-calle.json', 'data/rondas.json',
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),

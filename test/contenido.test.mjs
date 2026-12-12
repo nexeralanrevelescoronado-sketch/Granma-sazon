@@ -316,7 +316,7 @@ test('glosario al toque: toda palabra del contenido tiene su significado, en los
   const anda = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(anda);
     for (const [k, v] of Object.entries(o)) { const l = k === 'en' || k === 'we' ? 'en' : k === 'es' || k === 'ws' ? 'es' : null;
       if (l) (Array.isArray(v) ? v : [v]).forEach((x) => (typeof x === 'string' ? suma(l, x) : anda(x))); else anda(v); } };
-  for (const f of ['historia', 'historia2', 'historia3', 'coloquial', 'reglas', 'platicas', 'consejos', 'cotorreo', 'recetas', 'loteria', 'biblia/ruta']) anda(JSON.parse(leer(`data/${f}.json`)));
+  for (const f of ['historia', 'historia2', 'historia3', 'coloquial', 'reglas', 'platicas', 'consejos', 'cotorreo', 'recetas', 'loteria', 'convivir', 'biblia/ruta']) anda(JSON.parse(leer(`data/${f}.json`)));
   for (const l of ['en', 'es']) assert.equal(faltan[l].size, 0, `faltan en scripts/datos/glosario/${l}.json: ${[...faltan[l]].join(', ')}`);
   for (const l of ['en', 'es']) for (const [w, s] of Object.entries(g[l])) assert.ok(s && s.length <= 60 && w === w.toLowerCase(), `glosa rara: ${w}`);
   globalThis.localStorage ||= { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; } };

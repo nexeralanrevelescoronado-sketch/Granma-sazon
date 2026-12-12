@@ -24,6 +24,7 @@ export function montar(main) {
     <a class="btn grande olla bloque mt" href="#/loteria">🎴 ${u('Lotería con Granma', 'Lotería with Granma')}</a>
     <a class="btn grande verde bloque mt" href="#/juntos">🤝 ${u('Jugar juntos', 'Play together')}</a>
     <a class="btn sec bloque mt" href="#/platica">💬 ${u('Granma quiere platicar contigo', 'Granma wants to chat with you')}</a>
+    <a class="btn sec bloque mt" href="#/convivir">💞 ${u('Convivir con cariño: llévate bonito con la gente', 'Getting along with love: get along well with people')}</a>
     ${tarjetaCamino('mt2')}
     <section class="tarjeta mt2" aria-labelledby="h-regiones"><h2 id="h-regiones">🗺️ ${u('Recetas por región', 'Recipes by region')}</h2><p class="muted">${u('Con su historia, por qué se llaman así y datos curiosos.', 'With their story, why they have that name, and fun facts.')}</p><div class="rejilla grupos" data-grupos></div></section>
     <section class="tarjeta mt2" aria-labelledby="h-misiones"><h2 id="h-misiones">${u('Misiones de hoy', 'Today\'s missions')}</h2><ul style="list-style:none;padding:0;margin:0">${misiones}</ul>

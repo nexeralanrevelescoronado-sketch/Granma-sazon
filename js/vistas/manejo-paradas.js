@@ -1,0 +1,264 @@
+// Manejar: paradas para comer y turistear (SPEC-manejo-paradas).
+//
+// Cómo se usa: en la plaza, el pueblo, la sierra, el desierto y el malecón hay puestos y miradores con su letrero flotante. Te orillas
+// junto a uno y casi paras (a menos de 9 m y a menos de 6 km/h): aparece «🌮 Bajarse a comer» o «🏞️ Bajarse a mirar». Se abre la hoja:
+// Granma comenta, el menú enseña cada platillo en los dos idiomas (y lleva a su receta), el mirador deja palabras para aprender, en
+// línea se ve quién está en la mesa contigo y se puede tomar la foto del recuerdo. Mientras la hoja está abierta el vehículo no avanza.
+//
+// No manda datos nuevos: la mesa sale de las posiciones que la sala ya comparte; la foto se arma en el teléfono y solo sale si tú la
+// guardas o la compartes; «ya lo probaste» se guarda con tu avance.
+// Movimiento: solo la hoja entra (opacidad y 8 px, 220 ms) y solo si se permite; los botones responden en 120 ms.
+import { u, Lt, Ln, estado, guardar } from '../state.js';
+import { recetas } from '../datos.js';
+import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA } from '../manejo/paradas.js';
+
+const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
+const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nombreDe = (t) => u(t.nombre.es, t.nombre.en);
+
+/** Quiénes están en la mesa (se prueba en Node): apodos de los autos cerca de la parada, sin mí, sin ocultos y sin pasajeras. */
+export function enLaMesa({ parada, autos, yo = null, ocultos = new Set(), viajes = [] }) {
+  if (!parada) return [];
+  const pas = new Set((viajes || []).map((q) => q.n));
+  return (autos || [])
+    .filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.z) && a.n !== yo && !ocultos.has(a.n) && !pas.has(a.n) && Math.hypot(a.x - parada.x, a.z - parada.z) <= MESA_M)
+    .map((a) => a.apodo).filter(Boolean);
+}
+
+/** Compone la postal: la foto del juego con marco crema y un pie con el lugar y la fecha. Devuelve un dataURL JPEG (o null). */
+async function postal(url, lugar) {
+  const img = new Image();
+  await new Promise((ok, mal) => { img.onload = ok; img.onerror = mal; img.src = url; });
+  const w0 = img.naturalWidth || 1, h0 = img.naturalHeight || 1, k = Math.min(1, 1280 / w0);
+  const w = Math.round(w0 * k), h = Math.round(h0 * k), m = Math.round(w * 0.035), pie = Math.round(w * 0.1);
+  const cv = document.createElement('canvas');
+  cv.width = w + 2 * m; cv.height = h + 2 * m + pie;
+  const g = cv.getContext('2d');
+  if (!g) return null;
+  g.fillStyle = '#FFF8EB'; g.fillRect(0, 0, cv.width, cv.height);
+  g.drawImage(img, m, m, w, h);
+  g.fillStyle = '#4A2E1B'; g.textBaseline = 'middle';
+  const f1 = Math.round(pie * 0.36), f2 = Math.round(pie * 0.24);
+  g.font = `800 ${f1}px system-ui, sans-serif`;
+  g.fillText(lugar, m, m + h + pie * 0.38, w);
+  const fecha = new Date().toLocaleDateString(u('es-MX', 'en-US'), { day: 'numeric', month: 'long', year: 'numeric' });
+  g.font = `600 ${f2}px system-ui, sans-serif`; g.fillStyle = '#7a5a40';
+  g.fillText(`Granma Sazón · ${fecha}`, m, m + h + pie * 0.78, w);
+  try { return cv.toDataURL('image/jpeg', 0.9); } catch { return null; }
+}
+
+/**
+ * @param {{ mj:HTMLElement, escena, paradas:Array, cliente?:()=>object|null, montado?:()=>boolean, alAbrir?(si:boolean):void }} op
+ * @returns {{ cuadro():void, abierta():boolean, destruir():void }}
+ */
+export function montarParadas({ mj, escena, paradas, cliente = () => null, montado = () => false, alAbrir = () => {} }) {
+  const caja = document.createElement('div');
+  caja.className = 'mj-paradas';
+  caja.innerHTML = `
+    <div class="mj-etiquetas mj-pa-etiquetas" aria-hidden="true"></div>
+    <button type="button" class="mj-btn mj-primario mj-pa-entrar" data-pa="entrar" hidden></button>
+    <div class="mj-pa-fondo" data-pa-fondo hidden></div>
+    <section class="mj-pa-hoja" data-pa-hoja role="dialog" aria-modal="true" aria-labelledby="mj-pa-t" hidden>
+      <header class="mj-pa-cabeza">
+        <h2 id="mj-pa-t" data-pa-t></h2>
+        <button type="button" class="mj-btn mj-icono" data-pa="cerrar" aria-label="${u('Volver al camino', 'Back to the road')}">✕</button>
+      </header>
+      <p class="mj-pa-granma" data-pa-granma></p>
+      <div data-pa-cuerpo></div>
+      <p class="mj-pa-mesa" data-pa-mesa hidden></p>
+      <div class="mj-pa-foto" data-pa-foto>
+        <button type="button" class="mj-btn mj-sec" data-pa="foto">📸 ${u('Foto del recuerdo', 'Souvenir photo')}</button>
+        <figure data-pa-postal hidden><img alt="" data-pa-img width="640" height="400"><figcaption class="solo-lector" data-pa-cap></figcaption></figure>
+        <div class="mj-av-botones" data-pa-guardar hidden>
+          <a class="mj-btn mj-primario" data-pa="guardar" download="granma-sazon-recuerdo.jpg" href="#">⬇️ ${u('Guardar foto', 'Save photo')}</a>
+          <button type="button" class="mj-btn mj-sec" data-pa="compartir" hidden>📤 ${u('Compartir', 'Share')}</button>
+        </div>
+      </div>
+      <p class="mj-pa-nota">${u('La foto se queda en tu teléfono; solo sale si tú la guardas o la compartes.', 'The photo stays on your phone; it only leaves if you save or share it.')}</p>
+    </section>`;
+  mj.appendChild(caja);
+  const $ = (s) => caja.querySelector(s);
+  const elEtq = $('.mj-pa-etiquetas'), btn = $('[data-pa="entrar"]'), fondo = $('[data-pa-fondo]'), hoja = $('[data-pa-hoja]');
+  const elT = $('[data-pa-t]'), elGranma = $('[data-pa-granma]'), elCuerpo = $('[data-pa-cuerpo]'), elMesa = $('[data-pa-mesa]');
+  const btnFoto = $('[data-pa="foto"]'), fig = $('[data-pa-postal]'), img = $('[data-pa-img]'), cap = $('[data-pa-cap]'), barraGuardar = $('[data-pa-guardar]');
+  const aGuardar = $('[data-pa="guardar"]'), btnCompartir = $('[data-pa="compartir"]');
+
+  const etiquetas = new Map();
+  let actual = null, abierta = null, volverA = null, tMesa = 0, fotoURL = null, catalogo = null;
+  const S = estado();
+  const probados = () => { const m = S.manejo || (S.manejo = {}); if (!Array.isArray(m.probados)) m.probados = []; return m.probados; };
+
+  // las recetas se cargan solo la primera vez que se abre un puesto (no pesan en el arranque del juego)
+  async function receta(id) {
+    if (!catalogo) { try { catalogo = await recetas(); } catch { catalogo = []; } }
+    return (catalogo || []).find((r) => r.id === id) || null;
+  }
+
+  function posicion() {
+    if (montado()) { const s = escena.siguiendo(); if (s && Number.isFinite(s.x)) return { x: s.x, z: s.z, v: Number(s.v) || 0 }; }
+    return escena.estado();
+  }
+
+  // ---- el botón para bajarse
+  function pintarBoton() {
+    const t = actual && tipoDe(actual.tipo);
+    const ver = !!t && !abierta;
+    const txt = t ? `${t.icono} ${t.clase === 'comida' ? u(`Bajarse a comer: ${nombreDe(t)}`, `Stop to eat: ${nombreDe(t)}`) : u(`Bajarse a mirar: ${nombreDe(t)}`, `Stop to look: ${nombreDe(t)}`)}` : '';
+    if (btn.hidden === ver) btn.hidden = !ver;
+    if (btn.textContent !== txt) btn.textContent = txt;
+  }
+
+  // ---- la hoja
+  async function abrir(p) {
+    const t = tipoDe(p.tipo);
+    if (!t) return;
+    abierta = p; volverA = document.activeElement;
+    fotoURL = null; fig.hidden = true; barraGuardar.hidden = true; btnFoto.hidden = false; btnFoto.removeAttribute('aria-busy'); btnFoto.textContent = `📸 ${u('Foto del recuerdo', 'Souvenir photo')}`;
+    elT.textContent = `${t.icono} ${nombreDe(t)}`;
+    elGranma.textContent = `👵 ${u(t.granma.es, t.granma.en)}`;
+    elCuerpo.innerHTML = t.clase === 'comida' ? `<p class="mj-tenue">${u('Cargando el menú…', 'Loading the menu…')}</p>` : cuerpoVista(t);
+    fondo.hidden = false; hoja.hidden = false; mj.dataset.parada = '1';
+    alAbrir(true);
+    pintarBoton(); pintarMesa();
+    $('[data-pa="cerrar"]').focus({ preventScroll: true });
+    if (t.clase === 'comida') {
+      const items = [];
+      for (const id of t.platillos) { const r = await receta(id); if (r) items.push(r); }
+      if (abierta !== p) return;
+      elCuerpo.innerHTML = cuerpoMenu(items);
+    }
+  }
+  function cerrar() {
+    if (!abierta) return;
+    abierta = null; fondo.hidden = true; hoja.hidden = true; delete mj.dataset.parada;
+    alAbrir(false);
+    pintarBoton();
+    const v = !btn.hidden ? btn : volverA && volverA.isConnected ? volverA : null;
+    if (v) v.focus({ preventScroll: true });
+  }
+  function cuerpoMenu(items) {
+    if (!items.length) return `<p>${u('Hoy no hay menú, mijo, pero el paisaje está bonito.', 'No menu today, mijo, but the view is lovely.')}</p>`;
+    const ya = new Set(probados());
+    return `<h3 class="mj-pa-sub">${u('Menú', 'Menu')}</h3><ul class="mj-pa-menu">${items.map((r) => {
+      const pal = (r.aprende || []).slice(0, 3).map((w) => `<span><b lang="${u('en', 'es')}">${esc(Lt(w))}</b> · <span lang="${u('es', 'en')}">${esc(Ln(w))}</span></span>`).join('');
+      const probe = ya.has(r.id);
+      return `<li>
+        <div class="mj-pa-plato">
+          <b lang="${u('en', 'es')}">${esc(Lt(r.nombre))}</b><span class="mj-tenue" lang="${u('es', 'en')}">${esc(Ln(r.nombre))}</span>
+          <span class="mj-pa-resumen" lang="${u('es', 'en')}">${esc(Ln(r.resumen))}</span>
+          ${pal ? `<span class="mj-pa-palabras">${pal}</span>` : ''}
+          <span class="mj-av-botones">
+            <button type="button" class="mj-btn ${probe ? 'mj-sec' : 'mj-primario'}" data-pa-pedir="${esc(r.id)}" aria-pressed="${probe}">${probe ? `✓ ${u('Ya lo probaste', 'You tried it')}` : `🍽️ ${u('Pedir', 'Order')}`}</button>
+            <a class="mj-btn mj-sec" href="#/receta/${encodeURIComponent(r.id)}">${u('Ver la receta', 'See the recipe')}</a>
+          </span>
+        </div></li>`;
+    }).join('')}</ul>`;
+  }
+  function cuerpoVista(t) {
+    return `<h3 class="mj-pa-sub">${u('Palabras para llevarte', 'Words to take with you')}</h3><ul class="mj-pa-vocab">${(t.palabras || []).map((w) => `<li><b lang="${u('en', 'es')}">${esc(Lt(w))}</b><span lang="${u('es', 'en')}">${esc(Ln(w))}</span></li>`).join('')}</ul>`;
+  }
+  function pedir(id, b) {
+    const lista = probados();
+    if (!lista.includes(id)) { lista.push(id); if (lista.length > 200) lista.splice(0, lista.length - 200); guardar(); }
+    b.className = 'mj-btn mj-sec'; b.setAttribute('aria-pressed', 'true');
+    b.textContent = `✓ ${u('¡Provecho!', 'Enjoy!')}`;
+  }
+
+  // ---- la mesa juntos (en línea): quién está cerca de la parada
+  function pintarMesa() {
+    const c = cliente();
+    if (!abierta || !c) { if (!elMesa.hidden) elMesa.hidden = true; return; }
+    const inf = c.info ? c.info() : {};
+    const ocultos = new Set((inf.jugadores || []).filter((j) => j.oculto).map((j) => j.n));
+    const nombres = enLaMesa({ parada: abierta, autos: c.autos, yo: inf.yo, ocultos, viajes: typeof c.viajes === 'function' ? c.viajes() : [] });
+    const t = tipoDe(abierta.tipo);
+    const txt = nombres.length
+      ? `🪑 ${t.clase === 'comida' ? u('En la mesa contigo:', 'At the table with you:') : u('Mirando contigo:', 'Enjoying the view with you:')} ${nombres.join(', ')}`
+      : `🪑 ${u('Por ahora estás tú. Si alguien llega, aquí lo vas a ver.', 'It’s just you for now. If someone arrives, you’ll see them here.')}`;
+    if (elMesa.textContent !== txt) elMesa.textContent = txt;
+    if (elMesa.hidden) elMesa.hidden = false;
+  }
+
+  // ---- la foto del recuerdo (solo en el teléfono)
+  function tomarFoto() {
+    if (!abierta || btnFoto.hasAttribute('aria-busy')) return;
+    const t = tipoDe(abierta.tipo), lugar = `${t.icono} ${nombreDe(t)}`;
+    btnFoto.setAttribute('aria-busy', 'true'); // la foto es solo del mundo 3D: los botones y la hoja no salen (sin `disabled`: el foco no se pierde)
+    escena.foto(async (url) => {
+      let fin = null;
+      try { fin = url ? await postal(url, lugar) : null; } catch { fin = null; }
+      btnFoto.removeAttribute('aria-busy');
+      if (!abierta) return;
+      if (!fin) { elGranma.textContent = `👵 ${u('Ay, mijo, la cámara no quiso. Inténtalo otra vez.', 'Oh, mijo, the camera didn’t cooperate. Try again.')}`; return; }
+      fotoURL = fin;
+      img.src = fin; img.alt = u(`Foto del recuerdo: ${nombreDe(t)}`, `Souvenir photo: ${nombreDe(t)}`); cap.textContent = img.alt;
+      aGuardar.href = fin;
+      fig.hidden = false; barraGuardar.hidden = false;
+      btnCompartir.hidden = !(navigator.share && navigator.canShare);
+      btnFoto.textContent = `📸 ${u('Otra foto', 'Another photo')}`;
+      fig.scrollIntoView({ block: 'nearest' });
+    });
+  }
+  async function compartir() {
+    if (!fotoURL || !navigator.share) return;
+    try {
+      const blob = await (await fetch(fotoURL)).blob();
+      const f = new File([blob], 'granma-sazon-recuerdo.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && !navigator.canShare({ files: [f] })) { btnCompartir.hidden = true; return; }
+      await navigator.share({ files: [f], title: 'Granma Sazón' });
+    } catch { /* la persona canceló o el teléfono no pudo: no pasa nada */ }
+  }
+
+  function alClic(ev) {
+    const b = ev.target.closest('button, a');
+    if (!b || !caja.contains(b)) return;
+    const pa = b.dataset.pa;
+    if (pa === 'entrar') { if (actual) abrir(actual); }
+    else if (pa === 'cerrar') cerrar();
+    else if (pa === 'foto') tomarFoto();
+    else if (pa === 'compartir') compartir();
+    else if (pa === 'guardar') { if (!fotoURL) ev.preventDefault(); }
+    else if (b.dataset.paPedir) pedir(b.dataset.paPedir, b);
+  }
+  const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
+  caja.addEventListener('click', alClic);
+  fondo.addEventListener('click', cerrar);
+  document.addEventListener('keydown', alTecla, true); // en el documento: al tomar la foto el foco puede salir de la hoja
+
+  // ---- cada cuadro: letreros flotantes, el botón y la mesa
+  function cuadro() {
+    const e = posicion();
+    if (!e || !Number.isFinite(e.x)) return;
+    const vistas = new Set();
+    for (const { p } of cercanas(paradas, e.x, e.z, RADIO_ETIQUETA)) {
+      const t = tipoDe(p.tipo);
+      if (!t) continue;
+      const q = escena.aPantalla(p.x, t.clase === 'comida' ? 4.2 : 3.2, p.z);
+      if (!q) continue;
+      vistas.add(p.id);
+      let el = etiquetas.get(p.id);
+      if (!el) { el = document.createElement('span'); el.className = 'mj-etq mj-pa-etq'; el.textContent = `${t.icono} ${nombreDe(t)}`; elEtq.appendChild(el); etiquetas.set(p.id, el); }
+      if (el.hidden) el.hidden = false;
+      el.style.transform = `translate3d(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
+    for (const [id, el] of etiquetas) if (!vistas.has(id) && !el.hidden) el.hidden = true;
+    const p = abierta ? actual : paradaParaBajar(paradas, e.x, e.z, e.v);
+    if (p !== actual) actual = p;
+    pintarBoton();
+    const T = Date.now();
+    if (abierta && T - tMesa > 1000) { tMesa = T; pintarMesa(); }
+  }
+
+  return {
+    cuadro,
+    abierta: () => !!abierta,
+    destruir() {
+      if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
+      caja.removeEventListener('click', alClic);
+      fondo.removeEventListener('click', cerrar);
+      document.removeEventListener('keydown', alTecla, true);
+      escena.foto(null);
+      caja.remove();
+    },
+  };
+}

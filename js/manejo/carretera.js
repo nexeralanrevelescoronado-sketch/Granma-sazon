@@ -20,6 +20,7 @@
 //    de la marcha.
 import { m4, clamp } from '../camino/mates.js';
 import { color, montana, unir, transformar } from '../camino/mallas.js';
+import { dibujarPuesto } from './paradas.js';
 
 export const PAISAJES = ['desierto', 'matorral', 'agave', 'bosque', 'valle', 'selva'];
 
@@ -800,6 +801,7 @@ export function crearCarretera(opciones = {}) {
 
   // ---------------------------------------------------------------------------------- estado de lo que se va construyendo
   const cajas = [];
+  const paradas = []; // dónde orillarse a comer o a mirar (SPEC-manejo-paradas): miradores, el puesto del parador y los del malecón
   const caja2 = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
   const senales = [];
   const rngD = crearRng(sem ^ 0x5bd1e995);
@@ -1484,6 +1486,7 @@ export function crearCarretera(opciones = {}) {
     // ------------------------------ miradores: barandal de madera, dos bancas, un catalejo y su letrero café
     const madera = H('#7a5634'), maderaO = H('#5e4128'), cafe = H('#6b3f22');
     for (const mi of miradores) {
+      { const q = lateral(mi.s, ORILLA + 4); paradas.push({ id: `mirador-${paradas.length + 1}`, tipo: 'mirador', x: q.x, z: q.z, rumbo: q.rumbo }); }
       const bord = ORILLA + MIRADOR_ANCHO - 0.4;
       for (let sP = mi.s0 - 10; sP <= mi.s1 + 10; sP += 2.5) {
         const q = lateral(sP, bord); D.caja(q.x - 0.07, 0, q.z - 0.07, q.x + 0.07, 1.1, q.z + 0.07, maderaO);
@@ -1540,6 +1543,11 @@ export function crearCarretera(opciones = {}) {
         for (const pa2 of [-0.9, 0.9]) cajaO(D, F, pa2 - 0.06, 0, b0 + sb * 1.0 - 0.06, pa2 + 0.06, 0.42, b0 + sb * 1.0 + 0.06, maderaO);
       }
       cajas.push(aabbDe(F, -1.2, b0 - 1.25, 1.2, b0 + 1.25));
+      { // el puestito de la fonda, junto a la palapa, con el frente hacia el camino
+        const q = lateral(pa.s + 8, ORILLA + 4.5), e = lateral(pa.s + 8, ORILLA + 2);
+        cajas.push(dibujarPuesto(D, { x: q.x, z: q.z, rumbo: q.rumbo + Math.PI / 2, tipo: 'parador' }));
+        paradas.push({ id: 'parador', tipo: 'parador', x: e.x, z: e.z, rumbo: q.rumbo + Math.PI / 2 });
+      }
       { // bote de basura
         const q = F.P(A + 1.6, 0, b0 - Bp);
         tubo(D, [q[0], 0, q[2]], [q[0], 0.9, q[2]], 0.3, 0.3, 8, H('#2f6f4e'), H('#2b2e33'));
@@ -1572,7 +1580,14 @@ export function crearCarretera(opciones = {}) {
     const y = 0.16, blanco = H('#f3efe6'), capa = H('#7fa3b5'), barro = H('#b5502f'), tierraJ = H('#6b4a2e'), negroF = H('#2b2e33');
     const madera = H('#8a6a48'), maderaO = H('#5e4128'), luz = H('#fff1c2'), A = ORILLA + PASEO; // A: el pretil
     const marcoEn = (sP, lado, fuera = 1) => { const p = puntoEn(sP), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], d = derecha(p.rumbo), ub = [d[0] * fuera, d[1] * fuera]; return crearMarco(p.x + d[0] * lado, p.z + d[1] * lado, ua, ub); };
-    const ocupado = (sP, mas) => enCruce(sP, mas) || Math.abs(sP - sMuelle) < 4 + mas;
+    const sPuesto = sMuelle + 16; // el puesto de mariscos, en el paseo, pasando el muelle
+    const ocupado = (sP, mas) => enCruce(sP, mas) || Math.abs(sP - sMuelle) < 4 + mas || Math.abs(sP - sPuesto) < 3 + mas;
+    {
+      const q = lateral(sPuesto, ORILLA + 4.1), e = lateral(sPuesto, ORILLA - 1.6), m = lateral(sMuelle, ORILLA - 1.6); // la gente camina a 8,3 y 9,1: pasa por enfrente
+      cajas.push(dibujarPuesto(D, { x: q.x, z: q.z, rumbo: q.rumbo + Math.PI / 2, tipo: 'mariscos', y0: y }));
+      paradas.push({ id: 'mariscos', tipo: 'mariscos', x: e.x, z: e.z, rumbo: q.rumbo + Math.PI / 2 });
+      paradas.push({ id: 'muelle', tipo: 'muelle', x: m.x, z: m.z, rumbo: m.rumbo + Math.PI / 2 });
+    }
 
     // ------------------------------ pretil: muro bajo y blanco entre el paseo y la playa (choca cada 2,5 m)
     cinta(D, A - 0.95, A - 0.35, y + 0.006, 0, largo, H('#bfae8c'));                     // la sombrita del pretil sobre el paseo
@@ -1743,7 +1758,7 @@ export function crearCarretera(opciones = {}) {
     malecon: malecon ? { cruces: cruces.slice(), muelle: sMuelle, paseo: [ORILLA, ORILLA + PASEO], agua: marD0, limite: LIM_MALECON } : null,
     trazo: (() => { const t = new Float32Array((m + 1) * 2); for (let i = 0; i <= m; i++) { t[2 * i] = X[i]; t[2 * i + 1] = Z[i]; } return t; })(),
     puntoEn, proyectar, superficie,
-    limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes,
+    limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes, paradas,
     cruces: [], lineasAlto: [], focos: [], zonas: [],
     mallas,
   };

@@ -351,7 +351,8 @@ export class Sala {
     const no = (e) => { ws.serializeAttachment(a); enviar(ws, { t: 'aventon-no', n: d.a, e }); };
     const otra = this.jugadores().find(({ a: o }) => o.n === d.a);
     if (!otra || d.a === a.n || a.con != null || otra.a.con != null || this.pasajerosDe(a.n).length) return no('no-se-puede');
-    if (a.nego && a.nego.n === d.a && ahora < a.nego.hasta) return no('espera');
+    const nego = a.nego && typeof a.nego === 'object' && !('n' in a.nego) ? a.nego : {};   // «ahora no» por persona: { [número]: hasta }
+    if (ahora < (nego[d.a] || 0)) return no('espera');
     if (this.asientoLibre(d.a, veh(otra.a.veh)) < 0) return no('lleno');
     a.pide = { a: d.a, hasta: ahora + AVENTON_ESPERA_MS };
     ws.serializeAttachment(a);
@@ -364,7 +365,13 @@ export class Sala {
     const q = this.jugadores().find(({ a: o }) => o.n === d.n);
     if (!q || !q.a.pide || q.a.pide.a !== a.n || ahora > q.a.pide.hasta) return;   // ya no vale (se venció o pidió a otra persona)
     q.a.pide = null;
-    if (!d.si) { q.a.nego = { n: a.n, hasta: ahora + AVENTON_NO_MS }; q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n }); }
+    if (!d.si) {
+      // se recuerda por persona (como mucho una por cada quien de la sala): que otra diga que no no borra este «ahora no»
+      const nego = q.a.nego && typeof q.a.nego === 'object' && !('n' in q.a.nego) ? q.a.nego : {}, limpio = {};
+      for (const [n, h] of Object.entries(nego)) if (h > ahora) limpio[n] = h;
+      limpio[a.n] = ahora + AVENTON_NO_MS; q.a.nego = limpio;
+      q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n });
+    }
     const k = a.con == null && q.a.con == null && !this.pasajerosDe(q.a.n).length ? this.asientoLibre(a.n, veh(a.veh)) : -1;
     if (k < 0) { q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n, e: 'lleno' }); }
     q.a.con = a.n; q.a.k = k; q.w.serializeAttachment(q.a);
@@ -396,6 +403,14 @@ export class Sala {
       // aventón: si iba de pasajera, se baja; si manejaba, se bajan quienes iban con ella
       if (a.con != null) this.difundir({ t: 'baja', n: a.n, con: a.con }, ws);
       for (const p of this.pasajerosDe(a.n)) this.dejar(p);
+      // los números se reúsan: lo que apuntaba a quien se va (solicitudes y «ahora no») se olvida, para que quien llegue con su número
+      // no pueda contestar una solicitud que no era para ella
+      for (const o of quedan) {
+        const b = adjunto(o); let cambio = false;
+        if (b.pide && b.pide.a === a.n) { b.pide = null; cambio = true; }
+        if (b.nego && typeof b.nego === 'object' && a.n in b.nego) { delete b.nego[a.n]; cambio = true; }
+        if (cambio) o.serializeAttachment(b);
+      }
       this.difundir({ t: 'sale', n: a.n }, ws);
       if (despues !== antes) this.difundir({ t: 'anfitrion', n: despues }, ws);
       const cfg = await this.leerCfg();

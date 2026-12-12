@@ -60,6 +60,8 @@ const ORIGEN_INICIAL = 'guadalajara';
 // nivel de los rivales: «tranquilo» para quien va empezando, «rápido» para quien ya le sabe
 const NIVELES = { tranquilo: 0.35, normal: 0.6, rapido: 0.85 };
 const NOMBRE_NIVEL = { tranquilo: () => u('Tranquilo', 'Easy'), normal: () => u('Normal', 'Normal'), rapido: () => u('Rápido', 'Fast') };
+const FLOTA_AGUA = ['lancha', 'motoagua'];
+const vehDeAgua = (v) => (FLOTA_AGUA.includes(v) ? v : 'lancha');
 const rutaCarrera = (id, veh, niv) => `#/manejar/carrera/${encodeURIComponent(id)}/${veh}/${niv}`;
 /** 95,34 s → «1:35,3» (circuito) o «9,84 s» (arrancón, con centésimas). */
 function fmtTiempo(seg, arrancon) {
@@ -102,7 +104,7 @@ export async function montar(main, { args = [] } = {}) {
     if (datos) {
       const puente = crearPuente(base);
       if (clase === 'pista') {
-        const veh = pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+        const veh = datos.agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
         carrera = { id: x1, veh, niv: 'normal', datos, info: PISTAS.find((p) => p.id === x1), arrancon: datos.clase === 'arrancon', arbitro: crearCarrera(datos, { rivales: puente.amigos, salida: () => sala && sala.salida }) };
         arb = carrera.arbitro;
       }
@@ -118,12 +120,15 @@ export async function montar(main, { args = [] } = {}) {
     }
   } else if (modoRuta === 'carrera' && PISTAS.some((p) => p.id === a1)) {
     // carrera: el vehículo y el nivel van en la ruta (los rivales son del mismo tipo; cambiar cualquiera arma otra carrera)
-    const veh = a2 === 'moto' || a2 === 'deportivo' ? a2 : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+    // en la regata van lanchas y motos acuáticas; en las demás, carros y motos
+    const enAgua = !!(PISTAS.find((p) => p.id === a1) || {}).agua;
+    const veh = enAgua ? vehDeAgua(a2 === 'lancha' || a2 === 'motoagua' ? a2 : pref.vehiculoMar) : a2 === 'moto' || a2 === 'deportivo' ? a2 : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
     const niv = NIVELES[args[3]] ? args[3] : NIVELES[pref.nivel] ? pref.nivel : 'normal';
     const datos = crearPista(a1, { semilla: 7 });
     const rivales = crearRivales(datos, { tipo: veh, semilla: 11, nivel: NIVELES[niv] });
     carrera = { id: a1, veh, niv, datos, info: PISTAS.find((p) => p.id === a1), arrancon: datos.clase === 'arrancon', arbitro: crearCarrera(datos, { rivales }) };
-    pref.vehiculo = veh; pref.nivel = niv;
+    if (enAgua) pref.vehiculoMar = veh; else pref.vehiculo = veh;
+    pref.nivel = niv;
     mundo = { datos, arbitro: carrera.arbitro, trafico: rivales };
   } else if (modoRuta === 'ciudad' && lugar(a1)) {
     paseo = lugar(a1);
@@ -146,7 +151,8 @@ export async function montar(main, { args = [] } = {}) {
       vivo = { lugar: lugarVivo, puente, cliente: null, pidiendo: false };
     }
   }
-  const FLOTA = mar ? ['lancha', 'motoagua'] : ['deportivo', 'moto'];
+  const agua = !!(mar || (carrera && carrera.datos.agua)); // en el mar y en la regata se navega (lancha o moto acuática)
+  const FLOTA = agua ? FLOTA_AGUA : ['deportivo', 'moto'];
   const modoDelMundo = mar ? 'mar' : viaje ? 'carretera' : carrera ? 'carreras' : 'ciudad';
   if (!RE_APODO_AUTO.test(pref.apodoVivo || '')) pref.apodoVivo = apodoAuto(); // solo en el teléfono, hasta que se entra a una sala abierta
   const origenElegido = () => (viaje ? viaje.o : lugar(pref.ultimo) || lugar(ORIGEN_INICIAL) || lugares[0] || null);
@@ -155,7 +161,7 @@ export async function montar(main, { args = [] } = {}) {
   mj.className = 'mj';
   mj.innerHTML = `
     <h1 class="solo-lector">${u('Manejar por México', 'Drive through Mexico')}</h1>
-    <div class="mj-escena" aria-label="${mar ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
+    <div class="mj-escena" aria-label="${agua ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
     <div class="mj-arriba">
       <a class="mj-btn mj-icono" href="#/camino" aria-label="${u('Salir al Camino', 'Back to the Road')}">✕</a>
       <div class="mj-tablero" role="group" aria-label="${u('Tablero', 'Dashboard')}">
@@ -186,11 +192,11 @@ export async function montar(main, { args = [] } = {}) {
     <p class="mj-letrero" aria-live="polite" data-letrero hidden></p>
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
     <div class="mj-pedales" data-pedales>
-      <button type="button" class="mj-pedal mj-mano" data-pedal="mano" aria-label="${u('Freno de mano', 'Handbrake')}" ${mar ? 'hidden' : ''}>🅿️</button>
-      <button type="button" class="mj-pedal mj-freno" data-pedal="freno" aria-label="${mar ? u('Reversa', 'Reverse') : u('Frenar o reversa', 'Brake or reverse')}">${mar ? u('Reversa', 'Reverse') : u('Freno', 'Brake')}</button>
+      <button type="button" class="mj-pedal mj-mano" data-pedal="mano" aria-label="${u('Freno de mano', 'Handbrake')}" ${agua ? 'hidden' : ''}>🅿️</button>
+      <button type="button" class="mj-pedal mj-freno" data-pedal="freno" aria-label="${agua ? u('Reversa', 'Reverse') : u('Frenar o reversa', 'Brake or reverse')}">${agua ? u('Reversa', 'Reverse') : u('Freno', 'Brake')}</button>
       <button type="button" class="mj-pedal mj-acel" data-pedal="acel" aria-label="${u('Acelerar', 'Accelerate')}">${u('Acelerar', 'Gas')}</button>
     </div>
-    <p class="mj-teclas" aria-hidden="true">${mar ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}</p>
+    <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
       <h2 id="mj-ini-t">${sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
       ${!paseo && !sala ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
@@ -219,7 +225,7 @@ export async function montar(main, { args = [] } = {}) {
       </div>
       <div data-panel="carreras" ${carrera && !sala ? '' : 'hidden'}>
         ${carrera ? `<p>${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>` : ''}
-        <p class="mj-nota mj-cerrada">${u('Las carreras, solo en pista cerrada. En la calle y en la carretera se maneja con calma.', 'Racing only on a closed track. On streets and highways we drive calmly.')}</p>
+        <p class="mj-nota mj-cerrada">${agua ? u('Las carreras en el mar, solo en el canal de boyas y lejos de la playa. Cerca de la gente se va despacito.', 'Sea races only in the buoy channel, far from the beach. Near people we go slowly.') : u('Las carreras, solo en pista cerrada. En la calle y en la carretera se maneja con calma.', 'Racing only on a closed track. On streets and highways we drive calmly.')}</p>
         <div class="mj-niveles" role="radiogroup" aria-label="${u('Qué tan rápido van los rivales', 'How fast the rivals go')}">
           ${Object.keys(NIVELES).map((k) => `<button type="button" class="mj-opcion" role="radio" data-nivel="${k}" aria-checked="${(carrera ? carrera.niv : pref.nivel || 'normal') === k}">${NOMBRE_NIVEL[k]()}</button>`).join('')}
         </div>
@@ -228,6 +234,7 @@ export async function montar(main, { args = [] } = {}) {
       <div data-panel="mar" ${mar && !sala ? '' : 'hidden'}>
         <p>${u('Navega por la bahía en lancha o en moto acuática. Ve despacito cerca de la playa: ahí nadan y juegan las personas. Si chocas con algo, solo rebotas.', 'Sail around the bay on a motorboat or a water bike. Go slowly near the beach: people swim and play there. If you bump into something, you just bounce.')}</p>
         <p class="mj-nota">${u('Reto de las boyas: pasa entre las dos boyas frente al muelle y sigue las demás, contra el reloj. ', 'Buoy challenge: go between the two buoys in front of the pier and follow the rest, against the clock. ')}<span data-reto-record></span></p>
+        <a class="mj-btn mj-sec" href="${rutaCarrera('regata', vehDeAgua(pref.vehiculoMar), NIVELES[pref.nivel] ? pref.nivel : 'normal')}">🏁 ${u('Carrera: Regata de la Bahía', 'Race: Bay Regatta')}</a>
         <p class="mj-nota">${u('El mar, las islas y el muelle son un dibujo: no son un lugar real.', 'The sea, the islands and the pier are a drawing, not a real place.')}</p>
       </div>
       <div data-panel="ciudad" ${viaje || carrera || sala || mar ? 'hidden' : ''}>
@@ -301,7 +308,7 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => horizontal.destruir());
 
   const $ = (s) => mj.querySelector(s);
-  let tipo = mar ? (FLOTA.includes(pref.vehiculoMar) ? pref.vehiculoMar : 'lancha') : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+  let tipo = carrera && !sala ? carrera.veh : agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
   const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), mundo, semilla: 7, alCuadro: pintar, alEventos: avisar });
   if (!escena) {
     limpiar();
@@ -474,12 +481,16 @@ export async function montar(main, { args = [] } = {}) {
   }
   function ponerVehiculo(t) {
     // en carrera los rivales son del mismo tipo: cambiar de vehículo arma otra carrera
-    if (carrera && !sala && t !== carrera.veh) { pref.vehiculo = t; guardar(); location.hash = rutaCarrera(carrera.id, t, carrera.niv); return; }
+    if (carrera && !sala && t !== carrera.veh) {
+      if (!FLOTA.includes(t)) return;
+      if (agua) pref.vehiculoMar = t; else pref.vehiculo = t;
+      guardar(); location.hash = rutaCarrera(carrera.id, t, carrera.niv); return;
+    }
     if (!FLOTA.includes(t)) return;
     tipo = escena.cambiarVehiculo(t);
     elVeh.textContent = ICONO[otroDe(tipo)]; // el botón muestra al que se cambia
     mj.querySelectorAll('[data-elige]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.elige === tipo)));
-    if (mar) pref.vehiculoMar = tipo; else pref.vehiculo = tipo;
+    if (agua) pref.vehiculoMar = tipo; else pref.vehiculo = tipo;
     guardar();
     const cl = (sala && sala.cliente) || (vivo && vivo.cliente);
     if (cl) cl.cambiarVeh(tipo);
@@ -534,12 +545,16 @@ export async function montar(main, { args = [] } = {}) {
   }
   // ---------------------------------------------------------------- elegir pista y nivel de los rivales
   let nivelElegido = carrera ? carrera.niv : NIVELES[pref.nivel] ? pref.nivel : 'normal';
+  /** El vehículo con que se corre cada pista: el de ahora si sirve ahí; si no, el último que se usó en el agua o en tierra. */
+  function vehPara(p) {
+    if (p.agua) return FLOTA_AGUA.includes(tipo) ? tipo : vehDeAgua(pref.vehiculoMar);
+    return tipo === 'moto' || tipo === 'deportivo' ? tipo : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
+  }
   function pintarPistas() {
     const rec = pref.records && typeof pref.records === 'object' ? pref.records : {};
-    const veh = carrera ? carrera.veh : tipo;
     $('[data-pistas]').innerHTML = PISTAS.map((p) => {
-      const r = rec[`${p.id}:${veh}`], actual = carrera && carrera.id === p.id;
-      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : u('Circuito', 'Circuit')}</span></button>`;
+      const veh = vehPara(p), r = rec[`${p.id}:${veh}`], actual = carrera && carrera.id === p.id;
+      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : p.agua ? u('Regata', 'Regatta') : u('Circuito', 'Circuit')}</span></button>`;
     }).join('');
   }
   function ponerNivel(k) {
@@ -550,7 +565,8 @@ export async function montar(main, { args = [] } = {}) {
   }
   function irPista(id) {
     if (carrera && carrera.id === id) { empezar(); return; }
-    location.hash = rutaCarrera(id, tipo, nivelElegido);
+    const p = PISTAS.find((q) => q.id === id);
+    if (p) location.hash = rutaCarrera(id, vehPara(p), nivelElegido);
   }
   function ponerOrigen(id) {
     if (!selOrigen) return;

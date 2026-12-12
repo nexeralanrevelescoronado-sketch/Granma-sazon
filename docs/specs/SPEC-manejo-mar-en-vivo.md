@@ -188,3 +188,23 @@ Pedido del dueño: «que el carro se mueva moviendo el celular» y que el juego 
 más casos en `test/manejo-salas.test.mjs` y `test/manejo-en-linea.test.mjs`; `scripts/qa-manejo-mar.mjs` inclina un teléfono simulado y
 manda una frase entre dos navegadores. **Falta en teléfonos de verdad:** que el giro vaya hacia el lado correcto en iPhone y Android, con
 el teléfono hacia la izquierda y hacia la derecha.
+
+## 9. Parte G: carreras en lancha — la Regata de la Bahía (dic 2026)
+
+Pedido del dueño: «carreras en lancha». Se reúsa todo lo que ya existe: el mar (`crearMar`), el contrato de pista
+(`SPEC-manejo-carreras` §2), los rivales con su física real y el árbitro de carreras. No hay servidor nuevo ni datos nuevos de las personas.
+
+- **Pista `regata`** en `js/manejo/pista.js` (`PISTAS`, con `agua: true`): circuito cerrado de ≈ 1,6 km y 24 m de ancho al norte de la
+  bahía (z −260…−600), todo en agua honda y lejos de islas, rocas, muelle y de la playa. Dos vueltas contra tres rivales.
+- `crearPista('regata')` devuelve el mismo contrato con `tipo: 'mar'` (horizonte abierto y agua en la escena), `agua: true`, y
+  `superficie`, `ola`, `limites` y mallas `suelo`/`mar` del mar. El trazo no se mueve al origen (`crearGeoCircuito(..., true)`).
+- Se marca con **dos filas de boyas** (cada 12 m, naranja y blanco), una boya grande amarilla por fuera de cada vuelta y una flecha
+  40 m antes. Salida y meta en un **pórtico que flota** sobre dos pontones, con el árbol de luces y una fila de boyitas a cuadros.
+  Las boyas no chocan; fuera del canal se puede navegar (solo se pierde tiempo); los pontones y las boyas grandes sí rebotan.
+- La parrilla va cada 12 m y a ±4,5 m: las lanchas son largas.
+- **Vista:** en la regata se navega (`agua`): solo lancha o moto acuática, sin freno de mano, «Reversa» en el pedal. La ruta es
+  `#/manejar/carrera/regata/{lancha|motoagua}/{nivel}`; los rivales van en el mismo vehículo. Se llega desde «Carreras» o con el botón
+  «🏁 Carrera: Regata de la Bahía» del panel del mar. Con amigos, la sala `pista:regata` admite hasta 4 y se navega igual.
+- **Sin palabras feas ni apuestas:** es una carrera de juego, con puntos y récord solo en el teléfono.
+- Pruebas: `test/manejo-regata.test.mjs` (todo el canal es agua, nada a menos de 10 m, rivales en lancha y moto acuática terminan
+  sin salirse, el árbitro da un solo final) y la sección 5 de `scripts/qa-manejo-carreras.mjs` (navegador real, 390 y 1280).

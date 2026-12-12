@@ -47,7 +47,7 @@ for (const ancho of [390, 1280]) {
   ok(await pg.locator('[data-modo="carreras"]').isVisible(), 'la tarjeta ofrece «Carreras»');
   await pg.click('[data-modo="carreras"]');
   const nPistas = await pg.locator('[data-pistaid]').count();
-  ok(nPistas === 5, `muestra las 5 pistas (${nPistas})`);
+  ok(nPistas === 6, `muestra las 6 pistas, con la regata (${nPistas})`);
   ok(/pista cerrada|closed track/i.test(await pg.textContent('[data-panel="carreras"]')), 'dice que las carreras son solo en pista cerrada');
   ok(await pg.locator('[data-accion="empezar"]').isHidden(), 'sin pista elegida no se puede «Empezar»');
   await pg.click('[data-nivel="tranquilo"]');
@@ -149,6 +149,39 @@ for (const ancho of [390, 1280]) {
   const tRev = await esperarTexto('[data-aviso]', /revés|wrong way/i, 6000);
   await soltarPiloto();
   ok(/revés|wrong way/i.test(tRev), `al ir al revés avisa («${tRev}»)`);
+
+  // 5) regata en el mar: se llega desde el mar, van lanchas, sin freno de mano, con boyas, vueltas y rivales que navegan
+  await pg.evaluate(() => { location.hash = '#/manejar/mar'; });
+  await pg.waitForFunction(() => document.querySelector('.mj')?.__manejo?.mundo?.tipo === 'mar' && !document.querySelector('.mj').__manejo.mundo.id, null, { timeout: 60000 });
+  const enlace = pg.locator('[data-panel="mar"] a[href*="carrera/regata"]');
+  ok((await enlace.count()) === 1, 'el panel del mar ofrece la regata');
+  await enlace.click();
+  await pg.waitForFunction(() => document.querySelector('.mj')?.__manejo?.mundo?.id === 'regata', null, { timeout: 60000 });
+  await pg.waitForTimeout(500);
+  const rivR = await api((m) => m.trafico.autos.map((a) => a.tipo));
+  ok(rivR.length === 3 && rivR.every((t) => t === 'lancha' || t === 'motoagua'), `3 rivales en el agua (${rivR.join(', ')})`);
+  const flota = await pg.$$eval('[data-elige]', (xs) => xs.map((x) => x.dataset.elige));
+  ok(flota.join() === 'lancha,motoagua', `se elige lancha o moto acuática (${flota.join(', ')})`);
+  ok(await pg.locator('[data-pedal="mano"]').isHidden(), 'en el agua no hay freno de mano');
+  await pg.screenshot({ path: join(CAPT, `carreras-regata-tarjeta-${ancho}.png`) });
+  await pg.click('[data-accion="empezar"]');
+  await pg.waitForTimeout(1200);
+  await pg.screenshot({ path: join(CAPT, `carreras-regata-salida-${ancho}.png`) });
+  await esperar(async () => (await carrera()).fase === 'corriendo', 6000);
+  await piloto(0, 20);
+  await pg.waitForTimeout(6000);
+  const cR = await carrera();
+  ok(cR.total === 4 && /Vuelta 1\/2|Lap 1\/2/.test(await pg.textContent('[data-vuelta]')), `regata: lugar ${cR.posicion} de ${cR.total}, «${await pg.textContent('[data-vuelta]')}»`);
+  const yoR = await api((m) => { const e = m.estado(); return { sup: m.mundo.superficie(e.x, e.z), v: e.v, tipo: m.tipo ? m.tipo() : e.tipo }; });
+  ok(yoR.sup === 'agua' && yoR.v > 5, `navegas por el agua (${yoR.sup}, ${(yoR.v * 3.6).toFixed(0)} km/h)`);
+  const vRivR = await api((m) => Math.max(...m.trafico.autos.map((a) => a.v)));
+  ok(vRivR > 8, `las lanchas rivales navegan (${(vRivR * 3.6).toFixed(0)} km/h)`);
+  await pg.screenshot({ path: join(CAPT, `carreras-regata-${ancho}.png`) });
+  await soltarPiloto();
+  // cambiar a moto acuática arma otra regata con motos acuáticas
+  await pg.evaluate(() => { location.hash = '#/manejar/carrera/regata/motoagua/tranquilo'; });
+  await pg.waitForFunction(() => /motoagua/.test(location.hash) && document.querySelector('.mj')?.__manejo?.trafico?.autos?.[0]?.tipo === 'motoagua', null, { timeout: 60000 });
+  ok(true, 'con moto acuática los rivales también van en moto acuática');
 
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal');
   await pg.click('a[href="#/camino"]');

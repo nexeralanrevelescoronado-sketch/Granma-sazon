@@ -29,7 +29,7 @@ import { crearArbitroMar } from '../manejo/reglas-mar.js';
 import { crearHorizontal } from '../manejo/horizontal.js';
 import { crearInclinar } from '../manejo/inclinar.js';
 import { PISTAS, crearPista } from '../manejo/pista.js';
-import { MUNDOS, MUNDOS_EXTRA, esMundoExtra } from '../manejo/mundos.js';
+import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js';
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera } from '../manejo/carrera.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO } from './manejo-amigos.js';
@@ -65,6 +65,16 @@ const FLOTA_AGUA = ['lancha', 'motoagua'];
 /** Arma un lugar de MUNDOS que no es la ciudad (SPEC-manejo-lugares). */
 const crearLugar = (id) => crearCiudad({ semilla: 7, estilo: id });
 const rutaMundo = (id) => (id === 'ciudad' ? '#/manejar' : `#/manejar/mundo/${encodeURIComponent(id)}`);
+const SIERRA_DE = { id: 'sierra', nombre: { es: 'La sierra', en: 'The sierra' } }, SIERRA_A = { id: 'pueblo', nombre: { es: 'Pueblo mágico', en: 'Magic town' } };
+/** Arma un lugar del catálogo: sus datos, su árbitro, su tránsito y, si es una carretera (la de montaña), el recorrido con su llegada. */
+function armarLugar(id) {
+  if ((mundoDe(id) || {}).clase === 'carretera') {
+    const datos = crearCarretera({ estilo: 'montana', semilla: 7, origen: SIERRA_DE, destino: SIERRA_A });
+    return { datos, arbitro: crearArbitroCarretera(datos), trafico: crearTrafico(datos, { semilla: 7 }), ruta: { o: datos.origen, d: datos.destino, km: datos.km, pasear: rutaMundo('pueblo') } };
+  }
+  const datos = crearLugar(id);
+  return { datos, arbitro: crearArbitro(datos), trafico: null, ruta: null };
+}
 const vehDeAgua = (v) => (FLOTA_AGUA.includes(v) ? v : 'lancha');
 const rutaCarrera = (id, veh, niv) => `#/manejar/carrera/${encodeURIComponent(id)}/${veh}/${niv}`;
 /** 95,34 s → «1:35,3» (circuito) o «9,84 s» (arrancón, con centésimas). */
@@ -94,7 +104,7 @@ export async function montar(main, { args = [] } = {}) {
   let lugares = [];
   try { lugares = lugaresManejo(await cargarCamino()); } catch { lugares = []; } // sin los lugares solo queda la ciudad de prueba
   const lugar = (id) => lugares.find((l) => l.id === id) || null;
-  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null, lugarMundo = null;
+  let viaje = null, paseo = null, mundo = null, carrera = null, sala = null, mar = null, vivo = null, lugarMundo = null, ruta = null;
   if (modoRuta === 'sala' && normCodigo(a1) && lugarDeArgs(args.slice(2))) {
     // con amigos: el mundo sale del lugar de la sala; los amigos entran por el «puente» (fantasmas: no chocan)
     const codigo = normCodigo(a1), lugarSala = lugarDeArgs(args.slice(2)), [clase, x1, x2] = lugarSala.split(':');
@@ -104,7 +114,7 @@ export async function montar(main, { args = [] } = {}) {
       if (plan) { datos = crearCarretera(plan); viaje = { o, d, plan, datos }; base = crearTrafico(datos, { semilla: plan.semilla }); arb = crearArbitroCarretera(datos); }
     } else if (clase === 'pista') datos = crearPista(x1, { semilla: 7 });
     else if (clase === 'mar') { datos = crearMar({ semilla: 7 }); arb = crearArbitroMar(datos); mar = { datos }; }
-    else if (esMundoExtra(clase)) { datos = crearLugar(clase); arb = crearArbitro(datos); lugarMundo = clase; }
+    else if (esMundoExtra(clase)) { const l = armarLugar(clase); datos = l.datos; arb = l.arbitro; base = l.trafico; ruta = l.ruta; lugarMundo = clase; }
     else { datos = crearCiudad({ semilla: 7 }); arb = crearArbitro(datos); }
     if (datos) {
       const puente = crearPuente(base);
@@ -141,8 +151,10 @@ export async function montar(main, { args = [] } = {}) {
     mundo = { datos, arbitro: crearArbitro(datos) };
   } else if (modoRuta === 'mundo' && esMundoExtra(a1)) {
     lugarMundo = a1;
-    const datos = crearLugar(a1);
-    mundo = { datos, arbitro: crearArbitro(datos) };
+    const l = armarLugar(a1);
+    ruta = l.ruta;
+    mundo = { datos: l.datos, arbitro: l.arbitro };
+    if (l.trafico) mundo.trafico = l.trafico;
   } else if (modoRuta === 'mar') {
     const datos = crearMar({ semilla: 7 });
     mar = { datos };
@@ -150,7 +162,7 @@ export async function montar(main, { args = [] } = {}) {
   }
   if (!mundo) { const datos = crearCiudad({ semilla: 7 }); mundo = { datos, arbitro: crearArbitro(datos) }; } // la ciudad de prueba
   // en la ciudad caminan personas por las banquetas (cada teléfono tiene las suyas: son de adorno y no se comparten)
-  if (!viaje && !carrera && !mar) mundo.peatones = crearPeatones(mundo.datos, { semilla: paseo ? semillaCiudad(paseo.id) : 7 });
+  if (!viaje && !carrera && !mar && !ruta) mundo.peatones = crearPeatones(mundo.datos, { semilla: paseo ? semillaCiudad(paseo.id) : 7 });
   // en vivo abierto: en ciudad, paseo, carretera y mar entra quien ande por ahí (por el «puente», como los amigos: no chocan)
   if (!sala && !carrera) {
     const lugarVivo = mar ? 'mar' : lugarMundo || (viaje ? `viaje:${viaje.o.id}:${viaje.d.id}` : paseo ? `paseo:${paseo.id}` : 'ciudad');
@@ -170,7 +182,7 @@ export async function montar(main, { args = [] } = {}) {
   mj.className = 'mj';
   mj.innerHTML = `
     <h1 class="solo-lector">${u('Manejar por México', 'Drive through Mexico')}</h1>
-    <div class="mj-escena" aria-label="${agua ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
+    <div class="mj-escena" aria-label="${agua ? u('El mar en 3D. Desliza el dedo en la mitad izquierda para girar.', 'The sea in 3D. Slide your finger on the left half to steer.') : ruta ? u('Carretera de montaña en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D mountain road. Slide your finger on the left half to steer.') : u('Ciudad en 3D. Desliza el dedo en la mitad izquierda para girar.', '3D town. Slide your finger on the left half to steer.')}"></div>
     <div class="mj-arriba">
       <a class="mj-btn mj-icono" href="#/camino" aria-label="${u('Salir al Camino', 'Back to the Road')}">✕</a>
       <div class="mj-tablero" role="group" aria-label="${u('Tablero', 'Dashboard')}">
@@ -185,8 +197,8 @@ export async function montar(main, { args = [] } = {}) {
         <button type="button" class="mj-btn mj-icono" data-accion="reiniciar" aria-label="${u('Volver a la salida', 'Back to start')}">↺</button>
       </div>
     </div>
-    ${viaje ? `<div class="mj-viaje" data-viaje>
-      <p class="mj-ruta"><span>${esc(nom(viaje.o))}</span> <span aria-hidden="true">→</span> <b>${esc(nom(viaje.d))}</b> <span class="mj-falta" data-falta>${kmTxt(viaje.plan.km)}</span></p>
+    ${viaje || ruta ? `<div class="mj-viaje" data-viaje>
+      <p class="mj-ruta"><span>${esc(nom((viaje || ruta).o))}</span> <span aria-hidden="true">→</span> <b>${esc(nom((viaje || ruta).d))}</b> <span class="mj-falta" data-falta>${kmTxt(viaje ? viaje.plan.km : ruta.km)}</span></p>
       <div class="mj-barra" aria-hidden="true"><i data-progreso></i></div>
     </div>` : ''}
     ${mar ? `<div class="mj-viaje mj-reto" data-reto hidden>
@@ -249,7 +261,7 @@ export async function montar(main, { args = [] } = {}) {
       </div>
       <div data-panel="ciudad" ${viaje || carrera || sala || mar ? 'hidden' : ''}>
         ${!paseo && !sala ? `<div class="mj-destinos mj-mundos" role="radiogroup" aria-label="${u('Dónde pasear', 'Where to explore')}">${MUNDOS.map((m) => `<button type="button" class="mj-opcion mj-destino" role="radio" data-mundo="${m.id}" aria-checked="${(lugarMundo || (viaje || carrera || mar ? '' : 'ciudad')) === m.id}"><b><span aria-hidden="true">${m.icono}</span> ${esc(u(m.nombre.es, m.nombre.en))}</b><span>${esc(u(m.descripcion.es, m.descripcion.en))}</span></button>`).join('')}</div>` : ''}
-        <p>${lugarMundo === 'pueblo' ? u('Recorre el pueblo despacito: aquí no hay semáforos, solo ALTO y topes, y la gente camina por las banquetas. Es un pueblo inventado, dibujado con código: no es ningún pueblo real.', 'Explore the town slowly: there are no traffic lights here, only STOP signs and speed bumps, and people walk on the sidewalks. It’s a made-up town drawn with code, not a real place.') : paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
+        <p>${lugarMundo === 'montana' ? u('Sube por la sierra: curvas cerradas a 40 km/h, pinos, una caseta, un túnel y dos miradores donde te puedes orillar a ver el paisaje. Al final llegas al pueblo mágico. Es una carretera inventada, dibujada con código: no es ninguna carretera real.', 'Climb through the mountains: tight curves at 40 km/h, pine trees, a toll booth, a tunnel and two lookouts where you can pull over to enjoy the view. At the end you reach the magic town. It’s a made-up road drawn with code, not a real one.') : lugarMundo === 'pueblo' ? u('Recorre el pueblo despacito: aquí no hay semáforos, solo ALTO y topes, y la gente camina por las banquetas. Es un pueblo inventado, dibujado con código: no es ningún pueblo real.', 'Explore the town slowly: there are no traffic lights here, only STOP signs and speed bumps, and people walk on the sidewalks. It’s a made-up town drawn with code, not a real place.') : paseo ? u(`Recorre las calles, respeta los semáforos, los ALTO y la velocidad. La ciudad es un dibujo: no son las calles reales de ${esc(nom(paseo))}.`, `Drive around, obey the lights, the STOP signs and the speed limit. The town is a drawing, not the real streets of ${esc(nom(paseo))}.`) : u('Recorre la ciudad, respeta los semáforos, los ALTO y la velocidad, y junta puntos de buen conductor. Si chocas, solo rebotas.', 'Drive around town, obey the lights, the STOP signs and the speed limit, and keep your good driver points. If you bump into something, you just bounce.')}</p>
       </div>
       <div data-panel="carretera" ${viaje && !sala ? '' : 'hidden'}>
         ${viaje ? `<p>${u(`Maneja de ${esc(nom(viaje.o))} a ${esc(nom(viaje.d))}: ve por tu carril, pasa despacito por la caseta y cuida la velocidad.`, `Drive from ${esc(nom(viaje.o))} to ${esc(nom(viaje.d))}: keep to your lane, go slow through the toll booth and watch your speed.`)}</p>` : ''}
@@ -354,7 +366,7 @@ export async function montar(main, { args = [] } = {}) {
     if (sala && sala.cliente && carrera && info.avance) sala.cliente.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
     if (mar) pintarReto(info.carrera);
-    if (viaje && info.avance) {
+    if ((viaje || ruta) && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
       if (Math.abs(p - ultProg) > 0.002) { ultProg = p; elProg.style.transform = `scaleX(${p.toFixed(3)})`; }
       if (info.avance.kmFaltan !== ultFalta) { ultFalta = info.avance.kmFaltan; elFalta.textContent = kmTxt(ultFalta); }
@@ -445,6 +457,17 @@ export async function montar(main, { args = [] } = {}) {
 
   // ---------------------------------------------------------------- llegada: se guarda el lugar (solo el avance del juego) y se ofrece seguir
   function llegar() {
+    if (ruta) { // la carretera de montaña termina en la entrada del pueblo mágico
+      jugando = false; controles.soltar();
+      $('[data-llegada-t]').textContent = u(`¡Llegaste al ${nom(ruta.d)}!`, `You made it to the ${nom(ruta.d)}!`);
+      $('[data-llegada-p]').textContent = u(`Cruzaste la sierra. Puntos de buen conductor: ${escena.puntos()}.`, `You crossed the mountains. Good driver points: ${escena.puntos()}.`);
+      const pasear = $('[data-pasear]');
+      pasear.setAttribute('href', ruta.pasear); pasear.textContent = u('Pasear por el pueblo', 'Explore the town');
+      const seguir = $('[data-accion="seguir"]'); if (seguir) seguir.hidden = true;
+      $('[data-llegada]').hidden = false;
+      pasear.focus({ preventScroll: true });
+      return;
+    }
     if (!viaje) return;
     const d = viaje.d;
     pref.ultimo = d.id;

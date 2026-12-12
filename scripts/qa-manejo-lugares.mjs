@@ -28,7 +28,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(600);
   ok((await pg.textContent('[data-modo="ciudad"]')).includes('Pasear'), 'el modo se llama «Pasear»');
   const botones = pg.locator('[data-mundo]');
-  ok(await botones.count() >= 2, `«Pasear» ofrece varios lugares (${await botones.count()})`);
+  ok(await botones.count() >= 3, `«Pasear» ofrece varios lugares (${await botones.count()})`);
   ok((await pg.getAttribute('[data-mundo="ciudad"]', 'aria-checked')) === 'true', 'la ciudad está marcada al entrar');
   for (const bt of await botones.all()) { const r = await bt.boundingBox(); ok(r && r.height >= 44 && r.width >= 44, `botón de lugar de ${Math.round(r?.width)}×${Math.round(r?.height)} px`); }
   await pg.screenshot({ path: join(CAPT, `lugares-lista-${ancho}.png`) });
@@ -58,6 +58,52 @@ for (const ancho of [390, 1280]) {
   ok(centro.picado === 'pueblo', 'el mundo cargado es el pueblo');
   await pg.waitForTimeout(900);
   await pg.screenshot({ path: join(CAPT, `lugares-pueblo-centro-${ancho}.png`) });
+
+  // la carretera de montaña: curvas, túnel, miradores, neblina y llegada al pueblo
+  await pg.goto(B + '#/manejar');
+  await pg.waitForSelector('[data-mundo="montana"]', { timeout: 60000 });
+  await pg.click('[data-mundo="montana"]');
+  await pg.waitForFunction(() => location.hash === '#/manejar/mundo/montana', null, { timeout: 10000 });
+  await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
+  await pg.waitForTimeout(900);
+  ok((await pg.getAttribute('[data-mundo="montana"]', 'aria-checked')) === 'true', 'la carretera de montaña queda marcada');
+  ok(/túnel|tunnel/i.test(await pg.textContent('[data-inicio]')), 'la tarjeta explica la carretera de montaña');
+  ok(await pg.locator('[data-viaje]').count() === 1, 'arriba se ve la ruta: La sierra → Pueblo mágico');
+  await pg.screenshot({ path: join(CAPT, `lugares-montana-inicio-${ancho}.png`) });
+  await pg.click('[data-accion="empezar"]');
+  const sierra = await api((m) => ({ estilo: m.mundo.estilo, tunel: m.mundo.tunel, miradores: m.mundo.miradores.map((x) => x.s), lim: m.mundo.tramos.map((t) => t.limite) }));
+  ok(sierra.estilo === 'montana' && sierra.tunel && sierra.miradores.length === 2, 'hay túnel y dos miradores');
+  ok(Math.max(...sierra.lim.filter((l) => l !== 20)) <= 60 && sierra.lim.includes(40), `límites de sierra (${[...new Set(sierra.lim)].join(', ')} km/h)`);
+  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(1500); await pg.keyboard.up('ArrowUp');
+  ok(Number(await pg.textContent('[data-kmh]')) > 5, 'se maneja por la sierra');
+  await pg.waitForTimeout(300);
+  await pg.screenshot({ path: join(CAPT, `lugares-montana-${ancho}.png`) });
+  const ver = async (nombre, s, lado, mira = 0) => {
+    await api((m, s, lado, mira) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * lado, p.z + d[1] * lado, p.rumbo + mira); }, s, lado, mira);
+    await pg.waitForTimeout(900);
+    await pg.screenshot({ path: join(CAPT, `lugares-montana-${nombre}-${ancho}.png`) });
+  };
+  await ver('tunel-afuera', sierra.tunel.s0 - 45, 1.8);
+  await ver('tunel-adentro', sierra.tunel.s0 + 40, 1.8);
+  await ver('mirador', sierra.miradores[0] - 6, 13, -Math.PI / 2 + 0.5);
+  // el piso del mirador es camino, y en el túnel los muros no dejan salir
+  ok(await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; return c.superficie(p.x + d[0] * 12, p.z + d[1] * 12); }, sierra.miradores[0]) === 'acotamiento', 'el mirador es piso firme (no da aviso de tierra)');
+  await api((m, s) => { const c = m.mundo, p = c.puntoEn(s); m.teletransportar(p.x, p.z, p.rumbo - Math.PI / 2); }, sierra.tunel.s0 + 50);
+  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(2500); await pg.keyboard.up('ArrowUp');
+  const dentro = await api((m, s) => { const c = m.mundo, e = m.estado(), q = c.proyectar(e.x, e.z, s); return Math.abs(q.lado); }, sierra.tunel.s0 + 50);
+  ok(dentro < 7.6, `el muro del túnel detiene el carro (queda a ${dentro.toFixed(1)} m del centro)`);
+  // llegada: al pasar la meta sale «¡Llegaste al Pueblo mágico!» con el botón para pasear por el pueblo
+  await api((m) => { const c = m.mundo, p = c.puntoEn(c.meta.s - 25), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); });
+  await pg.waitForTimeout(300);
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForSelector('[data-llegada]:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await pg.keyboard.up('ArrowUp');
+  ok(await pg.locator('[data-llegada]').isVisible(), 'al llegar sale el aviso de llegada');
+  ok(/Pueblo mágico/.test(await pg.textContent('[data-llegada-t]')), 'llegaste al Pueblo mágico');
+  ok((await pg.getAttribute('[data-pasear]', 'href')) === '#/manejar/mundo/pueblo', 'el botón lleva a pasear por el pueblo');
+  ok(await pg.locator('[data-accion="seguir"]').isHidden(), 'no ofrece «Seguir a otro lugar» (es un lugar, no un viaje)');
+  await pg.screenshot({ path: join(CAPT, `lugares-montana-llegada-${ancho}.png`) });
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en la montaña');
 
   await pg.goto(B + '#/manejar/mundo/nada');
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });

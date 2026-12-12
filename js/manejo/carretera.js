@@ -37,6 +37,8 @@ const TOPE_GRANDES = 74000;     // el paisaje deja de poner plantas grandes al l
 const TOPE_MECHONES = 100000;    // cada malla pública debe quedar bajo ~120 000 vértices
 const SEP_MIN = 165;             // separación entre tramos no vecinos (el contrato pide 160)
 const SEP_VECINO = 400;          // tramos a menos de esta distancia por el camino son vecinos
+const TUNEL_LARGO = 110, TUNEL_ANCHO = 7.6;   // sierra: túnel de 110 m; sus muros, a 7,6 m del centro (deja un andén de 1,5 m)
+const MIRADOR_ANCHO = 12;        // sierra: el piso del mirador va del acotamiento 12 m hacia afuera
 
 const TAU = Math.PI * 2, MEDIO = Math.PI / 2;
 const num = (x, d) => (Number.isFinite(x) ? x : d);
@@ -516,12 +518,14 @@ function cifras(pl, texto, cx, cy, celda, c) {
 }
 
 // ------------------------------------------------------------------------------------------------ el trazo
-/** Un recorrido posible: curvaturas por paso, con rectas fijas al inicio, en la caseta y al final, y una corrección que termina en rumbo cardinal. */
-function recorrido(rng, largo, sc, m) {
+/** Un recorrido posible: curvaturas por paso, con rectas fijas al inicio, en la caseta y al final, y una corrección que termina en rumbo cardinal.
+ *  `sierra` (o null): { kmax, rampa, rectas: [[s0, s1], …] } para la carretera de montaña: curvas más cerradas y frecuentes, y rectas fijas
+ *  donde van el túnel y los miradores. */
+function recorrido(rng, largo, sc, m, sierra = null) {
   const X = new Float64Array(m + 1), Z = new Float64Array(m + 1), T = new Float64Array(m + 1), K = new Float64Array(m);
   const iCorr = Math.max(1, Math.round((largo - 600) / PASO));
-  const zonas = [[0, 150], [sc - 190, sc + 110], [iCorr * PASO - 80, iCorr * PASO]];
-  const dK = KMAX / RAMPA;
+  const zonas = [[0, 150], [sc - 190, sc + 110], [iCorr * PASO - 80, iCorr * PASO], ...(sierra ? sierra.rectas : [])];
+  const kmax = sierra ? sierra.kmax : KMAX, dK = kmax / (sierra ? sierra.rampa : RAMPA);
   let x = 0, z = 0, th = 0, k = 0, obj = 0, resta = 0, perfil = null, dt = 0;
   for (let i = 0; i < m; i++) {
     const s = i * PASO, seg = i === m - 1 ? largo - PASO * (m - 1) : PASO;
@@ -529,10 +533,10 @@ function recorrido(rng, largo, sc, m) {
       const forzada = !rng || zonas.some(([a, b]) => s >= a && s < b);
       if (forzada) { obj = 0; resta = 0; }
       else if (resta <= 0) {
-        if (rng() < (largo < 2600 ? 0.12 : 0.42)) { obj = 0; resta = 60 + rng() * (largo < 2600 ? 120 : 390); } // en los viajes cortos hay más curvas por metro
+        if (sierra ? rng() < 0.16 : rng() < (largo < 2600 ? 0.12 : 0.42)) { obj = 0; resta = sierra ? 25 + rng() * 60 : 60 + rng() * (largo < 2600 ? 120 : 390); } // en los viajes cortos hay más curvas por metro
         else {
-          const sg = rng() < clamp(0.5 - th * 0.45, 0.12, 0.88) ? 1 : -1, R = 230 + rng() * 420;
-          const ang = Math.min(0.2 + rng() * 0.65, Math.max(1.1 - sg * th, 0));
+          const sg = rng() < clamp(0.5 - th * 0.45, 0.12, 0.88) ? 1 : -1, R = sierra ? 1 / kmax + rng() * 140 : 230 + rng() * 420;
+          const ang = Math.min(sierra ? 0.35 + rng() * 0.8 : 0.2 + rng() * 0.65, Math.max(1.1 - sg * th, 0));
           if (ang < 0.12) { obj = 0; resta = 120; } else { obj = sg / R; resta = ang * R + 30; }
         }
       }
@@ -568,28 +572,29 @@ function separado(t) {
   for (let i = 0; i <= m; i++) for (let j = i + lejos + 1; j <= m; j++) { const dx = X[i] - X[j], dz = Z[i] - Z[j]; if (dx * dx + dz * dz < d2) return false; }
   return true;
 }
-function trazar(sem, largo, sc) {
+function trazar(sem, largo, sc, sierra = null) {
   const m = Math.ceil(largo / PASO);
   for (let intento = 0; intento < 60; intento++) {
-    const t = recorrido(crearRng(sem + intento * 7919), largo, sc, m);
+    const t = recorrido(crearRng(sem + intento * 7919), largo, sc, m, sierra);
     if (separado(t)) return t;
   }
-  return recorrido(null, largo, sc, m);
+  return recorrido(null, largo, sc, m, sierra);
 }
 
-/** Tramos de velocidad (km/h) a partir de la curvatura: 80 normal, 60 en curvas de radio < 400, 110 en rectas largas, 20 en la caseta y 40 en la entrada. */
-function tramosDe(K, m, largo, sc) {
+/** Tramos de velocidad (km/h) a partir de la curvatura: 80 normal, 60 en curvas de radio < 400, 110 en rectas largas, 20 en la caseta y 40 en la entrada.
+ *  En la sierra: 60 normal, 40 en curvas de radio < 260 y sin rectas de 110. */
+function tramosDe(K, m, largo, sc, sierra = false) {
   const lab = new Array(m);
   const zero = Array.from(K, (k, i) => Math.abs(k) < 2e-4 && i * PASO < largo - 300 && !(i * PASO >= sc - 80 && i * PASO < sc + 30)); // la caseta y la entrada cortan las rectas
   const enRecta = new Array(m).fill(false);
   for (let i = 0; i < m;) {
     if (!zero[i]) { i++; continue; }
     let j = i; while (j < m && zero[j]) j++;
-    if ((j - i) * PASO >= 700) for (let q = i; q < j; q++) enRecta[q] = true; // 700 m: con los 30 m de margen de cada curva quedan ≥ 640 m
+    if ((j - i) * PASO >= 700 && !sierra) for (let q = i; q < j; q++) enRecta[q] = true; // 700 m: con los 30 m de margen de cada curva quedan ≥ 640 m
     i = j;
   }
   const cerrada = new Array(m).fill(false); // curva de radio < 400 m, con 30 m de margen a cada lado (así una curva cerrada nunca queda en un tramo de 80)
-  for (let i = 0; i < m; i++) if (Math.abs(K[i]) > 1 / 400) for (let q = Math.max(0, i - 6); q <= Math.min(m - 1, i + 6); q++) cerrada[q] = true;
+  for (let i = 0; i < m; i++) if (Math.abs(K[i]) > 1 / (sierra ? 260 : 400)) for (let q = Math.max(0, i - 6); q <= Math.min(m - 1, i + 6); q++) cerrada[q] = true;
   for (let i = 0; i < m; i++) {
     const s = i * PASO;
     lab[i] = s >= largo - 300 ? 'e' : s >= sc - 80 && s < sc + 30 ? 'c' : cerrada[i] ? 'v' : enRecta[i] ? 'r' : 'n';
@@ -609,7 +614,7 @@ function tramosDe(K, m, largo, sc) {
     for (const r of runs) { const u = fus[fus.length - 1]; if (u && u.l === r.l) u.i1 = r.i1; else fus.push({ ...r }); }
     runs = fus;
   }
-  const lim = { e: 40, c: 20, v: 60, r: 110, n: 80 };
+  const lim = sierra ? { e: 40, c: 20, v: 40, r: 60, n: 60 } : { e: 40, c: 20, v: 60, r: 110, n: 80 };
   const tramos = [];
   for (const r of runs) {
     const t = { s0: r.i0 * PASO, s1: Math.min(r.i1 * PASO, largo), limite: lim[r.l] };
@@ -639,16 +644,23 @@ const pais1 = (p) => (PAISAJES.includes(p) ? p : 'valle');
 export function crearCarretera(opciones = {}) {
   const o = opciones && typeof opciones === 'object' ? opciones : {};
   const origen = lugar(o.origen, 'Origen', 'Origin'), destino = lugar(o.destino, 'Destino', 'Destination');
-  const km = Number.isFinite(o.km) && o.km > 0 ? o.km : 100;
-  const largo = clamp(km * 6, 1800, 4200);
+  // la carretera de montaña (SPEC-manejo-lugares §3): curvas de sierra, pinos, cerros pegados al camino, defensas, miradores, túnel y neblina
+  const sierra = o.estilo === 'montana';
+  const km = sierra ? 2.7 : Number.isFinite(o.km) && o.km > 0 ? o.km : 100; // en la sierra los km son los del juego (2,7 km de verdad)
+  const largo = sierra ? 2700 : clamp(km * 6, 1800, 4200);
   const semilla = Number.isFinite(o.semilla) ? Math.floor(o.semilla) : 1;
-  const pp = Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
+  const pp = sierra ? ['bosque', 'bosque'] : Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
   const paisaje = [pais1(pp[0]), pais1(pp[1] === undefined ? pp[0] : pp[1])];
-  const costa = o.costa === 'izq' || o.costa === 'der' ? o.costa : null;
+  const costa = !sierra && (o.costa === 'izq' || o.costa === 'der') ? o.costa : null;
   const sem = (Math.imul(semilla | 0, 2654435761) ^ hashTexto(origen.id) ^ Math.imul(hashTexto(destino.id), 31)) >>> 0 || 1;
 
   const sc = Math.round((0.35 * largo) / PASO) * PASO;           // la caseta
-  const tz = trazar(sem, largo, sc);
+  // sierra: el túnel (recto, 110 m) y dos miradores a la derecha (rectos, 50 m), lejos de la caseta y de la entrada
+  const tunel = sierra ? { s0: Math.round((0.6 * largo) / PASO) * PASO, s1: Math.round((0.6 * largo) / PASO) * PASO + TUNEL_LARGO, ancho: TUNEL_ANCHO } : null;
+  const miradores = sierra ? [0.2, 0.48].map((f) => { const sm = Math.round((f * largo) / PASO) * PASO; return { s: sm, s0: sm - 25, s1: sm + 25, lado: 1 }; }) : [];
+  const enTunel = (s, mas = 0) => !!tunel && s > tunel.s0 - mas && s < tunel.s1 + mas;
+  const enMirador = (s, mas = 0) => miradores.some((mi) => s > mi.s0 - mas && s < mi.s1 + mas);
+  const tz = trazar(sem, largo, sc, sierra ? { kmax: 1 / 85, rampa: 6, rectas: [[tunel.s0 - 45, tunel.s1 + 35], ...miradores.map((mi) => [mi.s0 - 30, mi.s1 + 25])] } : null);
   const { X, Z, T, K, m } = tz;
   const sI = (i) => (i < m ? i * PASO : largo);                  // distancia a lo largo del punto i
   const lenSeg = (i) => (i < m - 1 ? PASO : largo - PASO * (m - 1));
@@ -714,7 +726,14 @@ export function crearCarretera(opciones = {}) {
   };
   const superficie = (x, z) => {
     buscar(num(x, 0), num(z, 0));
-    return mej.d2 <= CARRIL * CARRIL ? 'asfalto' : mej.d2 <= ORILLA * ORILLA ? 'acotamiento' : 'tierra';
+    if (mej.d2 <= CARRIL * CARRIL) return 'asfalto';
+    if (mej.d2 <= ORILLA * ORILLA) return 'acotamiento';
+    if (sierra) { // el andén del túnel y el piso de los miradores también son camino
+      const sP = mej.i * PASO + mej.t * lenSeg(mej.i), der = mej.ex * mej.rx + mej.ez * mej.rz >= 0, d = Math.sqrt(mej.d2);
+      if (enTunel(sP) && d <= TUNEL_ANCHO) return 'acotamiento';
+      if (der && enMirador(sP) && d <= ORILLA + MIRADOR_ANCHO) return 'acotamiento';
+    }
+    return 'tierra';
   };
   /** Distancia al camino (m), distancia por el camino `s` y lado, sin crear objetos. */
   const cerca = (x, z) => {
@@ -723,7 +742,7 @@ export function crearCarretera(opciones = {}) {
     return { s: mej.i * PASO + mej.t * lenSeg(mej.i), dist: d, lado: mej.ex * mej.rx + mej.ez * mej.rz >= 0 ? d : -d };
   };
 
-  const tramos = tramosDe(K, m, largo, sc);
+  const tramos = tramosDe(K, m, largo, sc, sierra);
   const sal = lateral(25, X_CARRIL);
   const salida = { x: sal.x, z: sal.z, rumbo: sal.rumbo };
   const sArco = largo - 90;                                   // el arco de bienvenida
@@ -765,8 +784,10 @@ export function crearCarretera(opciones = {}) {
     const enConcreto = (s) => s > sc - 14 && s < sc + 14;
     const asf = (s) => (enConcreto(s) ? C.concreto : mul(C.asfalto, 0.93 + 0.14 * ruido(s, 3, 22)));
     const tierraBorde = (s) => { const w = mezclaBio(s); return mezcla(mezcla(PAL[paisaje[0]].suelo, PAL[paisaje[1]].suelo, w), H('#8a7355'), 0.4); };
-    cinta(B, -ORILLA - 2.2, -ORILLA, 0.008, 0, largo, tierraBorde);
-    cinta(B, ORILLA, ORILLA + 2.2, 0.008, 0, largo, tierraBorde);
+    for (const [s0, s1] of tunel ? [[0, tunel.s0], [tunel.s1, largo]] : [[0, largo]]) { // dentro del túnel no hay tierra a la orilla
+      cinta(B, -ORILLA - 2.2, -ORILLA, 0.008, s0, s1, tierraBorde);
+      cinta(B, ORILLA, ORILLA + 2.2, 0.008, s0, s1, tierraBorde);
+    }
     cinta(B, -ORILLA, -CARRIL, 0.012, 0, largo, (s) => (enConcreto(s) ? mul(C.concreto, 0.9) : mul(C.acot, 0.94 + 0.1 * ruido(s, 9, 18))));
     cinta(B, CARRIL, ORILLA, 0.012, 0, largo, (s) => (enConcreto(s) ? mul(C.concreto, 0.9) : mul(C.acot, 0.94 + 0.1 * ruido(s, 5, 18))));
     cinta(B, -CARRIL, 0, 0.016, 0, largo, asf);
@@ -786,6 +807,18 @@ export function crearCarretera(opciones = {}) {
           cinta(B, a, a + 0.13, 0.026, s, e, C.amarillo); s += 10.5;
         }
       }
+    }
+    if (sierra) {
+      const grava = H('#b3aa98');
+      for (const mi of miradores) { // el piso del mirador, con su entrada y su salida en diagonal
+        const y = 0.011, A = ORILLA + MIRADOR_ANCHO, P3 = (sP, l) => { const q = lateral(sP, l); return [q.x, y, q.z]; };
+        cinta(B, ORILLA, A, y, mi.s0, mi.s1, (sP) => mul(grava, 0.94 + 0.1 * ruido(sP, 13, 9)));
+        B.poli([P3(mi.s0 - 14, ORILLA), P3(mi.s0, ORILLA), P3(mi.s0, A)], [0, 1, 0], grava);
+        B.poli([P3(mi.s1, ORILLA), P3(mi.s1 + 14, ORILLA), P3(mi.s1, A)], [0, 1, 0], grava);
+      }
+      const anden = H('#9a968c'); // andenes del túnel (banqueta angosta junto a cada muro)
+      cinta(B, -TUNEL_ANCHO - 0.4, -ORILLA, 0.03, tunel.s0, tunel.s1, anden);
+      cinta(B, ORILLA, TUNEL_ANCHO + 0.4, 0.03, tunel.s0, tunel.s1, anden);
     }
     return B.malla();
   };
@@ -831,9 +864,26 @@ export function crearCarretera(opciones = {}) {
       if (p.x < x0 + rad * 1.2 || p.x > x0 + W - rad * 1.2 || p.z < z0 + rad * 1.2 || p.z > z0 + Hh - rad * 1.2) continue;
       const w = mezclaBio(sd), pal = mezcla(PAL[paisaje[0]].monte, PAL[paisaje[1]].monte, w);
       const lejos = clamp((dd - 300) / 500, 0, 1), c = mezcla(variar(pal, rng, 0.08), H('#b6c3d4'), 0.1 + 0.25 * lejos);
-      const alto = rad * (0.4 + rng() * 0.45), nieve = paisaje.includes('bosque') && alto > 150 && rng() < 0.3 ? 0.78 : undefined;
+      const alto = rad * (sierra ? 0.75 + rng() * 0.5 : 0.4 + rng() * 0.45), nieve = paisaje.includes('bosque') && alto > 150 && rng() < 0.3 ? 0.78 : undefined;
       partes.push(transformar(montana(rad, alto, c, { semilla: 1 + Math.floor(rng() * 1e6), lados: 14, anillos: 4, nieve }), m4.componer({ t: [p.x, -1.5, p.z], ry: rng() * TAU })));
       hechos++;
+    }
+    if (sierra) { // el túnel cruza la falda de una montaña: dos cerros altos a cada lado (su base no llega al camino)
+      for (const f of [0.25, 0.75]) for (const sg of [-1, 1]) {
+        const rad = 24, p = lateral(tunel.s0 + f * (tunel.s1 - tunel.s0), sg * (TUNEL_ANCHO + 14 + 1.5 * rad));
+        partes.push(transformar(montana(rad, 52 + rng() * 14, mezcla(H('#56704b'), H('#7d8a8f'), 0.25 + rng() * 0.2), { semilla: 1 + Math.floor(rng() * 1e6), lados: 12, anillos: 4 }), m4.componer({ t: [p.x, -1, p.z], ry: rng() * TAU })));
+      }
+    }
+    if (sierra) { // cerros de pinos y roca pegados al camino (la vista de los miradores queda abierta)
+      for (let q = 0, hechos = 0; q < 500 && hechos < 36; q++) {
+        const sP = rng() * largo, sg = rng() < 0.5 ? -1 : 1, rad = 28 + rng() * 42, alto = rad * (0.9 + rng() * 0.8);
+        if ((sg > 0 && enMirador(sP, 110)) || sP > largo - 380) continue;
+        const dd = 1.55 * rad + 20 + rng() * 50, p = lateral(sP, sg * dd);
+        if (cerca(p.x, p.z).dist < 1.5 * rad + 18) continue;
+        const c = mezcla(variar(H('#4f6b45'), rng, 0.1), H('#7d8a8f'), rng() * 0.35);
+        partes.push(transformar(montana(rad, alto, c, { semilla: 1 + Math.floor(rng() * 1e6), lados: 12, anillos: 4 }), m4.componer({ t: [p.x, -1, p.z], ry: rng() * TAU })));
+        hechos++;
+      }
     }
     return unir(partes);
   };
@@ -871,6 +921,8 @@ export function crearCarretera(opciones = {}) {
     const ocupado = (tope) => B.n >= tope;
     const enCostaMar = (c) => costa && (costa === 'der' ? c.lado > 0 : c.lado < 0) && c.s > largo * 0.5 - 100 && c.dist > 70;
     const entrada = (c) => c.s > largo - 330 && c.dist < 40;
+    /** Sierra: lo que queda libre (el cerro del túnel, el piso del mirador y la vista enfrente de él). */
+    const reservado = (c, arbol) => sierra && ((enTunel(c.s, 16) && c.dist < TUNEL_ANCHO + 34) || (c.lado > 0 && enMirador(c.s, arbol ? 55 : 2) && c.dist < (arbol ? 150 : ORILLA + MIRADOR_ANCHO + 2)));
     const tinte = () => { const t = 0.88 + rng() * 0.22; return [t * (1 + (rng() - 0.5) * 0.08), t, t * (1 + (rng() - 0.5) * -0.08)]; };
     const sitio = (def, x, z, c) => {
       const [nombre, , e0, e1, solido] = def, b = c.bio;
@@ -894,7 +946,7 @@ export function crearCarretera(opciones = {}) {
     campos(B, factor, protos, rng, cinta);
 
     // 2. plantas sueltas y grupos
-    const nGrandes = Math.round((largo / 1000) * ((DENSIDAD[paisaje[0]] + DENSIDAD[paisaje[1]]) / 2) * factor);
+    const nGrandes = Math.round((largo / 1000) * ((DENSIDAD[paisaje[0]] + DENSIDAD[paisaje[1]]) / 2) * factor * (sierra ? 1.7 : 1));
     for (let q = 0; q < nGrandes && !ocupado(TOPE_GRANDES); q++) {
       const s = rng() * largo, sg = rng() < 0.5 ? -1 : 1, u = rng(), d = 13.5 + Math.pow(u, 2.6) * 110;
       const grupo = u > 0.2 && rng() < 0.33 ? 2 + Math.floor(rng() * 4) : 1;
@@ -902,7 +954,7 @@ export function crearCarretera(opciones = {}) {
       for (let g = 0; g < grupo; g++) {
         const a = rng() * TAU, r = g ? 2.5 + rng() * 5 : 0, x = cx.x + Math.cos(a) * r, z = cx.z + Math.sin(a) * r;
         const c = cerca(x, z);
-        if (c.dist < LIBRE + 0.5 || enCostaMar(c) || entrada(c) || Math.abs(c.s - sc) < 30 && c.dist < 22) continue;
+        if (c.dist < LIBRE + 0.5 || enCostaMar(c) || entrada(c) || reservado(c, true) || Math.abs(c.s - sc) < 30 && c.dist < 22) continue;
         c.bio = rng() < mezclaBio(c.s) ? paisaje[1] : paisaje[0];
         sitio(elegir(c.bio), x, z, c);
       }
@@ -912,14 +964,14 @@ export function crearCarretera(opciones = {}) {
     for (let q = 0; q < nMech && !ocupado(TOPE_MECHONES); q++) {
       const s = rng() * largo, sg = rng() < 0.5 ? -1 : 1, d = 12.8 + Math.pow(rng(), 2.2) * 50, p = lateral(s, sg * d);
       const c = cerca(p.x, p.z);
-      if (enCostaMar(c) || entrada(c)) continue;
+      if (enCostaMar(c) || entrada(c) || reservado(c, false)) continue;
       const bio = rng() < mezclaBio(c.s) ? paisaje[1] : paisaje[0], pool = protos['mata_' + bio], P = pool[Math.floor(rng() * pool.length)], e = 0.8 + rng() * 1.1;
       if (c.dist < LIBRE + 0.4 + P.r * e) continue;
       if (B.n + P.n > TOPE_VERTICES) break;
       B.inst(P, p.x, 0, p.z, rng() * TAU, e, e * (0.8 + rng() * 0.5), e, tinte());
     }
     // 4. cercas de alambre en tramos
-    for (const sg of [-1, 1]) {
+    for (const sg of sierra ? [] : [-1, 1]) {
       let s = 60 + rng() * 300;
       while (s < largo - 520 && !ocupado(TOPE_VERTICES - 4000)) {
         if (rng() < 0.32) {
@@ -1004,6 +1056,10 @@ export function crearCarretera(opciones = {}) {
   for (const s of sKm) letreros.push({ s, sentido: 1, texto: mkTexto(`${destino.nombre.es} ${kmFaltan(s)} km`, `${destino.nombre.en} ${kmFaltan(s)} km`) });
   letreros.push({ s: Math.max(40, sc - 250), sentido: 1, texto: mkTexto('Caseta a 1 km', 'Toll booth in 1 km') });
   letreros.push({ s: sArco, sentido: 1, texto: mkTexto(`Bienvenidos a ${destino.nombre.es}`, `Welcome to ${destino.nombre.en}`) });
+  if (sierra) {
+    for (const mi of miradores) letreros.push({ s: mi.s0 - 200, sentido: 1, texto: mkTexto('Mirador a 200 m: puedes orillarte a ver la sierra', 'Lookout in 200 m: you can pull over to see the mountains') });
+    letreros.push({ s: tunel.s0 - 150, sentido: 1, texto: mkTexto('Túnel a 150 m: maneja con calma', 'Tunnel in 150 m: drive calmly') });
+  }
   letreros.sort((a, b) => a.s - b.s);
 
   const topes = [];
@@ -1020,6 +1076,8 @@ export function crearCarretera(opciones = {}) {
   // señales: velocidad al inicio de cada tramo, curva antes de las curvas, caseta, distancia
   const lado7 = 7.4;
   const ponSenal = (tipo, s, sentido, valor) => {
+    if (sierra && enTunel(s, 8)) s = sentido > 0 ? tunel.s0 - 12 : tunel.s1 + 12; // dentro del túnel no caben señales
+    if (sierra && sentido > 0) { const mi = miradores.find((x) => s > x.s0 - 16 && s < x.s1 + 16); if (mi) s = mi.s0 - 20; } // ni en el mirador
     const q = lateral(clamp(s, 0, largo), lado7 * sentido);
     const rumbo = sentido > 0 ? q.rumbo + Math.PI : q.rumbo;
     const sg = { tipo, s: Math.round(s * 10) / 10, x: q.x, z: q.z, rumbo, sentido };
@@ -1033,13 +1091,14 @@ export function crearCarretera(opciones = {}) {
     if (q > 0 && t.s0 > 60 && t.limite !== 20) ponSenal('velocidad', t.s0 + 8, 1, t.limite);
     if (q > 0 && t.limite === 20) ponSenal('velocidad', t.s0 + 8, 1, 20);
     if (t.limite !== 20 && t.s1 < largo - 60) ponSenal('velocidad', t.s1 - 8, -1, t.limite);
-    if (t.limite === 60) { // la curva: hacia dónde gira (κ > 0 es a la izquierda)
+    if (t.limite === (sierra ? 40 : 60)) { // la curva: hacia dónde gira (κ > 0 es a la izquierda)
       let suma = 0;
       for (let i = Math.floor(t.s0 / PASO); i < Math.min(m, Math.ceil(t.s1 / PASO)); i++) suma += K[i];
+      const antes = sierra ? 45 : 110;
       if (Math.abs(suma) * PASO > 0.25) {
         const der = suma < 0 ? 1 : -1;
-        if (t.s0 - 110 > 10) ponSenal('curva', t.s0 - 110, 1, der);
-        if (t.s1 + 110 < largo - 320) ponSenal('curva', t.s1 + 110, -1, -der);
+        if (t.s0 - antes > 10) ponSenal('curva', t.s0 - antes, 1, der);
+        if (t.s1 + antes < largo - 320) ponSenal('curva', t.s1 + antes, -1, -der);
       }
     }
   }
@@ -1101,13 +1160,14 @@ export function crearCarretera(opciones = {}) {
     }
     // ------------------------------ postes de kilometraje y fantasmas
     for (let s = 100; s < largo; s += 100) {
+      if (enTunel(s, 4) || enMirador(s, 16)) continue;
       const q = lateral(s, 7.2), nx = -Math.sin(q.rumbo), nz = -Math.cos(q.rumbo);
       const F = crearMarco(q.x, q.z, [nx, nz], [-nz, nx]);
       cajaO(D, F, -0.07, 0, -0.13, 0.07, 1.0, 0.13, C.blanco, aclarar(C.blanco, 0.0));
       cajaO(D, F, -0.075, 0.78, -0.135, 0.075, 0.9, 0.135, H('#2c6fb0'));
     }
     for (let i = 4; i < m - 60; i++) {
-      if (Math.abs(K[i]) <= 1 / 400 || i % 4) continue;
+      if (sierra || Math.abs(K[i]) <= 1 / 400 || i % 4) continue; // en la sierra van defensas metálicas (abajo)
       for (const sg of [-1, 1]) {
         const q = lateral(i * PASO, 6.9 * sg);
         D.caja(q.x - 0.05, 0, q.z - 0.05, q.x + 0.05, 0.9, q.z + 0.05, C.blanco);
@@ -1206,8 +1266,132 @@ export function crearCarretera(opciones = {}) {
         D.doble([F.P(0, 6.7, b - 0.3), F.P(0, 6.7, b + 0.3), F.P(0, 6.7 - largoT, b)], [ua[0], 0, ua[1]], cc);
       }
     }
+    if (sierra) construirSierra(D, protos, rng);
     return D.malla();
   };
+
+  /** Franja que sigue el camino de s0 a s1 entre los puntos (a0, y0) y (a1, y1) del corte (a = metros a la derecha del centro).
+   *  `afuera` = el lado al que mira: +1 hacia la izquierda del avance del corte (de a0 a a1), −1 al revés. Se ve por los dos lados. */
+  function tiraS(B, a0, y0, a1, y1, s0, s1, c, afuera = 1) {
+    const da = a1 - a0, dy = y1 - y0, l = Math.hypot(da, dy) || 1, na = (-dy / l) * afuera, ny = (da / l) * afuera;
+    const ms = muestras(s0, s1), base = B.n;
+    for (const sP of ms) {
+      const p = puntoEn(sP), d = derecha(p.rumbo), nx = d[0] * na, nz = d[1] * na;
+      B._v(p.x + d[0] * a0, y0, p.z + d[1] * a0, nx, ny, nz, c);
+      B._v(p.x + d[0] * a1, y1, p.z + d[1] * a1, nx, ny, nz, c);
+    }
+    for (let q = 0; q + 1 < ms.length; q++) {
+      const i0 = base + 2 * q;
+      B.idx.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2, i0, i0 + 2, i0 + 1, i0 + 1, i0 + 2, i0 + 3);
+    }
+  }
+  /** Caja pequeña de choque centrada en (x, z). */
+  const bloque = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
+
+  /** Sierra: defensas metálicas del lado de afuera de las curvas, el túnel con su cerro y los dos miradores. */
+  function construirSierra(D, protos, rng) {
+    // ------------------------------ defensas (lámina y postes; choque cada 1,25 m)
+    const acero = H('#b9c0c8'), posteD = H('#7f868e');
+    for (let i = 2; i < m - 1; i++) {
+      const s0 = i * PASO;
+      if (Math.abs(K[i]) <= 1 / 400 || s0 > largo - 340 || enTunel(s0, 8) || Math.abs(s0 - sc) < 70) continue;
+      const sg = K[i] > 0 ? 1 : -1; // κ > 0 gira a la izquierda: la defensa va a la derecha (afuera de la curva)
+      if (sg > 0 && enMirador(s0, 16)) continue;
+      const a = lateral(s0, sg * 7), b = lateral(s0 + PASO, sg * 7), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+      D.doble([[a.x, 0.5, a.z], [b.x, 0.5, b.z], [b.x, 0.82, b.z], [a.x, 0.82, a.z]], [-dz / l * sg, 0, dx / l * sg], acero);
+      D.doble([[a.x, 0.6, a.z], [b.x, 0.6, b.z], [b.x, 0.72, b.z], [a.x, 0.72, a.z]], [-dz / l * sg, 0, dx / l * sg], mul(acero, 0.86));
+      D.caja(a.x - 0.07, 0, a.z - 0.07, a.x + 0.07, 0.78, a.z + 0.07, posteD);
+      for (let t = 0; t < 4; t++) bloque(a.x + (dx * t) / 4, a.z + (dz * t) / 4, 0.35);
+    }
+
+    // ------------------------------ túnel: muros y bóveda por dentro, cerro por fuera, portales de piedra y lámparas
+    const W = TUNEL_ANCHO, t0 = tunel.s0, t1 = tunel.s1;
+    const dentro = [[-W, 0], [-W, 4.6], [-0.75 * W, 6.4], [-0.35 * W, 7.2], [0.35 * W, 7.2], [0.75 * W, 6.4], [W, 4.6], [W, 0]];
+    const muroC = H('#8d8a83'), bovedaC = H('#6f6c66');
+    for (let k = 0; k + 1 < dentro.length; k++) {
+      const [a0, y0] = dentro[k], [a1, y1] = dentro[k + 1];
+      tiraS(D, a0, y0, a1, y1, t0, t1, k === 0 || k === dentro.length - 2 ? muroC : bovedaC, -1);
+    }
+    const cerro = [[-W - 30, 0], [-W - 12, 11], [-W, 14], [W, 14], [W + 12, 11], [W + 30, 0]];
+    for (let k = 0; k + 1 < cerro.length; k++) {
+      const [a0, y0] = cerro[k], [a1, y1] = cerro[k + 1];
+      tiraS(D, a0, y0, a1, y1, t0, t1, k === 2 ? H('#6f8a5e') : mezcla(H('#628054'), H('#8a8478'), k % 2 ? 0.3 : 0.12), 1);
+    }
+    for (let sP = t0 + 6; sP < t1 - 3; sP += 12) for (const sa of [-1, 1]) { // lámparas en la bóveda
+      const q = lateral(sP, sa * 0.32 * W);
+      D.caja(q.x - 0.18, 7.0, q.z - 0.18, q.x + 0.18, 7.18, q.z + 0.18, H('#fff1c1'));
+    }
+    const piedra = H('#667f58'), roca = H('#7f7b70'), cantera = H('#d8cbb4'); // el corte del cerro (verde y roca) y el marco claro de la boca
+    for (const [sP, haciaAtras] of [[t0 - 0.03, 1], [t1 + 0.03, -1]]) {
+      const p = puntoEn(sP), d = derecha(p.rumbo), fx = -Math.sin(p.rumbo) * -haciaAtras, fz = -Math.cos(p.rumbo) * -haciaAtras;
+      const P = (a, y) => [p.x + d[0] * a, y, p.z + d[1] * a], hint = [fx, 0, fz];
+      for (const sa of [-1, 1]) {
+        const M = (a, y) => P(sa * a, y);
+        D.doble([M(W + 30, 0), M(W, 0), M(W, 14), M(W + 12, 11)], hint, piedra);
+        D.doble([M(W + 6, 0), M(W, 0), M(W, 9), M(W + 6, 7)], hint, roca); // roca expuesta junto a la boca
+        D.doble([M(W, 7.2), M(W, 4.6), M(0.75 * W, 6.4)], hint, roca);
+        D.doble([M(W, 7.2), M(0.75 * W, 6.4), M(0.35 * W, 7.2)], hint, roca);
+        // marco de cantera alrededor de la boca (un poco hacia afuera para que se vea encima)
+        const Q = (a, y) => { const q = P(sa * a, y); return [q[0] + fx * 0.06, q[1], q[2] + fz * 0.06]; };
+        D.doble([Q(W + 1.4, 0), Q(W, 0), Q(W, 4.6), Q(W + 1.4, 5.1)], hint, cantera);
+        D.doble([Q(W + 1.4, 5.1), Q(W, 4.6), Q(0.75 * W, 6.4), Q(0.75 * W + 0.9, 7.6)], hint, cantera);
+        D.doble([Q(0.75 * W + 0.9, 7.6), Q(0.75 * W, 6.4), Q(0.35 * W, 7.2), Q(0.35 * W + 0.5, 8.5)], hint, cantera);
+      }
+      D.doble([P(-W, 7.2), P(W, 7.2), P(W, 9), P(-W, 9)], hint, roca);
+      D.doble([P(-W, 9), P(W, 9), P(W, 14), P(-W, 14)], hint, piedra);
+      const Q0 = (a, y) => { const q = P(a, y); return [q[0] + fx * 0.06, q[1], q[2] + fz * 0.06]; };
+      D.doble([Q0(-0.35 * W - 0.5, 8.5), Q0(-0.35 * W, 7.2), Q0(0.35 * W, 7.2), Q0(0.35 * W + 0.5, 8.5)], hint, cantera);
+      // choque: el frente del cerro a los dos lados de la boca
+      const fuera = (a) => lateral(sP - 0.6 * haciaAtras, a);
+      for (let a = W + 0.5; a <= W + 29; a += 1) for (const sa of [-1, 1]) { const q = fuera(sa * a); bloque(q.x, q.z, 0.5); }
+    }
+    for (let sP = t0; sP <= t1; sP += 1) for (const sa of [-1, 1]) { // muros por dentro y faldas del cerro por fuera
+      const q = lateral(sP, sa * (W + 0.45)); bloque(q.x, q.z, 0.5);
+      const f = lateral(sP, sa * (W + 27)); bloque(f.x, f.z, 0.5);
+    }
+    const pinos = protos.pino;
+    for (let k = 0; k < 10; k++) { // pinos sobre el cerro
+      const sP = t0 + 8 + rng() * (t1 - t0 - 16), sa = rng() < 0.5 ? -1 : 1, a = sa * (2 + rng() * (W + 6)), q = lateral(sP, a);
+      const y = Math.abs(a) <= W ? 14 : 14 - ((Math.abs(a) - W) / 12) * 3;
+      const P = pinos[Math.floor(rng() * pinos.length)], e = 0.8 + rng() * 0.4;
+      D.inst(P, q.x, y - 0.3, q.z, rng() * TAU, e, e, e, [1, 1, 1]);
+    }
+
+    // ------------------------------ miradores: barandal de madera, dos bancas, un catalejo y su letrero café
+    const madera = H('#7a5634'), maderaO = H('#5e4128'), cafe = H('#6b3f22');
+    for (const mi of miradores) {
+      const bord = ORILLA + MIRADOR_ANCHO - 0.4;
+      for (let sP = mi.s0 - 10; sP <= mi.s1 + 10; sP += 2.5) {
+        const q = lateral(sP, bord); D.caja(q.x - 0.07, 0, q.z - 0.07, q.x + 0.07, 1.1, q.z + 0.07, maderaO);
+      }
+      for (const y of [0.55, 0.98]) tiraS(D, bord, y, bord, y + 0.1, mi.s0 - 10, mi.s1 + 10, madera, 1);
+      for (let sP = mi.s0 - 10; sP <= mi.s1 + 10; sP += 1) { const q = lateral(sP, bord); bloque(q.x, q.z, 0.35); }
+      const p = puntoEn(mi.s), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], F = crearMarco(p.x, p.z, ua, derecha(p.rumbo));
+      for (const a of [-9, 9]) { // bancas mirando a la sierra
+        const b0 = ORILLA + 8;
+        cajaO(D, F, a - 1.1, 0.42, b0, a + 1.1, 0.5, b0 + 0.5, madera);
+        cajaO(D, F, a - 1.1, 0.5, b0 - 0.08, a + 1.1, 0.95, b0, madera);
+        for (const pa of [-0.9, 0.9]) cajaO(D, F, a + pa - 0.06, 0, b0 + 0.05, a + pa + 0.06, 0.42, b0 + 0.45, maderaO);
+        cajas.push(aabbDe(F, a - 1.1, b0 - 0.1, a + 1.1, b0 + 0.5));
+      }
+      { // catalejo en su poste
+        const q = F.P(0, 0, bord - 1.2), r = F.P(0.25, 1.35, bord - 0.6);
+        tubo(D, [q[0], 0, q[2]], [q[0], 1.15, q[2]], 0.06, 0.06, 6, H('#3d4147'), H('#3d4147'));
+        tubo(D, [q[0], 1.15, q[2]], r, 0.09, 0.12, 8, H('#2c6fb0'), H('#2c6fb0'));
+        bloque(q[0], q[2], 0.2);
+      }
+      { // letrero café de «mirador» (binoculares) a la entrada
+        const sg = lateral(mi.s0 - 18, 7.4), rumbo = sg.rumbo + Math.PI, nx = -Math.sin(rumbo), nz = -Math.cos(rumbo), rx = nz, rz = -nx;
+        const P = (a, y, bb = 0) => [sg.x + rx * a + nx * bb, y, sg.z + rz * a + nz * bb];
+        for (const a of [-0.6, 0.6]) { const q = P(a, 0, -0.08); D.caja(q[0] - 0.045, 0, q[2] - 0.045, q[0] + 0.045, 2.6, q[2] + 0.045, C.poste); bloque(q[0], q[2], 0.1); }
+        D.doble([P(-0.85, 1.55), P(0.85, 1.55), P(0.85, 2.75), P(-0.85, 2.75)], [nx, 0, nz], cafe);
+        D.poli([P(-0.75, 1.65, 0.012), P(0.75, 1.65, 0.012), P(0.75, 2.65, 0.012), P(-0.75, 2.65, 0.012)], [nx, 0, nz], C.blanco);
+        D.poli([P(-0.7, 1.7, 0.02), P(0.7, 1.7, 0.02), P(0.7, 2.6, 0.02), P(-0.7, 2.6, 0.02)], [nx, 0, nz], cafe);
+        for (const a of [-0.24, 0.24]) D.poli(Array.from({ length: 12 }, (_, k) => { const t = (TAU * k) / 12; return P(a + 0.17 * Math.cos(t), 2.05 + 0.17 * Math.sin(t), 0.03); }), [nx, 0, nz], C.blanco);
+        D.poli([P(-0.1, 2.12, 0.03), P(0.1, 2.12, 0.03), P(0.1, 2.3, 0.03), P(-0.1, 2.3, 0.03)], [nx, 0, nz], C.blanco);
+      }
+    }
+  }
 
   /** Una casita de pueblo: paredes de colores, techo de tejas o azotea con tinaco, puerta y ventanas hacia el camino. */
   function casa(D, F, A, Bd, alto, rng) {
@@ -1252,7 +1436,8 @@ export function crearCarretera(opciones = {}) {
   if (marMalla) mallas.mar = marMalla;
 
   return {
-    tipo: 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
+    tipo: 'carretera', estilo: sierra ? 'montana' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
+    tunel: tunel && { s0: tunel.s0, s1: tunel.s1, ancho: tunel.ancho }, miradores: miradores.map((mi) => ({ s: mi.s, s0: mi.s0, s1: mi.s1, lado: mi.lado })),
     trazo: (() => { const t = new Float32Array((m + 1) * 2); for (let i = 0; i <= m; i++) { t[2 * i] = X[i]; t[2 * i + 1] = Z[i]; } return t; })(),
     puntoEn, proyectar, superficie,
     limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes,

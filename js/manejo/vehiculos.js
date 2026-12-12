@@ -587,3 +587,31 @@ export function mallaVehiculo(tipo, { color: col } = {}) {
     ojo: d.ojo, largo: d.largo, ancho: d.ancho, alto: d.alto, agua: false,
   };
 }
+
+// ------------------------------------------------------------------------------------------------ asientos (aventón, SPEC-manejo-aventon)
+// Dónde va sentada cada persona que se sube al vehículo de otra (en coordenadas del vehículo: −z es adelante). `x, y, z` es la cadera, `e` la
+// escala de la figura (para que la cabeza no atraviese el techo) y `pierna` cuánto se doblan las piernas hacia adelante (radianes).
+// `piloto` solo en el carro: el deportivo no trae a nadie al volante y, cuando lleva gente, se dibuja quien maneja.
+// El servidor (servidor/salas/sala.js, CUPO_PASAJEROS) repite cuántos caben; la prueba revisa que coincidan.
+export const ASIENTOS = Object.freeze({
+  deportivo: {
+    piloto: { x: -0.42, y: 0.47, z: 0.42, e: 0.74, pierna: 1.45 },
+    pasajeros: [
+      { x: 0.42, y: 0.47, z: 0.42, e: 0.74, pierna: 1.45 },  // copiloto
+      { x: -0.36, y: 0.47, z: 1.12, e: 0.62, pierna: 1.4 },  // atrás a la izquierda
+      { x: 0.36, y: 0.47, z: 1.12, e: 0.62, pierna: 1.4 },   // atrás a la derecha
+    ],
+  },
+  moto: { piloto: null, pasajeros: [{ x: 0, y: 0.93, z: 0.78, e: 0.9, pierna: 0.55 }] },
+  lancha: {
+    piloto: null,
+    pasajeros: [
+      { x: 0.45, y: 0.86, z: 0.3, e: 0.9, pierna: 1.45 },    // copiloto
+      { x: -0.45, y: 0.86, z: 1.95, e: 0.9, pierna: 1.45 },  // banca de popa
+      { x: 0.45, y: 0.86, z: 1.95, e: 0.9, pierna: 1.45 },
+    ],
+  },
+  motoagua: { piloto: null, pasajeros: [{ x: 0, y: 0.84, z: 1.0, e: 0.88, pierna: 0.6 }] },
+});
+/** Cuántas personas caben de pasajeras (además de quien maneja). */
+export const cupoPasajeros = (tipo) => (ASIENTOS[tipo] ? ASIENTOS[tipo].pasajeros.length : 0);

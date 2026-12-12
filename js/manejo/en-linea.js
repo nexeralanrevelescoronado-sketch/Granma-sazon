@@ -9,9 +9,15 @@
 // las ruedas giran `auto.rodar` radianes (ya acumulado). Un auto entra a `autos` hasta que llega SU PRIMERA `pos` (así nunca se dibuja
 // uno en el origen); quien aún no manda posición sí aparece en `info().jugadores`.
 //
-// Privacidad (aprobada por el dueño): solo se manda el apodo, el vehículo, la posición y el progreso mientras se juega. Sin chat.
+// Privacidad (aprobada por el dueño): solo se manda el apodo, el vehículo, la posición y el progreso mientras se juega y, si vas de
+// pasajera, con quién vas (por número en la sala). Sin chat.
 // Gasto cuidado (SPEC-manejo-mar-en-vivo §5): quien está solo en la sala no manda posiciones (nadie las vería) y quien está parado manda
 // una cada 2 s. Cada quien puede ocultar a otra persona: deja de dibujarse en SU teléfono (el servidor no se entera).
+//
+// Aventón (SPEC-manejo-aventon): `pedirAventon(n)` le pide a otra persona subirse a su vehículo; a ella le llega el evento `aventon` y
+// contesta con `responderAventon(n, si)`. Al subirse llega `sube` ({ n, con, k }: quién, con quién y en qué asiento) y al bajarse `baja`.
+// Quien va de pasajera no manda posiciones (su carro se queda estacionado); `viajes()` dice quién va con quién. Si alguien está oculto,
+// sus solicitudes se contestan «ahora no» solas.
 
 const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
 // saludos y frases fijas: por la sala viaja solo la clave; cada quien la lee en su idioma (no hay texto libre)
@@ -27,6 +33,8 @@ const GESTO_MS = 1000;
 const RADIO_RUEDA = 0.33;
 const DT_MAX = 0.25;
 const FATALES = ['llena', 'apodo', 'apodo-repetido']; // con estos errores NO se reconecta
+const AVENTON_CADA_MS = 3000;  // una solicitud de aventón cada 3 s (el servidor también lo cuida)
+const SALTO_M = 60;            // si alguien aparece a más de 60 m de su último lugar (se bajó de un aventón), se dibuja ahí sin deslizarse
 
 const fin = Number.isFinite;
 const esNum = (v) => typeof v === 'number' && fin(v);
@@ -78,6 +86,9 @@ export function crearSalaEnLinea(o = {}) {
   let espera = null;
   let yo = null, lugar = null, cupo = null, anfitrion = null, salida = null, ronda = 0, metas = [], publica = false;
   const ocultos = new Set();
+  /** n → { con, k }: quién va de pasajera en el vehículo de quién (también uno mismo). */
+  const viajes = new Map();
+  let ultimoAventon = -Infinity;
   const enviado = { x: NaN, z: NaN, r: NaN };
   let progreso = null;
   let ultimoEnvio = -Infinity, ultimoGesto = -Infinity;
@@ -112,6 +123,11 @@ export function crearSalaEnLinea(o = {}) {
     autos.length = 0;
     pistas.clear();
     roster.clear();
+    viajes.clear();
+  }
+  function leerViaje(v) {
+    if (!v || !numeroOk(v.n) || !numeroOk(v.con) || !Number.isInteger(v.k) || v.k < 0 || v.k > 7 || v.n === v.con) return null;
+    return { con: v.con, k: v.k };
   }
   function altaJugador(n, ap, v, r) {
     if (!numeroOk(n) || n === yo) return null;
@@ -145,6 +161,8 @@ export function crearSalaEnLinea(o = {}) {
     if (!esNum(m.x) || !esNum(m.z) || !esNum(m.r)) return;
     const mu = { t: ahora(), x: m.x, y: num(m.y), z: m.z, r: m.r, v: num(m.v), i: num(m.i), c: num(m.c), g: num(m.g) };
     let p = pistas.get(m.n);
+    // se bajó de un aventón lejos de donde dejó su carro: se dibuja en el lugar nuevo sin cruzar la ciudad deslizándose
+    if (p && p.muestras.length) { const u = p.muestras[p.muestras.length - 1]; if (Math.hypot(mu.x - u.x, mu.z - u.z) > SALTO_M) p.muestras.length = 0; }
     if (!p) {
       const auto = {
         n: j.n, apodo: j.apodo, x: mu.x, y: mu.y, z: mu.z, rumbo: envolverPi(mu.r), v: mu.v, tipo: j.veh, color: j.color, rodar: 0,
@@ -186,6 +204,7 @@ export function crearSalaEnLinea(o = {}) {
         if (carreraPub) leerCarrera(m.carrera);
         ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
         if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol);
+        if (Array.isArray(m.viajes)) for (const v of m.viajes) { const q = leerViaje(v); if (q) viajes.set(v.n, q); }
         emitir('bienvenida', info());
         return;
       }
@@ -200,6 +219,8 @@ export function crearSalaEnLinea(o = {}) {
         const p = pistas.get(m.n);
         if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(m.n); }
         roster.delete(m.n); ocultos.delete(m.n);
+        viajes.delete(m.n);
+        for (const [q, v] of viajes) if (v.con === m.n) { viajes.delete(q); emitir('baja', { n: q, con: m.n }); }
         emitir('sale', { n: m.n, apodo: j ? j.apodo : '' });
         return;
       }
@@ -219,6 +240,33 @@ export function crearSalaEnLinea(o = {}) {
         return;
       }
       case 'pos': recibirPos(m); return;
+      case 'aventon': {   // alguien quiere subirse a mi vehículo
+        if (!numeroOk(m.n) || !roster.has(m.n)) return;
+        if (ocultos.has(m.n)) { enviar({ t: 'aventon-r', n: m.n, si: false }); return; } // a quien oculté no le abro la puerta
+        emitir('aventon', { n: m.n, apodo: roster.get(m.n).apodo });
+        return;
+      }
+      case 'aventon-no': {
+        if (!numeroOk(m.n)) return;
+        const j = roster.get(m.n);
+        emitir('aventon-no', { n: m.n, apodo: j ? j.apodo : '', e: typeof m.e === 'string' ? m.e : '' });
+        return;
+      }
+      case 'sube': {
+        const q = leerViaje(m);
+        if (!q) return;
+        viajes.set(m.n, q);
+        emitir('sube', { n: m.n, con: q.con, k: q.k });
+        return;
+      }
+      case 'baja': {
+        if (!numeroOk(m.n) || !viajes.has(m.n)) return;
+        const con = viajes.get(m.n).con;
+        viajes.delete(m.n);
+        if (m.n === yo) ultimoEnvio = -Infinity;  // vuelve a manejar: que los demás lo vean de inmediato
+        emitir('baja', { n: m.n, con });
+        return;
+      }
       case 'gesto': {
         if (!numeroOk(m.n) || !GESTOS.includes(m.g)) return;
         const j = roster.get(m.n);
@@ -358,6 +406,7 @@ export function crearSalaEnLinea(o = {}) {
     pasoOtros(d);
     if (estado !== 'conectado' || !jugador || !esNum(jugador.x) || !esNum(jugador.z) || !esNum(jugador.rumbo)) return;
     if (!roster.size) return;                          // sola o solo en la sala: nadie lo vería
+    if (viajes.has(yo)) return;                        // de pasajera no se maneja: el carro propio se queda estacionado
     if (carreraPub && (rol !== 'corre' || !corredores.includes(yo))) return; // en la carrera abierta solo manda quien salió en esta vuelta
     const T = ahora();
     if (T - ultimoEnvio < ENVIO_MS) return;
@@ -374,12 +423,13 @@ export function crearSalaEnLinea(o = {}) {
   }
 
   // ---------------------------------------------------------------- API
+  function listaViajes() { return [...viajes].map(([n, v]) => ({ n, con: v.con, k: v.k })).sort((a, b) => a.n - b.n); }
   function info() {
     const jugadores = [];
     if (yo != null) jugadores.push(rol ? { n: yo, apodo, veh, color: colorDe(yo), rol } : { n: yo, apodo, veh, color: colorDe(yo) });
     for (const j of roster.values()) jugadores.push({ ...j, oculto: ocultos.has(j.n) });
     jugadores.sort((a, b) => a.n - b.n);
-    const r = { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica };
+    const r = { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica, viajes: listaViajes() };
     if (carreraPub) r.carrera = { rol, fila: fila.slice(), llamado, corredores: corredores.slice(), corriendo };
     return r;
   }
@@ -415,6 +465,20 @@ export function crearSalaEnLinea(o = {}) {
       } else ocultos.delete(n);
       return ocultos.has(n);
     },
+    /** Pedirle aventón a `n` (una vez cada 3 s). Devuelve si se mandó. */
+    pedirAventon(n) {
+      const T = ahora();
+      if (!roster.has(n) || viajes.has(yo) || T - ultimoAventon < AVENTON_CADA_MS) return false;
+      if (!enviar({ t: 'aventon', a: n })) return false;
+      ultimoAventon = T;
+      return true;
+    },
+    responderAventon(n, si) { return numeroOk(n) ? enviar({ t: 'aventon-r', n, si: !!si }) : false; },
+    /** Bajarse (sin `n`) o, si se maneja, bajar a `n`. */
+    bajar(n) { return n === undefined ? (viajes.has(yo) ? enviar({ t: 'bajar' }) : false) : numeroOk(n) ? enviar({ t: 'bajar', n }) : false; },
+    viajes: listaViajes,
+    /** Con quién voy de pasajera ({ con, k }) o null si manejo. */
+    monta: () => (yo != null && viajes.has(yo) ? { ...viajes.get(yo) } : null),
     cerrar() { if (estado !== 'cerrado' || ws) cerrarDefinitivo(); },
     horaServidor: () => reloj() + difReloj,
     on,

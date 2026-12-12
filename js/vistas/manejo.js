@@ -35,6 +35,7 @@ import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
+import { montarAventon } from './manejo-aventon.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -433,8 +434,8 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => inclinar.destruir());
   const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
   limpiezas.push(() => controles.destruir());
-  let jugando = false;
-  escena.fijarEntrada((dt) => (jugando ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false; // montado: va de pasajera en el vehículo de otra persona (aventón): no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -450,6 +451,7 @@ export async function montar(main, { args = [] } = {}) {
     const clCarrera = (sala && sala.cliente) || (envivo && envivo.cliente);
     if (clCarrera && carrera && info.avance) clCarrera.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
+    if (aventon) aventon.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
@@ -800,6 +802,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!vivo || !vivo.cliente) return;
     const c = vivo.cliente;
     vivo.cliente = null; vivo.puente.conectar(null);
+    quitarAventon();
     if (capa) { capa.destruir(); capa = null; }
     try { c.cerrar(); } catch { /* ya */ }
   }
@@ -815,6 +818,7 @@ export async function montar(main, { args = [] } = {}) {
     if (r.apodo && r.apodo !== pref.apodoVivo) { pref.apodoVivo = r.apodo; guardar(); pintarVivo(); }
     r.cliente.cambiarVeh(tipo); // por si cambió de vehículo mientras entraba
     capa = montarCapaAmigos({ mj, escena, cliente: r.cliente, codigo: '', lugar: vivo.lugar, carrera: false, publica: true, alApagar: () => ponerVivo(false) });
+    ponerAventon(r.cliente);
   }
   limpiezas.push(() => { if (vivo) { vivo.pidiendo = false; desconectarVivo(); } });
   pintarVivo();
@@ -827,7 +831,15 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0;
+  let capa = null, tSalida = 0, aventon = null;
+  // aventón (SPEC-manejo-aventon): en las salas con amigos y en las abiertas, nunca en una carrera
+  function ponerAventon(cliente) {
+    quitarAventon();
+    if (carrera || !cliente) return;
+    aventon = montarAventon({ mj, escena, cliente, burbuja: (t) => { if (capa) capa.burbuja(t); }, alMontar: (si) => { montado = !!si; if (si) controles.soltar(); } });
+  }
+  function quitarAventon() { if (aventon) { aventon.destruir(); aventon = null; } montado = false; }
+  limpiezas.push(quitarAventon);
   const elSalaAviso = $('[data-sala-aviso]');
   function avisoSala(txt) { if (!elSalaAviso) return; elSalaAviso.textContent = txt || ''; elSalaAviso.hidden = !txt; }
   function leerApodo() {
@@ -867,8 +879,9 @@ export async function montar(main, { args = [] } = {}) {
     sala.cliente = cliente; sala.puente.conectar(cliente);
     if (carrera) { sala.salida = salidaDe(carrera.datos, b.yo); escena.fijarSalida(sala.salida); escena.reiniciar(); }
     capa = montarCapaAmigos({ mj, escena, cliente, codigo: sala.codigo, lugar: sala.lugar, carrera: !!carrera });
+    ponerAventon(cliente);
     const quitar = [cliente.on('salida', programarSalida), cliente.on('metas', pintarMetas), cliente.on('anfitrion', pintarMetas)];
-    limpiezas.push(() => { for (const q of quitar) q(); clearTimeout(tSalida); if (capa) capa.destruir(); capa = null; sala.puente.conectar(null); });
+    limpiezas.push(() => { for (const q of quitar) q(); clearTimeout(tSalida); quitarAventon(); if (capa) capa.destruir(); capa = null; sala.puente.conectar(null); });
     if (carrera && b.salida && b.salida > cliente.horaServidor()) programarSalida({ en: b.salida });
     cliente.cambiarVeh(tipo); // el vehículo es el de este lugar (en el mar, lancha o moto acuática)
     $('[data-inicio]').hidden = true; jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true });

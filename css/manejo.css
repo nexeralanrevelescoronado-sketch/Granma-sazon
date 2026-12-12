@@ -246,3 +246,26 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-sala.mj-vivo:has(.mj-fila-vivo){max-width:min(15rem,56%)}
 .mj-papel{flex:none;font-size:.85em}
 @media (max-height:500px){.mj-fila-estado{margin-bottom:4px}.mj-fila-botones{grid-template-columns:1fr 1fr}}
+/* ------------------------------------------------------------------ aventón (SPEC-manejo-aventon): pedir, contestar, ir de pasajera */
+/* abajo al centro: no tapa el volante (izquierda) ni los pedales (derecha) */
+.mj-aventon{position:absolute;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:8px;
+  width:max-content;max-width:min(22rem,calc(100% - 380px));pointer-events:none}
+.mj-aventon>*{pointer-events:auto}
+@media (hover:hover) and (pointer:fine){.mj-aventon{max-width:min(24rem,calc(100% - 32px))}}
+.mj-av-pedir{min-height:52px;padding:0 20px;font-size:1rem;max-width:100%;white-space:normal;text-align:center}
+.mj-av-pedir:disabled{background:#4A2E1B;border-color:#2b1a0f;box-shadow:none;cursor:default}
+.mj-av-carta,.mj-av-barra{width:100%;padding:10px 12px;border-radius:16px;background:var(--mj-papel);border:2px solid var(--mj-borde);
+  box-shadow:0 8px 22px rgba(32,22,14,.28);font:800 .95rem/1.3 var(--sans,system-ui,sans-serif);color:var(--cafe,#4A2E1B);text-align:center}
+.mj-av-carta{border-color:var(--verde-ink,#256F69)}
+.mj-av-carta p,.mj-av-barra p{margin:0 0 8px}
+.mj-av-botones{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.mj-av-botones .mj-btn{flex:1 1 7rem;min-height:44px;padding:0 12px;font-size:.92rem}
+.mj-av-barra{display:flex;align-items:center;gap:10px;justify-content:space-between;text-align:left}
+.mj-av-barra p{margin:0;min-width:0}
+.mj-av-barra>.mj-btn{flex:none;min-height:44px;padding:0 14px}
+.mj-av-barra[data-av-llevo]{flex-direction:column;align-items:stretch;text-align:center}
+/* de pasajera no se maneja: se esconden los pedales y la pista del volante */
+.mj[data-pasajero="1"] .mj-pedales,.mj[data-pasajero="1"] .mj-pista{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .mj-av-carta:not([hidden]),.mj-av-barra:not([hidden]),.mj-av-pedir:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+}

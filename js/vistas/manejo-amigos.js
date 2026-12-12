@@ -351,7 +351,11 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
       vivos.add(a.n);
       let el = etiquetas.get(a.n);
       if (!el) { el = document.createElement('span'); el.className = 'mj-etq'; elEtq.appendChild(el); etiquetas.set(a.n, el); }
-      const txt = a.apodo || apodoDe(a.n);
+      // aventón: quien va de pasajera no está junto a su carro estacionado; quien maneja lleva su nombre y el de quienes van con ella
+      const viajes = typeof cliente.viajes === 'function' ? cliente.viajes() : [];
+      if (viajes.some((q) => q.n === a.n)) { if (!el.hidden) el.hidden = true; continue; }
+      const van = viajes.filter((q) => q.con === a.n).map((q) => apodoDe(q.n)).filter(Boolean);
+      const txt = (a.apodo || apodoDe(a.n)) + (van.length ? ` 🚗 ${van.join(', ')}` : '');
       if (el.textContent !== txt) el.textContent = txt;
       const p = escena.aPantalla(a.x, (Number.isFinite(a.y) ? a.y : 0) + 1.9, a.z);
       if (!p || p.d > 140) { if (!el.hidden) el.hidden = true; continue; }

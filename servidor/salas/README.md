@@ -36,9 +36,23 @@ Quien maneja en la ciudad, en un paseo, en un viaje o en el mar entra sola a la 
 - El tablero (`POST /api/manejo/carreras`) se recuerda 5 s en la función: muchas personas viéndolo no despiertan las salas a cada rato.
 - `GET /cupo` también trae `carrera: { parrilla, corren, ven, corriendo }` (solo números): con eso arma el tablero la función.
 
+## Aventón (parte K)
+
+Spec: `docs/specs/SPEC-manejo-aventon.md`.
+
+- Entrada: `{t:'aventon', a}` (pedirle a la persona `a` subirse a su vehículo), `{t:'aventon-r', n, si}` (contestar a `n`) y `{t:'bajar', n?}`
+  (bajarse uno mismo, o quien maneja baja a `n`).
+- Salida: `{t:'aventon', n}` solo a quien maneja; `{t:'aventon-no', n, e?}` solo a quien pidió (`e`: `lleno`, `espera`, `no-se-puede`);
+  `{t:'sube', n, con, k}` y `{t:'baja', n, con}` a todos. La bienvenida trae `viajes: [{n, con, k}]`.
+- Cupo de pasajeras: deportivo 3, moto 1, lancha 3, moto acuática 1 (`CUPO_PASAJEROS`, igual que `ASIENTOS` en `js/manejo/vehiculos.js`).
+  Si quien maneja cambia a un vehículo más chico, se bajan las que ya no caben. Si se va, se bajan todas.
+- Una solicitud cada 3 s, vence a los 20 s; tras un «ahora no», 30 s antes de volver a pedirle a la misma persona.
+- Quien va de pasajera no manda `pos` (la sala las ignora). No hay aventón en las carreras abiertas ni en las salas de pista.
+- Todo vive en el adjunto de la conexión (`con`, `k`, la solicitud pendiente): no se guarda en el almacenamiento de la sala.
+
 ## Privacidad
 
-Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira y, mientras se juega, la posición (que se reenvía y no se guarda). En el
+Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira, con el aventón con quién va de pasajera y en qué asiento (por número, solo mientras dura) y, mientras se juega, la posición (que se reenvía y no se guarda). En el
 almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso; en las carreras en vivo además quiénes corren esa vuelta, por número). Todo se borra
 cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos y ocho frases fijas (por la sala viaja solo la clave, p. ej. `chido`; cada quien la lee en su idioma).
 

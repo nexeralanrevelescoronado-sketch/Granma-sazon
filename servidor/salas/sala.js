@@ -9,6 +9,9 @@
 // Cada quien entra a «correr» (se anota en la fila) o a «ver». Nadie es anfitrión: con alguien anotado empieza una cuenta de 20 s y,
 // si se llena la parrilla, sale enseguida. Quien acaba de correr pasa al final de la fila. Mismos datos que las demás salas, más el
 // papel (corre o ve) y el tiempo de la carrera, que se olvidan al borrarse la sala.
+// Aventón (SPEC-manejo-aventon, aprobado por el dueño en dic 2026): una persona le pide a otra subirse a su vehículo y solo entra si la
+// otra dice que sí. Mientras va de pasajera no manda posición (su carro se queda estacionado) y la sala solo recuerda, en la memoria de
+// la conexión, con quién va y en qué asiento; se olvida al bajarse o al salir. No hay aventón en las carreras.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -21,7 +24,12 @@ export const LLAMADO_MS = 20 * 1000;                // cuenta antes de salir si 
 export const DESCANSO_MS = 8 * 1000;                // al terminar una vuelta, tiempo para ver los resultados antes de la siguiente
 export const CARRERA_PUB_MS = 6 * 60 * 1000;        // una vuelta abierta se da por terminada a los 6 min de la salida
 export const HOLGURA_META_S = 2;                    // el tiempo de llegada puede ser hasta 2 s menor que el reloj de la sala (lo que tarda la red) y nunca más de 1 s mayor
-export const GRACIA_META_MS = 60 * 1000;                // carrera abierta: 60 s después del primero en llegar se cierra (nadie la atora)                    // el tiempo que manda quien llega debe cuadrar con el reloj de la sala
+export const GRACIA_META_MS = 60 * 1000;            // carrera abierta: 60 s después del primero en llegar se cierra (nadie la atora)
+// Aventón (SPEC-manejo-aventon): cuántas personas caben de pasajeras en cada vehículo (js/manejo/vehiculos.js, ASIENTOS; la prueba revisa que coincidan)
+export const CUPO_PASAJEROS = Object.freeze({ deportivo: 3, moto: 1, lancha: 3, motoagua: 1 });
+export const AVENTON_ESPERA_MS = 20 * 1000;         // una solicitud de aventón vale 20 s
+export const AVENTON_CADA_MS = 3000;                // una solicitud cada 3 s por persona
+export const AVENTON_NO_MS = 30 * 1000;             // tras un «ahora no», no se le vuelve a pedir a la misma persona en 30 s
 const ROL_CADA_MS = 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
@@ -39,6 +47,8 @@ const primeraMeta = (cfg) => (Array.isArray(cfg.metas) && cfg.metas.length && cf
 const esCarreraPub = (cfg) => !!(cfg && cfg.publica && cfg.carrera);
 /** Cuántas conexiones caben: la parrilla y, en las carreras abiertas, también quienes ven. */
 export const capacidad = (cfg) => (cfg ? cfg.cupo + (esCarreraPub(cfg) ? ESPECTADORES : 0) : 0);
+/** En las pistas (carreras) no hay aventón: cada quien corre en lo suyo. */
+const sinAventon = (cfg) => !cfg || esCarreraPub(cfg) || String(cfg.lugar || '').startsWith('pista:');
 const corriendo = (cfg) => esCarreraPub(cfg) && cfg.salida != null && cfg.cerro !== cfg.ronda;
 
 export class Sala {
@@ -217,7 +227,16 @@ export class Sala {
         a.lg = ahora; ws.serializeAttachment(a);
         return this.difundir({ t: 'gesto', n: a.n, g: d.g }, ws);
       }
-      case 'veh': { a.veh = veh(d.veh); ws.serializeAttachment(a); return this.difundir({ t: 'veh', n: a.n, veh: a.veh }, ws); }
+      case 'veh': {
+        a.veh = veh(d.veh); ws.serializeAttachment(a);
+        this.difundir({ t: 'veh', n: a.n, veh: a.veh }, ws);
+        // en un vehículo más chico ya no caben todos: se bajan quienes iban en los asientos que ya no hay
+        for (const p of this.pasajerosDe(a.n)) if (p.a.k >= CUPO_PASAJEROS[a.veh]) this.dejar(p);
+        return;
+      }
+      case 'aventon': return this.aventon(ws, a, d, cfg, ahora, malo);
+      case 'aventon-r': return this.aventonR(a, d, cfg, ahora, malo);
+      case 'bajar': return this.bajar(ws, a, d, cfg, malo);
       case 'rol': return this.rol(ws, a, d, cfg, ahora, malo);
       case 'empezar': return this.empezar(ws, a, cfg, ahora);
       case 'meta': return this.meta(ws, a, d, cfg, ahora, malo);
@@ -241,6 +260,7 @@ export class Sala {
     const anfitrion = this.anfitrionDe();
     const b = { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica };
     if (pub) b.carrera = { rol: a.rol, fila: this.fila(), llamado: cfg.llamado, corredores: cfg.corredores, corriendo: corriendo(cfg) };
+    if (!sinAventon(cfg)) b.viajes = this.viajes();       // quién va de pasajera con quién (para dibujarla en su asiento)
     enviar(ws, b);
     this.difundir(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, ws);
     if (anfitrion !== antes) this.difundir({ t: 'anfitrion', n: anfitrion }, ws);
@@ -256,6 +276,7 @@ export class Sala {
     if (Math.abs(d.i) > PI || Math.abs(d.c) > PI || Math.abs(d.g) > PI) return malo();
     if (d.p !== undefined && (d.p < 0 || d.p > 100000)) return malo();
     if (a.rol && a.va !== true) return;                      // carrera abierta: solo quien salió en esta vuelta tiene carro en la pista
+    if (a.con != null) return;                               // quien va de pasajera no maneja: su carro se queda estacionado
     // máximo 20 por segundo por conexión (ventana de 1 s guardada en el adjunto, no en la base)
     if (a.vs == null || ahora - a.vs >= 1000) { a.vs = ahora; a.vc = 0; }
     if (a.vc >= MAX_POS_POR_SEG) return;
@@ -305,6 +326,59 @@ export class Sala {
     return this.revisarArranque(cfg, ahora);
   }
 
+  // ------------------------------------------------------------------ aventón (SPEC-manejo-aventon)
+  // Quien va de pasajera lleva en su adjunto `con` (el número de quien maneja) y `k` (su asiento). No se guarda nada más: al salir se olvida.
+  pasajerosDe(n) { return this.jugadores().filter(({ a }) => a.con === n); }
+  viajes() { return this.jugadores().filter(({ a }) => a.con != null).map(({ a }) => ({ n: a.n, con: a.con, k: a.k })); }
+  /** El asiento libre más adelante en el vehículo de `n`, o −1 si va lleno. */
+  asientoLibre(n, tipo) {
+    const ocupados = new Set(this.pasajerosDe(n).map(({ a }) => a.k));
+    for (let k = 0; k < (CUPO_PASAJEROS[tipo] || 0); k++) if (!ocupados.has(k)) return k;
+    return -1;
+  }
+  /** Baja a una pasajera y avisa a todos. */
+  dejar(p) {
+    const con = p.a.con;
+    p.a.con = null; p.a.k = null; p.w.serializeAttachment(p.a);
+    this.difundir({ t: 'baja', n: p.a.n, con });
+  }
+  /** Pedirle aventón a `d.a`: le llega la solicitud SOLO a esa persona, que decide. */
+  aventon(ws, a, d, cfg, ahora, malo) {
+    if (sinAventon(cfg)) return;
+    if (!Number.isInteger(d.a)) return malo();
+    if (a.la != null && ahora - a.la < AVENTON_CADA_MS) return;   // una cada 3 s
+    a.la = ahora;
+    const no = (e) => { ws.serializeAttachment(a); enviar(ws, { t: 'aventon-no', n: d.a, e }); };
+    const otra = this.jugadores().find(({ a: o }) => o.n === d.a);
+    if (!otra || d.a === a.n || a.con != null || otra.a.con != null || this.pasajerosDe(a.n).length) return no('no-se-puede');
+    if (a.nego && a.nego.n === d.a && ahora < a.nego.hasta) return no('espera');
+    if (this.asientoLibre(d.a, veh(otra.a.veh)) < 0) return no('lleno');
+    a.pide = { a: d.a, hasta: ahora + AVENTON_ESPERA_MS };
+    ws.serializeAttachment(a);
+    enviar(otra.w, { t: 'aventon', n: a.n });
+  }
+  /** Quien maneja contesta: sí (se sube en el primer asiento libre) o «ahora no». */
+  aventonR(a, d, cfg, ahora, malo) {
+    if (sinAventon(cfg)) return;
+    if (!Number.isInteger(d.n) || typeof d.si !== 'boolean') return malo();
+    const q = this.jugadores().find(({ a: o }) => o.n === d.n);
+    if (!q || !q.a.pide || q.a.pide.a !== a.n || ahora > q.a.pide.hasta) return;   // ya no vale (se venció o pidió a otra persona)
+    q.a.pide = null;
+    if (!d.si) { q.a.nego = { n: a.n, hasta: ahora + AVENTON_NO_MS }; q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n }); }
+    const k = a.con == null && q.a.con == null && !this.pasajerosDe(q.a.n).length ? this.asientoLibre(a.n, veh(a.veh)) : -1;
+    if (k < 0) { q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n, e: 'lleno' }); }
+    q.a.con = a.n; q.a.k = k; q.w.serializeAttachment(q.a);
+    this.difundir({ t: 'sube', n: q.a.n, con: a.n, k });
+  }
+  /** Sin `n`: quien va de pasajera se baja. Con `n`: quien maneja baja a esa persona. */
+  bajar(ws, a, d, cfg, malo) {
+    if (sinAventon(cfg)) return;
+    if (d.n === undefined) { if (a.con != null) this.dejar({ w: ws, a }); return; }
+    if (!Number.isInteger(d.n)) return malo();
+    const q = this.jugadores().find(({ a: o }) => o.n === d.n && o.con === a.n);
+    if (q) this.dejar(q);
+  }
+
   // ------------------------------------------------------------------ cierre
   async webSocketClose(ws, codigo) { await this.salio(ws, codigo); }
   async webSocketError(ws) { await this.salio(ws, 1011); }
@@ -319,6 +393,9 @@ export class Sala {
     if (!quedan.length) { await this.borrarTodo(); return; }                 // se fue la última: no queda nada
     if (a.n != null) {
       const despues = this.anfitrionDe(ws), antes = despues == null ? a.n : Math.min(a.n, despues);   // el que se va cuenta como conectado
+      // aventón: si iba de pasajera, se baja; si manejaba, se bajan quienes iban con ella
+      if (a.con != null) this.difundir({ t: 'baja', n: a.n, con: a.con }, ws);
+      for (const p of this.pasajerosDe(a.n)) this.dejar(p);
       this.difundir({ t: 'sale', n: a.n }, ws);
       if (despues !== antes) this.difundir({ t: 'anfitrion', n: despues }, ws);
       const cfg = await this.leerCfg();

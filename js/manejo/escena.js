@@ -14,12 +14,14 @@
 //          seguir(fn|null), mostrarPropio(bool), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
 //   `seguir(fn)`: para «solo ver» una carrera en vivo. Mientras `fn()` dé un vehículo ({x,z,rumbo,…}), la cámara lo sigue en tercera persona y el
 //   vehículo propio no se dibuja; si da null, vuelve al propio. `seguir(null)` lo apaga.
+//   `pasajeros(fn)`: aventón (SPEC-manejo-aventon). Cada cuadro `fn()` da [{ veh: 'propio' | auto, k, persona }] y se dibuja a cada persona
+//   sentada en el asiento `k` de ese vehículo (ASIENTOS de vehiculos.js; k = −1 es quien maneja el carro). Nada de esto se mueve solo.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteDe } from '../camino/mundo.js';
 import { crearCiudad } from './ciudad.js';
-import { mallaVehiculo } from './vehiculos.js';
+import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
 import { crearEstado, paso, VEHICULOS } from './fisica.js';
 import { mallaPersona } from './peatones.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
@@ -180,6 +182,54 @@ export function montarManejo(contenedor, op = {}) {
   /** La malla (medidas y ojo) de un vehículo del tránsito o de otra persona: para la cámara de «solo ver». */
   const mallaDe = (a) => (a && a.tipo ? glAuto(a).v : veh);
   const matAuto = (i) => matsAuto[i] || (matsAuto[i] = { m: new Float32Array(16), ruedas: [0, 1, 2, 3].map(() => new Float32Array(16)), sombra: new Float32Array(16), estela: new Float32Array(16) });
+  // aventón: personas sentadas (cuerpo y piernas dobladas); las mallas se suben la primera vez que alguien se sube
+  const glSentada = new Map(), matsSentada = [];
+  let pasajerosFn = null;
+  function glDeSentada(k) {
+    const t = (((k | 0) % 6) + 6) % 6;
+    let g = glSentada.get(t);
+    if (!g) { const p = mallaPersona(t); g = { p, cuerpo: r.subir(p.cuerpo), pierna: r.subir(p.pierna), cadera: p.piernas[0] ? p.piernas[0].y : 0.8 }; glSentada.set(t, g); }
+    return g;
+  }
+  const mSentar = new Float32Array(16), mBajar = new Float32Array(16), mCuerpo = new Float32Array(16), mVehP = new Float32Array(16);
+  function armarPasajeros() {
+    if (!pasajerosFn) return;
+    let lista = null;
+    try { lista = pasajerosFn(); } catch { lista = null; }
+    if (!Array.isArray(lista)) return;
+    let i = 0;
+    for (const q of lista) {
+      if (!q || i >= 16) continue;
+      const esPropio = q.veh === 'propio';
+      const a = esPropio ? e : q.veh;
+      if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z)) continue;
+      if (esPropio && (!propio || seguido)) continue;
+      const tipoV = esPropio ? tipo : a.tipo, asientos = ASIENTOS[tipoV];
+      if (!asientos) continue;
+      const as = q.k === -1 ? asientos.piloto : asientos.pasajeros[q.k];
+      if (!as) continue;
+      if (esPropio && q.k === -1 && cam.modo === 'primera') continue; // en primera persona quien maneja es la cámara
+      if (!esPropio && Math.hypot(a.x - focoX, a.z - focoZ) > 150) continue;
+      const g = glDeSentada(q.persona);
+      if (g.cuerpo < 0) continue;
+      const mt = matsSentada[i] || (matsSentada[i] = { m: new Float32Array(16), p: [new Float32Array(16), new Float32Array(16)] });
+      i++;
+      // vehículo → asiento (escala) → la cadera de la figura queda sobre el asiento
+      if (esPropio) mVehP.set(mVeh);
+      else m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mVehP);
+      m4.componer({ t: [as.x, as.y, as.z], e: [as.e, as.e, as.e] }, mSentar);
+      m4.trasladar(0, -g.cadera, 0, mBajar);
+      m4.multiplicar(mVehP, mSentar, mCuerpo);
+      m4.multiplicar(mCuerpo, mBajar, mt.m);
+      objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
+      for (let k = 0; k < 2 && k < g.p.piernas.length; k++) {
+        const c = g.p.piernas[k];
+        m4.componer({ t: [c.x, c.y, c.z], rx: as.pierna }, mTmp);
+        m4.multiplicar(mt.m, mTmp, mt.p[k]);
+        objetos.push({ id: g.pierna, programa: 'solido', modelo: mt.p[k] });
+      }
+    }
+  }
   const objetos = [];
   let W = 0, H = 0, raf = 0, ultTs = 0, t = 0, pausado = false, destruido = false;
   const previo = { x: 0, z: 0, v: 0, rumbo: 0 };
@@ -215,6 +265,7 @@ export function montarManejo(contenedor, op = {}) {
     if (!seguido && propio) armarPropio();
     // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
     armarResto();
+    armarPasajeros();
   }
   function armarPropio() {
     m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
@@ -402,6 +453,8 @@ export function montarManejo(contenedor, op = {}) {
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
     },
+    /** Aventón: quién va sentado y dónde (ver arriba). `null` lo apaga. */
+    pasajeros(fn) { pasajerosFn = typeof fn === 'function' ? fn : null; },
     seguir(fn) { seguirFn = typeof fn === 'function' ? fn : null; if (!seguirFn) { seguido = null; cam.listo = false; } },
     siguiendo: () => seguido,
     /** Dibujar o no el vehículo propio (quien solo mira una carrera no tiene vehículo en la pista). */

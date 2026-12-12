@@ -14,7 +14,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-12.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-12.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
 const RE_APODO = /^(Colibrí|Jaguar|Quetzal|Ajolote|Águila|Coyote|Tortuga|Delfín|Mariposa|Venado|Tucán|Ocelote|Cenzontle|Armadillo|Iguana|Pelícano|Ballena|Tlacuache|Guacamaya|Conejo) ([1-9]|[1-9][0-9])$/;
 
 // ------------------------------------------------------------------ las salas de verdad, en memoria (ctx con la forma del de Cloudflare)

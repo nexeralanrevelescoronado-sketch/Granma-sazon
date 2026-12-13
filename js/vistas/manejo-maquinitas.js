@@ -20,7 +20,7 @@ const par = (w) => `<b lang="${u('en', 'es')}">${esc(Lt(w))}</b> · <span lang="
 const quieto = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const manejo = () => { const S = estado(); return S.manejo || (S.manejo = {}); };
 
-/** Lo que va en la hoja de la Dulcería: las tres maquinitas con su botón y tu mejor marca. */
+/** Lo que va en la hoja de la Dulcería: las maquinitas con su botón y tu mejor marca. */
 export function seccionMaquinitas() {
   const g = guardado(manejo()), como = comoJugar(manejo(), fechaLocal());
   const ficha = como === 'domingo' ? u(`Ficha: $${PRECIO_FICHA} de tu domingo`, `Token: $${PRECIO_FICHA} from your allowance`)
@@ -38,7 +38,7 @@ export function seccionMaquinitas() {
 }
 
 /**
- * La maquinita (una sola pantalla para los tres juegos). `girada()`: el juego va girado 90° con CSS (para leer bien el dedo).
+ * La maquinita (una sola pantalla para los tres juegos de palabras; «Brincos por el mandado» trae la suya). `girada()`: el juego va girado 90° con CSS (para leer bien el dedo).
  * `alCerrar()`: al salir (la Dulcería vuelve a pintar la alcancía y las marcas). → { abrir(id, volverA), abierta(), destruir() }
  */
 export function montarMaquinita({ mj, girada = () => false, alCerrar = () => {} }) {
@@ -83,7 +83,7 @@ export function montarMaquinita({ mj, girada = () => false, alCerrar = () => {} 
   // ---------------------------------------------------------------- abrir, portada y fin
   function abrir(id, volverA) {
     const j = juegoDe(id);
-    if (!j) return;
+    if (!j || j.propia) return; // «Brincos por el mandado» tiene su pantalla (manejo-brincos.js)
     juego = j; volver = volverA || document.activeElement; st = null; corre = false; pausa = false;
     caja.style.setProperty('--maq', j.color);
     caja.dataset.juego = j.id;

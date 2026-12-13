@@ -115,9 +115,9 @@ export function maquinitaCerca(paradas, x, z, vel) {
 
 // ------------------------------------------------------------------------------------------------ el dibujo del puesto
 /** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador): una por juego, en el orden de los juegos. */
-export const MAQUINITAS_A = [2.15, 2.95, 3.75];
+export const MAQUINITAS_A = [2.15, 2.95, 3.75, 4.55];
 /** El juego de cada gabinete y su color (los mismos de JUEGOS en maquinitas.js; la prueba vigila que coincidan). */
-export const MAQUINITAS_JUEGO = [['canasta', '#d6407f'], ['carriles', '#2b5d8a'], ['chapulines', '#2f6f4e']];
+export const MAQUINITAS_JUEGO = [['canasta', '#d6407f'], ['carriles', '#2b5d8a'], ['chapulines', '#2f6f4e'], ['brincos', '#7a4fb5']];
 const TAU_P = Math.PI * 2;
 
 /**
@@ -157,6 +157,13 @@ function motivo(L, juego, cu, cv, s, k) {
     for (const u of [-0.065, 0.05]) for (const v of [-0.15, -0.03]) R(u, v, u + 0.015, v + 0.045, H('#16121c'), k + 2);
     P2([[0.09, 0.1], [0.17, 0.1], [0.13, 0.22]], H('#f08a24'), k + 1); R(0.105, 0.13, 0.155, 0.15, H('#ffffff'), k + 2);
     P2([[-0.17, 0.12], [-0.09, 0.12], [-0.09, 0.2], [-0.17, 0.2]], H('#2f9e5b'), k + 1); D(-0.13, 0.16, 0.022, H('#ffd23f'), k + 2);
+  } else if (juego === 'brincos') { // el piso con pasto, un escalón de adobe, quien va por el mandado a medio brinco y dos dulces
+    R(-0.21, -0.2, 0.21, -0.1, H('#8a5a34')); R(-0.21, -0.1, 0.21, -0.07, H('#5fae4a'), k + 1);
+    R(0.05, -0.07, 0.21, 0.07, H('#e2b27a'), k + 1); R(0.05, -0.005, 0.21, 0.005, H('#b9824a'), k + 2); R(0.125, 0.005, 0.135, 0.07, H('#b9824a'), k + 2);
+    R(-0.12, 0.06, -0.09, 0.12, H('#2f3b6b'), k + 1); R(-0.06, 0.08, -0.03, 0.14, H('#2f3b6b'), k + 1); // las piernas, encogidas
+    for (const [i, c] of ['#3d7bd9', '#2f9e5b', '#ffd23f', '#d6407f'].entries()) R(-0.14, 0.12 + i * 0.03, -0.01, 0.15 + i * 0.03, H(c), k + 2); // el sarape
+    D(-0.075, 0.29, 0.05, H('#c98b5e'), k + 2); P2([[-0.13, 0.3], [-0.02, 0.3], [-0.03, 0.35], [-0.12, 0.35]], H('#2b1a0f'), k + 3); // la cabeza y el pelo
+    D(0.13, 0.2, 0.035, H('#ffd23f'), k + 1); D(0.06, 0.36, 0.03, H('#e0393e'), k + 1);
   } else { // los chapulines: tres hoyos en la tierra y uno que se asoma brincando, con pasto
     R(-0.21, -0.2, 0.21, -0.05, H('#8a5a34'));
     for (const u of [-0.13, 0, 0.13]) D(u, -0.1, 0.055, H('#2a1a10'), k + 1, 0.022);
@@ -184,6 +191,12 @@ function pantallaDe(L, juego, k) {
     for (const u of [-0.055, 0.055]) for (let j = 0; j < 3; j++) L.rect(u - 0.006, -0.18 + j * 0.13, u + 0.006, -0.12 + j * 0.13, H('#f4ead2'), k + 2);
     L.rect(-0.03, -0.17, 0.03, -0.08, H('#e0393e'), k + 2);
     for (const [u, c] of [[-0.105, '#3d7bd9'], [0, '#ffd23f'], [0.105, '#d6407f']]) L.rect(u - 0.045, 0.08, u + 0.045, 0.13, H(c), k + 2);
+  } else if (juego === 'brincos') {
+    L.rect(-0.24, -0.2, 0.24, 0.2, H('#7cc7f5'), k);
+    L.rect(-0.24, -0.2, 0.24, -0.13, H('#8a5a34'), k + 1); L.rect(-0.24, -0.13, 0.24, -0.11, H('#5fae4a'), k + 2);
+    L.rect(-0.02, -0.03, 0.12, 0.0, H('#b98b5a'), k + 1); L.rect(0.13, 0.07, 0.23, 0.1, H('#b98b5a'), k + 1);
+    L.rect(-0.17, -0.11, -0.12, -0.04, H('#d6407f'), k + 2); L.disco(-0.145, -0.015, 0.025, H('#c98b5e'), k + 2, 0.025, 6);
+    L.disco(0.05, 0.04, 0.02, H('#ffd23f'), k + 1, 0.02, 6); L.disco(0.18, 0.14, 0.02, H('#e0393e'), k + 1, 0.02, 6);
   } else {
     L.rect(-0.24, -0.2, 0.24, 0.2, H('#3f8f3a'), k);
     for (const u of [-0.13, 0, 0.13]) for (const v of [-0.12, 0, 0.12]) L.disco(u, v, 0.045, H('#2a1a10'), k + 1, 0.025, 6);

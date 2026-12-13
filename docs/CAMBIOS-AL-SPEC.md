@@ -1067,3 +1067,17 @@ lo encuentras en el puesto, como una lotería rápida.»
   dan más puntos y la tabla llena es ¡Lotería! con tabla nueva. 90 s, sin vidas; si te equivocas, el marchante dice cuál tocaste y cuál cantó.
 - 16 productos del mercado con dibujos propios en SVG. Misma ficha que las maquinitas ($1 del domingo o el regalo de Granma) y mejor marca en
   `manejo.maquinitas.records.marchante`. Solo en el teléfono: no guarda datos nuevos de las personas.
+
+## Manejar, parte Y: «Brincos por el mandado», la cuarta maquinita (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-brincos.md`. Pedido del dueño: un juego de saltar plataformas; eligió que vaya en las maquinitas de la Dulcería y
+que se publique primero para probarlo antes de hacer el de acción («Espantar traviesos»).
+
+- Juego propio de plataformas (no copia nombre, personajes, arte, música ni niveles de otro juego): Granma te da una lista de tres cosas en el
+  idioma que se aprende; corres y brincas por tres mundos (El pueblo, La milpa y La feria), agarras solo lo de la lista y llegas a su puerta.
+  Tres corazones; pican los nopales, estorban las gallinas (si les caes encima te avientan más alto) y las zanjas te regresan al banderín.
+- Cuarto gabinete en la Dulcería (morado) y cuarta entrada en `JUEGOS` con `propia: true` (trae su propia pantalla, `manejo-brincos.js`). Misma
+  ficha que las demás y mejor marca en `manejo.maquinitas.records.brincos`. Solo en el teléfono: no guarda datos nuevos de las personas.
+- Mandos: ◀ ▶ y botón de brincar en la pantalla; flechas o A y D, y barra en computadora. Con «reducir movimiento» nada flota ni se desliza.
+- Pruebas: `test/manejo-brincos.test.mjs` (un ayudante termina los tres mundos y cada cosa se alcanza con un brinco) y
+  `scripts/qa-manejo-brincos.mjs` (390 girado y 1280).

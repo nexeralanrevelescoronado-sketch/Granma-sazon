@@ -20,10 +20,11 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const idioma = () => u('es', 'en');
 
 /**
- * @param {{ mj:HTMLElement, escena, paradas:Array, cliente, capa, burbuja?(t:string):void, alAbrir?(si:boolean):void }} op
+ * @param {{ mj:HTMLElement, escena, paradas:Array, cliente, capa, burbuja?(t:string):void, marca?():string|null, alAbrir?(si:boolean):void }} op
+ * `marca()`: la parada de tu mandado de Granma (se señala con 📦 en los destinos).
  * @returns {{ cuadro():void, destruir():void }}
  */
-export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = () => {}, alAbrir = () => {} }) {
+export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = () => {}, marca = () => null, alAbrir = () => {} }) {
   const porId = new Map((paradas || []).map((p) => [p.id, p]));
   const destinoDe = (id) => porId.get(id) || null;
   const nombreDestino = (id) => { const p = destinoDe(id), t = p && tipoDe(p.tipo); return t ? `${t.icono} ${u(t.nombre.es, t.nombre.en)}` : `🚩 ${u('un lugar', 'a place')}`; };
@@ -71,6 +72,9 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
   const carta = $('[data-car-carta]'), cartaT = $('[data-car-ct]'), barra = $('[data-car-barra]'), barraT = $('[data-car-bt]'), flecha = $('[data-car-flecha]');
   const btnSalir = $('[data-car="salir"]'), meta = $('[data-car-meta]'), fondo = $('[data-car-fondo]'), hoja = $('[data-car-hoja]');
   const hojaT = $('[data-car-ht]'), hojaG = $('[data-car-granma]'), hojaC = $('[data-car-cuerpo]');
+  // la invitación y la barra van arriba al centro, apiladas con el mandado de Granma (si la pantalla tiene ese lugar)
+  const arriba = $('.mj-car-arriba'), centro = mj.querySelector('[data-centro]');
+  if (centro) centro.appendChild(arriba);
 
   const invitaciones = [];     // caravanas que me invitan (la primera se muestra)
   const yaInvito = new Set();  // «lider:destino» que ya vi (no se repite la misma invitación)
@@ -146,9 +150,9 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
     if (!cliente.monta()) {
       html += `<h3 class="mj-pa-sub">${guio ? u('Cambiar el destino', 'Change the destination') : u('Armar una caravana', 'Lead a convoy')}</h3>`;
       html += `<ul class="mj-car-destinos">${destinos(paradas, e).map((p) => {
-        const actual = guio && mia.destino === p.id;
+        const actual = guio && mia.destino === p.id, mand = marca() === p.id;
         return `<li><button type="button" class="mj-btn ${actual ? 'mj-primario' : 'mj-sec'}" data-car-destino="${esc(p.id)}" aria-pressed="${actual}">
-          <span>${p.t.icono} ${esc(u(p.t.nombre.es, p.t.nombre.en))}</span><small>${esc(textoMetros(p.d, idioma()))}</small></button></li>`;
+          <span>${p.t.icono} ${esc(u(p.t.nombre.es, p.t.nombre.en))}</span><small>${esc(textoMetros(p.d, idioma()))}${mand ? ` · 📦 ${esc(u('tu mandado', 'your errand'))}` : ''}</small></button></li>`;
       }).join('')}</ul>`;
     } else html += `<p>${u('Vas de pasajera: la caravana la lleva quien maneja.', 'You’re riding along: the driver is in charge of the convoy.')}</p>`;
     if (guio) html += `<button type="button" class="mj-btn mj-sec mj-car-terminar" data-car="terminar">${u('Terminar la caravana', 'End the convoy')}</button>`;
@@ -266,7 +270,7 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
     const b = ev.target.closest('button');
     if (!b) return;
     if (b === btn) { abrir(); return; }
-    if (!caja.contains(b)) return;
+    if (!caja.contains(b) && !arriba.contains(b)) return;
     const car = b.dataset.car;
     if (car === 'seguir') contestar(true);
     else if (car === 'no') contestar(false);
@@ -278,6 +282,7 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
   }
   const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
   caja.addEventListener('click', alClic);
+  if (!caja.contains(arriba)) arriba.addEventListener('click', alClic);
   btn.addEventListener('click', alClic);
   fondo.addEventListener('click', cerrar);
   document.addEventListener('keydown', alTecla, true);
@@ -302,12 +307,14 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
       for (const q of quitar) { try { q(); } catch { /* ya */ } }
       clearTimeout(tCarta);
       caja.removeEventListener('click', alClic);
+      arriba.removeEventListener('click', alClic);
       btn.removeEventListener('click', alClic);
       fondo.removeEventListener('click', cerrar);
       document.removeEventListener('keydown', alTecla, true);
       if (abierta) { alAbrir(false); delete mj.dataset.carHoja; }
       meta.hidden = true;
       btn.remove();
+      arriba.remove();
       caja.remove();
     },
   };

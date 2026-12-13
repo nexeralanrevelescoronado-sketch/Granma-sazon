@@ -885,3 +885,17 @@ Spec: `docs/specs/SPEC-manejo-caravana.md`. Pedido del dueño: «Sigue caravana�
 - **Datos nuevos**: a qué parada va y quién sigue a quién (por número, en la memoria de la sala). El aviso de privacidad sube a la versión
   `2026-12-13.1` (sección «Manejar con otras personas» y el resumen). También `docs/DERECHOS-Y-LICENCIAS.md`, `servidor/salas/README.md`
   y `CLAUDE.md`.
+
+## Manejar, parte O: mandados de Granma (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-mandados.md`. Pedido del dueño: «Sigue con los mandados de Granma».
+
+- **«📦 Mandados de Granma»** arriba al centro abre la lista de encargos del lugar (16 en total, dos por tipo de parada): tortillas para
+  los tacos, leche para la dulcería, una cobija para el mirador, la red para el muelle…
+- Con un mandado en curso: barra con **flecha** hacia la parada, los metros y un banderín «📦». Al orillarse, **«📦 Entregar»** (le gana al
+  «Bajarse a comer» de esa parada).
+- Al entregar: gracias de Granma, 2 palabras en los dos idiomas y una pregunta de 3 opciones; con la buena, **«¡Mandado cumplido! +10 XP»**
+  (solo la primera vez) y, si tiene, la receta del platillo.
+- La caravana marca con «📦 tu mandado» la parada del encargo. En línea se ve quién llegó contigo.
+- Solo donde hay paradas; nunca en carreras ni en el mar.
+- **Sin datos nuevos**: lo cumplido se guarda en el teléfono con el avance. El aviso de privacidad no cambia.

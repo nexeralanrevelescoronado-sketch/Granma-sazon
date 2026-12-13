@@ -48,10 +48,11 @@ async function postal(url, lugar) {
 }
 
 /**
- * @param {{ mj:HTMLElement, escena, paradas:Array, cliente?:()=>object|null, montado?:()=>boolean, alAbrir?(si:boolean):void }} op
+ * @param {{ mj:HTMLElement, escena, paradas:Array, cliente?:()=>object|null, montado?:()=>boolean, cede?(p:object):boolean, alAbrir?(si:boolean):void }} op
+ * `cede(p)`: la parada cede su botón «Bajarse» (p. ej. mientras falta entregar ahí un mandado de Granma).
  * @returns {{ cuadro():void, abierta():boolean, destruir():void }}
  */
-export function montarParadas({ mj, escena, paradas, cliente = () => null, montado = () => false, alAbrir = () => {} }) {
+export function montarParadas({ mj, escena, paradas, cliente = () => null, montado = () => false, cede = () => false, alAbrir = () => {} }) {
   const caja = document.createElement('div');
   caja.className = 'mj-paradas';
   caja.innerHTML = `
@@ -102,7 +103,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   // ---- el botón para bajarse
   function pintarBoton() {
     const t = actual && tipoDe(actual.tipo);
-    const ver = !!t && !abierta;
+    const ver = !!t && !abierta && !cede(actual);
     const txt = t ? `${t.icono} ${t.clase === 'comida' ? u(`Bajarse a comer: ${nombreDe(t)}`, `Stop to eat: ${nombreDe(t)}`) : u(`Bajarse a mirar: ${nombreDe(t)}`, `Stop to look: ${nombreDe(t)}`)}` : '';
     if (btn.hidden === ver) btn.hidden = !ver;
     if (btn.textContent !== txt) btn.textContent = txt;

@@ -39,6 +39,7 @@ import { montarAventon } from './manejo-aventon.js';
 import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
+import { montarMandados } from './manejo-mandados.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -276,6 +277,7 @@ export async function montar(main, { args = [] } = {}) {
       <div class="mj-barra" aria-hidden="true"><i data-progreso></i></div>
     </div>
     <p class="mj-cuenta" data-cuenta aria-live="assertive" hidden></p>` : ''}
+    <div class="mj-centro" data-centro></div>
     <p class="mj-aviso" role="status" aria-live="polite" data-aviso hidden></p>
     <p class="mj-letrero" aria-live="polite" data-letrero hidden></p>
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
@@ -419,6 +421,14 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => horizontal.destruir());
 
   const $ = (s) => mj.querySelector(s);
+  // arriba al centro se apilan la caravana y el mandado; el aviso, la voz y el letrero se acomodan debajo de lo que haya (--mj-centro)
+  { const centro = $('[data-centro]');
+    if (centro && typeof ResizeObserver === 'function') {
+      let ult = -1;
+      const ro = new ResizeObserver(() => { const h = Math.round(centro.offsetHeight); if (h !== ult) { ult = h; mj.style.setProperty('--mj-centro', h ? `${h + 8}px` : '0px'); } });
+      ro.observe(centro);
+      limpiezas.push(() => ro.disconnect());
+    } }
   let tipo = carrera && !sala ? carrera.veh : agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
   const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), mundo, semilla: 7, alCuadro: pintar, alEventos: avisar });
   if (!escena) {
@@ -437,8 +447,8 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => inclinar.destruir());
   const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
   limpiezas.push(() => controles.destruir());
-  let jugando = false, montado = false, enParada = false, enCaravana = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. En los tres, no maneja
-  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. En todos, no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -456,6 +466,7 @@ export async function montar(main, { args = [] } = {}) {
     if (capa) capa.cuadro();
     if (aventon) aventon.cuadro();
     if (caravana && jugando) caravana.cuadro();
+    if (mandados && jugando) mandados.cuadro();
     if (paradasUI && jugando) paradasUI.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
@@ -838,12 +849,16 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null;
   // paradas para comer y turistear (SPEC-manejo-paradas): en los lugares que las tienen, nunca en una carrera ni en el mar
   if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {
     paradasUI = montarParadas({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
-      alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); } });
+      cede: (p) => !!(mandados && mandados.cede(p)), alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); } });
     limpiezas.push(() => { if (paradasUI) { paradasUI.destruir(); paradasUI = null; } enParada = false; });
+    // mandados de Granma (SPEC-manejo-mandados): llevar un encargo a una parada del lugar
+    mandados = montarMandados({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
+      alAbrir: (si) => { enMandado = !!si; if (si) controles.soltar(); } });
+    limpiezas.push(() => { if (mandados) { mandados.destruir(); mandados = null; } enMandado = false; });
   }
   // aventón (SPEC-manejo-aventon): en las salas con amigos y en las abiertas, nunca en una carrera
   function ponerAventon(cliente) {
@@ -864,7 +879,7 @@ export async function montar(main, { args = [] } = {}) {
   function ponerCaravana(cliente) {
     quitarCaravana();
     if (carrera || mar || !cliente || !capa || !Array.isArray(mundo.datos.paradas) || !mundo.datos.paradas.length) return;
-    caravana = montarCaravana({ mj, escena, paradas: mundo.datos.paradas, cliente, capa, burbuja: (t) => { if (capa) capa.burbuja(t); },
+    caravana = montarCaravana({ mj, escena, paradas: mundo.datos.paradas, cliente, capa, burbuja: (t) => { if (capa) capa.burbuja(t); }, marca: () => (mandados ? mandados.destino() : null),
       alAbrir: (si) => { enCaravana = !!si; if (si) controles.soltar(); } });
   }
   function quitarCaravana() { if (caravana) { caravana.destruir(); caravana = null; } enCaravana = false; }

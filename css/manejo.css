@@ -352,8 +352,12 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-car-btn{grid-column:1/-1;width:100%;min-height:44px;padding:0 8px;gap:4px;font-size:.82rem;box-shadow:none;white-space:nowrap}
 .mj-car-btn[data-activa="1"]{background:var(--verde-ink,#256F69);border-color:#1B5450;color:#fff}
 .mj-caravana{position:absolute;inset:0;pointer-events:none}
-.mj-car-arriba{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(22rem,calc(100% - 2 * 11.5rem));min-width:15rem;display:grid;gap:8px;
-  z-index:4;font:800 .88rem/1.3 var(--sans,system-ui,sans-serif);color:#2b1a0f}
+/* arriba al centro se apilan la caravana y el mandado (en ese orden); lo de abajo se recorre con --mj-centro (lo mide manejo.js) */
+.mj-centro{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(22rem,calc(100% - 2 * 11.5rem));min-width:15rem;display:grid;gap:8px;
+  z-index:4;pointer-events:none;font:800 .88rem/1.3 var(--sans,system-ui,sans-serif);color:#2b1a0f}
+.mj-centro:empty{display:none}
+.mj:has(.mj-viaje:not([hidden])) .mj-centro{top:122px}
+.mj-car-arriba{display:grid;gap:8px;order:1}
 .mj-car-arriba>*,.mj-caravana>section,.mj-caravana>.mj-pa-fondo{pointer-events:auto}
 .mj-car-carta,.mj-car-barra{padding:10px 12px;border-radius:16px;background:var(--mj-papel);border:2px solid var(--mj-borde);box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .mj-car-carta{border-color:var(--verde-ink,#256F69);text-align:center}
@@ -375,13 +379,58 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-car-destinos .mj-btn{width:100%;min-height:52px;padding:6px 10px;border-radius:14px;flex-direction:column;gap:2px;white-space:normal;text-align:center;box-shadow:none}
 .mj-car-destinos small{font-weight:700;font-size:.78rem;opacity:.85;font-variant-numeric:tabular-nums}
 .mj-car-terminar{width:100%;margin:0 0 10px}
-/* la barra de la caravana manda arriba al centro: la voz y el aviso de reglas se acomodan debajo */
-.mj:has(.mj-car-barra:not([hidden])) .mj-voz,.mj:has(.mj-car-barra:not([hidden])) .mj-aviso{top:122px}
-.mj:has(.mj-car-carta:not([hidden])) .mj-voz{top:174px}
-.mj:has(.mj-viaje:not([hidden])) .mj-car-arriba{top:122px}
-.mj:has(.mj-viaje:not([hidden])):has(.mj-car-barra:not([hidden])) .mj-aviso{top:178px}
+/* lo de arriba al centro (caravana y mandado) manda: la voz, el aviso de reglas y el letrero se acomodan debajo de lo que haya */
+.mj-voz{top:calc(62px + var(--mj-centro,0px))}
+.mj-aviso{top:max(66px,calc(62px + var(--mj-centro,0px)))}
+.mj-letrero{top:max(118px,calc(62px + var(--mj-centro,0px)))}
+.mj:has(.mj-viaje:not([hidden])) .mj-voz{top:calc(122px + var(--mj-centro,0px))}
+.mj:has(.mj-viaje:not([hidden])) .mj-aviso{top:max(118px,calc(122px + var(--mj-centro,0px)))}
+.mj:has(.mj-viaje:not([hidden])) .mj-letrero{top:max(174px,calc(122px + var(--mj-centro,0px)))}
 /* con la hoja abierta no se maneja */
 .mj[data-car-hoja="1"] .mj-pedales,.mj[data-car-hoja="1"] .mj-pista,.mj[data-car-hoja="1"] .mj-aventon{visibility:hidden}
 @media (prefers-reduced-motion:no-preference){
   .mj-car-carta:not([hidden]),.mj-car-barra:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+}
+/* ------------------------------------------------------------------ mandados de Granma (SPEC-manejo-mandados): llevar un encargo a una parada */
+.mj-mandados{position:absolute;inset:0;pointer-events:none}
+.mj-mandados>button,.mj-mandados>section,.mj-mandados>.mj-pa-fondo{pointer-events:auto}
+.mj-man-arriba{display:grid;gap:8px;order:2;justify-items:center}
+.mj-man-arriba>*{pointer-events:auto}
+.mj-man-arriba>[hidden]{display:none}
+.mj-man-chip{min-height:44px;padding:0 16px;gap:6px;border-radius:999px;font-size:.88rem;background:var(--mj-papel);border:2px solid #B5502F;color:#6E2E17;
+  box-shadow:0 6px 16px rgba(32,22,14,.22);white-space:nowrap}
+.mj-man-chip:active{transform:scale(.97)}
+.mj-man-barra{width:100%;box-sizing:border-box;border-color:#B5502F}
+.mj-man-barra>.mj-icono{width:44px;padding:0}
+.mj-man-flecha{background:#B5502F}
+.mj-man-meta{background:#8A3A1E}
+.mj-man-entregar{background:#B5502F;border-color:#7d3520}
+.mj-man-lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.mj-man-lista li{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:14px;background:#fff;border:1px solid var(--mj-borde)}
+.mj-man-lista li[data-hecho]{background:#F4F8F1}
+.mj-man-lista .mj-btn{flex:none;min-height:44px;padding:0 14px;font-size:.9rem;box-shadow:none}
+.mj-man-que{display:grid;gap:2px;min-width:0;flex:1}
+.mj-man-que>b{font:800 1rem/1.2 var(--sans,system-ui,sans-serif)}
+.mj-man-que>span{color:#6a4b33;font-size:.86rem;font-variant-numeric:tabular-nums}
+.mj-man-que .mj-man-encargo{color:#4A2E1B;font-size:.86rem;font-style:italic}
+.mj-man-lleva{flex:none;color:#1F6B3A;font-size:.88rem}
+.mj-man-cuenta{margin:0 0 10px;font-weight:800;color:#6E2E17}
+.mj-man-pregunta{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--mj-borde)}
+.mj-man-pregunta p{margin:0 0 8px}
+.mj-man-opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mj-man-opciones .mj-btn{width:100%;min-height:48px;padding:0 8px;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.mj-man-opciones .mj-btn[data-mal]{opacity:.55;text-decoration:line-through}
+.mj-man-fin[hidden]{display:none}
+.mj-man-sello{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:#FFF1C9;border:2px solid #E0A526;color:#5b3a0c;font:800 1.05rem/1.3 var(--sans,system-ui,sans-serif);text-align:center}
+.mj-man-sello small{font-size:.85rem;color:#6E2E17}
+.mj-man-fin .mj-av-botones{justify-content:flex-start;flex-wrap:wrap}
+@media (max-width:420px){.mj-man-opciones{grid-template-columns:1fr}}
+/* con la hoja abierta no se maneja: se esconden los pedales, la pista, el aventón y lo de arriba al centro */
+.mj[data-mandado="1"] .mj-pedales,.mj[data-mandado="1"] .mj-pista,.mj[data-mandado="1"] .mj-aventon,.mj[data-mandado="1"] .mj-centro{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .mj-man-barra:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+  .mj-man-entregar:not([hidden]){animation:mj-pa-boton 200ms var(--mj-ease)}
+  .mj-man-hoja:not([hidden]){animation:mj-burbuja 220ms var(--mj-ease)}
+  .mj-man-sello{animation:mj-sello 220ms var(--mj-ease)}
+  @keyframes mj-sello{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
 }

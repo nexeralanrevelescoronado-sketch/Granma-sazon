@@ -52,16 +52,35 @@ Spec: `docs/specs/SPEC-manejo-aventon.md`.
 - Quien va de pasajera no manda `pos` (la sala las ignora). No hay aventón en las carreras abiertas ni en las salas de pista.
 - Todo vive en el adjunto de la conexión (`con`, `k`, la solicitud pendiente): no se guarda en el almacenamiento de la sala.
 
+## Voz en vivo (parte M)
+
+Spec: `docs/specs/SPEC-manejo-voz.md`.
+
+- Entrada: `{t:'voz-cfg', acepta, mayor}`, `{t:'voz', a}` (pedir hablar), `{t:'voz-r', n, si}`, `{t:'voz-senal', a, d}` (hasta 12 KB, 40 cada
+  10 s), `{t:'colgar'}`, `{t:'voz-bloq', a}` y `{t:'reportar', a}`.
+- Salida: `{t:'voz', n}` solo a quien recibe; `{t:'voz-no', n, e?}`; `{t:'voz-ok', con, inicia, ice}` a las dos; `{t:'voz-senal', n, d}` solo
+  entre las dos de la llamada; `{t:'voz-fin', n, e?}`, `{t:'voz-cancela', n}`, `{t:'reporte-ok', n}` y `{t:'voz-bloqueada'}`. La bienvenida
+  trae `voz: true` si hay relevo.
+- En las salas abiertas solo habla quien la encendió y dijo tener 18+. Una solicitud cada 3 s, vale 20 s; tras «ahora no», 60 s por persona.
+  Con 2 reportes de personas distintas que hablaron con ella o recibieron su solicitud (`trato`) ya no puede hablar en esa sala. La señal solo
+  pasa `m=audio` y candidatos bien formados `typ relay`, sin su `raddr`/`rport` (`limpiarSenal`). Mientras llegan las credenciales, las dos
+  quedan apartadas (`vpend`) y colgar, bloquear, reportar, apagar o salir lo deshace. Tope: 30 llamadas por sala por hora (`VOZ_LLAMADAS_HORA`).
+- Relevo: secretos del Worker **`TURN_KEY_ID`** y **`TURN_KEY_TOKEN`** (una clave TURN de Cloudflare Realtime). La sala pide credenciales de un
+  solo uso (`POST https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers`, `ttl` 1 h) solo cuando las dos dicen
+  que sí, con reintentos ante 5xx/429. Sin esos secretos, la bienvenida trae `voz: false` y no se ofrece la voz.
+- Todo vive en el adjunto de la conexión (`vacepta`, `vmayor`, `llama`, `llamada`, `vno`, `bloq`, `rep`, `vbloq`); al salir alguien se
+  termina su llamada, se retiran sus solicitudes y nadie hereda sus bloqueos.
+
 ## Privacidad
 
-Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira, con el aventón con quién va de pasajera y en qué asiento (por número, solo mientras dura) y, mientras se juega, la posición (que se reenvía y no se guarda). En el
+Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira, con el aventón con quién va de pasajera y en qué asiento (por número, solo mientras dura), con la voz si la aceptó, si dijo tener 18+, con quién habla, a quién bloqueó y quién la reportó (por número, solo mientras está en la sala; la voz no pasa por la sala) y, mientras se juega, la posición (que se reenvía y no se guarda). En el
 almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso; en las carreras en vivo además quiénes corren esa vuelta, por número). Todo se borra
 cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos y ocho frases fijas (por la sala viaja solo la clave, p. ej. `chido`; cada quien la lee en su idioma).
 
 ## Volver a publicar el Worker
 
 Solo hace falta si cambia `sala.js` o `servidor/comun/apodo.js` (la función de Pages se publica sola). Se sube como Worker `granma-salas`
-con dos módulos (`salas/sala.js` como principal y `comun/apodo.js`), la migración `v1` con `new_sqlite_classes = ["Sala"]` (solo la
+con dos módulos (`salas/sala.js` como principal y `comun/apodo.js`), conservando los secretos `TURN_KEY_ID` y `TURN_KEY_TOKEN` (`keep_bindings: ['secret_text']` si se sube por la API), la migración `v1` con `new_sqlite_classes = ["Sala"]` (solo la
 primera vez) y `workers.dev` apagado. Con wrangler, desde `servidor/`: `npx wrangler deploy -c salas/wrangler.toml`.
 
 ## Límites del plan gratis

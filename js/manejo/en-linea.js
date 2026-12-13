@@ -18,6 +18,11 @@
 // contesta con `responderAventon(n, si)`. Al subirse llega `sube` ({ n, con, k }: quién, con quién y en qué asiento) y al bajarse `baja`.
 // Quien va de pasajera no manda posiciones (su carro se queda estacionado); `viajes()` dice quién va con quién. Si alguien está oculto,
 // sus solicitudes se contestan «ahora no» solas.
+//
+// Voz en vivo (SPEC-manejo-voz): `configVoz({ acepta, mayor })` dice si se reciben llamadas (se vuelve a mandar al reconectar);
+// `pedirVoz(n)` le pide hablar a otra persona; a ella le llega `voz` ({ n, apodo }) y contesta con `responderVoz(n, si)`. Si dice que sí,
+// a las dos les llega `voz-ok` ({ con, inicia, ice }) y lo de conectarse viaja con `senalVoz(n, d)` / evento `voz-senal`. `colgarVoz()`
+// termina la llamada (o retira la solicitud), `bloquearVoz(n)` y `reportarVoz(n)`. La sala no oye la voz: solo pasa esos mensajes.
 
 const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
 // saludos y frases fijas: por la sala viaja solo la clave; cada quien la lee en su idioma (no hay texto libre)
@@ -89,6 +94,7 @@ export function crearSalaEnLinea(o = {}) {
   /** n → { con, k }: quién va de pasajera en el vehículo de quién (también uno mismo). */
   const viajes = new Map();
   let ultimoAventon = -Infinity;
+  let vozServicio = false, vozCfg = null, ultimaVoz = -Infinity;
   const enviado = { x: NaN, z: NaN, r: NaN };
   let progreso = null;
   let ultimoEnvio = -Infinity, ultimoGesto = -Infinity;
@@ -205,6 +211,8 @@ export function crearSalaEnLinea(o = {}) {
         ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
         if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol);
         if (Array.isArray(m.viajes)) for (const v of m.viajes) { const q = leerViaje(v); if (q) viajes.set(v.n, q); }
+        vozServicio = m.voz === true;
+        if (vozCfg) enviar({ t: 'voz-cfg', ...vozCfg });   // al volver a entrar, la sala no recuerda lo que se eligió
         emitir('bienvenida', info());
         return;
       }
@@ -267,6 +275,33 @@ export function crearSalaEnLinea(o = {}) {
         emitir('baja', { n: m.n, con });
         return;
       }
+      // ---- voz en vivo
+      case 'voz': {        // alguien quiere hablar conmigo
+        if (!numeroOk(m.n) || !roster.has(m.n)) return;
+        if (ocultos.has(m.n)) { enviar({ t: 'voz-r', n: m.n, si: false }); return; } // a quien oculté no le contesto
+        emitir('voz', { n: m.n, apodo: roster.get(m.n).apodo });
+        return;
+      }
+      case 'voz-no': case 'voz-fin': case 'voz-cancela': case 'reporte-ok': {
+        if (!numeroOk(m.n)) return;
+        const j = roster.get(m.n);
+        emitir(m.t, { n: m.n, apodo: j ? j.apodo : '', e: typeof m.e === 'string' ? m.e : '' });
+        return;
+      }
+      case 'voz-ok': {
+        if (!numeroOk(m.con) || !roster.has(m.con) || !Array.isArray(m.ice)) return;
+        const ice = m.ice.filter((x) => x && typeof x.username === 'string' && typeof x.credential === 'string' && Array.isArray(x.urls))
+          .map((x) => ({ urls: x.urls.filter((q) => typeof q === 'string' && /^turns?:/.test(q)), username: x.username, credential: x.credential }))
+          .filter((x) => x.urls.length);
+        emitir('voz-ok', { con: m.con, apodo: roster.get(m.con).apodo, inicia: m.inicia === true, ice });
+        return;
+      }
+      case 'voz-senal': {
+        if (!numeroOk(m.n) || !m.d || typeof m.d !== 'object') return;
+        emitir('voz-senal', { n: m.n, d: m.d });
+        return;
+      }
+      case 'voz-bloqueada': emitir('voz-bloqueada', {}); return;
       case 'gesto': {
         if (!numeroOk(m.n) || !GESTOS.includes(m.g)) return;
         const j = roster.get(m.n);
@@ -423,13 +458,23 @@ export function crearSalaEnLinea(o = {}) {
   }
 
   // ---------------------------------------------------------------- API
+  /** Ocultar (o volver a ver) a alguien: solo en este teléfono. Devuelve si quedó oculto. */
+  function ocultar(n, si = true) {
+    if (!roster.has(n)) return false;
+    if (si) {
+      ocultos.add(n);
+      const p = pistas.get(n);
+      if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(n); }
+    } else ocultos.delete(n);
+    return ocultos.has(n);
+  }
   function listaViajes() { return [...viajes].map(([n, v]) => ({ n, con: v.con, k: v.k })).sort((a, b) => a.n - b.n); }
   function info() {
     const jugadores = [];
     if (yo != null) jugadores.push(rol ? { n: yo, apodo, veh, color: colorDe(yo), rol } : { n: yo, apodo, veh, color: colorDe(yo) });
     for (const j of roster.values()) jugadores.push({ ...j, oculto: ocultos.has(j.n) });
     jugadores.sort((a, b) => a.n - b.n);
-    const r = { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica, viajes: listaViajes() };
+    const r = { estado, yo, lugar, cupo, anfitrion, jugadores, salida, ronda, metas: metas.map((q) => ({ ...q })), publica, viajes: listaViajes(), voz: vozServicio };
     if (carreraPub) r.carrera = { rol, fila: fila.slice(), llamado, corredores: corredores.slice(), corriendo };
     return r;
   }
@@ -455,16 +500,7 @@ export function crearSalaEnLinea(o = {}) {
     anotar(si) { const r = si ? 'corre' : 've'; if (!enviar({ t: 'rol', rol: r })) return false; return true; },
     meta(tiempo) { return esNum(tiempo) && tiempo > 0 ? enviar({ t: 'meta', tiempo: redondear(tiempo, 2) }) : false; },
     cambiarVeh(v) { veh = normVeh(v); return enviar({ t: 'veh', veh }); },
-    /** Ocultar (o volver a ver) a alguien: solo en este teléfono. Devuelve si quedó oculto. */
-    ocultar(n, si = true) {
-      if (!roster.has(n)) return false;
-      if (si) {
-        ocultos.add(n);
-        const p = pistas.get(n);
-        if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(n); }
-      } else ocultos.delete(n);
-      return ocultos.has(n);
-    },
+    ocultar,
     /** Pedirle aventón a `n` (una vez cada 3 s). Devuelve si se mandó. */
     pedirAventon(n) {
       const T = ahora();
@@ -477,6 +513,21 @@ export function crearSalaEnLinea(o = {}) {
     /** Bajarse (sin `n`) o, si se maneja, bajar a `n`. */
     bajar(n) { return n === undefined ? (viajes.has(yo) ? enviar({ t: 'bajar' }) : false) : numeroOk(n) ? enviar({ t: 'bajar', n }) : false; },
     viajes: listaViajes,
+    // ---- voz en vivo
+    configVoz({ acepta, mayor } = {}) { vozCfg = { acepta: !!acepta, mayor: !!mayor }; return enviar({ t: 'voz-cfg', ...vozCfg }); },
+    /** Pedirle hablar a `n` (una vez cada 3 s). Devuelve si se mandó. */
+    pedirVoz(n) {
+      const T = ahora();
+      if (!roster.has(n) || ocultos.has(n) || T - ultimaVoz < AVENTON_CADA_MS) return false;
+      if (!enviar({ t: 'voz', a: n })) return false;
+      ultimaVoz = T;
+      return true;
+    },
+    responderVoz(n, si) { return numeroOk(n) ? enviar({ t: 'voz-r', n, si: !!si }) : false; },
+    senalVoz(n, d) { return numeroOk(n) && d && typeof d === 'object' ? enviar({ t: 'voz-senal', a: n, d }) : false; },
+    colgarVoz() { return enviar({ t: 'colgar' }); },
+    bloquearVoz(n) { if (!numeroOk(n)) return false; if (roster.has(n)) ocultar(n, true); return enviar({ t: 'voz-bloq', a: n }); },
+    reportarVoz(n) { if (!numeroOk(n)) return false; if (roster.has(n)) ocultar(n, true); return enviar({ t: 'reportar', a: n }); },
     /** Con quién voy de pasajera ({ con, k }) o null si manejo. */
     monta: () => (yo != null && viajes.has(yo) ? { ...viajes.get(yo) } : null),
     cerrar() { if (estado !== 'cerrado' || ws) cerrarDefinitivo(); },

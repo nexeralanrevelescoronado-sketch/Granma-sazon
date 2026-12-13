@@ -373,7 +373,7 @@ test('info(): forma y contenido; cajas() vacío; reiniciar() no hace nada', () =
   const { sala, ws } = conectado();
   ws().recibir({ t: 'anfitrion', n: 2 });
   const i = sala.info();
-  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'publica', 'ronda', 'salida', 'viajes', 'yo'].sort());
+  assert.deepEqual(Object.keys(i).sort(), ['anfitrion', 'cupo', 'estado', 'jugadores', 'lugar', 'metas', 'publica', 'ronda', 'salida', 'viajes', 'voz', 'yo'].sort());
   assert.equal(i.publica, false);
   assert.equal(i.yo, 1);
   assert.equal(i.lugar, 'ciudad');

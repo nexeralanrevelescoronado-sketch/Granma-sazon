@@ -109,13 +109,13 @@ for (const ancho of [390, 1280]) {
   await irA('dulceria');
   await pg.click('[data-pa="entrar"]');
   await pg.waitForSelector('.mj-pa-dulces li', { timeout: 15000 });
-  ok(/\$4/.test(await pg.textContent('.mj-pa-alcancia')), `se ve la alcancía: «${(await pg.textContent('.mj-pa-alcancia')).trim()}»`);
+  ok(/\$4/.test(await pg.textContent('[data-pa-dulces] .mj-pa-alcancia')), `se ve la alcancía: «${(await pg.textContent('[data-pa-dulces] .mj-pa-alcancia')).trim()}»`);
   ok(await pg.locator('.mj-pa-dulces li').count() === 6, 'hay 6 dulces para comprar');
   await pg.screenshot({ path: join(CAPT, `paradas-dulces-${ancho}.png`) });
   await pg.click('[data-pa-comprar="jamoncillo"]');
   await pg.waitForTimeout(150);
   ok(/\$3/.test(await pg.textContent('[data-pa-dulce-msg]')) && /mija/.test(await pg.textContent('[data-pa-dulce-msg]')), `Granma dice lo que pagaste: «${(await pg.textContent('[data-pa-dulce-msg]')).trim()}»`);
-  ok(/\$1/.test(await pg.textContent('.mj-pa-alcancia')), 'la alcancía baja a $1');
+  ok(/\$1/.test(await pg.textContent('[data-pa-dulces] .mj-pa-alcancia')), 'la alcancía baja a $1');
   ok(/jamoncillo/i.test(await pg.textContent('.mj-pa-bolsita')), 'el jamoncillo queda en la bolsita');
   ok(await pg.evaluate(() => document.activeElement?.dataset.paComprar === 'jamoncillo'), 'el foco sigue en el botón');
   const guardado = await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).manejo);

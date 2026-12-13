@@ -639,11 +639,11 @@ function generar(sem, N, nivel, pueblo = false) {
     const puestos = pueblo ? [['mercado', 1], ['dulceria', -1]] : [['tacos', 1], ['dulceria', -1]];
     for (const [tipo, sx] of puestos) {
       const borde = sx > 0 ? lot.x1 + BANQ : lot.x0 - BANQ, xf = (sx > 0 ? lot.x1 : lot.x0) - sx * 0.1, zp = cz + sx * 12;
-      cajas.push(dibujarPuesto(D, { x: xf, z: zp, rumbo: -sx * Math.PI / 2, tipo, y0: 0.2 }));
+      cajas.push(dibujarPuesto(D, { x: xf, z: zp, rumbo: -sx * Math.PI / 2, tipo, y0: 0.2, detalle: nivel }));
       ocupados.push([borde - sx * 1.5, zp, 4.0]); // sin árbol ni poste enfrente del puesto
       if (tipo === 'dulceria') { // ni encima de sus maquinitas (van a un lado del mostrador)
-        const r = -sx * Math.PI / 2, ub = [-Math.sin(r), -Math.cos(r)], ua = [ub[1], -ub[0]], a = (MAQUINITAS_A[0] + MAQUINITAS_A[1]) / 2;
-        ocupados.push([xf + ua[0] * a - ub[0] * 0.7, zp + ua[1] * a - ub[1] * 0.7, 1.8]);
+        const r = -sx * Math.PI / 2, ub = [-Math.sin(r), -Math.cos(r)], ua = [ub[1], -ub[0]], a = (MAQUINITAS_A[0] + MAQUINITAS_A[MAQUINITAS_A.length - 1]) / 2;
+        ocupados.push([xf + ua[0] * a - ub[0] * 0.6, zp + ua[1] * a - ub[1] * 0.6, 2.1]);
       }
       paradas.push({ id: `${tipo}-plaza`, tipo, x: borde + sx * 2.2, z: zp, rumbo: -sx * Math.PI / 2 });
     }

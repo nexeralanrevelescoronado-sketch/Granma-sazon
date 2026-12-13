@@ -58,7 +58,7 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
   de más ni queda en negativo. Abajo, dos frases para comprar (¿Cuánto cuesta? / How much is it?, Quiero uno, por favor. / I want one, please.) y
   «Son monedas de juego: no se usa dinero de verdad». Sin movimiento nuevo.
 - **Maquinitas (solo en la Dulcería, parte V):** antes de los dulces, «🕹️ Maquinitas» con tres juegos para aprender palabras que se juegan con
-  una ficha de $1 del domingo; a un lado del puesto hay dos maquinitas en 3D. Detalle en `SPEC-manejo-maquinitas.md`.
+  una ficha de $1 del domingo; a un lado del puesto hay tres maquinitas en 3D, una por juego. Detalle en `SPEC-manejo-maquinitas.md`.
 - **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
   sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
   lancha/boat).

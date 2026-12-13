@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as M from '../js/manejo/maquinitas.js';
-import { dibujarPuesto, MAQUINITAS_A } from '../js/manejo/paradas.js';
+import { dibujarPuesto, MAQUINITAS_A, MAQUINITAS_JUEGO } from '../js/manejo/paradas.js';
 
 const FEO = /\b(veneno|envenen\w*|muert\w*|sangre|guerras?|batallas?|soldad\w*|borrach\w*|diablos?|ahog\w*|drogas?|poison\w*|dead|death|blood|wars?|battles?|drunk|devils?|drown\w*|drugs?)\b/i;
 const todo = (o) => JSON.stringify(o);
@@ -126,9 +126,10 @@ test('los chapulines: pegarle a uno del tema suma; a otro resta 5 (sin bajar de 
 test('las maquinitas se dibujan junto a la Dulcería y su caja de choque las cubre', () => {
   const polis = (tipo) => { const B = { n: 0, poli() { this.n++; } }; const c = dibujarPuesto(B, { x: 0, z: 0, rumbo: 0, tipo }); return { n: B.n, c }; };
   const d = polis('dulceria'), t = polis('tacos');
-  assert.ok(d.n > t.n + 50, 'dos gabinetes con marquesina, pantalla y tablero');
-  assert.ok(d.c.x1 - d.c.x0 > t.c.x1 - t.c.x0 + 1.5, 'la caja de choque incluye las maquinitas');
-  assert.equal(MAQUINITAS_A.length, 2);
+  assert.ok(d.n > t.n + 300, 'tres gabinetes con marquesina, pantalla, tablero y serigrafía');
+  assert.ok(d.c.x1 - d.c.x0 > t.c.x1 - t.c.x0 + 2.4, 'la caja de choque incluye las maquinitas');
+  assert.equal(MAQUINITAS_A.length, M.JUEGOS.length, 'una maquinita por juego');
+  assert.deepEqual(MAQUINITAS_JUEGO, M.JUEGOS.map((j) => [j.id, j.color]), 'cada gabinete lleva la serigrafía y el color de su juego');
 });
 
 test('la vista: la Dulcería ofrece las maquinitas, el juego pausa con la pestaña oculta, y el CSS cumple el piso', () => {

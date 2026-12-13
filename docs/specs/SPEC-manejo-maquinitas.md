@@ -2,14 +2,23 @@
 
 Pedido del dueño: «Que puedan jugar maquinitas y existan 3 juegos diferentes; ponte creativo, que los juegos estén interesantes, dinámicos y
 didácticos». Decidió que vayan **en la Dulcería** (como en las tienditas), con **por lo menos 2 maquinitas** en la tienda, y que cada partida
-cueste **$1 del domingo**. Mandará una foto de la maquinita que quiere para que el gabinete en 3D se parezca: el de esta parte es el primero y se
-ajustará con esa foto (la foto solo sirve de referencia; el dibujo es propio y no se sube al repositorio).
+cueste **$1 del domingo**. Después mandó la foto de un gabinete de arcade de los altos, pidiendo cada maquinita «con la propia serigrafía del
+juego que es». La foto solo sirvió de referencia de forma: no se copia su marca, sus letras ni su arte, el dibujo es propio y la foto no se sube
+al repositorio.
 
 ## 1. Dónde
 
-- En la **Dulcería** de la ciudad y del pueblo (`dibujarPuesto` con tipo `dulceria`): a un lado del mostrador hay **dos maquinitas** de
-  tiendita (`dibujarMaquinita`, `MAQUINITAS_A`): gabinete alto (rosa y azul), marquesina amarilla, pantalla encendida, tablero con palanca y
-  botones, y la puerta de las fichas. La caja de choque del puesto las incluye y no se ponen árboles ni postes encima (`ocupados` en `ciudad.js`).
+- En la **Dulcería** de la ciudad y del pueblo (`dibujarPuesto` con tipo `dulceria`): a un lado del mostrador hay **tres maquinitas**, una
+  por juego (`dibujarMaquinita`, `MAQUINITAS_A`, `MAQUINITAS_JUEGO`), con la forma del gabinete de arcade de la foto: mueble negro, base,
+  panel de abajo con la puerta de las fichas, **tablero que sobresale con dos palancas** (bolita roja) y botones de colores para dos jugadores,
+  **pantalla en su marco inclinado**, **marquesina iluminada que sobresale** con focos alrededor, y **los costados ilustrados**.
+- Cada gabinete lleva **la serigrafía de su propio juego**, hecha con formas de color (sin letras): en los dos costados (el color del juego con una
+  franja clara en diagonal y el dibujo grande), en el panel de abajo y en la marquesina, y en la pantalla se ve el juego mismo:
+  - **La canasta de Granma** (rosa): la canasta tejida con su asa, llena de fruta, y una que va cayendo.
+  - **Carrerita de palabras** (azul): la carretera de tres carriles, el carrito rojo, un cono y la puerta de la palabra.
+  - **Chapulines saltarines** (verde): tres hoyos en la tierra, el chapulín brincando y el pasto.
+- El color de cada gabinete es el de su juego en `JUEGOS`; la prueba vigila que coincidan. La caja de choque del puesto los incluye y no se
+  ponen árboles ni postes encima (`ocupados` en `ciudad.js`).
 - Al bajarse en la Dulcería, la hoja trae la sección **«🕹️ Maquinitas»** antes de los dulces: los tres juegos, cómo se juega cada uno, tu mejor
   marca y lo que cuesta la ficha hoy.
 
@@ -59,7 +68,7 @@ colores y cosas para viajar.
 ## 6. Pruebas
 
 - Node: `test/manejo-maquinitas.test.mjs` (palabras bilingües y sin nada feo, Granma con «mijo», la ficha y el regalo de un día, la marca no
-  se vuelve dinero, el azar con semilla, la canasta, la carrerita, los chapulines, el dibujo de los dos gabinetes y el piso del CSS).
+  se vuelve dinero, el azar con semilla, la canasta, la carrerita, los chapulines, el dibujo de los tres gabinetes con su juego y su color, y el piso del CSS).
 - Navegador: `npm run qa:manejo-maquinitas` (390 girado con «reducir movimiento» y 1280): la tiendita con sus maquinitas, la lista en la hoja,
   la ficha que cobra $1 y se guarda, la canasta con ▶, el carro quieto, pausa y seguir, fin con puntos y «mija», otra partida, Escape, la ficha de
   regalo en la carrerita, cambiar de carril, sin ficha, pegarle a un chapulín del tema, las palabras del final, la marca guardada, 44 px, sin

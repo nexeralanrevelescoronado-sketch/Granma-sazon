@@ -95,25 +95,144 @@ export function paradaParaBajar(paradas, x, z, vel) {
 }
 
 // ------------------------------------------------------------------------------------------------ el dibujo del puesto
-/** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador) y de qué color es cada gabinete. */
-export const MAQUINITAS_A = [2.25, 3.15];
-const MAQUINITAS_COLOR = ['#d6407f', '#2b5d8a'];
+/** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador): una por juego, en el orden de los juegos. */
+export const MAQUINITAS_A = [2.15, 2.95, 3.75];
+/** El juego de cada gabinete y su color (los mismos de JUEGOS en maquinitas.js; la prueba vigila que coincidan). */
+export const MAQUINITAS_JUEGO = [['canasta', '#d6407f'], ['carriles', '#2b5d8a'], ['chapulines', '#2f6f4e']];
+const TAU_P = Math.PI * 2;
 
-/** Una maquinita de tiendita: gabinete alto con marquesina, pantalla encendida, tablero con palanca y botones, y la puerta de las fichas. */
-function dibujarMaquinita(B, P, a, color, ua, ub) {
-  const cuerpo = H(color), negro = H('#16121c'), marq = H('#f2c230'), pantalla = H('#3d7bd9'), brillo = H('#9fd0ff'), rojo = H('#e0393e'), amarillo = H('#ffd23f'), moneda = H('#e07a1f');
-  const w = 0.36, b0 = -1.05, b1 = -0.35;
-  cajaP(B, P, a - w, 0, b0, a + w, 1.78, b1, cuerpo, ua, ub);            // el gabinete
-  cajaP(B, P, a - w + 0.03, 1.5, b1, a + w - 0.03, 1.74, b1 + 0.08, marq, ua, ub); // la marquesina iluminada
-  B.poli([P(a - w + 0.06, 1.0, b1 + 0.005), P(a + w - 0.06, 1.0, b1 + 0.005), P(a + w - 0.06, 1.44, b1 + 0.005), P(a - w + 0.06, 1.44, b1 + 0.005)], [ub[0], 0, ub[1]], negro); // marco
-  B.poli([P(a - w + 0.1, 1.04, b1 + 0.01), P(a + w - 0.1, 1.04, b1 + 0.01), P(a + w - 0.1, 1.4, b1 + 0.01), P(a - w + 0.1, 1.4, b1 + 0.01)], [ub[0], 0, ub[1]], pantalla); // pantalla
-  B.poli([P(a - 0.12, 1.16, b1 + 0.015), P(a + 0.12, 1.16, b1 + 0.015), P(a + 0.12, 1.26, b1 + 0.015), P(a - 0.12, 1.26, b1 + 0.015)], [ub[0], 0, ub[1]], brillo); // lo que se ve jugando
-  cajaP(B, P, a - w, 0.86, b1, a + w, 0.96, b1 + 0.26, negro, ua, ub);    // el tablero
-  cajaP(B, P, a - 0.2, 0.96, b1 + 0.1, a - 0.16, 1.08, b1 + 0.14, negro, ua, ub); // la palanca
-  cajaP(B, P, a - 0.22, 1.08, b1 + 0.08, a - 0.14, 1.13, b1 + 0.16, rojo, ua, ub); // su bolita
-  for (const [da, c] of [[0.06, amarillo], [0.16, rojo], [0.26, amarillo]]) cajaP(B, P, a + da - 0.035, 0.96, b1 + 0.1, a + da + 0.035, 0.99, b1 + 0.17, c, ua, ub); // botones
-  B.poli([P(a - 0.1, 0.4, b1 + 0.005), P(a + 0.1, 0.4, b1 + 0.005), P(a + 0.1, 0.62, b1 + 0.005), P(a - 0.1, 0.62, b1 + 0.005)], [ub[0], 0, ub[1]], moneda); // la ficha
-  B.poli([P(a - 0.02, 0.47, b1 + 0.01), P(a + 0.02, 0.47, b1 + 0.01), P(a + 0.02, 0.56, b1 + 0.01), P(a - 0.02, 0.56, b1 + 0.01)], [ub[0], 0, ub[1]], negro);
+/**
+ * Una lámina pegada a una cara del gabinete: dibuja en 2D (u a lo ancho, v hacia arriba, en metros) y `mapa(u, v, d)` lo lleva al
+ * mundo, `d` m por fuera de la cara (cada capa un poquito más afuera para que no parpadee).
+ */
+function lamina(B, mapa, hint) {
+  const poli = (pts, c, k = 1) => B.poli(pts.map(([u, v]) => mapa(u, v, k * 0.006)), hint, c);
+  return {
+    poli,
+    rect: (u0, v0, u1, v1, c, k) => poli([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], c, k),
+    disco: (u, v, r, c, k, ry = r, lados = 8) => poli(Array.from({ length: lados }, (_, i) => [u + r * Math.cos((TAU_P * i) / lados), v + ry * Math.sin((TAU_P * i) / lados)]), c, k),
+  };
+}
+
+/** La serigrafía de cada juego (formas propias, sin letras): centrada en (cu, cv), `s` = escala (1 ≈ 0.45 m de ancho). */
+function motivo(L, juego, cu, cv, s, k) {
+  const t = (pts) => pts.map(([u, v]) => [cu + u * s, cv + v * s]);
+  const P2 = (pts, c, kk = k) => L.poli(t(pts), c, kk);
+  const R = (u0, v0, u1, v1, c, kk = k) => P2([[u0, v0], [u1, v0], [u1, v1], [u0, v1]], c, kk);
+  const D = (u, v, r, c, kk = k, ry = r) => L.disco(cu + u * s, cv + v * s, r * s, c, kk, ry * s);
+  if (juego === 'canasta') { // la canasta tejida con su asa, llena de fruta, y una que va cayendo
+    const cafe = H('#a8693a'), cafeO = H('#7a4724');
+    for (let i = 0; i < 6; i++) { // el asa
+      const a0 = (Math.PI * i) / 6, a1 = (Math.PI * (i + 1)) / 6, r0 = 0.15, r1 = 0.18;
+      P2([[r0 * Math.cos(a0), 0.04 + r0 * Math.sin(a0)], [r1 * Math.cos(a0), 0.04 + r1 * Math.sin(a0)], [r1 * Math.cos(a1), 0.04 + r1 * Math.sin(a1)], [r0 * Math.cos(a1), 0.04 + r0 * Math.sin(a1)]], cafeO);
+    }
+    D(-0.08, 0.08, 0.065, H('#e0393e'), k + 1); D(0.07, 0.09, 0.06, H('#f08a24'), k + 1); D(0, 0.13, 0.05, H('#8bc34a'), k + 1);
+    R(-0.085, 0.13, -0.075, 0.17, H('#5a3a1e'), k + 2); P2([[-0.07, 0.15], [-0.02, 0.18], [-0.05, 0.13]], H('#3f8f3a'), k + 2);
+    P2([[-0.2, 0.06], [0.2, 0.06], [0.15, -0.14], [-0.15, -0.14]], cafe, k + 2);
+    R(-0.18, -0.01, 0.18, 0.015, cafeO, k + 3); R(-0.165, -0.08, 0.165, -0.055, cafeO, k + 3);
+    D(0.02, 0.33, 0.045, H('#ffd23f'), k + 1); R(0.005, 0.39, 0.012, 0.45, H('#ffffff'), k + 1); R(0.03, 0.39, 0.037, 0.43, H('#ffffff'), k + 1);
+  } else if (juego === 'carriles') { // la carretera de tres carriles, el carrito y un cono
+    R(-0.19, -0.22, 0.19, 0.26, H('#3a3d44'));
+    for (const u of [-0.065, 0.065]) for (let j = 0; j < 4; j++) R(u - 0.008, -0.2 + j * 0.12, u + 0.008, -0.14 + j * 0.12, H('#f4ead2'), k + 1);
+    R(-0.05, -0.16, 0.05, 0.02, H('#e0393e'), k + 1); R(-0.035, -0.06, 0.035, 0.0, H('#9fd0ff'), k + 2);
+    for (const u of [-0.065, 0.05]) for (const v of [-0.15, -0.03]) R(u, v, u + 0.015, v + 0.045, H('#16121c'), k + 2);
+    P2([[0.09, 0.1], [0.17, 0.1], [0.13, 0.22]], H('#f08a24'), k + 1); R(0.105, 0.13, 0.155, 0.15, H('#ffffff'), k + 2);
+    P2([[-0.17, 0.12], [-0.09, 0.12], [-0.09, 0.2], [-0.17, 0.2]], H('#2f9e5b'), k + 1); D(-0.13, 0.16, 0.022, H('#ffd23f'), k + 2);
+  } else { // los chapulines: tres hoyos en la tierra y uno que se asoma brincando, con pasto
+    R(-0.21, -0.2, 0.21, -0.05, H('#8a5a34'));
+    for (const u of [-0.13, 0, 0.13]) D(u, -0.1, 0.055, H('#2a1a10'), k + 1, 0.022);
+    const verde = H('#5fbf3a'), verdeO = H('#2f6f2a');
+    P2([[-0.02, -0.08], [0.0, 0.02], [0.02, -0.08]], verdeO, k + 2); // la pata de enfrente
+    L.disco(cu, cv + 0.06 * s, 0.1 * s, verde, k + 2, 0.05 * s); // el cuerpo
+    D(0.1, 0.09, 0.045, verde, k + 3); D(0.115, 0.1, 0.016, H('#ffffff'), k + 4); D(0.12, 0.1, 0.008, H('#16121c'), k + 5);
+    P2([[-0.08, 0.08], [-0.02, 0.2], [0.0, 0.18], [-0.05, 0.07]], verdeO, k + 3); // la pata de brincar, doblada
+    P2([[-0.02, 0.2], [-0.12, 0.0], [-0.1, -0.01], [0.0, 0.18]], verdeO, k + 3);
+    P2([[0.11, 0.13], [0.17, 0.25], [0.18, 0.24], [0.12, 0.12]], verdeO, k + 3); // las antenas
+    for (const u of [-0.2, -0.16, 0.15, 0.19]) P2([[u, -0.2], [u + 0.03, -0.2], [u + 0.012, -0.08]], H('#3f8f3a'), k + 2);
+  }
+}
+
+/** Lo que se ve jugando en la pantalla de cada maquinita (u a lo ancho, v hacia arriba de la pantalla inclinada). */
+function pantallaDe(L, juego, k) {
+  if (juego === 'canasta') {
+    L.rect(-0.24, -0.2, 0.24, 0.2, H('#1d2a52'), k);
+    L.poli([[-0.07, -0.17], [0.07, -0.17], [0.09, -0.09], [-0.09, -0.09]], H('#a8693a'), k + 1);
+    L.disco(-0.12, 0.08, 0.035, H('#e0393e'), k + 1); L.disco(0.1, 0.02, 0.03, H('#f08a24'), k + 1); L.disco(0.01, 0.13, 0.028, H('#ffd23f'), k + 1);
+    L.rect(-0.2, 0.15, -0.14, 0.17, H('#9fd0ff'), k + 1); L.rect(0.15, 0.15, 0.21, 0.17, H('#9fd0ff'), k + 1);
+  } else if (juego === 'carriles') {
+    L.rect(-0.24, -0.2, 0.24, 0.2, H('#2b5d2e'), k);
+    L.rect(-0.16, -0.2, 0.16, 0.2, H('#44474f'), k + 1);
+    for (const u of [-0.055, 0.055]) for (let j = 0; j < 3; j++) L.rect(u - 0.006, -0.18 + j * 0.13, u + 0.006, -0.12 + j * 0.13, H('#f4ead2'), k + 2);
+    L.rect(-0.03, -0.17, 0.03, -0.08, H('#e0393e'), k + 2);
+    for (const [u, c] of [[-0.105, '#3d7bd9'], [0, '#ffd23f'], [0.105, '#d6407f']]) L.rect(u - 0.045, 0.08, u + 0.045, 0.13, H(c), k + 2);
+  } else {
+    L.rect(-0.24, -0.2, 0.24, 0.2, H('#3f8f3a'), k);
+    for (const u of [-0.13, 0, 0.13]) for (const v of [-0.12, 0, 0.12]) L.disco(u, v, 0.045, H('#2a1a10'), k + 1, 0.025, 6);
+    L.disco(0, 0.015, 0.04, H('#a5e05a'), k + 2, 0.03); L.disco(0.13, -0.105, 0.035, H('#a5e05a'), k + 2, 0.025);
+  }
+}
+
+/**
+ * Una maquinita de las de antes, como gabinete de arcade: base, panel de abajo con la puerta de las fichas, tablero que sobresale con dos
+ * palancas y botones, pantalla en su marco inclinado, marquesina iluminada arriba y los costados con la serigrafía de su juego.
+ */
+function dibujarMaquinita(B, P, ac, juego, tinta, ua, ub, costados = [-1, 1], dibujos = true) {
+  const base = H(tinta), clara = color.aclarar(base, 0.45), muyClara = color.aclarar(base, 0.75), oscura = color.oscurecer(base, 0.35);
+  const negro = H('#1b1822'), gris = H('#2b2733');
+  const w = 0.35, a0 = ac - w, a1 = ac + w, BK = -1.0;
+  // el mueble: prismas de perfil convexo (b hacia el frente, y arriba) estirados a lo ancho
+  const prisma = (perfil, c, ocultas = [], x0 = a0, x1 = a1) => {
+    const n = perfil.length, mb = perfil.reduce((s, p) => s + p[0], 0) / n, my = perfil.reduce((s, p) => s + p[1], 0) / n;
+    B.poli(perfil.map(([b, y]) => P(x0, y, b)), [-ua[0], 0, -ua[1]], c);
+    B.poli(perfil.map(([b, y]) => P(x1, y, b)), [ua[0], 0, ua[1]], c);
+    for (let i = 0; i < n; i++) {
+      const [b0, y0] = perfil[i], [b1, y1] = perfil[(i + 1) % n];
+      if ((y0 === 0 && y1 === 0) || ocultas.includes(i)) continue; // el piso y las caras tapadas por otra parte del mueble no se dibujan
+      let nb = y1 - y0, ny = b0 - b1;
+      if (nb * ((b0 + b1) / 2 - mb) + ny * ((y0 + y1) / 2 - my) < 0) { nb = -nb; ny = -ny; }
+      B.poli([P(x0, y0, b0), P(x1, y0, b0), P(x1, y1, b1), P(x0, y1, b1)], [ub[0] * nb, ny, ub[1] * nb], c);
+    }
+  };
+  prisma([[BK, 0], [-0.42, 0], [-0.42, 0.84], [BK, 0.84]], negro, [2]);                     // el cuerpo de abajo
+  prisma([[BK, 0.84], [-0.62, 0.84], [-0.62, 1.8], [BK, 1.8]], negro, [0, 1]);                  // la espalda alta
+  prisma([[-0.62, 0.84], [-0.42, 0.84], [-0.42, 0.97], [-0.62, 1.5]], negro, [0, 1, 3]);           // el marco inclinado de la pantalla
+  prisma([[-0.62, 1.5], [-0.36, 1.5], [-0.36, 1.8], [-0.62, 1.8]], negro, [3]);              // la marquesina que sobresale
+  prisma([[-0.42, 0.78], [-0.14, 0.8], [-0.14, 0.9], [-0.42, 0.97]], gris, [3], a0 - 0.02, a1 + 0.02); // el tablero que sobresale
+  // los costados: el color del juego con una franja clara en diagonal y su dibujo (solo los que se ven: entre gabinetes no hace falta)
+  for (const sd of costados) {
+    const L = lamina(B, (u, v, d) => P(ac + sd * (w + d), v, u), [sd * ua[0], 0, sd * ua[1]]);
+    L.rect(BK + 0.03, 0.06, -0.45, 0.81, base);
+    L.rect(BK + 0.03, 0.81, -0.65, 1.77, base);
+    L.poli([[-0.65, 0.81], [-0.45, 0.81], [-0.45, 0.93], [-0.65, 1.42]], base);
+    L.poli([[-0.58, 0.06], [-0.46, 0.06], [-0.86, 1.77], [-0.97, 1.77]], clara, 2);
+    if (dibujos) motivo(L, juego, -0.72, 0.42, 1.05, 3);
+    L.disco(-0.82, 1.42, 0.1, muyClara, 3, 0.1, 6);
+  }
+  // el frente de abajo: la serigrafía del juego y la puerta de las fichas
+  const F = lamina(B, (u, v, d) => P(ac + u, v, -0.42 + d), [ub[0], 0, ub[1]]);
+  F.rect(-w + 0.04, 0.42, w - 0.04, 0.76, base);
+  if (dibujos) motivo(F, juego, 0, 0.6, 0.62, 2);
+  F.rect(-0.16, 0.08, 0.16, 0.38, gris);
+  for (const u of [-0.08, 0.08]) { F.rect(u - 0.045, 0.2, u + 0.045, 0.32, H('#e07a1f'), 2); F.rect(u - 0.01, 0.23, u + 0.01, 0.29, negro, 3); }
+  F.rect(-0.05, 0.1, 0.05, 0.15, negro, 2);
+  // la pantalla en su marco inclinado (de (b −0.42, y 0.97) a (b −0.62, y 1.5))
+  const db = -0.2, dy = 0.53, l = Math.hypot(db, dy), nb = dy / l, ny = -db / l;
+  const S = lamina(B, (u, v, d) => { const t = 0.5 + v / l; return P(ac + u, 0.97 + dy * t + ny * d, -0.42 + db * t + nb * d); }, [ub[0] * nb, ny, ub[1] * nb]);
+  S.rect(-0.29, -0.25, 0.29, 0.25, H('#08070c'));
+  pantallaDe(S, juego, 2);
+  // la marquesina iluminada: color claro del juego, focos alrededor y su dibujo
+  const M = lamina(B, (u, v, d) => P(ac + u, v, -0.36 + d), [ub[0], 0, ub[1]]);
+  M.rect(-w + 0.03, 1.53, w - 0.03, 1.77, muyClara);
+  for (let i = 0; i < 5; i++) { const u = -w + 0.07 + (i * (2 * w - 0.14)) / 4; M.rect(u - 0.012, 1.543, u + 0.012, 1.567, H('#fff6c8'), 2); M.rect(u - 0.012, 1.733, u + 0.012, 1.757, H('#fff6c8'), 2); }
+  if (dibujos) motivo(M, juego, 0, 1.65, 0.38, 2);
+  // el tablero: dos palancas con su bolita roja y botones de colores (dos jugadores)
+  const yT = (b) => 0.9 + ((-0.14 - b) / 0.28) * 0.07;
+  for (const [ap, botones] of [[-0.24, ['#e0393e', '#ffd23f']], [0.08, ['#3d7bd9', '#2f9e5b']]]) {
+    const y = yT(-0.3);
+    cajaP(B, P, ac + ap - 0.012, y, -0.312, ac + ap + 0.012, y + 0.1, -0.288, negro, ua, ub);
+    cajaP(B, P, ac + ap - 0.035, y + 0.09, -0.335, ac + ap + 0.035, y + 0.15, -0.265, H('#e0393e'), ua, ub);
+    botones.forEach((c, i) => { const a = ac + ap + 0.1 + i * 0.075, y1 = yT(-0.305) + 0.02, y2 = yT(-0.255) + 0.02; B.poli([P(a - 0.025, y2, -0.255), P(a + 0.025, y2, -0.255), P(a + 0.025, y1, -0.305), P(a - 0.025, y1, -0.305)], [0, 1, 0], H(c)); });
+  }
 }
 
 /** Caja orientada en el marco del puesto (a lo ancho del frente, y arriba, b hacia quien llega). */
@@ -128,9 +247,10 @@ function cajaP(B, P, a0, y0, b0, a1, y1, b1, c, ua, ub) {
 /**
  * Dibuja un puesto con `B.poli(pts, haciaDonde, color)` (la ciudad y la carretera tienen ese método). El frente mira hacia `rumbo`
  * (convención del juego: hacia (−sin r, −cos r)); el centro del mostrador queda en (x, z) y el puesto se extiende 2 m hacia atrás.
- * `y0`: la altura del piso (la banqueta, el paseo). Devuelve su caja de choque alineada a los ejes.
+ * `y0`: la altura del piso (la banqueta, el paseo). `detalle`: con −2 (las ciudades más grandes) las maquinitas van sin los dibujos de
+ * su serigrafía (quedan sus colores, la pantalla y la marquesina) para no pasar el tope de vértices. Devuelve su caja de choque alineada a los ejes.
  */
-export function dibujarPuesto(B, { x, z, rumbo, tipo, y0 = 0 }) {
+export function dibujarPuesto(B, { x, z, rumbo, tipo, y0 = 0, detalle = 2 }) {
   const t = tipoDe(tipo) || TIPOS.tacos;
   const ub = [-Math.sin(rumbo), -Math.cos(rumbo)], ua = [ub[1], -ub[0]]; // b: hacia el frente; a: a lo ancho
   const P = (a, y, b) => [x + ua[0] * a + ub[0] * b, y0 + y, z + ua[1] * a + ub[1] * b];
@@ -163,7 +283,8 @@ export function dibujarPuesto(B, { x, z, rumbo, tipo, y0 = 0 }) {
   B.poli([P(-0.85, 2.72, -1.98), P(0.85, 2.72, -1.98), P(0.85, 3.1, -1.98), P(-0.85, 3.1, -1.98)], [ub[0], 0, ub[1]], raya2);
   // la Dulcería es tiendita: a un lado tiene sus maquinitas (SPEC-manejo-maquinitas)
   const conMaq = tipo === 'dulceria';
-  if (conMaq) for (const [k, a] of MAQUINITAS_A.entries()) dibujarMaquinita(B, P, a, MAQUINITAS_COLOR[k], ua, ub);
-  const q = [P(-W - 0.1, 0, -2.0), P(conMaq ? MAQUINITAS_A[MAQUINITAS_A.length - 1] + 0.45 : W + 0.1, 0, -2.0), P(conMaq ? MAQUINITAS_A[MAQUINITAS_A.length - 1] + 0.45 : W + 0.1, 0, 0.1), P(-W - 0.1, 0, 0.1)];
+  if (conMaq) for (const [k, a] of MAQUINITAS_A.entries()) dibujarMaquinita(B, P, a, MAQUINITAS_JUEGO[k][0], MAQUINITAS_JUEGO[k][1], ua, ub, [k === 0 ? -1 : 0, k === MAQUINITAS_A.length - 1 ? 1 : 0].filter(Boolean), detalle >= -1);
+  const fin = conMaq ? MAQUINITAS_A[MAQUINITAS_A.length - 1] + 0.45 : W + 0.1;
+  const q = [P(-W - 0.1, 0, -2.0), P(fin, 0, -2.0), P(fin, 0, 0.1), P(-W - 0.1, 0, 0.1)];
   return { x0: Math.min(...q.map((p) => p[0])), z0: Math.min(...q.map((p) => p[2])), x1: Math.max(...q.map((p) => p[0])), z1: Math.max(...q.map((p) => p[2])) };
 }

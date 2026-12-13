@@ -36,8 +36,9 @@ for (const ancho of [390, 1280]) {
   await pg.click('[data-accion="empezar"]');
   await pg.waitForTimeout(300);
   // de lejos: la Dulcería con sus maquinitas a un lado (desde la calle, mirando hacia el puesto)
-  await api((m) => { const p = m.mundo.paradas.find((q) => q.tipo === 'dulceria'); const fx = -Math.sin(p.rumbo), fz = -Math.cos(p.rumbo), sx = Math.cos(p.rumbo), sz = -Math.sin(p.rumbo);
-    const x = p.x + fx * 4 + sx * 6, z = p.z + fz * 4 + sz * 6, tx = p.x - fx * 4 + sx * 2.7, tz = p.z - fz * 4 + sz * 2.7; m.teletransportar(x, z, Math.atan2(-(tx - x), -(tz - z))); });
+  await api((m) => { const p = m.mundo.paradas.find((q) => q.tipo === 'dulceria'), ub = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ua = [ub[1], -ub[0]];
+    const cx = p.x - ub[0] * 5.9, cz = p.z - ub[1] * 5.9, tx = cx + ua[0] * 2.95 - ub[0] * 0.6, tz = cz + ua[1] * 2.95 - ub[1] * 0.6; // el centro del mostrador y la maquinita de en medio
+    const x = cx + ub[0] * 9 + ua[0] * 4.5, z = cz + ub[1] * 9 + ua[1] * 4.5; m.teletransportar(x, z, Math.atan2(-(tx - x), -(tz - z))); });
   await pg.waitForTimeout(800);
   await pg.screenshot({ path: join(CAPT, `maq-tiendita-${ancho}.png`) });
   await api((m) => { const p = m.mundo.paradas.find((q) => q.tipo === 'dulceria'); m.teletransportar(p.x, p.z, p.rumbo + Math.PI / 2); });

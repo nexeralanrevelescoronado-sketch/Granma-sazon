@@ -77,10 +77,11 @@ for (const ancho of [390, 1280]) {
   ok(await sonando(), 'y sigue sonando');
   { // con ⏭ se llega a las canciones tradicionales para manejar, y suenan de verdad
     const vistas = new Set([c1, c2]);
-    for (let i = 0; i < 10 && !(vistas.has('cucaracha') && vistas.has('bamba')); i++) { await pg.click('[data-radio="otra"]'); await pg.waitForTimeout(250); vistas.add(await cancion()); }
-    ok(vistas.has('cucaracha') && vistas.has('bamba'), `⏭ llega a La Cucaracha y a La Bamba (${[...vistas].join(', ')})`);
+    const NUEVAS = ['cucaracha', 'bamba', 'entertainer', 'cancan', 'montana', 'skip-lou'];
+    for (let i = 0; i < 16 && !NUEVAS.every((id) => vistas.has(id)); i++) { await pg.click('[data-radio="otra"]'); await pg.waitForTimeout(250); vistas.add(await cancion()); }
+    ok(NUEVAS.every((id) => vistas.has(id)), `⏭ llega a las canciones para manejar (${[...vistas].join(', ')})`);
     ok(await sonando(), 'y suenan');
-    ok(await granmaDice(/Cucaracha|Bamba/), 'Granma las presenta por su nombre');
+    ok(await granmaDice(/Cucaracha|Bamba|Entertainer|Can-can|Can-Can|Mountain|Skip to My Lou/), 'Granma las presenta por su nombre');
   }
 
   // ---------------- 4. la pestaña oculta la calla; al volver suena otra vez

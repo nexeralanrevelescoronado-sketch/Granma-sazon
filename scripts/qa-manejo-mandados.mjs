@@ -116,6 +116,14 @@ for (const ancho of [390, 1280]) {
   ok(g.manejo?.mandados?.hechos?.includes('leche'), 'lo cumplido se guarda en el teléfono');
   ok((g.xp || 0) - xp0 === 10, `da 10 XP la primera vez (${(g.xp || 0) - xp0})`);
   ok(await pg.locator('[data-man-hoja] a[href="#/receta/jericalla"]').count() === 1, 'lleva a la receta de la jericalla');
+  // el domingo de Granma: 5 la primera vez, a la alcancía; la primera vez cuenta la tradición (abierta), con su fuente
+  ok(/domingo/i.test(await texto('[data-man-domingo]')) && /\+\$5/.test(await texto('[data-man-domingo]')) && /alcancía: \$5/.test(await texto('[data-man-domingo]')), `Granma da el domingo («${await texto('[data-man-domingo]')}»)`);
+  ok(g.manejo?.mandados?.domingo === 5 && g.manejo?.mandados?.domingoVisto === true, `la alcancía se guarda en el teléfono (${g.manejo?.mandados?.domingo})`);
+  ok(await pg.locator('[data-man-hoja] details.mj-man-tradicion[open]').count() === 1, 'la primera vez la tradición del domingo sale abierta');
+  ok(/se acostumbraba darlo ese día/.test(await texto('[data-man-hoja] .mj-man-tradicion')) && /RAE/.test(await texto('[data-man-hoja] .mj-man-fuente')), 'explica por qué se llama domingo, con su fuente');
+  ok(/allowance/.test(await texto('[data-man-hoja] .mj-man-tradicion .mj-pa-vocab')), 'deja las palabras del domingo en los dos idiomas');
+  const sum = await pg.locator('[data-man-hoja] .mj-man-tradicion > summary').boundingBox();
+  ok(sum && sum.height >= 44, `«¿Por qué se llama domingo?» se toca fácil (${sum && Math.round(sum.height)} px)`);
   ok(await pg.evaluate(() => document.activeElement?.dataset.man === 'otro'), 'el foco queda en «Otro mandado»');
   const selloAnim = await pg.evaluate(() => getComputedStyle(document.querySelector('.mj-man-sello')).animationName);
   ok(movil ? selloAnim === 'none' : selloAnim === 'mj-sello', `el sello ${movil ? 'aparece quieto con «reducir movimiento»' : 'entra una vez'} (${selloAnim})`);
@@ -134,6 +142,7 @@ for (const ancho of [390, 1280]) {
   // ---------------- 4. la cuenta sube; dejar un mandado
   await pg.click('.mj-man-chip');
   ok(/1 de 6/.test(await texto('.mj-man-cuenta')), `la cuenta sube («${await texto('.mj-man-cuenta')}»)`);
+  ok(/\$5/.test(await texto('[data-man-alcancia]')) && await pg.locator('[data-man-hoja] details.mj-man-tradicion:not([open])').count() === 1, 'la lista muestra la alcancía y la tradición cerrada para leerla cuando quiera');
   ok(await pg.locator('.mj-man-lista li[data-hecho]').count() === 1 && /Otra vez|Again/.test(await texto('.mj-man-lista li[data-hecho]')), 'la leche sale como cumplida y se puede repetir');
   await pg.click('[data-man-llevar="flores"]');
   await pg.click('[data-man-barra] [data-man="abrir"]');

@@ -31,7 +31,7 @@ test('las canciones: todas las tonadas, menos la de un lugar de la fiesta sin ga
   assert.deepEqual(canciones(conLugar.map((t) => t.lugar)).map((t) => t.id), TONADAS.map((t) => t.id));
   assert.deepEqual(canciones('basura').map((t) => t.id), sin.map((t) => t.id));
   for (const t of sin) assert.ok(t.propia || t.de, `${t.id}: propia o de dominio público (sin regalías)`);
-  for (const id of ['cucaracha', 'bamba']) assert.ok(sin.some((t) => t.id === id), `para manejar también suena ${id}`);
+  for (const id of ['cucaracha', 'bamba', 'entertainer', 'cancan', 'montana', 'skip-lou']) assert.ok(sin.some((t) => t.id === id), `para manejar también suena ${id}`);
 });
 
 test('cada canción suena unos 40 s en vueltas completas (al menos 2, nunca más de 90 s)', () => {

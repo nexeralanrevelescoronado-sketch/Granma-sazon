@@ -36,19 +36,25 @@ palabras en los dos idiomas y se abre una receta. Es la parte **O**, después de
 - Al entregar: las gracias de Granma, las 2 palabras del mandado y la pregunta. Con la respuesta equivocada, el botón se apaga y Granma
   anima («Casi, mijo. Mira las palabras de arriba y vuelve a intentar, sin prisa.»); con la buena: sello **«🏅 ¡Mandado cumplido! +10 XP»** (los XP solo la primera vez de cada
   encargo), **«📦 Otro mandado»**, **«Ver la receta»** (si tiene) y **«Volver al camino»**. Escape cierra la hoja.
+- **El domingo (parte U, dic 2026):** debajo del sello, Granma te da tu domingo con una de 4 frases («Ten, mijo, tu domingo por ayudarme: $5. ¡A la
+  alcancía!»): **$5** la primera vez de cada encargo y **$2** al repetirlo (`DOMINGO`, `domingoPor`), y dice cuánto hay «En tu alcancía». La primera
+  vez que te lo da se abre **«🪙 ¿Por qué se llama «domingo»?»** con la tradición contada por Granma (`TRADICION_DOMINGO`: el significado es el del
+  Diccionario de la lengua española de la RAE, que se cita en `FUENTE_DOMINGO`; lo del abuelo de Granma es recuerdo del personaje), sus tres palabras
+  (`PALABRAS_DOMINGO`) y la fuente. En la lista de mandados se ve «🐷 Tu alcancía: $N de domingo» y la tradición cerrada, para leerla cuando se quiera.
+  Son monedas de juego: no se compran ni se gastan.
 - En línea, la hoja dice quién está en la parada contigo («Llegaron contigo: …») con las posiciones que la sala ya comparte.
 - Si hay una caravana, en su lista de destinos la parada del mandado lleva «· 📦 tu mandado» (`marca`).
 
 ## 4. Privacidad
 
-- Lo cumplido se guarda **solo en el teléfono**, con el avance (`S.manejo.mandados.hechos`), igual que los platillos probados de las
+- Lo cumplido y la alcancía se guardan **solo en el teléfono**, con el avance (`S.manejo.mandados.hechos`, `.domingo` y `.domingoVisto`), igual que los platillos probados de las
   paradas. No viaja nada nuevo por la sala ni al servidor: el aviso de privacidad no cambia.
 - Compartir el mandado con el grupo sí pediría mandar datos nuevos; por eso queda fuera hasta que el dueño lo pida.
 
 ## 5. Movimiento
 
 - Solo entran la barra (opacidad y 6 px, 200 ms, `mj-burbuja`), el botón de entregar (200 ms), la hoja (220 ms) y el sello (de 0,9 a 1 con
-  opacidad, 220 ms), todo con `prefers-reduced-motion: no-preference` y solo `transform` y `opacity`; con «reducir movimiento» todo se ve
+  opacidad, 220 ms) y el recuadro del domingo (igual, 60 ms después), todo con `prefers-reduced-motion: no-preference` y solo `transform` y `opacity`; con «reducir movimiento» todo se ve
   completo y quieto. La flecha no se anima sola: sigue al vehículo.
 
 ## 6. Pruebas
@@ -57,4 +63,5 @@ palabras en los dos idiomas y se abre una receta. Es la parte **O**, después de
   lógica de destino, entrega y pregunta.
 - `npm run qa:manejo-mandados` (navegador real, 390 con «reducir movimiento» y «mija», y 1280 con «mijo»): chip, lista, zonas de 44 px,
   llevar, flecha, banderín, nada encimado, entregar, respuesta mala y buena, guardado, XP, receta, Escape, dejar, sierra, malecón, que en
-  el mar no haya mandados y sin desborde ni errores.
+  el mar no haya mandados y sin desborde ni errores. Con el domingo: que Granma lo dé (+$5), que la alcancía se guarde, que la tradición salga abierta
+  la primera vez con su fuente y sus palabras, que su botón mida 44 px y que la lista muestre la alcancía.

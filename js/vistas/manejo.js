@@ -41,6 +41,7 @@ import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
 import { montarMandados } from './manejo-mandados.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
+import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -361,6 +362,17 @@ export async function montar(main, { args = [] } = {}) {
       <div class="mj-elige" role="radiogroup" aria-label="${u('Vehículo', 'Vehicle')}">
         ${FLOTA.map((k) => `<button type="button" class="mj-opcion" role="radio" data-elige="${k}" aria-checked="false"><span aria-hidden="true">${ICONO[k]}</span>${NOMBRE[k]()}</button>`).join('')}
       </div>
+      <div class="mj-tiempo">
+        <p class="mj-tiempo-t" id="mj-hora-t">${u('Hora del día', 'Time of day')}</p>
+        <div class="mj-tiempo-op mj-hora" role="radiogroup" aria-labelledby="mj-hora-t">
+          ${HORAS.map((h) => `<button type="button" class="mj-opcion" role="radio" data-hora="${h.id}" aria-checked="${horaOk(pref.hora) === h.id}"><span aria-hidden="true">${h.icono}</span>${esc(u(h.nombre.es, h.nombre.en))}</button>`).join('')}
+        </div>
+        <p class="mj-tiempo-t" id="mj-clima-t">${u('Clima', 'Weather')}</p>
+        <div class="mj-tiempo-op mj-clima" role="radiogroup" aria-labelledby="mj-clima-t">
+          ${CLIMAS.map((c) => `<button type="button" class="mj-opcion" role="radio" data-clima="${c.id}" aria-checked="${climaOk(pref.clima) === c.id}"><span aria-hidden="true">${c.icono}</span>${esc(u(c.nombre.es, c.nombre.en))}</button>`).join('')}
+        </div>
+        <p class="mj-nota mj-clima-frase" data-clima-frase role="status" hidden></p>
+      </div>
       ${vivo ? `<div class="mj-vivo-fila" data-vivo-fila>
         <button type="button" class="mj-interruptor" role="switch" data-accion="vivo-cambiar" aria-checked="${pref.enVivo !== false}"><span class="mj-int-riel" aria-hidden="true"><i></i></span><span>${u('Jugar con otras personas', 'Play with other people')}</span></button>
         <p class="mj-nota" data-vivo-si>${u('Verás a quien ande por aquí y te verán como', 'You’ll see whoever is around and they’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo y por dónde va tu vehículo en el juego. Sin chat.', 'Only that nickname and where your vehicle is in the game are shared. No chat.')} <button type="button" class="mj-enlace" data-accion="vivo-apodo">${u('Otro apodo', 'Another nickname')}</button></p>
@@ -471,6 +483,7 @@ export async function montar(main, { args = [] } = {}) {
     if (caravana && jugando) caravana.cuadro();
     if (mandados && jugando) mandados.cuadro();
     if (jugando && !lugarAnotado) anotarLugar();
+    if (jugando && climaPendiente) decirClima();
     if (paradasUI && jugando) paradasUI.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
@@ -575,6 +588,31 @@ export async function montar(main, { args = [] } = {}) {
     clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, 3200);
   }
 
+  // ---------------------------------------------------------------- hora del día y clima (SPEC-manejo-hora-clima): solo se guardan en el teléfono
+  // La hora «Como afuera» lee el reloj del teléfono; el clima no se consulta en internet: lo elige la persona. Granma comenta al empezar.
+  let horaElegida = horaOk(pref.hora), climaElegido = climaOk(pref.clima), climaPendiente = false, tClima = 0;
+  function ponerTiempo() {
+    const h = horaDe(horaElegida);
+    escena.fijarTiempo({ hora: h, clima: climaElegido });
+    mj.querySelectorAll('[data-hora]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.hora === horaElegida)));
+    mj.querySelectorAll('[data-clima]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.clima === climaElegido)));
+    const f = fraseClima(h, climaElegido), el = $('[data-clima-frase]');
+    if (el) { el.hidden = !f; el.textContent = f ? `👵 ${u(f.es, f.en)}` : ''; }
+  }
+  function decirClima() {
+    climaPendiente = false;
+    const f = fraseClima(horaDe(horaElegida), climaElegido);
+    if (!f) return;
+    const mostrar = () => {
+      elAviso.textContent = `👵 ${u(f.es, f.en)}`; elAviso.dataset.tipo = 'bien'; elAviso.hidden = false;
+      clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, 4200);
+    };
+    clearTimeout(tClima);
+    if (elAviso.hidden) mostrar(); else tClima = setTimeout(mostrar, 3400); // si está el sello del pasaporte, Granma habla después
+  }
+  limpiezas.push(() => clearTimeout(tClima));
+  ponerTiempo();
+
   // ---------------------------------------------------------------- llegada: se guarda el lugar (solo el avance del juego) y se ofrece seguir
   function llegar() {
     if (ruta) { // las carreteras del catálogo terminan en un lugar para pasear (la de montaña, en el pueblo mágico)
@@ -660,6 +698,8 @@ export async function montar(main, { args = [] } = {}) {
     const b = ev.target.closest('button');
     if (!b) return;
     if (b.dataset.elige) { ponerVehiculo(b.dataset.elige); return; }
+    if (b.dataset.hora) { horaElegida = horaOk(b.dataset.hora); pref.hora = horaElegida; guardar(); ponerTiempo(); return; }
+    if (b.dataset.clima) { climaElegido = climaOk(b.dataset.clima); pref.clima = climaElegido; guardar(); ponerTiempo(); return; }
     if (b.dataset.modo) { ponerModo(b.dataset.modo); return; }
     if (b.dataset.destino) { irA(b.dataset.destino); return; }
     if (b.dataset.pistaid) { irPista(b.dataset.pistaid); return; }
@@ -781,6 +821,7 @@ export async function montar(main, { args = [] } = {}) {
     if (modo === 'mar' && !mar) { location.hash = '#/manejar/mar'; return; }
     if (modo === 'carretera' && (carrera || mar)) return;
     if (carrera) { llego = false; enEspera = false; escena.reiniciar(); } // todos a la parrilla y la cuenta empieza ahora
+    ponerTiempo(); climaPendiente = true; // «Como afuera» se vuelve a leer al empezar (por si pasó la hora con el panel abierto)
     $('[data-inicio]').hidden = true; jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true });
     horizontal.activar(true); // dentro del toque, para que el teléfono deje fijar la orientación
     prepararInclinar();       // también dentro del toque: el iPhone solo deja pedir el permiso del sensor así

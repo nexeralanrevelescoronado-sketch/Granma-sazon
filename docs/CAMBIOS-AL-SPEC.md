@@ -911,3 +911,18 @@ Spec: `docs/specs/SPEC-manejo-pasaporte.md`. Pedido del dueño: «Sigue con el p
 - Un sello nuevo se estampa una vez (240 ms); con «reducir movimiento», ya puesto.
 - Con la hoja de una parada abierta, la caravana y los mandados de arriba se esconden (antes se le encimaban).
 - **Sin datos nuevos**: todo vive en el teléfono con el avance. El aviso de privacidad no cambia.
+
+## Manejar, parte Q: hora del día y clima (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-hora-clima.md`. Pedido del dueño: «Siguiente», tomado como la opción que seguía en la lista: atardecer,
+noche con faroles y luces de los carros, y lluvia ligera, con un comentario de Granma.
+
+- En el panel de Manejar: **Hora del día** (Como afuera, Mañana, Atardecer, Noche) y **Clima** (Despejado, Lluvia ligera). La escena cambia
+  al momento, detrás del panel. «Como afuera» ahora usa el reloj del teléfono las 24 horas (antes se quedaba siempre de día).
+- **De noche** brillan los faroles y postes del mundo (ciudad, pueblo, malecón, la entrada al pueblo, el túnel y las pistas) con su círculo
+  de luz en el piso, y cada vehículo prende faros, calaveras y alumbra enfrente. Al atardecer se empiezan a prender.
+- **Con lluvia** el cielo se pone gris, se ve menos lejos (en la sierra, más neblina) y caen gotas encima del 3D; con «reducir movimiento»
+  las gotas se quedan quietas y con la pestaña oculta no se dibujan.
+- **Granma** lo comenta en el panel y al empezar (después del sello del pasaporte), con «mijo» o «mija».
+- **Sin datos nuevos**: la hora y el clima elegidos se guardan en el teléfono; el clima no se consulta en internet. El aviso de privacidad
+  no cambia.

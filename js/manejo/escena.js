@@ -11,7 +11,9 @@
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
 //     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
 //   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo), fijarSalida({x,z,rumbo}), aPantalla(x,y,z),
-//          seguir(fn|null), mostrarPropio(bool), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
+//          seguir(fn|null), mostrarPropio(bool), fijarTiempo({hora, clima}), ambiente(), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
+//   `op.hora` (0..24) y `op.clima` ('despejado' | 'lluvia'), o `fijarTiempo` después: la hora del día y el clima (SPEC-manejo-hora-clima). De noche
+//   brillan los faroles del mundo (`mundo.lamparas`: [x, y, z, ySuelo]) y los faros de cada vehículo; con lluvia caen gotas en un lienzo encima.
 //   `seguir(fn)`: para «solo ver» una carrera en vivo. Mientras `fn()` dé un vehículo ({x,z,rumbo,…}), la cámara lo sigue en tercera persona y el
 //   vehículo propio no se dibuja; si da null, vuelve al propio. `seguir(null)` lo apaga.
 //   `foto(fn)`: foto del recuerdo (SPEC-manejo-paradas). En el siguiente cuadro, justo después de dibujar, `fn(dataURL|null)` recibe la imagen del
@@ -21,7 +23,7 @@
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
-import { ambienteDe } from '../camino/mundo.js';
+import { ambienteManejo, climaOk, crearGotas, moverGotas } from './clima.js';
 import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
 import { crearEstado, paso, VEHICULOS } from './fisica.js';
@@ -97,19 +99,32 @@ export function montarManejo(contenedor, op = {}) {
   const cajasBase = Array.isArray(ciudad.cajas) ? ciudad.cajas : [];
   const cajasCuadro = cajasBase.slice();
 
-  // ambiente de día (la noche con luces llega con las carreteras): la hora del teléfono, acotada a la luz del día
-  const h = new Date().getHours() + new Date().getMinutes() / 60;
-  const amb = ambienteDe(Math.min(17.2, Math.max(8.5, h)));
+  // hora del día y clima (SPEC-manejo-hora-clima): los elige la persona en el panel (`op.hora`, `op.clima`, `fijarTiempo`). Sin elegir, la hora
+  // del teléfono acotada a la luz del día y despejado. De noche se encienden los faroles y los faros; con lluvia todo se pone gris y caen gotas.
   // en carretera se ve más lejos (el horizonte abierto); en la ciudad la niebla tapa pronto las cuadras lejanas
   // en la carretera de montaña hay neblina ligera: empieza más cerca y es más clara (SPEC-manejo-lugares §3)
   // en el desierto el aire es seco: se ve más lejos y el horizonte toma un tono de arena (§4)
   // en el malecón el aire del mar es limpio y el horizonte toma un tono azul claro, para que se vea el faro desde lejos (§5)
   const sierra = ciudad.estilo === 'montana', desierto = ciudad.estilo === 'desierto', malecon = ciudad.estilo === 'malecon';
-  const niebla = sierra ? { inicio: 70, fin: 620 } : desierto ? { inicio: 320, fin: 1500 } : malecon ? { inicio: 300, fin: 1400 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
-  const ARENA = [0.93, 0.84, 0.68], BRISA = [0.78, 0.89, 0.95];
-  const colorNiebla = !Array.isArray(amb.niebla.color) ? amb.niebla.color : sierra ? amb.niebla.color.map((v) => v + (0.88 - v) * 0.5)
-    : desierto ? amb.niebla.color.map((v, i) => v + (ARENA[i] - v) * 0.3) : malecon ? amb.niebla.color.map((v, i) => v + (BRISA[i] - v) * 0.25) : amb.niebla.color;
-  r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
+  const NIEBLA = sierra ? { inicio: 70, fin: 620 } : desierto ? { inicio: 320, fin: 1500 } : malecon ? { inicio: 300, fin: 1400 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
+  const niebla = { ...NIEBLA };
+  const ARENA = [0.93, 0.84, 0.68], BRISA = [0.78, 0.89, 0.95], NEBLINA = [0.88, 0.88, 0.88];
+  const ahoraH = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  let hora = Number.isFinite(op.hora) ? op.hora : Math.min(17.2, Math.max(8.5, ahoraH()));
+  let clima = climaOk(op.clima), noche = 0;
+  function aplicarTiempo() {
+    const amb = ambienteManejo(hora, clima);
+    noche = amb.noche;
+    // con lluvia se ve menos lejos; en la sierra la lluvia trae más neblina
+    const k = amb.lluvia ? (sierra ? 0.45 : amb.nieblaK) : 1;
+    niebla.inicio = NIEBLA.inicio * k; niebla.fin = NIEBLA.fin * k;
+    // el tono propio de cada lugar se apaga de noche (la neblina de la sierra no brilla en la oscuridad)
+    const dia = 1 - 0.8 * noche, col = amb.niebla.color;
+    const hacia = (meta, f) => col.map((v, i) => v + (meta[i] * dia - v) * f);
+    const colorNiebla = sierra ? hacia(NEBLINA, amb.lluvia ? 0.3 : 0.5) : desierto ? hacia(ARENA, amb.lluvia ? 0.12 : 0.3) : malecon ? hacia(BRISA, amb.lluvia ? 0.1 : 0.25) : col;
+    r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
+  }
+  aplicarTiempo();
 
   // mallas estáticas del mundo: el piso de calles o carretera va como calcomanía (sin pelear con el suelo) y el mar con el agua
   const estaticas = [];
@@ -128,6 +143,84 @@ export function montarManejo(contenedor, op = {}) {
   const idLuz = {}, mLuces = [];
   if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
   const idSombra = r.subir(mallaSombra());
+
+  // ---------------------------------------------------------------- de noche (SPEC-manejo-hora-clima): faroles, faros y lluvia
+  // Todos los focos de los faroles van en UNA malla (una sola llamada de dibujo) que brilla sola; debajo de los más cercanos, un círculo de
+  // luz cálida en el piso. Cada vehículo prende sus faros y sus calaveras, y alumbra el piso enfrente.
+  const LUZ_FOCO = [1, 0.86, 0.56], LUZ_POZA = [1, 0.8, 0.46], LUZ_FAROS = [1, 0.93, 0.74], FARO = [1, 0.96, 0.84], CALAVERA = [0.95, 0.12, 0.08];
+  const MAX_POZAS = ligero ? 8 : 14, R_POZAS = 110, R_FAROS = 130;
+  const lamparas = (Array.isArray(ciudad.lamparas) ? ciudad.lamparas : []).filter((l) => Array.isArray(l) && Number.isFinite(l[0] + l[1] + l[2]));
+  const idFocosLuz = lamparas.length ? r.subir(unir(lamparas.map((l) => transformar(esfera(0.3, 3, 6, LUZ_FOCO, { suave: true }), m4.componer({ t: [l[0], l[1], l[2]] }))))) : -1;
+  const mPozas = Array.from({ length: MAX_POZAS }, () => new Float32Array(16)), cercanas = [], distCercanas = [];
+  const idLucesVeh = new Map();
+  function idLucesDe(v) {
+    if (!v) return -1;
+    let id = idLucesVeh.get(v);
+    if (id !== undefined) return id;
+    const L = fin(v.largo, 4), A = fin(v.ancho, 1.8), y = fin(v.alto, 1.3) * 0.42, angosto = A < 1.3, piezas = [];
+    for (const x of angosto ? [0] : [-A * 0.32, A * 0.32]) {
+      piezas.push(transformar(esfera(angosto ? 0.11 : 0.13, 3, 6, FARO, { suave: true }), m4.componer({ t: [x, y, -L / 2 - 0.03] })));
+      piezas.push(transformar(esfera(0.09, 3, 6, CALAVERA, { suave: true }), m4.componer({ t: [x * 1.1, y + 0.06, L / 2 + 0.03] })));
+    }
+    id = r.subir(unir(piezas)); idLucesVeh.set(v, id);
+    return id;
+  }
+  // el círculo de luz que los faros dejan en el piso, enfrente del vehículo (en el agua no: el mar no se alumbra así)
+  function pozaFaros(x, z, rumbo, v, m) {
+    if (!v || v.agua) return;
+    const d = fin(v.largo, 4) / 2 + 6.5;
+    m4.componer({ t: [x - Math.sin(rumbo) * d, 0.06, z - Math.cos(rumbo) * d], ry: rumbo, e: [Math.max(1.6, fin(v.ancho, 1.8) * 1.3), 1, 7.5] }, m);
+    objetos.push({ id: idSombra, programa: 'sombra', modelo: m, tinte: LUZ_FAROS, alfa: 0.3 * noche });
+  }
+  function armarNoche() {
+    if (noche < 0.04 || idFocosLuz < 0) return;
+    objetos.push({ id: idFocosLuz, programa: 'solido', modelo: null, emite: Math.min(1, noche * 1.4) });
+    // las lámparas más cercanas (a lo más MAX_POZAS, a menos de R_POZAS m) dejan su círculo de luz en el piso
+    cercanas.length = 0; distCercanas.length = 0;
+    for (const l of lamparas) {
+      const dx = l[0] - focoX, dz = l[2] - focoZ, d2 = dx * dx + dz * dz;
+      if (d2 > R_POZAS * R_POZAS) continue;
+      let k = cercanas.length;
+      if (k >= MAX_POZAS && d2 >= distCercanas[k - 1]) continue;
+      if (k >= MAX_POZAS) { cercanas.pop(); distCercanas.pop(); k--; }
+      while (k > 0 && distCercanas[k - 1] > d2) k--;
+      cercanas.splice(k, 0, l); distCercanas.splice(k, 0, d2);
+    }
+    for (let i = 0; i < cercanas.length; i++) {
+      const l = cercanas[i], suelo = fin(l[3], 0), radio = Math.min(7, Math.max(3, (l[1] - suelo) * 0.95));
+      m4.componer({ t: [l[0], suelo + 0.05, l[2]], e: [radio, 1, radio] }, mPozas[i]);
+      objetos.push({ id: idSombra, programa: 'sombra', modelo: mPozas[i], tinte: LUZ_POZA, alfa: 0.34 * noche });
+    }
+  }
+  // la lluvia: rayitas en un lienzo 2D encima del 3D, dibujadas en el mismo cuadro (con la pestaña oculta no se dibuja; con «reducir
+  // movimiento» las gotas se quedan quietas, pero se ven)
+  let lluviaCv = null, lluviaCtx = null, gotas = null, lluviaDpr = 1;
+  function ponerLluvia(si) {
+    if (si && !lluviaCv) {
+      lluviaCv = doc.createElement('canvas');
+      lluviaCv.className = 'mj-lluvia'; lluviaCv.setAttribute('aria-hidden', 'true');
+      contenedor.appendChild(lluviaCv);
+      lluviaCtx = lluviaCv.getContext('2d');
+      gotas = crearGotas(ligero ? 70 : 130, 11);
+      medirLluvia();
+    } else if (!si && lluviaCv) { lluviaCv.remove(); lluviaCv = null; lluviaCtx = null; }
+  }
+  function medirLluvia() {
+    if (!lluviaCv) return;
+    lluviaDpr = Math.min(1.5, (typeof window !== 'undefined' && window.devicePixelRatio) || 1);
+    lluviaCv.width = Math.max(1, Math.round(W * lluviaDpr)); lluviaCv.height = Math.max(1, Math.round(H * lluviaDpr));
+  }
+  function pintarLluvia(dt) {
+    if (!lluviaCtx || !gotas) return;
+    if (!reducir) moverGotas(gotas, dt);
+    const c = lluviaCtx, w = lluviaCv.width, h = lluviaCv.height, largo = h * 0.04;
+    c.clearRect(0, 0, w, h);
+    c.strokeStyle = noche > 0.5 ? 'rgba(190,205,230,0.34)' : 'rgba(236,242,250,0.45)';
+    c.lineWidth = Math.max(1, lluviaDpr); c.lineCap = 'round';
+    c.beginPath();
+    for (const g of gotas) { const x = g.x * w, y = g.y * h, l = largo * g.l; c.moveTo(x, y); c.lineTo(x - l * 0.08, y - l); }
+    c.stroke();
+  }
 
   // vehículo
   let tipo = tipoOk(op.tipo);
@@ -152,7 +245,7 @@ export function montarManejo(contenedor, op = {}) {
   const motor = { actual: crearMotor(tipo) };
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
-  const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
+  const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mPozaPropia = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
   // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
   const glPersona = [], matsPersona = [];
   if (peatones) for (let k = 0; k < 6; k++) { const p = mallaPersona(k); glPersona.push({ p, cuerpo: r.subir(p.cuerpo), pierna: r.subir(p.pierna) }); }
@@ -269,6 +362,7 @@ export function montarManejo(contenedor, op = {}) {
     // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
     armarResto();
     armarPasajeros();
+    armarNoche();
   }
   function armarPropio() {
     m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
@@ -285,6 +379,7 @@ export function montarManejo(contenedor, op = {}) {
     });
     m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
+    if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
     ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
   }
   function armarResto() {
@@ -306,6 +401,10 @@ export function montarManejo(contenedor, op = {}) {
         }
         m4.componer({ t: [a.x, 0.03, a.z], ry: fin(a.rumbo), e: [g.v.ancho * 0.62, 1, g.v.largo * 0.58] }, mt.sombra);
         objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.sombra });
+        if (noche >= 0.04 && Math.hypot(a.x - focoX, a.z - focoZ) < R_FAROS) {
+          objetos.push({ id: idLucesDe(g.v), programa: 'solido', modelo: mt.m, emite: 1 });
+          pozaFaros(a.x, a.z, fin(a.rumbo), g.v, mt.poza || (mt.poza = new Float32Array(16)));
+        }
         if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);
       });
     }
@@ -397,6 +496,7 @@ export function montarManejo(contenedor, op = {}) {
     matrices(c, W / Math.max(1, H), Vm, Pm);
     armarObjetos();
     r.dibujar({ vista: Vm, proyeccion: Pm, ojo: c.ojo, foco: 0, tiempo: t, objetos });
+    pintarLluvia(dt);
     if (fotoFn) { const f = fotoFn; fotoFn = null; let url = null; try { url = lienzo.toDataURL('image/jpeg', 0.9); } catch { url = null; } f(url); }
     motor.actual.poner(fin(e.rpm), fin(ent.acel), true);
     info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
@@ -418,6 +518,7 @@ export function montarManejo(contenedor, op = {}) {
     if (w === W && hh === H) return;
     W = w; H = hh;
     if (W > 0 && H > 0) r.redimensionar(W, H);
+    medirLluvia();
     evaluar();
   }
   const oyentes = [];
@@ -430,6 +531,7 @@ export function montarManejo(contenedor, op = {}) {
   oir(doc, 'keydown', despertarAudio, { capture: true });
   r.alRecuperar(() => { subirVehiculo(); evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
   medir();
+  ponerLluvia(clima === 'lluvia');
 
   return {
     ciudad,
@@ -478,6 +580,13 @@ export function montarManejo(contenedor, op = {}) {
       return { x: (cx / cw * 0.5 + 0.5) * W, y: (0.5 - cy / cw * 0.5) * H, d: cw };
     },
     reducirMovimiento(v) { reducir = !!v; },
+    /** Hora del día (0..24) y clima ('despejado' | 'lluvia'): cambian el cielo, la luz, los faroles, los faros y la lluvia al momento. */
+    fijarTiempo(o = {}) {
+      if (Number.isFinite(o.hora)) hora = ((o.hora % 24) + 24) % 24;
+      if (o.clima !== undefined) clima = climaOk(o.clima);
+      aplicarTiempo(); ponerLluvia(clima === 'lluvia');
+    },
+    ambiente: () => ({ hora, clima, noche, lluvia: !!lluviaCv }),
     pausar(v) { pausado = !!v; evaluar(); },
     estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length }),
     destruir() {
@@ -487,6 +596,7 @@ export function montarManejo(contenedor, op = {}) {
       motor.actual.soltar();
       if (ro) ro.disconnect();
       for (const f of oyentes) f();
+      ponerLluvia(false);
       r.destruir(); lienzo.remove();
     },
   };

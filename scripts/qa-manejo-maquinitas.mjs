@@ -144,6 +144,33 @@ for (const ancho of [390, 1280]) {
   ok(g.maquinitas.records.chapulines > 0, `la mejor marca se guarda (${JSON.stringify(g.maquinitas.records)})`);
   const anim = await pg.evaluate(() => getComputedStyle(document.querySelector('.mj-maq-chap')).transitionDuration);
   ok(movil ? parseFloat(anim) < 0.01 : parseFloat(anim) >= 0.1, `movimiento: ${movil ? 'con «reducir movimiento» los chapulines no brincan' : 'los chapulines salen en 140 ms'} (${anim})`);
+  // desde la calle: acercarse a una maquinita y jugar ahí mismo, sin bajarse a la Dulcería
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(150);
+  if (await visible('[data-pa-hoja]')) { await pg.keyboard.press('Escape'); await pg.waitForTimeout(150); }
+  ok(!(await visible('.mj-maq')) && !(await visible('[data-pa-hoja]')), 'se cierra la maquinita y la hoja');
+  const frente = (k, lejos = 2) => api((m, k, lejos) => { const p = m.mundo.paradas.find((q) => q.tipo === 'dulceria'), ub = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ua = [ub[1], -ub[0]];
+    const a = [2.15, 2.95, 3.75][k], x = p.mostrador.x + ua[0] * a + ub[0] * (1.5 + lejos), z = p.mostrador.z + ua[1] * a + ub[1] * (1.5 + lejos);
+    m.teletransportar(x, z, Math.atan2(-ua[0], -ua[1])); }, k, lejos);
+  await frente(2); await pg.waitForTimeout(700);
+  ok(await visible('[data-pa="jugar"]'), 'frente a la maquinita sale el botón para jugar');
+  ok(/Chapulines|Grasshopper/i.test(await pg.textContent('[data-pa="jugar"]')), `es la del gabinete que tienes enfrente: «${(await pg.textContent('[data-pa="jugar"]')).trim()}»`);
+  ok(await visible('.mj-pa-etq-maq'), 'el letrero «🕹️ Maquinitas» flota sobre los gabinetes');
+  await frente(0); await pg.waitForTimeout(500);
+  ok(/canasta|basket/i.test(await pg.textContent('[data-pa="jugar"]')), 'frente a la primera, la canasta');
+  await pg.screenshot({ path: join(CAPT, `maq-calle-${ancho}.png`) });
+  const bJ = await pg.$eval('[data-pa="jugar"]', (x) => [x.offsetWidth, x.offsetHeight]);
+  ok(bJ[0] >= 44 && bJ[1] >= 44, `el botón para jugar mide ≥ 44 px (${bJ})`);
+  await pg.click('[data-pa="jugar"]'); await pg.waitForTimeout(300);
+  ok(await visible('.mj-maq') && !(await visible('[data-pa-hoja]')), 'se abre la maquinita directo, sin la hoja de la Dulcería');
+  ok(await pg.evaluate(() => document.querySelector('.mj').dataset.parada === '1'), 'mientras se juega no se maneja (se esconden los pedales)');
+  ok(/canasta|basket/i.test(await pg.textContent('#mj-maq-t')), 'con el juego de ese gabinete');
+  ok(!(await visible('[data-pa="jugar"]')), 'el botón se esconde mientras juegas');
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
+  ok(!(await visible('.mj-maq')), 'Escape sale al camino (sin portada todavía)');
+  ok(await pg.evaluate(() => !document.querySelector('.mj').dataset.parada), 'y se vuelve a manejar');
+  ok(await pg.evaluate(() => document.activeElement && document.activeElement.dataset.pa === 'jugar'), 'el foco regresa al botón de jugar');
+  await frente(1, 25); await pg.waitForTimeout(500);
+  ok(!(await visible('[data-pa="jugar"]')), 'de lejos ya no sale');
   ok(!errores.length, `sin errores en la consola ${errores.length ? JSON.stringify(errores.slice(0, 3)) : ''}`);
   await ctx.close();
 }

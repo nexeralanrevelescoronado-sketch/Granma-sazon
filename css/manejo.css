@@ -283,6 +283,11 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-pa-entrar:active{transform:translateX(-50%) scale(.97)}
 /* si también se ofrece el aventón, el botón de la parada se sube un renglón */
 .mj:has(.mj-aventon>:not([hidden])) .mj-pa-entrar{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
+/* junto a las maquinitas: jugar ahí mismo; si también se ofrece bajarse a la Dulcería, va un renglón arriba */
+.mj-pa-jugar{background:#2b1f3a;border-color:#1a1224;color:#fff;box-shadow:0 3px 0 #1a1224,0 6px 14px rgba(26,18,36,.3)}
+.mj-pa-jugar[data-arriba]{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 62px)}
+.mj:has(.mj-aventon>:not([hidden])) .mj-pa-jugar[data-arriba]{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 124px)}
+.mj-pa-etq-maq{background:rgba(43,31,58,.9)}
 .mj-pa-fondo{position:absolute;inset:0;background:rgba(32,22,14,.38)}
 .mj-pa-hoja{position:absolute;inset:12px;margin:auto;width:min(30rem,calc(100% - 24px));height:fit-content;max-height:calc(100% - 24px);overflow:auto;
   overscroll-behavior:contain;padding:14px 16px 16px;border-radius:20px;background:#FFF8EB;border:2px solid var(--mj-borde);color:var(--cafe,#4A2E1B);

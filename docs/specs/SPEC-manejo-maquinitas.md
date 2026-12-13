@@ -19,6 +19,11 @@ al repositorio.
   - **Chapulines saltarines** (verde): tres hoyos en la tierra, el chapulín brincando y el pasto.
 - El color de cada gabinete es el de su juego en `JUEGOS`; la prueba vigila que coincidan. La caja de choque del puesto los incluye y no se
   ponen árboles ni postes encima (`ocupados` en `ciudad.js`).
+- **Se juega acercándose a la maquinita** (pedido del dueño, dic 2026): frente a cada gabinete (a 1,5 m de su tablero, `frentesMaquinitas`), casi
+  parado (como para bajarse, `VEL_PARADA`) y a menos de `RADIO_MAQUINITA` (4,2 m), sale el botón **«🕹️ Jugar: <juego>»** con el juego del gabinete
+  más cercano (`maquinitaCerca`). Abre la maquinita directo, sin la hoja de la Dulcería; mientras se juega no se maneja (se esconden los pedales) y
+  al salir se vuelve al camino con el foco en el botón. Si también se ofrece bajarse a la Dulcería, el de jugar va un renglón arriba. De cerca
+  (45 m) flota el letrero «🕹️ Maquinitas» sobre los gabinetes. La Dulcería guarda dónde está su mostrador (`mostrador` en la parada) para saberlo.
 - Al bajarse en la Dulcería, la hoja trae la sección **«🕹️ Maquinitas»** antes de los dulces: los tres juegos, cómo se juega cada uno, tu mejor
   marca y lo que cuesta la ficha hoy.
 

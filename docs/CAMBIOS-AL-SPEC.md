@@ -1039,3 +1039,10 @@ lugares seguidos (valle → zona → pueblo) con Granma contando cositas en cada
 - Con la llegada o el panel de inicio abiertos, la barra, el mandado y la caravana de arriba se ocultan para no encimarse.
 - Avance **solo en el teléfono** (`S.manejo.recorridos`): no se manda nada nuevo a ningún servidor.
 
+## Manejar, parte V bis: jugar acercándote a la maquinita (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-maquinitas.md` §1. Pedido del dueño: «Que se pueda jugar acercándote a la maquinita».
+
+- Frente a cada uno de los tres gabinetes, casi parado, sale «🕹️ Jugar: <juego>» con el juego de ese gabinete; abre la maquinita directo, sin bajarse a
+  la Dulcería. Mientras se juega no se maneja; al salir se vuelve al camino. La ficha cuesta lo mismo ($1 del domingo o el regalo de Granma).
+- De cerca flota el letrero «🕹️ Maquinitas». No guarda datos nuevos.

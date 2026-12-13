@@ -1046,3 +1046,14 @@ Spec: `docs/specs/SPEC-manejo-maquinitas.md` §1. Pedido del dueño: «Que se pu
 - Frente a cada uno de los tres gabinetes, casi parado, sale «🕹️ Jugar: <juego>» con el juego de ese gabinete; abre la maquinita directo, sin bajarse a
   la Dulcería. Mientras se juega no se maneja; al salir se vuelve al camino. La ficha cuesta lo mismo ($1 del domingo o el regalo de Granma).
 - De cerca flota el letrero «🕹️ Maquinitas». No guarda datos nuevos.
+
+## Manejar, parte W: «¡Arma el taco!» en el Puesto de tacos (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-taquero.md`. Pedido del dueño: «En el Puesto de tacos, un juego donde alguien te pide su taco en inglés o español
+(«sin cebolla, con salsa verde») y tú lo armas. Cuesta $1 del domingo, como las maquinitas.»
+
+- La hoja del Puesto de tacos trae «🌮 ¡Arma el taco!». Llega un cliente, pide su taco en el idioma que se aprende y se arma tocando la carne, lo
+  de encima, la salsa y cuántos; «Entregar» da puntos si está bien, o el cliente dice qué cambiar con la palabra. 90 s y 3 clientes de paciencia.
+- Misma ficha que las maquinitas ($1 del domingo o el regalo de Granma) y mejor marca en `manejo.maquinitas.records.taquero`. Solo en el
+  teléfono: no guarda datos nuevos de las personas.
+

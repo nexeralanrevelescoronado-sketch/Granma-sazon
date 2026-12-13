@@ -19,6 +19,7 @@ import { anotar } from '../manejo/pasaporte.js';
 import { DULCES, bolsita, comprar, dicho, PARA_COMPRAR } from '../manejo/dulces.js';
 import { alcancia } from '../manejo/mandados.js';
 import { seccionMaquinitas, montarMaquinita } from './manejo-maquinitas.js';
+import { seccionTaquero, montarTaquero } from './manejo-taquero.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -152,7 +153,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       const items = [];
       for (const id of t.platillos) { const r = await receta(id); if (r) items.push(r); }
       if (abierta !== p) return;
-      elCuerpo.innerHTML = cuerpoMenu(items) + (p.tipo === 'dulceria' ? `<div data-pa-maq>${seccionMaquinitas()}</div><div data-pa-dulces>${cuerpoDulces()}</div>` : '');
+      elCuerpo.innerHTML = cuerpoMenu(items) + (p.tipo === 'dulceria' ? `<div data-pa-maq>${seccionMaquinitas()}</div><div data-pa-dulces>${cuerpoDulces()}</div>` : '')
+        + (p.tipo === 'tacos' ? `<div data-pa-taq>${seccionTaquero()}</div>` : '');
     }
   }
   // ---- las maquinitas (la pantalla se arma la primera vez que alguien juega)
@@ -171,6 +173,16 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       return m && m.querySelector(`[data-pa-maq="${cual}"]`);
     } });
     maquinita.abrir(id, b);
+  }
+  // ---- «¡Arma el taco!» en el Puesto de tacos (SPEC-manejo-taquero): también se arma la primera vez que alguien juega
+  let taquero = null;
+  function jugarTaquero(b) {
+    if (!taquero) taquero = montarTaquero({ mj, alCerrar: () => {
+      const t = $('[data-pa-taq]');
+      if (t) t.innerHTML = seccionTaquero();
+      return t && t.querySelector('[data-pa-taq="jugar"]');
+    } });
+    taquero.abrir(b);
   }
   /** Jugar con la maquinita que tienes enfrente, sin bajarse a la Dulcería: mientras se juega no se maneja. */
   function jugarCalle() {
@@ -308,6 +320,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     else if (b.dataset.paPedir) pedir(b.dataset.paPedir, b);
     else if (b.dataset.paComprar) comprarDulce(b.dataset.paComprar);
     else if (b.dataset.paMaq) jugar(b.dataset.paMaq, b);
+    else if (b.dataset.paTaq) jugarTaquero(b);
   }
   const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
   caja.addEventListener('click', alClic);
@@ -355,9 +368,11 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     cuadro,
     abierta: () => !!abierta,
     maquinita: () => maquinita,
+    taquero: () => taquero,
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
+      if (taquero) { taquero.destruir(); taquero = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }
       caja.removeEventListener('click', alClic);
       fondo.removeEventListener('click', cerrar);

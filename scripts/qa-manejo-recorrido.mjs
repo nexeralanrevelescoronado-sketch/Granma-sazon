@@ -2,7 +2,8 @@
 // la lista desde «Manejar»; «Empezar» lleva a la zona arqueológica; Granma presenta el tramo; la llegada sin bajarse dice qué faltó y
 // ofrece otra vuelta; en cada parada del tramo Granma cuenta su cosita con una palabra; con el tramo listo la barra y la llegada siguen
 // al pueblo; ahí el recorrido avanza solo; la última parada lo termina (despedida, palabras y XP); el pasaporte lo sella. Zonas de 44 px,
-// sin desborde y sin errores.
+// sin desborde y sin errores. Parte S ter: la postal de Granma en la hoja final (con el día, se voltea y el reverso cabe) y el álbum del
+// pasaporte (la postal en grande, se voltea, se cierra con Esc y el foco regresa).
 // Uso: node scripts/qa-manejo-recorrido.mjs   (npm run qa:manejo-recorrido). Capturas en .qa/recorrido-*.png
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -143,8 +144,34 @@ for (const ancho of [390, 1280]) {
   ok(g.manejo?.recorridos?.hechos?.includes('valle') && !g.manejo.recorridos.activo, 'queda terminado en el teléfono');
   ok((g.xp || 0) === xp0 + 20, `+20 XP la primera vez (${xp0} → ${g.xp})`);
   const ch2 = await chicos('.mj-rec-hoja'); ok(ch2.length === 0, `todo lo que se toca mide 44 px o más ${JSON.stringify(ch2)}`);
-  await pg.waitForTimeout(300);
+  await pg.waitForTimeout(500);
   await pg.screenshot({ path: join(CAPT, `recorrido-fin-${ancho}.png`) });
+
+  // ---------------- 6 bis. la postal de Granma (parte S ter)
+  const [hoyISO, hoy] = await pg.evaluate(() => { const d = new Date(), z = (n) => String(n).padStart(2, '0'); return [`${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`, `${z(d.getDate())}.${z(d.getMonth() + 1)}.${d.getFullYear()}`]; });
+  ok(await visible('.mj-rec-hoja .postal svg[role="img"][aria-label]'), 'Granma manda una postal dibujada, con su descripción para el lector de pantalla');
+  ok(/postal|postcard/i.test(await texto('[data-rec-cuerpo]')), 'la hoja dice que Granma mandó una postal');
+  ok((await texto('.mj-rec-hoja .postal figcaption')).includes(hoy) && (await pg.innerHTML('.mj-rec-hoja .postal-frente')).includes(hoy), `con el día de hoy en el matasellos (${hoy})`);
+  ok(g.manejo.recorridos.fechas?.valle === hoyISO, 'el día de la postal se guarda en el teléfono');
+  const cara = () => pg.evaluate(() => {
+    const p = document.querySelector('.mj-rec-hoja .postal'), r = p.querySelector('.postal-reverso'), f = p.querySelector('.postal-frente');
+    return { lado: p.dataset.lado, pressed: p.querySelector('[data-postal-voltear]').getAttribute('aria-pressed'), rev: r.getAttribute('aria-hidden'), fre: f.getAttribute('aria-hidden'),
+      inert: r.inert, texto: r.textContent, sobra: Math.max(r.scrollHeight - r.clientHeight, r.scrollWidth - r.clientWidth), giro: getComputedStyle(p.querySelector('.postal-giro')).transitionDuration };
+  });
+  let c0 = await cara();
+  ok(c0.lado === 'frente' && c0.rev === 'true' && c0.inert && c0.fre === null, 'empieza de frente; el reverso no se lee ni se toca');
+  await pg.click('.mj-rec-hoja [data-postal-voltear]');
+  await pg.waitForTimeout(450);
+  c0 = await cara();
+  ok(c0.lado === 'reverso' && c0.pressed === 'true' && c0.rev === null && !c0.inert && c0.fre === 'true', '«Voltear la postal» muestra el reverso (el lector lee solo esa cara)');
+  ok(RE_TRATO.test(c0.texto) && /Granma/.test(c0.texto) && /fold|doblar/.test(c0.texto), `al reverso: la despedida, «Para: ${movil ? 'mija' : 'mijo'}», la firma de Granma y las palabras`);
+  ok(c0.sobra <= 1, `el reverso cabe completo en la postal (sobran ${c0.sobra} px)`);
+  ok(movil ? parseFloat(c0.giro) < 0.01 : c0.giro === '0.3s', `el giro: ${movil ? 'al instante con «reducir movimiento»' : '300 ms'} (${c0.giro})`);
+  await pg.locator('.mj-rec-hoja .postal').scrollIntoViewIfNeeded();
+  await pg.screenshot({ path: join(CAPT, `recorrido-postal-reverso-${ancho}.png`) });
+  await pg.click('.mj-rec-hoja [data-postal-voltear]');
+  await pg.waitForTimeout(450);
+  ok((await cara()).lado === 'frente', 'y se voltea de regreso');
   await pg.click('.mj-rec-hoja [data-rec="cerrar"]:not(.mj-icono)');
   await pg.waitForTimeout(300);
   ok(!(await visible('[data-rec-hoja]')) && !(await visible('.mj-rec-barra')), 'se cierra y ya no hay barra');
@@ -155,6 +182,29 @@ for (const ancho of [390, 1280]) {
   await pg.waitForSelector('.pp-portada', { timeout: 30000 });
   ok(/Recorridos de Granma.*1 de 6|Granma’s trips.*1 of 6/s.test(await pg.textContent('main')), 'el pasaporte cuenta 1 de 6 recorridos');
   ok(/fold/.test(await pg.textContent('.pp-palabras')), 'y junta sus palabras');
+  ok(/(Álbum de postales|Postcard album)\s*1 (de|of) 6/.test(await pg.textContent('main')), 'el álbum de postales: 1 de 6');
+  ok(await pg.locator('.pp-album li').count() === 6 && await pg.locator('.pp-album [data-pp-postal]').count() === 1 && await pg.locator('.pp-album [data-pp-postal="valle"]').count() === 1, 'seis lugares en el álbum y solo la postal del valle');
+  ok((await texto('.pp-album li[data-ok="1"]')).includes(hoy), 'la postal del álbum lleva su día');
+  const ch3 = await chicos('.pp-album'); ok(ch3.length === 0, `el álbum se toca con 44 px o más ${JSON.stringify(ch3)}`);
+  await pg.locator('.pp-album').scrollIntoViewIfNeeded();
+  await pg.screenshot({ path: join(CAPT, `recorrido-album-${ancho}.png`) });
+  await pg.click('[data-pp-postal="valle"]');
+  await pg.waitForSelector('[data-pp-dlg][open]', { timeout: 5000 }).catch(() => {});
+  ok(await pg.evaluate(() => document.querySelector('[data-pp-dlg]')?.open && document.activeElement?.hasAttribute('data-postal-voltear')), 'al tocarla se abre en grande, con el foco en «Voltear»');
+  const caja = await pg.evaluate(() => { const r = document.querySelector('[data-pp-dlg]').getBoundingClientRect(); return { dentro: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1, w: Math.round(r.width) }; });
+  ok(caja.dentro, `la postal en grande cabe en la pantalla (${caja.w} px de ancho)`);
+  await pg.click('[data-pp-dlg] [data-postal-voltear]');
+  await pg.waitForTimeout(450);
+  const dl = await pg.evaluate(() => { const r = document.querySelector('[data-pp-dlg] .postal-reverso'); return { lado: document.querySelector('[data-pp-dlg] .postal').dataset.lado, sobra: r.scrollHeight - r.clientHeight }; });
+  ok(dl.lado === 'reverso' && dl.sobra <= 1, `en grande también se voltea y el reverso cabe (sobran ${dl.sobra} px)`);
+  const ch4 = await chicos('[data-pp-dlg]'); ok(ch4.length === 0, `los botones de la postal miden 44 px o más ${JSON.stringify(ch4)}`);
+  await pg.screenshot({ path: join(CAPT, `recorrido-album-postal-${ancho}.png`) });
+  await pg.keyboard.press('Escape');
+  await pg.waitForTimeout(250);
+  ok(await pg.evaluate(() => !document.querySelector('[data-pp-dlg]').open && document.activeElement?.dataset.ppPostal === 'valle'), 'Esc la cierra y el foco regresa a la postal del álbum');
+  await pg.click('[data-pp-postal="valle"]');
+  await pg.click('[data-pp="cerrar-postal"]');
+  ok(await pg.evaluate(() => !document.querySelector('[data-pp-dlg]').open), '«Cerrar» también la cierra');
   ok((await desborde()) <= 0, 'sin desborde horizontal');
   ok(errores.length === 0, `sin errores en la consola ${errores.slice(0, 3).join(' | ')}`);
   await ctx.close();

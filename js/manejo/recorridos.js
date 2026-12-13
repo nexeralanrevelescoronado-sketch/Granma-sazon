@@ -5,7 +5,8 @@
 // lugar; al llegar ahí, el recorrido sigue solo. Al bajarte en la última parada del último tramo, el recorrido queda terminado.
 //
 // El avance se guarda en `S.manejo.recorridos` (solo en el teléfono, con el resto del avance del juego): nada viaja a ningún servidor.
-//   { activo: { id, tramo, oidas: [tipos de parada] } | null, hechos: [ids] }
+//   { activo: { id, tramo, oidas: [tipos de parada] } | null, hechos: [ids], fechas: { id: 'AAAA-MM-DD' } }
+// `fechas`: el día en que se terminó cada recorrido por primera vez (va en el matasellos de su postal, parte S ter).
 
 /** Los recorridos. Cada parada de un tramo es un tipo de parada que existe en ese lugar (lo comprueba la prueba). */
 export const RECORRIDOS = [
@@ -183,6 +184,9 @@ export function libro(m) {
   if (!m.recorridos || typeof m.recorridos !== 'object') m.recorridos = {};
   const L = m.recorridos;
   L.hechos = Array.isArray(L.hechos) ? [...new Set(L.hechos.filter((id) => recorridoDe(id)))] : [];
+  const f = L.fechas && typeof L.fechas === 'object' ? L.fechas : {};
+  L.fechas = {};
+  for (const id of L.hechos) if (typeof f[id] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f[id])) L.fechas[id] = f[id];
   const a = L.activo;
   const rec = a && typeof a === 'object' ? recorridoDe(a.id) : null;
   if (!rec || !Number.isInteger(a.tramo) || a.tramo < 0 || a.tramo >= rec.tramos.length) L.activo = null;
@@ -231,8 +235,9 @@ export function llegarA(m, lugar) {
  * Te bajaste en una parada (`tipo`) en `lugar`. Si es parada del tramo que va, Granma cuenta su cosita.
  * → null (no es del recorrido) | { cosita: { es, en, palabra }, nueva, fin: rec|null, primeraVez }
  *   `fin`: con esta parada se terminó el recorrido (queda en `hechos`); `primeraVez`: es la primera vez que se termina.
+ * `hoy` ('AAAA-MM-DD', del teléfono) queda como la fecha de su postal la primera vez.
  */
-export function oir(m, lugar, tipo) {
+export function oir(m, lugar, tipo, hoy = null) {
   const c = actual(m);
   if (!c || c.lugar !== lugar || !c.tramo.paradas[tipo]) return null;
   const a = libro(m).activo, nueva = !a.oidas.includes(tipo);
@@ -240,7 +245,7 @@ export function oir(m, lugar, tipo) {
   const cosita = c.tramo.paradas[tipo];
   if (c.ultimo && Object.keys(c.tramo.paradas).every((t) => a.oidas.includes(t))) {
     const L = libro(m), primeraVez = !L.hechos.includes(c.rec.id);
-    if (primeraVez) L.hechos.push(c.rec.id);
+    if (primeraVez) { L.hechos.push(c.rec.id); if (typeof hoy === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hoy)) L.fechas[c.rec.id] = hoy; }
     L.activo = null;
     return { cosita, nueva, fin: c.rec, primeraVez };
   }

@@ -72,3 +72,27 @@ hoja del recorrido, la llegada o el panel de inicio abiertos, lo de arriba al ce
 - `test/manejo-trafico.test.mjs`: «otra vuelta» del árbitro de la carretera.
 - `scripts/qa-manejo-recorrido.mjs` (`npm run qa:manejo-recorrido`): el recorrido completo en navegador real a 390 px («reducir movimiento» y
   «mija») y a 1280 px.
+- `test/manejo-postales.test.mjs`: la fecha del matasellos, que se guarde solo la primera vez, la limpieza de fechas rotas, el álbum y que cada
+  postal venga bien armada (escena de cada lugar, etiquetas parejas, `width`/`height`, ids únicos por postal).
+
+## 8. Álbum de postales (parte S ter, dic 2026)
+
+Pedido del dueño: «Siguiente», y en las opciones eligió el **álbum de postales**: «Cada recorrido terminado deja una postal ilustrada con la cosita
+de Granma, para coleccionar en el pasaporte».
+
+- **Frente**: un paisaje dibujado con código (SVG, `js/manejo/postales.js` → `svgPostal`). Lleva los lugares del recorrido uno junto al otro
+  (pirámide, templo con papel picado, sierra con pinos, sahuaros, palma y faro, edificios), con el suelo de cada uno, la carretera que los une y
+  un carrito llegando. Arriba van el timbre con el icono del recorrido y el matasellos «GRANMA» con el día en que se terminó por primera vez
+  (`13.12.2026`). Es ilustración: no hay fotos ni nada que se descargue.
+- **Reverso** (`js/vistas/postal.js`): la despedida de Granma, «Con cariño, Granma», «Para: mijo» (la app lo cambia por «mija»), los lugares con sus
+  iconos y una P. D. con las palabras del recorrido en el idioma que se aprende.
+- **«🔄 Voltear la postal»** la gira sobre su eje vertical. El lector de pantalla lee solo la cara que se ve, y la otra queda `inert`.
+- **Dónde sale**: en la hoja final del recorrido («📮 Granma te mandó una postal»; si se repite, «Tu postal de este recorrido») y en el pasaporte, en
+  la sección **«📮 Álbum de postales»** (N de 6). Las que faltan se ven como un hueco con «Termina el recorrido». Al tocar una se abre en grande
+  (`<dialog>`), con «Voltear» y «Cerrar». Esc o tocar fuera también la cierran, y el foco regresa a la postal del álbum.
+- **Datos**: se agrega `S.manejo.recorridos.fechas = { id: 'AAAA-MM-DD' }`, el día del teléfono en que se terminó cada recorrido por primera vez. Se
+  queda **solo en el teléfono**. Quien terminó antes de esta parte tiene su postal, pero sin día en el matasellos.
+- **Movimiento**: el giro es solo `transform`, 300 ms con ease-in-out, porque cambia de forma en pantalla. La primera vez, la postal entra una sola
+  vez (opacidad, 12 px y -3°, 300 ms, ease-out); el diálogo entra en 220 ms. Los botones se encogen a 0,97 al tocarlos. Todo va dentro de
+  `prefers-reduced-motion:no-preference`; con «reducir movimiento» la postal cambia de cara al instante. Nada se mueve solo ni en bucle.
+- El reverso cabe completo en los 6 recorridos, en los dos idiomas, a 320, 390 y 1280 px, con letra de al menos 12 px. Lo revisa la QA.

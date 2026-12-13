@@ -158,7 +158,7 @@ ok(await granma.esperar(async () => (await fase(granma)) === 'corriendo', 15000)
 await aFondo(granma);
 ok(await beto.esperar(async () => (await beto.api((m) => (m.siguiendo() || {}).n)) != null, 6000), 'la cámara de Beto sigue a Granma');
 ok(await beto.esperar(async () => Number(await beto.texto('[data-kmh]')) > 20, 8000), `el tablero de Beto marca la velocidad de Granma (${await beto.texto('[data-kmh]')} km/h)`);
-ok(await beto.esperar(async () => (await beto.texto('.mj-etq')) === apGranma, 4000), 'encima del carro va su apodo');
+ok(await beto.esperar(async () => (await beto.texto('.mj-amigo-etq')) === apGranma, 4000), 'encima del carro va su apodo');
 ok(/—/.test(await beto.texto('[data-pos]')), 'quien mira no ve un lugar suyo de otra carrera');
 await beto.pg.screenshot({ path: join(CAPT, 'vivo-mirando-1280.png') });
 ok(await llegar(granma), 'Granma cruza la meta');

@@ -899,3 +899,15 @@ Spec: `docs/specs/SPEC-manejo-mandados.md`. Pedido del dueño: «Sigue con los m
 - La caravana marca con «📦 tu mandado» la parada del encargo. En línea se ve quién llegó contigo.
 - Solo donde hay paradas; nunca en carreras ni en el mar.
 - **Sin datos nuevos**: lo cumplido se guarda en el teléfono con el avance. El aviso de privacidad no cambia.
+
+## Manejar, parte P: pasaporte de viaje de Granma (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-pasaporte.md`. Pedido del dueño: «Sigue con el pasaporte de viaje de Granma».
+
+- Pantalla nueva **`#/pasaporte`** («📘 Mi pasaporte de viaje», desde Manejar, la llegada de un viaje y el perfil).
+- Sellos de **lugares** (6, al manejar ahí), **paradas** (8, al bajarse), **mandados** (16), **platillos probados** (con su receta) y
+  **viajes por carretera**. Quien ya manejaba no empieza en cero: se deduce lo que se pueda del avance de antes.
+- **6 insignias del camino** con barra de avance y **palabras que juntaste**, con un repaso de 5 preguntas (Granma anima, sin XP).
+- Un sello nuevo se estampa una vez (240 ms); con «reducir movimiento», ya puesto.
+- Con la hoja de una parada abierta, la caravana y los mandados de arriba se esconden (antes se le encimaban).
+- **Sin datos nuevos**: todo vive en el teléfono con el avance. El aviso de privacidad no cambia.

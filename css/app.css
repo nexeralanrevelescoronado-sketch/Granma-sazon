@@ -589,3 +589,46 @@ details.creditos li{margin-bottom:6px}
   .cv-retro{animation:cv-entra 220ms cubic-bezier(0.23,1,0.32,1) both}
   @keyframes cv-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+
+/* Pasaporte de viaje (#/pasaporte, SPEC-manejo-pasaporte): sellos como de tinta, chips de platillos y viajes, insignias y repaso.
+   El único movimiento: un sello nuevo se estampa una vez (240 ms, ease-out, de 1.25 a 1 con opacidad); con «reducir movimiento», ya puesto. */
+.pp-portada{display:grid;gap:6px;justify-items:start;border:2px dashed var(--linea)}
+.pp-granma{font-weight:600}
+.pp-total b{font-size:1.6rem;color:var(--terra-osc)}
+.pp-nuevos{color:var(--verde-ink);font-weight:700}
+.pp-cuenta{font:600 .9rem var(--sans);color:var(--muted)}
+.pp-sellos{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.pp-chicos{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.pp-sello{--giro:-8deg;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;padding:12px 8px;border-radius:16px;border:2px dashed var(--linea);background:#FBF3E6}
+.pp-sello:nth-child(3n+2){--giro:6deg}.pp-sello:nth-child(3n){--giro:-3deg}
+.pp-sello b{font-size:.95rem;line-height:1.25}
+.pp-sello small{font-size:.8rem;color:var(--muted)}
+.pp-tinta{display:grid;place-items:center;width:3.2rem;height:3.2rem;border-radius:50%;font-size:1.55rem;border:3px solid var(--linea)}
+.pp-sello[data-ok="0"] .pp-tinta{filter:grayscale(1);opacity:.45}
+.pp-sello[data-ok="1"]{border-style:solid;border-color:#E9B8A6;background:var(--blanco)}
+.pp-sello[data-ok="1"] .pp-tinta{border-color:var(--terra);background:#FDEBE5;transform:rotate(var(--giro))}
+.pp-sello[data-ok="1"] small{color:var(--ok);font-weight:700}
+.pp-platillos{list-style:none;padding:0;margin:8px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.pp-platillos li{display:flex}
+.pp-platillos a,.pp-platillos span{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;border:2px solid var(--linea);background:var(--blanco);text-decoration:none;font-weight:600}
+.pp-platillos li[data-ok="1"] a{border-color:var(--verde-ink);color:var(--verde-ink)}
+.pp-platillos li[data-ok="1"] span{border-color:#E9B8A6}
+.pp-platillos li[data-ok="0"] span{background:transparent;color:var(--muted);border-style:dashed}
+.pp-pide{font-size:.85rem;margin:4px 0}
+.pp-barra{height:6px;border-radius:99px;background:var(--linea);overflow:hidden;margin:6px 0 4px}
+.pp-barra i{display:block;height:100%;background:var(--verde-ink);transform-origin:left center}
+.pp-palabras{list-style:none;padding:0;margin:8px 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pp-palabras li{display:grid;padding:8px 12px;border-radius:12px;background:var(--blanco);border:2px solid var(--linea)}
+.pp-palabras b{color:var(--terra-osc)}.pp-palabras span{color:var(--muted);font-size:.9rem}
+.pp-repaso{margin-top:12px}
+.pp-n{color:var(--muted);font-size:.9rem}
+.pp-opciones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.pp-opciones .btn{padding:6px 10px;white-space:normal;line-height:1.2;text-align:center}
+.pp-opciones [data-mal]{opacity:.55;text-decoration:line-through}
+.pp-opciones .btn[data-bien]{opacity:1;background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 3px 0 #1F5A37}
+.pp-fin{font-size:1.2rem;font-weight:800;color:var(--terra-osc)}
+@media (max-width:420px){.pp-opciones{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){
+  .pp-sello[data-nuevo] .pp-tinta{animation:pp-estampa 240ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both;animation-delay:calc(var(--i,0) * 60ms + 150ms)}
+  @keyframes pp-estampa{from{opacity:0;transform:scale(1.25) rotate(var(--giro))}to{opacity:1;transform:scale(1) rotate(var(--giro))}}
+}

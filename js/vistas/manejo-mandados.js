@@ -105,6 +105,7 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
     const ahorro = alcancia(avance().domingo);
     html += `<p class="mj-man-cuenta">🏅 ${u(`Cumplidos aquí: ${cumplidosAqui} de ${aqui.length} · En total: ${total} de ${ENCARGOS.length}`, `Done here: ${cumplidosAqui} of ${aqui.length} · In total: ${total} of ${ENCARGOS.length}`)}</p>`;
     html += `<p class="mj-man-alcancia" data-man-alcancia><span aria-hidden="true">🐷</span> ${u(`Tu alcancía: ${pesos(ahorro)} de domingo`, `Your piggy bank: ${pesos(ahorro)} of allowance`)}</p>`;
+    html += `<p class="mj-man-gastar">🍮 ${u('Con tu domingo puedes comprar dulces en la Dulcería.', 'With your allowance you can buy candy at the Sweet shop.')}</p>`;
     html += tradicion(false);
     if (activo) html += `<button type="button" class="mj-btn mj-sec mj-car-terminar" data-man="dejar">${u('Dejar el mandado para después', 'Leave the errand for later')}</button>`;
     hojaC.innerHTML = html;

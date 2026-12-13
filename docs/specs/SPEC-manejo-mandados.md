@@ -41,7 +41,8 @@ palabras en los dos idiomas y se abre una receta. Es la parte **O**, después de
   vez que te lo da se abre **«🪙 ¿Por qué se llama «domingo»?»** con la tradición contada por Granma (`TRADICION_DOMINGO`: el significado es el del
   Diccionario de la lengua española de la RAE, que se cita en `FUENTE_DOMINGO`; lo del abuelo de Granma es recuerdo del personaje), sus tres palabras
   (`PALABRAS_DOMINGO`) y la fuente. En la lista de mandados se ve «🐷 Tu alcancía: $N de domingo» y la tradición cerrada, para leerla cuando se quiera.
-  Son monedas de juego: no se compran ni se gastan.
+  Son monedas de juego: no se compran con dinero de verdad y **solo se gastan en la Dulcería del juego** (dulces mexicanos, ver
+  `SPEC-manejo-paradas.md`); la lista de mandados lo dice: «🍮 Con tu domingo puedes comprar dulces en la Dulcería».
 - En línea, la hoja dice quién está en la parada contigo («Llegaron contigo: …») con las posiciones que la sala ya comparte.
 - Si hay una caravana, en su lista de destinos la parada del mandado lleva «· 📦 tu mandado» (`marca`).
 

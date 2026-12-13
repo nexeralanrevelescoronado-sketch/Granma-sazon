@@ -943,6 +943,16 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Manejar, parte U bis: comprar dulces con el domingo (dic 2026)
+
+Pedido del dueño: «que con el domingo se puedan comprar dulces en la dulcería».
+
+- En la **Dulcería** (ciudad y pueblo) hay seis dulces mexicanos para comprar con la alcancía: alegría, palanqueta, jamoncillo, dulce de tamarindo,
+  obleas y ate, de $1 a $3. Al comprar baja la alcancía y el dulce va a «Tu bolsita»; si no alcanza, Granma dice cuánto falta, sin cobrar. Cada dulce
+  enseña una palabra y hay dos frases para comprar en la tienda. Detalle en `docs/specs/SPEC-manejo-paradas.md`.
+- Son monedas de juego: no hay dinero de verdad ni datos nuevos de las personas (la bolsita se guarda con el avance, en el teléfono), así que no
+  cambia el aviso de privacidad.
+
 ## Manejar, parte U: el domingo de Granma y canciones movidas (dic 2026)
 
 Pedido del dueño: «agrega canciones más divertidas, movidas, mexicanas o hasta en inglés, que estén libres (dominio público), y que la abuelita dé
@@ -952,7 +962,7 @@ domingo por los mandados y se explique esa tradición de que los abuelos daban d
   va a tu **alcancía**, que se ve en la entrega y en la lista de mandados. La primera vez cuenta la tradición, abierta: en México se le dice «domingo» al
   dinerito que se da a los niños cada semana porque se acostumbraba darlo ese día (así lo registra el Diccionario de la lengua española de la RAE, y
   la app lo cita). Después se puede volver a leer en «¿Por qué se llama «domingo»?», con tres palabras (domingo / allowance, alcancía / piggy bank,
-  monedas / coins). Son monedas de juego: no se compran ni se gastan fuera del juego, y se guardan con el avance, en el teléfono.
+  monedas / coins). Son monedas de juego: no se compran ni se gastan fuera del juego (desde la parte U bis se gastan en la Dulcería), y se guardan con el avance, en el teléfono.
 - **Canciones:** entran **The Entertainer** (Scott Joplin, murió en 1917), **Can-can** (Jacques Offenbach, murió en 1880), **She’ll Be Coming ’Round the
   Mountain** y **Skip to My Lou** (tradicionales de Estados Unidos, sin autor conocido), en la Radio de Granma y en la Fiesta. Mexicanas no se hallaron
   más que se puedan usar: Las Chiapanecas sigue protegida y la Marcha de Zacatecas no tiene una transcripción que cotejar. Detalle en

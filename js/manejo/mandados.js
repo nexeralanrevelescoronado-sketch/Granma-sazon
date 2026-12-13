@@ -193,7 +193,8 @@ export function nombreDestino(p, idioma = 'es') {
 }
 
 // ---- El domingo de Granma (SPEC-manejo-mandados, §domingo): por cada mandado cumplido, Granma te da tu «domingo» (monedas de juego) y lo
-// echas en tu alcancía. Se guarda con el avance del juego, en el teléfono; no es dinero de verdad ni se puede gastar fuera del juego.
+// echas en tu alcancía. Se guarda con el avance del juego, en el teléfono; no es dinero de verdad: solo se gasta en la Dulcería del juego
+// (js/manejo/dulces.js).
 
 /** Cuánto da Granma: más la primera vez que cumples un mandado y un poquito cada vez que lo repites. */
 export const DOMINGO = { primera: 5, otraVez: 2 };
@@ -210,8 +211,8 @@ export const alcancia = (n) => (Number.isFinite(+n) && +n > 0 ? Math.floor(+n) :
  * Granma (personaje), no un dato.
  */
 export const TRADICION_DOMINGO = {
-  es: '¿Sabes por qué se llama «domingo», mijo? En México, al dinerito que se les da a los niños cada semana le decimos «domingo», porque se acostumbraba darlo ese día. Mi abuelo me daba mi domingo cuando le ayudaba con los mandados, y yo echaba las monedas en mi alcancía de barro. Ahora me toca a mí: por cada mandado te doy tu domingo. Son monedas de juego y se guardan en tu alcancía de la app.',
-  en: 'Do you know why it’s called «domingo», mijo? In Mexico, the little money kids get every week is called «domingo» (Sunday), because it was usually given on that day. In English it’s called an allowance. My grandpa gave me my domingo when I helped him with errands, and I dropped the coins into my clay piggy bank. Now it’s my turn: for every errand I give you your domingo. They’re play coins and they’re kept in your piggy bank in the app.',
+  es: '¿Sabes por qué se llama «domingo», mijo? En México, al dinerito que se les da a los niños cada semana le decimos «domingo», porque se acostumbraba darlo ese día. Mi abuelo me daba mi domingo cuando le ayudaba con los mandados, y yo echaba las monedas en mi alcancía de barro. Ahora me toca a mí: por cada mandado te doy tu domingo. Son monedas de juego: se guardan en tu alcancía de la app y con ellas puedes comprar dulces en la dulcería.',
+  en: 'Do you know why it’s called «domingo», mijo? In Mexico, the little money kids get every week is called «domingo» (Sunday), because it was usually given on that day. In English it’s called an allowance. My grandpa gave me my domingo when I helped him with errands, and I dropped the coins into my clay piggy bank. Now it’s my turn: for every errand I give you your domingo. They’re play coins: they’re kept in your piggy bank in the app, and you can buy candy with them at the sweet shop.',
 };
 
 /** De dónde sale el significado (fuente que se puede leer). */

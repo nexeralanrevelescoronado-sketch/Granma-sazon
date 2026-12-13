@@ -7,11 +7,15 @@
 //
 // No manda datos nuevos: la mesa sale de las posiciones que la sala ya comparte; la foto se arma en el teléfono y solo sale si tú la
 // guardas o la compartes; «ya lo probaste» se guarda con tu avance.
+// En la Dulcería, además, se compran dulces con el domingo de Granma (monedas de juego de la alcancía de los mandados); lo comprado va a
+// tu bolsita. Se guarda con el avance, en el teléfono.
 // Movimiento: solo la hoja entra (opacidad y 8 px, 220 ms) y solo si se permite; los botones responden en 120 ms.
 import { u, Lt, Ln, estado, guardar } from '../state.js';
 import { recetas } from '../datos.js';
 import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA } from '../manejo/paradas.js';
 import { anotar } from '../manejo/pasaporte.js';
+import { DULCES, bolsita, comprar, dicho, PARA_COMPRAR } from '../manejo/dulces.js';
+import { alcancia } from '../manejo/mandados.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -138,7 +142,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       const items = [];
       for (const id of t.platillos) { const r = await receta(id); if (r) items.push(r); }
       if (abierta !== p) return;
-      elCuerpo.innerHTML = cuerpoMenu(items);
+      elCuerpo.innerHTML = cuerpoMenu(items) + (p.tipo === 'dulceria' ? `<div data-pa-dulces>${cuerpoDulces()}</div>` : '');
     }
   }
   function cerrar() {
@@ -166,6 +170,41 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
           </span>
         </div></li>`;
     }).join('')}</ul>`;
+  }
+  // ---- la Dulcería: dulces que se compran con el domingo (monedas de juego de la alcancía)
+  const manejo = () => S.manejo || (S.manejo = {});
+  function cuerpoDulces(msg = '') {
+    const hay = alcancia(manejo().mandados && manejo().mandados.domingo), b = bolsita(manejo());
+    const enBolsa = DULCES.filter((d) => b[d.id]).map((d) => `${d.icono} ${esc(u(d.nombre.es, d.nombre.en))} ×${b[d.id]}`).join(' · ');
+    return `<h3 class="mj-pa-sub">🍬 ${u('Dulces para comprar con tu domingo', 'Candy to buy with your allowance')}</h3>
+      <p class="mj-pa-alcancia"><span aria-hidden="true">🐷</span> ${u(`En tu alcancía: $${hay}`, `In your piggy bank: $${hay}`)}</p>
+      <p class="mj-pa-dulce-msg" data-pa-dulce-msg role="status"${msg ? '' : ' hidden'}>${msg ? `👵 ${esc(msg)}` : ''}</p>
+      <ul class="mj-pa-dulces">${DULCES.map((d) => {
+        const alcanza = hay >= d.precio;
+        return `<li>
+          <span class="mj-pa-dulce-ico" aria-hidden="true">${d.icono}</span>
+          <div class="mj-pa-plato">
+            <b lang="${u('en', 'es')}">${esc(Lt(d.nombre))}</b><span class="mj-tenue" lang="${u('es', 'en')}">${esc(Ln(d.nombre))}</span>
+            <span class="mj-pa-resumen">${esc(u(d.de.es, d.de.en))}</span>
+            <span class="mj-pa-palabras"><span><b lang="${u('en', 'es')}">${esc(Lt(d.palabra))}</b> · <span lang="${u('es', 'en')}">${esc(Ln(d.palabra))}</span></span></span>
+          </div>
+          <button type="button" class="mj-btn ${alcanza ? 'mj-primario' : 'mj-sec'}" data-pa-comprar="${esc(d.id)}"${alcanza ? '' : ' aria-disabled="true"'}>${alcanza ? u(`Comprar · $${d.precio}`, `Buy · $${d.precio}`) : u(`$${d.precio} · te faltan $${d.precio - hay}`, `$${d.precio} · $${d.precio - hay} short`)}<span class="solo-lector"> ${esc(u(d.nombre.es, d.nombre.en))}</span></button>
+        </li>`;
+      }).join('')}</ul>
+      <p class="mj-pa-bolsita"><span aria-hidden="true">🛍️</span> ${enBolsa ? `${u('Tu bolsita:', 'Your bag:')} ${enBolsa}` : u('Tu bolsita está vacía. Con cada mandado Granma te da tu domingo.', 'Your bag is empty. With every errand Granma gives you your allowance.')}</p>
+      <h3 class="mj-pa-sub">${u('Para comprar en la tienda', 'For shopping at the store')}</h3>
+      <ul class="mj-pa-vocab">${PARA_COMPRAR.map((w) => `<li><b lang="${u('en', 'es')}">${esc(Lt(w))}</b><span lang="${u('es', 'en')}">${esc(Ln(w))}</span></li>`).join('')}</ul>
+      <p class="mj-pa-nota">${u('Son monedas de juego: no se usa dinero de verdad.', 'These are play coins: no real money is used.')}</p>`;
+  }
+  function comprarDulce(id) {
+    const r = comprar(manejo(), id), d = dicho(r);
+    if (!r) return;
+    if (r.ok) guardar();
+    const caja = $('[data-pa-dulces]');
+    if (!caja) return;
+    caja.innerHTML = cuerpoDulces(u(d.es, d.en));
+    const b = caja.querySelector(`[data-pa-comprar="${id}"]`);
+    if (b) b.focus({ preventScroll: true });
   }
   function cuerpoVista(t) {
     return `<h3 class="mj-pa-sub">${u('Palabras para llevarte', 'Words to take with you')}</h3><ul class="mj-pa-vocab">${(t.palabras || []).map((w) => `<li><b lang="${u('en', 'es')}">${esc(Lt(w))}</b><span lang="${u('es', 'en')}">${esc(Ln(w))}</span></li>`).join('')}</ul>`;
@@ -232,6 +271,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     else if (pa === 'compartir') compartir();
     else if (pa === 'guardar') { if (!fotoURL) ev.preventDefault(); }
     else if (b.dataset.paPedir) pedir(b.dataset.paPedir, b);
+    else if (b.dataset.paComprar) comprarDulce(b.dataset.paComprar);
   }
   const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
   caja.addEventListener('click', alClic);

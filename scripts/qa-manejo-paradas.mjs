@@ -1,7 +1,7 @@
 // QA en navegador real de las paradas para comer y turistear (SPEC-manejo-paradas), a 390 y 1280 px: en la plaza te orillas junto al
 // puesto de tacos, sale «Bajarse a comer», se abre el menú (Granma, platillos en los dos idiomas, enlace a la receta), el carro no
 // avanza con la hoja abierta, se pide un platillo, se toma la foto del recuerdo (postal con marco), Escape cierra y el foco regresa;
-// el templo, el mirador de la sierra y los mariscos del malecón también abren; sin errores ni desborde; con «reducir movimiento» la hoja
+// en la Dulcería se compran dulces con el domingo de los mandados (baja la alcancía, se llena la bolsita, avisa si no alcanza); el templo, el mirador de la sierra y los mariscos del malecón también abren; sin errores ni desborde; con «reducir movimiento» la hoja
 // no se anima. Uso: node scripts/qa-manejo-paradas.mjs   (npm run qa:manejo-paradas). Capturas en .qa/paradas-*.png
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false }, manejo: { mandados: { hechos: ['tortillas'], domingo: 4, domingoVisto: true } } });
 
 const b = await chromium.launch({ args: GL });
 for (const ancho of [390, 1280]) {
@@ -104,6 +104,33 @@ for (const ancho of [390, 1280]) {
   ok(await pg.locator('.mj-pa-vocab li').count() === 4 && /church|bells/i.test(await pg.textContent('.mj-pa-vocab')), 'el templo deja 4 palabras para aprender');
   await pg.click('[data-pa="cerrar"]');
   ok(!(await visible('[data-pa-hoja]')), '✕ cierra la hoja');
+
+  // ---------------- la Dulcería: comprar con el domingo
+  await irA('dulceria');
+  await pg.click('[data-pa="entrar"]');
+  await pg.waitForSelector('.mj-pa-dulces li', { timeout: 15000 });
+  ok(/\$4/.test(await pg.textContent('.mj-pa-alcancia')), `se ve la alcancía: «${(await pg.textContent('.mj-pa-alcancia')).trim()}»`);
+  ok(await pg.locator('.mj-pa-dulces li').count() === 6, 'hay 6 dulces para comprar');
+  await pg.screenshot({ path: join(CAPT, `paradas-dulces-${ancho}.png`) });
+  await pg.click('[data-pa-comprar="jamoncillo"]');
+  await pg.waitForTimeout(150);
+  ok(/\$3/.test(await pg.textContent('[data-pa-dulce-msg]')) && /mija/.test(await pg.textContent('[data-pa-dulce-msg]')), `Granma dice lo que pagaste: «${(await pg.textContent('[data-pa-dulce-msg]')).trim()}»`);
+  ok(/\$1/.test(await pg.textContent('.mj-pa-alcancia')), 'la alcancía baja a $1');
+  ok(/jamoncillo/i.test(await pg.textContent('.mj-pa-bolsita')), 'el jamoncillo queda en la bolsita');
+  ok(await pg.evaluate(() => document.activeElement?.dataset.paComprar === 'jamoncillo'), 'el foco sigue en el botón');
+  const guardado = await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).manejo);
+  ok(guardado.mandados.domingo === 1 && guardado.dulces?.jamoncillo === 1 && guardado.mandados.hechos[0] === 'tortillas', `se guarda en el teléfono (${JSON.stringify({ domingo: guardado.mandados.domingo, dulces: guardado.dulces })})`);
+  ok((await pg.getAttribute('[data-pa-comprar="ate"]', 'aria-disabled')) === 'true', 'el ate ($3) ya no alcanza y el botón lo dice');
+  await pg.click('[data-pa-comprar="ate"]', { force: true }); // aria-disabled: se puede tocar y Granma explica
+  await pg.waitForTimeout(150);
+  ok(/faltan \$2/.test(await pg.textContent('[data-pa-dulce-msg]')), `si no alcanza, Granma dice cuánto falta: «${(await pg.textContent('[data-pa-dulce-msg]')).trim()}»`);
+  ok(await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).manejo.mandados.domingo === 1), 'sin alcanzar no se cobra');
+  const chicos2 = await pg.$$eval('[data-pa-hoja] button:not([hidden]), [data-pa-hoja] a:not([hidden])', (xs) => xs.filter((x) => x.offsetParent).map((x) => [x.textContent.trim().slice(0, 20), x.offsetHeight, x.offsetWidth]).filter(([, h, w]) => h < 44 || w < 44));
+  ok(!chicos2.length, `dulcería: zonas táctiles ≥ 44 px ${chicos2.length ? JSON.stringify(chicos2) : ''}`);
+  ok(await pg.evaluate(() => { const h = document.querySelector('[data-pa-hoja]'); return h.scrollWidth <= h.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }), 'dulcería: sin desborde horizontal');
+  await pg.evaluate(() => document.querySelector('.mj-pa-bolsita')?.scrollIntoView({ block: 'center' }));
+  await pg.screenshot({ path: join(CAPT, `paradas-dulces-compra-${ancho}.png`) });
+  await pg.keyboard.press('Escape');
 
   // ---------------- la sierra, el pueblo, el malecón y la zona arqueológica
   let rutaAnt = null;

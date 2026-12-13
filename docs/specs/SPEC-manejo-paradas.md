@@ -49,6 +49,14 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
 | Parador | machacado con huevo, gorditas laguneras, frijoles charros, agua de tamarindo |
 | Mariscos | aguachile de camarón cocido, pescado zarandeado, agua de jamaica, cocada |
 
+- **Dulces con tu domingo (solo en la Dulcería, dic 2026):** debajo del menú, «🍬 Dulces para comprar con tu domingo» muestra «🐷 En tu
+  alcancía: $N» (el domingo de los mandados) y seis dulces mexicanos (`js/manejo/dulces.js`): alegría $2, palanqueta $2, jamoncillo $3,
+  dulce de tamarindo $1, obleas $1 y ate $3, cada uno con su nombre en los dos idiomas, una frase de Granma y una palabra para aprender
+  (miel/honey, cacahuate/peanuts, azúcar/sugar, agridulce/sweet and sour, papel/paper, fruta/fruit). **«Comprar · $P»** resta el precio de la
+  alcancía, suma el dulce a «🛍️ Tu bolsita» y Granma dice cuánto pagaste y cuánto queda (`comprar`, `dicho`); el foco se queda en el botón. Si no
+  alcanza, el botón dice «$P · te faltan $X» (`aria-disabled`, se puede tocar) y Granma explica cuánto falta y que haga otro mandado: nunca se cobra
+  de más ni queda en negativo. Abajo, dos frases para comprar (¿Cuánto cuesta? / How much is it?, Quiero uno, por favor. / I want one, please.) y
+  «Son monedas de juego: no se usa dinero de verdad». Sin movimiento nuevo.
 - **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
   sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
   lancha/boat).
@@ -72,12 +80,14 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
 ## 5. Privacidad
 
 No hay datos nuevos de las personas: la mesa usa las posiciones que ya viajan por la sala, la foto se queda en el teléfono y «Pedir» se
-guarda con el avance (como todo lo demás del juego). Por eso no cambia el aviso de privacidad ni el Worker de salas.
+guarda con el avance (como todo lo demás del juego), igual que la bolsita de dulces (`manejo.dulces`) y lo que queda en la alcancía. Por eso no cambia el aviso de privacidad ni el Worker de salas.
 
 ## 6. Pruebas
 
-- Node: `test/manejo-paradas.test.mjs` (catálogo bilingüe y recetas que existen; paradas de ciudad, pueblo, sierra, desierto y malecón
+- Node: `test/manejo-paradas.test.mjs` y `test/manejo-dulces.test.mjs` (dulces bilingües con «mijo» y su palabra; comprar resta, llena la bolsita, no deja gastar lo que
+  no hay y limpia datos raros) (catálogo bilingüe y recetas que existen; paradas de ciudad, pueblo, sierra, desierto y malecón
   en el camino y sin chocar; banqueta libre frente a los puestos; reglas para bajarse; la mesa; el dibujo del puesto).
 - Navegador: `npm run qa:manejo-paradas` (390 con «reducir movimiento» y 1280): letrero, botón, hoja, foco, «mija», menú bilingüe y
   enlace a la receta, el carro no avanza con la hoja abierta, «Pedir» guardado, zonas táctiles, sin desborde, postal no negra, Escape,
-  templo, mirador, mercado y mariscos, sin errores.
+  templo, mirador, mercado y mariscos, sin errores. En la Dulcería, con $4 en la alcancía: comprar un jamoncillo la deja en $1, llena la
+  bolsita y se guarda; el ate ya no alcanza y Granma dice «Te faltan $2, mija»; 44 px y sin desborde.

@@ -98,7 +98,7 @@ export const JUEGOS = [
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;
 /** Los juegos que guardan mejor marca: las tres maquinitas y «¡Arma el taco!» del Puesto de tacos (usan la misma ficha). */
-export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero'];
+export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero', 'marchante'];
 
 // ---------------------------------------------------------------------------------------------------- la ficha y la mejor marca
 

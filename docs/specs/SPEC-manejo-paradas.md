@@ -61,6 +61,8 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
   una ficha de $1 del domingo; a un lado del puesto hay tres maquinitas en 3D, una por juego. Detalle en `SPEC-manejo-maquinitas.md`.
 - **«¡Arma el taco!» (solo en el Puesto de tacos, parte W):** después del menú, el juego de armar el taco que pide cada cliente en el idioma que
   se aprende, con la misma ficha de $1. Detalle en `SPEC-manejo-taquero.md`.
+- **«La lotería del marchante» (solo en la Fonda del mercado, parte X):** después del menú, la lotería rápida donde el marchante canta lo que
+  vende en el idioma que se aprende y se le pone el frijolito en la tabla, con la misma ficha de $1. Detalle en `SPEC-manejo-marchante.md`.
 - **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
   sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
   lancha/boat).

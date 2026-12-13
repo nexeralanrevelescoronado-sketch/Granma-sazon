@@ -801,6 +801,7 @@ export function crearCarretera(opciones = {}) {
 
   // ---------------------------------------------------------------------------------- estado de lo que se va construyendo
   const cajas = [];
+  const lamparas = []; // [x, y, z, ySuelo] de cada lámpara: de noche se encienden (SPEC-manejo-hora-clima)
   const paradas = []; // dónde orillarse a comer o a mirar (SPEC-manejo-paradas): miradores, el puesto del parador y los del malecón
   const caja2 = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
   const senales = [];
@@ -1355,6 +1356,7 @@ export function crearCarretera(opciones = {}) {
         cajaO(D, F, -0.07, 0, -0.07, 0.07, 6.6, 0.07, metal);
         cajaO(D, F, -0.06, 6.5, -1.9, 0.06, 6.62, 0.06, metal);
         cajaO(D, F, -0.2, 6.38, -2.1, 0.2, 6.5, -1.7, H('#fff1c2'));
+        lamparas.push([...F.P(0, 6.36, -1.9), 0]);
         cajas.push(aabbDe(F, -0.15, -0.15, 0.15, 0.15));
       }
       // árboles de calle
@@ -1446,6 +1448,7 @@ export function crearCarretera(opciones = {}) {
     for (let sP = t0 + 6; sP < t1 - 3; sP += 12) for (const sa of [-1, 1]) { // lámparas en la bóveda
       const q = lateral(sP, sa * 0.32 * W);
       D.caja(q.x - 0.18, 7.0, q.z - 0.18, q.x + 0.18, 7.18, q.z + 0.18, H('#fff1c1'));
+      lamparas.push([q.x, 6.98, q.z, 0]);
     }
     const piedra = H('#667f58'), roca = H('#7f7b70'), cantera = H('#d8cbb4'); // el corte del cerro (verde y roca) y el marco claro de la boca
     for (const [sP, haciaAtras] of [[t0 - 0.03, 1], [t1 + 0.03, -1]]) {
@@ -1612,7 +1615,7 @@ export function crearCarretera(opciones = {}) {
       const F = marcoEn(sP, ORILLA + 1.0), q = F.P(0, 0, 0);
       tubo(D, [q[0], y, q[2]], [q[0], 4.5, q[2]], 0.1, 0.06, 6, negroF, negroF);
       cajaO(D, F, -0.04, 4.36, -1.1, 0.04, 4.44, 1.1, negroF);
-      for (const b of [-1.05, 1.05]) { cajaO(D, F, -0.18, 3.95, b - 0.18, 0.18, 4.36, b + 0.18, luz); cajaO(D, F, -0.24, 4.36, b - 0.24, 0.24, 4.46, b + 0.24, negroF); }
+      for (const b of [-1.05, 1.05]) { cajaO(D, F, -0.18, 3.95, b - 0.18, 0.18, 4.36, b + 0.18, luz); cajaO(D, F, -0.24, 4.36, b - 0.24, 0.24, 4.46, b + 0.24, negroF); lamparas.push([...F.P(0, 4.15, b), y]); }
       bloque(q[0], q[2], 0.2);
     }
     // ------------------------------ bancas viendo al mar (el respaldo hacia la calle)
@@ -1681,6 +1684,7 @@ export function crearCarretera(opciones = {}) {
       const qf = F.P(0, 0, b1 - 1);
       tubo(D, [qf[0], 1.0, qf[2]], [qf[0], 3.6, qf[2]], 0.08, 0.06, 6, negroF, negroF);
       cajaO(D, crearMarco(qf[0], qf[2], F.ua, F.ub), -0.22, 3.6, -0.22, 0.22, 4.1, 0.22, luz, negroF);
+      lamparas.push([qf[0], 3.85, qf[2], 1.0]);
       for (const [a, b, col] of [[3.7, b1 - 8, H('#2b5d8a')], [-3.9, b1 - 22, H('#c0392b')]]) {
         cajaO(D, F, a - 1.1, 0.12, b - 3, a + 1.1, 0.75, b + 3, blanco, aclarar(blanco, 0.02), col);
         cajaO(D, F, a - 1.13, 0.42, b - 3.02, a + 1.13, 0.58, b + 3.02, col);
@@ -1758,7 +1762,7 @@ export function crearCarretera(opciones = {}) {
     malecon: malecon ? { cruces: cruces.slice(), muelle: sMuelle, paseo: [ORILLA, ORILLA + PASEO], agua: marD0, limite: LIM_MALECON } : null,
     trazo: (() => { const t = new Float32Array((m + 1) * 2); for (let i = 0; i <= m; i++) { t[2 * i] = X[i]; t[2 * i + 1] = Z[i]; } return t; })(),
     puntoEn, proyectar, superficie,
-    limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes, paradas,
+    limites, salida, tramos, caseta, senales, letreros, meta, cajas, topes, paradas, lamparas,
     cruces: [], lineasAlto: [], focos: [], zonas: [],
     mallas,
   };

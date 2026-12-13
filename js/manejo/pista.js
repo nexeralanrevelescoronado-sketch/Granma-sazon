@@ -535,6 +535,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
   const { largo, puntoEn, lateral, cerca, limites } = geo;
   const HALF = def.ancho / 2, ACO = arr ? 6.5 : def.acot;
   const cajas = [];
+  const lamparas = []; // [x, y, z, ySuelo] de cada lámpara: de noche se encienden (SPEC-manejo-hora-clima)
   const ocupados = [];
   const caja2 = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
   const ocupa = (b) => { ocupados.push(b); cajas.push(b); };
@@ -847,6 +848,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
           cajaO(D, F, -0.07, 0, -0.07, 0.07, 6.6, 0.07, C.metal);
           cajaO(D, F, -0.06, 6.5, -1.5, 0.06, 6.62, 0.06, C.metal);
           cajaO(D, F, -0.2, 6.38, -1.7, 0.2, 6.5, -1.3, H('#fff1c2'));
+          lamparas.push([...F.P(0, 6.36, -1.5), 0]);
         }
       }
     } else {
@@ -882,7 +884,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
     vueltas: def.vueltas, rivales: def.rivales,
     largo: arr ? def.largo : largo, ancho: def.ancho, paso: geo.paso,
     trazo: geo.trazo, puntoEn, proyectar: geo.proyectar, curvaturaEn: geo.curvaturaEn, superficie: geo.superficie,
-    limites, salida, parrilla, meta, controles, arbol, cajas: cajasOk, curvas: geo.curvas,
+    limites, salida, parrilla, meta, controles, arbol, cajas: cajasOk, curvas: geo.curvas, lamparas,
     topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [], limite: null,
     mallas,
   };

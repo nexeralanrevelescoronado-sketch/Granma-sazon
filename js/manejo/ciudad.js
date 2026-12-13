@@ -207,6 +207,7 @@ function generar(sem, N, nivel, pueblo = false) {
   // Constructores de cada malla pública.
   const S = new Cons(), K = new Cons(), E = new Cons(), D = new Cons(); // suelo, calles, edificios, detalles
   const cajas = [], topes = [], senales = [], focos = [], lineasAlto = [], calles = [], zonas = [];
+  const lamparas = []; // [x, y, z] de cada foco de farol o poste: de noche se encienden (SPEC-manejo-hora-clima)
   const paradas = []; // puestos para comer y el templo para mirar (SPEC-manejo-paradas): dónde orillarse y qué hay
   const ocupados = []; // [x, z, r]: cosas de la banqueta (postes, señales) para que los árboles no se les encimen
   const libre = (x, z, r) => !ocupados.some((o) => Math.hypot(o[0] - x, o[1] - z) < o[2] + r);
@@ -632,7 +633,7 @@ function generar(sem, N, nivel, pueblo = false) {
       const horizontal = Math.abs(Math.sin(r)) < 0.5;
       cajas.push(horizontal ? { x0: cx + bx - 1.05, z0: cz + bz - 0.35, x1: cx + bx + 1.05, z1: cz + bz + 0.35 } : { x0: cx + bx - 0.35, z0: cz + bz - 1.05, x1: cx + bx + 0.35, z1: cz + bz + 1.05 });
     }
-    for (const [fx, fz] of [[-16, -2.9], [16, 2.9], [2.9, -16], [-2.9, 16]]) { poner(D.extras, protoFarol, cx + fx, 0.22, cz + fz); caja2(cx + fx, cz + fz, 0.3); }
+    for (const [fx, fz] of [[-16, -2.9], [16, 2.9], [2.9, -16], [-2.9, 16]]) { poner(D.extras, protoFarol, cx + fx, 0.22, cz + fz); caja2(cx + fx, cz + fz, 0.3); lamparas.push([cx + fx, 3.92, cz + fz, 0.22]); }
     // dos puestos en la orilla de la plaza, junto a un jardín, con el frente hacia la calle (este y oeste), lejos de los topes y de los
     // caminos; la banqueta queda libre: la gente pasa por enfrente, bajo la orilla del toldo
     const puestos = pueblo ? [['mercado', 1], ['dulceria', -1]] : [['tacos', 1], ['dulceria', -1]];
@@ -744,7 +745,11 @@ function generar(sem, N, nivel, pueblo = false) {
           if (libre(x, z, 0.8)) { arbolEn(D.extras, x, z); arbolesAcera.push([x, z]); caja2(x, z, 0.35); ocupados.push([x, z, 1.2]); }
           if (k < nT - 1) {
             const tx = l.x0 + ux * (t + paso / 2), tz = l.z0 + uz * (t + paso / 2);
-            if (libre(tx, tz, 0.8)) { poner(D.extras, pueblo ? protoFarol : protoPoste, tx, 0, tz, rumboDe(l.d[0], l.d[1])); caja2(tx, tz, 0.3); ocupados.push([tx, tz, 1.0]); }
+            if (libre(tx, tz, 0.8)) {
+              const ry = rumboDe(l.d[0], l.d[1]);
+              poner(D.extras, pueblo ? protoFarol : protoPoste, tx, 0, tz, ry); caja2(tx, tz, 0.3); ocupados.push([tx, tz, 1.0]);
+              lamparas.push(pueblo ? [tx, 3.7, tz, 0] : [...m4.transformarPunto(m4.componer({ t: [tx, 0, tz], ry }), [0, 5.88, -1.6]), 0]);
+            }
           }
         }
       }
@@ -874,7 +879,7 @@ function generar(sem, N, nivel, pueblo = false) {
 
   return {
     semilla: sem, bloques: N, estilo: pueblo ? 'pueblo' : 'ciudad',
-    limites, salida, limite: VEL_CALLE, limiteAvenida: VEL_AV, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas, paradas,
+    limites, salida, limite: VEL_CALLE, limiteAvenida: VEL_AV, zonas, calles, cruces, lineasAlto, senales, topes, cajas, focos, banquetas, paradas, lamparas,
     plaza: { x: pcx, z: pcz, lote: lotePlaza }, templo, loteTemplo,
     mallas: { suelo: S.todo(), calles: K.todo(), edificios: E.todo(), detalles: D.todo() },
   };

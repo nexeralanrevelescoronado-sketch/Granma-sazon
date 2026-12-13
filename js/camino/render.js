@@ -22,6 +22,7 @@
 //   - `dibujar({ …, foco })`: distancia del ojo al punto que se mira. La niebla empieza `niebla.inicio` DESPUÉS del foco, así el
 //     mapa completo (cámara a 300+ unidades) no queda tapado por la niebla. Sin `foco` las distancias son absolutas.
 //   - `objetos[i]` admite `alfa` (0..1), `decal:true` (compensación de profundidad para líneas pegadas al piso) y `doble:true`.
+//     `emite` (0..1, solo «solido»): cuánto brilla por sí mismo (faroles y faros de noche); 1 = su color tal cual, sin luz ni sombra.
 //   - Opciones: `api` ('auto' | 'webgl2' | 'webgl') y `exigirGpu` (rechaza render por software).
 //   - Extras: `reemplazar`, `perdido`, `gl`, `muestras`, y las funciones puras exportadas (`empaquetarMalla`, `partirMalla`,
 //     `matrizNormal`, `mallaSombra`) que se prueban en Node.
@@ -153,6 +154,7 @@ vec3 niebla(vec3 c, float dist) { return mix(c, uNieblaColor, smoothstep(uNiebla
 `;
 
 const FS_SOLIDO = FS_COMUN + `
+uniform float uEmite;
 void main() {
   vec3 n = normalize(vNor); if (!gl_FrontFacing) n = -n;
   vec3 v = uOjo - vMundo; float dist = length(v); v /= max(dist, 1e-4);
@@ -160,7 +162,8 @@ void main() {
   vec3 hemi = mix(uSuelo, uAmbiente, n.y * 0.5 + 0.5);
   float borde = pow(1.0 - max(dot(n, v), 0.0), 3.0);            // luz de borde: las paredes casi de canto se aclaran un poco
   vec3 c = vCol * uTinte * (hemi + uLuzColor * dif) + uRim * borde;
-  gl_FragColor = vec4(niebla(c, dist), uAlfa);
+  c = mix(c, vCol * uTinte, uEmite);                             // lo que brilla solo (faroles y faros de noche) no depende de la luz
+  gl_FragColor = vec4(niebla(c, dist * (1.0 - 0.45 * uEmite)), uAlfa);
 }`;
 
 const FS_AGUA = FS_COMUN + `
@@ -210,7 +213,7 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }`;
 
-const UNIFORMS_MUNDO = ['uVP', 'uModelo', 'uNormal', 'uTinte', 'uAlfa', 'uOjo', 'uLuzDir', 'uLuzColor', 'uAmbiente', 'uSuelo', 'uNieblaColor', 'uNieblaRango', 'uRim', 'uTiempo'];
+const UNIFORMS_MUNDO = ['uVP', 'uModelo', 'uNormal', 'uTinte', 'uAlfa', 'uOjo', 'uLuzDir', 'uLuzColor', 'uAmbiente', 'uSuelo', 'uNieblaColor', 'uNieblaRango', 'uRim', 'uTiempo', 'uEmite'];
 
 // Pasadas de dibujo (en este orden): sólidos opacos, agua opaca, agua translúcida, sombras, sólidos translúcidos.
 const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, N_PASADAS = 5;
@@ -535,6 +538,7 @@ export function crearRenderer(canvas, opciones = {}) {
       else if (pasada === P_SOMBRA) gl.uniform3f(u.uTinte, SOMBRA_COLOR[0], SOMBRA_COLOR[1], SOMBRA_COLOR[2]);
       else gl.uniform3f(u.uTinte, 1, 1, 1);
       gl.uniform1f(u.uAlfa, Number.isFinite(o.alfa) ? o.alfa : pasada === P_SOMBRA ? SOMBRA_ALFA : 1);
+      if (u.uEmite) gl.uniform1f(u.uEmite, Number.isFinite(o.emite) ? Math.max(0, Math.min(1, o.emite)) : 0);
       offset(pasada === P_SOMBRA || o.decal === true);
       cull(o.doble !== true);
       const partes = rec.gl;

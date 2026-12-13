@@ -94,6 +94,25 @@ export function paradaParaBajar(paradas, x, z, vel) {
   return c.length ? c[0].p : null;
 }
 
+/** Distancia (m) desde el frente de una maquinita a la que se puede jugar con ella (casi parado, como para bajarse). */
+export const RADIO_MAQUINITA = 4.2;
+/** Lo que queda frente a cada gabinete (a 1.5 m de su tablero, ya fuera de la caja de choque), en el mundo. */
+export function frentesMaquinitas(p) {
+  if (!p || p.tipo !== 'dulceria' || !p.mostrador) return [];
+  const ub = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ua = [ub[1], -ub[0]];
+  return MAQUINITAS_A.map((a, k) => ({ juego: MAQUINITAS_JUEGO[k][0], x: p.mostrador.x + ua[0] * a + ub[0] * 1.5, z: p.mostrador.z + ua[1] * a + ub[1] * 1.5 }));
+}
+/** La maquinita con la que puede jugar quien va a (x, z) con rapidez `vel`: `{ p, juego }` del gabinete más cercano, o `null`. */
+export function maquinitaCerca(paradas, x, z, vel) {
+  if (!(Math.abs(vel) <= VEL_PARADA)) return null;
+  let mejor = null, dMejor = RADIO_MAQUINITA;
+  for (const p of paradas || []) {
+    if (p.tipo !== 'dulceria' || !p.mostrador || Math.hypot(p.x - x, p.z - z) > 20) continue;
+    for (const f of frentesMaquinitas(p)) { const d = Math.hypot(f.x - x, f.z - z); if (d <= dMejor) { dMejor = d; mejor = { p, juego: f.juego }; } }
+  }
+  return mejor;
+}
+
 // ------------------------------------------------------------------------------------------------ el dibujo del puesto
 /** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador): una por juego, en el orden de los juegos. */
 export const MAQUINITAS_A = [2.15, 2.95, 3.75];

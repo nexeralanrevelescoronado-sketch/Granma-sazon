@@ -149,3 +149,22 @@ test('la vista: la Dulcería ofrece las maquinitas, el juego pausa con la pesta�
   assert.doesNotMatch(bloque.slice(0, bloque.indexOf('@media (prefers-reduced-motion:no-preference){')), /transition:|animation:/, 'fuera de «movimiento permitido» no hay transiciones');
   for (const ms of bloque.match(/(\d+)ms/g) || []) assert.ok(parseInt(ms, 10) <= 300, ms);
 });
+
+test('se juega acercándose a la maquinita: el gabinete más cercano, casi parado y fuera de su caja de choque', async () => {
+  const { crearCiudad } = await import('../js/manejo/ciudad.js');
+  const { maquinitaCerca, frentesMaquinitas, RADIO_MAQUINITA, RADIO_PARADA } = await import('../js/manejo/paradas.js');
+  for (const estilo of ['ciudad', 'pueblo']) {
+    const c = crearCiudad({ estilo }), p = c.paradas.find((q) => q.tipo === 'dulceria');
+    assert.ok(p && p.mostrador, `${estilo}: la Dulcería sabe dónde está su mostrador`);
+    const fr = frentesMaquinitas(p);
+    assert.deepEqual(fr.map((f) => f.juego), M.JUEGOS.map((j) => j.id), 'un frente por juego, en orden');
+    for (const f of fr) {
+      assert.equal(maquinitaCerca(c.paradas, f.x, f.z, 0).juego, f.juego, 'enfrente de cada una sale la suya');
+      assert.equal(maquinitaCerca(c.paradas, f.x, f.z, 5), null, 'a toda velocidad no');
+      assert.ok(!c.cajas.some((b) => f.x > b.x0 && f.x < b.x1 && f.z > b.z0 && f.z < b.z1), 'el lugar para jugar no queda dentro de algo');
+    }
+    assert.equal(maquinitaCerca(c.paradas, p.x, p.z, 0), null, 'en la parada de la Dulcería se baja uno a comer (las maquinitas quedan a un lado)');
+    assert.equal(maquinitaCerca(c.paradas, fr[1].x + 30, fr[1].z + 30, 0), null, 'de lejos no');
+    assert.ok(RADIO_MAQUINITA < RADIO_PARADA);
+  }
+});

@@ -13,7 +13,8 @@
 // Movimiento: solo la hoja entra (opacidad y 8 px, 220 ms) y solo si se permite; los botones responden en 120 ms.
 import { u, Lt, Ln, estado, guardar } from '../state.js';
 import { recetas } from '../datos.js';
-import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA } from '../manejo/paradas.js';
+import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA, maquinitaCerca, frentesMaquinitas } from '../manejo/paradas.js';
+import { juegoDe } from '../manejo/maquinitas.js';
 import { anotar } from '../manejo/pasaporte.js';
 import { DULCES, bolsita, comprar, dicho, PARA_COMPRAR } from '../manejo/dulces.js';
 import { alcancia } from '../manejo/mandados.js';
@@ -66,6 +67,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   caja.innerHTML = `
     <div class="mj-etiquetas mj-pa-etiquetas" aria-hidden="true"></div>
     <button type="button" class="mj-btn mj-primario mj-pa-entrar" data-pa="entrar" hidden></button>
+    <button type="button" class="mj-btn mj-primario mj-pa-entrar mj-pa-jugar" data-pa="jugar" hidden></button>
     <div class="mj-pa-fondo" data-pa-fondo hidden></div>
     <section class="mj-pa-hoja" data-pa-hoja role="dialog" aria-modal="true" aria-labelledby="mj-pa-t" hidden>
       <header class="mj-pa-cabeza">
@@ -89,13 +91,13 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     </section>`;
   mj.appendChild(caja);
   const $ = (s) => caja.querySelector(s);
-  const elEtq = $('.mj-pa-etiquetas'), btn = $('[data-pa="entrar"]'), fondo = $('[data-pa-fondo]'), hoja = $('[data-pa-hoja]');
+  const elEtq = $('.mj-pa-etiquetas'), btn = $('[data-pa="entrar"]'), btnJugar = $('[data-pa="jugar"]'), fondo = $('[data-pa-fondo]'), hoja = $('[data-pa-hoja]');
   const elT = $('[data-pa-t]'), elGranma = $('[data-pa-granma]'), elCuerpo = $('[data-pa-cuerpo]'), elMesa = $('[data-pa-mesa]');
   const btnFoto = $('[data-pa="foto"]'), fig = $('[data-pa-postal]'), img = $('[data-pa-img]'), cap = $('[data-pa-cap]'), barraGuardar = $('[data-pa-guardar]');
   const aGuardar = $('[data-pa="guardar"]'), btnCompartir = $('[data-pa="compartir"]');
 
   const etiquetas = new Map();
-  let actual = null, abierta = null, volverA = null, tMesa = 0, fotoURL = null, catalogo = null;
+  let actual = null, maqCerca = null, desdeCalle = false, abierta = null, volverA = null, tMesa = 0, fotoURL = null, catalogo = null;
   const S = estado();
   const probados = () => { const m = S.manejo || (S.manejo = {}); if (!Array.isArray(m.probados)) m.probados = []; return m.probados; };
 
@@ -117,6 +119,12 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     const txt = t ? `${t.icono} ${t.clase === 'comida' ? u(`Bajarse a comer: ${nombreDe(t)}`, `Stop to eat: ${nombreDe(t)}`) : u(`Bajarse a mirar: ${nombreDe(t)}`, `Stop to look: ${nombreDe(t)}`)}` : '';
     if (btn.hidden === ver) btn.hidden = !ver;
     if (btn.textContent !== txt) btn.textContent = txt;
+    // junto a las maquinitas: jugar ahí mismo con la del gabinete que tienes enfrente (SPEC-manejo-maquinitas §1)
+    const j = maqCerca && juegoDe(maqCerca.juego), verJ = !!j && !abierta && !(maquinita && maquinita.abierta());
+    const txtJ = j ? `${j.icono} ${u(`Jugar: ${j.nombre.es}`, `Play: ${j.nombre.en}`)}` : '';
+    if (btnJugar.hidden === verJ) btnJugar.hidden = !verJ;
+    if (btnJugar.textContent !== txtJ) btnJugar.textContent = txtJ;
+    if (verJ && ver) btnJugar.dataset.arriba = '1'; else delete btnJugar.dataset.arriba;
   }
 
   // ---- la hoja
@@ -152,12 +160,24 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   function jugar(id, b) {
     // al salir se vuelven a pintar la alcancía y las marcas, y el foco regresa al botón de ese juego
     if (!maquinita) maquinita = montarMaquinita({ mj, girada, alCerrar: (cual) => {
+      if (desdeCalle) { // se jugó desde la calle: se vuelve a manejar y el foco regresa al botón de jugar
+        desdeCalle = false; delete mj.dataset.parada; alAbrir(false);
+        pintarBoton();
+        return btnJugar.hidden ? null : btnJugar;
+      }
       const m = $('[data-pa-maq]'), d = $('[data-pa-dulces]');
       if (m) m.innerHTML = seccionMaquinitas();
       if (d) d.innerHTML = cuerpoDulces();
       return m && m.querySelector(`[data-pa-maq="${cual}"]`);
     } });
     maquinita.abrir(id, b);
+  }
+  /** Jugar con la maquinita que tienes enfrente, sin bajarse a la Dulcería: mientras se juega no se maneja. */
+  function jugarCalle() {
+    if (!maqCerca || abierta || (maquinita && maquinita.abierta())) return;
+    desdeCalle = true; mj.dataset.parada = '1'; alAbrir(true);
+    jugar(maqCerca.juego, btnJugar);
+    pintarBoton();
   }
   function cerrar() {
     if (!abierta) return;
@@ -280,6 +300,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     if (!b || !caja.contains(b)) return;
     const pa = b.dataset.pa;
     if (pa === 'entrar') { if (actual) abrir(actual); }
+    else if (pa === 'jugar') jugarCalle();
     else if (pa === 'cerrar') cerrar();
     else if (pa === 'foto') tomarFoto();
     else if (pa === 'compartir') compartir();
@@ -309,9 +330,22 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       if (el.hidden) el.hidden = false;
       el.style.transform = `translate3d(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
     }
+    // y un letrero sobre las maquinitas, de cerca
+    for (const { p, d } of cercanas(paradas, e.x, e.z, 45)) {
+      const fr = frentesMaquinitas(p);
+      if (!fr.length) continue;
+      const q = escena.aPantalla(fr[1].x, 2.6, fr[1].z), id = `${p.id}:maq`;
+      if (!q) continue;
+      vistas.add(id);
+      let el = etiquetas.get(id);
+      if (!el) { el = document.createElement('span'); el.className = 'mj-etq mj-pa-etq mj-pa-etq-maq'; el.textContent = `🕹️ ${u('Maquinitas', 'Arcade')}`; elEtq.appendChild(el); etiquetas.set(id, el); }
+      if (el.hidden) el.hidden = false;
+      el.style.transform = `translate3d(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    }
     for (const [id, el] of etiquetas) if (!vistas.has(id) && !el.hidden) el.hidden = true;
     const p = abierta ? actual : paradaParaBajar(paradas, e.x, e.z, e.v);
     if (p !== actual) actual = p;
+    maqCerca = abierta || desdeCalle ? maqCerca : maquinitaCerca(paradas, e.x, e.z, e.v);
     pintarBoton();
     const T = Date.now();
     if (abierta && T - tMesa > 1000) { tMesa = T; pintarMesa(); }
@@ -324,6 +358,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
+      if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }
       caja.removeEventListener('click', alClic);
       fondo.removeEventListener('click', cerrar);
       document.removeEventListener('keydown', alTecla, true);

@@ -95,6 +95,27 @@ export function paradaParaBajar(paradas, x, z, vel) {
 }
 
 // ------------------------------------------------------------------------------------------------ el dibujo del puesto
+/** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador) y de qué color es cada gabinete. */
+export const MAQUINITAS_A = [2.25, 3.15];
+const MAQUINITAS_COLOR = ['#d6407f', '#2b5d8a'];
+
+/** Una maquinita de tiendita: gabinete alto con marquesina, pantalla encendida, tablero con palanca y botones, y la puerta de las fichas. */
+function dibujarMaquinita(B, P, a, color, ua, ub) {
+  const cuerpo = H(color), negro = H('#16121c'), marq = H('#f2c230'), pantalla = H('#3d7bd9'), brillo = H('#9fd0ff'), rojo = H('#e0393e'), amarillo = H('#ffd23f'), moneda = H('#e07a1f');
+  const w = 0.36, b0 = -1.05, b1 = -0.35;
+  cajaP(B, P, a - w, 0, b0, a + w, 1.78, b1, cuerpo, ua, ub);            // el gabinete
+  cajaP(B, P, a - w + 0.03, 1.5, b1, a + w - 0.03, 1.74, b1 + 0.08, marq, ua, ub); // la marquesina iluminada
+  B.poli([P(a - w + 0.06, 1.0, b1 + 0.005), P(a + w - 0.06, 1.0, b1 + 0.005), P(a + w - 0.06, 1.44, b1 + 0.005), P(a - w + 0.06, 1.44, b1 + 0.005)], [ub[0], 0, ub[1]], negro); // marco
+  B.poli([P(a - w + 0.1, 1.04, b1 + 0.01), P(a + w - 0.1, 1.04, b1 + 0.01), P(a + w - 0.1, 1.4, b1 + 0.01), P(a - w + 0.1, 1.4, b1 + 0.01)], [ub[0], 0, ub[1]], pantalla); // pantalla
+  B.poli([P(a - 0.12, 1.16, b1 + 0.015), P(a + 0.12, 1.16, b1 + 0.015), P(a + 0.12, 1.26, b1 + 0.015), P(a - 0.12, 1.26, b1 + 0.015)], [ub[0], 0, ub[1]], brillo); // lo que se ve jugando
+  cajaP(B, P, a - w, 0.86, b1, a + w, 0.96, b1 + 0.26, negro, ua, ub);    // el tablero
+  cajaP(B, P, a - 0.2, 0.96, b1 + 0.1, a - 0.16, 1.08, b1 + 0.14, negro, ua, ub); // la palanca
+  cajaP(B, P, a - 0.22, 1.08, b1 + 0.08, a - 0.14, 1.13, b1 + 0.16, rojo, ua, ub); // su bolita
+  for (const [da, c] of [[0.06, amarillo], [0.16, rojo], [0.26, amarillo]]) cajaP(B, P, a + da - 0.035, 0.96, b1 + 0.1, a + da + 0.035, 0.99, b1 + 0.17, c, ua, ub); // botones
+  B.poli([P(a - 0.1, 0.4, b1 + 0.005), P(a + 0.1, 0.4, b1 + 0.005), P(a + 0.1, 0.62, b1 + 0.005), P(a - 0.1, 0.62, b1 + 0.005)], [ub[0], 0, ub[1]], moneda); // la ficha
+  B.poli([P(a - 0.02, 0.47, b1 + 0.01), P(a + 0.02, 0.47, b1 + 0.01), P(a + 0.02, 0.56, b1 + 0.01), P(a - 0.02, 0.56, b1 + 0.01)], [ub[0], 0, ub[1]], negro);
+}
+
 /** Caja orientada en el marco del puesto (a lo ancho del frente, y arriba, b hacia quien llega). */
 function cajaP(B, P, a0, y0, b0, a1, y1, b1, c, ua, ub) {
   B.poli([P(a0, y1, b0), P(a1, y1, b0), P(a1, y1, b1), P(a0, y1, b1)], [0, 1, 0], c);
@@ -140,6 +161,9 @@ export function dibujarPuesto(B, { x, z, rumbo, tipo, y0 = 0 }) {
   // el letrero arriba del toldo, del color del puesto
   B.poli([P(-1.0, 2.62, -2.0), P(1.0, 2.62, -2.0), P(1.0, 3.2, -2.0), P(-1.0, 3.2, -2.0)], [ub[0], 0, ub[1]], raya1);
   B.poli([P(-0.85, 2.72, -1.98), P(0.85, 2.72, -1.98), P(0.85, 3.1, -1.98), P(-0.85, 3.1, -1.98)], [ub[0], 0, ub[1]], raya2);
-  const q = [P(-W - 0.1, 0, -2.0), P(W + 0.1, 0, -2.0), P(W + 0.1, 0, 0.1), P(-W - 0.1, 0, 0.1)];
+  // la Dulcería es tiendita: a un lado tiene sus maquinitas (SPEC-manejo-maquinitas)
+  const conMaq = tipo === 'dulceria';
+  if (conMaq) for (const [k, a] of MAQUINITAS_A.entries()) dibujarMaquinita(B, P, a, MAQUINITAS_COLOR[k], ua, ub);
+  const q = [P(-W - 0.1, 0, -2.0), P(conMaq ? MAQUINITAS_A[MAQUINITAS_A.length - 1] + 0.45 : W + 0.1, 0, -2.0), P(conMaq ? MAQUINITAS_A[MAQUINITAS_A.length - 1] + 0.45 : W + 0.1, 0, 0.1), P(-W - 0.1, 0, 0.1)];
   return { x0: Math.min(...q.map((p) => p[0])), z0: Math.min(...q.map((p) => p[2])), x1: Math.max(...q.map((p) => p[0])), z1: Math.max(...q.map((p) => p[2])) };
 }

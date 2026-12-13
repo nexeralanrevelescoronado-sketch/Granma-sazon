@@ -943,6 +943,17 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Manejar, parte V: las maquinitas de la Dulcería (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-maquinitas.md`. Pedido del dueño: «que puedan jugar maquinitas y existan 3 juegos diferentes… interesantes, dinámicos y
+didácticos»; eligió que vayan en la Dulcería, con al menos 2 maquinitas, y que cada partida cueste $1 del domingo.
+
+- Junto a la Dulcería (ciudad y pueblo) hay **dos maquinitas** en 3D, y en su hoja la sección «🕹️ Maquinitas» con tres juegos para aprender
+  palabras en los dos idiomas: **La canasta de Granma**, **Carrerita de palabras** y **Chapulines saltarines**.
+- Cada partida cuesta una ficha de $1 del domingo; si la alcancía está vacía, Granma regala una ficha al día. Ganar da puntos y mejor marca, nunca
+  dinero. Se guarda con el avance, en el teléfono; no cambia el aviso de privacidad.
+- El gabinete en 3D es el primero: el dueño mandará una foto de referencia para ajustarlo.
+
 ## Manejar, parte U bis: comprar dulces con el domingo (dic 2026)
 
 Pedido del dueño: «que con el domingo se puedan comprar dulces en la dulcería».

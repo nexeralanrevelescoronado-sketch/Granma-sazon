@@ -943,6 +943,15 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Manejar, parte T: la Radio de Granma (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-radio.md`. Pedido del dueño: «Si dale siguiente paso»; se tomó la siguiente opción de la lista, la **Radio de Granma**.
+
+- Botón **📻** en «Manejar» (no en las carreras): música de fondo bajita con las tonadas de la app, y Granma de locutora (presenta cada canción y
+  cada tercera cuenta una cosita). **⏭** pasa a la siguiente; también cambian solas.
+- Se calla con la pestaña oculta y durante una llamada de voz; se apaga si se apaga el sonido de la app (🔇). Si no puede sonar, Granma lo dice.
+- Sin movimiento (el botón prendido solo cambia de color). No se guarda ni se manda nada.
+
 ## Manejar, parte S ter: álbum de postales de los recorridos (dic 2026)
 
 Spec: `docs/specs/SPEC-manejo-recorrido.md` §8. Pedido del dueño: «Siguiente»; eligió el **álbum de postales** («cada recorrido terminado deja una

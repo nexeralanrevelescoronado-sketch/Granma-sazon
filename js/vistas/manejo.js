@@ -41,6 +41,8 @@ import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
 import { montarMandados } from './manejo-mandados.js';
 import { montarRecorrido } from './manejo-recorrido.js';
+import { montarRadio } from './manejo-radio.js';
+import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
 import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
 
@@ -939,6 +941,14 @@ export async function montar(main, { args = [] } = {}) {
   if (lugarRec) {
     recorridoUI = montarRecorrido({ mj, lugar: lugarRec, hablar, jugando: () => jugando, alAbrir: (si) => { enRecorrido = !!si; if (si) controles.soltar(); } });
     limpiezas.push(() => { if (recorridoUI) { recorridoUI.destruir(); recorridoUI = null; } enRecorrido = false; });
+  }
+  // la Radio de Granma (SPEC-manejo-radio): en todo menos las carreras; se calla durante una llamada de voz
+  if (!carrera) {
+    let ganados = [];
+    try { ganados = lugaresGanados(estado()); } catch { ganados = []; }
+    const radio = montarRadio({ mj, hablar, ganados, callado: () => !!(voz && voz.estado() === 'llamada') });
+    mj.__radio = radio;
+    limpiezas.push(() => { radio.destruir(); delete mj.__radio; });
   }
   // paradas para comer y turistear (SPEC-manejo-paradas): en los lugares que las tienen, nunca en una carrera ni en el mar
   if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {

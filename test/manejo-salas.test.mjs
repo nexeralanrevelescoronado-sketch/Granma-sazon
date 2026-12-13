@@ -140,7 +140,7 @@ test('Sala: crear guarda la configuración, la alarma a 10 min y no deja crear d
 test('Sala: hola, bienvenida y entra; número libre más bajo; veh válido', async () => {
   const S = await salaCreada(), a = await entrar(S, 'Ana', 'moto'), b = await entrar(S, 'Beto', 'cohete');
   const bien = a.ultimo('bienvenida');
-  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [], publica: false, viajes: [] });
+  assert.deepEqual({ ...bien }, { t: 'bienvenida', n: 1, ahora: S.T.t, lugar: 'ciudad', cupo: 8, anfitrion: 1, salida: null, ronda: 0, jugadores: [{ n: 1, apodo: 'Ana', veh: 'moto' }], metas: [], publica: false, viajes: [], voz: false });
   assert.deepEqual(b.ultimo('bienvenida').jugadores, [{ n: 1, apodo: 'Ana', veh: 'moto' }, { n: 2, apodo: 'Beto', veh: 'deportivo' }], 'incluye a la persona; el vehículo raro pasa a deportivo');
   assert.equal(b.ultimo('bienvenida').n, 2);
   assert.deepEqual(a.ultimo('entra'), { t: 'entra', n: 2, apodo: 'Beto', veh: 'deportivo' }); assert.equal(b.tipos('entra').length, 0, 'a uno mismo no se le avisa que entró');

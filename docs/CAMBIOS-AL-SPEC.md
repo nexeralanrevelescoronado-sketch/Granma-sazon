@@ -854,3 +854,19 @@ Spec: `docs/specs/SPEC-manejo-paradas.md`.
 - En línea, **«En la mesa contigo»** muestra a quienes están junto a la parada (sin mandar nada nuevo).
 - **Foto del recuerdo**: una postal con marco, el lugar y la fecha que se queda en el teléfono; se puede guardar o compartir.
 - Con la hoja abierta el carro no avanza. Sin datos nuevos de las personas: no cambia el aviso de privacidad.
+
+## Manejar, parte M: hablar en vivo por voz (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-voz.md`. Aprobado por el dueño: también con desconocidos, siempre con solicitud, con colgar, bloquear y
+reportar, y solo para mayores de 18 en las salas abiertas.
+
+- En la lista de quién está, **🎙️** junto a cada persona: se pide hablar y la otra persona decide (**Aceptar**, **Ahora no** o
+  **Bloquear**). En la llamada: **Silenciar**, **Colgar** y **Reportar** (con confirmación). Llamadas solo de dos.
+- Con familia y amigos (sala con código) viene encendido y se puede apagar; en las salas abiertas viene apagado y para encenderlo se
+  pregunta si tiene 18 años o más.
+- La voz va de teléfono a teléfono por el relevo TURN de Cloudflare (nadie ve la dirección de internet de nadie) y **nadie la graba**.
+  Con dos reportes de personas distintas que hablaron con ella o recibieron su solicitud, esa persona ya no puede hablar en esa sala. Todo se olvida al salir.
+  Una revisión de seguridad agregó el apartado mientras llegan las credenciales, el tope de 30 llamadas por sala por hora, credenciales de 1 h y un filtro
+  más estricto de la señal (solo audio y relevo).
+- **Datos nuevos**: el aviso de privacidad sube a la versión `2026-12-12.4` (sección «Hablar en vivo en Manejar», «Tu voz», «Niñas y
+  niños», «Con quién se comparten») y los términos agregan «Hablar en vivo». También `docs/DERECHOS-Y-LICENCIAS.md` y `CLAUDE.md`.

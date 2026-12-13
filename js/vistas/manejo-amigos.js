@@ -246,6 +246,7 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   const abrirFrases = (si) => { elFrases.hidden = !si; btnFrases.setAttribute('aria-expanded', String(!!si)); };
   const etiquetas = new Map(); // n → elemento
   let tBur = 0;
+  let extra = null;             // otra capa (la voz) puede agregar un botón por persona y un pie a la lista
 
   const oculto = (n) => !!(cliente.info().jugadores || []).find((x) => x.n === n && x.oculto);
   function apodoDe(n) { const j = (cliente.info().jugadores || []).find((x) => x.n === n); return j ? j.apodo : ''; }
@@ -257,7 +258,8 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
       const yo = j.n === inf.yo, col = yo ? "var(--mj-yo, #fff)" : j.color || colorDe(j.n) || "#ccc";
       const ocultar = publica && !yo ? `<button type="button" class="mj-btn mj-icono mj-ocultar" data-ocultar="${j.n}" aria-pressed="${!!j.oculto}" aria-label="${esc(j.oculto ? u(`Volver a ver a ${j.apodo}`, `Show ${j.apodo} again`) : u(`Dejar de ver a ${j.apodo}`, `Hide ${j.apodo}`))}">${j.oculto ? '🙈' : '👁️'}</button>` : '';
       const papel = vivo ? `<span class="mj-papel" aria-label="${esc(j.rol === 'corre' ? u('corre', 'racing') : u('mira', 'watching'))}">${j.rol === 'corre' ? '🏁' : '👀'}</span>` : '';
-      return `<li${yo ? ' data-yo' : ''}${j.oculto ? ' data-oculto' : ''}><i style="background:${esc(col)}"></i>${papel}<span class="mj-quien-n">${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}</span>${!publica && j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}${ocultar}</li>`;
+      const mas = extra && typeof extra.fila === 'function' && !yo ? extra.fila(j) || '' : '';   // p. ej. el botón para hablar en vivo
+      return `<li${yo ? ' data-yo' : ''}${j.oculto ? ' data-oculto' : ''}${mas ? ' data-mas' : ''}><i style="background:${esc(col)}"></i>${papel}<span class="mj-quien-n">${esc(j.apodo)}${yo ? ` <small>(${u('tú', 'you')})</small>` : ''}</span>${!publica && j.n === inf.anfitrion ? ' <span aria-label="' + u('anfitrión', 'host') + '">⭐</span>' : ''}${mas}${ocultar}</li>`;
     }).join('');
     if (publica) { elVivoN.textContent = String(lista.length); elNadie.hidden = lista.length > 1; }
     if (carrera && !vivo) {
@@ -329,6 +331,7 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
   function alClic(ev) {
     const b = ev.target.closest('button');
     if (!b || !capa.contains(b)) return;
+    if (extra && typeof extra.alClic === 'function' && extra.alClic(b)) return;
     if (b.dataset.gesto) { const g = b.dataset.gesto; cliente.gesto(g); if (g === 'claxon') claxon(); burbuja(`${u('Tú', 'You')}${FRASES[g] ? ':' : ''} ${textoGesto(g)}`); abrirFrases(false); }
     else if (b.dataset.accion === 'frases') abrirFrases(elFrases.hidden);
     else if (b.dataset.accion === 'sala-empezar') { cliente.empezar(); if (typeof alEmpezar === 'function') alEmpezar(); }
@@ -370,6 +373,13 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
     cuadro,
     pintar() { pintarQuien(); pintarFila(); },
     burbuja,
+    /** Una capa extra (la voz): `fila(j)` devuelve HTML por persona, `pie` un elemento debajo de la lista y `alClic(boton)` true si lo atendió. */
+    ponerExtra(o) {
+      if (extra && extra.pie) extra.pie.remove();
+      extra = o || null;
+      if (extra && extra.pie) { const donde = publica ? $('[data-vivo-panel]') : $('.mj-sala'); if (donde) donde.insertBefore(extra.pie, publica ? $('[data-accion="vivo-apagar"]') : null); }
+      pintarQuien();
+    },
     destruir() { for (const q of quitar) { try { q(); } catch { /* ya */ } } clearInterval(tPintar); clearInterval(tFila); clearTimeout(tBur); capa.removeEventListener('click', alClic); mj.removeEventListener('pointerdown', alTocarFuera); capa.remove(); },
   };
 }

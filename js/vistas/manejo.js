@@ -36,6 +36,7 @@ import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 import { montarAventon } from './manejo-aventon.js';
+import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
 
 const RUTA_CSS = 'css/manejo.css';
@@ -821,6 +822,7 @@ export async function montar(main, { args = [] } = {}) {
     r.cliente.cambiarVeh(tipo); // por si cambió de vehículo mientras entraba
     capa = montarCapaAmigos({ mj, escena, cliente: r.cliente, codigo: '', lugar: vivo.lugar, carrera: false, publica: true, alApagar: () => ponerVivo(false) });
     ponerAventon(r.cliente);
+    ponerVoz(r.cliente, true);
   }
   limpiezas.push(() => { if (vivo) { vivo.pidiendo = false; desconectarVivo(); } });
   pintarVivo();
@@ -833,7 +835,7 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null;
   // paradas para comer y turistear (SPEC-manejo-paradas): en los lugares que las tienen, nunca en una carrera ni en el mar
   if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {
     paradasUI = montarParadas({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
@@ -846,8 +848,15 @@ export async function montar(main, { args = [] } = {}) {
     if (carrera || !cliente) return;
     aventon = montarAventon({ mj, escena, cliente, burbuja: (t) => { if (capa) capa.burbuja(t); }, alMontar: (si) => { montado = !!si; if (si) controles.soltar(); } });
   }
-  function quitarAventon() { if (aventon) { aventon.destruir(); aventon = null; } montado = false; }
+  function quitarAventon() { if (aventon) { aventon.destruir(); aventon = null; } montado = false; quitarVoz(); }
   limpiezas.push(quitarAventon);
+  // voz en vivo (SPEC-manejo-voz): siempre con solicitud; en las abiertas solo para mayores de 18 que la encienden
+  function ponerVoz(cliente, publica) {
+    quitarVoz();
+    if (!cliente || !capa) return;
+    voz = montarVoz({ mj, cliente, capa, publica, burbuja: (t) => { if (capa) capa.burbuja(t); } });
+  }
+  function quitarVoz() { if (voz) { voz.destruir(); voz = null; } }
   const elSalaAviso = $('[data-sala-aviso]');
   function avisoSala(txt) { if (!elSalaAviso) return; elSalaAviso.textContent = txt || ''; elSalaAviso.hidden = !txt; }
   function leerApodo() {
@@ -888,6 +897,7 @@ export async function montar(main, { args = [] } = {}) {
     if (carrera) { sala.salida = salidaDe(carrera.datos, b.yo); escena.fijarSalida(sala.salida); escena.reiniciar(); }
     capa = montarCapaAmigos({ mj, escena, cliente, codigo: sala.codigo, lugar: sala.lugar, carrera: !!carrera });
     ponerAventon(cliente);
+    ponerVoz(cliente, false);
     const quitar = [cliente.on('salida', programarSalida), cliente.on('metas', pintarMetas), cliente.on('anfitrion', pintarMetas)];
     limpiezas.push(() => { for (const q of quitar) q(); clearTimeout(tSalida); quitarAventon(); if (capa) capa.destruir(); capa = null; sala.puente.conectar(null); });
     if (carrera && b.salida && b.salida > cliente.horaServidor()) programarSalida({ en: b.salida });

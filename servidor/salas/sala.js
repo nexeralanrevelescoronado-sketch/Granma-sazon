@@ -12,6 +12,12 @@
 // Aventón (SPEC-manejo-aventon, aprobado por el dueño en dic 2026): una persona le pide a otra subirse a su vehículo y solo entra si la
 // otra dice que sí. Mientras va de pasajera no manda posición (su carro se queda estacionado) y la sala solo recuerda, en la memoria de
 // la conexión, con quién va y en qué asiento; se olvida al bajarse o al salir. No hay aventón en las carreras.
+// Voz en vivo (SPEC-manejo-voz, aprobado por el dueño en dic 2026): una persona le pide a otra hablar y solo se abre la llamada si la otra
+// dice que sí. La sala NO oye ni guarda la voz: solo pasa entre las dos los mensajes para conectarse (SDP y candidatos) y pide al relevo
+// TURN de Cloudflare credenciales de un solo uso, así nadie ve la dirección de internet de nadie (solo candidatos «relay»). En las salas
+// abiertas solo pueden hablar quienes dijeron tener 18 años o más y encendieron «Hablar en vivo». Colgar, bloquear y reportar viven en la
+// memoria de la conexión (con dos reportes de personas distintas que hablaron con ella o recibieron su solicitud, esa persona ya no puede
+// hablar en esa sala) y se olvidan al salir. Cada sala da como máximo 30 llamadas por hora y cada credencial dura 1 hora.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -30,6 +36,15 @@ export const CUPO_PASAJEROS = Object.freeze({ deportivo: 3, moto: 1, lancha: 3, 
 export const AVENTON_ESPERA_MS = 20 * 1000;         // una solicitud de aventón vale 20 s
 export const AVENTON_CADA_MS = 3000;                // una solicitud cada 3 s por persona
 export const AVENTON_NO_MS = 30 * 1000;             // tras un «ahora no», no se le vuelve a pedir a la misma persona en 30 s
+// Voz en vivo (SPEC-manejo-voz)
+export const VOZ_ESPERA_MS = 20 * 1000;             // una solicitud para hablar vale 20 s
+export const VOZ_CADA_MS = 3000;                    // una solicitud cada 3 s por persona
+export const VOZ_NO_MS = 60 * 1000;                 // tras un «ahora no», no se le vuelve a pedir a la misma persona en 60 s
+export const VOZ_REPORTES = 2;                      // con 2 reportes de personas distintas ya no se puede hablar en esa sala
+export const VOZ_TTL_S = 3600;                      // las credenciales del relevo duran 1 hora (una llamada larga se vuelve a hacer)
+export const VOZ_LLAMADAS_HORA = 30;                // tope de llamadas por sala en una hora (cada una pide dos credenciales al relevo)
+export const MAX_SENAL_BYTES = 12000;               // un mensaje de conexión (SDP) puede ser más grande que los del juego
+const MAX_SDP = 10000, SENAL_POR_10S = 40;
 const ROL_CADA_MS = 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
@@ -50,11 +65,63 @@ export const capacidad = (cfg) => (cfg ? cfg.cupo + (esCarreraPub(cfg) ? ESPECTA
 /** En las pistas (carreras) no hay aventón: cada quien corre en lo suyo. */
 const sinAventon = (cfg) => !cfg || esCarreraPub(cfg) || String(cfg.lugar || '').startsWith('pista:');
 const corriendo = (cfg) => esCarreraPub(cfg) && cfg.salida != null && cfg.cerro !== cfg.ronda;
+const lista = (x) => (Array.isArray(x) ? x.filter((n) => Number.isInteger(n)) : []);
+// un candidato bien formado: «candidate:fundación componente transporte prioridad dirección puerto typ tipo …»
+const CANDIDATO = /^(?:a=)?candidate:\S+ \d+ \S+ \d+ \S+ \d+ typ (\S+)(?: |$)/;
+const esRelay = (cand) => { const m = CANDIDATO.exec(cand); return !!m && m[1] === 'relay'; };
+// en los candidatos del relevo, la dirección «de origen» se borra (no hace falta para conectarse y podría ser la de la casa)
+const sinOrigen = (cand) => cand.replace(/ raddr \S+ rport \d+/, ' raddr 0.0.0.0 rport 0');
+const agregar = (x, n) => { const l = lista(x); if (!l.includes(n)) l.push(n); return l.slice(-16); };
+const bloqueo = (x, y) => lista(x.bloq).includes(y.n) || lista(y.bloq).includes(x.n);
+/**
+ * Lo único que pasa de una persona a otra para conectarse: la oferta o respuesta (SDP) o un candidato. Si `soloRelevo`, se quitan todos
+ * los candidatos que no son del relevo (así nadie recibe la dirección de internet de la otra persona). Devuelve null si no sirve.
+ */
+export function limpiarSenal(d, soloRelevo = true) {
+  if (!d || typeof d !== 'object') return null;
+  if (d.tipo === 'oferta' || d.tipo === 'respuesta') {
+    if (typeof d.sdp !== 'string' || !d.sdp.length || d.sdp.length > MAX_SDP) return null;
+    const lineas = d.sdp.split('\n');
+    if (lineas.some((l) => /^m=/.test(l) && !/^m=audio /.test(l))) return null;       // solo voz: nada de video ni de datos
+    if (!soloRelevo) return { tipo: d.tipo, sdp: d.sdp };
+    const sdp = [];
+    for (const l of lineas) {
+      if (!/^a=candidate:/.test(l)) { sdp.push(l); continue; }
+      const cr = l.endsWith('\r') ? '\r' : '', c = l.slice(0, l.length - cr.length);
+      if (esRelay(c)) sdp.push(sinOrigen(c) + cr);
+    }
+    return { tipo: d.tipo, sdp: sdp.join('\n') };
+  }
+  if (d.tipo === 'ice') {
+    const c = d.c;
+    if (!c || typeof c !== 'object' || typeof c.candidate !== 'string' || c.candidate.length > 600) return null;
+    if (c.sdpMid != null && (typeof c.sdpMid !== 'string' || c.sdpMid.length > 32)) return null;
+    if (c.sdpMLineIndex != null && (!Number.isInteger(c.sdpMLineIndex) || c.sdpMLineIndex < 0 || c.sdpMLineIndex > 15)) return null;
+    if (soloRelevo && c.candidate && !esRelay(c.candidate)) return { tipo: 'saltar' };
+    const candidate = soloRelevo && c.candidate ? sinOrigen(c.candidate) : c.candidate;
+    return { tipo: 'ice', c: { candidate, sdpMid: c.sdpMid ?? null, sdpMLineIndex: c.sdpMLineIndex ?? null } };
+  }
+  return null;
+}
+/** De la respuesta del relevo se queda solo lo de TURN (sin el puerto 53, que los navegadores bloquean). */
+export function limpiarIce(servidores) {
+  const r = [];
+  for (const s of Array.isArray(servidores) ? servidores : []) {
+    if (!s || typeof s.username !== 'string' || typeof s.credential !== 'string') continue;
+    const urls = (Array.isArray(s.urls) ? s.urls : [s.urls]).filter((x) => typeof x === 'string' && /^turns?:/.test(x) && !/:53(\?|$)/.test(x));
+    if (urls.length) r.push({ urls, username: s.username, credential: s.credential });
+  }
+  return r;
+}
 
 export class Sala {
   constructor(ctx, env) {
     this.ctx = ctx; this.env = env;
     this.reloj = () => Date.now();     // inyectables para correr en Node (SPEC §2.2)
+    this.red = (url, init) => fetch(url, init);   // para pedir credenciales al relevo (en las pruebas, uno de mentira)
+    this.dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+    this.soloRelevo = true;            // la QA local (sin relevo) lo apaga; en Cloudflare siempre es true
+    this.llamadasHora = { desde: 0, n: 0 };   // tope de llamadas por hora (en memoria: es solo un freno, no un registro)
     this.plataforma = {
       par: () => { const p = new WebSocketPair(); return [p[0], p[1]]; },
       respuesta101: (cliente) => new Response(null, { status: 101, webSocket: cliente }),
@@ -211,9 +278,12 @@ export class Sala {
     if (a.n == null && ahora - (a.t0 ?? ahora) > ESPERA_HOLA_MS) { cerrar(ws, 1008, 'sin-hola'); return; }
     this.revisarSinHola(ahora);
     const malo = () => { a.malos = (a.malos || 0) + 1; ws.serializeAttachment(a); if (a.malos >= MAX_MALOS) cerrar(ws, 1008, 'mensajes-malos'); };
-    if (typeof mensaje !== 'string' || bytes(mensaje) > MAX_BYTES) return malo();
+    if (typeof mensaje !== 'string') return malo();
+    const tam = bytes(mensaje);
+    if (tam > MAX_SENAL_BYTES) return malo();
     let d = null; try { d = JSON.parse(mensaje); } catch { return malo(); }
     if (!d || typeof d !== 'object' || typeof d.t !== 'string') return malo();
+    if (tam > MAX_BYTES && (d.t !== 'voz-senal' || a.llamada == null)) return malo();   // solo la señal de una llamada puede ser más grande
     const cfg = await this.leerCfg();
     if (!cfg) return;
     if (d.t === 'hora') { if (fin(d.c)) enviar(ws, { t: 'hora', c: d.c, s: ahora }); return; }
@@ -240,6 +310,13 @@ export class Sala {
       case 'rol': return this.rol(ws, a, d, cfg, ahora, malo);
       case 'empezar': return this.empezar(ws, a, cfg, ahora);
       case 'meta': return this.meta(ws, a, d, cfg, ahora, malo);
+      case 'voz-cfg': return this.vozCfg(ws, a, d, cfg, malo);
+      case 'voz': return this.voz(ws, a, d, cfg, ahora, malo);
+      case 'voz-r': return this.vozR(ws, a, d, cfg, ahora, malo);
+      case 'voz-senal': return this.vozSenal(ws, a, d, ahora, malo);
+      case 'colgar': return this.colgar(ws, a);
+      case 'voz-bloq': return this.vozBloq(ws, a, d, malo);
+      case 'reportar': return this.reportar(ws, a, d, ahora, malo);
       default: return malo();
     }
   }
@@ -261,6 +338,7 @@ export class Sala {
     const b = { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica };
     if (pub) b.carrera = { rol: a.rol, fila: this.fila(), llamado: cfg.llamado, corredores: cfg.corredores, corriendo: corriendo(cfg) };
     if (!sinAventon(cfg)) b.viajes = this.viajes();       // quién va de pasajera con quién (para dibujarla en su asiento)
+    b.voz = this.hayRelevo();                             // si se puede hablar en vivo en esta sala
     enviar(ws, b);
     this.difundir(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, ws);
     if (anfitrion !== antes) this.difundir({ t: 'anfitrion', n: anfitrion }, ws);
@@ -386,6 +464,180 @@ export class Sala {
     if (q) this.dejar(q);
   }
 
+  // ------------------------------------------------------------------ voz en vivo (SPEC-manejo-voz)
+  // En el adjunto de cada quien: `vacepta`/`vmayor` (lo que eligió), `llama` (a quién le pidió hablar y hasta cuándo), `llamada` (con quién
+  // habla), `vpend` (con quién está apartada mientras llegan las credenciales), `vno` («ahora no» por persona), `bloq` (a quién bloqueó),
+  // `trato` (quién le pidió hablar o habló con ella: solo a esas las puede reportar), `rep` (quiénes la reportaron) y `vbloq` (ya no puede hablar aquí).
+  hayRelevo() { return !!(this.env && this.env.TURN_KEY_ID && this.env.TURN_KEY_TOKEN); }
+  /** Puede hablar: lo encendió, no está bloqueada por reportes y, en las salas abiertas, dijo tener 18 años o más. */
+  vozOk(a, cfg) { return !!(a && a.vacepta === true && !a.vbloq && (!cfg.publica || a.vmayor === true)); }
+  buscar(n) { return this.jugadores().find(({ a }) => a.n === n) || null; }
+  /** Termina la llamada de `p` (si tiene) y les avisa a las dos. */
+  terminar(p, e = '') {
+    if (!p || p.a.llamada == null) return;
+    const otra = this.buscar(p.a.llamada);
+    const con = p.a.llamada;
+    p.a.llamada = null; p.w.serializeAttachment(p.a);
+    enviar(p.w, { t: 'voz-fin', n: con, e });
+    if (otra && otra.a.llamada === p.a.n) { otra.a.llamada = null; otra.w.serializeAttachment(otra.a); enviar(otra.w, { t: 'voz-fin', n: p.a.n, e }); }
+  }
+  vozCfg(ws, a, d, cfg, malo) {
+    if (typeof d.acepta !== 'boolean' || typeof d.mayor !== 'boolean') return malo();
+    a.vacepta = d.acepta; a.vmayor = d.mayor; ws.serializeAttachment(a);
+    if (!this.vozOk(a, cfg)) {                        // ya no quiere (o no puede) hablar: se cuelga lo que tenga
+      if (a.llama) { const q = this.buscar(a.llama.a); if (q) enviar(q.w, { t: 'voz-cancela', n: a.n }); a.llama = null; ws.serializeAttachment(a); }
+      this.soltarApartado(ws, a, 'no-disponible');
+      this.terminar({ w: ws, a }, 'apagado');
+    }
+  }
+  /**
+   * Mientras llegan las credenciales del relevo, las dos personas quedan «apartadas» (`vpend`). Si una cuelga, bloquea, reporta, apaga la voz
+   * o se va en ese momento, se suelta el apartado y a la otra se le avisa; así nadie termina en una llamada que ya no quería.
+   */
+  soltarApartado(ws, a, e) {
+    if (a.vpend == null) return;
+    const q = this.buscar(a.vpend);
+    if (q && q.a.vpend === a.n) { q.a.vpend = null; q.w.serializeAttachment(q.a); enviar(q.w, { t: 'voz-no', n: a.n, e }); }
+    a.vpend = null; ws.serializeAttachment(a);
+  }
+  /** Freno de gasto: cada sala da como máximo VOZ_LLAMADAS_HORA llamadas por hora. */
+  hayCupoLlamada(ahora) {
+    const l = this.llamadasHora;
+    if (ahora - l.desde >= 3600 * 1000) { l.desde = ahora; l.n = 0; }
+    if (l.n >= VOZ_LLAMADAS_HORA) return false;
+    l.n++; return true;
+  }
+  /** Pedirle a `d.a` hablar: le llega la solicitud SOLO a esa persona, que decide. */
+  voz(ws, a, d, cfg, ahora, malo) {
+    if (!Number.isInteger(d.a)) return malo();
+    if (a.lv != null && ahora - a.lv < VOZ_CADA_MS) return;       // una cada 3 s
+    a.lv = ahora;
+    const no = (e) => { ws.serializeAttachment(a); enviar(ws, { t: 'voz-no', n: d.a, e }); };
+    if (!this.hayRelevo()) return no('sin-servicio');
+    const otra = this.buscar(d.a);
+    if (!otra || d.a === a.n) return no('no-disponible');
+    if (!this.vozOk(a, cfg)) return no(a.vbloq ? 'bloqueada' : 'apagado');
+    // quien no acepta llamadas, quien bloqueó a la otra o quien está bloqueado: la misma respuesta (no se dice cuál de todas)
+    if (!this.vozOk(otra.a, cfg) || lista(otra.a.bloq).includes(a.n) || lista(a.bloq).includes(otra.a.n)) return no('no-disponible');
+    if (a.llamada != null || otra.a.llamada != null || a.vpend != null || otra.a.vpend != null) return no('ocupada');
+    const vno = a.vno && typeof a.vno === 'object' ? a.vno : {};
+    if (ahora < (vno[d.a] || 0)) return no('espera');
+    // si antes le había pedido a otra persona, esa solicitud se retira (una a la vez)
+    if (a.llama && a.llama.a !== d.a) { const x = this.buscar(a.llama.a); if (x) enviar(x.w, { t: 'voz-cancela', n: a.n }); }
+    a.llama = { a: d.a, hasta: ahora + VOZ_ESPERA_MS };
+    ws.serializeAttachment(a);
+    otra.a.trato = agregar(otra.a.trato, a.n); otra.w.serializeAttachment(otra.a);   // le pidió hablar: ya puede reportarla
+    enviar(otra.w, { t: 'voz', n: a.n });
+  }
+  /** Quien recibe contesta. Si es que sí, cada quien recibe sus credenciales del relevo y la sala marca la llamada. */
+  async vozR(ws, a, d, cfg, ahora, malo) {
+    if (!Number.isInteger(d.n) || typeof d.si !== 'boolean') return malo();
+    const q = this.buscar(d.n);
+    if (!q || !q.a.llama || q.a.llama.a !== a.n || ahora > q.a.llama.hasta) return;   // ya no vale
+    q.a.llama = null;
+    if (!d.si) {
+      const vno = q.a.vno && typeof q.a.vno === 'object' ? q.a.vno : {}, limpio = {};
+      for (const [n, h] of Object.entries(vno)) if (h > ahora) limpio[n] = h;
+      limpio[a.n] = ahora + VOZ_NO_MS; q.a.vno = limpio;
+      q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'voz-no', n: a.n });
+    }
+    const libres = (x, y) => x && y && this.vozOk(x.a, cfg) && this.vozOk(y.a, cfg) && x.a.llamada == null && y.a.llamada == null
+      && x.a.vpend == null && y.a.vpend == null && !bloqueo(x.a, y.a);
+    if (!libres(q, { a })) { q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'voz-no', n: a.n, e: 'ocupada' }); }
+    if (!this.hayCupoLlamada(ahora)) {
+      q.w.serializeAttachment(q.a); enviar(q.w, { t: 'voz-no', n: a.n, e: 'sin-servicio' }); return enviar(ws, { t: 'voz-no', n: q.a.n, e: 'sin-servicio' });
+    }
+    // mientras se piden las credenciales pueden llegar otros mensajes: las dos quedan apartadas y al volver se revisa todo otra vez
+    q.a.vpend = a.n; a.vpend = q.a.n;
+    q.w.serializeAttachment(q.a); ws.serializeAttachment(a);
+    const [ice1, ice2] = await Promise.all([this.credencialesVoz(), this.credencialesVoz()]);
+    const yo = this.buscar(a.n), ella = this.buscar(q.a.n);
+    // si alguien soltó el apartado (colgó, bloqueó, reportó, apagó o se fue), ya se avisó: aquí no se hace nada más
+    const sigue = yo && yo.w === ws && ella && ella.w === q.w && yo.a.vpend === ella.a.n && ella.a.vpend === yo.a.n;
+    if (!sigue) return;
+    yo.a.vpend = null; ella.a.vpend = null;
+    yo.w.serializeAttachment(yo.a); ella.w.serializeAttachment(ella.a);
+    if (!ice1 || !ice2) { enviar(ella.w, { t: 'voz-no', n: a.n, e: 'sin-servicio' }); enviar(yo.w, { t: 'voz-no', n: q.a.n, e: 'sin-servicio' }); return; }
+    if (!libres(yo, ella)) { enviar(ella.w, { t: 'voz-no', n: a.n, e: 'no-disponible' }); enviar(yo.w, { t: 'voz-no', n: q.a.n, e: 'no-disponible' }); return; }
+    yo.a.llamada = ella.a.n; ella.a.llamada = yo.a.n;
+    yo.a.trato = agregar(yo.a.trato, ella.a.n); ella.a.trato = agregar(ella.a.trato, yo.a.n);   // hablaron: cada una puede reportar a la otra
+    // nadie queda con solicitudes pendientes hacia otras personas mientras habla
+    if (yo.a.llama) { const x = this.buscar(yo.a.llama.a); if (x) enviar(x.w, { t: 'voz-cancela', n: yo.a.n }); yo.a.llama = null; }
+    yo.w.serializeAttachment(yo.a); ella.w.serializeAttachment(ella.a);
+    enviar(ella.w, { t: 'voz-ok', con: yo.a.n, inicia: true, ice: ice1 });     // quien pidió hace la oferta
+    enviar(yo.w, { t: 'voz-ok', con: ella.a.n, inicia: false, ice: ice2 });
+  }
+  /** Credenciales de un solo uso del relevo TURN de Cloudflare (con un reintento y espera creciente). Null si no hay servicio. */
+  async credencialesVoz() {
+    if (!this.hayRelevo()) return null;
+    const url = `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(this.env.TURN_KEY_ID)}/credentials/generate-ice-servers`;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const r = await this.red(url, { method: 'POST', headers: { Authorization: `Bearer ${this.env.TURN_KEY_TOKEN}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: VOZ_TTL_S }) });
+        if (r.ok) { const ice = limpiarIce((await r.json()).iceServers); return ice.length ? ice : null; }
+        if (r.status < 500 && r.status !== 429) return null;              // un error que no se arregla reintentando
+      } catch { /* sin red: se reintenta */ }
+      if (i < 2) await this.dormir(250 * 2 ** i);
+    }
+    return null;
+  }
+  /** Lo que necesitan para conectarse pasa SOLO entre las dos personas que están en la llamada. */
+  vozSenal(ws, a, d, ahora, malo) {
+    if (!Number.isInteger(d.a)) return malo();
+    if (a.llamada !== d.a) return;
+    const otra = this.buscar(d.a);
+    if (!otra || otra.a.llamada !== a.n) return;
+    const s = limpiarSenal(d.d, this.soloRelevo !== false);
+    if (!s) return malo();
+    if (s.tipo === 'saltar') return;
+    if (a.ss == null || ahora - a.ss >= 10000) { a.ss = ahora; a.sc = 0; }
+    if (a.sc >= SENAL_POR_10S) return;
+    a.sc++; ws.serializeAttachment(a);
+    enviar(otra.w, { t: 'voz-senal', n: a.n, d: s });
+  }
+  /** Colgar: termina la llamada o retira la solicitud que mandó. */
+  colgar(ws, a) {
+    if (a.llama) { const q = this.buscar(a.llama.a); if (q) enviar(q.w, { t: 'voz-cancela', n: a.n }); a.llama = null; ws.serializeAttachment(a); }
+    this.soltarApartado(ws, a, 'cancelo');
+    this.terminar({ w: ws, a });
+  }
+  /** Bloquear: esa persona ya no le puede pedir hablar en esta sala (y si estaban hablando, se cuelga). */
+  vozBloq(ws, a, d, malo) {
+    if (!Number.isInteger(d.a)) return malo();
+    if (d.a === a.n || !this.buscar(d.a)) return;
+    const b = lista(a.bloq); if (!b.includes(d.a)) b.push(d.a); a.bloq = b.slice(-16);
+    ws.serializeAttachment(a);
+    if (a.vpend === d.a) this.soltarApartado(ws, a, 'no-disponible');
+    if (a.llamada === d.a) this.terminar({ w: ws, a }, 'bloqueo');
+  }
+  /**
+   * Reportar: cuelga y bloquea. Si quien reporta habló con esa persona o recibió su solicitud, el reporte cuenta: con 2 de personas
+   * distintas, la reportada ya no puede hablar en esta sala. Nada sale de la sala.
+   */
+  reportar(ws, a, d, ahora, malo) {
+    if (!Number.isInteger(d.a)) return malo();
+    if (a.lrep != null && ahora - a.lrep < VOZ_CADA_MS) return;
+    a.lrep = ahora;
+    if (d.a === a.n || !this.buscar(d.a)) { ws.serializeAttachment(a); return; }
+    a.bloq = agregar(a.bloq, d.a);
+    ws.serializeAttachment(a);
+    if (a.vpend === d.a) this.soltarApartado(ws, a, 'no-disponible');
+    if (a.llamada === d.a) this.terminar({ w: ws, a }, 'reporte');
+    // se vuelve a leer DESPUÉS de colgar: así no se guarda encima una copia vieja con la llamada todavía puesta
+    const q = this.buscar(d.a);
+    if (q && lista(a.trato).includes(d.a)) {
+      const rep = agregar(q.a.rep, a.n); q.a.rep = rep;
+      if (rep.length >= VOZ_REPORTES && !q.a.vbloq) {
+        q.a.vbloq = true; q.w.serializeAttachment(q.a);
+        if (q.a.llama) { const x = this.buscar(q.a.llama.a); if (x) enviar(x.w, { t: 'voz-cancela', n: q.a.n }); q.a.llama = null; q.w.serializeAttachment(q.a); }
+        this.soltarApartado(q.w, q.a, 'no-disponible');
+        this.terminar(q, 'reportes');
+        enviar(q.w, { t: 'voz-bloqueada' });
+      } else q.w.serializeAttachment(q.a);
+    }
+    enviar(ws, { t: 'reporte-ok', n: d.a });
+  }
+
   // ------------------------------------------------------------------ cierre
   async webSocketClose(ws, codigo) { await this.salio(ws, codigo); }
   async webSocketError(ws) { await this.salio(ws, 1011); }
@@ -409,6 +661,14 @@ export class Sala {
         const b = adjunto(o); let cambio = false;
         if (b.pide && b.pide.a === a.n) { b.pide = null; cambio = true; }
         if (b.nego && typeof b.nego === 'object' && a.n in b.nego) { delete b.nego[a.n]; cambio = true; }
+        // voz: su llamada se termina, lo que le pidió (o le pidieron) se retira y nadie hereda sus bloqueos (los reportes que hizo sí cuentan)
+        if (b.llamada === a.n) { b.llamada = null; cambio = true; enviar(o, { t: 'voz-fin', n: a.n, e: 'salio' }); }
+        if (b.llama && b.llama.a === a.n) { b.llama = null; cambio = true; enviar(o, { t: 'voz-no', n: a.n, e: 'salio' }); }
+        if (a.llama && a.llama.a === b.n) enviar(o, { t: 'voz-cancela', n: a.n });
+        if (b.vno && typeof b.vno === 'object' && a.n in b.vno) { delete b.vno[a.n]; cambio = true; }
+        if (lista(b.bloq).includes(a.n)) { b.bloq = lista(b.bloq).filter((n) => n !== a.n); cambio = true; }   // quien llegue con su número no queda bloqueada
+        if (lista(b.trato).includes(a.n)) { b.trato = lista(b.trato).filter((n) => n !== a.n); cambio = true; }
+        if (b.vpend === a.n) { b.vpend = null; cambio = true; enviar(o, { t: 'voz-no', n: a.n, e: 'salio' }); }
         if (cambio) o.serializeAttachment(b);
       }
       this.difundir({ t: 'sale', n: a.n }, ws);

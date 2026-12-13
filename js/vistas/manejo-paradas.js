@@ -11,6 +11,7 @@
 import { u, Lt, Ln, estado, guardar } from '../state.js';
 import { recetas } from '../datos.js';
 import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA } from '../manejo/paradas.js';
+import { anotar } from '../manejo/pasaporte.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -65,6 +66,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
         <button type="button" class="mj-btn mj-icono" data-pa="cerrar" aria-label="${u('Volver al camino', 'Back to the road')}">✕</button>
       </header>
       <p class="mj-pa-granma" data-pa-granma></p>
+      <p class="mj-pa-sello" data-pa-sello role="status" hidden>📘 ${u('¡Sello nuevo en tu pasaporte!', 'New stamp in your passport!')}</p>
       <div data-pa-cuerpo></div>
       <p class="mj-pa-mesa" data-pa-mesa hidden></p>
       <div class="mj-pa-foto" data-pa-foto>
@@ -117,6 +119,10 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     fotoURL = null; fig.hidden = true; barraGuardar.hidden = true; btnFoto.hidden = false; btnFoto.removeAttribute('aria-busy'); btnFoto.textContent = `📸 ${u('Foto del recuerdo', 'Souvenir photo')}`;
     elT.textContent = `${t.icono} ${nombreDe(t)}`;
     elGranma.textContent = `👵 ${u(t.granma.es, t.granma.en)}`;
+    // el pasaporte de viaje: bajarse en una parada la sella (solo en el teléfono)
+    const nuevo = anotar(S.manejo || (S.manejo = {}), 'parada', p.tipo);
+    if (nuevo) guardar();
+    $('[data-pa-sello]').hidden = !nuevo;
     elCuerpo.innerHTML = t.clase === 'comida' ? `<p class="mj-tenue">${u('Cargando el menú…', 'Loading the menu…')}</p>` : cuerpoVista(t);
     fondo.hidden = false; hoja.hidden = false; mj.dataset.parada = '1';
     alAbrir(true);

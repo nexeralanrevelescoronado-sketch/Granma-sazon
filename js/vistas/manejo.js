@@ -40,6 +40,7 @@ import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
 import { montarMandados } from './manejo-mandados.js';
+import { anotar, LUGARES } from '../manejo/pasaporte.js';
 
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
@@ -370,6 +371,7 @@ export async function montar(main, { args = [] } = {}) {
         <p class="mj-nota" data-inclinar-nota></p>
       </div>
       <button type="button" class="mj-btn mj-primario" data-accion="empezar">${u('Empezar', 'Start')}</button>
+      <a class="mj-btn mj-sec mj-pasaporte" href="#/pasaporte">📘 ${u('Mi pasaporte de viaje', 'My travel passport')}</a>
       <p class="mj-nota">${u('Los carros, las motos, las lanchas, las personas y los lugares son dibujos hechos con código.', 'The cars, bikes, boats, people and places are drawings made with code.')}</p>
     </div>
     <div class="mj-inicio mj-llegada" data-llegada role="dialog" aria-modal="false" aria-labelledby="mj-lle-t" hidden>
@@ -378,6 +380,7 @@ export async function montar(main, { args = [] } = {}) {
       <div class="mj-acciones" ${carrera ? 'hidden' : ''}>
         <a class="mj-btn mj-primario" data-pasear href="#/manejar">${u('Pasear por la ciudad', 'Drive around town')}</a>
         <button type="button" class="mj-btn mj-sec" data-accion="seguir">${u('Seguir a otro lugar', 'Go somewhere else')}</button>
+        <a class="mj-btn mj-sec" href="#/pasaporte">📘 ${u('Mi pasaporte', 'My passport')}</a>
         <a class="mj-btn mj-sec" href="#/camino">${u('Volver al Camino', 'Back to the Road')}</a>
       </div>
       ${envivo ? `<ol class="mj-metas" data-metas></ol>
@@ -467,6 +470,7 @@ export async function montar(main, { args = [] } = {}) {
     if (aventon) aventon.cuadro();
     if (caravana && jugando) caravana.cuadro();
     if (mandados && jugando) mandados.cuadro();
+    if (jugando && !lugarAnotado) anotarLugar();
     if (paradasUI && jugando) paradasUI.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
@@ -557,6 +561,19 @@ export async function montar(main, { args = [] } = {}) {
     tAviso = setTimeout(() => { elAviso.hidden = true; }, e.tipo === 'reto' ? 5000 : 2600);
   }
   limpiezas.push(() => { clearTimeout(tAviso); clearTimeout(tLetrero); });
+
+  // ---------------------------------------------------------------- el pasaporte de viaje (SPEC-manejo-pasaporte): manejar en un lugar lo sella
+  const lugarPasaporte = carrera || viaje ? null : mar ? 'mar' : lugarMundo || 'ciudad';
+  let lugarAnotado = false;
+  function anotarLugar() {
+    lugarAnotado = true;
+    if (!lugarPasaporte || !anotar(pref, 'lugar', lugarPasaporte)) return;
+    guardar();
+    const l = LUGARES.find((x) => x.id === lugarPasaporte);
+    elAviso.textContent = `📘 ${u(`¡Sello nuevo en tu pasaporte: ${l.nombre.es}!`, `New stamp in your passport: ${l.nombre.en}!`)}`;
+    elAviso.dataset.tipo = 'bien'; elAviso.hidden = false;
+    clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, 3200);
+  }
 
   // ---------------------------------------------------------------- llegada: se guarda el lugar (solo el avance del juego) y se ofrece seguir
   function llegar() {

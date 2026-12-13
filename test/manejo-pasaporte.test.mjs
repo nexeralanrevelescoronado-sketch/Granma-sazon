@@ -7,6 +7,7 @@ import { crearCarretera } from '../js/manejo/carretera.js';
 import { MUNDOS } from '../js/manejo/mundos.js';
 import { TIPOS } from '../js/manejo/paradas.js';
 import { ENCARGOS } from '../js/manejo/mandados.js';
+import { RECORRIDOS } from '../js/manejo/recorridos.js';
 import { LUGARES, PARADAS, PLATILLOS, PARADA_EN, INSIGNIAS_CAMINO, libreta, anotar, resumen, sellosNuevos, palabrasJuntadas, repaso, granmaDice } from '../js/manejo/pasaporte.js';
 
 const recetas = JSON.parse(readFileSync(new URL('../data/recetas.json', import.meta.url), 'utf8'));
@@ -74,7 +75,7 @@ test('insignias: lo que pide cada una dice su meta de verdad (al agregar lugares
 });
 
 test('insignias: se ganan al llegar a la meta', () => {
-  const m = { probados: PLATILLOS.slice(0, 10), mandados: { hechos: ENCARGOS.map((e) => e.id) }, visitados: ['a', 'b', 'c', 'd', 'e'] };
+  const m = { probados: PLATILLOS.slice(0, 10), mandados: { hechos: ENCARGOS.map((e) => e.id) }, visitados: ['a', 'b', 'c', 'd', 'e'], recorridos: { hechos: RECORRIDOS.map((x) => x.id) } };
   for (const l of LUGARES) anotar(m, 'lugar', l.id);
   for (const t of ['mirador', 'templo', 'muelle']) anotar(m, 'parada', t);
   const r = resumen(m);

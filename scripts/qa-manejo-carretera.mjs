@@ -126,7 +126,7 @@ for (const ancho of [390, 1280]) {
   const guardado = await pg.evaluate(() => { try { return JSON.parse(localStorage.getItem('granma:v1')).manejo; } catch { return null; } });
   ok(guardado && guardado.ultimo === destino && Array.isArray(guardado.visitados) && guardado.visitados.includes(destino), 'guarda en el teléfono el lugar al que llegó');
   if (movil) {
-    const tam = await pg.$$eval('.mj-llegada .mj-btn', (xs) => xs.map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));
+    const tam = await pg.$$eval('.mj-llegada .mj-btn', (xs) => xs.filter((x) => !x.closest('[hidden]')).map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));
     ok(tam.every((t) => t >= 44), `botones de la llegada de al menos 44 px (mínimo ${Math.min(...tam)})`);
   }
   await pg.click('[data-accion="seguir"]');

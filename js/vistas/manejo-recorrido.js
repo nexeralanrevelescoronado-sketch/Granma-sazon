@@ -6,12 +6,16 @@
 // una palabra en los dos idiomas. Con todas vistas, la barra ofrece «Seguir» al siguiente lugar (y la llegada de la carretera también);
 // al llegar ahí, el recorrido sigue solo. En la última parada se termina: Granma se despide y repasa las palabras.
 //
+// Al terminar, Granma manda una postal (parte S ter, `postal.js`) que también queda en el álbum del pasaporte.
+//
 // No manda datos nuevos: el avance se guarda en el teléfono (`S.manejo.recorridos`), con el resto del avance del juego.
 // Movimiento: la barra y las hojas entran como las de los mandados (opacidad y 6-8 px, 200-220 ms) y solo si se permite; nada más se mueve.
 import { u, Lt, Ln, estado, guardar, ganarXP, tgt } from '../state.js';
 import { mundoDe } from '../manejo/mundos.js';
 import { tipoDe } from '../manejo/paradas.js';
 import { libro, actual, empezar, dejar, llegarA, oir, lista, palabrasDe } from '../manejo/recorridos.js';
+import { fechaLocal } from '../util.js';
+import { postalHTML, voltearPostal } from './postal.js';
 
 const XP_RECORRIDO = 20;   // la primera vez que se termina cada recorrido
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -117,6 +121,8 @@ export function montarRecorrido({ mj, lugar, hablar = () => {}, jugando = () => 
     hojaG.textContent = `👵 ${T(rec.despedida)}`;
     hojaC.innerHTML = `
       <p class="mj-man-sello"><span aria-hidden="true">🧭</span> ${u('¡Recorrido terminado!', 'Trip finished!')}${primeraVez ? ` <small>+${XP_RECORRIDO} XP</small>` : ''}</p>
+      <h3 class="mj-pa-sub">📮 ${primeraVez ? u('Granma te mandó una postal', 'Granma sent you a postcard') : u('Tu postal de este recorrido', 'Your postcard from this trip')}</h3>
+      ${postalHTML(rec, { uid: `fin-${rec.id}`, fecha: libro(m()).fechas[rec.id] || null, llega: primeraVez })}
       <h3 class="mj-pa-sub">${u('Palabras del recorrido', 'Words from the trip')}</h3>
       <ul class="mj-pa-vocab">${palabrasDe(rec).map((w) => `<li><b lang="${tgt()}">${esc(Lt(w))}</b><span lang="${idioma()}">${esc(Ln(w))}</span></li>`).join('')}</ul>
       <div class="mj-av-botones">
@@ -163,6 +169,7 @@ export function montarRecorrido({ mj, lugar, hablar = () => {}, jugando = () => 
   function alClic(ev) {
     const b = ev.target.closest('button, a');
     if (!b || !(caja.contains(b) || barra.contains(b))) return;
+    if (b.hasAttribute('data-postal-voltear')) { voltearPostal(b); return; }
     const r = b.dataset.rec;
     if (r === 'lista') { if (modo === 'fin') fin = null; abrir('lista'); }
     else if (r === 'cerrar') cerrar();
@@ -182,7 +189,7 @@ export function montarRecorrido({ mj, lugar, hablar = () => {}, jugando = () => 
     presentar,
     /** Para la hoja de la parada: la cosita de Granma si esta parada es del tramo que va (y la marca como vista). */
     extra(p) {
-      const r = p && oir(m(), lugar, p.tipo);
+      const r = p && oir(m(), lugar, p.tipo, fechaLocal());
       if (!r) return null;
       if (r.fin) { fin = { rec: r.fin, primeraVez: r.primeraVez }; if (r.primeraVez) ganarXP(XP_RECORRIDO); }
       if (r.nueva || r.fin) guardar();

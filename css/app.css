@@ -460,6 +460,56 @@ a.modo{text-decoration:none;color:inherit}
 .jugadores li{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:var(--blanco);box-shadow:var(--sombra);font-weight:700}
 .jugadores.chico li{min-height:36px;font-size:.9rem}
 .reglas-loteria{padding-left:22px;margin:6px 0 10px}.reglas-loteria li{margin-bottom:10px}
+/* ---- La postal de un recorrido (parte S ter, js/vistas/postal.js): frente dibujado (SVG) y reverso con la despedida de Granma.
+   Voltear gira la tarjeta sobre su eje vertical: solo transform, 300 ms con ease-in-out (es un cambio de forma en pantalla, no una entrada).
+   Con «reducir movimiento» cambia de cara al instante. La primera vez que Granma la manda entra una sola vez (300 ms, ease-out). */
+.postal{margin:0 0 12px;container-type:inline-size}
+.postal-giro{position:relative;aspect-ratio:3/2;transform-style:preserve-3d;perspective-origin:50% 50%}
+.postal-cara{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:12px;overflow:hidden;box-shadow:0 6px 18px rgba(74,46,27,.18)}
+.postal-svg{display:block;width:100%;height:100%}
+.postal-reverso{transform:rotateY(180deg);background:#FFF7EA;border:1px solid var(--linea);display:grid;grid-template-columns:1.35fr 1fr;gap:4cqi;padding:5cqi;color:var(--cafe);font-size:clamp(.75rem,3.9cqi,.98rem);line-height:1.35}
+.postal[data-lado="reverso"] .postal-giro{transform:rotateY(180deg)}
+.postal-msg{display:flex;flex-direction:column;justify-content:space-between;gap:2cqi;min-width:0}
+.postal-msg p{margin:0}
+.postal-firma{font-family:var(--serif);font-style:italic;font-weight:700;color:var(--terra-osc)}
+.postal-para{position:relative;border-left:1.5px dashed var(--linea);padding-left:4cqi;display:flex;flex-direction:column;justify-content:flex-end;gap:1.5cqi;min-width:0}
+.postal-timbre{position:absolute;top:0;right:0;display:grid;place-items:center;width:11cqi;height:13cqi;border:2px dashed var(--terra);border-radius:3px;background:#F4E3C4;font-size:6cqi}
+.postal-linea{margin:0;padding-bottom:1cqi;border-bottom:1px solid var(--linea);font-weight:700}
+.postal-pd{margin:0;color:var(--muted);font-size:.92em}
+.postal figcaption{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 10px;margin:10px 2px 6px}
+.postal figcaption b{font-family:var(--serif);color:var(--terra-osc)}
+.postal figcaption small{color:var(--muted);font-variant-numeric:tabular-nums}
+.postal-voltear{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--linea);background:var(--blanco);color:var(--terra-ink);font:800 .95rem/1 var(--sans);cursor:pointer}
+@media (prefers-reduced-motion:no-preference){
+  .postal{perspective:1100px}
+  .postal-voltear,.pp-postal-mini{transition:transform 140ms var(--ease-out,cubic-bezier(.23,1,.32,1))}
+  .postal-voltear:active,.pp-postal-mini:active{transform:scale(.97)}
+  .postal-giro{transition:transform 300ms var(--ease-in-out,cubic-bezier(.77,0,.175,1))}
+  /* va en la figura, no en .postal-giro: así no le gana al giro de «Voltear» al terminar */
+  .postal[data-llega]{animation:postal-llega 300ms var(--ease-out,cubic-bezier(.23,1,.32,1)) 120ms backwards}
+  @keyframes postal-llega{from{opacity:0;transform:translateY(12px) rotate(-3deg)}to{opacity:1;transform:none}}
+}
+
+/* ---- El álbum de postales en el pasaporte */
+.pp-album{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pp-album li{display:grid;gap:4px;align-content:start;text-align:center}
+.pp-album b{font-size:.92rem;line-height:1.25}
+.pp-album small{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pp-postal-mini{display:grid;gap:4px;min-height:44px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer}
+.pp-postal-mini .postal-svg{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 3px 10px rgba(74,46,27,.16)}
+.pp-postal-mini:focus-visible{outline:3px solid var(--verde);outline-offset:3px;border-radius:10px}
+.pp-postal-vacia{display:grid;place-items:center;aspect-ratio:3/2;border-radius:8px;border:2px dashed var(--linea);background:#FBF3E6}
+.pp-postal-vacia span{font-size:1.8rem;filter:grayscale(1);opacity:.45}
+.pp-album li[data-ok="0"] b{color:var(--muted)}
+.pp-postal-dlg{width:min(34rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:0;border-radius:18px;background:var(--crema);color:var(--cafe)}
+.pp-postal-dlg::backdrop{background:rgba(74,46,27,.55)}
+.pp-postal-dlg .pp-dlg-t{font-size:1.15rem}
+.pp-postal-dlg .postal-voltear{margin-right:8px}
+@media (prefers-reduced-motion:no-preference){
+  .pp-postal-dlg[open]{animation:pp-dlg-entra 220ms var(--ease-out,cubic-bezier(.23,1,.32,1))}
+  @keyframes pp-dlg-entra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+}
+
 /* ── Mi personaje. El dibujo se queda a la vista mientras se elige: arriba (pegado bajo el encabezado) en el teléfono y a un lado en pantalla grande.
    Movimiento: solo transform y opacity, ≤ 300 ms con ease-out, una vez; con «reducir movimiento» no hay (regla general de arriba). */
 .pj-vista{position:sticky;top:var(--pj-tope,0px);z-index:5;display:flex;align-items:center;gap:14px;background:var(--blanco);border-radius:0 0 var(--r) var(--r);box-shadow:var(--sombra);padding:8px 16px;margin:0 -16px 14px}
@@ -632,3 +682,4 @@ details.creditos li{margin-bottom:6px}
   .pp-sello[data-nuevo] .pp-tinta{animation:pp-estampa 240ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both;animation-delay:calc(var(--i,0) * 60ms + 150ms)}
   @keyframes pp-estampa{from{opacity:0;transform:scale(1.25) rotate(var(--giro))}to{opacity:1;transform:scale(1) rotate(var(--giro))}}
 }
+

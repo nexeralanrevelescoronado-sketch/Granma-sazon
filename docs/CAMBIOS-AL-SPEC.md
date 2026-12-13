@@ -943,6 +943,17 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Manejar, parte S ter: álbum de postales de los recorridos (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-recorrido.md` §8. Pedido del dueño: «Siguiente»; eligió el **álbum de postales** («cada recorrido terminado deja una
+postal ilustrada con la cosita de Granma, para coleccionar en el pasaporte»).
+
+- Cada recorrido terminado deja una **postal**. Al frente lleva un paisaje dibujado con código, con sus lugares unidos por la carretera, el timbre
+  y el matasellos con el día. Al reverso va la despedida de Granma, «Para: mijo/mija» y las palabras del recorrido. «Voltear la postal» la gira.
+- Sale en la hoja final del recorrido y en la sección nueva **«📮 Álbum de postales»** del pasaporte, donde se abre en grande.
+- Se guarda en el teléfono el día en que se terminó cada recorrido por primera vez (`S.manejo.recorridos.fechas`). No se manda nada a ningún servidor.
+- El giro es solo `transform` (300 ms) y con «reducir movimiento» cambia de cara al instante.
+
 ## Manejar, parte S bis: más recorridos de Granma (dic 2026)
 
 Spec: `docs/specs/SPEC-manejo-recorrido.md`. Pedido del dueño: «Que más sigue?» y eligió **«Más recorridos»** («recorridos nuevos de tres

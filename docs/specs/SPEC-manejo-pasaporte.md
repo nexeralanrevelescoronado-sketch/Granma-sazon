@@ -16,6 +16,7 @@ mandado, con insignias y un repaso de las palabras juntadas. Es la parte **P**, 
 - **Mandados** (16) y **platillos probados** (los de las paradas, con enlace a su receta): salen del avance que ya existía.
 - **Viajes por carretera**: los lugares a los que se llegó (`visitados`, que ya existía), con su nombre del Camino.
 - **Recorridos de Granma** (6, partes S y S bis, `SPEC-manejo-recorrido.md`): un sello por cada recorrido terminado (`S.manejo.recorridos.hechos`).
+- **Álbum de postales** (parte S ter, `SPEC-manejo-recorrido.md` §8): la postal dibujada de cada recorrido terminado; se abre en grande y se voltea.
 - **Insignias del camino** (7): Primer sello, Trotamundos (todos los lugares: hoy 7), Buen diente (10 platillos), Buen ojo (todos los lugares para mirar: hoy 5),
   Mandados al día (todos: hoy 20; los textos salen de las metas, ver la parte R) De paseo con Granma (los 6 recorridos, partes S y S bis) y De carretera (5 viajes), cada una con su barra de avance.
 - **Palabras que juntaste**: las de los mandados cumplidos, las de los miradores donde se bajó, las de los recorridos terminados y los nombres de los platillos probados

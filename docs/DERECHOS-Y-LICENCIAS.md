@@ -106,8 +106,8 @@ Regla que se sigue: en México el derecho de autor dura la vida del autor más 1
 Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina entró en dic 2026 por decisión del dueño, con estilo festivo: la tradición viene del grabado de José Guadalupe Posada (†1913); el dibujo es propio y no copia el mural de Rivera. Esto no es asesoría legal: conviene que un abogado lo confirme.
 
 ## Fiesta con mariachi: música, instrumentos y bailes
-- **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías. La **Radio de Granma** de «Manejar» (parte T) toca estas mismas tonadas, generadas en el teléfono: no agrega canciones, grabaciones ni licencias nuevas.
-- **Canciones que NO se usan** por tener derechos vigentes en México (vida del autor más 100 años): «Cielito Lindo» (su autor murió en 1957), y en general cualquier canción de autor muerto después de 1925. Las melodías antiguas (Jarabe Tapatío, Sobre las Olas, La Golondrina) solo entran con la fecha de muerte del autor comprobada y anotada aquí.
+- **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías. La **Radio de Granma** de «Manejar» (parte T) toca estas mismas tonadas, generadas en el teléfono, sin grabaciones. Desde dic 2026 también toca dos canciones tradicionales, La Cucaracha y La Bamba (ver «Canciones tradicionales para manejar», abajo).
+- **Canciones que NO se usan** por tener derechos vigentes en México (vida del autor más 100 años): «Cielito Lindo» (su autor murió en 1957), y en general cualquier canción de autor muerto después de 1925. Las melodías antiguas (Jarabe Tapatío, Sobre las Olas, La Golondrina) solo entran con la fecha de muerte del autor comprobada y anotada aquí. **La Adelita** tampoco se usa: su autoría está discutida (la Defensa Nacional menciona a dos posibles autores y una familia dice tener la letra original firmada) y habla de la guerra; el dueño decidió dejarla fuera (dic 2026).
 - **Instrumentos y músicos:** dibujos propios. El traje de mariachi es ropa tradicional, no una obra de nadie.
 - **Bailes:** jarabe tapatío, polka norteña, vals y zapateado jarocho son bailes populares; los pasos se dibujaron aquí, sin copiar una coreografía de autor. No se usan danzas ceremoniales de pueblos indígenas o afromexicanos (Venado, Viejitos, Voladores…): la Ley Federal de Protección del Patrimonio Cultural de los Pueblos y Comunidades Indígenas y Afromexicanas (2022) pide el consentimiento de las comunidades. El zapateado jarocho, de raíz afromexicana, lo aprobó el dueño de forma expresa (dic 2026). Esto no es asesoría legal.
 
@@ -123,6 +123,41 @@ Límites que hay que decir con claridad:
 - Las notas se comprobaron contra **dos transcripciones públicas**, no contra la partitura original de la época (IMSLP exige aceptar un aviso en su sitio y no se evadió). Si alguien con oído nota una diferencia, se corrige.
 - Las fechas de muerte salen de varias fuentes de búsqueda (Wikipedia, IMSLP, INBA, Britannica); no se leyeron todas las páginas completas.
 - **Jarabe Tapatío**: la primera búsqueda solo halló una transcripción de una persona con compases que no sumaban, y no entró. Más tarde se halló otra fuente (ver abajo) y ahora entra **solo el primer tramo (A)**.
+
+### Canciones tradicionales para manejar (dic 2026)
+Pedido del dueño: «canciones de dominio público mexicanas, chidas para conducir». Entran **dos canciones tradicionales sin autor conocido**, que la
+Radio de Granma y la Fiesta pueden tocar. Regla para la música tradicional: no hay año de muerte que revisar, así que entra solo si las fuentes coinciden
+en que **no tiene autor conocido**, si hay **dos transcripciones públicas independientes** que coinciden en las notas y si se toma **solo la melodía**
+(el bajo y los acordes son arreglo propio y no se usan letras). El crédito dice de dónde es cada una.
+
+**Lo que dice la ley vigente** (Ley Federal del Derecho de Autor, arts. 157 a 160, reformados el 24-01-2020; texto leído en el PDF de la Cámara de
+Diputados, última reforma 14-05-2026): protege las obras «derivadas de las culturas populares o de las expresiones de las culturas tradicionales» en
+las que se manifiestan elementos de la cultura e identidad de los **pueblos y comunidades indígenas y afromexicanas** (art. 2o constitucional), contra
+su explotación **sin la autorización por escrito del pueblo o comunidad titular** (art. 158). Si no se sabe a qué comunidad pedirla, se pide una
+consulta a la Secretaría de Cultura (art. 160, para usos con fines de lucro).
+- **La Cucaracha** es de origen español y no se identifica con un pueblo o comunidad: no parece entrar en ese capítulo.
+- **La Bamba** (son jarocho, de raíz afromexicana) **sí podría entrar**. Se le dijo así al dueño y **decidió publicarla de todos modos (dic 2026)**,
+  igual que con el zapateado jarocho. Riesgo anotado: si alguna comunidad se reconoce titular, habría que pedirle autorización o quitarla (basta
+  borrar su entrada en `js/musica.js`). Esto no es asesoría legal: conviene que un abogado lo revise antes de cobrar por la app o anunciarla con esta música.
+
+| Canción | Qué es | De dónde salen las notas | Coincidencia |
+|---|---|---|---|
+| La Cucaracha (estrofa y coro, en Re) | Canción tradicional de origen español, popular en México desde la Revolución (hacia 1910); sin autor conocido | Principal: folkwiki (transcripción de Johan Ronström, 2010, repositorio `ztime/polska`). Cotejo: la de Wikifonia (`oriolcolomefont/The-Sound-of-AI-workshop`) y la de Musica Viva (`syntithenai/abc2book`) | 98 %, 85 % y 92 % de los grupos de 5 intervalos |
+| La Bamba (en Do, la melodía cantada) | Son jarocho tradicional de Veracruz, sin autor conocido; la grabación más antigua que se conoce es de 1938 | Principal: una hoja de MusicXML (`crescendoacademyec/inicio`, compases 3 a 20). Cotejo: una transcripción ABC hecha desde MIDI (`luxx/sbsp`) | 100 % y 69 % (la segunda mezcla en la misma voz las notas del riff de guitarra) |
+
+Límites y decisiones que hay que decir:
+- **La Bamba:** la versión más famosa (1958) tiene un arreglo con derechos (la introducción y el riff de guitarra). Aquí solo entra la **melodía
+  cantada**, que es la misma en las versiones tradicionales, con bajo y acordes propios (Do, Fa, Sol7, la vuelta de siempre del son jarocho), y sin el
+  riff. Las dos transcripciones salen de esa grabación, no de una partitura antigua: lo que se toma de ellas es solo la melodía tradicional. Por su
+  raíz afromexicana, **el dueño la aprobó de forma expresa dos veces (dic 2026)**, la segunda ya sabiendo lo de los arts. 157 a 160 (arriba) y la Ley
+  Federal de Protección del Patrimonio Cultural de los Pueblos y Comunidades Indígenas y Afromexicanas (2022).
+- **La Cucaracha:** su letra más conocida habla de cosas que no van en la app; no se usa ninguna letra, solo la melodía. Las versiones regionales
+  muy distintas que recogió un cancionero de 1951 no se parecen a la popular y no se usaron.
+- **No entraron:** la **Marcha de Zacatecas** (Genaro Codina, murió en 1901: sí es de dominio público) porque no se halló ninguna transcripción pública
+  legible por máquina, y la partitura de IMSLP pide aceptar un aviso que no se evadió; queda pendiente. **La Raspa**: no se halló ninguna transcripción
+  pública. **La Adelita**: ver arriba.
+- Las fuentes de origen (Wikipedia en inglés y una tesis de la UNAM que marca La Bamba como «D. P.») no son una opinión legal: conviene que un abogado lo
+  confirme. Nadie ha escuchado todavía las dos canciones en un teléfono; el tempo y el timbre no están afinados de oído.
 
 ### Registro de créditos de la música
 El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las tonadas) y se muestra en el perfil, en «Créditos y derechos». Una prueba (`test/audio.test.mjs`) exige que cada tonada tenga origen, estatus legal y la nota de que el sonido se genera en el teléfono.

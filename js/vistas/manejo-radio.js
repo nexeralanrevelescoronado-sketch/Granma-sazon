@@ -12,7 +12,7 @@ import { canciones, duracion, programa, VOLUMEN_RADIO, AVISOS } from '../manejo/
 const T = (o) => u(o.es, o.en);
 
 /**
- * @param {{ mj:HTMLElement, hablar(texto:string):void, callado?:()=>boolean, ganados?:string[], azar?:()=>number }} op
+ * @param {{ mj:HTMLElement, hablar(texto:string, clave?:string):void, callado?:()=>boolean, ganados?:string[], azar?:()=>number }} op
  *   `callado`: true mientras la radio debe esperar (por ejemplo, en una llamada de voz)
  * @returns {{ prendida():boolean, cancion():object|null, destruir():void }}
  */
@@ -41,9 +41,9 @@ export function montarRadio({ mj, hablar = () => {}, callado = () => false, gana
   /** Suena la canción `k`. `presentar`: Granma la anuncia (al volver de una pausa ya no). */
   function sonar(presentar = true) {
     actual = programa(k, lista, inicio);
-    if (!tocar(actual.tonada, { volumen: VOLUMEN_RADIO })) { apagar(false); hablar(`👵 ${T(AVISOS.noPudo)}`); return; }
+    if (!tocar(actual.tonada, { volumen: VOLUMEN_RADIO })) { apagar(false); hablar(`👵 ${T(AVISOS.noPudo)}`, 'radio'); return; }
     suena = true;
-    if (presentar) { hablar(`📻 ${T(actual.presenta)}`); if (actual.cosita) hablar(`👵 ${T(actual.cosita)}`); }
+    if (presentar) { hablar(`📻 ${T(actual.presenta)}`, 'radio'); if (actual.cosita) hablar(`👵 ${T(actual.cosita)}`, 'radio-cosita'); }
     clearTimeout(tFin);
     tFin = setTimeout(() => { k++; sonar(); }, duracion(actual.tonada) * 1000);
     pintar();
@@ -61,7 +61,7 @@ export function montarRadio({ mj, hablar = () => {}, callado = () => false, gana
     else if (!suena) sonar(false);
   }
   function prender() {
-    if (!sonidoActivo()) { hablar(`👵 ${T(AVISOS.sinSonido)}`); return; }
+    if (!sonidoActivo()) { hablar(`👵 ${T(AVISOS.sinSonido)}`, 'radio'); return; }
     on = true;
     clearInterval(tVigila); tVigila = setInterval(vigilar, 1000);
     if (document.hidden || callado()) { actual = programa(k, lista, inicio); pintar(); return; }
@@ -72,7 +72,7 @@ export function montarRadio({ mj, hablar = () => {}, callado = () => false, gana
     on = false; suena = false; actual = null;
     parar(); clearTimeout(tFin); clearInterval(tVigila);
     pintar();
-    if (decir && estaba) hablar(`👵 ${T(AVISOS.apagada)}`);
+    if (decir && estaba) hablar(`👵 ${T(AVISOS.apagada)}`, 'radio');
   }
   function alClic(ev) {
     const b = ev.target.closest('[data-radio]');

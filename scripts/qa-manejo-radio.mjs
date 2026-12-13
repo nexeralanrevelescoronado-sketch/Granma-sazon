@@ -1,6 +1,6 @@
 // QA en navegador real de la Radio de Granma (SPEC-manejo-radio), a 390 (con «reducir movimiento» y «mija») y 1280 px:
 // el botón 📻 está en «Manejar» y no en las carreras; al prenderla suena una canción (musica.sonando), Granma la presenta y aparece ⏭;
-// ⏭ cambia la canción; con la pestaña oculta se calla y al volver suena otra vez; si se apaga el sonido de la app la radio se apaga;
+// ⏭ cambia la canción y llega a La Cucaracha y La Bamba; con la pestaña oculta se calla y al volver suena otra vez; si se apaga el sonido de la app la radio se apaga;
 // sin sonido Granma lo dice; al apagarla Granma lo dice. Zonas de 44 px, la barra de arriba sin botones encimados, sin desborde ni errores.
 // Uso: node scripts/qa-manejo-radio.mjs   (npm run qa:manejo-radio). Capturas en .qa/radio-*.png
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
@@ -75,6 +75,13 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(300);
   const c2 = await cancion(); ok(c2 && c2 !== c1, `⏭ pone otra canción (${c1} → ${c2})`);
   ok(await sonando(), 'y sigue sonando');
+  { // con ⏭ se llega a las canciones tradicionales para manejar, y suenan de verdad
+    const vistas = new Set([c1, c2]);
+    for (let i = 0; i < 10 && !(vistas.has('cucaracha') && vistas.has('bamba')); i++) { await pg.click('[data-radio="otra"]'); await pg.waitForTimeout(250); vistas.add(await cancion()); }
+    ok(vistas.has('cucaracha') && vistas.has('bamba'), `⏭ llega a La Cucaracha y a La Bamba (${[...vistas].join(', ')})`);
+    ok(await sonando(), 'y suenan');
+    ok(await granmaDice(/Cucaracha|Bamba/), 'Granma las presenta por su nombre');
+  }
 
   // ---------------- 4. la pestaña oculta la calla; al volver suena otra vez
   await ocultar(true); await pg.waitForTimeout(300);

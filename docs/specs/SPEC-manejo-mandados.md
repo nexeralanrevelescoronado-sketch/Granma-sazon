@@ -11,7 +11,7 @@ palabras en los dos idiomas y se abre una receta. Es la parte **O**, después de
 
 ## 2. El catálogo (`js/manejo/mandados.js`, lógica sin pantalla)
 
-- `ENCARGOS`: 16 encargos, dos por tipo de parada (tacos, dulcería, mercado, parador, mariscos, mirador, templo y muelle). Cada uno con
+- `ENCARGOS`: 20 encargos, dos por tipo de parada (tacos, dulcería, mercado, parador, mariscos, mirador, templo, muelle, pirámide y artesanías; las dos últimas, de la zona arqueológica). Cada uno con
   `id`, `para` (tipo de parada), `icono`, `cosa`, `encargo` (lo que pide Granma), `gracias`, `palabras` (2 pares es/en) y, cuando aplica,
   `receta` (id de `data/recetas.json`: tacos al pastor, jericalla, arroz con leche, pozole, champurrado, frijoles charros, cocada y
   chocolate).

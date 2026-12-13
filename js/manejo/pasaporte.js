@@ -21,7 +21,7 @@ export const PLATILLOS = [...new Set(PARADAS.flatMap((p) => TIPOS[p.id].platillo
  * En qué lugar está cada tipo de parada que solo hay en uno (sirve para deducir lugares de quien manejó antes de que existiera el
  * pasaporte). La dulcería y el templo están en la ciudad y en el pueblo: no dicen cuál. Lo comprueba test/manejo-pasaporte.test.mjs.
  */
-export const PARADA_EN = { tacos: 'ciudad', mercado: 'pueblo', mirador: 'montana', parador: 'desierto', mariscos: 'malecon', muelle: 'malecon' };
+export const PARADA_EN = { tacos: 'ciudad', mercado: 'pueblo', mirador: 'montana', parador: 'desierto', mariscos: 'malecon', muelle: 'malecon', piramide: 'arqueologica', artesanias: 'arqueologica' };
 
 const lista = (x) => (Array.isArray(x) ? x.filter((v) => typeof v === 'string') : []);
 
@@ -90,14 +90,14 @@ export const INSIGNIAS_CAMINO = [
   { id: 'primer-sello', icono: '📘', nombre: { es: 'Primer sello', en: 'First stamp' },
     pide: { es: 'Gana tu primer sello.', en: 'Earn your first stamp.' }, meta: 1, cuenta: (r) => r.total },
   { id: 'trotamundos', icono: '🧭', nombre: { es: 'Trotamundos', en: 'Globetrotter' },
-    pide: { es: 'Maneja en los 6 lugares.', en: 'Drive in all 6 places.' }, meta: LUGARES.length, cuenta: (r) => r.lugares.filter((x) => x.ok).length },
+    pide: { es: `Maneja en los ${LUGARES.length} lugares.`, en: `Drive in all ${LUGARES.length} places.` }, meta: LUGARES.length, cuenta: (r) => r.lugares.filter((x) => x.ok).length },
   { id: 'buen-diente', icono: '🍽️', nombre: { es: 'Buen diente', en: 'Hearty eater' },
     pide: { es: 'Prueba 10 platillos en las paradas.', en: 'Try 10 dishes at the stops.' }, meta: 10, cuenta: (r) => r.platillos.filter((x) => x.ok).length },
   { id: 'buen-ojo', icono: '🔭', nombre: { es: 'Buen ojo', en: 'Keen eye' },
-    pide: { es: 'Bájate en el mirador, el templo y el muelle.', en: 'Stop at the lookout, the church and the pier.' },
+    pide: { es: `Bájate en los ${PARADAS.filter((t) => t.clase === 'vista').length} lugares para mirar.`, en: `Stop at all ${PARADAS.filter((t) => t.clase === 'vista').length} sightseeing spots.` },
     meta: PARADAS.filter((t) => t.clase === 'vista').length, cuenta: (r) => r.paradas.filter((x) => x.ok && x.clase === 'vista').length },
   { id: 'mandados-al-dia', icono: '📦', nombre: { es: 'Mandados al día', en: 'Errands all done' },
-    pide: { es: 'Cumple los 16 mandados de Granma.', en: 'Finish all 16 of Granma’s errands.' }, meta: ENCARGOS.length, cuenta: (r) => r.mandados.filter((x) => x.ok).length },
+    pide: { es: `Cumple los ${ENCARGOS.length} mandados de Granma.`, en: `Finish all ${ENCARGOS.length} of Granma’s errands.` }, meta: ENCARGOS.length, cuenta: (r) => r.mandados.filter((x) => x.ok).length },
   { id: 'de-carretera', icono: '🛣️', nombre: { es: 'De carretera', en: 'Road tripper' },
     pide: { es: 'Llega a 5 lugares por carretera.', en: 'Reach 5 places by road.' }, meta: 5, cuenta: (r) => r.viajes.length },
 ];

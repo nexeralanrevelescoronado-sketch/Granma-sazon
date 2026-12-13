@@ -52,6 +52,8 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
 - **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
   sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
   lancha/boat).
+- **Pirámides y artesanías (vista, zona arqueológica, parte R):** pirámide/pyramid, escalón/step, piedra/stone, antiguo/ancient ·
+  artesanía/craft, canasta/basket, rebozo/shawl, tejido/weaving. El mercado se dibuja con el mismo puesto de toldo (morado).
 - **La mesa juntos (en línea):** «🪑 En la mesa contigo: Ana, Beto» (o «Mirando contigo:» en una vista) con quienes están a 25 m o menos
   de la parada, sin una misma, sin ocultos y sin pasajeras (`enLaMesa`). Sale de las posiciones que la sala ya comparte: **no se manda
   nada nuevo**. A solas dice que por ahora estás tú.

@@ -578,3 +578,56 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 }
 @keyframes mj-maq-aviso{from{opacity:0;transform:translate(-50%,-4px)}}
 @keyframes mj-maq-entra{from{opacity:0;transform:scale(.97)}}
+
+/* ¡Arma el taco! (SPEC-manejo-taquero): el puesto con el pedido, el plato y los mandos para armar el taco. Armar se toca muchas veces por
+   partida, así que lo que pones aparece al instante; solo entran el pedido nuevo y el aviso (140 ms) y el botón se hunde al tocarlo. */
+.mj-taq{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.mj-taq .mj-taq-gab{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"t" "h" "s" "m";background:#3a1d16}
+/* la portada (empezar, pausa y fin) cubre todo el gabinete para que quepa la carta completa también en el teléfono */
+.mj-taq .mj-taq-portada{z-index:4;border-radius:18px}
+@container (min-aspect-ratio:5/4){
+  .mj-taq .mj-taq-gab{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"t t" "h h" "s m";max-height:32rem}
+}
+.mj-taq-marq-btn{display:flex;gap:6px}
+.mj-taq-escena{grid-area:s;position:relative;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:8px;overflow:hidden;
+  border-radius:14px;background:#f3e2c4;border:4px solid #0d0a12;color:#2b1a0f}
+.mj-taq-cliente{display:grid;gap:6px}
+.mj-taq-pedido{margin:0;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border-radius:14px;background:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mj-taq-pedido:empty{visibility:hidden}
+.mj-taq-pedido>span:last-child{display:grid;gap:2px;min-width:0}
+.mj-taq-pedido b{font:900 clamp(1rem,4.4cqmin,1.3rem)/1.2 var(--sans,system-ui,sans-serif)}
+.mj-taq-quien{flex:none;font-size:1.6rem;line-height:1}
+.mj-taq-nat{display:block;font-size:.78rem;font-weight:600;color:#6a4b33}
+.mj-taq-paciencia{height:8px;border-radius:999px;background:rgba(43,26,15,.18);overflow:hidden}
+.mj-taq-paciencia>span{display:block;height:100%;background:#3f9a3a;transform-origin:left center}
+.mj-taq-paciencia>span[data-poca]{background:#d9762b}
+.mj-taq-plato{min-height:0;display:grid;place-items:center}
+.mj-taq-plato svg{width:100%;height:100%;max-height:14rem;display:block}
+.mj-taq-tuyo{margin:0;font-size:.85rem;color:#4a3322;text-align:center}
+.mj-taq-tuyo b{color:#2b1a0f}
+.mj-taq .mj-maq-portada{color:#FFF8EB}
+.mj-taq .mj-maq-aviso{top:auto;bottom:34px;border-radius:14px;line-height:1.3}
+.mj-taq .mj-maq-aviso small{font-weight:600;color:#F6E7CF}
+.mj-taq-mandos{grid-area:m;min-height:0;display:grid;gap:6px;grid-auto-rows:minmax(48px,5rem);align-content:end;overflow:auto;container-type:inline-size}
+.mj-taq-mandos[inert]{opacity:.55}
+.mj-taq-fila,.mj-taq-acciones{display:flex;gap:6px;min-height:0}
+.mj-taq-grupo{display:flex;gap:6px;flex:1 1 0;min-width:0}
+.mj-taq-grupo+.mj-taq-grupo{flex:1.4 1 0}
+.mj-taq-ing{flex:1 1 0;min-width:0;min-height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;border-radius:12px;cursor:pointer;
+  border:2px solid rgba(255,255,255,.18);background:#FFF8EB;color:#2b1a0f;font:inherit;text-align:center;touch-action:manipulation}
+.mj-taq-ing>span{display:grid;min-width:0}
+.mj-taq-ing b{font:800 clamp(.74rem,2.6cqi,.95rem)/1.1 var(--sans,system-ui,sans-serif);overflow-wrap:break-word}
+.mj-taq-ing .mj-taq-nat{font-size:.68rem;line-height:1.1}
+.mj-taq-ico{flex:none;width:22px;height:22px}
+.mj-taq-ing[aria-pressed="true"]{background:#FFE27A;border-color:#2b1a0f;box-shadow:inset 0 0 0 2px #2b1a0f}
+.mj-taq-ing:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
+.mj-taq-num b{font-size:1.1rem}
+.mj-taq-acciones .mj-btn{flex:1;min-height:48px;height:auto;box-shadow:none}
+@container (max-width:470px){.mj-taq-ico{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .mj-taq-ing{transition:transform 120ms var(--mj-ease)}
+  .mj-taq-ing:active{transform:scale(.96)}
+  .mj-taq-entra{animation:mj-taq-entra 140ms var(--mj-ease) both}
+}
+@keyframes mj-taq-entra{from{opacity:0}}

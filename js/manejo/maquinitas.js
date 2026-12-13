@@ -97,6 +97,8 @@ export const JUEGOS = [
   },
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;
+/** Los juegos que guardan mejor marca: las tres maquinitas y «¡Arma el taco!» del Puesto de tacos (usan la misma ficha). */
+export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero'];
 
 // ---------------------------------------------------------------------------------------------------- la ficha y la mejor marca
 
@@ -107,7 +109,7 @@ export function guardado(m) {
   const g = m && m.maquinitas && typeof m.maquinitas === 'object' && !Array.isArray(m.maquinitas) ? m.maquinitas : {};
   const rec = g.records && typeof g.records === 'object' ? g.records : {};
   const records = {};
-  for (const j of JUEGOS) { const n = Math.floor(+rec[j.id]); if (n > 0) records[j.id] = Math.min(99999, n); }
+  for (const id of CON_MARCA) { const n = Math.floor(+rec[id]); if (n > 0) records[id] = Math.min(99999, n); }
   return {
     regalo: typeof g.regalo === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(g.regalo) ? g.regalo : null,
     partidas: Math.max(0, Math.min(99999, Math.floor(+g.partidas) || 0)),
@@ -137,7 +139,7 @@ export function meterFicha(m, hoy) {
 
 /** Anota los puntos de una partida. → { record, nuevo } (nuevo: superaste tu mejor marca). */
 export function anotarPuntos(m, juego, puntos) {
-  if (!m || !juegoDe(juego)) return { record: 0, nuevo: false };
+  if (!m || !CON_MARCA.includes(juego)) return { record: 0, nuevo: false };
   const g = guardado(m), antes = g.records[juego] || 0, p = Math.max(0, Math.floor(+puntos) || 0);
   const nuevo = p > antes;
   if (nuevo) g.records[juego] = Math.min(99999, p);

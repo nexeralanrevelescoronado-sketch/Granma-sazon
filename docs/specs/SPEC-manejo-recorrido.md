@@ -14,8 +14,12 @@ palabra** en los dos idiomas.
 | 🛕 Del valle al pueblo | Zona arqueológica → Pueblo mágico | artesanías, pirámide · templo, fonda del mercado |
 | ⛰️ De la sierra a la plaza | Carretera de montaña → Pueblo mágico | mirador · dulcería, templo |
 | 🌊 Del desierto al mar | Desierto y dunas → Malecón de playa | parador · mariscos, muelle |
+| 🌅 De la sierra al mar (parte S bis) | Carretera de montaña → Pueblo mágico → Malecón de playa | mirador · fonda del mercado, dulcería · mariscos, muelle |
+| 🌵 Del desierto a las pirámides (parte S bis) | Desierto y dunas → Zona arqueológica → Pueblo mágico | parador · artesanías, pirámide · dulcería, templo |
+| 🗺️ La gran vuelta (parte S bis) | Ciudad → Carretera de montaña → Desierto y dunas → Malecón de playa | tacos · mirador · parador · muelle |
 
-Cada carretera del recorrido termina justo en el lugar del siguiente tramo, así que la llegada ya lleva ahí.
+Cuando la carretera termina en el lugar del siguiente tramo, la llegada ya lleva ahí. Si no (por ejemplo, de la sierra al desierto), la barra
+«Seguir: …» y el botón de la llegada llevan directo al siguiente lugar. Las palabras no se repiten entre recorridos.
 
 ## 2. Cómo se juega
 

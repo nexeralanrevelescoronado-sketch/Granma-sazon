@@ -15,9 +15,9 @@ mandado, con insignias y un repaso de las palabras juntadas. Es la parte **P**, 
 - **Paradas** (8 tipos): se sellan al orillarse y bajarse; la hoja de la parada dice «📘 ¡Sello nuevo en tu pasaporte!» la primera vez.
 - **Mandados** (16) y **platillos probados** (los de las paradas, con enlace a su receta): salen del avance que ya existía.
 - **Viajes por carretera**: los lugares a los que se llegó (`visitados`, que ya existía), con su nombre del Camino.
-- **Recorridos de Granma** (3, parte S, `SPEC-manejo-recorrido.md`): un sello por cada recorrido terminado (`S.manejo.recorridos.hechos`).
+- **Recorridos de Granma** (6, partes S y S bis, `SPEC-manejo-recorrido.md`): un sello por cada recorrido terminado (`S.manejo.recorridos.hechos`).
 - **Insignias del camino** (7): Primer sello, Trotamundos (todos los lugares: hoy 7), Buen diente (10 platillos), Buen ojo (todos los lugares para mirar: hoy 5),
-  Mandados al día (todos: hoy 20; los textos salen de las metas, ver la parte R) De paseo con Granma (los 3 recorridos, parte S) y De carretera (5 viajes), cada una con su barra de avance.
+  Mandados al día (todos: hoy 20; los textos salen de las metas, ver la parte R) De paseo con Granma (los 6 recorridos, partes S y S bis) y De carretera (5 viajes), cada una con su barra de avance.
 - **Palabras que juntaste**: las de los mandados cumplidos, las de los miradores donde se bajó, las de los recorridos terminados y los nombres de los platillos probados
   (sin la aclaración entre paréntesis). Con 3 o más, **«Repasar 5 palabras»**: «¿Cómo se dice «X» en {idioma que aprende}?» con 3
   opciones; la equivocada se apaga y Granma anima; al final «¡Repasaste N de 5!». No da XP (para que no se repita solo por puntos).

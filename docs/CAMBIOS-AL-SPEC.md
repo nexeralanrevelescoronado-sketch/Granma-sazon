@@ -943,6 +943,18 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Manejar, parte S bis: más recorridos de Granma (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-recorrido.md`. Pedido del dueño: «Que más sigue?» y eligió **«Más recorridos»** («recorridos nuevos de tres
+lugares (por ejemplo, sierra → pueblo → malecón) con más cositas de Granma»).
+
+- Tres recorridos nuevos, para un total de 6: **De la sierra al mar** (montaña → pueblo → malecón), **Del desierto a las pirámides**
+  (desierto → zona arqueológica → pueblo) y **La gran vuelta** (ciudad → montaña → desierto → malecón, 4 tramos).
+- 10 cositas nuevas de Granma (recuerdos suyos, sin datos de historia) con 10 palabras nuevas que no se repiten entre recorridos.
+- La insignia «De paseo con Granma» ahora pide los 6. No cambia el código de la vista: la barra y la llegada ya llevaban al siguiente lugar
+  aunque la carretera no terminara ahí. Nueva prueba que hace cada recorrido de punta a punta.
+- Nada nuevo sale del teléfono.
+
 ## Manejar, parte S: recorridos guiados de Granma (dic 2026)
 
 Spec: `docs/specs/SPEC-manejo-recorrido.md`. Pedido del dueño: «Siguiente»; eligió el **recorrido guiado de Granma** («un viaje que une varios

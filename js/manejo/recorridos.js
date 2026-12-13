@@ -76,6 +76,101 @@ export const RECORRIDOS = [
     ],
     despedida: { es: '¡Del desierto al mar en un solo viaje, mijo! Me llevo el sol, la arena y el olor a sal. Gracias.', en: 'From the desert to the sea in one trip, mijo! I’m taking home the sun, the sand and the smell of salt. Thank you.' },
   },
+  {
+    id: 'sierra-mar', icono: '🌅', nombre: { es: 'De la sierra al mar', en: 'From the mountains to the sea' },
+    descripcion: { es: 'Nubes en el mirador, la plaza del pueblo y las gaviotas del muelle.', en: 'Clouds at the lookout, the town square and the seagulls at the pier.' },
+    tramos: [
+      {
+        lugar: 'montana',
+        intro: { es: 'Hoy vamos lejos, mijo: de la sierra hasta el mar. Primero, sube con calma y párate en el mirador.', en: 'We’re going far today, mijo: from the mountains all the way to the sea. First, climb calmly and stop at the lookout.' },
+        paradas: {
+          mirador: { es: 'Mira cuántas nubes, mijo. De niña me acostaba en el pasto a buscarles formas: un conejo, un barquito…', en: 'Look at all those clouds, mijo. As a girl I’d lie in the grass to find shapes in them: a bunny, a little boat…', palabra: { es: 'nubes', en: 'clouds' } },
+        },
+      },
+      {
+        lugar: 'pueblo',
+        intro: { es: 'Llegamos al pueblo, mijo. Antes de seguir al mar, vamos por algo rico al mercado y a la dulcería.', en: 'We made it to the town, mijo. Before heading to the sea, let’s get something tasty at the market and the sweet shop.' },
+        paradas: {
+          mercado: { es: 'En el mercado siempre pido un poquito de queso, mijo. Mi abuela decía que el queso fresco se come con calma.', en: 'At the market I always ask for a little cheese, mijo. My grandma said fresh cheese should be eaten slowly.', palabra: { es: 'queso', en: 'cheese' } },
+          dulceria: { es: 'Aquí hacen dulces de coco, mijo. Los de mi tierra venían envueltos en papelitos de colores.', en: 'They make coconut sweets here, mijo. Back home they came wrapped in little colored papers.', palabra: { es: 'coco', en: 'coconut' } },
+        },
+      },
+      {
+        lugar: 'malecon',
+        intro: { es: '¡Ya llegamos al mar, mijo! Maneja despacito por el malecón: nos falta el puesto de mariscos y el muelle.', en: 'We reached the sea, mijo! Drive slowly along the boardwalk: we still have the seafood stand and the pier.' },
+        paradas: {
+          mariscos: { es: 'En la playa los camarones se piden bien fresquecitos, mijo. Yo los acompaño con un jugo de naranja.', en: 'At the beach, shrimp should be nice and fresh, mijo. I always have mine with orange juice.', palabra: { es: 'camarones', en: 'shrimp' } },
+          muelle: { es: 'Mira las gaviotas sobre el muelle, mijo. Dan vueltas y vueltas esperando a que lleguen las lanchas.', en: 'Look at the seagulls over the pier, mijo. They circle around, waiting for the boats to come in.', palabra: { es: 'gaviotas', en: 'seagulls' } },
+        },
+      },
+    ],
+    despedida: { es: '¡De la sierra al mar, mijo! Nubes, queso, dulces y gaviotas en un solo día. ¡Qué paseo tan completo!', en: 'From the mountains to the sea, mijo! Clouds, cheese, sweets and seagulls in a single day. What a complete trip!' },
+  },
+  {
+    id: 'desierto-piramides', icono: '🌵', nombre: { es: 'Del desierto a las pirámides', en: 'From the desert to the pyramids' },
+    descripcion: { es: 'Estrellas del desierto, lana y pirámides, y una banca en la plaza.', en: 'Desert stars, wool and pyramids, and a bench on the square.' },
+    tramos: [
+      {
+        lugar: 'desierto',
+        intro: { es: 'Vámonos, mijo: cruzamos el desierto, seguimos a las pirámides y terminamos en el pueblo. Primero, el parador.', en: 'Let’s go, mijo: we cross the desert, go on to the pyramids and finish in the town. First, the rest stop.' },
+        paradas: {
+          parador: { es: 'En el desierto las noches se llenan de estrellas, mijo. Mi papá me enseñaba a buscarlas desde el techo.', en: 'In the desert the nights fill up with stars, mijo. My dad taught me to look for them from the roof.', palabra: { es: 'estrellas', en: 'stars' } },
+        },
+      },
+      {
+        lugar: 'arqueologica',
+        intro: { es: 'Ahora el valle, mijo. En la zona arqueológica bájate en el mercado de artesanías y en el mirador.', en: 'Now the valley, mijo. At the ruins, stop at the crafts market and at the lookout.' },
+        paradas: {
+          artesanias: { es: 'Toca esa lana tan suave, mijo. Con ella tejen chamarras que abrigan en las noches frías.', en: 'Touch that soft wool, mijo. They weave jackets with it to keep warm on cold nights.', palabra: { es: 'lana', en: 'wool' } },
+          piramide: { es: 'Imagínate el sol saliendo detrás de la pirámide, mijo. Madrugar para verlo debe valer la pena.', en: 'Picture the sun rising behind the pyramid, mijo. Waking up early to see it must be worth it.', palabra: { es: 'sol', en: 'sun' } },
+        },
+      },
+      {
+        lugar: 'pueblo',
+        intro: { es: 'Terminamos en el pueblo, mijo. Pasa por la dulcería y luego descansamos frente al templo.', en: 'We finish in the town, mijo. Stop by the sweet shop and then we’ll rest in front of the church.' },
+        paradas: {
+          dulceria: { es: 'Mi tía me daba caramelos de miel cuando le ayudaba en la cocina, mijo. ¡Todavía me saben a domingo!', en: 'My aunt gave me honey candies when I helped her in the kitchen, mijo. They still taste like Sunday to me!', palabra: { es: 'caramelos', en: 'candies' } },
+          templo: { es: 'Frente al templo hay bancas a la sombra, mijo. Ahí uno se sienta a platicar con los vecinos.', en: 'In front of the church there are benches in the shade, mijo. You sit there to chat with the neighbors.', palabra: { es: 'bancas', en: 'benches' } },
+        },
+      },
+    ],
+    despedida: { es: '¡Qué viaje, mijo! Del desierto a las pirámides y a una banca en la plaza. Gracias por la compañía.', en: 'What a trip, mijo! From the desert to the pyramids and a bench on the square. Thank you for the company.' },
+  },
+  {
+    id: 'gran-vuelta', icono: '🗺️', nombre: { es: 'La gran vuelta', en: 'The big loop' },
+    descripcion: { es: 'Cuatro lugares: la ciudad, la sierra, el desierto y el malecón.', en: 'Four places: the town, the mountains, the desert and the boardwalk.' },
+    tramos: [
+      {
+        lugar: 'ciudad',
+        intro: { es: 'Hoy es la gran vuelta, mijo: cuatro lugares. Empezamos en la ciudad con unos taquitos.', en: 'Today is the big loop, mijo: four places. We start in the town with some tacos.' },
+        paradas: {
+          tacos: { es: 'Para mí, los tacos llevan cebolla y cilantro, mijo. ¡Y muchas servilletas!', en: 'For me, tacos come with onion and cilantro, mijo. And lots of napkins!', palabra: { es: 'cebolla', en: 'onion' } },
+        },
+      },
+      {
+        lugar: 'montana',
+        intro: { es: 'Ahora a la sierra, mijo. Curvas despacito y una parada en el mirador.', en: 'Now to the mountains, mijo. Slow on the curves and a stop at the lookout.' },
+        paradas: {
+          mirador: { es: 'Desde aquí se ven las montañas una detrás de otra, mijo, como olas azules.', en: 'From here you can see the mountains one behind another, mijo, like blue waves.', palabra: { es: 'montañas', en: 'mountains' } },
+        },
+      },
+      {
+        lugar: 'desierto',
+        intro: { es: 'Del frío de la sierra al calor del desierto, mijo. Descansamos un ratito en el parador.', en: 'From the cool mountains to the warm desert, mijo. We’ll rest a little at the rest stop.' },
+        paradas: {
+          parador: { es: 'Qué rica la sombra de la palapa, mijo. En el desierto se agradece más que un regalo.', en: 'The shade of the palapa feels so nice, mijo. In the desert it’s better than a gift.', palabra: { es: 'sombra', en: 'shade' } },
+        },
+      },
+      {
+        lugar: 'malecon',
+        intro: { es: 'Último tramo, mijo: el malecón. Llega despacito hasta el muelle.', en: 'Last leg, mijo: the boardwalk. Drive slowly all the way to the pier.' },
+        paradas: {
+          muelle: { es: 'Allá al fondo se ve el faro, mijo. Siempre me ha gustado saludarlo de lejos.', en: 'Way over there you can see the lighthouse, mijo. I’ve always liked waving to it from afar.', palabra: { es: 'faro', en: 'lighthouse' } },
+        },
+      },
+    ],
+    despedida: { es: '¡Lo logramos, mijo! La ciudad, la sierra, el desierto y el mar en una sola vuelta. Estoy muy orgullosa de ti.', en: 'We did it, mijo! The town, the mountains, the desert and the sea in one loop. I’m so proud of you.' },
+  },
 ];
 
 export const recorridoDe = (id) => RECORRIDOS.find((r) => r.id === id) || null;

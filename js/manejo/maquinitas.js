@@ -78,7 +78,10 @@ export const TEMAS = {
 export const palabraDe = (id) => PALABRAS.find((p) => p.id === id) || null;
 const deTema = (cat) => PALABRAS.filter((p) => p.cat === cat);
 
-/** Los tres juegos de las maquinitas. `granma`: cómo se juega, dicho por Granma. `tecla`: cómo se maneja en computadora. */
+/**
+ * Los juegos de las maquinitas. `granma`: cómo se juega, dicho por Granma. `propia`: el juego trae su propia pantalla (no la de los tres
+ * primeros): «Brincos por el mandado» está en `brincos.js` y `vistas/manejo-brincos.js` (SPEC-manejo-brincos).
+ */
 export const JUEGOS = [
   {
     id: 'canasta', icono: '🧺', color: '#d6407f', nombre: { es: 'La canasta de Granma', en: 'Granma’s Basket' },
@@ -95,9 +98,14 @@ export const JUEGOS = [
     granma: { es: 'Salen chapulines con palabras, mijo. Pégale solo a los del tema, ¡rapidito!', en: 'Grasshoppers pop up with words, mijo. Tap only the ones on the topic, quick!' },
     como: { es: 'Toca el chapulín cuando su palabra sea del tema. El tema cambia cada 15 segundos.', en: 'Tap the grasshopper when its word fits the topic. The topic changes every 15 seconds.' },
   },
+  {
+    id: 'brincos', icono: '👟', color: '#7a4fb5', propia: true, nombre: { es: 'Brincos por el mandado', en: 'Hopping for Groceries' },
+    granma: { es: 'Ve por el mandado, mijo. Te doy la lista: trae solo lo que te pido y brinca con cuidado.', en: 'Go get the groceries, mijo. I’ll give you the list: bring only what I ask for and hop carefully.' },
+    como: { es: 'Corre con ◀ ▶ y brinca con el botón redondo. Agarra lo de la lista de Granma y llega a su puerta. Si le caes encima a una gallina, brincas más alto.', en: 'Run with ◀ ▶ and hop with the round button. Grab what’s on Granma’s list and reach her door. Land on a hen and you hop higher.' },
+  },
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;
-/** Los juegos que guardan mejor marca: las tres maquinitas y «¡Arma el taco!» del Puesto de tacos (usan la misma ficha). */
+/** Los juegos que guardan mejor marca: las maquinitas, «¡Arma el taco!» del Puesto de tacos y la lotería del marchante (usan la misma ficha). */
 export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero', 'marchante'];
 
 // ---------------------------------------------------------------------------------------------------- la ficha y la mejor marca

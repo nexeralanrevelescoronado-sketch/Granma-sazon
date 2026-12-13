@@ -21,6 +21,7 @@ import { alcancia } from '../manejo/mandados.js';
 import { seccionMaquinitas, montarMaquinita } from './manejo-maquinitas.js';
 import { seccionTaquero, montarTaquero } from './manejo-taquero.js';
 import { seccionMarchante, montarMarchante } from './manejo-marchante.js';
+import { montarBrincos } from './manejo-brincos.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -122,7 +123,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     if (btn.hidden === ver) btn.hidden = !ver;
     if (btn.textContent !== txt) btn.textContent = txt;
     // junto a las maquinitas: jugar ahí mismo con la del gabinete que tienes enfrente (SPEC-manejo-maquinitas §1)
-    const j = maqCerca && juegoDe(maqCerca.juego), verJ = !!j && !abierta && !(maquinita && maquinita.abierta());
+    const j = maqCerca && juegoDe(maqCerca.juego), verJ = !!j && !abierta && !jugando();
     const txtJ = j ? `${j.icono} ${u(`Jugar: ${j.nombre.es}`, `Play: ${j.nombre.en}`)}` : '';
     if (btnJugar.hidden === verJ) btnJugar.hidden = !verJ;
     if (btnJugar.textContent !== txtJ) btnJugar.textContent = txtJ;
@@ -160,20 +161,29 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     }
   }
   // ---- las maquinitas (la pantalla se arma la primera vez que alguien juega)
-  let maquinita = null;
+  let maquinita = null, brincos = null;
+  const jugando = () => !!((maquinita && maquinita.abierta()) || (brincos && brincos.abierta()));
+  /** Al salir de una maquinita se vuelven a pintar la alcancía y las marcas, y el foco regresa al botón de ese juego. */
+  function alCerrarMaq(cual) {
+    if (desdeCalle) { // se jugó desde la calle: se vuelve a manejar y el foco regresa al botón de jugar
+      desdeCalle = false; delete mj.dataset.parada; alAbrir(false);
+      pintarBoton();
+      return btnJugar.hidden ? null : btnJugar;
+    }
+    const m = $('[data-pa-maq]'), d = $('[data-pa-dulces]');
+    if (m) m.innerHTML = seccionMaquinitas();
+    if (d) d.innerHTML = cuerpoDulces();
+    return m && m.querySelector(`[data-pa-maq="${cual}"]`);
+  }
   function jugar(id, b) {
-    // al salir se vuelven a pintar la alcancía y las marcas, y el foco regresa al botón de ese juego
-    if (!maquinita) maquinita = montarMaquinita({ mj, girada, alCerrar: (cual) => {
-      if (desdeCalle) { // se jugó desde la calle: se vuelve a manejar y el foco regresa al botón de jugar
-        desdeCalle = false; delete mj.dataset.parada; alAbrir(false);
-        pintarBoton();
-        return btnJugar.hidden ? null : btnJugar;
-      }
-      const m = $('[data-pa-maq]'), d = $('[data-pa-dulces]');
-      if (m) m.innerHTML = seccionMaquinitas();
-      if (d) d.innerHTML = cuerpoDulces();
-      return m && m.querySelector(`[data-pa-maq="${cual}"]`);
-    } });
+    const j = juegoDe(id);
+    if (!j) return;
+    if (j.propia) { // «Brincos por el mandado» trae su propia pantalla (SPEC-manejo-brincos)
+      if (!brincos) brincos = montarBrincos({ mj, girada, alCerrar: () => alCerrarMaq('brincos') });
+      brincos.abrir(b);
+      return;
+    }
+    if (!maquinita) maquinita = montarMaquinita({ mj, girada, alCerrar: alCerrarMaq });
     maquinita.abrir(id, b);
   }
   // ---- «¡Arma el taco!» en el Puesto de tacos (SPEC-manejo-taquero): también se arma la primera vez que alguien juega
@@ -198,7 +208,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   }
   /** Jugar con la maquinita que tienes enfrente, sin bajarse a la Dulcería: mientras se juega no se maneja. */
   function jugarCalle() {
-    if (!maqCerca || abierta || (maquinita && maquinita.abierta())) return;
+    if (!maqCerca || abierta || jugando()) return;
     desdeCalle = true; mj.dataset.parada = '1'; alAbrir(true);
     jugar(maqCerca.juego, btnJugar);
     pintarBoton();
@@ -381,11 +391,13 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     cuadro,
     abierta: () => !!abierta,
     maquinita: () => maquinita,
+    brincos: () => brincos,
     taquero: () => taquero,
     marchante: () => marchante,
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
+      if (brincos) { brincos.destruir(); brincos = null; }
       if (taquero) { taquero.destruir(); taquero = null; }
       if (marchante) { marchante.destruir(); marchante = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }

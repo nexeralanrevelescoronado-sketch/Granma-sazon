@@ -711,3 +711,65 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 @keyframes mj-mar-entra{from{opacity:0}}
 @keyframes mj-mar-frijol{from{opacity:0;transform:translateY(-30%) scale(1.15)}}
 @keyframes mj-mar-grito{from{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(.9)}}
+
+/* Brincos por el mandado (SPEC-manejo-brincos): la cuarta maquinita. El juego ocupa todo el gabinete; el marcador y la lista de Granma van
+   encima, arriba, y los mandos encima, abajo. El juego mismo se dibuja en el lienzo; aquí la interfaz solo usa transform y opacity:
+   los botones responden en 100 ms, y la lista de Granma entra en 180 ms con sus tres cosas escalonadas (40 ms). */
+.mj-bri{grid-template:minmax(0,1fr)/minmax(0,1fr);padding:6px}
+.mj-bri-gab{position:relative;place-self:center;width:100%;max-width:72rem;height:100%;max-height:min(40rem,62cqw);overflow:hidden;border-radius:18px;
+  border:4px solid var(--maq);background:#0d0a12;box-shadow:0 18px 40px rgba(0,0,0,.45);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.mj-bri-lienzo{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+.mj-bri-barra{position:absolute;left:0;right:0;top:0;z-index:2;display:flex;align-items:flex-start;gap:6px;padding:6px;pointer-events:none}
+.mj-bri-hud{flex:none;display:flex;gap:6px;font-variant-numeric:tabular-nums}
+.mj-bri-hud>span{padding:4px 10px;border-radius:999px;background:rgba(13,10,18,.78);white-space:nowrap}
+.mj-bri-hud b{color:#FFE27A}
+.mj-bri-lista{flex:1 1 0;min-width:0;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
+.mj-bri-lista li{padding:4px 10px;border-radius:999px;background:#FFF8EB;color:#2b1a0f;font-weight:800;font-size:.86rem;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mj-bri-lista li[data-ya]{background:#C9F2D2;color:#1d4a2a}
+.mj-bri-barra-btn{flex:none;display:flex;gap:6px;pointer-events:auto}
+.mj-bri-barra-btn .mj-btn{background:rgba(13,10,18,.78);color:#FFF8EB;box-shadow:none}
+@container (max-width:44rem){.mj-bri-donde{display:none}}
+.mj-bri .mj-bri-aviso{top:auto;bottom:10px;max-width:calc(100% - 21rem);border-radius:14px;line-height:1.25}
+.mj-bri-aviso small{display:block;font-weight:600;color:#F6E7CF}
+.mj-bri-aviso b{color:#FFE27A}
+/* los mandos: ◀ ▶ para el pulgar izquierdo y brincar para el derecho; se ve el juego a través de ellos */
+.mj-bri-mandos{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;padding:10px 14px;pointer-events:none}
+.mj-bri-mandos[inert]{opacity:0}
+.mj-bri-cruz{display:flex;gap:10px;pointer-events:auto;touch-action:none}
+.mj-bri-boton{width:64px;height:64px;display:grid;place-items:center;padding:0;border-radius:50%;border:2px solid rgba(255,248,235,.8);background:rgba(13,10,18,.5);
+  color:#FFF8EB;font:900 1.5rem/1 var(--sans,system-ui,sans-serif);cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent}
+.mj-bri-boton:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
+.mj-bri-boton[data-on]{background:rgba(255,226,122,.6);color:#2b1a0f;transform:scale(.94)}
+.mj-bri-salto{width:78px;height:78px;pointer-events:auto;background:rgba(122,79,181,.72);font-size:2rem}
+/* la lista de Granma antes de cada mundo: un papelito encima del juego */
+.mj-bri-carta{position:absolute;inset:0;z-index:3;display:grid;place-items:safe center;overflow:auto;padding:10px;background:rgba(13,10,18,.6)}
+.mj-bri-carta[hidden]{display:none}
+.mj-bri-papel{display:grid;gap:8px;justify-items:center;width:min(100%,34rem);padding:14px 18px;border-radius:14px;text-align:center;color:#2b1a0f;
+  background:repeating-linear-gradient(#FFF8EB 0 27px,#eadfc8 27px 28px);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.mj-bri-papel p{margin:0}
+.mj-bri-cuenta{padding:4px 12px;border-radius:999px;background:#C9F2D2;color:#1d4a2a;font-weight:800}
+.mj-bri-mundo{color:#6a4b33}
+.mj-bri-mundo b{color:#2b1a0f}
+.mj-bri-pide-t{font-weight:800}
+.mj-bri-pide{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mj-bri-pide li{display:grid;justify-items:center;gap:2px;min-width:0}
+.mj-bri-pide svg{display:block;width:clamp(3rem,17cqmin,5rem);height:auto;padding:4px;border-radius:50%;background:#fff;border:2px solid #2b1a0f}
+.mj-bri-pide b{font:900 1.1rem/1.15 var(--sans,system-ui,sans-serif);overflow-wrap:anywhere}
+.mj-bri-pide span{font-size:.82rem;color:#6a4b33}
+.mj-bri .mj-bri-portada{z-index:4;border-radius:14px;place-items:safe center;background:rgba(24,14,40,.95)}
+.mj-bri-fin-a,.mj-bri-fin-b{display:grid;gap:8px;justify-items:center;min-width:0}
+.mj-bri-fin .mj-maq-palabras li{font-size:.9rem}
+@container (min-aspect-ratio:5/4){
+  .mj-bri-fin{max-width:48rem;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 20px}
+}
+@media (hover:none) and (pointer:coarse){.mj-bri-teclas{display:none}}
+@media (prefers-reduced-motion:no-preference){
+  .mj-bri-gab{animation:mj-maq-entra 200ms var(--mj-ease) both}
+  .mj-bri-boton{transition:transform 100ms var(--mj-ease)}
+  .mj-bri-papel{animation:mj-bri-papel 180ms var(--mj-ease) both}
+  .mj-bri-pide li{animation:mj-bri-papel 160ms var(--mj-ease) both}
+  .mj-bri-pide li:nth-child(1){animation-delay:40ms}
+  .mj-bri-pide li:nth-child(2){animation-delay:80ms}
+  .mj-bri-pide li:nth-child(3){animation-delay:120ms}
+}
+@keyframes mj-bri-papel{from{opacity:0;transform:translateY(8px)}}

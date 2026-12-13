@@ -8,7 +8,7 @@ al repositorio.
 
 ## 1. Dónde
 
-- En la **Dulcería** de la ciudad y del pueblo (`dibujarPuesto` con tipo `dulceria`): a un lado del mostrador hay **tres maquinitas**, una
+- En la **Dulcería** de la ciudad y del pueblo (`dibujarPuesto` con tipo `dulceria`): a un lado del mostrador hay **cuatro maquinitas** (tres desde la parte V y la cuarta desde la parte Y), una
   por juego (`dibujarMaquinita`, `MAQUINITAS_A`, `MAQUINITAS_JUEGO`), con la forma del gabinete de arcade de la foto: mueble negro, base,
   panel de abajo con la puerta de las fichas, **tablero que sobresale con dos palancas** (bolita roja) y botones de colores para dos jugadores,
   **pantalla en su marco inclinado**, **marquesina iluminada que sobresale** con focos alrededor, y **los costados ilustrados**.
@@ -17,6 +17,8 @@ al repositorio.
   - **La canasta de Granma** (rosa): la canasta tejida con su asa, llena de fruta, y una que va cayendo.
   - **Carrerita de palabras** (azul): la carretera de tres carriles, el carrito rojo, un cono y la puerta de la palabra.
   - **Chapulines saltarines** (verde): tres hoyos en la tierra, el chapulín brincando y el pasto.
+  - **Brincos por el mandado** (morado, parte Y): el cuarto gabinete. Es un juego de plataformas con su propia pantalla; su detalle está en
+    `SPEC-manejo-brincos.md`. Lo de este documento sobre «los tres juegos» se refiere a los tres primeros, los de palabras.
 - El color de cada gabinete es el de su juego en `JUEGOS`; la prueba vigila que coincidan. La caja de choque del puesto los incluye y no se
   ponen árboles ni postes encima (`ocupados` en `ciudad.js`).
 - **Se juega acercándose a la maquinita** (pedido del dueño, dic 2026): frente a cada gabinete (a 1,5 m de su tablero, `frentesMaquinitas`), casi

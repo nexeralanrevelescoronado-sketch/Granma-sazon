@@ -870,3 +870,18 @@ reportar, y solo para mayores de 18 en las salas abiertas.
   más estricto de la señal (solo audio y relevo).
 - **Datos nuevos**: el aviso de privacidad sube a la versión `2026-12-12.4` (sección «Hablar en vivo en Manejar», «Tu voz», «Niñas y
   niños», «Con quién se comparten») y los términos agregan «Hablar en vivo». También `docs/DERECHOS-Y-LICENCIAS.md` y `CLAUDE.md`.
+
+## Manejar, parte N: ir en caravana (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-caravana.md`. Pedido del dueño: «Sigue caravana».
+
+- **«🚗 Caravana»** junto a los saludos abre **«¿A dónde vamos?»** con las paradas del lugar y su distancia. Al elegir una, guías la caravana.
+- A las demás les llega **«{apodo} arma una caravana a 🌮 Puesto de tacos. ¿La sigues?»** (Seguir / Ahora no). También se puede seguir
+  desde la hoja.
+- En el camino: barra arriba con una **flecha** hacia el destino, los metros, **quién va adelante** («vas 2.º de 3») y un banderín en el
+  destino. Al llegar, «¡Llegaste!» y «¡Llegó toda la caravana!».
+- Quien guía cambia el destino, quita a alguien o la termina; quien sigue la deja cuando quiere. Quien va de pasajera va en la de quien maneja.
+- Solo donde hay paradas; nunca en carreras ni en el mar.
+- **Datos nuevos**: a qué parada va y quién sigue a quién (por número, en la memoria de la sala). El aviso de privacidad sube a la versión
+  `2026-12-13.1` (sección «Manejar con otras personas» y el resumen). También `docs/DERECHOS-Y-LICENCIAS.md`, `servidor/salas/README.md`
+  y `CLAUDE.md`.

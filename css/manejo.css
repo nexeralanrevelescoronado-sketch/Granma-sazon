@@ -347,3 +347,41 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 @media (prefers-reduced-motion:no-preference){
   .mj-voz-carta:not([hidden]),.mj-voz-barra:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
 }
+/* ------------------------------------------------------------------ caravana (SPEC-manejo-caravana): destino, seguir y quién va adelante */
+/* el botón va con los saludos, a lo ancho de su rejilla de 2 columnas (no llega a los pedales) */
+.mj-car-btn{grid-column:1/-1;width:100%;min-height:44px;padding:0 8px;gap:4px;font-size:.82rem;box-shadow:none;white-space:nowrap}
+.mj-car-btn[data-activa="1"]{background:var(--verde-ink,#256F69);border-color:#1B5450;color:#fff}
+.mj-caravana{position:absolute;inset:0;pointer-events:none}
+.mj-car-arriba{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(22rem,calc(100% - 2 * 11.5rem));min-width:15rem;display:grid;gap:8px;
+  z-index:4;font:800 .88rem/1.3 var(--sans,system-ui,sans-serif);color:#2b1a0f}
+.mj-car-arriba>*,.mj-caravana>section,.mj-caravana>.mj-pa-fondo{pointer-events:auto}
+.mj-car-carta,.mj-car-barra{padding:10px 12px;border-radius:16px;background:var(--mj-papel);border:2px solid var(--mj-borde);box-shadow:0 8px 20px rgba(0,0,0,.25)}
+.mj-car-carta{border-color:var(--verde-ink,#256F69);text-align:center}
+.mj-car-carta p{margin:0 0 8px}
+.mj-car-barra{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;text-align:left}
+.mj-car-barra p{flex:1;min-width:0;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.mj-car-barra>.mj-btn{flex:none;min-height:44px;padding:0 12px;font-size:.85rem;box-shadow:none}
+.mj-car-barra>.mj-btn[hidden],.mj-car-carta[hidden],.mj-car-barra[hidden]{display:none}
+.mj-car-flecha{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--verde-ink,#256F69)}
+.mj-car-flecha i{display:block;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:16px solid #fff;will-change:transform}
+.mj-car-flecha[data-oculta="1"] i{opacity:0}
+.mj-car-meta{background:#1F6B3A}
+.mj-car-lista{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+.mj-car-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:4px 4px 4px 12px;border-radius:14px;background:#fff;border:1px solid var(--mj-borde)}
+.mj-car-lista li>span{min-width:0;overflow-wrap:anywhere}
+.mj-car-lista .mj-btn{flex:none;min-height:44px;padding:0 14px;font-size:.88rem;box-shadow:none}
+.mj-car-lista b{flex:none;padding:0 8px;color:var(--verde-ink,#256F69)}
+.mj-car-destinos{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mj-car-destinos .mj-btn{width:100%;min-height:52px;padding:6px 10px;border-radius:14px;flex-direction:column;gap:2px;white-space:normal;text-align:center;box-shadow:none}
+.mj-car-destinos small{font-weight:700;font-size:.78rem;opacity:.85;font-variant-numeric:tabular-nums}
+.mj-car-terminar{width:100%;margin:0 0 10px}
+/* la barra de la caravana manda arriba al centro: la voz y el aviso de reglas se acomodan debajo */
+.mj:has(.mj-car-barra:not([hidden])) .mj-voz,.mj:has(.mj-car-barra:not([hidden])) .mj-aviso{top:122px}
+.mj:has(.mj-car-carta:not([hidden])) .mj-voz{top:174px}
+.mj:has(.mj-viaje:not([hidden])) .mj-car-arriba{top:122px}
+.mj:has(.mj-viaje:not([hidden])):has(.mj-car-barra:not([hidden])) .mj-aviso{top:178px}
+/* con la hoja abierta no se maneja */
+.mj[data-car-hoja="1"] .mj-pedales,.mj[data-car-hoja="1"] .mj-pista,.mj[data-car-hoja="1"] .mj-aventon{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .mj-car-carta:not([hidden]),.mj-car-barra:not([hidden]){animation:mj-burbuja 200ms var(--mj-ease)}
+}

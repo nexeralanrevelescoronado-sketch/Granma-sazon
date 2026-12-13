@@ -18,6 +18,9 @@
 // abiertas solo pueden hablar quienes dijeron tener 18 años o más y encendieron «Hablar en vivo». Colgar, bloquear y reportar viven en la
 // memoria de la conexión (con dos reportes de personas distintas que hablaron con ella o recibieron su solicitud, esa persona ya no puede
 // hablar en esa sala) y se olvidan al salir. Cada sala da como máximo 30 llamadas por hora y cada credencial dura 1 hora.
+// Caravana (SPEC-manejo-caravana, aprobado por el dueño en dic 2026): una persona elige un destino del lugar (una de sus paradas, por su clave)
+// y las demás deciden si la siguen. La sala solo recuerda, en la memoria de la conexión, qué destino eligió quien guía, a quién sigue cada
+// quien y a quién quitó la guía; nada se guarda y se olvida al terminar la caravana o al salir. No hay caravana en las carreras.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -43,6 +46,11 @@ export const VOZ_NO_MS = 60 * 1000;                 // tras un «ahora no», no 
 export const VOZ_REPORTES = 2;                      // con 2 reportes de personas distintas ya no se puede hablar en esa sala
 export const VOZ_TTL_S = 3600;                      // las credenciales del relevo duran 1 hora (una llamada larga se vuelve a hacer)
 export const VOZ_LLAMADAS_HORA = 30;                // tope de llamadas por sala en una hora (cada una pide dos credenciales al relevo)
+// Caravana (SPEC-manejo-caravana)
+export const CARAVANA_CADA_MS = 30 * 1000;          // armar una caravana nueva: una cada 30 s por persona
+export const DESTINO_CADA_MS = 5000;                // cambiar el destino: uno cada 5 s
+const UNIR_CADA_MS = 1000;
+const RE_DESTINO = /^[a-z0-9:_-]{1,40}$/;           // la clave de una parada del lugar (no texto libre)
 export const MAX_SENAL_BYTES = 12000;               // un mensaje de conexión (SDP) puede ser más grande que los del juego
 const MAX_SDP = 10000, SENAL_POR_10S = 40;
 const ROL_CADA_MS = 1000;
@@ -317,6 +325,10 @@ export class Sala {
       case 'colgar': return this.colgar(ws, a);
       case 'voz-bloq': return this.vozBloq(ws, a, d, malo);
       case 'reportar': return this.reportar(ws, a, d, ahora, malo);
+      case 'car-crear': return this.carCrear(ws, a, d, cfg, ahora, malo);
+      case 'car-unir': return this.carUnir(ws, a, d, cfg, ahora, malo);
+      case 'car-salir': return this.carSalir(ws, a, cfg);
+      case 'car-quitar': return this.carQuitar(ws, a, d, cfg, malo);
       default: return malo();
     }
   }
@@ -337,7 +349,10 @@ export class Sala {
     const anfitrion = this.anfitrionDe();
     const b = { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica };
     if (pub) b.carrera = { rol: a.rol, fila: this.fila(), llamado: cfg.llamado, corredores: cfg.corredores, corriendo: corriendo(cfg) };
-    if (!sinAventon(cfg)) b.viajes = this.viajes();       // quién va de pasajera con quién (para dibujarla en su asiento)
+    if (!sinAventon(cfg)) {
+      b.viajes = this.viajes();                           // quién va de pasajera con quién (para dibujarla en su asiento)
+      b.caravanas = this.caravanas();                     // qué caravanas hay (para poder seguir una)
+    }
     b.voz = this.hayRelevo();                             // si se puede hablar en vivo en esta sala
     enviar(ws, b);
     this.difundir(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, ws);
@@ -452,6 +467,7 @@ export class Sala {
     }
     const k = a.con == null && q.a.con == null && !this.pasajerosDe(q.a.n).length ? this.asientoLibre(a.n, veh(a.veh)) : -1;
     if (k < 0) { q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n, e: 'lleno' }); }
+    this.carSoltar(q, 'pasajera');                    // quien se sube de pasajera deja su caravana (ya va con quien maneja)
     q.a.con = a.n; q.a.k = k; q.w.serializeAttachment(q.a);
     this.difundir({ t: 'sube', n: q.a.n, con: a.n, k });
   }
@@ -462,6 +478,85 @@ export class Sala {
     if (!Number.isInteger(d.n)) return malo();
     const q = this.jugadores().find(({ a: o }) => o.n === d.n && o.con === a.n);
     if (q) this.dejar(q);
+  }
+
+  // ------------------------------------------------------------------ caravana (SPEC-manejo-caravana)
+  // En el adjunto: `car` (la clave del destino, solo en quien guía), `sigue` (el número de quien guía), `cno` (a quién quitó la guía: ya no
+  // puede volver a seguirla) y los frenos `lcc`, `lcd` y `lcu`. Nada más: al terminar o al salir se olvida.
+  caravana(n) {
+    const g = this.buscar(n);
+    if (!g || typeof g.a.car !== 'string') return null;
+    return { lider: n, destino: g.a.car, miembros: this.jugadores().filter(({ a }) => a.sigue === n).map(({ a }) => a.n) };
+  }
+  caravanas() { return this.jugadores().filter(({ a }) => typeof a.car === 'string').map(({ a }) => this.caravana(a.n)).filter(Boolean); }
+  avisarCaravana(n) { const c = this.caravana(n); if (c) this.difundir({ t: 'car', ...c }); }
+  /** Termina la caravana que guía `g` (si guía una): nadie la sigue ya. */
+  terminarCaravana(g, e) {
+    if (typeof g.a.car !== 'string') return;
+    g.a.car = null; g.a.cno = null; g.w.serializeAttachment(g.a);
+    for (const p of this.jugadores()) if (p.a.sigue === g.a.n) { p.a.sigue = null; p.w.serializeAttachment(p.a); }
+    this.difundir({ t: 'car-fin', lider: g.a.n, e });
+  }
+  /** Deja de seguir a quien seguía (si seguía a alguien). */
+  dejarCaravana(p) {
+    if (p.a.sigue == null) return;
+    const lider = p.a.sigue;
+    p.a.sigue = null; p.w.serializeAttachment(p.a);
+    this.avisarCaravana(lider);
+  }
+  carSoltar(p, e) { this.terminarCaravana(p, e); this.dejarCaravana(p); }
+  /** Armar una caravana hacia `d.destino` (quien la arma la guía) o, si ya la guía, cambiar el destino. */
+  carCrear(ws, a, d, cfg, ahora, malo) {
+    if (sinAventon(cfg)) return;
+    if (typeof d.destino !== 'string' || !RE_DESTINO.test(d.destino)) return malo();
+    const no = (e) => enviar(ws, { t: 'car-no', e });
+    if (a.con != null) return no('pasajera');
+    if (typeof a.car === 'string') {
+      if (a.car === d.destino) return;
+      if (a.lcd != null && ahora - a.lcd < DESTINO_CADA_MS) return no('espera');
+      a.car = d.destino; a.lcd = ahora; ws.serializeAttachment(a);
+      return this.avisarCaravana(a.n);
+    }
+    if (a.lcc != null && ahora - a.lcc < CARAVANA_CADA_MS) return no('espera');
+    this.dejarCaravana({ w: ws, a });                   // quien seguía a otra persona y arma la suya, deja la anterior
+    a.car = d.destino; a.cno = null; a.lcc = ahora; a.lcd = ahora; ws.serializeAttachment(a);
+    this.avisarCaravana(a.n);
+  }
+  /** Seguir la caravana de `d.lider` (si seguía otra, la deja). Quien guía una no puede seguir otra. */
+  carUnir(ws, a, d, cfg, ahora, malo) {
+    if (sinAventon(cfg)) return;
+    if (!Number.isInteger(d.lider)) return malo();
+    if (a.lcu != null && ahora - a.lcu < UNIR_CADA_MS) return;
+    a.lcu = ahora;
+    const no = (e) => { ws.serializeAttachment(a); enviar(ws, { t: 'car-no', e, lider: d.lider }); };
+    const g = this.buscar(d.lider);
+    if (!g || d.lider === a.n || typeof g.a.car !== 'string') return no('ya-no');
+    if (a.con != null) return no('pasajera');
+    if (typeof a.car === 'string') return no('guias');
+    if (lista(g.a.cno).includes(a.n)) return no('no-se-puede');
+    if (a.sigue === d.lider) { ws.serializeAttachment(a); return; }
+    this.dejarCaravana({ w: ws, a });
+    a.sigue = d.lider; ws.serializeAttachment(a);
+    this.avisarCaravana(d.lider);
+  }
+  /** Quien guía la termina; quien sigue la deja. */
+  carSalir(ws, a, cfg) {
+    if (sinAventon(cfg)) return;
+    if (typeof a.car === 'string') this.terminarCaravana({ w: ws, a }, 'termino');
+    else this.dejarCaravana({ w: ws, a });
+  }
+  /** Quien guía quita a alguien de su caravana: ya no puede volver a seguirla mientras dure. */
+  carQuitar(ws, a, d, cfg, malo) {
+    if (sinAventon(cfg)) return;
+    if (!Number.isInteger(d.n)) return malo();
+    if (typeof a.car !== 'string' || d.n === a.n) return;
+    const q = this.buscar(d.n);
+    if (!q) return;
+    a.cno = agregar(a.cno, d.n); ws.serializeAttachment(a);
+    if (q.a.sigue !== a.n) return;
+    q.a.sigue = null; q.w.serializeAttachment(q.a);
+    enviar(q.w, { t: 'car-fuera', lider: a.n });
+    this.avisarCaravana(a.n);
   }
 
   // ------------------------------------------------------------------ voz en vivo (SPEC-manejo-voz)
@@ -669,8 +764,13 @@ export class Sala {
         if (lista(b.bloq).includes(a.n)) { b.bloq = lista(b.bloq).filter((n) => n !== a.n); cambio = true; }   // quien llegue con su número no queda bloqueada
         if (lista(b.trato).includes(a.n)) { b.trato = lista(b.trato).filter((n) => n !== a.n); cambio = true; }
         if (b.vpend === a.n) { b.vpend = null; cambio = true; enviar(o, { t: 'voz-no', n: a.n, e: 'salio' }); }
+        // caravana: quien la seguía ya no sigue a nadie (la avisa `car-fin`) y quien llegue con su número no hereda que la quitaron
+        if (b.sigue === a.n) { b.sigue = null; cambio = true; }
+        if (lista(b.cno).includes(a.n)) { b.cno = lista(b.cno).filter((n) => n !== a.n); cambio = true; }
         if (cambio) o.serializeAttachment(b);
       }
+      if (typeof a.car === 'string') this.difundir({ t: 'car-fin', lider: a.n, e: 'salio' }, ws);
+      if (a.sigue != null) this.avisarCaravana(a.sigue);
       this.difundir({ t: 'sale', n: a.n }, ws);
       if (despues !== antes) this.difundir({ t: 'anfitrion', n: despues }, ws);
       const cfg = await this.leerCfg();

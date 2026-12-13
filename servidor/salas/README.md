@@ -71,9 +71,24 @@ Spec: `docs/specs/SPEC-manejo-voz.md`.
 - Todo vive en el adjunto de la conexión (`vacepta`, `vmayor`, `llama`, `llamada`, `vno`, `bloq`, `rep`, `vbloq`); al salir alguien se
   termina su llamada, se retiran sus solicitudes y nadie hereda sus bloqueos.
 
+## Caravana (parte N)
+
+Spec: `docs/specs/SPEC-manejo-caravana.md`.
+
+- Entrada: `{t:'car-crear', destino}` (armar una caravana hacia una parada del lugar, por su clave `^[a-z0-9:_-]{1,40}$`; si ya la guía,
+  cambia el destino), `{t:'car-unir', lider}` (seguirla; deja la anterior), `{t:'car-salir'}` (dejarla; la guía la termina) y
+  `{t:'car-quitar', n}` (solo la guía).
+- Salida a todos: `{t:'car', lider, destino, miembros}` cada vez que se arma o cambia y `{t:'car-fin', lider, e}` (`termino`, `salio`,
+  `pasajera`). Solo a quien toca: `{t:'car-fuera', lider}` (la guía te quitó) y `{t:'car-no', e, lider?}` (`espera`, `ya-no`, `pasajera`,
+  `guias`, `no-se-puede`). La bienvenida trae `caravanas: [{lider, destino, miembros}]`.
+- Frenos: una caravana nueva cada 30 s por persona, un cambio de destino cada 5 s y una unión por segundo. Quien la guía no sigue otra; quien
+  va de pasajera no arma ni sigue (al subirse de aventón deja la suya). No hay caravana en las carreras abiertas ni en las salas de pista.
+- Todo vive en el adjunto de la conexión (`car`, `sigue`, `cno` y los frenos). Si se va la guía, la caravana termina; los números se reúsan,
+  así que al salir alguien nadie hereda que lo seguían ni que lo quitaron.
+
 ## Privacidad
 
-Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira, con el aventón con quién va de pasajera y en qué asiento (por número, solo mientras dura), con la voz si la aceptó, si dijo tener 18+, con quién habla, a quién bloqueó y quién la reportó (por número, solo mientras está en la sala; la voz no pasa por la sala) y, mientras se juega, la posición (que se reenvía y no se guarda). En el
+Solo existe el apodo, el número en la sala, el vehículo, en las carreras en vivo si corre o mira, con el aventón con quién va de pasajera y en qué asiento (por número, solo mientras dura), con la voz si la aceptó, si dijo tener 18+, con quién habla, a quién bloqueó y quién la reportó (por número, solo mientras está en la sala; la voz no pasa por la sala), con la caravana a qué parada va (su clave), quién sigue a quién y a quién quitó la guía (por número, solo mientras dura) y, mientras se juega, la posición (que se reenvía y no se guarda). En el
 almacenamiento de la sala solo va su configuración (lugar, cupo, hora de creación, salida y tiempos de la carrera en curso; en las carreras en vivo además quiénes corren esa vuelta, por número). Todo se borra
 cuando sale la última persona, si nadie entra en 10 minutos, o a las 2 horas de creada. Sin chat: tres saludos y ocho frases fijas (por la sala viaja solo la clave, p. ej. `chido`; cada quien la lee en su idioma).
 

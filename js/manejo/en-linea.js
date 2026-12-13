@@ -23,6 +23,11 @@
 // `pedirVoz(n)` le pide hablar a otra persona; a ella le llega `voz` ({ n, apodo }) y contesta con `responderVoz(n, si)`. Si dice que sí,
 // a las dos les llega `voz-ok` ({ con, inicia, ice }) y lo de conectarse viaja con `senalVoz(n, d)` / evento `voz-senal`. `colgarVoz()`
 // termina la llamada (o retira la solicitud), `bloquearVoz(n)` y `reportarVoz(n)`. La sala no oye la voz: solo pasa esos mensajes.
+//
+// Caravana (SPEC-manejo-caravana): `crearCaravana(destino)` arma una caravana hacia una parada del lugar (por su clave; si ya guías una,
+// cambia el destino), `unirseCaravana(lider)` la sigue, `salirCaravana()` la deja (quien guía, la termina) y `quitarDeCaravana(n)` quita a
+// alguien de la tuya. Eventos: `caravana` ({ lider, destino, miembros, antes }: se armó o cambió), `caravana-fin` ({ lider, e }),
+// `caravana-fuera` ({ lider }: la guía te quitó) y `caravana-no` ({ e, lider }). `caravanas()` y `miCaravana()` dicen cómo van.
 
 const COLORES = ['#e8442f', '#2f8be0', '#f2c230', '#34b36b', '#9b4fd1', '#f07c24', '#1fb5bd', '#e85d9a']; // los mismos de rivales.js
 // saludos y frases fijas: por la sala viaja solo la clave; cada quien la lee en su idioma (no hay texto libre)
@@ -39,6 +44,7 @@ const RADIO_RUEDA = 0.33;
 const DT_MAX = 0.25;
 const FATALES = ['llena', 'apodo', 'apodo-repetido']; // con estos errores NO se reconecta
 const AVENTON_CADA_MS = 3000;  // una solicitud de aventón cada 3 s (el servidor también lo cuida)
+const RE_DESTINO = /^[a-z0-9:_-]{1,40}$/; // la clave de una parada (lo mismo que acepta la sala)
 const SALTO_M = 60;            // si alguien aparece a más de 60 m de su último lugar (se bajó de un aventón), se dibuja ahí sin deslizarse
 
 const fin = Number.isFinite;
@@ -94,6 +100,8 @@ export function crearSalaEnLinea(o = {}) {
   /** n → { con, k }: quién va de pasajera en el vehículo de quién (también uno mismo). */
   const viajes = new Map();
   let ultimoAventon = -Infinity;
+  /** lider → { destino, miembros: [n…] }: las caravanas de la sala (también la propia). */
+  const caravanas = new Map();
   let vozServicio = false, vozCfg = null, ultimaVoz = -Infinity;
   const enviado = { x: NaN, z: NaN, r: NaN };
   let progreso = null;
@@ -130,6 +138,12 @@ export function crearSalaEnLinea(o = {}) {
     pistas.clear();
     roster.clear();
     viajes.clear();
+    caravanas.clear();
+  }
+  function leerCaravana(c) {
+    if (!c || !numeroOk(c.lider) || typeof c.destino !== 'string' || !RE_DESTINO.test(c.destino) || !Array.isArray(c.miembros)) return null;
+    const miembros = [...new Set(c.miembros.filter((n) => numeroOk(n) && n !== c.lider))].slice(0, 16);
+    return { destino: c.destino, miembros };
   }
   function leerViaje(v) {
     if (!v || !numeroOk(v.n) || !numeroOk(v.con) || !Number.isInteger(v.k) || v.k < 0 || v.k > 7 || v.n === v.con) return null;
@@ -211,6 +225,7 @@ export function crearSalaEnLinea(o = {}) {
         ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
         if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol);
         if (Array.isArray(m.viajes)) for (const v of m.viajes) { const q = leerViaje(v); if (q) viajes.set(v.n, q); }
+        if (Array.isArray(m.caravanas)) for (const c of m.caravanas) { const q = leerCaravana(c); if (q) caravanas.set(c.lider, q); }
         vozServicio = m.voz === true;
         if (vozCfg) enviar({ t: 'voz-cfg', ...vozCfg });   // al volver a entrar, la sala no recuerda lo que se eligió
         emitir('bienvenida', info());
@@ -229,6 +244,8 @@ export function crearSalaEnLinea(o = {}) {
         roster.delete(m.n); ocultos.delete(m.n);
         viajes.delete(m.n);
         for (const [q, v] of viajes) if (v.con === m.n) { viajes.delete(q); emitir('baja', { n: q, con: m.n }); }
+        if (caravanas.delete(m.n)) emitir('caravana-fin', { lider: m.n, e: 'salio', apodo: j ? j.apodo : '' });
+        for (const c of caravanas.values()) c.miembros = c.miembros.filter((n) => n !== m.n);
         emitir('sale', { n: m.n, apodo: j ? j.apodo : '' });
         return;
       }
@@ -275,6 +292,28 @@ export function crearSalaEnLinea(o = {}) {
         emitir('baja', { n: m.n, con });
         return;
       }
+      // ---- caravana
+      case 'car': {
+        const c = leerCaravana(m);
+        if (!c || (m.lider !== yo && !roster.has(m.lider))) return;
+        const antes = caravanas.get(m.lider) || null;
+        caravanas.set(m.lider, c);
+        emitir('caravana', { lider: m.lider, destino: c.destino, miembros: c.miembros.slice(), antes: antes ? { destino: antes.destino, miembros: antes.miembros.slice() } : null });
+        return;
+      }
+      case 'car-fin': {
+        if (!numeroOk(m.lider) || !caravanas.delete(m.lider)) return;
+        const j = roster.get(m.lider);
+        emitir('caravana-fin', { lider: m.lider, e: typeof m.e === 'string' ? m.e : '', apodo: j ? j.apodo : '' });
+        return;
+      }
+      case 'car-fuera': {
+        if (!numeroOk(m.lider)) return;
+        const j = roster.get(m.lider);
+        emitir('caravana-fuera', { lider: m.lider, apodo: j ? j.apodo : '' });
+        return;
+      }
+      case 'car-no': emitir('caravana-no', { e: typeof m.e === 'string' ? m.e : '', lider: numeroOk(m.lider) ? m.lider : null }); return;
       // ---- voz en vivo
       case 'voz': {        // alguien quiere hablar conmigo
         if (!numeroOk(m.n) || !roster.has(m.n)) return;
@@ -468,6 +507,19 @@ export function crearSalaEnLinea(o = {}) {
     } else ocultos.delete(n);
     return ocultos.has(n);
   }
+  function listaCaravanas() { return [...caravanas].map(([lider, c]) => ({ lider, destino: c.destino, miembros: c.miembros.slice() })).sort((a, b) => a.lider - b.lider); }
+  /** La caravana en la que voy: la que guío o la que sigo (si voy de pasajera, la de quien maneja, sin poder dejarla yo). */
+  function miCaravana() {
+    if (yo == null) return null;
+    const con = viajes.has(yo) ? viajes.get(yo).con : null;
+    for (const [lider, c] of caravanas) {
+      if (lider === yo || c.miembros.includes(yo)) return { lider, destino: c.destino, miembros: c.miembros.slice(), guio: lider === yo, pasajera: false };
+    }
+    if (con != null) for (const [lider, c] of caravanas) {
+      if (lider === con || c.miembros.includes(con)) return { lider, destino: c.destino, miembros: c.miembros.slice(), guio: false, pasajera: true };
+    }
+    return null;
+  }
   function listaViajes() { return [...viajes].map(([n, v]) => ({ n, con: v.con, k: v.k })).sort((a, b) => a.n - b.n); }
   function info() {
     const jugadores = [];
@@ -528,6 +580,13 @@ export function crearSalaEnLinea(o = {}) {
     colgarVoz() { return enviar({ t: 'colgar' }); },
     bloquearVoz(n) { if (!numeroOk(n)) return false; if (roster.has(n)) ocultar(n, true); return enviar({ t: 'voz-bloq', a: n }); },
     reportarVoz(n) { if (!numeroOk(n)) return false; if (roster.has(n)) ocultar(n, true); return enviar({ t: 'reportar', a: n }); },
+    // ---- caravana
+    crearCaravana(destino) { return typeof destino === 'string' && RE_DESTINO.test(destino) ? enviar({ t: 'car-crear', destino }) : false; },
+    unirseCaravana(lider) { return numeroOk(lider) && lider !== yo ? enviar({ t: 'car-unir', lider }) : false; },
+    salirCaravana() { return enviar({ t: 'car-salir' }); },
+    quitarDeCaravana(n) { return numeroOk(n) ? enviar({ t: 'car-quitar', n }) : false; },
+    caravanas: listaCaravanas,
+    miCaravana,
     /** Con quién voy de pasajera ({ con, k }) o null si manejo. */
     monta: () => (yo != null && viajes.has(yo) ? { ...viajes.get(yo) } : null),
     cerrar() { if (estado !== 'cerrado' || ws) cerrarDefinitivo(); },

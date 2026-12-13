@@ -40,6 +40,7 @@ import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
 import { montarMandados } from './manejo-mandados.js';
+import { montarRecorrido } from './manejo-recorrido.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
 import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
 
@@ -390,6 +391,7 @@ export async function montar(main, { args = [] } = {}) {
         <p class="mj-nota" data-inclinar-nota></p>
       </div>
       <button type="button" class="mj-btn mj-primario" data-accion="empezar">${u('Empezar', 'Start')}</button>
+      ${!carrera && !sala ? `<button type="button" class="mj-btn mj-sec mj-pasaporte" data-accion="recorridos" aria-haspopup="dialog">🧭 ${u('Recorridos de Granma', 'Granma’s trips')}</button>` : ''}
       <a class="mj-btn mj-sec mj-pasaporte" href="#/pasaporte">📘 ${u('Mi pasaporte de viaje', 'My travel passport')}</a>
       <p class="mj-nota">${u('Los carros, las motos, las lanchas, las personas y los lugares son dibujos hechos con código.', 'The cars, bikes, boats, people and places are drawings made with code.')}</p>
     </div>
@@ -398,6 +400,7 @@ export async function montar(main, { args = [] } = {}) {
       <p data-llegada-p></p>
       <div class="mj-acciones" ${carrera ? 'hidden' : ''}>
         <a class="mj-btn mj-primario" data-pasear href="#/manejar">${u('Pasear por la ciudad', 'Drive around town')}</a>
+        <button type="button" class="mj-btn mj-sec" data-accion="otra" data-rec-otra hidden>🔁 ${u('Otra vuelta', 'Drive it again')}</button>
         <button type="button" class="mj-btn mj-sec" data-accion="seguir">${u('Seguir a otro lugar', 'Go somewhere else')}</button>
         <a class="mj-btn mj-sec" href="#/pasaporte">📘 ${u('Mi pasaporte', 'My passport')}</a>
         <a class="mj-btn mj-sec" href="#/camino">${u('Volver al Camino', 'Back to the Road')}</a>
@@ -469,8 +472,8 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => inclinar.destruir());
   const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
   limpiezas.push(() => controles.destruir());
-  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. En todos, no maneja
-  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. En todos, no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -490,7 +493,7 @@ export async function montar(main, { args = [] } = {}) {
     if (caravana && jugando) caravana.cuadro();
     if (mandados && jugando) mandados.cuadro();
     if (jugando && !lugarAnotado) anotarLugar();
-    if (jugando && climaPendiente) decirClima();
+    if (jugando && climaPendiente) { decirClima(); if (recorridoUI) recorridoUI.presentar(); }
     if (paradasUI && jugando) paradasUI.cuadro();
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
@@ -581,6 +584,20 @@ export async function montar(main, { args = [] } = {}) {
     tAviso = setTimeout(() => { elAviso.hidden = true; }, e.tipo === 'reto' ? 5000 : 2600);
   }
   limpiezas.push(() => { clearTimeout(tAviso); clearTimeout(tLetrero); });
+  // Granma habla por turnos en el aviso: si ya hay uno (un sello, un letrero), espera a que se quite
+  const colaGranma = [];
+  let tHablar = 0;
+  function hablar(texto) { colaGranma.push(texto); if (!tHablar) turnoGranma(); }
+  function turnoGranma() {
+    tHablar = 0;
+    if (!colaGranma.length) return;
+    if (!elAviso.hidden) { tHablar = setTimeout(turnoGranma, 1200); return; }
+    const t = colaGranma.shift(), ms = Math.min(7000, 2600 + 30 * t.length);
+    elAviso.textContent = t; elAviso.dataset.tipo = 'bien'; elAviso.hidden = false;
+    clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, ms);
+    tHablar = setTimeout(turnoGranma, ms + 300);
+  }
+  limpiezas.push(() => { clearTimeout(tHablar); colaGranma.length = 0; });
 
   // ---------------------------------------------------------------- el pasaporte de viaje (SPEC-manejo-pasaporte): manejar en un lugar lo sella
   const lugarPasaporte = carrera || viaje ? null : mar ? 'mar' : lugarMundo || 'ciudad';
@@ -597,7 +614,7 @@ export async function montar(main, { args = [] } = {}) {
 
   // ---------------------------------------------------------------- hora del día y clima (SPEC-manejo-hora-clima): solo se guardan en el teléfono
   // La hora «Como afuera» lee el reloj del teléfono; el clima no se consulta en internet: lo elige la persona. Granma comenta al empezar.
-  let horaElegida = horaOk(pref.hora), climaElegido = climaOk(pref.clima), climaPendiente = false, tClima = 0;
+  let horaElegida = horaOk(pref.hora), climaElegido = climaOk(pref.clima), climaPendiente = false;
   function ponerTiempo() {
     const h = horaDe(horaElegida);
     escena.fijarTiempo({ hora: h, clima: climaElegido });
@@ -610,14 +627,8 @@ export async function montar(main, { args = [] } = {}) {
     climaPendiente = false;
     const f = fraseClima(horaDe(horaElegida), climaElegido);
     if (!f) return;
-    const mostrar = () => {
-      elAviso.textContent = `👵 ${u(f.es, f.en)}`; elAviso.dataset.tipo = 'bien'; elAviso.hidden = false;
-      clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, 4200);
-    };
-    clearTimeout(tClima);
-    if (elAviso.hidden) mostrar(); else tClima = setTimeout(mostrar, 3400); // si está el sello del pasaporte, Granma habla después
+    hablar(`👵 ${u(f.es, f.en)}`); // si está el sello del pasaporte, Granma habla después
   }
-  limpiezas.push(() => clearTimeout(tClima));
   ponerTiempo();
 
   // ---------------------------------------------------------------- llegada: se guarda el lugar (solo el avance del juego) y se ofrece seguir
@@ -630,6 +641,13 @@ export async function montar(main, { args = [] } = {}) {
       const pasear = $('[data-pasear]');
       pasear.setAttribute('href', ruta.pasear); pasear.textContent = u(tx.boton.es, tx.boton.en);
       const seguir = $('[data-accion="seguir"]'); if (seguir) seguir.hidden = true;
+      // el recorrido guiado (SPEC-manejo-recorrido): seguir al siguiente lugar, o qué parada faltó
+      const rec = recorridoUI && recorridoUI.enLlegada(), otra = $('[data-rec-otra]');
+      if (otra) otra.hidden = !(rec && !rec.listo);
+      if (rec) {
+        $('[data-llegada-p]').textContent += ` 🧭 ${rec.texto}`;
+        if (rec.listo) { pasear.setAttribute('href', rec.href); pasear.textContent = rec.boton; }
+      }
       $('[data-llegada]').hidden = false;
       pasear.focus({ preventScroll: true });
       return;
@@ -726,6 +744,7 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'sala-entrar') { prepararInclinar(); salaEntrar(); }
     else if (a === 'sala-otra') { if (sala && sala.cliente) sala.cliente.empezar(); }
     else if (a === 'empezar') empezar();
+    else if (a === 'recorridos') { if (recorridoUI) recorridoUI.abrirLista(); }
     else if (a === 'otra') { $('[data-llegada]').hidden = true; llego = false; escena.reiniciar(); jugando = true; $('[data-pedal="acel"]').focus({ preventScroll: true }); }
     else if (a === 'pistas') { $('[data-llegada]').hidden = true; llego = false; enEspera = true; escena.reiniciar(); ponerModo('carreras'); $('[data-inicio]').hidden = false; horizontal.activar(false); }
     else if (a === 'seguir') { $('[data-llegada]').hidden = true; ponerOrigen(viaje ? viaje.d.id : null); ponerModo('carretera'); $('[data-inicio]').hidden = false; horizontal.activar(false); }
@@ -914,11 +933,18 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null;
+  // recorridos guiados de Granma (SPEC-manejo-recorrido): fuera de las carreras y de las salas con amigos; el avance vive en el teléfono
+  const lugarRec = carrera || sala ? null : mar ? 'mar' : viaje || paseo ? null : lugarMundo || 'ciudad';
+  if (lugarRec) {
+    recorridoUI = montarRecorrido({ mj, lugar: lugarRec, hablar, jugando: () => jugando, alAbrir: (si) => { enRecorrido = !!si; if (si) controles.soltar(); } });
+    limpiezas.push(() => { if (recorridoUI) { recorridoUI.destruir(); recorridoUI = null; } enRecorrido = false; });
+  }
   // paradas para comer y turistear (SPEC-manejo-paradas): en los lugares que las tienen, nunca en una carrera ni en el mar
   if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {
     paradasUI = montarParadas({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
-      cede: (p) => !!(mandados && mandados.cede(p)), alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); } });
+      cede: (p) => !!(mandados && mandados.cede(p)), extra: (p) => (recorridoUI ? recorridoUI.extra(p) : null),
+      alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); else if (recorridoUI) recorridoUI.alCerrarParada(); } });
     limpiezas.push(() => { if (paradasUI) { paradasUI.destruir(); paradasUI = null; } enParada = false; });
     // mandados de Granma (SPEC-manejo-mandados): llevar un encargo a una parada del lugar
     mandados = montarMandados({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,

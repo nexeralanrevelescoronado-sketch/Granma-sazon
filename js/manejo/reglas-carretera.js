@@ -59,6 +59,7 @@ function pasaPor(sA, sB, S, dir) {
  *    'letrero' (0, con el texto del letrero) y 'llegada' (0, una sola vez).
  *  - puntos() → 0..100 (empieza en 100).
  *  - resumen() → { puntos, estrellas, infracciones, aciertos, llego, mensaje }.
+ *  - reiniciar() → la llegada vuelve a contar (otra vuelta); los puntos se quedan.
  *  - limiteEn(x, z) → km/h del tramo en ese punto.
  *  - avance(x, z) → { s, largo, kmFaltan } (kmFaltan: km reales que faltan, en proporción, entero ≥ 0).
  */
@@ -204,5 +205,8 @@ export function crearArbitroCarretera(carretera) {
     return { puntos, estrellas, infracciones, aciertos, llego, mensaje: mensajes[estrellas] };
   }
 
-  return { revisar, puntos: () => puntos, resumen, limiteEn, avance };
+  /** Otra vuelta («Otra vuelta» del recorrido guiado): la llegada vuelve a contar y se olvida dónde iba (los puntos se quedan). */
+  function reiniciar() { llego = false; pista = null; ult = null; memo = null; ultima = null; }
+
+  return { revisar, puntos: () => puntos, resumen, limiteEn, avance, reiniciar };
 }

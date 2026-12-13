@@ -942,3 +942,20 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
   dicen las metas reales («Maneja en los 7 lugares», «Bájate en los 5 lugares para mirar», «Cumple los 20 mandados»).
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
+
+## Manejar, parte S: recorridos guiados de Granma (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-recorrido.md`. Pedido del dueño: «Siguiente»; eligió el **recorrido guiado de Granma** («un viaje que une varios
+lugares seguidos (valle → zona → pueblo) con Granma contando cositas en cada parada»).
+
+- **«🧭 Recorridos de Granma»** en el panel de inicio de Manejar, con 3 recorridos de dos tramos: del valle al pueblo (zona arqueológica →
+  pueblo mágico), de la sierra a la plaza (montaña → pueblo) y del desierto al mar (desierto → malecón).
+- En cada parada del tramo, Granma cuenta una **cosita**, un recuerdo suyo, y deja una palabra en los dos idiomas. La barra de arriba palomea
+  las paradas y, con el tramo listo, lleva al siguiente lugar; ahí el recorrido sigue solo. La llegada de la carretera hace lo mismo o, si
+  faltó bajarse, ofrece «Otra vuelta» (el árbitro de la carretera ahora tiene `reiniciar()`).
+- Al terminar: despedida de Granma, las palabras del recorrido y +20 XP la primera vez. El pasaporte suma un sello por recorrido y la
+  insignia **«De paseo con Granma»** (7 insignias).
+- Granma habla por turnos en el aviso: el comentario del clima y la presentación del tramo esperan a que se quite el sello o el letrero.
+- Con la llegada o el panel de inicio abiertos, la barra, el mandado y la caravana de arriba se ocultan para no encimarse.
+- Avance **solo en el teléfono** (`S.manejo.recorridos`): no se manda nada nuevo a ningún servidor.
+

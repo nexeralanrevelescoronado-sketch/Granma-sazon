@@ -6,6 +6,7 @@
 import { MUNDOS } from './mundos.js';
 import { TIPOS } from './paradas.js';
 import { ENCARGOS } from './mandados.js';
+import { RECORRIDOS, palabrasDe } from './recorridos.js';
 
 /** Los lugares para pasear, más el mar. */
 export const LUGARES = [
@@ -66,11 +67,13 @@ export function resumen(m = {}) {
   const lugares = new Set(lista(p.lugares).filter((id) => LUGARES.some((l) => l.id === id)));
   for (const t of paradas) if (PARADA_EN[t]) lugares.add(PARADA_EN[t]);
   const viajes = [...new Set(lista(m.visitados))];
+  const terminados = lista(m.recorridos && m.recorridos.hechos);
   const sellos = [
     ...LUGARES.filter((l) => lugares.has(l.id)).map((l) => `lugar:${l.id}`),
     ...PARADAS.filter((t) => paradas.has(t.id)).map((t) => `parada:${t.id}`),
     ...ENCARGOS.filter((e) => hechos.includes(e.id)).map((e) => `mandado:${e.id}`),
     ...viajes.map((id) => `viaje:${id}`),
+    ...RECORRIDOS.filter((x) => terminados.includes(x.id)).map((x) => `recorrido:${x.id}`),
   ];
   const r = {
     lugares: LUGARES.map((l) => ({ ...l, ok: lugares.has(l.id) })),
@@ -78,6 +81,7 @@ export function resumen(m = {}) {
     mandados: ENCARGOS.map((e) => ({ id: e.id, icono: e.icono, cosa: e.cosa, para: e.para, ok: hechos.includes(e.id) })),
     platillos: PLATILLOS.map((id) => ({ id, ok: probados.includes(id) })),
     viajes,
+    recorridos: RECORRIDOS.map((x) => ({ id: x.id, icono: x.icono, nombre: x.nombre, ok: terminados.includes(x.id) })),
     sellos,
     total: sellos.length,
   };
@@ -98,6 +102,8 @@ export const INSIGNIAS_CAMINO = [
     meta: PARADAS.filter((t) => t.clase === 'vista').length, cuenta: (r) => r.paradas.filter((x) => x.ok && x.clase === 'vista').length },
   { id: 'mandados-al-dia', icono: '📦', nombre: { es: 'Mandados al día', en: 'Errands all done' },
     pide: { es: `Cumple los ${ENCARGOS.length} mandados de Granma.`, en: `Finish all ${ENCARGOS.length} of Granma’s errands.` }, meta: ENCARGOS.length, cuenta: (r) => r.mandados.filter((x) => x.ok).length },
+  { id: 'guia-de-granma', icono: '🧭', nombre: { es: 'De paseo con Granma', en: 'Out with Granma' },
+    pide: { es: `Termina los ${RECORRIDOS.length} recorridos de Granma.`, en: `Finish all ${RECORRIDOS.length} of Granma’s trips.` }, meta: RECORRIDOS.length, cuenta: (r) => r.recorridos.filter((x) => x.ok).length },
   { id: 'de-carretera', icono: '🛣️', nombre: { es: 'De carretera', en: 'Road tripper' },
     pide: { es: 'Llega a 5 lugares por carretera.', en: 'Reach 5 places by road.' }, meta: 5, cuenta: (r) => r.viajes.length },
 ];
@@ -113,7 +119,7 @@ export function sellosNuevos(m, r) {
 }
 
 /**
- * Las palabras que juntó: las de los mandados cumplidos y las de los miradores donde se bajó. Cada una `{ es, en }`, sin repetir.
+ * Las palabras que juntó: las de los mandados cumplidos, las de los miradores donde se bajó y las de los recorridos terminados. Cada una `{ es, en }`, sin repetir.
  * (Los nombres de los platillos los agrega la vista, porque vienen de las recetas.)
  */
 export function palabrasJuntadas(r) {
@@ -121,6 +127,7 @@ export function palabrasJuntadas(r) {
   const poner = (w) => { const k = `${w.es}|${w.en}`.toLowerCase(); if (!visto.has(k)) { visto.add(k); out.push({ es: w.es, en: w.en }); } };
   for (const x of r.mandados) if (x.ok) for (const w of ENCARGOS.find((e) => e.id === x.id).palabras) poner(w);
   for (const x of r.paradas) if (x.ok && TIPOS[x.id].palabras) for (const w of TIPOS[x.id].palabras) poner(w);
+  for (const x of r.recorridos || []) if (x.ok) for (const w of palabrasDe(RECORRIDOS.find((y) => y.id === x.id))) poner(w);
   return out;
 }
 

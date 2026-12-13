@@ -51,9 +51,10 @@ async function postal(url, lugar) {
 /**
  * @param {{ mj:HTMLElement, escena, paradas:Array, cliente?:()=>object|null, montado?:()=>boolean, cede?(p:object):boolean, alAbrir?(si:boolean):void }} op
  * `cede(p)`: la parada cede su botón «Bajarse» (p. ej. mientras falta entregar ahí un mandado de Granma).
+ * `extra(p)`: algo más que Granma cuenta en esta parada (la cosita del recorrido guiado): `{ texto, palabra:{es,en} } | null`.
  * @returns {{ cuadro():void, abierta():boolean, destruir():void }}
  */
-export function montarParadas({ mj, escena, paradas, cliente = () => null, montado = () => false, cede = () => false, alAbrir = () => {} }) {
+export function montarParadas({ mj, escena, paradas, cliente = () => null, montado = () => false, cede = () => false, extra = () => null, alAbrir = () => {} }) {
   const caja = document.createElement('div');
   caja.className = 'mj-paradas';
   caja.innerHTML = `
@@ -67,6 +68,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       </header>
       <p class="mj-pa-granma" data-pa-granma></p>
       <p class="mj-pa-sello" data-pa-sello role="status" hidden>📘 ${u('¡Sello nuevo en tu pasaporte!', 'New stamp in your passport!')}</p>
+      <div class="mj-pa-cosita" data-pa-cosita hidden></div>
       <div data-pa-cuerpo></div>
       <p class="mj-pa-mesa" data-pa-mesa hidden></p>
       <div class="mj-pa-foto" data-pa-foto>
@@ -123,6 +125,10 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     const nuevo = anotar(S.manejo || (S.manejo = {}), 'parada', p.tipo);
     if (nuevo) guardar();
     $('[data-pa-sello]').hidden = !nuevo;
+    // el recorrido guiado (SPEC-manejo-recorrido): si esta parada es del tramo que va, Granma cuenta su cosita y deja una palabra
+    const x = extra(p), elCos = $('[data-pa-cosita]');
+    elCos.hidden = !x;
+    elCos.innerHTML = x ? `<p>${esc(x.texto)}</p>${x.palabra ? `<p class="mj-pa-cos-pal"><b lang="${u('en', 'es')}">${esc(Lt(x.palabra))}</b> · <span lang="${u('es', 'en')}">${esc(Ln(x.palabra))}</span></p>` : ''}` : '';
     elCuerpo.innerHTML = t.clase === 'comida' ? `<p class="mj-tenue">${u('Cargando el menú…', 'Loading the menu…')}</p>` : cuerpoVista(t);
     fondo.hidden = false; hoja.hidden = false; mj.dataset.parada = '1';
     alAbrir(true);

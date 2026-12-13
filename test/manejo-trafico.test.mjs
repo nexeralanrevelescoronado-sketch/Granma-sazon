@@ -208,6 +208,18 @@ test('árbitro: llegada — una sola vez, con «¡Llegaste a {destino}!» biling
   assert.equal(crearArbitroCarretera(via).resumen().llego, false);
 });
 
+test('árbitro: otra vuelta — al reiniciar, la llegada vuelve a contar y los puntos se quedan', () => {
+  const arb = crearArbitroCarretera(via);
+  const vuelta = () => { const ev = []; for (let s = 2200; s <= LARGO; s += 4) ev.push(...arb.revisar(null, en(s, 1.8, KMH(30)), s / 10, 0.1)); return ev.filter((e) => e.tipo === 'llegada').length; };
+  assert.equal(vuelta(), 1);
+  assert.equal(vuelta(), 0, 'sin reiniciar no se repite');
+  const p = arb.puntos();
+  arb.reiniciar();
+  assert.equal(arb.resumen().llego, false);
+  assert.equal(arb.puntos(), p);
+  assert.equal(vuelta(), 1, 'después de «Otra vuelta» se puede volver a llegar');
+});
+
 test('árbitro: sin doble castigo — un cruce de la caseta rápido es un solo evento y la velocidad solo avisa después de 2 s', () => {
   const arb = crearArbitroCarretera(via);
   const ev = arb.revisar(en(835, 1.8, KMH(60)), en(845, 1.8, KMH(60)), 1, 0.1);

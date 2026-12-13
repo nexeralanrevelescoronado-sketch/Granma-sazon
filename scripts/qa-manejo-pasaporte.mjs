@@ -41,7 +41,7 @@ for (const ancho of [390, 1280]) {
   ok(/^0\b/.test(await texto('.pp-total')), `sin sellos (${await texto('.pp-total')})`);
   ok(RE_TRATO.test(await texto('.pp-portada .pp-granma')), `Granma le dice «${movil ? 'mija' : 'mijo'}»`);
   ok(await pg.locator('.pp-sello[data-ok="1"]').count() === 0, 'ningún sello puesto');
-  ok(await pg.locator('.pp-sello').count() === 7 + 10 + 20, 'lugares, paradas y mandados con su casilla');
+  ok(await pg.locator('.pp-sello').count() === 7 + 10 + 20 + 3, 'lugares, paradas, mandados y recorridos con su casilla');
   ok(!(await visible('[data-pp="repasar"]')), 'sin palabras no hay repaso');
   ok((await desborde()) <= 0, 'sin desborde horizontal');
   const ch0 = await chicos(); ok(ch0.length === 0, `todo lo que se toca mide 44 px o más ${JSON.stringify(ch0)}`);

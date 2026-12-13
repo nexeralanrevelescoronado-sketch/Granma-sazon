@@ -1,5 +1,5 @@
 // Vista «Mi pasaporte de viaje» (#/pasaporte, SPEC-manejo-pasaporte): la libreta de sellos de lo que se hizo al manejar (lugares,
-// paradas, mandados, platillos y viajes por carretera), las insignias del camino y un repaso de las palabras juntadas. Todo sale del
+// paradas, mandados, platillos, recorridos y viajes por carretera), las insignias del camino y un repaso de las palabras juntadas. Todo sale del
 // avance guardado en el teléfono: no se manda nada.
 import { estado, guardar, u, tgt, Lt, Ln } from '../state.js';
 import { esc } from '../util.js';
@@ -71,6 +71,8 @@ export async function montar(main) {
       ? `<li data-ok="1"><a href="#/receta/${encodeURIComponent(p.id)}">✓ ${esc(nomPlatillo(p.id))}</a></li>`
       : `<li data-ok="0"><span>${esc(nomPlatillo(p.id))}</span></li>`).join('')}</ul>
 
+    <h2 class="mt2">🧭 ${u('Recorridos de Granma', 'Granma’s trips')} <small class="pp-cuenta">${cuenta(r.recorridos)}</small></h2>
+    <ul class="pp-sellos pp-chicos">${r.recorridos.map((x) => sello(x, `recorrido:${x.id}`, nuevos, u('Por recorrer', 'To travel'))).join('')}</ul>
     <h2 class="mt2">🛣️ ${u('Viajes por carretera', 'Road trips')} <small class="pp-cuenta">${r.viajes.length}</small></h2>
     ${r.viajes.length
       ? `<ul class="pp-platillos">${r.viajes.map((id) => `<li data-ok="1"><span>📍 ${esc(lugar(id) ? N(lugar(id).nombre) : id)}</span></li>`).join('')}</ul>`

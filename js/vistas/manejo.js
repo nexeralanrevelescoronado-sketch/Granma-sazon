@@ -959,7 +959,7 @@ export async function montar(main, { args = [] } = {}) {
   if (!carrera && !mar && Array.isArray(mundo.datos.paradas) && mundo.datos.paradas.length) {
     paradasUI = montarParadas({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,
       cede: (p) => !!(mandados && mandados.cede(p)), extra: (p) => (recorridoUI ? recorridoUI.extra(p) : null),
-      alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); else if (recorridoUI) recorridoUI.alCerrarParada(); } });
+      alAbrir: (si) => { enParada = !!si; if (si) controles.soltar(); else if (recorridoUI) recorridoUI.alCerrarParada(); }, girada: () => horizontal.girada() });
     limpiezas.push(() => { if (paradasUI) { paradasUI.destruir(); paradasUI = null; } enParada = false; });
     // mandados de Granma (SPEC-manejo-mandados): llevar un encargo a una parada del lugar
     mandados = montarMandados({ mj, escena, paradas: mundo.datos.paradas, cliente: () => (vivo && vivo.cliente) || (sala && sala.cliente) || null, montado: () => montado,

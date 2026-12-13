@@ -54,9 +54,9 @@ test('lo que dice Granma: con «mijo», cuánto pagaste y cuánto queda, o cuán
 
 test('la vista: la Dulcería muestra los dulces con la alcancía; los mandados dicen dónde gastar el domingo', () => {
   const vista = readFileSync(new URL('../js/vistas/manejo-paradas.js', import.meta.url), 'utf8');
-  assert.match(vista, /p\.tipo === 'dulceria' \? `<div data-pa-dulces>/); assert.match(vista, /data-pa-comprar/); assert.match(vista, /if \(r\.ok\) guardar\(\)/);
+  assert.match(vista, /p\.tipo === 'dulceria' \? `<div data-pa-maq>\$\{seccionMaquinitas\(\)\}<\/div><div data-pa-dulces>/); assert.match(vista, /data-pa-comprar/); assert.match(vista, /if \(r\.ok\) guardar\(\)/);
   assert.match(vista, /aria-disabled="true"/, 'si no alcanza, el botón lo dice y Granma explica cuánto falta');
-  assert.match(readFileSync(new URL('../js/vistas/manejo-mandados.js', import.meta.url), 'utf8'), /comprar dulces en la Dulcería/);
+  assert.match(readFileSync(new URL('../js/vistas/manejo-mandados.js', import.meta.url), 'utf8'), /comprar dulces y jugar maquinitas en la Dulcería/);
   const css = readFileSync(new URL('../css/manejo.css', import.meta.url), 'utf8');
   assert.match(css, /\.mj-pa-dulces \.mj-btn\{[^}]*min-height:44px/, 'botones de comprar de 44 px');
 });

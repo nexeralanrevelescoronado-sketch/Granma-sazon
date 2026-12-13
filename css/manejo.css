@@ -493,3 +493,83 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-tiempo-op .mj-opcion{flex-direction:row;justify-content:center;gap:6px;min-height:48px}}
 .mj-tiempo-op .mj-opcion span{font-size:1.3rem}
 .mj-clima-frase{margin:2px 0 0!important}
+
+/* ---- Las maquinitas de la Dulcería (SPEC-manejo-maquinitas): la lista en la hoja y la pantalla del juego ---- */
+.mj-pa-maq{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.mj-pa-maq li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--mj-borde);border-left:6px solid var(--maq,#d6407f)}
+.mj-pa-maq .mj-btn{flex:none;min-height:44px;padding:0 14px;font-size:.9rem;box-shadow:none}
+@media (max-width:420px){.mj-pa-maq li{flex-wrap:wrap}.mj-pa-maq .mj-btn{width:100%}}
+
+.mj-maq{--maq:#d6407f;position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:8px;background:rgba(20,14,30,.74);
+  container-type:size;font:600 .95rem/1.35 var(--sans,system-ui,sans-serif);color:#FFF8EB;pointer-events:auto}
+.mj-maq[hidden]{display:none}
+/* el gabinete: madera oscura con el color del juego en la orilla, como las maquinitas de las tienditas */
+.mj-maq-gabinete{width:min(100%,64rem);height:100%;max-height:46rem;display:grid;gap:8px;padding:10px;border-radius:22px;background:#2a1830;
+  border:4px solid var(--maq);box-shadow:inset 0 0 0 3px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.45);
+  grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;grid-template-areas:"t" "h" "p" "s" "m"}
+.mj-maq-lado{display:contents}
+@container (min-aspect-ratio:5/4){
+  .mj-maq-gabinete{grid-template-columns:minmax(0,1fr) minmax(12rem,17rem);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"s t" "s h" "s p" "s m"}
+}
+.mj-maq-marquesina{grid-area:t;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border-radius:12px;
+  background:#1a0f14;border-bottom:4px solid var(--maq)}
+.mj-maq-marquesina h2{margin:0;font:900 1.05rem/1.15 var(--sans,system-ui,sans-serif);color:#fff;text-shadow:0 0 10px rgba(255,255,255,.35)}
+.mj-maq-hud{grid-area:h;display:flex;flex-wrap:wrap;gap:6px;font-variant-numeric:tabular-nums}
+.mj-maq-hud>span{padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.35)}
+.mj-maq-hud b{color:#FFE27A}
+.mj-maq-racha{color:#FFE27A;font-weight:800}
+.mj-maq-pide{grid-area:p;margin:0;align-self:start;min-height:44px;padding:8px 12px;border-radius:12px;background:#FFF8EB;color:#2b1a0f;font-weight:700}
+.mj-maq-pide:empty{visibility:hidden}
+.mj-maq-pide b{font-size:1.25rem;font-weight:900}
+.mj-maq-pide-et{display:block;font-size:.8rem;color:#6a4b33}
+.mj-maq-pide-ico{font-size:1.4rem}
+.mj-maq-mandos{grid-area:m;display:flex;gap:8px}
+.mj-maq-mandos[hidden],.mj-maq-flecha[hidden]{display:none}
+.mj-maq-flecha{flex:1;min-height:56px;font-size:1.4rem;touch-action:none}
+.mj-maq-pausa-ico{display:inline-block;width:14px;height:16px;border-left:5px solid currentColor;border-right:5px solid currentColor}
+.mj-maq-pantalla{grid-area:s;position:relative;min-height:0;overflow:hidden;border-radius:14px;background:#1d1b4a;border:4px solid #0d0a12;
+  box-shadow:inset 0 0 24px rgba(0,0,0,.55),0 0 0 2px var(--maq)}
+.mj-maq-lienzo{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
+.mj-maq-lienzo[hidden]{display:none}
+.mj-maq-aviso{position:absolute;left:50%;top:8px;transform:translateX(-50%);max-width:calc(100% - 16px);margin:0;padding:6px 12px;border-radius:999px;
+  background:rgba(13,10,18,.88);border:2px solid #FFE27A;color:#FFF8EB;font-weight:800;text-align:center;pointer-events:none;z-index:2}
+.mj-maq-aviso:empty{display:none}
+.mj-maq-aviso[data-tono="bien"]{border-color:#7BD88F}
+.mj-maq-aviso[data-tono="mal"]{border-color:#FF9F5A}
+.mj-maq-portada{position:absolute;inset:0;z-index:3;display:grid;place-items:center;overflow:auto;padding:12px;background:rgba(20,14,40,.9)}
+.mj-maq-portada[hidden],.mj-maq-portada:empty{display:none}
+.mj-maq-carta{display:grid;gap:8px;justify-items:center;max-width:28rem;text-align:center}
+.mj-maq-carta p{margin:0}
+.mj-maq-granma{font-weight:700}
+.mj-maq-como,.mj-maq-alc{color:#F6E7CF}
+.mj-maq-sin{padding:8px 12px;border-radius:12px;background:#FFF8EB;color:#2b1a0f}
+.mj-maq-total{display:grid}
+.mj-maq-total span{font-size:.85rem;color:#F6E7CF}
+.mj-maq-total b{font:900 2.4rem/1 var(--sans,system-ui,sans-serif);color:#FFE27A;font-variant-numeric:tabular-nums}
+.mj-maq-sub{font-weight:800}
+.mj-maq-palabras{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mj-maq-palabras li{padding:4px 10px;border-radius:999px;background:#FFF8EB;color:#2b1a0f}
+.mj-maq-carta .mj-av-botones{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+/* los chapulines: un campo con nueve hoyos; cada hoyo es un botón */
+.mj-maq-hoyos{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;padding:10px;
+  background:radial-gradient(circle at 30% 20%,#5aa35f,#3f8a4a 70%)}
+.mj-maq-hoyos[hidden]{display:none}
+.mj-maq-hoyo{position:relative;min-width:44px;min-height:44px;overflow:hidden;border:0;border-radius:14px;background:transparent;padding:0;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mj-maq-hoyo:focus-visible{outline:3px solid #FFE27A;outline-offset:-3px}
+.mj-maq-tierra{position:absolute;left:10%;right:10%;bottom:6%;height:28%;border-radius:50%;background:#3b2414;box-shadow:inset 0 6px 0 #22140b}
+.mj-maq-chap{position:absolute;left:0;right:0;bottom:16%;z-index:1;display:grid;justify-items:center;gap:2px;transform:translateY(120%);opacity:0;pointer-events:none}
+.mj-maq-hoyo[data-sale] .mj-maq-chap{transform:none;opacity:1}
+.mj-maq-bicho{font-size:clamp(1.6rem,10cqmin,4rem);line-height:1}
+.mj-maq-letrero{max-width:96%;padding:2px 8px;border-radius:8px;background:#FFF8EB;color:#2b1a0f;font:900 clamp(.78rem,4.2cqmin,1.35rem)/1.2 var(--sans,system-ui,sans-serif);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mj-maq-hoyo[data-golpe="bien"] .mj-maq-letrero{background:#C9F2D2}
+.mj-maq-hoyo[data-golpe="mal"] .mj-maq-letrero{background:#FFD9BF}
+@media (prefers-reduced-motion:no-preference){
+  .mj-maq-chap{transition:transform 140ms var(--mj-ease),opacity 140ms var(--mj-ease)}
+  .mj-maq-hoyo[data-golpe] .mj-maq-chap{transform:scale(.92)}
+  .mj-maq-aviso-entra{animation:mj-maq-aviso 140ms var(--mj-ease) both}
+  .mj-maq-gabinete{animation:mj-maq-entra 200ms var(--mj-ease) both}
+}
+@keyframes mj-maq-aviso{from{opacity:0;transform:translate(-50%,-4px)}}
+@keyframes mj-maq-entra{from{opacity:0;transform:scale(.97)}}

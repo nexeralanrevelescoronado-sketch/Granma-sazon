@@ -8,8 +8,10 @@ const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin archivos de audio', () => {
   assert.equal(hz('A4'), 440); assert.equal(hz('A3'), 220);
   for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.ok(TONADAS.some((t) => t.baile === b && t.propia), `falta música propia para ${b}`);
-  const antiguas = TONADAS.filter((t) => t.de); assert.deepEqual(antiguas.map((t) => t.id), ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio']);
-  assert.ok(antiguas.every((t) => !t.propia && !t.baile && /murió en (18|19)\d\d/.test(t.de.es) && /died in (18|19)\d\d/.test(t.de.en) && +/murió en (\d{4})/.exec(t.de.es)[1] < 1926), 'solo autores muertos antes de 1926, con su año a la vista');
+  const antiguas = TONADAS.filter((t) => t.de); assert.deepEqual(antiguas.map((t) => t.id), ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba']);
+  const conAutor = antiguas.filter((t) => !t.tradicional), tradicionales = antiguas.filter((t) => t.tradicional);
+  assert.ok(conAutor.every((t) => !t.propia && !t.baile && /murió en (18|19)\d\d/.test(t.de.es) && /died in (18|19)\d\d/.test(t.de.en) && +/murió en (\d{4})/.exec(t.de.es)[1] < 1926), 'solo autores muertos antes de 1926, con su año a la vista');
+  assert.ok(tradicionales.length && tradicionales.every((t) => !t.propia && !t.baile && /tradicional/.test(t.de.es) && /sin autor conocido/.test(t.de.es) && /no known author/.test(t.de.en) && /arreglo es de Granma Sazón/.test(t.de.es) && /^Dominio público: .*sin autor conocido/.test(t.estatus.es)), 'la música tradicional dice que no tiene autor conocido y que el arreglo es propio');
   for (const t of TONADAS) {
     const { sonidos, vuelta, compases } = armar(t);
     assert.ok(compases === 8 || compases === 16, t.id); assert.ok(vuelta > 4 && vuelta < 30, `${t.id}: vuelta de ${vuelta} s`);
@@ -21,7 +23,9 @@ test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin arc
   assert.throws(() => armar({ ...TONADAS[0], bajo: 'G2:3' }), /mide/);
   const fuente = leer('js/musica.js');
   assert.ok(!/\.mp3|\.ogg|\.wav|\.m4a|new Audio\(|<audio/.test(fuente), 'la música no usa grabaciones');
-  assert.ok(!/cielito lindo|mexico lindo|guadalajara|son de la negra|sinaloense|la bamba/i.test(fuente + leer('js/vistas/fiesta.js')), 'nada de canciones con derechos');
+  assert.ok(!/cielito lindo|mexico lindo|guadalajara|son de la negra|sinaloense|adelita|valens/i.test(fuente + leer('js/vistas/fiesta.js')), 'nada de canciones con derechos');
+  // La Bamba sí entra, pero solo como son jarocho tradicional (melodía cantada, arreglo propio): no el arreglo de 1958, que tiene derechos.
+  const bamba = TONADAS.find((t) => t.id === 'bamba'); assert.ok(bamba.tradicional && /no el de la versión de 1958/.test(bamba.estatus.es), 'La Bamba: solo la tradicional, sin el arreglo de 1958');
 });
 
 test('banda: guitarra, trompeta, violín y bandolón, cada uno con su postura y sus notas', () => {
@@ -194,7 +198,7 @@ test('canción del patio: propia, bien medida, llega con el patio y solo se ofre
   const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `pico de ${p.toFixed(2)}`);
   for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.equal(TONADAS.filter((x) => x.baile === b).length, 1, `la música de ${b} sigue siendo una sola`);
   const c = CREDITOS.find((x) => x.id === 'patio-granma'); assert.ok(/original/i.test(c.origen.es) && /no paga regalías/.test(c.estatus.es), 'su crédito dice que es propia');
-  const { tonadasAparte, musicaValida } = await import('../js/musica.js'), antiguas = ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio'];
+  const { tonadasAparte, musicaValida } = await import('../js/musica.js'), antiguas = ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba'];
   assert.deepEqual(tonadasAparte(['salon']).map((x) => x.id), antiguas, 'sin el patio no se ofrece su canción'); assert.deepEqual(tonadasAparte(['salon', 'plaza', 'feria']).map((x) => x.id), antiguas);
   assert.deepEqual(tonadasAparte(['salon', 'patio']).map((x) => x.id), ['patio-granma', ...antiguas], 'con el patio ganado, sí');
   for (const raro of [undefined, null, 'patio', 7, {}]) assert.deepEqual(tonadasAparte(raro).map((x) => x.id), antiguas, 'una lista dañada no la regala ni rompe');

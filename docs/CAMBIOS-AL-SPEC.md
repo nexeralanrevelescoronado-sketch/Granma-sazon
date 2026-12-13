@@ -943,6 +943,17 @@ Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguient
 - En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
   privacidad no cambia.
 
+## Radio de Granma: canciones tradicionales para manejar (dic 2026)
+
+Pedido del dueño: «busca más canciones de dominio público mexicanas, pero que estén chidas para conducir, y agrégalas».
+
+- Entran **La Cucaracha** (estrofa y coro, con trompeta) y **La Bamba** (la melodía cantada, con arpa jarocha), en la Radio de Granma y en la Fiesta.
+  Son música tradicional sin autor conocido: solo la melodía, con bajo y acordes propios y sin letras. Cada una coincide con dos o tres transcripciones
+  públicas. La Bamba entró con el «sí» expreso del dueño (raíz afromexicana) y sin el arreglo de 1958.
+- No entraron la Marcha de Zacatecas (no hay transcripción pública que cotejar), La Raspa (tampoco) ni La Adelita (autoría discutida; el dueño decidió
+  dejarla fuera). Detalle en `docs/DERECHOS-Y-LICENCIAS.md`.
+- Las tonadas tradicionales llevan `tradicional: true` y su crédito dice «sin autor conocido»; la prueba de la Fiesta lo exige.
+
 ## Manejar, parte T: la Radio de Granma (dic 2026)
 
 Spec: `docs/specs/SPEC-manejo-radio.md`. Pedido del dueño: «Si dale siguiente paso»; se tomó la siguiente opción de la lista, la **Radio de Granma**.

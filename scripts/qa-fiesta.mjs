@@ -116,7 +116,9 @@ for (const [ancho, alto, nombre] of [[390, 844, 'movil'], [1280, 800, 'escritori
   ok(await corriendo(pg, '.fiesta-escena') === 0 && await pg.evaluate(() => [...document.querySelectorAll('.prenda,.copa,.humo')].every((x) => getComputedStyle(x).transform === 'none') && [...document.querySelectorAll('.humo')].every((x) => +getComputedStyle(x).opacity >= 0.4)), 'con «reducir movimiento» en el patio nada se mueve y todo se ve (la ropa derecha y el humo a la vista)'); await ctx.close(); }
 console.log('— Melodías antiguas');
 { const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }), pg = await abrir(ctx); await pg.goto(B + '#/fiesta'); await pg.waitForSelector('.fiesta-yo svg');
-  ok(await pg.locator('[data-musica]').count() === 4 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y tres melodías antiguas para escoger');
+  ok(await pg.locator('[data-musica]').count() === 6 && await pg.locator('[data-musica=""][aria-pressed="true"]').count() === 1, 'hay música de Granma y cinco melodías antiguas o tradicionales para escoger');
+  for (const id of ['cucaracha', 'bamba']) { await pg.click(`[data-musica="${id}"]`); await pg.waitForTimeout(200); ok(/sin autor conocido|no known author/.test(await pg.locator('[data-credito]').textContent()), `${id}: su crédito dice que no tiene autor conocido`); }
+  await pg.click('[data-musica=""]'); await pg.waitForTimeout(200);
   await pg.click('[data-musica="olas-rosas"]'); await pg.click('[data-tocar]'); await pg.waitForTimeout(500);
   ok(await sonando(pg) && /Sobre las Olas|Over the Waves/.test(await pg.locator('.fiesta-rotulo').textContent()) && /Rosas/.test(await pg.locator('[data-credito]').textContent()) && /dominio público/.test(await pg.locator('[data-credito]').textContent()), 'suena Sobre las Olas con su crédito y dice que es de dominio público');
   await pg.click('[data-musica="golondrina-serradell"]'); await pg.waitForTimeout(300); ok(/Serradell/.test(await pg.locator('[data-credito]').textContent()) && await sonando(pg), 'cambia a La Golondrina sin parar el baile');

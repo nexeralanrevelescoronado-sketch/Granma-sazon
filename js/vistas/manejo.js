@@ -589,12 +589,17 @@ export async function montar(main, { args = [] } = {}) {
   // Granma habla por turnos en el aviso: si ya hay uno (un sello, un letrero), espera a que se quite
   const colaGranma = [];
   let tHablar = 0;
-  function hablar(texto) { colaGranma.push(texto); if (!tHablar) turnoGranma(); }
+  /** Granma habla por turnos. `clave`: lo nuevo con la misma clave reemplaza lo que todavía no se alcanzó a decir (y la que empieza con «clave-»). La radio:
+   *  con ⏭ seguido no se amontonan presentaciones de canciones que ya no suenan. */
+  function hablar(texto, clave = '') {
+    if (clave) for (let i = colaGranma.length - 1; i >= 0; i--) if (colaGranma[i].clave === clave || colaGranma[i].clave.startsWith(`${clave}-`)) colaGranma.splice(i, 1);
+    colaGranma.push({ texto, clave }); if (!tHablar) turnoGranma();
+  }
   function turnoGranma() {
     tHablar = 0;
     if (!colaGranma.length) return;
     if (!elAviso.hidden) { tHablar = setTimeout(turnoGranma, 1200); return; }
-    const t = colaGranma.shift(), ms = Math.min(7000, 2600 + 30 * t.length);
+    const t = colaGranma.shift().texto, ms = Math.min(7000, 2600 + 30 * t.length);
     elAviso.textContent = t; elAviso.dataset.tipo = 'bien'; elAviso.hidden = false;
     clearTimeout(tAviso); tAviso = setTimeout(() => { elAviso.hidden = true; }, ms);
     tHablar = setTimeout(turnoGranma, ms + 300);

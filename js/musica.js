@@ -6,7 +6,7 @@
 import { desbloquear, canalMusica, soltar, fundido, ctxDe } from './audio.js';
 
 /** Las tonadas. `baile` dice con qué baile va (las de dominio público no llevan: se escogen aparte); `lugar` dice con qué lugar de la fiesta se gana (también se escoge aparte); `voz` es el timbre de la melodía.
- *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
+ *  Las de `de` son melodías antiguas de dominio público (autor muerto antes de 1926, regla de México, o música tradicional sin autor conocido: `tradicional`): sus notas salen de transcripciones públicas comprobadas contra otra fuente (ver docs/DERECHOS-Y-LICENCIAS.md). */
 export const TONADAS = [
   { id: 'jarabe-granma', compas: '6/8', unidadNota: '1/8', baile: 'jarabe', es: 'Jarabe de la cocina', en: 'Kitchen jarabe', propia: true, pulso: 0.48, u: 3, voz: 'trompeta',
     melodia: 'D5:2 B4:1 D5:2 G5:1 | B5:2 A5:1 G5:3 | A5:2 F#5:1 A5:2 C6:1 | B5:2 A5:1 G5:3 | E5:2 G5:1 C6:2 B5:1 | D5:2 G5:1 B5:3 | A5:1 B5:1 C6:1 A5:1 F#5:1 D5:1 | G5:3 —:3',
@@ -50,6 +50,20 @@ export const TONADAS = [
       { id: 'A2', compas: '6/8', unidad: '1/8', melodia: 'C5:1 A4:1 G#4:1 A4:1 F4:1 E4:1 | F4:1 C4:1 —:2 A3:1 A#3:1 | C4:1 D4:1 E4:1 F4:1 G4:1 A4:1 | A#4:1 G4:2 —:1 A#4:1 A4:1 | A#4:1 G4:1 F#4:1 G4:1 E4:1 D#4:1 | E4:1 C4:2 —:1 C5:1 C5:1 | C5:1 D5:1 C5:1 A#4:1 A4:1 G4:1 | F4:3 —:1 C5:1 B4:1',
         bajo: 'F2:3 C3:3 | F2:3 C3:3 | F2:3 C3:3 | G2:3 D3:3 | C3:3 G2:3 | C3:3 G2:3 | C3:3 G2:3 | F2:3 C3:3', acordes: 'F F F Gm C7 C7 C7 F', golpes: [1, 2, 4, 5] },
     ] },
+  // Música tradicional sin autor conocido (`tradicional: true`): no hay año de muerte que revisar, pero sí dos transcripciones públicas que coinciden.
+  // Solo la melodía; el bajo y los acordes son arreglo propio y las letras no se usan. Ver docs/DERECHOS-Y-LICENCIAS.md («Canciones para manejar»).
+  { id: 'cucaracha', compas: '4/4', unidadNota: '1/8', es: 'La Cucaracha', en: 'La Cucaracha', propia: false, tradicional: true, pulso: 0.42, u: 2, voz: 'trompeta',
+    de: { es: 'Canción tradicional mexicana de origen español, sin autor conocido; se hizo popular en México hacia 1910. El arreglo es de Granma Sazón.', en: 'Traditional Mexican song of Spanish origin, with no known author; it became popular in Mexico around 1910. The arrangement is by Granma Sazón.' },
+    estatus: { es: 'Dominio público: música tradicional sin autor conocido. Solo se usa la melodía (estrofa y coro), con arreglo propio; la letra no se usa.', en: 'Public domain: traditional music with no known author. Only the melody is used (verse and chorus), in our own arrangement; the lyrics are not used.' },
+    melodia: '—:1 A4:2 A4:1 D5:1 D5:1 F#5:1 F#5:1 | A5:3 F#5:3 —:2 | —:1 A5:1 A5:1 B5:1 A5:1 G5:1 F#5:1 A5:1 | G5:3 E5:3 —:2 | —:1 A4:2 A4:1 C#5:1 C#5:1 E5:1 E5:1 | G5:3 E5:3 —:2 | —:1 A5:2 B5:1 A5:1 G5:1 F#5:1 E5:1 | D5:4 —:1 A4:1 A4:1 A4:1 | D5:3 F#5:2 A4:1 A4:1 A4:1 | D5:3 F#5:5 | —:1 D5:2 D5:1 C#5:1 C#5:1 B4:1 B4:1 | A4:4 —:1 A4:1 A4:1 A4:1 | C#5:3 E5:2 A4:1 A4:1 A4:1 | C#5:3 E5:5 | —:1 A5:2 B5:1 A5:1 G5:1 F#5:1 E5:1 | D5:4 —:4',
+    bajo: 'D3:4 A2:4 | D3:4 A2:4 | D3:4 A2:4 | A2:4 E3:4 | A2:4 E3:4 | A2:4 E3:4 | A2:4 E3:4 | D3:4 A2:4 | D3:4 A2:4 | D3:4 A2:4 | D3:4 A2:4 | A2:4 E3:4 | A2:4 E3:4 | A2:4 E3:4 | A2:4 E3:4 | D3:4 A2:4',
+    acordes: 'D D D A7 A7 A7 A7 D D D D A7 A7 A7 A7 D', golpes: [2, 6] },
+  { id: 'bamba', compas: '2/4', unidadNota: '1/8', es: 'La Bamba', en: 'La Bamba', propia: false, tradicional: true, pulso: 0.4, u: 2, voz: 'arpa',
+    de: { es: 'Son jarocho tradicional de Veracruz, sin autor conocido; la grabación más antigua que se conoce es de 1938. El arreglo es de Granma Sazón.', en: 'Traditional son jarocho from Veracruz, with no known author; the oldest known recording is from 1938. The arrangement is by Granma Sazón.' },
+    estatus: { es: 'Dominio público: son jarocho tradicional sin autor conocido. Solo se usa la melodía cantada, con arreglo propio (no el de la versión de 1958). Es de raíz afromexicana: el dueño aprobó usarla (dic 2026).', en: 'Public domain: traditional son jarocho with no known author. Only the sung melody is used, in our own arrangement (not the 1958 version). It has Afro-Mexican roots: the owner approved its use (Dec 2026).' },
+    melodia: '—:1 F5:1 F5:1 F5:1 | F5:1 F5:1 F5:1 E5:1 | E5:1 C5:2 C5:1 | C5:1 C5:2 D5:1 | D5:1 B4:2 D5:1 | F5:1 E5:1 D5:1 E5:1 | E5:1 C5:3 | —:4 | —:2 F5:1 F5:1 | F5:2 F5:1 F5:1 | E5:1 C5:2 C5:1 | C5:2 C5:1 D5:1 | D5:2 B4:1 B4:1 | D5:2 F5:1 E5:1 | E5:1 C5:3 | —:4',
+    bajo: 'C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2',
+    acordes: 'C F G7 G7 C F G7 G7 C F G7 G7 C F G7 G7', golpes: [1, 3] },
 ];
 
 /** La música que se escoge aparte de la del baile: las melodías antiguas (siempre) y la canción de cada lugar que ya se ganó. `ganados` es la lista de lugares ganados. */
@@ -60,7 +74,7 @@ export const musicaValida = (id, ganados) => (tonadasAparte(ganados).some((t) =>
 const SEMI = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
 /** «A4» → 440 Hz. */
 export const hz = (n) => { const m = /^([A-G]#?)(\d)$/.exec(n); if (!m) throw new Error(`nota rara: ${n}`); return +(440 * 2 ** ((SEMI[m[1]] - 9) / 12 + (+m[2] - 4))).toFixed(2); };
-const ACORDES = { Gm: ['G3', 'A#3', 'D4'], Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'] };
+const ACORDES = { Gm: ['G3', 'A#3', 'D4'], Am: ['A3', 'C4', 'E4'], G: ['G3', 'B3', 'D4'], D7: ['F#3', 'A3', 'C4'], C: ['G3', 'C4', 'E4'], G7: ['G3', 'B3', 'F4'], F: ['A3', 'C4', 'F4'], C7: ['G3', 'A#3', 'E4'], Bb: ['A#3', 'D4', 'F4'], D: ['F#3', 'A3', 'D4'], A7: ['G3', 'C#4', 'E4'] };
 /** Las notas de un acorde por nombre («C» → G3, C4, E4), o undefined si no existe. Lo usa el revisor de las rondas para ver que la melodía no choque. */
 export const notasDelAcorde = (a) => ACORDES[a];
 const leer = (txt) => txt.split('|').map((c) => c.trim().split(/\s+/).map((x) => { const [n, d] = x.split(':'); return [n, +d]; }));

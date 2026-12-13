@@ -191,3 +191,48 @@ export function nombreDestino(p, idioma = 'es') {
   const t = p && tipoDe(p.tipo);
   return t ? `${t.icono} ${t.nombre[idioma]}` : '';
 }
+
+// ---- El domingo de Granma (SPEC-manejo-mandados, §domingo): por cada mandado cumplido, Granma te da tu «domingo» (monedas de juego) y lo
+// echas en tu alcancía. Se guarda con el avance del juego, en el teléfono; no es dinero de verdad ni se puede gastar fuera del juego.
+
+/** Cuánto da Granma: más la primera vez que cumples un mandado y un poquito cada vez que lo repites. */
+export const DOMINGO = { primera: 5, otraVez: 2 };
+
+/** El domingo que toca por un mandado (`primera`: es la primera vez que se cumple ese mandado). */
+export const domingoPor = (primera) => (primera ? DOMINGO.primera : DOMINGO.otraVez);
+
+/** Lo que hay en la alcancía, a prueba de datos viejos o raros: siempre un entero de 0 o más. */
+export const alcancia = (n) => (Number.isFinite(+n) && +n > 0 ? Math.floor(+n) : 0);
+
+/**
+ * La tradición del domingo, contada por Granma. El significado está comprobado: el Diccionario de la lengua española (RAE) registra
+ * «domingo» en México como la paga semanal que se da a un niño, generalmente el domingo (ver FUENTE_DOMINGO). Lo del abuelo es recuerdo de
+ * Granma (personaje), no un dato.
+ */
+export const TRADICION_DOMINGO = {
+  es: '¿Sabes por qué se llama «domingo», mijo? En México, al dinerito que se les da a los niños cada semana le decimos «domingo», porque se acostumbraba darlo ese día. Mi abuelo me daba mi domingo cuando le ayudaba con los mandados, y yo echaba las monedas en mi alcancía de barro. Ahora me toca a mí: por cada mandado te doy tu domingo. Son monedas de juego y se guardan en tu alcancía de la app.',
+  en: 'Do you know why it’s called «domingo», mijo? In Mexico, the little money kids get every week is called «domingo» (Sunday), because it was usually given on that day. In English it’s called an allowance. My grandpa gave me my domingo when I helped him with errands, and I dropped the coins into my clay piggy bank. Now it’s my turn: for every errand I give you your domingo. They’re play coins and they’re kept in your piggy bank in the app.',
+};
+
+/** De dónde sale el significado (fuente que se puede leer). */
+export const FUENTE_DOMINGO = {
+  es: 'Así lo registra el Diccionario de la lengua española (RAE): en México, «domingo» es la paga semanal que se da a un niño, generalmente el domingo.',
+  en: 'The Dictionary of the Spanish Language (RAE) records it this way: in Mexico, «domingo» is the weekly pay given to a child, usually on Sunday.',
+};
+
+/** Las palabras del domingo: aparecen tal cual en la tradición, en cada idioma. */
+export const PALABRAS_DOMINGO = [{ es: 'domingo', en: 'allowance' }, { es: 'alcancía', en: 'piggy bank' }, { es: 'monedas', en: 'coins' }];
+
+/** Lo que dice Granma al darte tu domingo (se elige por mandado, siempre igual para el mismo). `{n}` es cuánto te da. */
+export const AL_DAR_DOMINGO = [
+  { es: 'Ten, mijo, tu domingo por ayudarme: ${n}. ¡A la alcancía!', en: 'Here, mijo, your allowance for helping me: ${n}. Into the piggy bank!' },
+  { es: 'Un mandado bien hecho merece su domingo, mijo: ${n}.', en: 'An errand well done deserves its allowance, mijo: ${n}.' },
+  { es: 'Como me lo daba mi abuelo, mijo: aquí está tu domingo, ${n}.', en: 'Just like my grandpa gave it to me, mijo: here’s your allowance, ${n}.' },
+  { es: 'Gracias por tu ayuda, mijo. Ahí te va tu domingo: ${n}.', en: 'Thanks for your help, mijo. Here goes your allowance: ${n}.' },
+];
+
+/** La frase con la que Granma da el domingo por este mandado. */
+export function alDarDomingo(encargo, n, idioma = 'es') {
+  const f = AL_DAR_DOMINGO[huella(`domingo:${encargo && encargo.id}`) % AL_DAR_DOMINGO.length];
+  return f[idioma === 'en' ? 'en' : 'es'].replace('{n}', String(n));
+}

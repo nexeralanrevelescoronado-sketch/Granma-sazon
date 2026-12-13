@@ -107,3 +107,30 @@ test('pregunta: tres opciones distintas, una sola buena, siempre en el mismo ord
   }
   for (const meta of ['es', 'en']) assert.ok(lugares[meta].size >= 2, `la buena no queda siempre en el mismo lugar (${meta})`);
 });
+
+test('el domingo de Granma: monedas de juego por cada mandado, la tradición con su fuente y sus palabras', async () => {
+  const M = await import('../js/manejo/mandados.js');
+  assert.equal(M.domingoPor(true), M.DOMINGO.primera); assert.equal(M.domingoPor(false), M.DOMINGO.otraVez);
+  assert.ok(M.DOMINGO.primera > M.DOMINGO.otraVez && M.DOMINGO.otraVez > 0, 'la primera vez da más, y repetir también da algo');
+  for (const [x, n] of [[undefined, 0], [null, 0], ['7', 7], [-3, 0], [NaN, 0], [12.9, 12], ['abc', 0]]) assert.equal(M.alcancia(x), n, `alcancía de ${x}`);
+  const T = M.TRADICION_DOMINGO;
+  for (const l of ['es', 'en']) {
+    assert.match(T[l], /\bmijo\b/, `Granma la cuenta con cariño (${l})`); assert.doesNotMatch(T[l], FEO);
+    assert.match(T[l], /juego|play/, `deja claro que son monedas de juego (${l})`);
+    for (const w of M.PALABRAS_DOMINGO) assert.match(sinAcentos(T[l]), new RegExp(`(^|[^a-z])${sinAcentos(w[l])}([^a-z]|$)`), `«${w[l]}» aparece en la tradición (${l})`);
+  }
+  assert.match(T.es, /se acostumbraba darlo ese día/, 'el porqué del nombre, como lo dice el diccionario');
+  assert.match(M.FUENTE_DOMINGO.es, /Diccionario de la lengua española \(RAE\)/); assert.match(M.FUENTE_DOMINGO.en, /RAE/);
+  for (const f of M.AL_DAR_DOMINGO) for (const l of ['es', 'en']) { assert.ok(f[l].includes('${n}') && /\bmijo\b/.test(f[l]), `${f.es}: lleva la cantidad y «mijo»`); assert.doesNotMatch(f[l], FEO); }
+  const leche = M.encargoDe('leche');
+  assert.equal(M.alDarDomingo(leche, 5, 'es'), M.alDarDomingo(leche, 5, 'es'), 'mismo mandado, misma frase');
+  assert.match(M.alDarDomingo(leche, 5, 'en'), /\$5/);
+  assert.equal(new Set(ENCARGOS.map((e) => M.alDarDomingo(e, 1, 'es'))).size > 1, true, 'no siempre dice lo mismo');
+  // la vista: la alcancía se guarda con el avance y la tradición se abre sola solo la primera vez
+  const vista = readFileSync(new URL('../js/vistas/manejo-mandados.js', import.meta.url), 'utf8');
+  assert.match(vista, /m\.domingo = alcancia\(m\.domingo\) \+ dar; m\.domingoVisto = true;/);
+  assert.match(vista, /tradicion\(estrena\)/); assert.match(vista, /tradicion\(false\)/);
+  const css = readFileSync(new URL('../css/manejo.css', import.meta.url), 'utf8');
+  assert.match(css, /\.mj-man-tradicion>summary\{[^}]*min-height:44px/, 'el «¿Por qué se llama domingo?» se toca fácil');
+  assert.match(css, /prefers-reduced-motion:no-preference\)\{[^@]*\.mj-man-domingo\{animation:mj-sello 220ms 60ms/, 'el domingo entra una vez, solo si se permite el movimiento');
+});

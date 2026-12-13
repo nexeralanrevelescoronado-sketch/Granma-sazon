@@ -7,12 +7,15 @@
 // en el idioma que aprendes); con la respuesta buena el mandado queda cumplido (si no, se vuelve a intentar sin prisa). En línea se ve quién
 // llegó contigo, y quien guía una caravana ve 📦 en el destino de su mandado.
 //
-// No manda datos nuevos: lo cumplido se guarda con el avance del juego (en el teléfono) y «llegaron contigo» sale de las posiciones que la
+// El domingo: al cumplir, Granma te da tu «domingo» (monedas de juego: 5 la primera vez, 2 si lo repites) y lo echas en tu alcancía; la primera
+// vez cuenta la tradición (abierta) y después se puede leer con «¿Por qué se llama «domingo»?», en la entrega y en la lista.
+//
+// No manda datos nuevos: lo cumplido y la alcancía se guardan con el avance del juego (en el teléfono) y «llegaron contigo» sale de las posiciones que la
 // sala ya comparte. Movimiento: entran la barra, el botón y la hoja (opacidad y 6 px, 200-220 ms) y el sello de «cumplido» (de 0,9 a 1 con
 // opacidad, 220 ms), solo si se permite; la flecha sigue al vehículo (no se anima sola); los botones responden en 120 ms.
 import { u, Lt, Ln, estado, guardar, ganarXP, tgt } from '../state.js';
 import { tipoDe } from '../manejo/paradas.js';
-import { encargosDe, encargoDe, destinoDe, listoParaEntregar, pregunta, ENCARGOS } from '../manejo/mandados.js';
+import { encargosDe, encargoDe, destinoDe, listoParaEntregar, pregunta, ENCARGOS, domingoPor, alcancia, alDarDomingo, TRADICION_DOMINGO, FUENTE_DOMINGO, PALABRAS_DOMINGO } from '../manejo/mandados.js';
 import { rumboHacia, distancia, textoMetros } from '../manejo/caravana.js';
 import { enLaMesa } from './manejo-paradas.js';
 
@@ -21,6 +24,15 @@ const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const idioma = () => u('es', 'en');
 const nombreP = (p) => { const t = p && tipoDe(p.tipo); return t ? `${t.icono} ${u(t.nombre.es, t.nombre.en)}` : ''; };
 const cosaDe = (e) => `${e.icono} ${u(e.cosa.es, e.cosa.en)}`;
+const pesos = (n) => `$${n}`;
+/** «¿Por qué se llama «domingo»?»: la tradición contada por Granma, sus tres palabras y la fuente. `abierta` la primera vez. */
+const tradicion = (abierta) => `
+  <details class="mj-man-tradicion"${abierta ? ' open' : ''}>
+    <summary><span aria-hidden="true">🪙</span> ${u('¿Por qué se llama «domingo»?', 'Why is it called «domingo»?')}</summary>
+    <p>👵 ${esc(u(TRADICION_DOMINGO.es, TRADICION_DOMINGO.en))}</p>
+    <ul class="mj-pa-vocab">${PALABRAS_DOMINGO.map((w) => `<li><b lang="${tgt()}">${esc(Lt(w))}</b><span lang="${idioma()}">${esc(Ln(w))}</span></li>`).join('')}</ul>
+    <p class="mj-man-fuente">${esc(u(FUENTE_DOMINGO.es, FUENTE_DOMINGO.en))}</p>
+  </details>`;
 
 /**
  * @param {{ mj:HTMLElement, escena, paradas:Array, cliente?:()=>object|null, montado?:()=>boolean, alAbrir?(si:boolean):void }} op
@@ -90,7 +102,10 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
           : `<button type="button" class="mj-btn ${hecho ? 'mj-sec' : 'mj-primario'}" data-man-llevar="${esc(x.id)}">${hecho ? `✓ ${esc(u('Otra vez', 'Again'))}` : esc(u('Llevarlo', 'Take it'))}<span class="solo-lector"> ${esc(u(x.cosa.es, x.cosa.en))}</span></button>`}
       </li>`;
     }).join('')}</ul>`;
+    const ahorro = alcancia(avance().domingo);
     html += `<p class="mj-man-cuenta">🏅 ${u(`Cumplidos aquí: ${cumplidosAqui} de ${aqui.length} · En total: ${total} de ${ENCARGOS.length}`, `Done here: ${cumplidosAqui} of ${aqui.length} · In total: ${total} of ${ENCARGOS.length}`)}</p>`;
+    html += `<p class="mj-man-alcancia" data-man-alcancia><span aria-hidden="true">🐷</span> ${u(`Tu alcancía: ${pesos(ahorro)} de domingo`, `Your piggy bank: ${pesos(ahorro)} of allowance`)}</p>`;
+    html += tradicion(false);
     if (activo) html += `<button type="button" class="mj-btn mj-sec mj-car-terminar" data-man="dejar">${u('Dejar el mandado para después', 'Leave the errand for later')}</button>`;
     hojaC.innerHTML = html;
   }
@@ -111,7 +126,10 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
   }
 
   function terminarEntrega() {
-    const { e, p } = activo, lista = avance().hechos, primera = !lista.includes(e.id);
+    const { e, p } = activo, m = avance(), lista = m.hechos, primera = !lista.includes(e.id);
+    // el domingo: Granma te lo da y va a tu alcancía; la primera vez que te lo da, te cuenta la tradición
+    const dar = domingoPor(primera), estrena = !m.domingoVisto;
+    m.domingo = alcancia(m.domingo) + dar; m.domingoVisto = true;
     if (primera) { lista.push(e.id); guardar(); ganarXP(XP_MANDADO); } else guardar();
     cumplido = true;
     hojaT.textContent = `📦 ${u('¡Mandado cumplido!', 'Errand done!')}`;
@@ -127,6 +145,11 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
     const fin = $('[data-man-fin]');
     fin.innerHTML = `
       <p class="mj-man-sello"><span aria-hidden="true">🏅</span> ${u('¡Mandado cumplido!', 'Errand done!')}${primera ? ` <small>+${XP_MANDADO} XP</small>` : ''}</p>
+      <div class="mj-man-domingo" data-man-domingo>
+        <p>👵 ${esc(u(alDarDomingo(e, dar, 'es'), alDarDomingo(e, dar, 'en')))}</p>
+        <p class="mj-man-moneda"><span aria-hidden="true">🪙</span> +${pesos(dar)} · <span aria-hidden="true">🐷</span> ${u(`En tu alcancía: ${pesos(m.domingo)}`, `In your piggy bank: ${pesos(m.domingo)}`)}</p>
+      </div>
+      ${tradicion(estrena)}
       ${juntos.length ? `<p class="mj-pa-mesa">🚗 ${u('Llegaron contigo:', 'They arrived with you:')} ${esc(juntos.join(', '))}</p>` : ''}
       <div class="mj-av-botones">
         <button type="button" class="mj-btn mj-primario" data-man="otro">📦 ${u('Otro mandado', 'Another errand')}</button>
@@ -134,6 +157,7 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
         <button type="button" class="mj-btn mj-sec" data-man="cerrar">${u('Volver al camino', 'Back to the road')}</button>
       </div>`;
     fin.hidden = false;
+    fin.scrollIntoView({ block: 'nearest' });   // que se vea el sello y el domingo (sin animar el desplazamiento)
     activo = null;
     pintarArriba();
     fin.querySelector('[data-man="otro"]').focus({ preventScroll: true });

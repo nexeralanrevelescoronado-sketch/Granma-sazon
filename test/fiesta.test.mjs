@@ -8,7 +8,7 @@ const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin archivos de audio', () => {
   assert.equal(hz('A4'), 440); assert.equal(hz('A3'), 220);
   for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.ok(TONADAS.some((t) => t.baile === b && t.propia), `falta música propia para ${b}`);
-  const antiguas = TONADAS.filter((t) => t.de); assert.deepEqual(antiguas.map((t) => t.id), ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba']);
+  const antiguas = TONADAS.filter((t) => t.de); assert.deepEqual(antiguas.map((t) => t.id), ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba', 'entertainer', 'cancan', 'montana', 'skip-lou']);
   const conAutor = antiguas.filter((t) => !t.tradicional), tradicionales = antiguas.filter((t) => t.tradicional);
   assert.ok(conAutor.every((t) => !t.propia && !t.baile && /murió en (18|19)\d\d/.test(t.de.es) && /died in (18|19)\d\d/.test(t.de.en) && +/murió en (\d{4})/.exec(t.de.es)[1] < 1926), 'solo autores muertos antes de 1926, con su año a la vista');
   assert.ok(tradicionales.length && tradicionales.every((t) => !t.propia && !t.baile && /tradicional/.test(t.de.es) && /sin autor conocido/.test(t.de.es) && /no known author/.test(t.de.en) && /arreglo es de Granma Sazón/.test(t.de.es) && /^Dominio público: .*sin autor conocido/.test(t.estatus.es)), 'la música tradicional dice que no tiene autor conocido y que el arreglo es propio');
@@ -25,6 +25,11 @@ test('música: tonadas propias, bien medidas, que se repiten en vuelta y sin arc
   assert.ok(!/\.mp3|\.ogg|\.wav|\.m4a|new Audio\(|<audio/.test(fuente), 'la música no usa grabaciones');
   assert.ok(!/cielito lindo|mexico lindo|guadalajara|son de la negra|sinaloense|adelita|valens/i.test(fuente + leer('js/vistas/fiesta.js')), 'nada de canciones con derechos');
   // La Bamba sí entra, pero solo como son jarocho tradicional (melodía cantada, arreglo propio): no el arreglo de 1958, que tiene derechos.
+  // Canciones movidas para manejar (dic 2026): Joplin (murió en 1917) y Offenbach (1880) por autor; las otras dos, tradicionales de Estados Unidos.
+  assert.match(TONADAS.find((t) => t.id === 'entertainer').de.es, /Scott Joplin \(1902; murió en 1917\)/);
+  assert.match(TONADAS.find((t) => t.id === 'cancan').de.es, /Jacques Offenbach \(1858; murió en 1880\)/);
+  for (const id of ['montana', 'skip-lou']) assert.ok(TONADAS.find((t) => t.id === id).tradicional, `${id}: tradicional`);
+  assert.ok(!/infiern|underworld/i.test(fuente), 'el crédito del can-can no usa palabras feas');
   const bamba = TONADAS.find((t) => t.id === 'bamba'); assert.ok(bamba.tradicional && /no el de la versión de 1958/.test(bamba.estatus.es), 'La Bamba: solo la tradicional, sin el arreglo de 1958');
 });
 
@@ -87,6 +92,11 @@ test('métrica: cada compás suma exactamente lo que dice su indicador (6/8, 3/4
   assert.ok(armar(sec()).sonidos.length > 0);
   assert.throws(() => armar(sec({ melodia: 'C5:3 D5:2 | E5:6' })), /compás 1 de trompeta mide 5 y un 6\/8 mide 6/, 'un compás incompleto se detecta');
   assert.throws(() => armar(sec({ melodia: 'C5:3 D5:4 | E5:6' })), /mide 7/, 'un compás de más también');
+  // ligadura: «~:n» alarga la nota anterior aunque esté en el compás de antes (no suena otra vez)
+  const lig = armar(sec({ melodia: 'C5:3 D5:3 | ~:2 E5:4' })).sonidos.filter((s) => s.voz === 'trompeta');
+  assert.equal(lig.length, 3, 'la ligadura no vuelve a tocar la nota'); assert.equal(lig[1].d, +(5 * 0.5 / 3).toFixed(4), 'el Re dura 3 + 2 unidades');
+  assert.throws(() => armar(sec({ melodia: '~:3 D5:3 | E5:6' })), /ligadura «~» sin nota antes/);
+  assert.throws(() => armar(sec({ melodia: 'C5:3 —:3 | ~:2 E5:4' })), /ligadura «~» sin nota antes/, 'tras un silencio no hay qué alargar');
   assert.throws(() => armar(sec({ bajo: 'C3:6 | C3:5' })), /compás 2 de bajo mide 5/, 'el bajo también se mide');
   assert.throws(() => armar(sec({ acordes: 'C' })), /mismos compases/); assert.throws(() => armar(sec({ acordes: 'C Zz' })), /acorde desconocido/); assert.throws(() => armar(sec({ golpes: [6] })), /fuera del compás/);
   // compases distintos en una misma pieza: 6/8 y luego 3/4 y 2/4, sin huecos ni solapes entre secciones
@@ -198,7 +208,7 @@ test('canción del patio: propia, bien medida, llega con el patio y solo se ofre
   const p = pico(t) * MAESTRO; assert.ok(p >= 0.4 && p <= 0.8, `pico de ${p.toFixed(2)}`);
   for (const b of ['jarabe', 'polka', 'vals', 'zapateado']) assert.equal(TONADAS.filter((x) => x.baile === b).length, 1, `la música de ${b} sigue siendo una sola`);
   const c = CREDITOS.find((x) => x.id === 'patio-granma'); assert.ok(/original/i.test(c.origen.es) && /no paga regalías/.test(c.estatus.es), 'su crédito dice que es propia');
-  const { tonadasAparte, musicaValida } = await import('../js/musica.js'), antiguas = ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba'];
+  const { tonadasAparte, musicaValida } = await import('../js/musica.js'), antiguas = ['olas-rosas', 'golondrina-serradell', 'jarabe-tapatio', 'cucaracha', 'bamba', 'entertainer', 'cancan', 'montana', 'skip-lou'];
   assert.deepEqual(tonadasAparte(['salon']).map((x) => x.id), antiguas, 'sin el patio no se ofrece su canción'); assert.deepEqual(tonadasAparte(['salon', 'plaza', 'feria']).map((x) => x.id), antiguas);
   assert.deepEqual(tonadasAparte(['salon', 'patio']).map((x) => x.id), ['patio-granma', ...antiguas], 'con el patio ganado, sí');
   for (const raro of [undefined, null, 'patio', 7, {}]) assert.deepEqual(tonadasAparte(raro).map((x) => x.id), antiguas, 'una lista dañada no la regala ni rompe');

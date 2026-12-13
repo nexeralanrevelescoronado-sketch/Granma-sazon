@@ -106,7 +106,7 @@ Regla que se sigue: en México el derecho de autor dura la vida del autor más 1
 Charro, mariachi, china poblana, pirata y luchador son trajes y oficios, no obras de nadie; la máscara del luchador es inventada. No se usan: personajes de estudios de cine, Zorro, Sherlock Holmes, Peter Pan, personajes de la televisión mexicana ni luchadores famosos. La Catrina entró en dic 2026 por decisión del dueño, con estilo festivo: la tradición viene del grabado de José Guadalupe Posada (†1913); el dibujo es propio y no copia el mural de Rivera. Esto no es asesoría legal: conviene que un abogado lo confirme.
 
 ## Fiesta con mariachi: música, instrumentos y bailes
-- **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías. La **Radio de Granma** de «Manejar» (parte T) toca estas mismas tonadas, generadas en el teléfono, sin grabaciones. Desde dic 2026 también toca dos canciones tradicionales, La Cucaracha y La Bamba (ver «Canciones tradicionales para manejar», abajo).
+- **Música:** las tonadas de `js/musica.js` marcadas `propia: true` son composiciones originales de Granma Sazón. Las toca el teléfono con sonido generado; no hay grabaciones (una grabación tiene derechos aparte de los de la canción). No pagan regalías. La **Radio de Granma** de «Manejar» (parte T) toca estas mismas tonadas, generadas en el teléfono, sin grabaciones. Desde dic 2026 también toca dos canciones tradicionales, La Cucaracha y La Bamba (ver «Canciones tradicionales para manejar», abajo), y cuatro canciones movidas más: The Entertainer, Can-can, She’ll Be Coming ’Round the Mountain y Skip to My Lou (ver «Canciones movidas para manejar»).
 - **Canciones que NO se usan** por tener derechos vigentes en México (vida del autor más 100 años): «Cielito Lindo» (su autor murió en 1957), y en general cualquier canción de autor muerto después de 1925. Las melodías antiguas (Jarabe Tapatío, Sobre las Olas, La Golondrina) solo entran con la fecha de muerte del autor comprobada y anotada aquí. **La Adelita** tampoco se usa: su autoría está discutida (la Defensa Nacional menciona a dos posibles autores y una familia dice tener la letra original firmada) y habla de la guerra; el dueño decidió dejarla fuera (dic 2026).
 - **Instrumentos y músicos:** dibujos propios. El traje de mariachi es ropa tradicional, no una obra de nadie.
 - **Bailes:** jarabe tapatío, polka norteña, vals y zapateado jarocho son bailes populares; los pasos se dibujaron aquí, sin copiar una coreografía de autor. No se usan danzas ceremoniales de pueblos indígenas o afromexicanos (Venado, Viejitos, Voladores…): la Ley Federal de Protección del Patrimonio Cultural de los Pueblos y Comunidades Indígenas y Afromexicanas (2022) pide el consentimiento de las comunidades. El zapateado jarocho, de raíz afromexicana, lo aprobó el dueño de forma expresa (dic 2026). Esto no es asesoría legal.
@@ -158,6 +158,32 @@ Límites y decisiones que hay que decir:
   pública. **La Adelita**: ver arriba.
 - Las fuentes de origen (Wikipedia en inglés y una tesis de la UNAM que marca La Bamba como «D. P.») no son una opinión legal: conviene que un abogado lo
   confirme. Nadie ha escuchado todavía las dos canciones en un teléfono; el tempo y el timbre no están afinados de oído.
+
+### Canciones movidas para manejar (dic 2026)
+Pedido del dueño: «canciones más divertidas, movidas, mexicanas o hasta en inglés, que estén libres (dominio público)». Entran **cuatro**, en la Radio de
+Granma y en la Fiesta. Dos son de autores muertos antes de 1926 (la regla de México: vida del autor más 100 años) y dos son tradicionales sin autor
+conocido; de todas se toma **solo la melodía** (el bajo y los acordes son arreglo propio y no se usan letras), y cada una se cotejó con dos o más
+transcripciones públicas. La coincidencia se midió con grupos de 4 o 5 intervalos (sin contar las notas repetidas, porque cada fuente escribe
+distinto las sílabas).
+
+| Canción | Qué es y por qué es de dominio público | De dónde salen las notas | Coincidencia |
+|---|---|---|---|
+| The Entertainer (primera parte, en Do) | Ragtime de **Scott Joplin**, publicado en 1902; Joplin **murió en 1917** (Wikipedia en inglés) | Principal: `SBurrell23/Sheets` (`the-entertainer.abc`). Cotejo: la hoja de OpenEWLD en `adamborecki/duets` y una conversión de MusicXML en `edwardchang7/engg4000` | 100 %, 90 % y 73 % |
+| Can-can (el tema famoso, en Do) | Galop de **Jacques Offenbach**, de su opereta de 1858; Offenbach **murió en 1880** (Wikipedia en inglés) | Principal: `SBurrell23/Sheets` (`can-can.abc`). Cotejo: la de Wikifonia (`oriolcolomefont/The-Sound-of-AI-workshop`) y la de John Chambers (`syntithenai/abc2book`) | 100 %, 89 % y 66 % |
+| She’ll Be Coming ’Round the Mountain (en Do) | Canción tradicional de Estados Unidos, **sin autor conocido**; viene del canto espiritual «When the Chariot Comes» y se imprimió por primera vez en 1927, en *The American Songbag* de Carl Sandburg (Wikipedia en inglés) | Principal: `SBurrell23/Sheets` (MusicXML). Cotejo: la de Musica Viva (Frank Nordberg, en `syntithenai/abc2book`) | 93 % y 81 % |
+| Skip to My Lou (en Do) | Canción y juego tradicional de Estados Unidos de la década de 1840, **sin autor conocido** (Wikipedia en inglés) | Principal: `SBurrell23/Sheets`. Cotejo: una hoja para dulcémele (`syntithenai/abc2book`) y la de `pianobooster/BoosterMusic` (el coro) | 100 % y 77 % (cada fuente cierra distinto «my darling»; se usó el cierre de la hoja para dulcémele) |
+
+Límites y decisiones que hay que decir:
+- **Mexicanas no se hallaron más.** «Las Chiapanecas» **no entra**: su música se atribuye a Bulmaro López Fernández, que murió en 1960, así que en
+  México sigue protegida (hasta 2060).
+  La **Marcha de Zacatecas** (Genaro Codina, murió en 1901) sí es de dominio público, pero sigue sin una transcripción pública que se pueda cotejar:
+  solo apareció una conversión automática desde MIDI, con ruido. Queda pendiente.
+- **The Entertainer:** solo la primera parte (16 compases); se usa la partitura original de 1902 (dominio público), no el arreglo de la película de 1973,
+  que tiene derechos. Para sus notas ligadas se agregó a `js/musica.js` la ligadura «~», que alarga la nota anterior sin volver a tocarla.
+- **Can-can:** el crédito dice «galop» y no nombra la opereta, porque su título en español usa una palabra que no va en la app. Aquí suena solo la melodía, sin
+  baile ni letra.
+- Las fuentes del autor y de la fecha son Wikipedia en inglés; no es una opinión legal. Nadie ha escuchado todavía estas canciones en un teléfono: el
+  tempo y el timbre no están afinados de oído.
 
 ### Registro de créditos de la música
 El registro vive en el código (`CREDITOS` en `js/musica.js`, derivado de las tonadas) y se muestra en el perfil, en «Créditos y derechos». Una prueba (`test/audio.test.mjs`) exige que cada tonada tenga origen, estatus legal y la nota de que el sonido se genera en el teléfono.

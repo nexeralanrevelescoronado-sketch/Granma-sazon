@@ -1,7 +1,7 @@
 // Música de la fiesta: la toca el teléfono con sonido generado (Web Audio), sin grabaciones ni archivos de audio.
 // Las tonadas de aquí son composiciones propias de Granma Sazón (melodías originales al estilo de cada baile): no pagan regalías.
 // Cada tonada: `pulso` (segundos por tiempo de baile), `u` (cuántas unidades de la partitura caben en un pulso) y tres voces:
-// melodía, bajo y acordes, escritas como «NOTA:unidades» (— es silencio). Las tres voces miden lo mismo y se repiten en vuelta.
+// melodía, bajo y acordes, escritas como «NOTA:unidades» (— es silencio; ~ alarga la nota anterior). Las tres voces miden lo mismo y se repiten en vuelta.
 
 import { desbloquear, canalMusica, soltar, fundido, ctxDe } from './audio.js';
 
@@ -64,6 +64,30 @@ export const TONADAS = [
     melodia: '—:1 F5:1 F5:1 F5:1 | F5:1 F5:1 F5:1 E5:1 | E5:1 C5:2 C5:1 | C5:1 C5:2 D5:1 | D5:1 B4:2 D5:1 | F5:1 E5:1 D5:1 E5:1 | E5:1 C5:3 | —:4 | —:2 F5:1 F5:1 | F5:2 F5:1 F5:1 | E5:1 C5:2 C5:1 | C5:2 C5:1 D5:1 | D5:2 B4:1 B4:1 | D5:2 F5:1 E5:1 | E5:1 C5:3 | —:4',
     bajo: 'C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | G2:2 D3:2 | G2:2 D3:2',
     acordes: 'C F G7 G7 C F G7 G7 C F G7 G7 C F G7 G7', golpes: [1, 3] },
+  // Canciones movidas para manejar (dic 2026): dos de autores muertos antes de 1926 y dos tradicionales sin autor conocido. Solo la melodía;
+  // el bajo y los acordes son arreglo propio y las letras no se usan. «~:n» alarga la nota anterior (una ligadura que cruza el compás).
+  { id: 'entertainer', compas: '2/4', unidadNota: '1/16', es: 'The Entertainer', en: 'The Entertainer', propia: false, pulso: 0.68, u: 4, voz: 'arpa',
+    de: { es: 'Ragtime de Scott Joplin (1902; murió en 1917). Solo la primera parte; el arreglo es de Granma Sazón.', en: 'Ragtime by Scott Joplin (1902; he died in 1917). Only the first part; the arrangement is by Granma Sazón.' },
+    melodia: 'E4:1 C5:2 E4:1 C5:2 E4:1 C5:1 | ~:5 C5:1 D5:1 D#5:1 | E5:1 C5:1 D5:1 E5:2 B4:1 D5:2 | C5:6 D4:1 D#4:1 | E4:1 C5:2 E4:1 C5:2 E4:1 C5:1 | ~:6 A4:1 G4:1 | F#4:1 A4:1 C5:1 E5:2 D5:1 C5:1 A4:1 | D5:6 D4:1 D#4:1 | E4:1 C5:2 E4:1 C5:2 E4:1 C5:1 | ~:5 C5:1 D5:1 D#5:1 | E5:1 C5:1 D5:1 E5:2 B4:1 D5:2 | C5:6 C5:1 D5:1 | E5:1 C5:1 D5:1 E5:2 C5:1 D5:1 C5:1 | E5:1 C5:1 D5:1 E5:2 C5:1 D5:1 C5:1 | E5:1 C5:1 D5:1 E5:2 B4:1 D5:2 | C5:6 D4:1 D#4:1',
+    bajo: 'C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | C3:4 G2:4 | D3:4 A2:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | C3:4 G2:4',
+    acordes: 'C C G7 C C C D7 G7 C C G7 C C C G7 C', golpes: [2, 6] },
+  { id: 'cancan', compas: '2/4', unidadNota: '1/8', es: 'Can-can', en: 'Can-Can', propia: false, pulso: 0.36, u: 2, voz: 'violin',
+    de: { es: 'Galop de Jacques Offenbach (1858; murió en 1880). El arreglo es de Granma Sazón.', en: 'Galop by Jacques Offenbach (1858; he died in 1880). The arrangement is by Granma Sazón.' },
+    melodia: 'G4:1 D5:1 D5:1 E5:1 | D5:1 C5:1 C5:1 E5:1 | F5:1 A5:1 C6:1 A5:1 | A5:1 G5:1 G5:2 | A5:1 B4:1 B4:1 A5:1 | G5:1 C5:1 C5:1 E5:1 | E5:1 D5:1 E5:1 D5:1 | E5:1 D5:1 E5:1 D5:1 | G4:1 D5:1 D5:1 E5:1 | D5:1 C5:1 C5:1 E5:1 | F5:1 A5:1 C6:1 A5:1 | A5:1 G5:1 G5:2 | A5:1 B4:1 B4:1 A5:1 | G5:1 C5:1 C5:1 E5:1 | E5:1 D5:1 E5:1 D5:1 | D5:1 C5:1 C5:2',
+    bajo: 'G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | D3:2 A2:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | F2:2 C3:2 | C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2',
+    acordes: 'G C F C G7 C D7 G7 G C F C G7 C G7 C', golpes: [1, 3] },
+  { id: 'montana', compas: '2/4', unidadNota: '1/8', es: 'She’ll Be Coming ’Round the Mountain', en: 'She’ll Be Coming ’Round the Mountain', propia: false, tradicional: true, pulso: 0.3, u: 2, voz: 'trompeta',
+    de: { es: 'Canción tradicional de Estados Unidos, sin autor conocido; viene de un canto espiritual y se imprimió por primera vez en 1927. El arreglo es de Granma Sazón.', en: 'Traditional song from the United States, with no known author; it comes from a spiritual and was first printed in 1927. The arrangement is by Granma Sazón.' },
+    estatus: { es: 'Dominio público: canción tradicional sin autor conocido. Solo se usa la melodía, con arreglo propio; la letra no se usa.', en: 'Public domain: traditional song with no known author. Only the melody is used, in our own arrangement; the lyrics are not used.' },
+    melodia: 'C5:1 C5:1 C5:1 C5:1 | A4:1 G4:1 E4:1 G4:1 | C5:4 | C5:1 —:1 C5:1 D5:1 | E5:1 E5:1 E5:1 E5:1 | G5:1 E5:1 D5:1 C5:1 | D5:4 | D5:1 —:1 G5:1 F5:1 | E5:1 E5:1 E5:1 E5:1 | D5:1 C5:1 C5:1 C5:1 | A4:1 A4:1 A4:1 A4:1 | D5:1 C5:1 B4:1 A4:1 | G4:1 G4:1 G4:1 G4:1 | E5:1 D5:1 C5:1 B4:1 | C5:4 | —:2 G4:1 A4:1',
+    bajo: 'C3:2 G2:2 | C3:2 G2:2 | C3:2 G2:2 | C3:2 G2:2 | C3:2 G2:2 | C3:2 G2:2 | G2:2 D3:2 | G2:2 D3:2 | C3:2 G2:2 | C3:2 G2:2 | F2:2 C3:2 | F2:2 C3:2 | C3:2 G2:2 | G2:2 D3:2 | C3:2 G2:2 | G2:2 D3:2',
+    acordes: 'C C C C C C G7 G7 C C7 F F C G7 C G7', golpes: [1, 3] },
+  { id: 'skip-lou', compas: '4/4', unidadNota: '1/8', es: 'Skip to My Lou', en: 'Skip to My Lou', propia: false, tradicional: true, pulso: 0.42, u: 2, voz: 'acordeon',
+    de: { es: 'Canción y juego tradicional de Estados Unidos, de la década de 1840, sin autor conocido. El arreglo es de Granma Sazón.', en: 'Traditional song and game from the United States, from the 1840s, with no known author. The arrangement is by Granma Sazón.' },
+    estatus: { es: 'Dominio público: canción tradicional sin autor conocido. Solo se usa la melodía, con arreglo propio; la letra no se usa.', en: 'Public domain: traditional song with no known author. Only the melody is used, in our own arrangement; the lyrics are not used.' },
+    melodia: 'E5:1 E5:1 E5:1 E5:1 C5:2 C5:2 | E5:2 E5:2 G5:4 | D5:1 D5:1 D5:1 D5:1 B4:2 B4:2 | D5:2 D5:2 F5:4 | E5:1 E5:1 E5:1 E5:1 C5:2 C5:2 | E5:2 E5:2 G5:4 | D5:2 F5:1 F5:1 E5:2 D5:2 | C5:4 C5:4 | E5:4 C5:4 | E5:2 E5:1 E5:1 G5:4 | D5:4 B4:4 | D5:2 D5:1 D5:1 F5:4 | E5:4 C5:4 | E5:2 E5:1 E5:1 G5:4 | D5:2 F5:1 F5:1 E5:2 D5:2 | C5:8',
+    bajo: 'C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | G2:4 D3:4 | C3:4 G2:4 | C3:4 G2:4 | G2:4 D3:4 | C3:4 G2:4',
+    acordes: 'C C G7 G7 C C G7 C C C G7 G7 C C G7 C', golpes: [2, 6] },
 ];
 
 /** La música que se escoge aparte de la del baile: las melodías antiguas (siempre) y la canción de cada lugar que ya se ganó. `ganados` es la lista de lugares ganados. */
@@ -99,10 +123,16 @@ export function armar(tonada) {
     if (!(u > 0)) throw new Error(`${id}: tempo inválido`);
     const mel = leer(sec.melodia), bajo = leer(sec.bajo), acordes = sec.acordes.split(/\s+/), largo = (c) => c.reduce((x, [, d]) => x + d, 0);
     for (const [voz, lista] of [[sec.voz, mel], ['bajo', bajo]]) {
-      let t = 0;
+      let t = 0, ultimo = null;   // «~:n» (ligadura) alarga la última nota que sonó, aunque esté en el compás anterior
       lista.forEach((compas, i) => {
         if (largo(compas) !== porCompas) throw new Error(`${id}: el compás ${i + 1} de ${voz} mide ${largo(compas)} y un ${sec.compas} mide ${porCompas}`);
-        for (const [n, d] of compas) { if (!(d > 0)) throw new Error(`${id}: duración inválida`); if (n !== '—') sonidos.push({ t: +(t0 + t * u).toFixed(4), d: +(d * u).toFixed(4), f: hz(n), voz }); t += d; }
+        for (const [n, d] of compas) {
+          if (!(d > 0)) throw new Error(`${id}: duración inválida`);
+          if (n === '~') { if (!ultimo) throw new Error(`${id}: una ligadura «~» sin nota antes`); ultimo.d = +(ultimo.d + d * u).toFixed(4); }
+          else if (n === '—') ultimo = null;
+          else { ultimo = { t: +(t0 + t * u).toFixed(4), d: +(d * u).toFixed(4), f: hz(n), voz }; sonidos.push(ultimo); }
+          t += d;
+        }
       });
     }
     if (bajo.length !== mel.length || acordes.length !== mel.length) throw new Error(`${id}: la melodía, el bajo y los acordes no tienen los mismos compases`);

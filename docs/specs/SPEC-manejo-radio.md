@@ -19,7 +19,8 @@ maneja; Granma hace de locutora). Es la parte **T**. No agrega datos de las pers
 
 - `canciones(ganados)`: todas las tonadas de la app (propias y de dominio público). La «Canción del patio» solo si ese lugar ya se ganó
   (`lugaresGanados`). No hay grabaciones: el teléfono genera el sonido, como en la Fiesta. Desde dic 2026 la lista trae
-  también dos canciones tradicionales para manejar, **La Cucaracha** y **La Bamba** (ver `docs/DERECHOS-Y-LICENCIAS.md`).
+  también dos canciones tradicionales para manejar, **La Cucaracha** y **La Bamba**, y desde la parte U cuatro movidas más: **The Entertainer**,
+  **Can-can**, **She’ll Be Coming ’Round the Mountain** y **Skip to My Lou** (ver `docs/DERECHOS-Y-LICENCIAS.md`).
 - `programa(k, lista, inicio)` → `{ tonada, presenta: {es, en}, cosita | null }`. Las presentaciones (6) y las cositas (8) son bilingües, con
   «mijo» (la app lo cambia por «mija»), de 140 caracteres o menos, sin nada que invite a mirar el teléfono o a correr.
 

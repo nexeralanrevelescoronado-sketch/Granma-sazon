@@ -680,12 +680,15 @@ export function crearCarretera(opciones = {}) {
   const dunas = o.estilo === 'desierto';
   // el malecón (SPEC-manejo-lugares §5): avenida junto al mar, paseo con palmas y faroles, playa, cruces peatonales con topes, muelle y faro
   const malecon = o.estilo === 'malecon';
-  const km = sierra ? 2.7 : dunas ? 3.2 : malecon ? 2.2 : Number.isFinite(o.km) && o.km > 0 ? o.km : 100; // en estos lugares los km son los del juego
-  const largo = sierra ? 2700 : dunas ? 3200 : malecon ? 2200 : clamp(km * 6, 1800, 4200);
+  // la zona arqueológica (SPEC-manejo-lugares §6): camino llano entre milpas y magueyes que llega a un estacionamiento con mercado de artesanías,
+  // un mirador y dos pirámides escalonadas inventadas (dibujadas con código: no son las de ninguna zona arqueológica real)
+  const ruinas = o.estilo === 'arqueologica';
+  const km = sierra ? 2.7 : dunas ? 3.2 : malecon ? 2.2 : ruinas ? 2.6 : Number.isFinite(o.km) && o.km > 0 ? o.km : 100; // en estos lugares los km son los del juego
+  const largo = sierra ? 2700 : dunas ? 3200 : malecon ? 2200 : ruinas ? 2600 : clamp(km * 6, 1800, 4200);
   const semilla = Number.isFinite(o.semilla) ? Math.floor(o.semilla) : 1;
-  const pp = sierra ? ['bosque', 'bosque'] : dunas ? ['desierto', 'desierto'] : malecon ? ['selva', 'selva'] : Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
+  const pp = sierra ? ['bosque', 'bosque'] : dunas ? ['desierto', 'desierto'] : malecon ? ['selva', 'selva'] : ruinas ? ['valle', 'valle'] : Array.isArray(o.paisaje) ? o.paisaje : typeof o.paisaje === 'string' ? [o.paisaje, o.paisaje] : ['valle', 'valle'];
   const paisaje = [pais1(pp[0]), pais1(pp[1] === undefined ? pp[0] : pp[1])];
-  const costa = malecon ? 'der' : !sierra && !dunas && (o.costa === 'izq' || o.costa === 'der') ? o.costa : null;
+  const costa = malecon ? 'der' : !sierra && !dunas && !ruinas && (o.costa === 'izq' || o.costa === 'der') ? o.costa : null;
   const costaS0 = malecon ? 0 : largo * 0.5;                    // desde dónde hay mar (en el malecón, todo el camino)
   const marD0 = malecon ? MAR_MALECON : 90;                     // a cuántos metros del centro empieza el agua
   const sem = (Math.imul(semilla | 0, 2654435761) ^ hashTexto(origen.id) ^ Math.imul(hashTexto(destino.id), 31)) >>> 0 || 1;
@@ -700,8 +703,10 @@ export function crearCarretera(opciones = {}) {
   const paradores = dunas ? [0.24].map((f) => { const sm = Math.round((f * largo) / PASO) * PASO; return { s: sm, s0: sm - 25, s1: sm + 25, lado: 1 }; }) : [];
   const zonaDunas = dunas ? { s0: Math.round((0.5 * largo) / PASO) * PASO, s1: Math.round((0.68 * largo) / PASO) * PASO } : null;
   const enDunas = (s, mas = 0) => !!zonaDunas && s > zonaDunas.s0 - mas && s < zonaDunas.s1 + mas;
-  /** Miradores y paradores: el piso de grava a la derecha, que cuenta como camino. */
-  const apartaderos = miradores.concat(paradores);
+  // zona arqueológica: el estacionamiento a la derecha, 60 m de grava ya en la entrada (recta), con el mercado y el mirador
+  const estacion = ruinas ? (() => { const sm = Math.round((largo - 200) / PASO) * PASO; return { s: sm, s0: sm - 30, s1: sm + 30, lado: 1 }; })() : null;
+  /** Miradores, paradores y el estacionamiento: el piso de grava a la derecha, que cuenta como camino. */
+  const apartaderos = miradores.concat(paradores, estacion ? [estacion] : []);
   const enApartadero = (s, mas = 0) => apartaderos.some((mi) => s > mi.s0 - mas && s < mi.s1 + mas);
   // malecón: cuatro cruces peatonales (con un tope antes de cada lado), el muelle y el faro en la punta, pasando la meta
   const cruces = malecon ? [0.18, 0.36, 0.6, 0.7].map((f) => Math.round((f * largo) / PASO) * PASO) : [];
@@ -709,7 +714,8 @@ export function crearCarretera(opciones = {}) {
   const enCruce = (s, mas = 0) => cruces.some((c) => Math.abs(s - c) < 2 + mas);
   const tz = trazar(sem, largo, sc, sierra ? { kmax: 1 / 85, rampa: 6, rectas: [[tunel.s0 - 45, tunel.s1 + 35], ...miradores.map((mi) => [mi.s0 - 30, mi.s1 + 25])] }
     : dunas ? { kmax: KMAX, rampa: RAMPA, suave: true, rectas: [[zonaDunas.s0 - 60, zonaDunas.s1 + 40], ...paradores.map((pa) => [pa.s0 - 30, pa.s1 + 25])] }
-    : malecon ? { kmax: 1 / 320, rampa: RAMPA, suave: true, rectas: [...cruces.map((c) => [c - 40, c + 40]), [sMuelle - 30, sMuelle + 30]] } : null);
+    : malecon ? { kmax: 1 / 320, rampa: RAMPA, suave: true, rectas: [...cruces.map((c) => [c - 40, c + 40]), [sMuelle - 30, sMuelle + 30]] }
+    : ruinas ? { kmax: 1 / 260, rampa: RAMPA, suave: true, rectas: [] } : null);
   const { X, Z, T, K, m } = tz;
   const sI = (i) => (i < m ? i * PASO : largo);                  // distancia a lo largo del punto i
   const lenSeg = (i) => (i < m - 1 ? PASO : largo - PASO * (m - 1));
@@ -802,6 +808,7 @@ export function crearCarretera(opciones = {}) {
   // ---------------------------------------------------------------------------------- estado de lo que se va construyendo
   const cajas = [];
   const lamparas = []; // [x, y, z, ySuelo] de cada lámpara: de noche se encienden (SPEC-manejo-hora-clima)
+  const piramides = []; // zona arqueológica: centro, medio lado de la base y alto de cada pirámide (para la QA y la cámara)
   const paradas = []; // dónde orillarse a comer o a mirar (SPEC-manejo-paradas): miradores, el puesto del parador y los del malecón
   const caja2 = (x, z, r) => cajas.push({ x0: x - r, z0: z - r, x1: x + r, z1: z + r });
   const senales = [];
@@ -861,7 +868,7 @@ export function crearCarretera(opciones = {}) {
       }
     }
     if (apartaderos.length) {
-      const grava = H(dunas ? '#c9b48f' : '#b3aa98');
+      const grava = H(dunas ? '#c9b48f' : ruinas ? '#9a8f7c' : '#b3aa98'); // en la zona, tierra apisonada más oscura: se ven las rayas de los cajones
       for (const mi of apartaderos) { // el piso del mirador o del parador, con su entrada y su salida en diagonal
         const y = 0.011, A = ORILLA + MIRADOR_ANCHO, P3 = (sP, l) => { const q = lateral(sP, l); return [q.x, y, q.z]; };
         cinta(B, ORILLA, A, y, mi.s0, mi.s1, (sP) => mul(grava, 0.94 + 0.1 * ruido(sP, 13, 9)));
@@ -1024,7 +1031,7 @@ export function crearCarretera(opciones = {}) {
     const enCostaMar = (c) => costa && (costa === 'der' ? c.lado > 0 : c.lado < 0) && c.s > costaS0 - 100 && c.dist > (malecon ? ORILLA : 70);
     const entrada = (c) => c.s > largo - 330 && c.dist < 40;
     /** Sierra: lo que queda libre (el cerro del túnel, el piso del mirador y la vista enfrente de él). */
-    const reservado = (c, arbol) => (malecon && c.lado < 0 && c.dist < 40) || (dunas && enDunas(c.s, 40) && c.dist < 160) || (dunas && c.lado > 0 && enApartadero(c.s, arbol ? 30 : 2) && c.dist < ORILLA + MIRADOR_ANCHO + 8) || sierra && ((enTunel(c.s, 16) && c.dist < TUNEL_ANCHO + 34) || (c.lado > 0 && enMirador(c.s, arbol ? 55 : 2) && c.dist < (arbol ? 150 : ORILLA + MIRADOR_ANCHO + 2)));
+    const reservado = (c, arbol) => (ruinas && ((c.s > largo - 175 && c.dist < 150) || (c.lado > 0 && enApartadero(c.s, arbol ? 30 : 2) && c.dist < ORILLA + MIRADOR_ANCHO + 8))) || (malecon && c.lado < 0 && c.dist < 40) || (dunas && enDunas(c.s, 40) && c.dist < 160) || (dunas && c.lado > 0 && enApartadero(c.s, arbol ? 30 : 2) && c.dist < ORILLA + MIRADOR_ANCHO + 8) || sierra && ((enTunel(c.s, 16) && c.dist < TUNEL_ANCHO + 34) || (c.lado > 0 && enMirador(c.s, arbol ? 55 : 2) && c.dist < (arbol ? 150 : ORILLA + MIRADOR_ANCHO + 2)));
     const tinte = () => { const t = 0.88 + rng() * 0.22; return [t * (1 + (rng() - 0.5) * 0.08), t, t * (1 + (rng() - 0.5) * -0.08)]; };
     const sitio = (def, x, z, c) => {
       const [nombre, , e0, e1, solido] = def, b = c.bio;
@@ -1112,7 +1119,7 @@ export function crearCarretera(opciones = {}) {
       const sg = rng() < 0.5 ? -1 : 1, d0 = 14.5 + rng() * 7, ancho = (bio === 'agave' ? 34 : 38) + rng() * 28;
       const s0 = s, s1 = Math.min(s + len, largo - 360);
       const en = costa && (costa === 'der' ? sg > 0 : sg < 0) && s1 > costaS0;
-      if ((bio === 'agave' || bio === 'valle') && rng() < (bio === 'agave' ? 0.85 : 0.7) && Math.abs((s0 + s1) / 2 - sc) > 170 && !en && s1 - s0 > 60 && presupuesto > 0) {
+      if ((bio === 'agave' || bio === 'valle') && rng() < (bio === 'agave' ? 0.85 : ruinas ? 0.95 : 0.7) && Math.abs((s0 + s1) / 2 - sc) > 170 && !en && s1 - s0 > 60 && presupuesto > 0) {
         const sueloC = bio === 'agave' ? H('#a85a3a') : H('#6b4a30'), a = sg > 0 ? d0 - 1.2 : -(d0 + ancho), b = sg > 0 ? d0 + ancho : -(d0 - 1.2);
         cinta(B, a, b, 0.06, s0, s1, (ss) => mul(sueloC, 0.92 + 0.16 * ruido(ss, sg * 7, 14)));
         const sep = bio === 'agave' ? 4.2 : 2.3, filas = Math.max(1, Math.floor(ancho / sep));
@@ -1165,6 +1172,9 @@ export function crearCarretera(opciones = {}) {
   if (dunas) {
     for (const pa of paradores) letreros.push({ s: pa.s0 - 300, sentido: 1, texto: mkTexto('Parador a 300 m: descansa y toma agua', 'Rest stop in 300 m: take a break and drink water') });
     letreros.push({ s: zonaDunas.s0 - 220, sentido: 1, texto: mkTexto('Zona de dunas: arena en el camino, baja a 50', 'Dunes ahead: sand on the road, slow to 50') });
+  }
+  if (ruinas) {
+    letreros.push({ s: estacion.s0 - 320, sentido: 1, texto: mkTexto('Zona arqueológica a 300 m: estaciónate a la derecha', 'Ancient ruins in 300 m: park on the right') });
   }
   if (malecon) {
     letreros.push({ s: 60, sentido: 1, texto: mkTexto('Malecón: 40 km/h y paso a los peatones', 'Seafront: 40 km/h, people cross here') });
@@ -1331,14 +1341,15 @@ export function crearCarretera(opciones = {}) {
     }
     // ------------------------------ entrada a la ciudad: topes, casas, postes de luz, árboles
     {
-      const sT = [largo - 220, largo - 140];
+      const sT = ruinas ? [largo - 290, largo - 140] : [largo - 220, largo - 140];
+      const enEstacion = (s, sg, mas = 16) => ruinas && sg > 0 && s > estacion.s0 - mas && s < estacion.s1 + mas;
       for (const s of sT) {
         const p = puntoEn(s), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ub = derecha(p.rumbo), F = crearMarco(p.x, p.z, ua, ub);
         topes.push(aabbDe(F, -0.5, -CARRIL, 0.5, CARRIL));
         for (let k = 0; k < 9; k++) cajaO(D, F, -0.45, 0.0, -CARRIL + k * 0.8, 0.45, 0.09, -CARRIL + (k + 1) * 0.8, k % 2 ? C.negro : C.amarillo);
       }
-      const nCasas = 5;
-      for (const sg of malecon ? [-1] : [-1, 1]) { // en el malecón, del lado del mar está el paseo
+      const nCasas = ruinas ? 3 : 5; // en la zona arqueológica, unas casitas a la izquierda y del otro lado el estacionamiento
+      for (const sg of malecon || ruinas ? [-1] : [-1, 1]) { // en el malecón, del lado del mar está el paseo
         for (let k = 0; k < nCasas; k++) {
           const s = largo - 288 + k * 50 + (rng() - 0.5) * 12, p = puntoEn(s), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], dd = derecha(p.rumbo);
           const A = 8 + rng() * 3, Bd = 6 + rng() * 2, d0 = 15 + rng() * 6, alto = rng() < 0.3 ? 6.4 : 3.4 + rng() * 0.8;
@@ -1351,6 +1362,7 @@ export function crearCarretera(opciones = {}) {
       // postes de luz
       const metal = H('#4b5057');
       for (let s = largo - 280; s < largo - 20; s += 40) for (const sg of [-1, 1]) {
+        if (enEstacion(s, sg, 4)) continue; // el estacionamiento lleva sus propias lámparas
         const p = puntoEn(s + (sg > 0 ? 0 : 20)), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], dd = derecha(p.rumbo), ub = [dd[0] * sg, dd[1] * sg];
         const F = crearMarco(p.x + ub[0] * 8.6, p.z + ub[1] * 8.6, ua, ub);
         cajaO(D, F, -0.07, 0, -0.07, 0.07, 6.6, 0.07, metal);
@@ -1362,6 +1374,7 @@ export function crearCarretera(opciones = {}) {
       // árboles de calle
       const pool = protos.encino;
       for (let s = largo - 265; s < largo - 25; s += 50) for (const sg of malecon ? [-1] : [-1, 1]) {
+        if (ruinas && (enEstacion(s + 25, sg) || s + 25 > largo - 150)) continue; // ni en el estacionamiento ni frente a las pirámides
         const q = lateral(s + 25 + (rng() - 0.5) * 6, sg * 12.9), P = pool[Math.floor(rng() * pool.length)], e = 0.8 + rng() * 0.3;
         D.inst(P, q.x, 0, q.z, rng() * TAU, e, e, e, [0.95, 1, 0.95]);
         cajas.push({ x0: q.x - 0.3, z0: q.z - 0.3, x1: q.x + 0.3, z1: q.z + 0.3 });
@@ -1370,7 +1383,7 @@ export function crearCarretera(opciones = {}) {
     // ------------------------------ arco de bienvenida
     {
       const p = puntoEn(sArco), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ub = derecha(p.rumbo), F = crearMarco(p.x, p.z, ua, ub);
-      const col = H('#c4653f'), zocalo = H('#8e4a31'), cal = H('#f1e4c8');
+      const col = H(ruinas ? '#a3916f' : '#c4653f'), zocalo = H(ruinas ? '#776a52' : '#8e4a31'), cal = H(ruinas ? '#d9cdb1' : '#f1e4c8'); // en la zona, de piedra
       for (const sb of [-1, 1]) {
         cajaO(D, F, -0.85, 0, sb * 9.4 - 0.8, 0.85, 0.9, sb * 9.4 + 0.8, zocalo);
         cajaO(D, F, -0.7, 0.9, sb * 9.4 - 0.65, 0.7, 6.6, sb * 9.4 + 0.65, col);
@@ -1387,7 +1400,7 @@ export function crearCarretera(opciones = {}) {
           D.poli([F.P(sa * 0.74, 7.2, b - 0.36), F.P(sa * 0.74, 6.95, b), F.P(sa * 0.74, 7.2, b + 0.36), F.P(sa * 0.74, 7.45, b)], [ua[0] * sa, 0, ua[1] * sa], cc);
         }
       }
-      for (let k = 0; k < 28; k++) { // papel picado colgando de la viga
+      for (let k = 0; k < (ruinas ? 0 : 28); k++) { // papel picado colgando de la viga (en la zona arqueológica, no)
         const b = -9.5 + k * 0.7, cc = paleta[k % paleta.length], largoT = 0.55 + 0.15 * ((k * 7) % 3);
         D.doble([F.P(0, 6.7, b - 0.3), F.P(0, 6.7, b + 0.3), F.P(0, 6.7 - largoT, b)], [ua[0], 0, ua[1]], cc);
       }
@@ -1395,6 +1408,7 @@ export function crearCarretera(opciones = {}) {
     if (sierra) construirSierra(D, protos, rng);
     if (dunas) construirParador(D, rng);
     if (malecon) construirMalecon(D, protos, rng);
+    if (ruinas) construirRuinas(D, protos, rng);
     return D.malla();
   };
 
@@ -1577,6 +1591,114 @@ export function crearCarretera(opciones = {}) {
     void rng;
   }
 
+  /**
+   * Una pirámide escalonada inventada (no copia ninguna real): `niveles` cuerpos de talud (pared inclinada) y tablero (pared recta con su
+   * cornisa), una escalinata con alfardas al frente (el lado −a del marco) y un templo arriba. `h0`: medio lado de la base; `hl`: alto de cada
+   * cuerpo; `paso`: cuánto se mete cada cuerpo. Devuelve el alto de la plataforma de arriba.
+   */
+  function piramide(D, F, h0, niveles, hl, paso) {
+    const piedra = H('#a8977a'), talud = H('#9a896c'), arriba = H('#c7b797'), cornisa = H('#857458'), oscuro = H('#3b3127');
+    const { ua, ub } = F, P = F.P;
+    let hTop = h0, yTop = 0;
+    for (let i = 0; i < niveles; i++) {
+      const h = h0 - i * paso, y0 = i * hl, y1 = y0 + hl * 0.55, h2 = h - 0.9, t = mul(talud, 0.94 + 0.06 * (i % 2)), tb = mul(piedra, 0.95 + 0.05 * ((i + 1) % 2));
+      // el talud: cuatro caras inclinadas
+      D.poli([P(-h, y0, -h), P(-h, y0, h), P(-h2, y1, h2), P(-h2, y1, -h2)], [-ua[0], 0.6, -ua[1]], t);
+      D.poli([P(h, y0, -h), P(h, y0, h), P(h2, y1, h2), P(h2, y1, -h2)], [ua[0], 0.6, ua[1]], t);
+      D.poli([P(-h, y0, -h), P(h, y0, -h), P(h2, y1, -h2), P(-h2, y1, -h2)], [-ub[0], 0.6, -ub[1]], t);
+      D.poli([P(-h, y0, h), P(h, y0, h), P(h2, y1, h2), P(-h2, y1, h2)], [ub[0], 0.6, ub[1]], t);
+      // el tablero con su cornisa (la orilla de arriba se ve más oscura y marca cada cuerpo desde lejos)
+      cajaO(D, F, -h2, y1, -h2, h2, y0 + hl - 0.3, h2, tb, arriba);
+      cajaO(D, F, -h2 - 0.18, y0 + hl - 0.3, -h2 - 0.18, h2 + 0.18, y0 + hl, h2 + 0.18, cornisa, arriba);
+      hTop = h2; yTop = y0 + hl;
+    }
+    // la escalinata del frente, escalón por escalón, con sus alfardas
+    const n = Math.round(yTop / 0.9), anchoE = Math.max(2.2, h0 * 0.15), ext = h0 + 0.3, run = (ext - hTop) / n;
+    for (let j = 0; j < n; j++) cajaO(D, F, -ext + j * run, 0, -anchoE, -hTop, (yTop * (j + 1)) / n, anchoE, j % 2 ? mul(arriba, 0.93) : arriba, arriba);
+    for (const sb of [-1, 1]) {
+      const b0 = sb * anchoE, b1 = sb * (anchoE + 0.8);
+      D.poli([P(-ext - 0.2, 0.6, b0), P(-ext - 0.2, 0.6, b1), P(-hTop, yTop + 0.6, b1), P(-hTop, yTop + 0.6, b0)], [-ua[0], 0.8, -ua[1]], cornisa);
+      D.poli([P(-ext - 0.2, 0, b1), P(-hTop, 0, b1), P(-hTop, yTop + 0.6, b1), P(-ext - 0.2, 0.6, b1)], [ub[0] * sb, 0, ub[1] * sb], talud);
+      D.poli([P(-ext - 0.2, 0, b0), P(-ext - 0.2, 0, b1), P(-ext - 0.2, 0.6, b1), P(-ext - 0.2, 0.6, b0)], [-ua[0], 0, -ua[1]], cornisa);
+    }
+    // el templo de arriba: cuarto de piedra con su puerta al frente y el techo plano un poco más ancho
+    const tA = hTop * 0.62, tB = hTop * 0.72, tH = Math.max(2.6, hl * 1.05);
+    cajaO(D, F, -tA, yTop, -tB, tA, yTop + tH, tB, piedra, arriba);
+    cajaO(D, F, -tA - 0.35, yTop + tH, -tB - 0.35, tA + 0.35, yTop + tH + 0.55, tB + 0.35, cornisa, arriba);
+    const pu = Math.min(1.1, tB * 0.3);
+    D.poli([P(-tA - 0.02, yTop, -pu), P(-tA - 0.02, yTop, pu), P(-tA - 0.02, yTop + tH * 0.68, pu), P(-tA - 0.02, yTop + tH * 0.68, -pu)], [-ua[0], 0, -ua[1]], oscuro);
+    return yTop;
+  }
+
+  /** Zona arqueológica: el estacionamiento con su mercado de artesanías y el mirador, la gran plaza, la pirámide grande al fondo y la
+   *  chica a la izquierda, y magueyes alrededor. Todo inventado: no es ninguna zona arqueológica real. */
+  function construirRuinas(D, protos, rng) {
+    const E = estacion, cafe = H('#6b4a30'), losa = H('#cbbd9c'), metal = H('#4b5057');
+    // las rayitas blancas de los cajones, junto al camino
+    for (let sP = E.s0 + 4; sP <= E.s1 - 4; sP += 3) cinta(D, ORILLA + 0.6, ORILLA + 5.2, 0.02, sP, sP + 0.12, C.blanco);
+    // el mercado: tres puestos al fondo, con el frente hacia el camino; en el de en medio uno se baja a mirar
+    for (const [k, ds] of [[0, 7], [1, 15], [2, 23]]) {
+      const q = lateral(E.s0 + ds, ORILLA + MIRADOR_ANCHO - 2.6);
+      cajas.push(dibujarPuesto(D, { x: q.x, z: q.z, rumbo: q.rumbo + Math.PI / 2, tipo: 'artesanias' }));
+      if (k === 1) { const e = lateral(E.s0 + ds, ORILLA + 6); paradas.push({ id: 'artesanias', tipo: 'artesanias', x: e.x, z: e.z, rumbo: q.rumbo + Math.PI / 2 }); }
+    }
+    { // el mirador: una plataforma de piedra con su pretil, al final del estacionamiento, viendo hacia las pirámides
+      const sM = E.s1 - 10, pM = puntoEn(sM), ua = [-Math.sin(pM.rumbo), -Math.cos(pM.rumbo)], dd = derecha(pM.rumbo), cen = lateral(sM, ORILLA + MIRADOR_ANCHO - 1.6);
+      const F = crearMarco(cen.x, cen.z, ua, dd), piedra = H('#a8977a'), arriba = H('#c7b797');
+      cajaO(D, F, -3, 0, -1.4, 3, 0.45, 1.4, piedra, arriba);
+      cajaO(D, F, -3, 0.45, 1.15, 3, 1.05, 1.4, mul(piedra, 0.92), arriba);
+      for (const a of [-3, 3]) cajaO(D, F, a - 0.25, 0.45, -1.4, a + 0.25, 1.05, 1.4, mul(piedra, 0.92), arriba);
+      cajas.push(aabbDe(F, -3, -1.4, 3, 1.4));
+      const e = lateral(sM, ORILLA + 6);
+      paradas.push({ id: 'piramide', tipo: 'piramide', x: e.x, z: e.z, rumbo: pM.rumbo + Math.PI / 2 });
+      // el letrero café con una pirámide en blanco, a la entrada del estacionamiento
+      const sg = lateral(E.s0 - 18, 7.4), rumbo = sg.rumbo + Math.PI, nx = -Math.sin(rumbo), nz = -Math.cos(rumbo), rx = nz, rz = -nx;
+      const Q = (a, y, bb = 0) => [sg.x + rx * a + nx * bb, y, sg.z + rz * a + nz * bb];
+      for (const a of [-0.6, 0.6]) { const q = Q(a, 0, -0.08); D.caja(q[0] - 0.045, 0, q[2] - 0.045, q[0] + 0.045, 2.6, q[2] + 0.045, C.poste); bloque(q[0], q[2], 0.1); }
+      D.doble([Q(-0.85, 1.55), Q(0.85, 1.55), Q(0.85, 2.75), Q(-0.85, 2.75)], [nx, 0, nz], cafe);
+      D.poli([Q(-0.75, 1.65, 0.012), Q(0.75, 1.65, 0.012), Q(0.75, 2.65, 0.012), Q(-0.75, 2.65, 0.012)], [nx, 0, nz], C.blanco);
+      D.poli([Q(-0.7, 1.7, 0.02), Q(0.7, 1.7, 0.02), Q(0.7, 2.6, 0.02), Q(-0.7, 2.6, 0.02)], [nx, 0, nz], cafe);
+      for (const [w, y0] of [[0.55, 1.8], [0.4, 2.0], [0.26, 2.2], [0.12, 2.4]]) D.poli([Q(-w, y0, 0.03), Q(w, y0, 0.03), Q(w, y0 + 0.2, 0.03), Q(-w, y0 + 0.2, 0.03)], [nx, 0, nz], C.blanco);
+    }
+    // lámparas en las dos esquinas del fondo del estacionamiento
+    for (const sP of [E.s0 + 1.5, E.s1 - 1.5]) {
+      const p = puntoEn(sP), ua = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], dd = derecha(p.rumbo), q = lateral(sP, ORILLA + MIRADOR_ANCHO - 0.5);
+      const F = crearMarco(q.x, q.z, ua, [-dd[0], -dd[1]]);
+      cajaO(D, F, -0.07, 0, -0.07, 0.07, 6.6, 0.07, metal);
+      cajaO(D, F, -0.06, 6.5, -1.9, 0.06, 6.62, 0.06, metal);
+      cajaO(D, F, -0.2, 6.38, -2.1, 0.2, 6.5, -1.7, H('#fff1c2'));
+      lamparas.push([...F.P(0, 6.36, -1.9), 0]);
+      cajas.push(aabbDe(F, -0.15, -0.15, 0.15, 0.15));
+    }
+    // la gran plaza de losas, pasando el final del camino
+    const fin = puntoEn(largo), ua = [-Math.sin(fin.rumbo), -Math.cos(fin.rumbo)], dd = derecha(fin.rumbo);
+    const PL = (a, b) => [fin.x + ua[0] * a + dd[0] * b, 0.02, fin.z + ua[1] * a + dd[1] * b];
+    D.poli([PL(0.5, -58), PL(0.5, 58), PL(130, 58), PL(130, -58)], [0, 1, 0], losa);
+    for (let a = 12; a < 130; a += 12) D.poli([PL(a, -58), PL(a, 58), PL(a + 0.25, 58), PL(a + 0.25, -58)], [0, 1, 0], mul(losa, 0.9)); // juntas
+    // la pirámide grande al fondo, con la escalinata hacia quien llega
+    {
+      const cx = fin.x + ua[0] * 80 + dd[0] * 16, cz = fin.z + ua[1] * 80 + dd[1] * 16, F = crearMarco(cx, cz, ua, dd), h0 = 22;
+      const alto = piramide(D, F, h0, 5, 3.6, 3.3);
+      cajas.push(aabbDe(F, -h0 - 1.2, -h0, h0, h0));
+      piramides.push({ x: cx, z: cz, medio: h0, alto });
+    }
+    // la pirámide chica, a la izquierda de la entrada, con la escalinata hacia el camino; con su pedacito de plaza
+    {
+      const c = lateral(largo - 112, -46), p = puntoEn(largo - 112), d2 = derecha(p.rumbo), ua2 = [-d2[0], -d2[1]], ub2 = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)];
+      const F = crearMarco(c.x, c.z, ua2, ub2), h0 = 11;
+      D.poli([F.P(-17, 0.02, -15), F.P(-17, 0.02, 15), F.P(14, 0.02, 15), F.P(14, 0.02, -15)], [0, 1, 0], losa);
+      const alto = piramide(D, F, h0, 3, 3, 2.5);
+      cajas.push(aabbDe(F, -h0 - 1.2, -h0, h0, h0));
+      piramides.push({ x: c.x, z: c.z, medio: h0, alto });
+    }
+    // magueyes en las orillas de la plaza
+    const pool = protos.maguey;
+    for (let k = 0; k < 16; k++) {
+      const a = 6 + rng() * 118, sg = k % 2 ? 1 : -1, b = sg * (60 + rng() * 8), q = PL(a, b), P = pool[Math.floor(rng() * pool.length)], e = 0.9 + rng() * 0.4;
+      D.inst(P, q[0], 0, q[2], rng() * TAU, e, e, e, [0.95, 1, 0.95]);
+    }
+  }
+
   /** Malecón: el pretil hacia la playa, palmas en jardineras, faroles, bancas viendo al mar, sombrillas en la arena, los edificios de
    *  enfrente con tres hoteles, los topes de los cruces peatonales, el muelle con sus lanchas y el faro en la punta. */
   function construirMalecon(D, protos, rng) {
@@ -1756,9 +1878,10 @@ export function crearCarretera(opciones = {}) {
   if (marMalla) mallas.mar = marMalla;
 
   return {
-    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : malecon ? 'malecon' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
+    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : malecon ? 'malecon' : ruinas ? 'arqueologica' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
     tunel: tunel && { s0: tunel.s0, s1: tunel.s1, ancho: tunel.ancho }, miradores: miradores.map((mi) => ({ s: mi.s, s0: mi.s0, s1: mi.s1, lado: mi.lado })),
     paradores: paradores.map((pa) => ({ s: pa.s, s0: pa.s0, s1: pa.s1, lado: pa.lado })), dunas: zonaDunas && { s0: zonaDunas.s0, s1: zonaDunas.s1, limite: LIM_DUNAS },
+    ruinas: ruinas ? { estacionamiento: { s: estacion.s, s0: estacion.s0, s1: estacion.s1, lado: 1 }, piramides: piramides.map((q) => ({ ...q })) } : null,
     malecon: malecon ? { cruces: cruces.slice(), muelle: sMuelle, paseo: [ORILLA, ORILLA + PASEO], agua: marD0, limite: LIM_MALECON } : null,
     trazo: (() => { const t = new Float32Array((m + 1) * 2); for (let i = 0; i <= m; i++) { t[2 * i] = X[i]; t[2 * i + 1] = Z[i]; } return t; })(),
     puntoEn, proyectar, superficie,

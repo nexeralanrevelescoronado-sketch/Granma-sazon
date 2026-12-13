@@ -311,3 +311,85 @@ test('vista: el desierto sigue al malecón y el malecón a la lancha; texto hone
   const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
   assert.match(e, /estilo === 'malecon'/);
 });
+
+// ------------------------------------------------------------------------------------------------ zona arqueológica (§6)
+const RUINAS = { estilo: 'arqueologica', semilla: 7, origen: { id: 'valle', nombre: { es: 'El valle', en: 'The valley' } }, destino: { id: 'piramides', nombre: { es: 'Las pirámides', en: 'The pyramids' } } };
+const ruinas = crearCarretera(RUINAS);
+
+test('zona arqueológica: está en el catálogo como carretera, con texto en los dos idiomas, y se juega en salas', () => {
+  const m = mundoDe('arqueologica');
+  assert.equal(m.clase, 'carretera');
+  assert.ok(m.nombre.es && m.nombre.en && m.descripcion.es && m.descripcion.en && m.icono);
+  assert.ok(MUNDOS_EXTRA.includes('arqueologica') && esMundoExtra('arqueologica'));
+  assert.equal(lugarDeArgs(['arqueologica']), 'arqueologica');
+  assert.equal(cupoDe('arqueologica'), CUPO_PASEO);
+  assert.equal(lugarPublico(rutaPublica('arqueologica').split('/')), 'arqueologica');
+});
+
+test('zona arqueológica: 2,6 km de valle con milpas, caseta y llegada a Las pirámides', () => {
+  assert.equal(ruinas.estilo, 'arqueologica');
+  assert.equal(ruinas.largo, 2600); assert.equal(ruinas.km, 2.6);
+  assert.deepEqual(ruinas.paisaje, ['valle', 'valle']);
+  assert.equal(ruinas.costa, null); assert.equal(ruinas.tunel, null); assert.equal(ruinas.dunas, null); assert.equal(ruinas.malecon, null);
+  assert.ok(ruinas.caseta && ruinas.caseta.s > 0, 'tiene caseta');
+  assert.equal(ruinas.destino.nombre.es, 'Las pirámides');
+  for (const t of ruinas.tramos) assert.ok([20, 40, 60, 80, 110].includes(t.limite), `límite ${t.limite}`);
+  // milpa: los surcos verdes del valle (triángulos con la punta a 1,1-1,6 m), muchos
+  const p = ruinas.mallas.paisaje; let surcos = 0;
+  for (let i = 0; i < p.col.length; i += 3) if (p.col[i + 1] > p.col[i] * 1.15 && p.col[i + 1] > p.col[i + 2] * 1.4 && p.pos[i + 1] > 1.05 && p.pos[i + 1] < 1.7) surcos++;
+  assert.ok(surcos > 400, `vértices de milpa: ${surcos}`);
+});
+
+test('zona arqueológica: estacionamiento a la derecha en la recta de la entrada, con piso firme, mercado y mirador', () => {
+  const e = ruinas.ruinas.estacionamiento;
+  assert.equal(e.lado, 1);
+  assert.ok(e.s1 - e.s0 >= 60 && e.s0 > ruinas.largo - 300 && e.s1 < ruinas.meta.s, 'antes de la meta, en la entrada');
+  assert.ok(Math.abs(ruinas.puntoEn(e.s0 - 14).rumbo - ruinas.puntoEn(e.s1 + 14).rumbo) < 1e-9, 'en recta');
+  assert.equal(ruinas.superficie(...fuera(ruinas, e.s, 12)), 'acotamiento', 'el estacionamiento es piso firme');
+  assert.equal(ruinas.superficie(...fuera(ruinas, e.s, -12)), 'tierra');
+  assert.deepEqual(ruinas.paradas.map((q) => q.tipo).sort(), ['artesanias', 'piramide']);
+  for (const q of ruinas.paradas) assert.ok(!dentroDe(ruinas.cajas, q.x, q.z), `${q.tipo}: el lugar para orillarse está libre`);
+  // los puestos del mercado detienen; las señales no quedan encima del estacionamiento
+  assert.ok(dentroDe(ruinas.cajas, ...fuera(ruinas, e.s0 + 15, 6.1 + 12 - 1.6)), 'el puesto de en medio detiene');
+  for (const sg of ruinas.senales) if (sg.sentido > 0) assert.ok(!(sg.s > e.s0 - 16 && sg.s < e.s1 + 16), `señal encima del estacionamiento en ${sg.s}`);
+  assert.ok(ruinas.letreros.some((l) => /Zona arqueológica/.test(l.texto.es) && /ruins/i.test(l.texto.en) && l.s < e.s0));
+  assert.ok(ruinas.lamparas.length >= 2, 'de noche se enciende');
+});
+
+test('zona arqueológica: dos pirámides inventadas que detienen y se ven de lejos, lejos del camino', () => {
+  const ps = ruinas.ruinas.piramides;
+  assert.equal(ps.length, 2);
+  const [grande, chica] = ps;
+  assert.ok(grande.alto >= 15 && grande.medio >= 18, 'la grande');
+  assert.ok(chica.alto < grande.alto && chica.medio < grande.medio, 'la chica');
+  for (const q of ps) {
+    assert.ok(dentroDe(ruinas.cajas, q.x, q.z), 'su base detiene');
+    const pr = ruinas.proyectar(q.x, q.z);
+    assert.ok(Math.abs(pr.lado) - q.medio * Math.SQRT2 > 12 || pr.s >= ruinas.largo, 'no invade el camino');
+  }
+  const d = ruinas.mallas.detalles; let alto = 0;
+  for (let i = 1; i < d.pos.length; i += 3) if (d.pos[i] > 15) alto++;
+  assert.ok(alto > 40, `la pirámide grande se ve de lejos (${alto})`);
+});
+
+test('zona arqueológica: mallas válidas bajo el tope, el mismo número da la misma zona y las demás carreteras no cambian', () => {
+  for (const [nombre, m] of Object.entries(ruinas.mallas)) {
+    assert.ok(verts(m) > 0 && verts(m) < 120000, `${nombre}: ${verts(m)}`);
+    assert.equal(m.pos.length, m.nor.length); assert.equal(m.pos.length, m.col.length);
+    let max = 0; for (const i of m.idx) if (i > max) max = i;
+    assert.ok(max < verts(m), nombre);
+    for (const v of m.pos) assert.ok(Number.isFinite(v), nombre);
+  }
+  const otra = crearCarretera(RUINAS);
+  assert.deepEqual(Array.from(otra.mallas.detalles.pos.slice(-900)), Array.from(ruinas.mallas.detalles.pos.slice(-900)));
+  assert.deepEqual(otra.ruinas, ruinas.ruinas);
+  for (const o of [DESIERTO, MALECON]) assert.equal(crearCarretera(o).ruinas, null);
+});
+
+test('vista: la zona tiene su ruta, su texto honesto y su llegada; la escena le da su aire de valle', () => {
+  const v = readFileSync(new URL('../js/vistas/manejo.js', import.meta.url), 'utf8');
+  assert.match(v, /arqueologica: \{\s*de: \{ id: 'valle'[^\n]*a: \{ id: 'piramides'[^\n]*pasear: 'pueblo'/);
+  assert.match(v, /lugarMundo === 'arqueologica' \? u\('Cruza el valle[^']*dibujada con código: no es ninguna zona arqueológica real/);
+  const e = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
+  assert.match(e, /estilo === 'arqueologica'/);
+});

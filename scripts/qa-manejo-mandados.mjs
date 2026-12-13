@@ -55,7 +55,7 @@ for (const ancho of [390, 1280]) {
   ok((await pg.getAttribute('.mj-man-chip', 'aria-expanded')) === 'true', 'el botón dice que la hoja está abierta');
   ok(new RegExp(movil ? '\\bmija\\b' : '\\bmijo\\b', 'i').test(await texto('[data-man-granma]')), `Granma le dice «${movil ? 'mija' : 'mijo'}»`);
   ok(await pg.locator('.mj-man-lista li').count() === 6, 'en la plaza hay 6 mandados (tacos, dulcería y templo)');
-  ok(/0 de 6/.test(await texto('.mj-man-cuenta')) && /0 de 16/.test(await texto('.mj-man-cuenta')), `lleva la cuenta (${await texto('.mj-man-cuenta')})`);
+  ok(/0 de 6/.test(await texto('.mj-man-cuenta')) && /0 de 20/.test(await texto('.mj-man-cuenta')), `lleva la cuenta (${await texto('.mj-man-cuenta')})`);
   ok(/Dulcería/.test(await texto('.mj-man-lista')) && /\d+ m/.test(await texto('.mj-man-lista')), 'cada mandado dice a qué parada va y qué tan lejos');
   await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(900); await pg.keyboard.up('ArrowUp');
   ok(Number(await texto('[data-kmh]')) === 0, 'con la hoja abierta el carro no avanza');

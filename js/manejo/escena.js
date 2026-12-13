@@ -105,10 +105,11 @@ export function montarManejo(contenedor, op = {}) {
   // en la carretera de montaña hay neblina ligera: empieza más cerca y es más clara (SPEC-manejo-lugares §3)
   // en el desierto el aire es seco: se ve más lejos y el horizonte toma un tono de arena (§4)
   // en el malecón el aire del mar es limpio y el horizonte toma un tono azul claro, para que se vea el faro desde lejos (§5)
-  const sierra = ciudad.estilo === 'montana', desierto = ciudad.estilo === 'desierto', malecon = ciudad.estilo === 'malecon';
-  const NIEBLA = sierra ? { inicio: 70, fin: 620 } : desierto ? { inicio: 320, fin: 1500 } : malecon ? { inicio: 300, fin: 1400 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
+  // en la zona arqueológica el valle es seco y abierto: se ve lejos y el horizonte toma un tono de polvo claro, para ver las pirámides (§6)
+  const sierra = ciudad.estilo === 'montana', desierto = ciudad.estilo === 'desierto', malecon = ciudad.estilo === 'malecon', ruinas = ciudad.estilo === 'arqueologica';
+  const NIEBLA = sierra ? { inicio: 70, fin: 620 } : desierto ? { inicio: 320, fin: 1500 } : malecon ? { inicio: 300, fin: 1400 } : ruinas ? { inicio: 300, fin: 1350 } : esCarretera ? { inicio: 240, fin: 1150 } : { inicio: 160, fin: 900 };
   const niebla = { ...NIEBLA };
-  const ARENA = [0.93, 0.84, 0.68], BRISA = [0.78, 0.89, 0.95], NEBLINA = [0.88, 0.88, 0.88];
+  const ARENA = [0.93, 0.84, 0.68], BRISA = [0.78, 0.89, 0.95], NEBLINA = [0.88, 0.88, 0.88], POLVO = [0.9, 0.86, 0.76];
   const ahoraH = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
   let hora = Number.isFinite(op.hora) ? op.hora : Math.min(17.2, Math.max(8.5, ahoraH()));
   let clima = climaOk(op.clima), noche = 0;
@@ -121,7 +122,7 @@ export function montarManejo(contenedor, op = {}) {
     // el tono propio de cada lugar se apaga de noche (la neblina de la sierra no brilla en la oscuridad)
     const dia = 1 - 0.8 * noche, col = amb.niebla.color;
     const hacia = (meta, f) => col.map((v, i) => v + (meta[i] * dia - v) * f);
-    const colorNiebla = sierra ? hacia(NEBLINA, amb.lluvia ? 0.3 : 0.5) : desierto ? hacia(ARENA, amb.lluvia ? 0.12 : 0.3) : malecon ? hacia(BRISA, amb.lluvia ? 0.1 : 0.25) : col;
+    const colorNiebla = sierra ? hacia(NEBLINA, amb.lluvia ? 0.3 : 0.5) : desierto ? hacia(ARENA, amb.lluvia ? 0.12 : 0.3) : malecon ? hacia(BRISA, amb.lluvia ? 0.1 : 0.25) : ruinas ? hacia(POLVO, amb.lluvia ? 0.08 : 0.2) : col;
     r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
   }
   aplicarTiempo();

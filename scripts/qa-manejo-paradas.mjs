@@ -105,15 +105,18 @@ for (const ancho of [390, 1280]) {
   await pg.click('[data-pa="cerrar"]');
   ok(!(await visible('[data-pa-hoja]')), '✕ cierra la hoja');
 
-  // ---------------- la sierra, el pueblo y el malecón
-  for (const [ruta, id, txt] of [['#/manejar/mundo/montana', 'mirador', /sierra/i], ['#/manejar/mundo/pueblo', 'mercado', /pozole/i], ['#/manejar/mundo/malecon', 'mariscos', /aguachile/i]]) {
-    await empezar(ruta);
+  // ---------------- la sierra, el pueblo, el malecón y la zona arqueológica
+  let rutaAnt = null;
+  for (const [ruta, id, txt] of [['#/manejar/mundo/montana', 'mirador', /sierra/i], ['#/manejar/mundo/pueblo', 'mercado', /pozole/i], ['#/manejar/mundo/malecon', 'mariscos', /aguachile/i],
+    ['#/manejar/mundo/arqueologica', 'piramide', /pyramid|pirámide/i], ['#/manejar/mundo/arqueologica', 'artesanias', /shawl|rebozo/i]]) {
+    if (ruta !== rutaAnt) await empezar(ruta); // la zona arqueológica tiene dos: la segunda se visita sin salir del juego
+    rutaAnt = ruta;
     await irA(id, true);
     await pg.screenshot({ path: join(CAPT, `paradas-${id}-lugar-${ancho}.png`) });
     await irA(id);
     ok(await visible('[data-pa="entrar"]'), `${id}: sale el botón`);
     await pg.click('[data-pa="entrar"]');
-    await pg.waitForSelector(id === 'mirador' ? '.mj-pa-vocab li' : '.mj-pa-menu li', { timeout: 15000 });
+    await pg.waitForSelector(['mirador', 'piramide', 'artesanias'].includes(id) ? '.mj-pa-vocab li' : '.mj-pa-menu li', { timeout: 15000 });
     ok(txt.test(await pg.textContent('[data-pa-hoja]')), `${id}: la hoja trae lo suyo`);
     await pg.screenshot({ path: join(CAPT, `paradas-${id}-${ancho}.png`) });
     await pg.keyboard.press('Escape');

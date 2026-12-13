@@ -11,14 +11,15 @@ import { LUGARES, PARADAS, PLATILLOS, PARADA_EN, INSIGNIAS_CAMINO, libreta, anot
 
 const recetas = JSON.parse(readFileSync(new URL('../data/recetas.json', import.meta.url), 'utf8'));
 const ids = new Set((Array.isArray(recetas) ? recetas : recetas.recetas).map((r) => r.id));
-const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'] };
+const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'], arqueologica: ['valle', 'piramides'] };
 const carretera = (id) => crearCarretera({ estilo: id, semilla: 7, origen: { id: RUTAS[id][0], nombre: { es: 'a', en: 'a' } }, destino: { id: RUTAS[id][1], nombre: { es: 'b', en: 'b' } } });
 const FEO = /\b(veneno|muert\w*|sangre|guerras?|batallas?|soldad\w*|borrach\w*|diablos?|ahog\w*|drogas?|poison\w*|dead|death|blood|wars?|battles?|drunk|devils?|drown\w*|drugs?)\b/i;
 let seq = 0;
 const azar = () => { seq = (seq * 9301 + 49297) % 233280; return seq / 233280; };
 
-test('catálogo: 6 lugares (con el mar), 8 paradas y platillos que existen en las recetas', () => {
+test('catálogo: 7 lugares (con el mar), 10 paradas y platillos que existen en las recetas', () => {
   assert.equal(LUGARES.length, MUNDOS.length + 1);
+  assert.equal(LUGARES.length, 7); assert.equal(PARADAS.length, 10);
   assert.ok(LUGARES.some((l) => l.id === 'mar'));
   assert.equal(PARADAS.length, Object.keys(TIPOS).length);
   assert.equal(new Set(PLATILLOS).size, PLATILLOS.length, 'sin repetir');
@@ -27,7 +28,7 @@ test('catálogo: 6 lugares (con el mar), 8 paradas y platillos que existen en la
 });
 
 test('PARADA_EN dice la verdad: cada tipo está solo en ese lugar, y los que faltan están en más de uno', () => {
-  const mundos = { ciudad: crearCiudad({ semilla: 7, estilo: 'ciudad' }), pueblo: crearCiudad({ semilla: 7, estilo: 'pueblo' }), montana: carretera('montana'), desierto: carretera('desierto'), malecon: carretera('malecon') };
+  const mundos = { ciudad: crearCiudad({ semilla: 7, estilo: 'ciudad' }), pueblo: crearCiudad({ semilla: 7, estilo: 'pueblo' }), montana: carretera('montana'), desierto: carretera('desierto'), malecon: carretera('malecon'), arqueologica: carretera('arqueologica') };
   const donde = {};
   for (const [id, m] of Object.entries(mundos)) for (const p of m.paradas || []) (donde[p.tipo] ||= new Set()).add(id);
   for (const t of Object.keys(TIPOS)) {
@@ -63,6 +64,13 @@ test('resumen: vacío al empezar, y deduce lo de antes (platillos, mandados y pa
   assert.deepEqual(r.viajes, ['guadalajara', 'tequila']);
   assert.equal(r.total, 1 + 2 + 1 + 2);
   assert.ok(r.insignias.find((i) => i.id === 'primer-sello').ok);
+});
+
+test('insignias: lo que pide cada una dice su meta de verdad (al agregar lugares o mandados, el texto no se queda viejo)', () => {
+  for (const i of INSIGNIAS_CAMINO) for (const k of ['es', 'en']) {
+    const nums = (i.pide[k].match(/\d+/g) || []).map(Number);
+    assert.deepEqual(nums, [i.meta].filter((n) => n > 1), `${i.id} (${k}): «${i.pide[k]}» y la meta es ${i.meta}`);
+  }
 });
 
 test('insignias: se ganan al llegar a la meta', () => {

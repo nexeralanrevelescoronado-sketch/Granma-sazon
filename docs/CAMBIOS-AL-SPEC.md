@@ -926,3 +926,19 @@ noche con faroles y luces de los carros, y lluvia ligera, con un comentario de G
 - **Granma** lo comenta en el panel y al empezar (después del sello del pasaporte), con «mijo» o «mija».
 - **Sin datos nuevos**: la hora y el clima elegidos se guardan en el teléfono; el clima no se consulta en internet. El aviso de privacidad
   no cambia.
+
+## Manejar, parte R: zona arqueológica (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-lugares.md` §5 bis. Pedido del dueño: «Siguiente», con la opción de un lugar nuevo para manejar; eligió la
+**zona arqueológica**.
+
+- Lugar nuevo en «Pasear»: **Zona arqueológica** (`#/manejar/mundo/arqueologica`), de El valle a Las pirámides: 2,6 km entre milpas y magueyes,
+  caseta, y en la entrada un estacionamiento con **mercado de artesanías** y **mirador**, un arco de piedra y **dos pirámides escalonadas**
+  inventadas (la grande al fondo de una plaza de losas y la chica a la izquierda). Al llegar se puede seguir paseando por el pueblo mágico.
+- **Inventada y dicha así**: la tarjeta de inicio dice que es una zona arqueológica dibujada con código, no ninguna real. Granma habla con
+  respeto de las piedras antiguas; nada de sacrificios, guerras ni nada que asuste.
+- **Paradas nuevas** para bajarse a mirar: «Mirador de las pirámides» y «Mercado de artesanías», cada una con 4 palabras; **4 mandados
+  nuevos** (hilo de colores, palma seca, sombreros y un mapa: 20 en total). El pasaporte cuenta el lugar y las paradas, y sus insignias ya
+  dicen las metas reales («Maneja en los 7 lugares», «Bájate en los 5 lugares para mirar», «Cumple los 20 mandados»).
+- En línea es un lugar más (salas con código y en vivo abierto), con lo mismo de siempre: **no se agregan datos** de las personas y el aviso de
+  privacidad no cambia.

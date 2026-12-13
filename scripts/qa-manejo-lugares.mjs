@@ -208,6 +208,47 @@ for (const ancho of [390, 1280]) {
   await pg.screenshot({ path: join(CAPT, `lugares-malecon-llegada-${ancho}.png`) });
   ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en el malecón');
 
+  // la zona arqueológica: camino entre milpas, estacionamiento con mercado y mirador, y dos pirámides inventadas; al llegar se pasea por el pueblo
+  await pg.goto(B + '#/manejar');
+  await pg.waitForSelector('[data-mundo="arqueologica"]', { timeout: 60000 });
+  await pg.click('[data-mundo="arqueologica"]');
+  await pg.waitForFunction(() => location.hash === '#/manejar/mundo/arqueologica', null, { timeout: 10000 });
+  await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
+  await pg.waitForTimeout(900);
+  ok((await pg.getAttribute('[data-mundo="arqueologica"]', 'aria-checked')) === 'true', 'la zona arqueológica queda marcada');
+  ok(/pirámides|pyramids/i.test(await pg.textContent('[data-inicio]')) && /no es ninguna zona arqueológica real|not a real one/.test(await pg.textContent('[data-inicio]')), 'la tarjeta explica la zona y dice que es inventada');
+  ok(/El valle|The valley/.test(await pg.textContent('[data-viaje]')), 'arriba se ve la ruta: El valle → Las pirámides');
+  await pg.screenshot({ path: join(CAPT, `lugares-arqueologica-inicio-${ancho}.png`) });
+  await pg.click('[data-accion="empezar"]');
+  await api((m) => m.fijarTiempo({ hora: 10 }));
+  const arq = await api((m) => ({ estilo: m.mundo.estilo, info: m.mundo.ruinas, paradas: m.mundo.paradas.map((p) => p.tipo) }));
+  ok(arq.estilo === 'arqueologica' && arq.info && arq.info.piramides.length === 2, 'hay estacionamiento y dos pirámides');
+  ok(arq.paradas.includes('piramide') && arq.paradas.includes('artesanias'), 'paradas: mirador de las pirámides y mercado de artesanías');
+  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(1500); await pg.keyboard.up('ArrowUp');
+  ok(Number(await pg.textContent('[data-kmh]')) > 5, 'se maneja entre las milpas');
+  const verA = async (nombre, s, lado, mira = 0) => {
+    await api((m, s, lado, mira) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * lado, p.z + d[1] * lado, p.rumbo + mira); }, s, lado, mira);
+    await pg.waitForTimeout(900);
+    await pg.screenshot({ path: join(CAPT, `lugares-arqueologica-${nombre}-${ancho}.png`) });
+  };
+  const eA = arq.info.estacionamiento;
+  await verA('milpas', 420, 1.8, 0.5);
+  await verA('llegando', eA.s0 - 120, 1.8);
+  await verA('estacionamiento', eA.s0 - 6, 1.8, -0.4);
+  await verA('mirador', eA.s1 - 22, 10, -0.6);
+  await verA('chica', 2600 - 150, 1.8, 0.9);
+  await verA('grande', 2600 - 120, 1.8);
+  ok(await api((m, s) => { const c = m.mundo, p = c.puntoEn(s), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; return c.superficie(p.x + d[0] * 10, p.z + d[1] * 10); }, eA.s) === 'acotamiento', 'el estacionamiento es piso firme');
+  await api((m) => { const c = m.mundo, p = c.puntoEn(c.meta.s - 25), d = [Math.cos(p.rumbo), -Math.sin(p.rumbo)]; m.teletransportar(p.x + d[0] * 1.8, p.z + d[1] * 1.8, p.rumbo); });
+  await pg.waitForTimeout(300);
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForSelector('[data-llegada]:not([hidden])', { timeout: 15000 }).catch(() => {});
+  await pg.keyboard.up('ArrowUp');
+  ok(/zona arqueológica|ancient ruins/i.test(await pg.textContent('[data-llegada-t]')), 'llegaste a la zona arqueológica');
+  ok((await pg.getAttribute('[data-pasear]', 'href')) === '#/manejar/mundo/pueblo', 'de la zona se sigue paseando por el pueblo');
+  await pg.screenshot({ path: join(CAPT, `lugares-arqueologica-llegada-${ancho}.png`) });
+  ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'sin desborde horizontal en la zona arqueológica');
+
   await pg.goto(B + '#/manejar/mundo/nada');
   await pg.waitForSelector('.mj-lienzo', { timeout: 60000 });
   ok((await pg.getAttribute('[data-mundo="ciudad"]', 'aria-checked')) === 'true', 'un lugar que no existe regresa a la ciudad');

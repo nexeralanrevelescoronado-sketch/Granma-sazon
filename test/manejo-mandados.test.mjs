@@ -9,13 +9,13 @@ import { ENCARGOS, encargoDe, encargosDe, destinoDe, listoParaEntregar, pregunta
 
 const recetas = JSON.parse(readFileSync(new URL('../data/recetas.json', import.meta.url), 'utf8'));
 const ids = new Set((Array.isArray(recetas) ? recetas : recetas.recetas).map((r) => r.id));
-const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'] };
+const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'], arqueologica: ['valle', 'piramides'] };
 const carretera = (id) => crearCarretera({ estilo: id, semilla: 7, origen: { id: RUTAS[id][0], nombre: { es: 'a', en: 'a' } }, destino: { id: RUTAS[id][1], nombre: { es: 'b', en: 'b' } } });
 const sinAcentos = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const FEO = /\b(veneno|envenen\w*|muert\w*|sangre|guerras?|batallas?|soldad\w*|borrach\w*|diablos?|ahog\w*|drogas?|poison\w*|dead|death|blood|wars?|battles?|drunk|devils?|drown\w*|drugs?)\b/i;
 
-test('catálogo: 16 encargos bilingües, con Granma tierna y sin nada que suene feo', () => {
-  assert.equal(ENCARGOS.length, 16);
+test('catálogo: 20 encargos bilingües, con Granma tierna y sin nada que suene feo', () => {
+  assert.equal(ENCARGOS.length, 20);
   assert.equal(new Set(ENCARGOS.map((e) => e.id)).size, ENCARGOS.length, 'ids únicos');
   for (const e of ENCARGOS) {
     assert.ok(TIPOS[e.para], `${e.id}: va a un tipo de parada que existe`);
@@ -52,7 +52,7 @@ test('cada mandado deja dos palabras que aparecen tal cual en lo que dice Granma
 
 test('todos los lugares con paradas tienen mandados, y cada tipo de parada tiene al menos dos', () => {
   for (const tipo of Object.keys(TIPOS)) assert.ok(ENCARGOS.filter((e) => e.para === tipo).length >= 2, `${tipo}: dos mandados o más`);
-  const mundos = [crearCiudad({ semilla: 7, estilo: 'ciudad' }), crearCiudad({ semilla: 7, estilo: 'pueblo' }), carretera('montana'), carretera('desierto'), carretera('malecon')];
+  const mundos = [crearCiudad({ semilla: 7, estilo: 'ciudad' }), crearCiudad({ semilla: 7, estilo: 'pueblo' }), carretera('montana'), carretera('desierto'), carretera('malecon'), carretera('arqueologica')];
   for (const m of mundos) {
     assert.ok(m.paradas.length, 'el lugar tiene paradas');
     const lista = encargosDe(m.paradas);

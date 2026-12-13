@@ -6,6 +6,7 @@ Pedido del dueño: «agregar más lugares para manejar». Eligió cuatro y van e
 2. Carretera de montaña (§3) — hecha.
 3. Desierto y dunas (§4) — hecho.
 4. Malecón de playa (§5) — hecho.
+5. Zona arqueológica (§5 bis) — hecha (dic 2026, pedido aparte: «un lugar nuevo para manejar»; el dueño eligió la zona arqueológica).
 
 Todo lo de los lugares es **dibujo hecho con código** (como la ciudad): no son fotos ni lugares reales, y se dice así en la tarjeta de inicio.
 
@@ -170,7 +171,60 @@ salas y en vivo abierto es un lugar más, con cupo de paseo.
   - si entras a la cebra a más de 3 km/h mientras alguien cruza: «Alguien iba cruzando: en la cebra se espera a que llegue a la banqueta» (−5);
   - si te subes al paseo o a la banqueta y pasas rápido junto a alguien: «Cuidado: las banquetas son de las personas» (−5).
 
+## 5 bis. Zona arqueológica (`arqueologica`)
+
+Sale del generador de carreteras: `crearCarretera({ estilo: 'arqueologica', semilla: 7, origen: El valle, destino: Las pirámides })` en
+`js/manejo/carretera.js`. Usa el árbitro y el tránsito de las carreteras. Las demás carreteras no cambian (su dato `ruinas` es `null`).
+
+**Todo es inventado.** Las pirámides, la plaza y el mercado son dibujo hecho con código: no copian ninguna zona arqueológica real ni su forma, y
+la tarjeta de inicio lo dice: «Es una zona arqueológica inventada, dibujada con código: no es ninguna zona arqueológica real».
+
+**Trazo y paisaje**
+- Mide 2,6 km por un valle llano con curvas suaves (radio de 260 m o más), con caseta como las demás carreteras y la entrada a 40 km/h.
+- Paisaje de valle: milpas en surcos (casi todos los campos junto al camino), magueyes, pirules, nopales y encinos.
+
+**El estacionamiento** (`ruinas.estacionamiento`)
+- A la derecha, en la recta de la entrada, unos 200 m antes del final: 60 m de tierra apisonada (piso firme: cuenta como camino, como los
+  miradores), con entrada y salida en diagonal y las rayitas blancas de los cajones junto al camino.
+- **Mercado de artesanías**: tres puestos al fondo con toldo morado, el frente hacia el camino. En el de en medio está la parada `artesanias`.
+- **Mirador de las pirámides**: una plataforma de piedra con su pretil al final del estacionamiento, con la parada `piramide`.
+- Dos lámparas en las esquinas del fondo (de noche se encienden), un letrero café con una pirámide en blanco a la entrada y el letrero
+  «Zona arqueológica a 300 m: estaciónate a la derecha». No hay señales encima del estacionamiento.
+
+**Las pirámides** (`ruinas.piramides`: centro, medio lado de la base y alto)
+- **La grande**, al fondo, pasando el final del camino: cinco cuerpos de talud (pared inclinada) y tablero (pared recta con cornisa), 44 m de base y
+  18 m de alto, con escalinata y alfardas hacia quien llega y un templo de piedra arriba. Se ve a través del arco desde la recta de la entrada.
+- **La chica**, a la izquierda de la entrada: tres cuerpos, 22 m de base y 9 m de alto, con su escalinata hacia el camino y su pedacito de plaza.
+- La base de cada una detiene el carro. Entre el final del camino y la grande hay una gran plaza de losas con sus juntas, y magueyes en las orillas.
+- El arco de bienvenida es de piedra y sin papel picado. Del lado izquierdo de la entrada hay tres casitas; del derecho, el estacionamiento.
+
+**Paradas** (`js/manejo/paradas.js`)
+- `piramide` (🛕 «Mirador de las pirámides», para mirar): Granma cuenta que la levantaron piedra por piedra hace muchísimos años y que se mira con
+  respeto; palabras: pirámide/pyramid, escalón/step, piedra/stone, antiguo/ancient. Nada de sacrificios, guerras ni nada que asuste.
+- `artesanias` (🧺 «Mercado de artesanías», para mirar): Granma enseña que todo está hecho a mano y que comprar artesanía ayuda a quien la hizo;
+  palabras: artesanía/craft, canasta/basket, rebozo/shawl, tejido/weaving.
+- Mandados nuevos (`js/manejo/mandados.js`): hilo de colores y palma seca al mercado; sombreros y un mapa al mirador (20 en total).
+- El pasaporte cuenta el lugar nuevo y las dos paradas (`PARADA_EN`: las dos están solo en la zona arqueológica). Los textos de las insignias
+  («Maneja en los N lugares», «Bájate en los N lugares para mirar», «Cumple los N mandados») salen de las metas: ya no se quedan viejos.
+
+**Aire:** en `escena.js` la niebla empieza a 300 m y termina a 1350 m, con un tono de polvo claro de valle seco.
+
+**Llegada:** arriba se ve «El valle → Las pirámides» con su barra. Al pasar la meta sale «¡Llegaste a la zona arqueológica!» y el botón «Pasear por
+el pueblo» lleva al pueblo mágico. En salas y en vivo abierto es un lugar más, con cupo de paseo (el servidor la acepta por el catálogo).
+
 ## 6. Cómo se comprueba
+
+- `test/manejo-lugares.test.mjs`, parte de la zona arqueológica:
+  - el catálogo y las salas;
+  - largo, paisaje de valle con milpa, caseta y destino;
+  - el estacionamiento en recta, con piso firme, las dos paradas libres, el puesto que detiene, su letrero, sus lámparas y sin señales encima;
+  - las dos pirámides: detienen, no invaden el camino y la grande se ve de lejos;
+  - mallas válidas y deterministas, y las demás carreteras sin `ruinas`;
+  - la vista (ruta, texto honesto, llegada al pueblo) y la escena.
+- `test/manejo-pasaporte.test.mjs`: lo que pide cada insignia dice su meta de verdad (falla si un texto trae un número viejo).
+- `npm run qa:manejo-lugares`: elegir la zona, su tarjeta honesta y su ruta, manejar, capturas en las milpas, llegando, en el estacionamiento, en el
+  mirador, junto a la pirámide chica y frente a la grande, el piso firme y la llegada con el botón al pueblo. `npm run qa:manejo-paradas`: bajarse
+  en el mirador de las pirámides y en el mercado de artesanías.
 
 - `test/manejo-peatones-malecon.test.mjs`, personas del malecón: deterministas y sin NaN con datos raros; quien pasea nunca baja a la calle y quien
   cruza solo pisa la calle en la cebra; el tránsito se para en la raya (ningún auto a menos de 3,5 m de quien cruza); esperar da las gracias,

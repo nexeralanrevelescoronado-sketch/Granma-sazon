@@ -108,6 +108,30 @@ export const ENCARGOS = [
     gracias: { es: 'Los pescadores ya comieron y te dan las gracias, mijo. ¡Panza llena, corazón contento!', en: 'The fishermen have eaten and they thank you, mijo. A good meal makes a happy heart!' },
     palabras: [{ es: 'almuerzo', en: 'lunch' }, { es: 'temprano', en: 'early' }],
   },
+  {
+    id: 'hilo', para: 'artesanias', icono: '🧶', cosa: { es: 'hilo de colores', en: 'colored thread' },
+    encargo: { es: 'Mijo, en el mercado de artesanías tejen rebozos muy bonitos. Llévales estas madejas de hilo de colores.', en: 'Mijo, at the crafts market they weave very pretty shawls. Take them these skeins of colored thread.' },
+    gracias: { es: '¡Qué colores tan alegres, mijo! Con ese hilo sale un rebozo nuevo. Te mandan decir gracias.', en: 'What cheerful colors, mijo! There’s a new shawl in that thread. They send their thanks.' },
+    palabras: [{ es: 'hilo', en: 'thread' }, { es: 'colores', en: 'colors' }],
+  },
+  {
+    id: 'palma', para: 'artesanias', icono: '🌾', cosa: { es: 'palma seca', en: 'dried palm' },
+    encargo: { es: 'Lleva este manojo de palma seca al mercado de artesanías, mijo; con ella tejen canastas y sombreros.', en: 'Take this bundle of dried palm to the crafts market, mijo; they weave baskets and hats with it.' },
+    gracias: { es: 'Gracias, mijo. Dicen que la primera canasta que tejan lleva tu nombre.', en: 'Thank you, mijo. They say the first basket they weave will carry your name.' },
+    palabras: [{ es: 'palma', en: 'palm' }, { es: 'tejen', en: 'weave' }],
+  },
+  {
+    id: 'sombreros', para: 'piramide', icono: '👒', cosa: { es: 'sombreros', en: 'hats' },
+    encargo: { es: 'Mijo, en el mirador de las pirámides pega fuerte el sol. Lleva estos sombreros para quien no traiga.', en: 'Mijo, the sun is strong at the pyramid lookout. Take these hats for anyone who didn’t bring one.' },
+    gracias: { es: 'Ya nadie anda con la cabeza caliente, mijo. ¡Qué buena idea tuviste en traerlos!', en: 'Nobody has a hot head anymore, mijo. What a good idea it was to bring them!' },
+    palabras: [{ es: 'sombreros', en: 'hats' }, { es: 'sol', en: 'sun' }],
+  },
+  {
+    id: 'mapa', para: 'piramide', icono: '🗺️', cosa: { es: 'un mapa', en: 'a map' },
+    encargo: { es: 'Lleva este mapa al mirador de las pirámides, mijo, para que nadie se pierda entre los caminos de la zona.', en: 'Take this map to the pyramid lookout, mijo, so nobody gets lost on the paths of the site.' },
+    gracias: { es: 'Con el mapa ya todos saben por dónde ir, mijo. Muy bien hecho.', en: 'With the map everyone knows which way to go, mijo. Very well done.' },
+    palabras: [{ es: 'mapa', en: 'map' }, { es: 'caminos', en: 'paths' }],
+  },
 ];
 
 export const encargoDe = (id) => ENCARGOS.find((e) => e.id === id) || null;

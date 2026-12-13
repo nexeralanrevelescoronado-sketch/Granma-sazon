@@ -41,7 +41,7 @@ for (const ancho of [390, 1280]) {
   ok(/^0\b/.test(await texto('.pp-total')), `sin sellos (${await texto('.pp-total')})`);
   ok(RE_TRATO.test(await texto('.pp-portada .pp-granma')), `Granma le dice «${movil ? 'mija' : 'mijo'}»`);
   ok(await pg.locator('.pp-sello[data-ok="1"]').count() === 0, 'ningún sello puesto');
-  ok(await pg.locator('.pp-sello').count() === 6 + 8 + 16, 'lugares, paradas y mandados con su casilla');
+  ok(await pg.locator('.pp-sello').count() === 7 + 10 + 20, 'lugares, paradas y mandados con su casilla');
   ok(!(await visible('[data-pp="repasar"]')), 'sin palabras no hay repaso');
   ok((await desborde()) <= 0, 'sin desborde horizontal');
   const ch0 = await chicos(); ok(ch0.length === 0, `todo lo que se toca mide 44 px o más ${JSON.stringify(ch0)}`);
@@ -85,7 +85,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(900);
   const op = await pg.$$eval('.pp-sello[data-ok="1"] .pp-tinta', (xs) => xs.map((x) => getComputedStyle(x).opacity));
   ok(op.every((o) => o === '1'), 'al terminar, los sellos se ven completos');
-  ok(/3 de 16/.test(await pg.textContent('main')), 'mandados: 3 de 16');
+  ok(/3 de 20/.test(await pg.textContent('main')), 'mandados: 3 de 20');
   ok(await pg.locator('.pp-platillos a[href="#/receta/pozole"]').count() === 1, 'el pozole lleva a su receta');
   ok(/Guadalajara/.test(await pg.textContent('main')), 'el viaje dice a dónde llegó');
   ok(await pg.locator('.insignia:not(.bloq)').count() === 1, 'una insignia ganada (primer sello)');

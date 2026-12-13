@@ -61,6 +61,18 @@ export const TIPOS = {
     granma: { es: 'Allá en la punta está el faro, mijo: les enseña el camino a las lanchas cuando cae la noche.', en: 'Out at the point is the lighthouse, mijo: it shows the boats the way when night falls.' },
     palabras: [{ es: 'muelle', en: 'pier' }, { es: 'faro', en: 'lighthouse' }, { es: 'ola', en: 'wave' }, { es: 'lancha', en: 'boat' }],
   },
+  // la zona arqueológica (SPEC-manejo-lugares §6): las pirámides son inventadas, dibujadas con código; no son las de ningún lugar real
+  piramide: {
+    clase: 'vista', icono: '🛕', nombre: { es: 'Mirador de las pirámides', en: 'Pyramid lookout' },
+    granma: { es: 'Mira qué alta, mijo. La levantaron piedra por piedra hace muchísimos años. Aquí se mira con respeto y se cuida entre todos.', en: 'Look how tall it is, mijo. People built it stone by stone a very, very long time ago. Here we look with respect and we all take care of it.' },
+    palabras: [{ es: 'pirámide', en: 'pyramid' }, { es: 'escalón', en: 'step' }, { es: 'piedra', en: 'stone' }, { es: 'antiguo', en: 'ancient' }],
+  },
+  artesanias: {
+    clase: 'vista', icono: '🧺', nombre: { es: 'Mercado de artesanías', en: 'Crafts market' },
+    granma: { es: 'Todo esto está hecho a mano, mijo: una canasta, un rebozo, un tejido de muchos colores. Cuando compras una artesanía, ayudas a quien la hizo.', en: 'All of this is handmade, mijo: a basket, a shawl, weaving in many colors. When you buy a craft, you help the person who made it.' },
+    palabras: [{ es: 'artesanía', en: 'craft' }, { es: 'canasta', en: 'basket' }, { es: 'rebozo', en: 'shawl' }, { es: 'tejido', en: 'weaving' }],
+    toldo: ['#7b3f8c', '#f6eefa'],
+  },
 };
 
 export const tipoDe = (t) => TIPOS[t] || null;

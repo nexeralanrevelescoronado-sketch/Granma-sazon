@@ -11,7 +11,7 @@ const recetas = JSON.parse(readFileSync(new URL('../data/recetas.json', import.m
 const listaRecetas = Array.isArray(recetas) ? recetas : recetas.recetas;
 const ids = new Set(listaRecetas.map((r) => r.id));
 const dentro = (p, b, m = 0) => p.x > b.x0 - m && p.x < b.x1 + m && p.z > b.z0 - m && p.z < b.z1 + m;
-const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'] };
+const RUTAS = { montana: ['sierra', 'pueblo'], desierto: ['desierto', 'bahia'], malecon: ['bahia', 'faro'], arqueologica: ['valle', 'piramides'] };
 const carretera = (id) => crearCarretera({ estilo: id, semilla: 7, origen: { id: RUTAS[id][0], nombre: { es: 'a', en: 'a' } }, destino: { id: RUTAS[id][1], nombre: { es: 'b', en: 'b' } } });
 
 test('catálogo: bilingüe, con Granma tierna, y cada platillo es una receta de la app', () => {
@@ -51,8 +51,8 @@ test('la ciudad y el pueblo tienen dos puestos y el templo, en la calle y sin ch
   }
 });
 
-test('la sierra, el desierto y el malecón tienen sus paradas sobre el camino', () => {
-  const esperado = { montana: ['mirador', 'mirador'], desierto: ['parador'], malecon: ['mariscos', 'muelle'] };
+test('la sierra, el desierto, el malecón y la zona arqueológica tienen sus paradas sobre el camino', () => {
+  const esperado = { montana: ['mirador', 'mirador'], desierto: ['parador'], malecon: ['mariscos', 'muelle'], arqueologica: ['artesanias', 'piramide'] };
   for (const id of Object.keys(RUTAS)) {
     const c = carretera(id);
     assert.deepEqual(c.paradas.map((p) => p.tipo).sort(), esperado[id].sort(), id);

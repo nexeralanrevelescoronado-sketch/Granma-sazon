@@ -52,12 +52,20 @@ for (const ancho of [390, 1280]) {
   ok(!(await visible('.mj-rec-barra')), 'sin recorrido no hay barra');
   await pg.click('[data-accion="recorridos"]');
   await pg.waitForSelector('[data-rec-hoja]:not([hidden])');
-  ok(await pg.locator('.mj-rec-lista li').count() === 3, 'tres recorridos');
+  ok(await pg.locator('.mj-rec-lista li').count() === 6, 'seis recorridos');
   ok(/Zona arqueológica → .*Pueblo mágico/.test(await texto('.mj-rec-lista li:first-child')), 'el primero va de la zona arqueológica al pueblo');
   ok(RE_TRATO.test(await texto('[data-rec-granma]')), `Granma le dice «${movil ? 'mija' : 'mijo'}»`);
   const ch0 = await chicos('.mj-rec-hoja'); ok(ch0.length === 0, `todo lo que se toca mide 44 px o más ${JSON.stringify(ch0)}`);
   ok(await pg.evaluate(() => document.activeElement?.dataset.recEmpezar === 'valle'), 'el foco queda en «Empezar» del primero');
   await pg.screenshot({ path: join(CAPT, `recorrido-lista-${ancho}.png`) });
+  { // con 6 recorridos la hoja se desplaza: el último «Empezar» se alcanza y queda dentro de la pantalla
+    const ult = pg.locator('.mj-rec-lista li:last-child [data-rec-empezar]');
+    await ult.scrollIntoViewIfNeeded();
+    const c = await ult.boundingBox(), vp = pg.viewportSize();
+    ok(!!c && c.y >= 0 && c.y + c.height <= vp.height && (await ult.isVisible()), 'el último recorrido se alcanza desplazando la lista');
+    await pg.screenshot({ path: join(CAPT, `recorrido-lista-fin-${ancho}.png`) });
+    await pg.locator('[data-rec-hoja]').evaluate((h) => { for (const x of [h, ...h.querySelectorAll('*')]) x.scrollTop = 0; });
+  }
   await pg.click('[data-rec-empezar="valle"]');
   await pg.waitForFunction(() => location.hash === '#/manejar/mundo/arqueologica', null, { timeout: 10000 }).catch(() => {});
   ok((await pg.evaluate(() => location.hash)) === '#/manejar/mundo/arqueologica', '«Empezar» lleva a la zona arqueológica');
@@ -145,7 +153,7 @@ for (const ancho of [390, 1280]) {
   // ---------------- 7. el pasaporte lo sella
   await pg.goto(B + '#/pasaporte');
   await pg.waitForSelector('.pp-portada', { timeout: 30000 });
-  ok(/Recorridos de Granma.*1 de 3|Granma’s trips.*1 of 3/s.test(await pg.textContent('main')), 'el pasaporte cuenta 1 de 3 recorridos');
+  ok(/Recorridos de Granma.*1 de 6|Granma’s trips.*1 of 6/s.test(await pg.textContent('main')), 'el pasaporte cuenta 1 de 6 recorridos');
   ok(/fold/.test(await pg.textContent('.pp-palabras')), 'y junta sus palabras');
   ok((await desborde()) <= 0, 'sin desborde horizontal');
   ok(errores.length === 0, `sin errores en la consola ${errores.slice(0, 3).join(' | ')}`);

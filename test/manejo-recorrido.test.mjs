@@ -134,3 +134,22 @@ test('pasaporte: cada recorrido terminado es un sello, cuenta para su insignia y
   for (const w of palabrasDe(recorridoDe('valle'))) assert.ok(pal.includes(w.en), w.en);
   assert.ok(!pal.includes('pines'));
 });
+
+test('cada recorrido se puede hacer de punta a punta y hay uno largo de más de dos lugares', () => {
+  assert.ok(RECORRIDOS.length >= 6);
+  assert.ok(RECORRIDOS.some((r) => r.tramos.length >= 3), 'al menos un recorrido de 3 o más tramos');
+  assert.ok(RECORRIDOS.some((r) => r.tramos.length >= 4), 'la gran vuelta: 4 lugares');
+  const m = {};
+  for (const rec of RECORRIDOS) {
+    assert.equal(empezar(m, rec.id) !== false, true, rec.id);
+    let fin = null;
+    rec.tramos.forEach((t, i) => {
+      if (i > 0) assert.equal(llegarA(m, t.lugar), true, `${rec.id}: llegar a ${t.lugar}`);
+      for (const tipo of Object.keys(t.paradas)) fin = oir(m, t.lugar, tipo).fin;
+    });
+    assert.ok(fin, `${rec.id}: la última parada termina el recorrido`);
+    assert.equal(actual(m), null);
+    assert.ok(m.recorridos.hechos.includes(rec.id));
+  }
+  assert.equal(m.recorridos.hechos.length, RECORRIDOS.length);
+});

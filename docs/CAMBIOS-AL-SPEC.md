@@ -1057,3 +1057,13 @@ Spec: `docs/specs/SPEC-manejo-taquero.md`. Pedido del dueño: «En el Puesto de 
 - Misma ficha que las maquinitas ($1 del domingo o el regalo de Granma) y mejor marca en `manejo.maquinitas.records.taquero`. Solo en el
   teléfono: no guarda datos nuevos de las personas.
 
+## Manejar, parte X: «La lotería del marchante» en la Fonda del mercado (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-marchante.md`. Pedido del dueño: «En el Mercado del pueblo, el marchante canta lo que vende en los dos idiomas y tú
+lo encuentras en el puesto, como una lotería rápida.»
+
+- La hoja de la Fonda del mercado trae «🎴 La lotería del marchante». El marchante canta una carta en el idioma que se aprende (y la dice con la
+  voz del dispositivo si la voz está encendida); se toca en la tabla de 3×3 para ponerle su frijolito, o «No lo tengo» si no está. Tres en línea
+  dan más puntos y la tabla llena es ¡Lotería! con tabla nueva. 90 s, sin vidas; si te equivocas, el marchante dice cuál tocaste y cuál cantó.
+- 16 productos del mercado con dibujos propios en SVG. Misma ficha que las maquinitas ($1 del domingo o el regalo de Granma) y mejor marca en
+  `manejo.maquinitas.records.marchante`. Solo en el teléfono: no guarda datos nuevos de las personas.

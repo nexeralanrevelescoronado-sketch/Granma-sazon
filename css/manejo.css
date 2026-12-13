@@ -631,3 +631,83 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-taq-entra{animation:mj-taq-entra 140ms var(--mj-ease) both}
 }
 @keyframes mj-taq-entra{from{opacity:0}}
+
+/* La lotería del marchante (SPEC-manejo-marchante): el puesto del mercado con el marchante que canta, y tu tabla de 3×3 con sus frijolitos.
+   La carta nueva y lo que dice el marchante entran con opacidad (140 ms), el frijolito cae en 160 ms y el grito de ¡Lotería! en 220 ms. */
+.mj-mar{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.mj-mar .mj-mar-gab{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);grid-template-areas:"t" "h" "s" "m";background:#1f3a2c}
+@container (min-aspect-ratio:5/4){
+  .mj-mar .mj-mar-gab{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"t t" "h h" "s m";max-height:34rem}
+}
+.mj-mar .mj-mar-portada{z-index:4;border-radius:18px;place-items:safe center;background:rgba(15,30,23,.97);color:#FFF8EB}
+/* el fin: en lo ancho (el teléfono girado) los puntos y los botones van a un lado y las palabras al otro, para que todo quepa sin desplazarse */
+.mj-mar-fin-a,.mj-mar-fin-b{display:grid;gap:8px;justify-items:center;min-width:0}
+.mj-mar-fin .mj-maq-palabras li{font-size:.9rem}
+@container (min-aspect-ratio:5/4){
+  .mj-mar-fin{max-width:48rem;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px 20px}
+}
+.mj-mar-marq-btn{display:flex;gap:6px}
+/* el puesto: toldo de rayas verde y crema arriba, como el del mercado */
+.mj-mar-puesto{grid-area:s;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:22px 8px 0;overflow:hidden;border-radius:14px;
+  border:4px solid #0d0a12;color:#2b1a0f;background:repeating-linear-gradient(90deg,#2f6f4e 0 18px,#eef3e6 18px 36px) top/100% 14px no-repeat,#f3e2c4}
+.mj-mar-globo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 10px;border-radius:14px;background:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.mj-mar-canta{margin:0;display:grid;gap:2px;align-content:center;min-height:3.2rem}
+.mj-mar-canta b{font:900 clamp(1.25rem,6cqmin,1.9rem)/1.1 var(--sans,system-ui,sans-serif)}
+.mj-mar-nat{display:block;font-size:.8rem;font-weight:600;color:#6a4b33}
+.mj-mar-canta .mj-mar-nat[hidden]{display:block;visibility:hidden}
+.mj-mar-otra{box-shadow:none}
+.mj-mar-otra[hidden]{display:none}
+.mj-mar-tiempo{grid-column:1/-1;height:8px;border-radius:999px;background:rgba(43,26,15,.18);overflow:hidden}
+.mj-mar-tiempo>span{display:block;height:100%;background:#3f9a3a;transform-origin:left center}
+.mj-mar-tiempo>span[data-poca]{background:#d9762b}
+.mj-mar-abajo{min-height:0;display:flex;align-items:flex-end;gap:8px}
+.mj-mar-quien{flex:none;width:clamp(4rem,24cqmin,9rem)}
+.mj-mar-quien svg{display:block;width:100%;height:auto}
+.mj-mar-dice{flex:1;min-width:0;align-self:center;margin:0 0 8px;padding:8px 10px;border-radius:12px;background:#2b1f3a;color:#FFF8EB;border:2px solid #FFE27A;
+  font-weight:800;line-height:1.3}
+.mj-mar-dice:empty{visibility:hidden}
+.mj-mar-dice[data-tono="bien"]{border-color:#7BD88F}
+.mj-mar-dice[data-tono="mal"]{border-color:#FF9F5A}
+.mj-mar-dice small{display:block;font-weight:600;color:#F6E7CF}
+.mj-mar-dice b{color:#FFE27A}
+/* tu tabla: las cartas siempre cuadradas y del tamaño más grande que quepa; «No lo tengo» va abajo o, en lo ancho, a un lado */
+.mj-mar-tabla{grid-area:m;min-width:0;min-height:0;container:mar-tabla/size}
+.mj-mar-tabla[inert]{opacity:.55}
+.mj-mar-mesa{position:relative;height:100%;display:grid;gap:8px;justify-content:center;align-content:center;--lado:min(100cqw,100cqh - 64px)}
+.mj-mar-cartas{width:var(--lado);height:var(--lado);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:6px}
+.mj-mar-cuadro{position:relative}
+.mj-mar-no{width:var(--lado);min-height:56px;padding:4px 10px;border-radius:14px;box-shadow:none;line-height:1.15;background:#e9dcc0;border:2px dashed #2b1a0f;color:#2b1a0f}
+.mj-mar-no>span:last-child{display:grid}
+@container mar-tabla (min-aspect-ratio:13/10){
+  .mj-mar-mesa{grid-template-columns:auto minmax(5.5rem,9rem);--lado:min(100cqh,100cqw - 5.5rem - 8px)}
+  .mj-mar-no{width:auto;flex-direction:column}
+}
+.mj-mar-carta{position:relative;min-width:44px;min-height:44px;display:grid;place-items:center;padding:5%;overflow:hidden;border-radius:10px;cursor:pointer;
+  border:2px solid #2b1a0f;background:#FFF8EB;color:#2b1a0f;font:inherit;touch-action:manipulation}
+.mj-mar-carta>svg{display:block;width:100%;height:100%}
+.mj-mar-carta:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
+.mj-mar-carta[data-puesta]{cursor:default;background:#f1e6cc}
+.mj-mar-carta[data-puesta]>svg{opacity:.72}
+.mj-mar-carta[data-linea]{background:#FFE27A;border-color:#8a5f18}
+.mj-mar-carta[data-mal]{box-shadow:inset 0 0 0 4px #FF9F5A}
+.mj-mar-carta[data-era]{background:#dff3d8;box-shadow:inset 0 0 0 4px #3f9a3a}
+.mj-mar-frijol{position:absolute;right:3%;top:3%;width:44%;pointer-events:none}
+.mj-mar-frijol svg{display:block;width:100%;height:auto}
+.mj-mar-nombre{position:absolute;left:0;right:0;bottom:0;padding:1px 2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:center;
+  background:rgba(43,26,15,.88);color:#FFF8EB;font:800 clamp(.56rem,3.6cqmin,.82rem)/1.2 var(--sans,system-ui,sans-serif)}
+.mj-mar-nombre[hidden]{display:none}
+.mj-mar-grito{position:absolute;left:50%;top:50%;z-index:2;transform:translate(-50%,-50%) rotate(-6deg);margin:0;padding:10px 22px;border-radius:16px;white-space:nowrap;
+  background:#c0392b;color:#FFE27A;border:4px solid #FFE27A;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none;
+  font:900 clamp(1.6rem,14cqmin,3.2rem)/1 var(--sans,system-ui,sans-serif)}
+.mj-mar-grito[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){
+  .mj-mar-carta{transition:transform 120ms var(--mj-ease)}
+  .mj-mar-carta:not([data-puesta]):active{transform:scale(.96)}
+  .mj-mar-entra{animation:mj-mar-entra 140ms var(--mj-ease) both}
+  .mj-mar-frijol{animation:mj-mar-frijol 160ms var(--mj-ease) both}
+  .mj-mar-grita{animation:mj-mar-grito 220ms var(--mj-ease) both}
+}
+@keyframes mj-mar-entra{from{opacity:0}}
+@keyframes mj-mar-frijol{from{opacity:0;transform:translateY(-30%) scale(1.15)}}
+@keyframes mj-mar-grito{from{opacity:0;transform:translate(-50%,-50%) rotate(-6deg) scale(.9)}}

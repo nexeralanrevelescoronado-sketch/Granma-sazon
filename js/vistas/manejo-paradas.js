@@ -20,6 +20,7 @@ import { DULCES, bolsita, comprar, dicho, PARA_COMPRAR } from '../manejo/dulces.
 import { alcancia } from '../manejo/mandados.js';
 import { seccionMaquinitas, montarMaquinita } from './manejo-maquinitas.js';
 import { seccionTaquero, montarTaquero } from './manejo-taquero.js';
+import { seccionMarchante, montarMarchante } from './manejo-marchante.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -154,7 +155,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       for (const id of t.platillos) { const r = await receta(id); if (r) items.push(r); }
       if (abierta !== p) return;
       elCuerpo.innerHTML = cuerpoMenu(items) + (p.tipo === 'dulceria' ? `<div data-pa-maq>${seccionMaquinitas()}</div><div data-pa-dulces>${cuerpoDulces()}</div>` : '')
-        + (p.tipo === 'tacos' ? `<div data-pa-taq>${seccionTaquero()}</div>` : '');
+        + (p.tipo === 'tacos' ? `<div data-pa-taq>${seccionTaquero()}</div>` : '')
+        + (p.tipo === 'mercado' ? `<div data-pa-mar>${seccionMarchante()}</div>` : '');
     }
   }
   // ---- las maquinitas (la pantalla se arma la primera vez que alguien juega)
@@ -183,6 +185,16 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       return t && t.querySelector('[data-pa-taq="jugar"]');
     } });
     taquero.abrir(b);
+  }
+  // ---- «La lotería del marchante» en la Fonda del mercado (SPEC-manejo-marchante)
+  let marchante = null;
+  function jugarMarchante(b) {
+    if (!marchante) marchante = montarMarchante({ mj, alCerrar: () => {
+      const t = $('[data-pa-mar]');
+      if (t) t.innerHTML = seccionMarchante();
+      return t && t.querySelector('[data-pa-mar="jugar"]');
+    } });
+    marchante.abrir(b);
   }
   /** Jugar con la maquinita que tienes enfrente, sin bajarse a la Dulcería: mientras se juega no se maneja. */
   function jugarCalle() {
@@ -321,6 +333,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     else if (b.dataset.paComprar) comprarDulce(b.dataset.paComprar);
     else if (b.dataset.paMaq) jugar(b.dataset.paMaq, b);
     else if (b.dataset.paTaq) jugarTaquero(b);
+    else if (b.dataset.paMar) jugarMarchante(b);
   }
   const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
   caja.addEventListener('click', alClic);
@@ -369,10 +382,12 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     abierta: () => !!abierta,
     maquinita: () => maquinita,
     taquero: () => taquero,
+    marchante: () => marchante,
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
       if (taquero) { taquero.destruir(); taquero = null; }
+      if (marchante) { marchante.destruir(); marchante = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }
       caja.removeEventListener('click', alClic);
       fondo.removeEventListener('click', cerrar);

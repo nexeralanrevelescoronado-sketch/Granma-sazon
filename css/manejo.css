@@ -23,6 +23,9 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
   padding:10px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none}
 .mj-arriba>*{pointer-events:auto}
 .mj-der{display:flex;gap:6px}
+/* la Radio de Granma (parte T): 📻 y ⏭ van junto a la cámara; prendida, solo cambia de color (nada se mueve) */
+.mj-radio-caja{display:contents}
+.mj-radio[aria-pressed="true"]{background:var(--verde-ink,#256F69);border-color:#1B5450;color:#fff}
 .mj-tablero{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 12px;border-radius:18px;background:rgba(32,22,14,.78);color:#fff;
   box-shadow:0 6px 16px rgba(0,0,0,.25)}
 .mj-vel{display:flex;align-items:baseline;gap:3px;min-width:76px}
@@ -217,6 +220,7 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-vel b{font-size:1.4rem}
   .mj-der{flex-direction:column}
   .mj-gestos{top:166px}  /* en teléfono la cámara, el vehículo y el reinicio van en columna arriba a la derecha */
+  .mj:not([data-girada="1"]):has(.mj-radio-caja) .mj-gestos{top:266px}  /* con la radio son cinco botones en la columna */
   .mj-destinos{grid-template-columns:1fr 1fr}
   /* cinco lugares no caben en un renglón angosto: tres arriba y dos abajo, con el nombre completo */
   .mj-modo{display:flex;flex-wrap:wrap;justify-content:center}

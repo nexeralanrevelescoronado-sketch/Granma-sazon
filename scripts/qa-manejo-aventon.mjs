@@ -104,7 +104,7 @@ ok(await beto.esperar(async () => (await beto.api((m) => m.siguiendo() && m.sigu
 ok((await beto.pg.getAttribute('.mj', 'data-pasajero')) === '1', 'Beto no maneja mientras va de pasajero');
 ok(await granma.esperar(async () => (await granma.api((m) => m.estadisticas().objetos)) >= objAntes + 6, 3000), 'en la pantalla de Granma se dibujan Beto en el copiloto y ella al volante');
 ok(await granma.esperar(async () => !(await granma.pg.$$eval('.mj-etq', (xs) => xs.some((x) => !x.hidden && /Beto/.test(x.textContent)))), 3000), 'la etiqueta del carro estacionado de Beto se esconde (él no está ahí)');
-ok(await beto.esperar(async () => /Granma 🚗 Beto/.test(await beto.texto('.mj-etq')), 3000), `quien mira ve «Granma 🚗 Beto» sobre el carro (${await beto.texto('.mj-etq')})`);
+ok(await beto.esperar(async () => /Granma 🚗 Beto/.test(await beto.texto('.mj-amigo-etq')), 3000), `quien mira ve «Granma 🚗 Beto» sobre el carro (${await beto.texto('.mj-amigo-etq')})`);
 t = await tam(beto, '[data-av-voy] .mj-btn');
 ok(t.length === 1 && t[0] >= 44, `«Bajarme» de al menos 44 px (${t[0]})`);
 await beto.pg.screenshot({ path: join(CAPT, 'aventon-pasajero-1280.png') });

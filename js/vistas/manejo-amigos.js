@@ -353,7 +353,7 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
       if (!a || !Number.isFinite(a.x)) continue;
       vivos.add(a.n);
       let el = etiquetas.get(a.n);
-      if (!el) { el = document.createElement('span'); el.className = 'mj-etq'; elEtq.appendChild(el); etiquetas.set(a.n, el); }
+      if (!el) { el = document.createElement('span'); el.className = 'mj-etq mj-amigo-etq'; elEtq.appendChild(el); etiquetas.set(a.n, el); }
       // aventón: quien va de pasajera no está junto a su carro estacionado; quien maneja lleva su nombre y el de quienes van con ella
       const viajes = typeof cliente.viajes === 'function' ? cliente.viajes() : [];
       if (viajes.some((q) => q.n === a.n)) { if (!el.hidden) el.hidden = true; continue; }

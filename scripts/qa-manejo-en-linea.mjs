@@ -99,7 +99,7 @@ await pg.waitForSelector('.mj-sala', { timeout: 10000 });
 ok(await beto.esperar(async () => /Granma/.test(await beto.texto('[data-quien]')) && /Beto/.test(await beto.texto('[data-quien]')), 4000), 'Beto ve a Granma en la lista');
 ok(await granma.esperar(async () => /Beto/.test(await granma.texto('[data-quien]')), 4000), 'Granma ve que entró Beto');
 ok(await beto.visible('[data-espera]') && !(await beto.visible('[data-accion="sala-empezar"]')), 'Beto no puede empezar: espera a la anfitriona');
-const verse = async (P, quien) => P.esperar(async () => (await P.api((m) => m.trafico.autos.length)) === 1 && /.+/.test(await P.texto('.mj-etq')) && (await P.texto('.mj-etq')) === quien, 6000);
+const verse = async (P, quien) => P.esperar(async () => (await P.api((m) => m.trafico.autos.length)) === 1 && /.+/.test(await P.texto('.mj-amigo-etq')) && (await P.texto('.mj-amigo-etq')) === quien, 6000);
 ok(await verse(beto, 'Granma'), 'Beto ve el carro de Granma con su apodo encima');
 ok(await verse(granma, 'Beto'), 'Granma ve el carro de Beto con su apodo encima');
 const sep = await beto.api((m) => { const a = m.trafico.autos[0], e = m.estado(); return Math.abs(a.x - e.x); });

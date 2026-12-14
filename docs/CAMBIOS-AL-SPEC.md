@@ -1176,3 +1176,20 @@ pequeños para que no estorben el ver el camino, y que también tenga un botón 
 - No cambia nada del servidor ni de los datos de las personas.
 - Pruebas: `test/manejo-fisica.test.mjs` (derrape: suelta la cola sin frenar, la moto no cambia, la basura no da NaN) y
   `scripts/qa-manejo.mjs` (aviso ≤ 13 px, botón de derrapar activo/apagado según el vehículo, P estaciona, D avanza; 390 girado y 1280).
+
+## Manejar, parte AE: nitro y retrovisor en las carreras (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-carreras.md` §8. Pedido del dueño: nitro o turbo para el carro y la lancha, y retrovisores para ver
+dónde vienen los rivales, sobre todo en la lancha y, si se puede, también en el carro y la moto.
+
+- **🔥 Nitro** en las carreras, para los cuatro vehículos: un tanque de 3 s que se llena solo en 14 s. Mientras empuja da más fuerza y
+  25 % más de velocidad máxima; al soltarlo, la velocidad baja poco a poco. Se usa con su botón, con N o Shift, o con R1 del control.
+  En la ciudad, la carretera y el mar libre no está, porque ahí se enseñan los límites de velocidad.
+- **🪞 Retrovisor** en las carreras: un espejo arriba al centro que muestra lo que viene atrás, volteado como un espejo de verdad. El
+  botón 🪞 lo apaga o lo prende, y el teléfono lo recuerda.
+- El renderer aprendió a dibujar en un recuadro sin borrar lo demás (`recuadro` y `espejo`); nada de lo anterior cambia.
+- Interpretación: «turbo o nitro» quedó como un solo botón de nitro con tanque. Los retrovisores son uno central (no dos laterales),
+  para no llenar la pantalla del teléfono.
+- No cambia nada del servidor ni de los datos de las personas. El único ajuste nuevo es «retrovisor prendido o apagado», y se guarda
+  solo en el teléfono.
+

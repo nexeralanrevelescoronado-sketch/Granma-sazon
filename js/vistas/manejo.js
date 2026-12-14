@@ -275,6 +275,7 @@ export async function montar(main, { args = [] } = {}) {
       <div class="mj-der">
         <button type="button" class="mj-btn mj-icono" data-accion="camara" aria-label="${u('Cambiar cámara', 'Switch camera')}"><span data-cam>3.ª</span></button>
         <button type="button" class="mj-btn mj-icono" data-accion="vehiculo" aria-label="${u('Cambiar vehículo', 'Switch vehicle')}"><span data-veh>🏎️</span></button>
+        ${carrera ? `<button type="button" class="mj-btn mj-icono" data-accion="retrovisor" aria-pressed="true" aria-label="${u('Retrovisor: ver quién viene atrás', 'Rear-view mirror: see who is behind')}"><span aria-hidden="true">🪞</span></button>` : ''}
         <button type="button" class="mj-btn mj-icono" data-accion="reiniciar" aria-label="${u('Volver a la salida', 'Back to start')}">↺</button>
       </div>
     </div>
@@ -289,13 +290,15 @@ export async function montar(main, { args = [] } = {}) {
       <p class="mj-ruta"><b>${esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en))}</b> <span class="mj-falta" data-vuelta ${carrera.arrancon ? 'hidden' : ''}></span> <span class="mj-reloj" data-reloj>${fmtTiempo(0, carrera.arrancon)}</span></p>
       <div class="mj-barra" aria-hidden="true"><i data-progreso></i></div>
     </div>
-    <p class="mj-cuenta" data-cuenta aria-live="assertive" hidden></p>` : ''}
+    <p class="mj-cuenta" data-cuenta aria-live="assertive" hidden></p>
+    <div class="mj-retrovisor" data-retrovisor aria-hidden="true" hidden></div>` : ''}
     <div class="mj-centro" data-centro></div>
     <p class="mj-aviso" role="status" aria-live="polite" data-aviso hidden></p>
     <p class="mj-letrero" aria-live="polite" data-letrero hidden></p>
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
     <div class="mj-pedales" data-pedales>
-      <div class="mj-marcha" role="group" aria-label="${u('Marcha: estacionar o manejar', 'Gear: park or drive')}" ${agua ? 'hidden' : ''}>
+      ${carrera ? `<button type="button" class="mj-pedal mj-nitro" data-pedal="nitro" data-listo="1" aria-label="${u('Nitro: mantenlo apretado para ir más rápido', 'Nitro: hold it to go faster')}"><span aria-hidden="true">🔥</span>Nitro<span class="mj-nitro-tanque" aria-hidden="true"><i data-nitro-barra></i></span></button>` : ''}
+      <div class="mj-marcha" role="group" aria-label="${u('Marcha: estacionar o manejar', 'Gear: park or drive')}" ${agua || carrera ? 'hidden' : ''}>
         <button type="button" class="mj-pedal mj-marcha-p" data-marcha="P" aria-pressed="false" aria-label="${u('P: estacionar', 'P: park')}">P</button>
         <button type="button" class="mj-pedal mj-marcha-d" data-marcha="D" aria-pressed="true" aria-label="${u('D: manejar', 'D: drive')}">D</button>
       </div>
@@ -303,7 +306,7 @@ export async function montar(main, { args = [] } = {}) {
       <button type="button" class="mj-pedal mj-freno" data-pedal="freno" aria-label="${agua ? u('Reversa', 'Reverse') : u('Frenar o reversa', 'Brake or reverse')}">${agua ? u('Reversa', 'Reverse') : u('Freno', 'Brake')}</button>
       <button type="button" class="mj-pedal mj-acel" data-pedal="acel" aria-label="${u('Acelerar', 'Accelerate')}">${u('Acelerar', 'Gas')}</button>
     </div>
-    <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}</p>
+    <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara', 'Arrows or WASD · Space: handbrake · C: camera')}${carrera ? u(' · N o Shift: nitro', ' · N or Shift: nitro') : ''}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
       <h2 id="mj-ini-t">${envivo ? u('Carrera en vivo', 'Live race') : sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
       ${!paseo && !sala && !envivo ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
@@ -477,7 +480,7 @@ export async function montar(main, { args = [] } = {}) {
   // el teléfono como volante (se inclina a los lados): la lectura del sensor se queda en el teléfono
   const inclinar = crearInclinar({ girada: () => horizontal.girada() });
   limpiezas.push(() => inclinar.destruir());
-  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar,
+  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar, nitro: !!carrera,
     alMarcha: (m, como) => { if (como === 'andar') hablar(u('Pon la D para avanzar', 'Shift to D to drive'), 'marcha'); else if (m === 'P') hablar(u('Estacionado. Pon la D para avanzar', 'Parked. Shift to D to drive'), 'marcha'); } });
   /** Derrapar solo sirve en el deportivo (la moto y las lanchas no derrapan): en los demás el botón se ve apagado. */
   function pintarDerrape() {
@@ -501,6 +504,7 @@ export async function montar(main, { args = [] } = {}) {
     if (exceso !== ultExceso) { ultExceso = exceso; elVel.dataset.exceso = exceso ? '1' : '0'; }
     if (!pistaFuera && (controles.usaVolante() || inclinar.usado())) { pistaFuera = true; pista.dataset.fuera = '1'; }
     if (carrera && info.carrera) pintarCarrera(info.carrera, info.avance);
+    if (carrera) pintarNitroEspejo(info);
     const clCarrera = (sala && sala.cliente) || (envivo && envivo.cliente);
     if (clCarrera && carrera && info.avance) clCarrera.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
     if (capa) capa.cuadro();
@@ -519,6 +523,31 @@ export async function montar(main, { args = [] } = {}) {
   }
   const elProg = $('[data-progreso]'), elFalta = $('[data-falta]');
   let ultProg = -1, ultFalta = -1;
+  // ---------------------------------------------------------------- carrera: nitro (tanque en su botón) y retrovisor
+  const btnNitro = $('[data-pedal="nitro"]'), elNitro = $('[data-nitro-barra]'), elEspejo = $('[data-retrovisor]'), btnEspejo = $('[data-accion="retrovisor"]');
+  let ultNitro = -1, ultEmpuja = null, ultListo = null, espejoVisible = null;
+  function pintarNitroEspejo(info) {
+    if (btnNitro) {
+      const n = Math.round(Math.max(0, Math.min(1, Number(info.nitro) || 0)) * 40) / 40;
+      if (n !== ultNitro) { ultNitro = n; elNitro.style.transform = `scaleX(${n})`; }
+      const empuja = !!info.nitroActivo, listo = n >= 0.15;
+      if (empuja !== ultEmpuja) { ultEmpuja = empuja; btnNitro.dataset.empuja = empuja ? '1' : '0'; }
+      if (listo !== ultListo) { ultListo = listo; btnNitro.dataset.listo = listo ? '1' : '0'; }
+    }
+    // el retrovisor se ve durante la carrera (no mientras se elige pista ni al «solo ver» a otra persona) si la persona no lo apagó
+    const ver = !!elEspejo && pref.retrovisor !== false && !enEspera && !info.siguiendo && !(envivo && envivo.vista === 'mira');
+    if (ver !== espejoVisible) {
+      espejoVisible = ver;
+      elEspejo.hidden = !ver;
+      escena.retrovisor(ver ? elEspejo : null);
+    }
+  }
+  function ponerRetrovisor(si) {
+    pref.retrovisor = !!si; guardar();
+    if (btnEspejo) btnEspejo.setAttribute('aria-pressed', String(!!si));
+    espejoVisible = null; // se vuelve a decidir en el siguiente cuadro
+  }
+  if (btnEspejo) btnEspejo.setAttribute('aria-pressed', String(pref.retrovisor !== false));
   // ---------------------------------------------------------------- carrera: lugar, vuelta, reloj y la cuenta 3·2·1·¡Ya!
   const elPos = $('[data-pos]'), elVuelta = $('[data-vuelta]'), elReloj = $('[data-reloj]'), elCuenta = $('[data-cuenta]');
   let ultPos = '', ultVuelta = null, ultReloj = '', ultCuenta, enEspera = true;
@@ -756,6 +785,7 @@ export async function montar(main, { args = [] } = {}) {
     const a = b.dataset.accion;
     if (a === 'camara') cambiarCamara();
     else if (a === 'vehiculo') ponerVehiculo(otroDe(tipo));
+    else if (a === 'retrovisor') ponerRetrovisor(pref.retrovisor === false);
     else if (a === 'vivo-cambiar') ponerVivo(pref.enVivo === false);
     else if (a === 'vivo-apodo') otroApodo();
     else if (a === 'inclinar-cambiar') ponerInclinar(pref.inclinar === false);

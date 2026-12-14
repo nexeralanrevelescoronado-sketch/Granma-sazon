@@ -61,6 +61,21 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-marcha .mj-pedal[aria-pressed="true"]{opacity:1;border-color:#fff}
 .mj-marcha-p[aria-pressed="true"]{background:#A33A2A}
 .mj-marcha-d[aria-pressed="true"]{background:#2F7D4F}
+/* Nitro (solo en las carreras): ocupa el lugar de P/D; el tanque es una barrita dentro del botón (se llena con scaleX) */
+.mj-nitro{grid-column:1/3;grid-row:1;justify-self:end;position:relative;width:124px;height:48px;border-radius:14px;background:#B0451A;
+  display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:6px;font-size:.95rem}
+.mj-nitro span[aria-hidden]{font-size:1.1rem;line-height:1}
+.mj-nitro[data-listo="0"]{opacity:.55}
+.mj-nitro[data-empuja="1"]{background:#C4511A;border-color:#FFE08A;box-shadow:0 0 0 3px rgba(255,200,80,.45),0 3px 0 rgba(0,0,0,.28)}
+.mj-nitro-tanque{position:absolute;left:10px;right:10px;bottom:6px;height:5px;border-radius:3px;background:rgba(0,0,0,.32);overflow:hidden}
+.mj-nitro-tanque i{display:block;height:100%;background:#FFE08A;transform-origin:left center}
+/* Retrovisor de las carreras: el marco está en el DOM y el espejo lo dibuja la escena dentro de él (manejo/escena.js) */
+/* centrado sin transform: la escena mide el marco con offset*, que no ven los transform */
+.mj-retrovisor{position:absolute;left:0;right:0;margin-inline:auto;top:122px;width:min(36%,300px);height:78px;border:3px solid #2B1A10;
+  border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.35);pointer-events:none}
+.mj-retrovisor[hidden]{display:none}
+.mj:has(.mj-retrovisor:not([hidden])) .mj-aviso{top:max(210px,calc(210px + var(--mj-centro,0px)))}
+.mj:has(.mj-retrovisor:not([hidden])) .mj-voz{top:calc(210px + var(--mj-centro,0px))}
 .mj-pista{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));padding:8px 14px;border-radius:999px;
   background:rgba(32,22,14,.72);color:#fff;font:700 .85rem/1.2 var(--sans,system-ui,sans-serif);pointer-events:none}
 .mj-pista[data-fuera="1"]{opacity:0}

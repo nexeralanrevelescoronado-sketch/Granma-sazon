@@ -65,6 +65,14 @@ personajes ni el arte de ningún otro juego. **Aquí no se tapan los ojos** (lo 
   tarjeta crema aparece al final de la caída). Con **«reducir movimiento»** la piñata se mece más despacio y con más margen (`calma`, 75 % y
   ventana ×1,35), el palo se ve **en su lugar** mientras dura el palazo, sin viajar, y no hay meneo, mitades, confeti ni caída: la piñata se va y
   los dulces aparecen directo; lo que pasó se lee en las palabras de Granma. Con la pestaña oculta todo se pausa.
+- **La gente de la fiesta (pedido del dueño, dic 2026):** cinco personas dibujadas atrás (una señora con rebozo, un niño con sombrero de paja, una
+  niña con moños, un señor con bigote y una joven; tres a la izquierda de la niña y dos a la derecha), con los dos brazos arriba y pompones de papel,
+  echando porras. Con cada palazo un **globo de voz** dice el pedacito del canto que toca —«¡Dale, dale, dale!», «No pierdas el tino…», «…porque si
+  lo pierdes…», «…pierdes el camino.»— **siempre en español** (es la tradición), con el inglés más chico debajo, y con la voz encendida se oye
+  (`decir(…, 'es', 'marchante')`); al empezar la piñata dicen el primero y al romperse gritan «¡Bravo, se rompió!». El globo es `aria-hidden`: lo que
+  se anuncia sigue siendo el cuadro de Granma. Movimiento: reposo lento en bucle (rebotan 1,1 cm y mecen los brazos, 1,4 s; es actuación, como los
+  demás personajes, y se pausa con la pestaña oculta), un brinco de 0,45 s con cada palazo escalonado 40 ms, y al romperse dos brincos grandes
+  (1,1 s). Con «reducir movimiento» quedan quietos con los brazos arriba y el globo solo aparece.
 - Zonas táctiles: el patio y cada dulce miden 44 px o más.
 - **Límite de accesibilidad, dicho claro:** es un juego de tino visual. Los botones tienen nombre y lo que pide Granma se anuncia, pero el lector
   de pantalla no dice dónde va la piñata, así que el golpe depende de verla. Los dulces sí se eligen por su nombre. Quien no pueda jugarlo tiene

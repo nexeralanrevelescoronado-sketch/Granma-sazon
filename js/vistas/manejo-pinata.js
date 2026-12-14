@@ -14,8 +14,8 @@ import { sfx, desbloquear } from '../audio.js';
 import { decir, callar } from '../voz.js';
 import { fechaLocal } from '../util.js';
 import { guardado, comoJugar, meterFicha, anotarPuntos, SIN_FICHA, PRECIO_FICHA } from '../manejo/maquinitas.js';
-import { PIN_TXT, RONDAS, TOTAL_GOLPES, crearPinata, empezarRonda, golpear, tocarDulce, pedirPista, pasoPinata, anguloDe, ventanaDe, nombreDulce, pedidoDe, dichoDe, cuentaDe, palabraDe, alTerminarPinata } from '../manejo/pinata.js';
-import { pinataSvg, dulceSvg, COLORES_PINATA, NINA } from '../manejo/pinata-dibujos.js';
+import { PIN_TXT, CANTO, RONDAS, TOTAL_GOLPES, crearPinata, empezarRonda, golpear, tocarDulce, pedirPista, pasoPinata, anguloDe, ventanaDe, nombreDulce, pedidoDe, dichoDe, cuentaDe, palabraDe, alTerminarPinata } from '../manejo/pinata.js';
+import { pinataSvg, dulceSvg, COLORES_PINATA, NINA, GENTE, personaSvg } from '../manejo/pinata-dibujos.js';
 
 const TINTA = '#c2410c'; // el color del juego en la hoja y en el marco
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -82,6 +82,8 @@ export function montarPinata({ mj, alCerrar = () => null }) {
         <span class="mj-pin-picado" aria-hidden="true"></span>
         <span class="mj-pin-templo" aria-hidden="true"><svg viewBox="0 0 120 90" focusable="false"><path d="M8 90V44l26-14 26 14v46zM60 90V50h46v40zM78 50V26l12-12 12 12v24z" fill="#c9a77c"/><path d="M90 6v10M85 11h10" stroke="#c9a77c" stroke-width="3" stroke-linecap="round"/><rect x="26" y="56" width="16" height="34" rx="8" fill="#a98757"/></svg></span>
         <span class="mj-pin-suelo" aria-hidden="true"></span>
+        <div class="mj-pin-gente" data-pin-gente aria-hidden="true">${GENTE.map((g, i) => `<span class="mj-pin-per" data-per="${i}" style="--k:${i}">${personaSvg(g.id)}</span>`).join('')}</div>
+        <p class="mj-pin-coro" data-pin-coro aria-hidden="true"></p>
         <p class="mj-pin-pedido" data-pin-pedido role="status" aria-live="polite"></p>
         <p class="mj-pin-dice" data-pin-dice role="status" aria-live="polite"></p>
         <span class="mj-pin-aro" data-pin-aro aria-hidden="true"></span>
@@ -103,7 +105,7 @@ export function montarPinata({ mj, alCerrar = () => null }) {
   const $ = (s) => caja.querySelector(s);
   const hud = $('[data-pin-hud]'), escena = $('[data-pin-escena]'), pend = $('[data-pin-pendulo]'), pina = $('[data-pin-pina]'), aro = $('[data-pin-aro]');
   const elPedido = $('[data-pin-pedido]'), dice = $('[data-pin-dice]'), carta = $('[data-pin-carta]'), portada = $('[data-pin-portada]');
-  const dale = $('[data-pin-dale]'), dulcesEl = $('[data-pin-dulces]'), confeti = $('[data-pin-confeti]'), letrero = $('[data-pin-letrero]');
+  const gente = $('[data-pin-gente]'), coro = $('[data-pin-coro]'), dale = $('[data-pin-dale]'), dulcesEl = $('[data-pin-dulces]'), confeti = $('[data-pin-confeti]'), letrero = $('[data-pin-letrero]');
   const btnPista = $('[data-pin="pista"]'), btnOir = $('[data-pin="oir"]');
 
   let st = null, corre = false, pausa = false, raf = 0, ultimo = 0, volver = null, semilla = (Date.now() & 0xffff) + 409, hudTxt = '';
@@ -220,7 +222,7 @@ export function montarPinata({ mj, alCerrar = () => null }) {
   const tintasDe = (id) => { const c = COLORES_PINATA[id] || COLORES_PINATA.estrella; return `--c1:${c[0]};--c2:${c[1]};--c3:${c[2]}`; };
   function vaciarPatio() {
     pina.innerHTML = ''; confeti.innerHTML = ''; dulcesEl.innerHTML = ''; dulcesEl.hidden = true; giro = '';
-    delete pend.dataset.rota; delete pend.dataset.grieta; delete caja.dataset.palo; delete pend.dataset.s;
+    delete pend.dataset.rota; delete pend.dataset.grieta; delete caja.dataset.palo; delete pend.dataset.s; delete gente.dataset.p; delete gente.dataset.f; delete coro.dataset.p;
     pend.style.removeProperty('transform');
   }
   /** Pone la piñata de la ronda, entera y sin grietas, y deja el patio listo. */
@@ -303,18 +305,25 @@ export function montarPinata({ mj, alCerrar = () => null }) {
     if (st.fase !== 'cuento') pintarPatio();
     raf = requestAnimationFrame(cuadro);
   }
+  /** La gente grita: el globo dice la frase (siempre en español, es la tradición, con el inglés abajo) y, si hay voz, se oye. */
+  function gritar(d, conVozDeLaGente = true) {
+    coro.innerHTML = `<b lang="es">${esc(d.es)}</b><small lang="en">${esc(d.en)}</small>`;
+    for (const el of [coro, gente]) { delete el.dataset.p; void el.offsetWidth; el.dataset.p = '1'; } // se reinicia el movimiento
+    if (conVozDeLaGente && conVoz()) decir(d.es, 'es', 'marchante');
+  }
+  /** La porra de cada palazo: el pedacito del canto que toca. */
+  const porra = (conVozDeLaGente = true) => gritar(CANTO[st.golpes % CANTO.length], conVozDeLaGente);
   function atenderEventos() {
     const eventos = st.eventos.splice(0);
     let nueva = false, alDulce = false;
     for (const e of eventos) {
-      if (e.tipo === 'palo') sfx(240, 0.07, 0, 'sawtooth', 0.03);
+      if (e.tipo === 'palo') { sfx(240, 0.07, 0, 'sawtooth', 0.03); porra(); }
       else if (e.tipo === 'golpe') {
         const d = dichoDe(e);
         grietas();
         pend.dataset.s = pend.dataset.s === 'a' ? 'b' : 'a'; // otro valor: se reinicia el meneo
         decirle(`✓ <b lang="${meta()}">${esc(Lt(d))}</b> <small lang="${nativo()}">${esc(Ln(d))}</small> <em>+${e.puntos}</em>${e.racha >= 2 ? ` <small>${u(`${e.racha} seguidos`, `${e.racha} in a row`)}</small>` : ''}`, 'bien');
         sfx(150, 0.09, 0, 'square', 0.08); sfx(620 + 70 * e.linea, 0.07, 0.03, 'triangle', 0.06);
-        if (conVoz()) decir(Lt(d), meta(), 'granma');
       } else if (e.tipo === 'falla') {
         const d = dichoDe(e);
         decirle(`🪄 ${esc(u(d.es, d.en))}`);
@@ -322,6 +331,8 @@ export function montarPinata({ mj, alCerrar = () => null }) {
       } else if (e.tipo === 'rompe') {
         const d = dichoDe(e);
         grietas(); romperPina(); alDulce = true;
+        delete gente.dataset.f; void gente.offsetWidth; gente.dataset.f = '1'; // todos saltan de gusto
+        gritar({ es: '¡Bravo, se rompió!', en: 'Hooray, it broke!' }, false);
         decirle(`🎉 ${esc(u(d.es, d.en))}`, 'bien');
         sfx(523, 0.07, 0, 'triangle', 0.07); sfx(659, 0.07, 0.07, 'triangle', 0.07); sfx(784, 0.07, 0.14, 'triangle', 0.07); sfx(1047, 0.16, 0.21, 'triangle', 0.07);
       } else if (e.tipo === 'pedido') {
@@ -342,6 +353,7 @@ export function montarPinata({ mj, alCerrar = () => null }) {
       else if (e.tipo === 'empieza') {
         const d = dichoDe(e);
         decirle(esc(u(d.es, d.en)));
+        porra(false);
       } else if (e.tipo === 'ronda') {
         cuenta = cuentaDe(e);
         pintarPedido();

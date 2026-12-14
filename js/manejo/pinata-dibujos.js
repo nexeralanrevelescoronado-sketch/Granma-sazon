@@ -84,3 +84,46 @@ export const NINA = `<path d="M20 98V72h8v26zM32 98V72h8v26z" fill="#5b3a6b" str
   <circle cx="30" cy="20" r="12.500" fill="#e7b48a" stroke="${OSC}" stroke-width="2.200"/><path d="M17 19c0-9 7-14 15-13 7 1 11 6 11 13-4-3-9-4-14-3-4 1-9 0-12 3z" fill="#2f2438" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/>
   <path d="M17 18c-4 2-5 9-2 14 3-1 4-6 4-10z" fill="#2f2438" stroke="${OSC}" stroke-width="1.800" stroke-linejoin="round"/><circle cx="37" cy="21" r="1.800" fill="#16121c"/><path d="M36 27q3 2 5 0" fill="none" stroke="#9c3a2a" stroke-width="1.800" stroke-linecap="round"/>
   <circle cx="26" cy="24" r="2.600" fill="#f2a0a0" fill-opacity=".6"/>`;
+
+/**
+ * La gente de la fiesta, de frente y con los dos brazos arriba echando porras (viewBox="0 0 60 100"). Cada brazo va en su grupo
+ * (`.mj-pin-br-i` / `.mj-pin-br-d`) para que la hoja de estilos lo mueva desde el hombro. Dibujos propios, sin rostros de nadie.
+ */
+const brazo = (lado, mangaColor, piel, pompon) => {
+  const x0 = lado === 'i' ? 20 : 40, x1 = lado === 'i' ? 8 : 52, y1 = 20;
+  const pom = pompon ? `<g fill="${pompon}" stroke="${OSC}" stroke-width="1.400"><circle cx="${x1}" cy="${y1 - 5}" r="4.200"/><circle cx="${x1 + (lado === 'i' ? -3.400 : 3.400)}" cy="${y1 - 8}" r="3"/><circle cx="${x1 + (lado === 'i' ? 3 : -3)}" cy="${y1 - 9}" r="3.200"/></g>` : '';
+  return `<g class="mj-pin-br mj-pin-br-${lado}"><path d="M${x0} 47L${x1} ${y1 + 2}" stroke="${OSC}" stroke-width="9" stroke-linecap="round"/><path d="M${x0} 47L${x1} ${y1 + 2}" stroke="${mangaColor}" stroke-width="5.600" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="4.600" fill="${piel}" stroke="${OSC}" stroke-width="1.800"/>${pom}</g>`;
+};
+const cuerpo = ({ piel, pelo, ropa, pant, cara = '' }) => `<path d="M22 98V74h7v24zM31 98V74h7v24z" fill="${pant}" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M19 99h11v-4H19zM30 99h12v-4H30z" fill="#2f2438" stroke="${OSC}" stroke-width="1.600" stroke-linejoin="round"/>
+  <path d="M19 48c0-5 5-8 11-8s11 3 11 8l2 30H17z" fill="${ropa}" stroke="${OSC}" stroke-width="2.200" stroke-linejoin="round"/>
+  <circle cx="30" cy="27" r="11" fill="${piel}" stroke="${OSC}" stroke-width="2.200"/>
+  <circle cx="26" cy="27" r="1.500" fill="#16121c"/><circle cx="34" cy="27" r="1.500" fill="#16121c"/><path d="M25 32q5 5 10 0z" fill="#9c3a2a" stroke="#6b2418" stroke-width="1" stroke-linejoin="round"/>${cara}`;
+const GENTE_SVG = {
+  // el niño con sombrero de paja
+  nino: (p) => `${cuerpo({ piel: '#d9a273', ropa: '#3a8fc4', pant: '#6b4a2e' })}<path d="M16 22c0-4 6-6 14-6s14 2 14 6z" fill="#e8c36a" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><path d="M22 20v-6c0-4 4-6 8-6s8 2 8 6v6z" fill="#e8c36a" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><path d="M22 18h16" stroke="#e8505b" stroke-width="2.400"/>${p}`,
+  // la señora del rebozo
+  senora: (p) => `${cuerpo({ piel: '#e7b48a', ropa: '#3aa6a0', pant: '#7b5fc4' })}<path d="M18 22c0-9 5-14 12-14s12 5 12 14c-3-3-7-5-12-5s-9 2-12 5z" fill="#9a8f9e" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><path d="M17 49c3 8 9 14 13 14s10-6 13-14l-4 30H21z" fill="#e8505b" stroke="${OSC}" stroke-width="2" stroke-linejoin="round" opacity=".92"/><path d="M22 60h16M21 68h18" stroke="#f2b134" stroke-width="2" stroke-linecap="round"/>${p}`,
+  // la niña de los moños
+  nina: (p) => `${cuerpo({ piel: '#e7b48a', ropa: '#f2a0c0', pant: '#5b3a6b' })}<path d="M19 24c0-9 5-14 11-14s11 5 11 14c-3-3-7-5-11-5s-8 2-11 5z" fill="#2f2438" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><circle cx="17" cy="15" r="4.600" fill="#e8505b" stroke="${OSC}" stroke-width="1.600"/><circle cx="43" cy="15" r="4.600" fill="#e8505b" stroke="${OSC}" stroke-width="1.600"/>${p}`,
+  // el señor del bigote y el sombrero ancho
+  senor: (p) => `${cuerpo({ piel: '#c98f5f', ropa: '#f2b134', pant: '#3b2a38', cara: '<path d="M24 31q6-3 12 0q-6 1.500-12 0z" fill="#2f2438"/>' })}<path d="M12 20c0-3 8-5 18-5s18 2 18 5z" fill="#8a5a2b" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><path d="M21 18v-8c0-3 4-5 9-5s9 2 9 5v8z" fill="#8a5a2b" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/><path d="M21 15h18" stroke="#e8505b" stroke-width="2.400"/>${p}`,
+  // la joven del pelo largo
+  joven: (p) => `${cuerpo({ piel: '#e0a981', ropa: '#7b5fc4', pant: '#3a8fc4' })}<path d="M17 52c-3-12-3-26 3-33 3-5 7-8 10-8s8 3 11 8c6 7 6 21 3 33-1-9-3-17-5-21-2-3-5-4-9-4s-7 1-9 4c-2 4-4 12-4 21z" fill="#5a3320" stroke="${OSC}" stroke-width="2" stroke-linejoin="round"/>${p}`,
+};
+/** Quiénes y con qué pompones de papel: el orden es de izquierda a derecha (tres atrás de la niña y dos del otro lado). */
+export const GENTE = [
+  { id: 'senora', pompon: ['#e8505b', '#f2b134'] },
+  { id: 'nino', pompon: ['#3aa6a0', '#7b5fc4'] },
+  { id: 'nina', pompon: null },
+  { id: 'senor', pompon: ['#f2b134', '#e8505b'] },
+  { id: 'joven', pompon: ['#7b5fc4', '#3aa6a0'] },
+];
+export function personaSvg(id) {
+  const g = GENTE.find((x) => x.id === id);
+  if (!g) return '';
+  const col = { senora: '#3aa6a0', nino: '#3a8fc4', nina: '#f2a0c0', senor: '#f2b134', joven: '#7b5fc4' }[id];
+  const piel = { senora: '#e7b48a', nino: '#d9a273', nina: '#e7b48a', senor: '#c98f5f', joven: '#e0a981' }[id];
+  const [a, b] = g.pompon || [null, null];
+  return `<svg viewBox="0 0 60 100" aria-hidden="true" focusable="false">${brazo('i', col, piel, a)}${brazo('d', col, piel, b)}${GENTE_SVG[id]('')}</svg>`;
+}

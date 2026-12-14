@@ -349,7 +349,7 @@ function generar(sem, N, nivel, pueblo = false) {
           ocupados.push([poste[0], poste[1], 1.4]);
           mastiles.push({ poste, cab, rumbo, out: b.out, eje: b.eje, cruce: cr.id });
           for (const [color3, y] of [['rojo', 5.5], ['amarillo', 5.0], ['verde', 4.5]]) {
-            focos.push({ cruce: cr.id, eje: b.eje, color: color3, x: cab[0] + b.out[0] * 0.3, y, z: cab[1] + b.out[1] * 0.3, rumbo });
+            focos.push({ cruce: cr.id, eje: b.eje, color: color3, x: cab[0] + b.out[0] * 0.36, y, z: cab[1] + b.out[1] * 0.36, rumbo });
           }
         } else {
           const sx = cx + b.out[0] * (e + D_ALTO - 0.5) + rt[0] * (hwA + 0.9), sz = cz + b.out[1] * (e + D_ALTO - 0.5) + rt[1] * (hwA + 0.9);
@@ -784,11 +784,11 @@ function generar(sem, N, nivel, pueblo = false) {
     caja2(m.poste[0], m.poste[1], 0.3);
     const y = 5.9;
     D.caja(Math.min(m.poste[0], m.cab[0]) - 0.07, y - 0.07, Math.min(m.poste[1], m.cab[1]) - 0.07, Math.max(m.poste[0], m.cab[0]) + 0.07, y + 0.07, Math.max(m.poste[1], m.cab[1]) + 0.07, H('#3d4147'));
-    // caja del semáforo con visera; los tres focos oscuros los enciende la escena en `focos`
-    D.caja(m.cab[0] - 0.28, 4.05, m.cab[1] - 0.28, m.cab[0] + 0.28, 5.9, m.cab[1] + 0.28, C.negro);
-    for (const fy of [5.5, 5.0, 4.5]) {
-      D.disco(m.cab[0] + m.out[0] * 0.285, fy, m.cab[1] + m.out[1] * 0.285, m.out[0], m.out[1], 0.2, 10, 0, H('#2a2d33'));
-      D.caja(m.cab[0] + m.out[0] * 0.28 - (m.out[1] ? 0.22 : 0.0) - (m.out[0] ? 0.0 : 0.0), fy + 0.2, m.cab[1] + m.out[1] * 0.28 - (m.out[0] ? 0.22 : 0.0), m.cab[0] + m.out[0] * 0.48 + (m.out[1] ? 0.22 : 0.0), fy + 0.25, m.cab[1] + m.out[1] * 0.48 + (m.out[0] ? 0.22 : 0.0), C.negro); // visera
+    // caja del semáforo con visera; los focos apagados se ven de su color oscuro (rojo, ámbar, verde) y la escena enciende el que toca en `focos`
+    D.caja(m.cab[0] - 0.32, 4.05, m.cab[1] - 0.32, m.cab[0] + 0.32, 5.9, m.cab[1] + 0.32, C.negro);
+    for (const [fy, apagado] of [[5.5, '#4a1712'], [5.0, '#4a3a10'], [4.5, '#103d24']]) {
+      D.disco(m.cab[0] + m.out[0] * 0.325, fy, m.cab[1] + m.out[1] * 0.325, m.out[0], m.out[1], 0.23, 10, 0, H(apagado));
+      D.caja(m.cab[0] + m.out[0] * 0.32 - (m.out[1] ? 0.26 : 0.0), fy + 0.21, m.cab[1] + m.out[1] * 0.32 - (m.out[0] ? 0.26 : 0.0), m.cab[0] + m.out[0] * 0.52 + (m.out[1] ? 0.26 : 0.0), fy + 0.25, m.cab[1] + m.out[1] * 0.52 + (m.out[0] ? 0.26 : 0.0), C.negro); // visera
     }
   }
   // Placas de las señales: octágono rojo (ALTO), círculo blanco con aro rojo (velocidad), rombo amarillo (tope).

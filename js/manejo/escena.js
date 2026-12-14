@@ -182,7 +182,9 @@ export function montarManejo(contenedor, op = {}) {
   const idPluma = plumas.length ? r.subir(mallaPluma(Math.max(2, fin(plumas[0].largo, 4)))) : -1;
   const estPluma = plumas.map(() => ({ ang: 0, m: new Float32Array(16) }));
   const idFoco = {};
-  for (const [c, rgb] of Object.entries(COLORES_FOCO)) idFoco[c] = r.subir(esfera(0.17, 6, 10, rgb, { suave: true }));
+  // el foco brilla con su propio color (de día también) y un halo del mismo color lo deja leer de lejos
+  const idHalo = {};
+  for (const [c, rgb] of Object.entries(COLORES_FOCO)) { idFoco[c] = r.subir(esfera(0.22, 6, 10, rgb, { suave: true })); idHalo[c] = r.subir(esfera(0.8, 6, 10, rgb, { suave: true })); }
   // luces del árbol de salida de la carrera: más grandes que las de un semáforo (se ven desde la parrilla)
   const idLuz = {}, mLuces = [];
   if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
@@ -400,7 +402,9 @@ export function montarManejo(contenedor, op = {}) {
     // focos encendidos: solo el color que toca a cada semáforo
     for (let i = 0; i < focos.length; i++) {
       const f = focos[i], cruce = cruces.find((c) => c.id === f.cruce) || { fase: 0 };
-      if (colorSemaforo(cruce, f.eje, t) === f.color) objetos.push({ id: idFoco[f.color], programa: 'solido', modelo: mFocos[i] });
+      if (colorSemaforo(cruce, f.eje, t) !== f.color) continue;
+      objetos.push({ id: idFoco[f.color], programa: 'solido', modelo: mFocos[i], emite: 1 });
+      objetos.push({ id: idHalo[f.color], programa: 'solido', modelo: mFocos[i], emite: 1, alfa: 0.3 });
     }
     // luces del árbol de salida (las que la carrera diga que van encendidas)
     if (typeof arbitro.focosEn === 'function') {
@@ -410,7 +414,7 @@ export function montarManejo(contenedor, op = {}) {
         if (!(id >= 0) || !Number.isFinite(l.x) || !Number.isFinite(l.z)) continue;
         if (!mLuces[i]) mLuces[i] = new Float32Array(16);
         m4.trasladar(l.x, fin(l.y, 2), l.z, mLuces[i]);
-        objetos.push({ id, programa: 'solido', modelo: mLuces[i] });
+        objetos.push({ id, programa: 'solido', modelo: mLuces[i], emite: 1 });
       }
     }
     // vehículo: posición, rumbo, cabeceo (frenar/acelerar) e inclinación (moto); al «solo ver» no se dibuja (está parado en la salida)

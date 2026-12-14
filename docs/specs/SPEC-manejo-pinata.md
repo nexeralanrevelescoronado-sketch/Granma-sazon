@@ -58,10 +58,13 @@ personajes ni el arte de ningún otro juego. **Aquí no se tapan los ojos** (lo 
 - Detrás del cuento, de la pausa y del fin, el patio y los dulces quedan `inert`. Al romperse, el foco pasa al primer dulce.
 - **Teclado:** Espacio o Enter dan el palazo; 1 a 5 eligen un dulce; las flechas mueven el foco entre dulces. Escape pausa y, otra vez, sale. Con
   la pestaña oculta se pausa sola. Las teclas no mueven el carro mientras se juega.
-- **Movimiento** (solo `transform` y `opacity`): el palazo del personaje dura 300 ms; la piñata se sacude 200 ms al recibir el golpe; los dulces
-  caen en 280 ms (escalonados 40 ms); el confeti cae una sola vez (0,9 s, es fiesta y no interfaz); nada va en bucle. Con **«reducir movimiento»** la
-  piñata se mece más despacio y con más margen (`calma`, 75 % y ventana ×1,35), el palo se ve **en su lugar** mientras dura el palazo, sin viajar,
-  y no hay meneo ni confeti: lo que pasó se lee en las palabras de Granma.
+- **Movimiento** (solo `transform` y `opacity`): el palazo del personaje dura 300 ms; la piñata se sacude 200 ms al recibir el golpe; nada va en
+  bucle. **Al romperse** (es fiesta y no interfaz, una sola vez): la piñata se parte en **dos mitades** que salen volando y giran (0,7 s), un
+  destello en anillo (300 ms), **28 pedacitos de confeti** que estallan hacia arriba y a los lados y luego caen (1,2 s; sin azar, sus trayectorias
+  salen de una fórmula), y cada **dulce sale del punto del golpe y cae hasta su lugar** de la fila (0,8 s, escalonados 70 ms, con un rebotito; su
+  tarjeta crema aparece al final de la caída). Con **«reducir movimiento»** la piñata se mece más despacio y con más margen (`calma`, 75 % y
+  ventana ×1,35), el palo se ve **en su lugar** mientras dura el palazo, sin viajar, y no hay meneo, mitades, confeti ni caída: la piñata se va y
+  los dulces aparecen directo; lo que pasó se lee en las palabras de Granma. Con la pestaña oculta todo se pausa.
 - Zonas táctiles: el patio y cada dulce miden 44 px o más.
 - **Límite de accesibilidad, dicho claro:** es un juego de tino visual. Los botones tienen nombre y lo que pide Granma se anuncia, pero el lector
   de pantalla no dice dónde va la piñata, así que el golpe depende de verla. Los dulces sí se eligen por su nombre. Quien no pueda jugarlo tiene

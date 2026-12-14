@@ -1153,5 +1153,8 @@ Spec: `docs/specs/SPEC-manejo-pinata.md`. Pedido del dueño: «Hace rato me diji
 - El golpe es un botón de verdad que cubre el patio y los dulces son cinco botones: se juega con el dedo, el ratón o el teclado (Espacio o Enter,
   1 a 5). Con «reducir movimiento» la piñata se mece más despacio y con más margen, el palo se ve en su lugar y no hay confeti. Límite dicho en
   la spec: es un juego de tino visual, así que con lector de pantalla no se puede jugar completo.
+- **Al romperse (pedido del dueño, dic 2026):** la piñata se parte en dos mitades que salen volando, hay un destello, 28 pedacitos de confeti que
+  estallan y caen, y los dulces salen del punto del golpe y caen rodando hasta su lugar (solo `transform` y `opacity`; una sola vez; con «reducir
+  movimiento» todo aparece directo).
 - Pruebas: `test/manejo-pinata.test.mjs` (13; un ayudante que sabe termina con 465 puntos y ningún error) y `scripts/qa-manejo-pinata.mjs`
   (390 girado y 1280).

@@ -258,15 +258,15 @@ test('la vista: el golpe y los dulces son botones, sale en la hoja del templo, p
   assert.doesNotMatch(bloque, /transition:\s*all|scale\(0\)|ease-in\b/);
   for (const m of bloque.matchAll(/transition:([^;}]+)/g)) assert.doesNotMatch(m[1], /\ball\b|width|height|top|left/, m[1]);
   for (const m of bloque.matchAll(/(\d+)ms/g)) assert.ok(+m[1] <= 300, `${m[1]} ms`);
-  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity');
+  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/animation-timing-function:[^;}]*/g, '').replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity (y su curva)');
   // todo lo que se mueve va dentro de «sin reducir movimiento»; fuera de ahí nada tiene transición ni animación
   const [quieta, movida] = bloque.split('@media (prefers-reduced-motion:no-preference)');
   assert.ok(movida, 'hay bloque de movimiento');
   assert.doesNotMatch(quieta, /transition:|animation:/, 'con «reducir movimiento» nada menea ni entra');
-  // nada va en bucle; lo único que pasa de 300 ms es el confeti (cae una sola vez, es fiesta y no interfaz)
+  // nada va en bucle; lo único que pasa de 300 ms es la fiesta del romper (las mitades, el confeti y los dulces que caen: una sola vez, sin ser interfaz)
   assert.doesNotMatch(bloque, /infinite/, 'nada en bucle');
-  for (const m of movida.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\b\d*\.?\d+s\b/.test(m[2])) assert.equal(m[1].trim(), '.mj-pin-confeti i', m[0]);
-  assert.match(movida, /\.mj-pin\[data-quieta\] \.mj-pin-confeti i,\.mj-pin\[data-quieta\] \.mj-pin-dulce\{animation-play-state:paused\}/, 'en pausa nada se mueve');
+  for (const m of movida.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\b\d*\.?\d+s\b/.test(m[2])) assert.ok(['.mj-pin-confeti i', '.mj-pin-dulce', '.mj-pin-dulce::before', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="i"]', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="d"]'].includes(m[1].trim()), m[0]);
+  assert.match(movida, /\.mj-pin\[data-quieta\] \.mj-pin-confeti i,[^{]*\.mj-pin\[data-quieta\] \.mj-pin-dulce,[^{]*\.mj-pin\[data-quieta\] \.mj-pin-mitad[^{]*\{animation-play-state:paused\}/, 'en pausa nada se mueve');
   assert.match(quieta, /\.mj-pin-dale\{[^}]*min-width:44px;min-height:44px/, 'el golpe mide 44 px o más');
   assert.match(quieta, /\.mj-pin-dulce\{[^}]*min-width:44px;min-height:44px/, 'cada dulce mide 44 px o más');
   assert.match(quieta, /\.mj-pin-dale:focus-visible\{outline:/); assert.match(quieta, /\.mj-pin-dulce:focus-visible\{outline:/);

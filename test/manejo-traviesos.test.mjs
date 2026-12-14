@@ -428,7 +428,7 @@ test('la vista: la hoja la ofrece con su propia pantalla, pausa con la pestaña 
   assert.ok(ini > 0 && bloque.length > 100, 'hay CSS del juego');
   for (const m of bloque.matchAll(/transition:([^;}]+)/g)) assert.doesNotMatch(m[1], /\ball\b|width|height|top|left/, m[1]);
   for (const m of bloque.matchAll(/(\d+)ms/g)) assert.ok(+m[1] <= 300, `${m[1]} ms`);
-  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity');
+  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/animation-timing-function:[^;}]*/g, '').replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity (y su curva)');
   assert.match(bloque, /prefers-reduced-motion:no-preference/);
   const lanza = /\.mj-tra-lanza\{width:(\d+)px;height:(\d+)px/.exec(bloque);
   assert.ok(lanza && +lanza[1] >= 44 && +lanza[2] >= 44, 'el botón de lanzar mide 44 px o más');

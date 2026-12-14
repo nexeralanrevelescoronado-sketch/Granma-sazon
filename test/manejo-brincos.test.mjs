@@ -291,7 +291,7 @@ test('la vista: la hoja la ofrece con su propia pantalla, pausa con la pestaña 
   assert.ok(css.includes('/* Brincos por el mandado') && bloque.length > 100, 'hay CSS del juego');
   for (const m of bloque.matchAll(/transition:([^;}]+)/g)) assert.doesNotMatch(m[1], /\ball\b|width|height|top|left/, m[1]);
   for (const m of bloque.matchAll(/(\d+)ms/g)) assert.ok(+m[1] <= 300, `${m[1]} ms`);
-  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity');
+  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/animation-timing-function:[^;}]*/g, '').replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity (y su curva)');
   assert.match(bloque, /prefers-reduced-motion:no-preference/);
   const boton = /\.mj-bri-boton\{width:(\d+)px;height:(\d+)px/.exec(bloque);
   assert.ok(boton && +boton[1] >= 44 && +boton[2] >= 44, 'los botones de correr y brincar miden 44 px o más');

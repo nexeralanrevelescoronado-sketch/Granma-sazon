@@ -28,9 +28,17 @@ const fichaTexto = (como) => (como === 'domingo' ? u(`Ficha: $${PRECIO_FICHA} de
   : como === 'regalo' ? u('Hoy Granma te regala una ficha', 'Today Granma gives you a free token') : u('Sin fichas por hoy', 'No tokens left today'));
 /** El largo de la cuerda más medio cuerpo de la piñata, en % del alto del patio: de ahí sale cuánto se aparta al mecerse (el aro de la ventana). */
 const LARGO = 46;
-/** Los pedacitos de papel que salen al romperse: dónde caen (en % del alto), cuánto giran y de qué color. */
-const CONFETI = [[-26, 210, '#e8505b'], [-20, -140, '#f2b134'], [-14, 260, '#3aa6a0'], [-8, -200, '#7b5fc4'], [-3, 180, '#e8505b'], [3, -230, '#f2b134'], [8, 150, '#3aa6a0'],
-  [13, -170, '#7b5fc4'], [18, 240, '#e8505b'], [23, -120, '#f2b134'], [-30, -190, '#7b5fc4'], [28, 200, '#3aa6a0']];
+/**
+ * Los pedacitos de papel que estallan al romperse: salen para arriba y para los lados (`--x1`, `--y1`, en % del alto del patio), caen
+ * (`--x`, `--y`), giran (`--r`) y se van apagando. Sin azar: cada pedazo sale de su número, así el estallido es siempre bonito y se puede probar.
+ */
+const COLORES_CONFETI = ['#e8505b', '#f2b134', '#3aa6a0', '#7b5fc4', '#f58bb0'];
+export const N_CONFETI = 28;
+const CONFETI = Array.from({ length: N_CONFETI }, (_, i) => {
+  const f = (i * 0.61803) % 1, a = Math.PI * (1.04 + 0.92 * f), fuerza = 15 + 15 * ((i * 0.37) % 1), x1 = Math.cos(a) * fuerza, y1 = Math.sin(a) * fuerza;
+  const r = (i % 2 ? 1 : -1) * (140 + ((i * 47) % 260));
+  return `--x1:${x1.toFixed(1)}cqh;--y1:${y1.toFixed(1)}cqh;--x:${(x1 * 1.5).toFixed(1)}cqh;--y:${(36 + (i % 5) * 2.5).toFixed(1)}cqh;--r:${r}deg;--c:${COLORES_CONFETI[i % 5]};--w:${(1.1 + (i % 3) * 0.45).toFixed(2)}cqh;--d:${(i % 7) * 12}ms${i % 4 === 0 ? ';border-radius:50%' : ''}`;
+});
 
 /** Lo que va en la hoja de «El templo de la plaza»: el juego, cómo se juega, la ficha y tu mejor marca. */
 export function seccionPinata() {
@@ -243,13 +251,23 @@ export function montarPinata({ mj, alCerrar = () => null }) {
   function romperPina() {
     pend.dataset.rota = '1';
     if (!quieto()) {
-      confeti.innerHTML = CONFETI.map(([x, r, c]) => `<i style="--x:${x}cqh;--r:${r}deg;--c:${c}"></i>`).join('');
+      // la piñata se parte en dos mitades que salen volando, un destello y el estallido de papel
+      pina.insertAdjacentHTML('beforeend', `<span class="mj-pin-mitad" data-m="i">${pina.firstElementChild ? pina.firstElementChild.outerHTML : ''}</span><span class="mj-pin-mitad" data-m="d">${pina.firstElementChild ? pina.firstElementChild.outerHTML : ''}</span>`);
+      confeti.innerHTML = `<b class="mj-pin-pop"></b>${CONFETI.map((v) => `<i style="${v}"></i>`).join('')}`;
     }
     dulcesEl.innerHTML = st.dulces.map((d) => {
       const n = nombreDulce(d.id);
       return `<button type="button" class="mj-pin-dulce" data-pin-d="${d.k}" style="--k:${d.k}" aria-label="${esc(`${Lt(n)} (${Ln(n)})`)}"><kbd class="mj-bri-teclas" aria-hidden="true">${d.k + 1}</kbd>${dulceSvg(d.id)}</button>`;
     }).join('');
     dulcesEl.hidden = false;
+    // cada dulce sale del punto del golpe y cae hasta su lugar: se calcula de dónde, en las medidas del patio (no se ve afectado por girar el teléfono)
+    if (!quieto()) {
+      const bx = escena.clientWidth * 0.55, by = escena.clientHeight * 0.46;
+      for (const b of botonesDulce()) {
+        b.style.setProperty('--dx', `${Math.round(bx - (dulcesEl.offsetLeft + b.offsetLeft + b.offsetWidth / 2))}px`);
+        b.style.setProperty('--dy', `${Math.round(by - (dulcesEl.offsetTop + b.offsetTop + b.offsetHeight / 2))}px`);
+      }
+    }
   }
   function darPalazo() {
     if (fase() !== 'golpes') return;

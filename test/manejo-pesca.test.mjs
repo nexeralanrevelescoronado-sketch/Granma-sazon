@@ -305,7 +305,7 @@ test('la vista: el agua son botones, sale en la hoja del muelle, pausa con la pe
   assert.doesNotMatch(bloque, /transition:\s*all|scale\(0\)|ease-in\b/);
   for (const m of bloque.matchAll(/transition:([^;}]+)/g)) assert.doesNotMatch(m[1], /\ball\b|width|height|top|left/, m[1]);
   for (const m of bloque.matchAll(/(\d+)ms/g)) assert.ok(+m[1] <= 300, `${m[1]} ms`);
-  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity');
+  for (const m of bloque.matchAll(/@keyframes[^{]+\{((?:[^{}]*\{[^{}]*\})+)\s*\}/g)) assert.doesNotMatch(m[1].replace(/animation-timing-function:[^;}]*/g, '').replace(/transform|opacity/g, ''), /[a-z-]+:/, 'los movimientos solo usan transform y opacity (y su curva)');
   // todo lo que se mueve va dentro de «sin reducir movimiento»; fuera de ahí nada tiene transición ni animación
   const [quieta, movida] = bloque.split('@media (prefers-reduced-motion:no-preference)');
   assert.ok(movida, 'hay bloque de movimiento');

@@ -966,6 +966,19 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 @keyframes mj-pes-pide{from{opacity:0;transform:translateY(4px)}}
 @keyframes mj-pes-dice{from{opacity:0;transform:translateY(calc(-50% + 4px))}}
 
+/* ------------------------------------------------------------------ minimapa (SPEC-manejo-minimapa): arriba a la izquierda, debajo de salir */
+.mj{--mj-mapa:96px}
+@media (min-width:1000px) and (min-height:600px){.mj{--mj-mapa:128px}}
+.mj[data-girada="1"]{--mj-mapa:96px}
+.mj-minimapa{position:absolute;left:max(12px,env(safe-area-inset-left));top:62px;width:var(--mj-mapa);height:var(--mj-mapa);border-radius:50%;overflow:hidden;
+  border:2px solid rgba(255,248,235,.95);box-shadow:0 4px 12px rgba(32,22,14,.28);background:#CFE3B4;pointer-events:none;z-index:3}
+.mj-minimapa[hidden]{display:none}
+.mj-minimapa canvas{display:block;width:100%;height:100%}
+.mj:has(.mj-sala) .mj-minimapa{--mj-mapa:88px}
+/* con una hoja, la llegada o el inicio abiertos no se ve */
+.mj[data-mandado="1"] .mj-minimapa,.mj[data-parada="1"] .mj-minimapa,.mj[data-recorrido="1"] .mj-minimapa,.mj[data-car-hoja="1"] .mj-minimapa,
+.mj:has(.mj-llegada:not([hidden])) .mj-minimapa,.mj:has(.mj-inicio[data-inicio]:not([hidden])) .mj-minimapa{visibility:hidden}
+
 /* La piñata del templo (SPEC-manejo-pinata): el juego de «El templo de la plaza» del pueblo. Usa el armazón de «Brincos por el mandado» (.mj-bri-*),
    sin lienzo: el golpe es un botón de verdad que cubre el patio (≥44 px), los dulces son cinco botones y todo lo demás son dibujos SVG. Las medidas
    salen del alto del patio (unidades del contenedor), así que cabe igual con el teléfono acostado que en computadora. La piñata cuelga de un punto

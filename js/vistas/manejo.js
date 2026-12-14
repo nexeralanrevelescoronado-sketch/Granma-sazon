@@ -43,6 +43,7 @@ import { montarParadas } from './manejo-paradas.js';
 import { montarCaravana } from './manejo-caravana.js';
 import { montarMandados } from './manejo-mandados.js';
 import { montarRecorrido } from './manejo-recorrido.js';
+import { montarMinimapa } from './manejo-minimapa.js';
 import { montarRadio } from './manejo-radio.js';
 import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
@@ -523,6 +524,7 @@ export async function montar(main, { args = [] } = {}) {
     if (aventon) aventon.cuadro();
     if (caravana && jugando) caravana.cuadro();
     if (mandados && jugando) mandados.cuadro();
+    if (minimapa) minimapa.cuadro(jugando);
     if (jugando && !lugarAnotado) anotarLugar();
     if (jugando && climaPendiente) { decirClima(); if (recorridoUI) recorridoUI.presentar(); }
     if (paradasUI && jugando) paradasUI.cuadro();
@@ -1031,7 +1033,7 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null, minimapa = null;
   // recorridos guiados de Granma (SPEC-manejo-recorrido): fuera de las carreras y de las salas con amigos; el avance vive en el teléfono
   const lugarRec = carrera || sala ? null : mar ? 'mar' : viaje || paseo ? null : lugarMundo || 'ciudad';
   if (lugarRec) {
@@ -1057,6 +1059,25 @@ export async function montar(main, { args = [] } = {}) {
       alAbrir: (si) => { enMandado = !!si; if (si) controles.soltar(); } });
     limpiezas.push(() => { if (mandados) { mandados.destruir(); mandados = null; } enMandado = false; });
   }
+  // el minimapa (SPEC-manejo-minimapa): arriba a la izquierda, en todos los lugares; marca a dónde vas con un mandado, la caravana o el recorrido
+  const COLOR_VEH = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };
+  minimapa = montarMinimapa({ mj, escena, datos: mundo.datos, reducir: reducirMovimiento(), color: COLOR_VEH[tipo] || COLOR_VEH.deportivo,
+    destinos() {
+      const out = [], ps = Array.isArray(mundo.datos.paradas) ? mundo.datos.paradas : [], ls = Array.isArray(mundo.datos.lugares) ? mundo.datos.lugares : [];
+      const tz = mundo.tipo === 'carretera' && mundo.datos.trazo;   // en la carretera, la meta (el final del camino)
+      if (tz && tz.length >= 2) out.push({ x: tz[tz.length - 2], z: tz[tz.length - 1], color: '#3A3A3A', emoji: '🏁' });
+      const idM = mandados ? mandados.destino() : null, pm = idM && ps.find((q) => q.id === idM);
+      if (pm) out.push({ x: pm.x, z: pm.z, color: '#B5502F', emoji: '📦' });
+      const dc = caravana && caravana.destino ? caravana.destino() : null;
+      if (dc) out.push({ x: dc.x, z: dc.z, color: '#256F69', emoji: '🚩' });
+      if (recorridoUI && recorridoUI.pendientes) for (const t of recorridoUI.pendientes()) {
+        const p = ps.find((q) => q.tipo === t) || ls.find((q) => q.id === t);
+        if (p) out.push({ x: p.x, z: p.z, color: '#2F6B5F', emoji: '🧭' });
+      }
+      return out;
+    },
+    rivales: carrera && mundo.trafico && typeof mundo.trafico.estados === 'function' ? () => mundo.trafico.estados() : undefined });
+  limpiezas.push(() => { if (minimapa) { minimapa.destruir(); minimapa = null; } });
   // aventón (SPEC-manejo-aventon): en las salas con amigos y en las abiertas, nunca en una carrera
   function ponerAventon(cliente) {
     quitarAventon();

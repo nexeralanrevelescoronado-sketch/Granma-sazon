@@ -150,8 +150,19 @@ export function mallaVehiculo(tipo, { color } = {}) // tipo 'deportivo' | 'moto'
     Granma avisa una sola vez «Pon la D para avanzar» / «Shift to D to drive». Cambiar de marcha no se anima ni tarda. Sustituye al botón
     🅿️ de freno de mano de la pantalla táctil (en teclado, Espacio sigue siendo freno de mano).
   - **Derrapar (dic 2026):** suelta la cola del vehículo sin frenar (`entrada.derrape`, agarre trasero ×1,5 de `agarreMano`); sirve para
-    girar de lado sin perder velocidad. Solo el deportivo derrapa (`derrapa: true`): con la moto, la lancha y la moto acuática el botón
-    se ve apagado (`aria-disabled`) y no hace nada. En el agua no aparece.
+    girar de lado sin perder velocidad. Derrapan el deportivo (`derrapa: true`) y, desde la parte AF, la moto (`derrapaBoton: true`: solo con
+    el botón; su freno de mano frena sin soltar la cola). Cada uno tiene su `agarreDerrape` (deportivo 2,4; moto 2,6). Con la lancha y la moto
+    acuática el botón se ve apagado (`aria-disabled`) y no hace nada. En el agua no aparece.
+  - **📯 Claxon (dic 2026, parte AF):** botón arriba junto a la cámara, tecla **H** o **L3** del control; suena mientras se mantiene (dos
+    tonos sintetizados con WebAudio: el carro medio, la moto agudo, la lancha grave). Suena también estacionado en P. No se manda a nadie
+    en línea: es solo para quien juega.
+  - **🤸 Trucos de la moto (dic 2026, parte AF):** el botón **Truco** (solo con la moto), la tecla **T** o **R3** del control.
+    Tocado (menos de 0,22 s) con velocidad (más de 5,5 m/s) da un brinco: con el volante derecho, un **mortal** (+20); con el volante a un
+    lado, un **giro** (+15). Si ya va en el aire (un tope), el truco sale al momento. Sostenido en el piso hace **caballito** (la llanta de
+    adelante sube); si dura 1 s o más cuenta 5 puntos por segundo (hasta 25). Al caer siempre queda derechita (no hay caídas). Granma lo
+    festeja al momento en el aviso chico («¡Qué mortal, mijo! +20 · Trucos: 35»). Los puntos de trucos son aparte de los de buen conductor
+    y no se guardan. Con «reducir movimiento» la moto no gira en pantalla (el truco igual cuenta). Física: `TRUCOS` en `fisica.js`
+    (`trucosMoto`, `aterrizar`); estado `caballito`, `trucoRx`, `trucoRz`, `trucos`, `ultimoTruco {n, nombre, puntos}`.
   - **Avisos chicos (dic 2026):** los avisos de las reglas, el letrero verde de la carretera y el chip de «Mandados de Granma» son pastillas
     pequeñas (≤ 13 px de letra, un ancho máximo de poco más de la mitad de la pantalla, fondo un poco transparente y sin capturar el dedo)
     para no tapar el camino. Siguen leyéndose por voz con la cola de Granma.
@@ -162,5 +173,7 @@ export function mallaVehiculo(tipo, { color } = {}) // tipo 'deportivo' | 'moto'
 ## 6. Pruebas y QA
 
 - `test/manejo-*.test.mjs` en `npm test`.
+- `scripts/qa-manejo-moto.mjs` (`npm run qa:manejo-moto`, 390 y 1280 px): Truco solo con la moto, T da brinco con truco y Granma lo
+  festeja, T sostenida da caballito, la moto derrapa con 🌀, H y 📯 tocan el claxon, pedales sin encimarse y ≥ 44 px.
 - `scripts/qa-manejo.mjs` (navegador real, 390 y 1280 px): entra, acelera, gira, cambia de cámara, frena, choca y rebota, pasa un rojo y
   ve el aviso, sin errores ni desborde; capturas en `.qa/`.

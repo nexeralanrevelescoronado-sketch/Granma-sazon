@@ -1193,3 +1193,14 @@ dónde vienen los rivales, sobre todo en la lancha y, si se puede, también en e
 - No cambia nada del servidor ni de los datos de las personas. El único ajuste nuevo es «retrovisor prendido o apagado», y se guarda
   solo en el teléfono.
 
+## Manejar, parte AF: claxon, derrape de la moto y trucos de la moto (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo.md` §5. Pedido del dueño: «en la moto quiero que se pueda derrapar y hacer trucos… claxon en carro y moto».
+
+- **📯 Claxon** en todos los vehículos (el dueño lo pidió para carro y moto; la lancha también lo tiene porque los barcos pitan): botón
+  arriba, tecla H o L3 del control. Suena solo en el teléfono de quien juega.
+- **🌀 La moto derrapa** con el botón Derrapar (antes solo el carro). Su freno de mano sigue frenando sin derrapar.
+- **🤸 Trucos de la moto**: tocar Truco da un brinco con mortal o giro; mantenerlo, caballito. Granma los festeja y cuenta los puntos.
+- Interpretación: «subirse a la moto» se tomó como parte de los trucos; no hay animación de subirse ni bajarse.
+- No cambia nada del servidor ni de los datos de las personas; nada nuevo se guarda.
+

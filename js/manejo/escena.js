@@ -31,7 +31,7 @@ import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteManejo, climaOk, crearGotas, moverGotas } from './clima.js';
 import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
-import { crearEstado, paso, VEHICULOS } from './fisica.js';
+import { crearEstado, paso, VEHICULOS, TRUCOS } from './fisica.js';
 import { mallaPersona } from './peatones.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
 import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
@@ -73,6 +73,37 @@ function crearMotor(tipo) {
     if (!nodos) return;
     const n = nodos; nodos = null;
     try { n.g.gain.setTargetAtTime(0, ctx.currentTime, 0.03); setTimeout(() => { try { n.a.stop(); n.b.stop(); n.g.disconnect(); } catch { /* ya */ } }, 200); } catch { /* ya */ }
+  }
+  return { poner, soltar };
+}
+
+/** Claxon: dos tonos cuadrados por un filtro (carro grave, moto aguda, lancha muy grave); suena mientras se aprieta. */
+function crearClaxon(tipo) {
+  let ctx = null, nodos = null;
+  const tonos = tipo === 'moto' || tipo === 'motoagua' ? [520, 655] : tipo === 'lancha' ? [180, 226] : [392, 494];
+  function armar() {
+    if (nodos || !sonidoActivo()) return;
+    try { ctx = ctxDe(); } catch { ctx = null; }
+    if (!ctx) return;
+    const g = ctx.createGain(), f = ctx.createBiquadFilter();
+    f.type = 'lowpass'; f.frequency.value = 2200; g.gain.value = 0;
+    const os = tonos.map((hz) => { const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = hz; o.connect(f); o.start(); return o; });
+    f.connect(g); g.connect(ctx.destination);
+    nodos = { g, os };
+  }
+  let sonando = false;
+  function poner(si) {
+    si = !!si && sonidoActivo();
+    if (si === sonando) return;
+    sonando = si;
+    if (si && !nodos) armar();
+    if (!nodos) return;
+    nodos.g.gain.setTargetAtTime(si ? 0.05 : 0, ctx.currentTime, si ? 0.01 : 0.03);
+  }
+  function soltar() {
+    if (!nodos) return;
+    const n = nodos; nodos = null; sonando = false;
+    try { n.g.gain.setTargetAtTime(0, ctx.currentTime, 0.02); setTimeout(() => { try { for (const o of n.os) o.stop(); n.g.disconnect(); } catch { /* ya */ } }, 150); } catch { /* ya */ }
   }
   return { poner, soltar };
 }
@@ -250,7 +281,7 @@ export function montarManejo(contenedor, op = {}) {
   const cam = crearCamaraManejo();
   const camVer = crearCamaraManejo(); // la de «solo ver»: siempre en tercera persona, detrás de quien va corriendo
   let seguirFn = null, seguido = null, focoX = 0, focoZ = 0, propio = true;
-  const motor = { actual: crearMotor(tipo) };
+  const motor = { actual: crearMotor(tipo), claxon: crearClaxon(tipo) };
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
   const mFlama = new Float32Array(16), mEspV = new Float32Array(16), mEspP = new Float32Array(16);
@@ -373,8 +404,22 @@ export function montarManejo(contenedor, op = {}) {
     armarPasajeros();
     armarNoche();
   }
+  const mPiv = new Float32Array(16), mGir = new Float32Array(16), mAux = new Float32Array(16);
+  /** Gira la matriz del vehículo `ang` rad alrededor del eje x (o z) que pasa por el punto local (0, py, pz). */
+  function girarEn(M, eje, ang, py, pz) {
+    m4.componer({ t: [0, py, pz] }, mPiv); m4.multiplicar(M, mPiv, mAux);
+    m4.componer(eje === 'x' ? { rx: ang } : { rz: ang }, mGir); m4.multiplicar(mAux, mGir, M);
+    m4.componer({ t: [0, -py, -pz] }, mPiv); m4.multiplicar(M, mPiv, mAux); M.set(mAux);
+  }
   function armarPropio() {
     m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
+    // trucos de la moto: caballito (sobre la llanta de atrás, +z) y la vuelta del aire (alrededor del centro); con «reducir movimiento», nada gira
+    if (!reducir) {
+      const cab = fin(e.caballito) * TRUCOS.caballitoAng;
+      if (cab > 0.001) girarEn(mVeh, 'x', cab, 0, veh.largo / 2);
+      if (fin(e.trucoRx)) girarEn(mVeh, 'x', e.trucoRx, 0.7, 0);
+      if (fin(e.trucoRz)) girarEn(mVeh, 'z', e.trucoRz, 0.7, 0);
+    }
     const enPrimera = cam.modo === 'primera';
     // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
     objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh });
@@ -545,9 +590,10 @@ export function montarManejo(contenedor, op = {}) {
     if (fotoFn) { const f = fotoFn; fotoFn = null; let url = null; try { url = lienzo.toDataURL('image/jpeg', 0.9); } catch { url = null; } f(url); }
     if (espejo && !seguido) dibujarRetrovisor();
     motor.actual.poner(fin(e.rpm), e.nitroActivo ? 1 : fin(ent.acel), true);
+    motor.claxon.poner(!!ent.claxon && !seguido);
     info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
-    info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo;
+    info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo; info.ultimoTruco = e.ultimoTruco || null; info.caballito = fin(e.caballito); info.claxon = !!ent.claxon;
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
     info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
@@ -557,7 +603,7 @@ export function montarManejo(contenedor, op = {}) {
     const util = !destruido && !pausado && !doc.hidden && W > 0 && H > 0 && !r.perdido();
     if (util && !raf) { ultTs = 0; raf = requestAnimationFrame(cuadro); }
     else if (!util && raf) { cancelAnimationFrame(raf); raf = 0; }
-    if (!util) motor.actual.poner(0, 0, false);
+    if (!util) { motor.actual.poner(0, 0, false); motor.claxon.poner(false); }
   }
   function medir() {
     // el tamaño de diseño (no el rectángulo en pantalla): con el juego girado 90° el rectángulo trae ancho y alto cambiados
@@ -590,12 +636,13 @@ export function montarManejo(contenedor, op = {}) {
     fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
     cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
     camara: () => cam.modo,
+    claxon: () => !!info.claxon,
     cambiarVehiculo(nuevo) {
       const n = tipoOk(nuevo);
       if (n === tipo) return tipo;
       tipo = n; subirVehiculo();
       const v = e; e = crearEstado(tipo, { x: v.x, z: v.z, rumbo: v.rumbo });
-      motor.actual.soltar(); motor.actual = crearMotor(tipo); cam.listo = false;
+      motor.actual.soltar(); motor.actual = crearMotor(tipo); motor.claxon.soltar(); motor.claxon = crearClaxon(tipo); cam.listo = false;
       return tipo;
     },
     tipo: () => tipo,
@@ -644,7 +691,7 @@ export function montarManejo(contenedor, op = {}) {
       if (destruido) return;
       destruido = true;
       if (raf) cancelAnimationFrame(raf);
-      motor.actual.soltar();
+      motor.actual.soltar(); motor.claxon.soltar();
       if (ro) ro.disconnect();
       for (const f of oyentes) f();
       ponerLluvia(false);

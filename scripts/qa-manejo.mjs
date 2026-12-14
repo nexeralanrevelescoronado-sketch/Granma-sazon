@@ -126,10 +126,11 @@ for (const ancho of [390, 1280]) {
     const fuente = await pg.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-aviso]')).fontSize));
     ok(fuente <= 13, `el aviso es chico y no estorba el camino (${fuente}px)`);
     ok(await pg.locator('[data-pedal="derrape"]').isVisible(), 'hay botón de derrapar');
-    for (let n = 0; n < 2; n++) { // con el botón de vehículo: activo en el deportivo y apagado en la moto
+    for (let n = 0; n < 2; n++) { // con el botón de vehículo: derrapan los dos; el botón Truco solo sale con la moto
       await pg.click('[data-accion="vehiculo"]'); await pg.waitForTimeout(250);
       const v = (await est()).tipo;
-      ok((await pg.getAttribute('[data-pedal="derrape"]', 'aria-disabled')) === String(v === 'moto'), `derrapar ${v === 'moto' ? 'se apaga en la moto' : 'está activo en el deportivo'}`);
+      ok((await pg.getAttribute('[data-pedal="derrape"]', 'aria-disabled')) === 'false', `derrapar está activo en ${v === 'moto' ? 'la moto' : 'el deportivo'}`);
+      ok((await pg.locator('[data-pedal="truco"]').isVisible()) === (v === 'moto'), `el botón Truco ${v === 'moto' ? 'sale con la moto' : 'no sale en el deportivo'}`);
     }
     if ((await est()).tipo !== 'deportivo') await pg.click('[data-accion="vehiculo"]');
     ok((await pg.getAttribute('[data-marcha="D"]', 'aria-pressed')) === 'true' && (await pg.getAttribute('[data-marcha="P"]', 'aria-pressed')) === 'false', 'el carro empieza en D');

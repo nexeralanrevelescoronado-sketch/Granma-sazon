@@ -78,6 +78,30 @@ const SOBRE_FRENA = 6;
 // bien (es un juego familiar). `estado.ultimoTruco` = { n, nombre: 'mortal'|'giro'|'caballito', puntos } cuando uno termina (n crece).
 export const TRUCOS = Object.freeze({ toque: 0.22, vBrinco: 6.5, vMin: 5.5, aireMin: 0.32, puntos: { mortal: 20, giro: 15 }, caballitoSeg: 5, caballitoAng: 0.5 });
 const GRAVEDAD = 22;
+/** Rampas de las carreras de fiesta: a más de `vMin` m/s, el brinco sale con `vy0 + kv·v` m/s hacia arriba (entre `min` y `max`). */
+export const RAMPA = Object.freeze({ vMin: 8, vy0: 3, kv: 0.2, min: 4, max: 9.5 });
+const MAREO_MAX = 5;
+const TAU_F = Math.PI * 2;
+const MAREADO = Object.freeze({ acel: 0, freno: 0.35, giro: 0, mano: false, derrape: false, nitro: false, truco: false });
+const SIN_RAMPAS = Object.freeze([]);
+
+/**
+ * Un objeto de la carrera de fiesta le pegó (SPEC-manejo-carreras §9.2): da una vueltita de `seg` segundos y su velocidad se multiplica
+ * por `freno` (0..1). Si trae escudo de piñata, no le pasa nada y el escudo se acaba. Devuelve 'escudo', 'mareo' o null (estado raro).
+ */
+export function marear(estado, seg = 1, freno = 0.5) {
+  if (!estado || typeof estado !== 'object') return null;
+  if (Number.isFinite(estado.escudo) && estado.escudo > 0) { estado.escudo = 0; return 'escudo'; }
+  const s = clamp(num(seg, 1), 0.1, MAREO_MAX);
+  if (!(estado.mareo > 0)) estado.mareoGiro = 0;
+  estado.mareo = s; estado._mareoDur = s;
+  const f = clamp(num(freno, 0.5), 0, 1);
+  if (Number.isFinite(estado.v)) estado.v *= f;
+  if (Number.isFinite(estado.vLat)) estado.vLat *= f;
+  estado.turbo = 0; estado.nitroActivo = false;
+  if (estado._truco) { estado._truco = null; estado.trucoRx = 0; estado.trucoRz = 0; }
+  return 'mareo';
+}
 
 const fin = Number.isFinite;
 const num = (v, d = 0) => (typeof v === 'number' && fin(v) ? v : d);
@@ -107,12 +131,17 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     _trucoT: -1, _truco: null, _cabT: 0, // internos: cuánto lleva apretado el botón, el truco del aire y el tiempo de caballito
     _t: 0,                    // tiempo acumulado (s): las olas lo usan
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
+    mareo: 0, _mareoDur: 0,   // carreras de fiesta (SPEC-manejo-carreras §9): s que le quedan a la vueltita y cuánto duraba
+    mareoGiro: 0,             // rad de la vueltita (solo para dibujar): 2 vueltas suaves que acaban en un múltiplo de 2π
+    turbo: 0,                 // s de chile turbo: empuja como el nitro sin gastar el tanque
+    escudo: 0,                // s de escudo de piñata: para un golpe
+    _rampa: false,            // interno: «estoy sobre una rampa»
   };
 }
 
 /** Si algún campo se volvió NaN/infinito (o nunca existió) lo regresa a un valor sano. Nunca deja NaN en el estado. */
 function limpiar(e, P) {
-  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, nitro: 1, caballito: 0, trucoRx: 0, trucoRz: 0, trucos: 0, _trucoT: -1, _cabT: 0, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, nitro: 1, caballito: 0, trucoRx: 0, trucoRz: 0, trucos: 0, _trucoT: -1, _cabT: 0, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0, mareo: 0, _mareoDur: 0, mareoGiro: 0, turbo: 0, escudo: 0 };
   if (P.agua) d._sal = 0;
   for (const k in d) if (typeof e[k] !== 'number' || !fin(e[k])) e[k] = d[k];
   if (!(e.marcha >= 1 && e.marcha <= 6)) e.marcha = 1;
@@ -132,6 +161,9 @@ function limpiar(e, P) {
   e._g = clamp(e._g, 0.1, 100);
   e.derrapando = !!e.derrapando;
   e._tope = !!e._tope;
+  e._rampa = !!e._rampa;
+  e.mareo = clamp(e.mareo, 0, MAREO_MAX); e._mareoDur = clamp(e._mareoDur, 0, MAREO_MAX);
+  e.turbo = clamp(e.turbo, 0, 10); e.escudo = clamp(e.escudo, 0, 30);
 }
 
 /** Coeficiente de la resistencia extra (∝ v²) que en la tierra deja la velocidad máxima en VMAX_TIERRA·vMax. */
@@ -232,6 +264,12 @@ export function resolverChoques(estado, cajas, limites) {
 /** Gasta o llena el tanque en un sub-paso. Devuelve true si el nitro empuja en este sub-paso. */
 function nitroPaso(e, ent, h) {
   if (!ent.nitro) e._nitroVacio = false;
+  if (e.turbo > 0 && !ent.mano && e.v > -0.3) { // chile turbo: empuja igual que el nitro y no gasta el tanque (que se sigue llenando)
+    e.turbo = Math.max(0, e.turbo - h);
+    e.nitroActivo = true;
+    if (!ent.nitro) e.nitro = Math.min(1, e.nitro + h / NITRO.recarga);
+    return true;
+  }
   const quiere = ent.nitro && !ent.mano && !e._nitroVacio && e.v > -0.3;
   if (quiere && e.nitro > (e.nitroActivo ? 0 : NITRO.minimo)) {
     e.nitroActivo = true;
@@ -297,7 +335,7 @@ function aterrizar(e) {
 }
 
 // ---------------------------------------------------------------- un sub-paso
-function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
+function subpaso(e, P, ent, h, cajas, lim, topes, sup, rampas) {
   const { freno: b, giro, mano, derrape } = ent;
   const piso = sup ? superficieEn(sup, e.x, e.z) : 'asfalto';
   const tierra = piso === 'tierra';
@@ -384,6 +422,10 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
     }
   }
   e._tope = sobre;
+  // --- rampas de las carreras de fiesta: al entrar con vuelo, brinca (y cae derechito más adelante)
+  const enRampa = rampas.length > 0 && rampas.some((t) => dentro(t, e.x, e.z));
+  if (enRampa && !e._rampa && e.v > RAMPA.vMin && e.y <= 0.05) { e._vy = clamp(RAMPA.vy0 + RAMPA.kv * e.v, RAMPA.min, RAMPA.max); e.y = Math.max(e.y, 1e-4); e._cabV -= 0.8; }
+  e._rampa = enRampa;
 
   // --- cabeceo (resorte): la trompa se agacha al frenar y sube al acelerar; y el brinco vertical
   const cabObj = clamp(aLong * 0.0055, -0.07, 0.05);
@@ -411,7 +453,7 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
 
 
 // ---------------------------------------------------------------- un sub-paso en el agua
-function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
+function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola, rampas) {
   const { freno: b, giro } = ent;
   const piso = sup ? superficieEn(sup, e.x, e.z, 'agua') : 'agua';
   const arena = piso === 'arena';
@@ -491,6 +533,9 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
     e._sal = 1e-4;
   }
   e._tope = cresta;
+  const enRampa = rampas.length > 0 && rampas.some((t) => dentro(t, e.x, e.z));
+  if (enRampa && !e._rampa && e.v > RAMPA.vMin && e._sal <= 0.05) { e._vy = clamp(RAMPA.vy0 + RAMPA.kv * e.v, RAMPA.min, RAMPA.max); e._sal = Math.max(e._sal, 1e-4); }
+  e._rampa = enRampa;
   if (e._sal > 0) {
     e._sal += e._vy * h; e._vy -= 22 * h;
     if (e._sal <= 0) { e._sal = 0; e._vy = 0; }
@@ -519,24 +564,33 @@ export function paso(estado, entrada, dt, entorno) {
   const P = VEHICULOS[estado.tipo] || VEHICULOS.deportivo;
   limpiar(estado, P);
   const en = entrada && typeof entrada === 'object' ? entrada : {};
-  const ent = {
+  let ent = {
     acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape, nitro: !!en.nitro, truco: !!en.truco,
   };
   const T = clamp(num(dt), 0, DT_TOTAL);
   estado.choque = Math.max(0, estado.choque - T / CHOQUE_SEG);
   if (T <= 0) return estado;
+  estado.escudo = Math.max(0, estado.escudo - T);
+  if (estado.mareo > 0) { // la vueltita: sin gas, frenando un poco y con el volante derecho; se dibuja girando dos veces
+    ent = MAREADO;
+    estado.mareo = Math.max(0, estado.mareo - T);
+    const k = estado._mareoDur > 0 ? 1 - estado.mareo / estado._mareoDur : 1;
+    estado.mareoGiro = estado.mareo > 0 ? 2 * TAU_F * suave(clamp(k, 0, 1)) : 0;
+    if (estado.mareo <= 0) estado._mareoDur = 0;
+  }
   const env = entorno && typeof entorno === 'object' ? entorno : {};
   const cajas = Array.isArray(env.cajas) ? env.cajas.filter(cajaOk) : [];
   const topes = Array.isArray(env.topes) ? env.topes.filter(cajaOk) : [];
   const lim = cajaOk(env.limites) ? env.limites : null;
   const sup = typeof env.superficie === 'function' ? env.superficie : null;
   const ola = typeof env.ola === 'function' ? env.ola : null;
+  const rampas = Array.isArray(env.rampas) && env.rampas.length ? env.rampas.filter(cajaOk) : SIN_RAMPAS;
   const rapidez = Math.hypot(estado.v, estado.vLat);
   const n = clamp(Math.ceil(Math.max(T / DT_PASO, (rapidez * T) / DIST_PASO)), 1, MAX_PASOS);
   const h = T / n;
-  if (P.agua) for (let i = 0; i < n; i++) subpasoAgua(estado, P, ent, h, cajas, lim, sup, ola);
+  if (P.agua) for (let i = 0; i < n; i++) subpasoAgua(estado, P, ent, h, cajas, lim, sup, ola, rampas);
   else {
-    for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes, sup);
+    for (let i = 0; i < n; i++) subpaso(estado, P, ent, h, cajas, lim, topes, sup, rampas);
     estado._t += T;
   }
   limpiar(estado, P);

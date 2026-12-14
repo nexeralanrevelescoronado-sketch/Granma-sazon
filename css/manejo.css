@@ -75,6 +75,12 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 .mj-nitro[data-empuja="1"]{background:#C4511A;border-color:#FFE08A;box-shadow:0 0 0 3px rgba(255,200,80,.45),0 3px 0 rgba(0,0,0,.28)}
 .mj-nitro-tanque{position:absolute;left:10px;right:10px;bottom:6px;height:5px;border-radius:3px;background:rgba(0,0,0,.32);overflow:hidden}
 .mj-nitro-tanque i{display:block;height:100%;background:#FFE08A;transform-origin:left center}
+/* Objeto sorpresa (carreras de fiesta, SPEC-manejo-carreras §9): a la izquierda del nitro; muestra el emoji de lo que se trae */
+.mj-objeto{grid-column:1;grid-row:2;width:64px;height:76px;border-radius:20px;background:#7A3B8F;font-size:1.6rem;line-height:1}
+/* con la moto el Truco ocupa ese lugar: el objeto sube junto al nitro */
+.mj-pedales:has(.mj-truco:not([hidden])) .mj-objeto{grid-row:1;justify-self:start;height:48px;border-radius:14px;font-size:1.4rem}
+.mj-objeto[data-hay="0"]{opacity:.55;font-size:1.2rem}
+.mj-objeto[data-hay="1"]{border-color:#FFE08A;box-shadow:0 0 0 3px rgba(255,224,138,.5),0 3px 0 rgba(0,0,0,.28)}
 /* Retrovisor de las carreras: el marco está en el DOM y el espejo lo dibuja la escena dentro de él (manejo/escena.js) */
 /* centrado sin transform: la escena mide el marco con offset*, que no ven los transform */
 .mj-retrovisor{position:absolute;left:0;right:0;margin-inline:auto;top:122px;width:min(36%,300px);height:78px;border:3px solid #2B1A10;

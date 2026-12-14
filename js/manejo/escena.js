@@ -11,7 +11,7 @@
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
 //     Si el árbitro trae `focosEn(t)` (el árbol de luces de la carrera) se dibujan esas luces; si trae `estado()`, va en `info.carrera`.
 //   api: { cambiarCamara(), camara(), cambiarVehiculo(tipo), estado(), puntos(), reiniciar(), pausar(bool), teletransportar(x,z,rumbo), fijarSalida({x,z,rumbo}), aPantalla(x,y,z),
-//          seguir(fn|null), mostrarPropio(bool), fijarTiempo({hora, clima}), ambiente(), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
+//          objeto(), usarObjeto(), fiesta, rampas() (carreras de fiesta), seguir(fn|null), mostrarPropio(bool), fijarTiempo({hora, clima}), ambiente(), mundo, ciudad (= mundo), trafico, arbitro, destruir() }
 //   `op.hora` (0..24) y `op.clima` ('despejado' | 'lluvia'), o `fijarTiempo` después: la hora del día y el clima (SPEC-manejo-hora-clima). De noche
 //   brillan los faroles del mundo (`mundo.lamparas`: [x, y, z, ySuelo]) y los faros de cada vehículo; con lluvia caen gotas en un lienzo encima.
 //   `seguir(fn)`: para «solo ver» una carrera en vivo. Mientras `fn()` dé un vehículo ({x,z,rumbo,…}), la cámara lo sigue en tercera persona y el
@@ -25,6 +25,11 @@
 //   que se abra con «reducir movimiento»). `info.nitro` (0..1) es el tanque y `info.nitroActivo` si empuja.
 //   `pasajeros(fn)`: aventón (SPEC-manejo-aventon). Cada cuadro `fn()` da [{ veh: 'propio' | auto, k, persona }] y se dibuja a cada persona
 //   sentada en el asiento `k` de ese vehículo (ASIENTOS de vehiculos.js; k = −1 es quien maneja el carro). Nada de esto se mueve solo.
+//   Carreras de fiesta (SPEC-manejo-carreras §9): `mundo.objetos` (crearObjetos) trae las cajas sorpresa y los objetos. Cada cuadro, después de la
+//   física, `objetos.paso(dt, corredores, corriendo)` (corredores = la persona y los estados de `trafico.estados()`) y sus eventos se suman a
+//   los del árbitro. Se dibujan las cajas (giran despacio), cohetes, globos, cáscaras, confeti, el escudo y la vueltita de quien se mareó; con
+//   «reducir movimiento» las cajas no giran y la vueltita no se dibuja. `objeto()` = lo que trae la persona y `usarObjeto()` lo usa.
+//   `mundo.datos.rampas` (cajas) son las rampas: van al entorno de la física.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
@@ -33,6 +38,7 @@ import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
 import { crearEstado, paso, VEHICULOS, TRUCOS } from './fisica.js';
 import { mallaPersona } from './peatones.js';
+import { mallaRegalo, mallaCohete, mallaGlobo, mallaCascara, mallaConfeti, mallaEscudo } from './fiesta-mallas.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
 import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
 import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
@@ -130,6 +136,7 @@ export function montarManejo(contenedor, op = {}) {
   const arbitro = op.mundo && op.mundo.arbitro ? op.mundo.arbitro : crearArbitro(ciudad);
   const trafico = op.mundo && op.mundo.trafico ? op.mundo.trafico : null;
   const peatones = op.mundo && op.mundo.peatones ? op.mundo.peatones : null;
+  const fiesta = op.mundo && op.mundo.objetos && typeof op.mundo.objetos.paso === 'function' ? op.mundo.objetos : null;
   const esCarretera = ciudad.tipo === 'carretera' || ciudad.tipo === 'mar'; // horizonte abierto
   const focos = Array.isArray(ciudad.focos) ? ciudad.focos : [], cruces = Array.isArray(ciudad.cruces) ? ciudad.cruces : [];
   const cajasBase = Array.isArray(ciudad.cajas) ? ciudad.cajas : [];
@@ -181,6 +188,15 @@ export function montarManejo(contenedor, op = {}) {
   if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
   const idSombra = r.subir(mallaSombra());
   // flama del nitro: dos cajas encendidas (naranja por fuera, amarilla por dentro), de 1 m de largo; se estira con su matriz
+  // carreras de fiesta: cajas sorpresa (4 colores), cohete, globo, cáscara, confeti y escudo (solo se suben si la pista trae objetos)
+  const idF = fiesta ? {
+    regalo: [0, 1, 2, 3].map((k) => r.subir(mallaRegalo(k))), cohete: r.subir(mallaCohete()), globo: r.subir(mallaGlobo()),
+    cascara: r.subir(mallaCascara()), confeti: r.subir(mallaConfeti()), escudo: r.subir(mallaEscudo()),
+  } : null;
+  const matsF = [];
+  const matF = (i) => matsF[i] || (matsF[i] = new Float32Array(16));
+  const corredores = [];
+  let objetoAntes = false;
   const idFlama = r.subir(unir([caja(0.38, 0.22, 1, [1, 0.42, 0.08]), transformar(caja(0.2, 0.12, 0.8, [1, 0.88, 0.3]), m4.componer({ t: [0, 0.05, -0.05] }))]));
 
   // ---------------------------------------------------------------- de noche (SPEC-manejo-hora-clima): faroles, faros y lluvia
@@ -277,7 +293,7 @@ export function montarManejo(contenedor, op = {}) {
   subirVehiculo();
   let s0 = ciudad.salida;
   let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
-  const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined, ola: typeof ciudad.ola === 'function' ? ciudad.ola : undefined };
+  const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, rampas: Array.isArray(ciudad.rampas) ? ciudad.rampas : undefined, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined, ola: typeof ciudad.ola === 'function' ? ciudad.ola : undefined };
   const cam = crearCamaraManejo();
   const camVer = crearCamaraManejo(); // la de «solo ver»: siempre en tercera persona, detrás de quien va corriendo
   let seguirFn = null, seguido = null, focoX = 0, focoZ = 0, propio = true;
@@ -401,9 +417,48 @@ export function montarManejo(contenedor, op = {}) {
     if (!seguido && propio) armarPropio();
     // tránsito (solo los que están cerca: los lejanos los tapa la niebla)
     armarResto();
+    if (fiesta) armarFiesta();
     armarPasajeros();
     armarNoche();
   }
+  /** Cajas sorpresa, cohetes, globos, cáscaras y confeti de las carreras de fiesta (los lejanos no: la niebla los tapa). */
+  function armarFiesta() {
+    let n = 0;
+    const lejos = (x, z) => Math.hypot(x - focoX, z - focoZ) > niebla.fin;
+    const cajasF = fiesta.cajas || [];
+    for (let i = 0; i < cajasF.length; i++) {
+      const c = cajasF[i];
+      if (!c || !c.activa || !Number.isFinite(c.x) || !Number.isFinite(c.z) || lejos(c.x, c.z)) continue;
+      const ry = reducir ? 0.6 : t * 1.3 + i * 0.7, y = reducir ? 0.5 : 0.5 + 0.15 * Math.sin(t * 2.2 + i);
+      m4.componer({ t: [c.x, y, c.z], ry }, matF(n));
+      objetos.push({ id: idF.regalo[i % 4], programa: 'solido', modelo: matF(n++) });
+    }
+    for (const p of fiesta.proyectiles || []) {
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z) || lejos(p.x, p.z)) continue;
+      const id = p.tipo === 'cohete' ? idF.cohete : idF.globo;
+      m4.componer({ t: [p.x, fin(p.y, 1), p.z], ry: fin(p.rumbo), rz: p.tipo === 'cohete' && !reducir ? t * 6 : 0 }, matF(n));
+      objetos.push({ id, programa: 'solido', modelo: matF(n++) });
+      if (p.tipo === 'cohete') { // chispas de feria atrás del cohete
+        m4.componer({ t: [0, 0, 0.75], e: [0.6, 0.6, 0.9] }, mTmp); m4.multiplicar(matF(n - 1), mTmp, matF(n));
+        objetos.push({ id: idFlama, programa: 'solido', modelo: matF(n++), emite: 1, alfa: 0.9 });
+      }
+    }
+    for (const q of fiesta.trampas || []) {
+      if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || lejos(q.x, q.z)) continue;
+      const conf = q.tipo === 'confeti', ry = conf && !reducir ? t * 0.4 : fin(q.rumbo);
+      m4.componer({ t: [q.x, conf ? 0 : 0.02, q.z], ry }, matF(n));
+      objetos.push({ id: conf ? idF.confeti : idF.cascara, programa: 'solido', modelo: matF(n++) });
+    }
+  }
+  /** Burbuja rosa del escudo de piñata alrededor de un vehículo (translúcida; brilla más cuando le queda poco, sin parpadear). */
+  function ponerEscudo(M, v, escudo, destino) {
+    if (!idF || !(escudo > 0)) return;
+    const k = Math.min(1, escudo / 2);
+    m4.componer({ t: [0, v.alto * 0.5, 0], e: [v.ancho * 0.85 + 0.4, v.alto * 0.8 + 0.4, v.largo * 0.62 + 0.4] }, mTmp);
+    m4.multiplicar(M, mTmp, destino);
+    objetos.push({ id: idF.escudo, programa: 'solido', modelo: destino, alfa: 0.16 + 0.14 * k });
+  }
+  const mEscudoP = new Float32Array(16);
   const mPiv = new Float32Array(16), mGir = new Float32Array(16), mAux = new Float32Array(16);
   /** Gira la matriz del vehículo `ang` rad alrededor del eje x (o z) que pasa por el punto local (0, py, pz). */
   function girarEn(M, eje, ang, py, pz) {
@@ -412,7 +467,7 @@ export function montarManejo(contenedor, op = {}) {
     m4.componer({ t: [0, -py, -pz] }, mPiv); m4.multiplicar(M, mPiv, mAux); M.set(mAux);
   }
   function armarPropio() {
-    m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo, rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
+    m4.componer({ t: [e.x, fin(e.y), e.z], ry: e.rumbo + (reducir ? 0 : fin(e.mareoGiro)), rx: reducir ? 0 : fin(e.cabeceo), rz: fin(e.inclinacion) }, mVeh);
     // trucos de la moto: caballito (sobre la llanta de atrás, +z) y la vuelta del aire (alrededor del centro); con «reducir movimiento», nada gira
     if (!reducir) {
       const cab = fin(e.caballito) * TRUCOS.caballitoAng;
@@ -441,6 +496,7 @@ export function montarManejo(contenedor, op = {}) {
       m4.multiplicar(mVeh, mTmp, mFlama);
       objetos.push({ id: idFlama, programa: 'solido', modelo: mFlama, emite: 1, alfa: 0.88 });
     }
+    ponerEscudo(mVeh, veh, fin(e.escudo), mEscudoP);
   }
   function armarResto() {
     if (trafico) {
@@ -449,7 +505,7 @@ export function montarManejo(contenedor, op = {}) {
         const g = glAuto(a), mt = matAuto(i);
         if (g.cuerpo < 0) return;
         // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
-        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mt.m);
+        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo) + (reducir ? 0 : fin(a.mareoGiro)), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mt.m);
         objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
         if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m });
         const giro = fin(a.rodar, 0);
@@ -466,6 +522,10 @@ export function montarManejo(contenedor, op = {}) {
           pozaFaros(a.x, a.z, fin(a.rumbo), g.v, mt.poza || (mt.poza = new Float32Array(16)));
         }
         if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);
+        if (fiesta) { // chile turbo (flama) y escudo de piñata de los rivales
+          if (a.nitroActivo) { m4.componer({ t: [0, g.v.alto * (g.v.agua ? 0.32 : 0.24), g.v.largo / 2 + 0.45] }, mTmp); m4.multiplicar(mt.m, mTmp, mt.flama || (mt.flama = new Float32Array(16))); objetos.push({ id: idFlama, programa: 'solido', modelo: mt.flama, emite: 1, alfa: 0.88 }); }
+          ponerEscudo(mt.m, g.v, fin(a.escudo), mt.escudo || (mt.escudo = new Float32Array(16)));
+        }
       });
     }
     // personas de las banquetas (solo las cercanas): el cuerpo y las dos piernas dando el paso
@@ -540,6 +600,19 @@ export function montarManejo(contenedor, op = {}) {
     mEspP[0] = -mEspP[0];
     r.dibujar({ vista: mEspV, proyeccion: mEspP, ojo: ojoE, foco: 0, tiempo: t, objetos, recuadro: caja3, espejo: true });
   }
+  /** Los objetos de la fiesta: la persona (índice 0) y los rivales, con su avance en la carrera para saber quién va adelante. */
+  function pasoFiesta(dt) {
+    const est = trafico && typeof trafico.estados === 'function' ? trafico.estados() : [];
+    const autos = trafico ? trafico.autos : [];
+    const av = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
+    corredores.length = 1 + est.length;
+    corredores[0] = corredores[0] || {}; corredores[0].e = e; corredores[0].progreso = av ? fin(av.s) : 0;
+    for (let k = 0; k < est.length; k++) {
+      const c = corredores[k + 1] || (corredores[k + 1] = {});
+      c.e = est[k]; c.progreso = autos[k] ? fin(autos[k].progreso) : 0;
+    }
+    return fiesta.paso(dt, corredores, typeof arbitro.corriendo === 'function' ? !!arbitro.corriendo(t) : true);
+  }
   function cuadro(ts) {
     raf = 0;
     if (destruido || pausado || doc.hidden) return;
@@ -557,6 +630,10 @@ export function montarManejo(contenedor, op = {}) {
     paso(e, ent, dt, entorno);
     moverPlumas(dt);
     let ev = arbitro.revisar(previo, e, t, dt);
+    if (fiesta) {
+      const evF = pasoFiesta(dt);
+      if (evF && evF.length) ev = ev && ev.length ? ev.concat(evF) : evF.slice(); // objetos reúsa su arreglo de eventos
+    }
     if (peatones) {
       peatones.paso(dt, e, trafico ? trafico.autos : null);
       const ep = peatones.revisar(e, t);
@@ -591,9 +668,14 @@ export function montarManejo(contenedor, op = {}) {
     if (espejo && !seguido) dibujarRetrovisor();
     motor.actual.poner(fin(e.rpm), e.nitroActivo ? 1 : fin(ent.acel), true);
     motor.claxon.poner(!!ent.claxon && !seguido);
+    if (fiesta) { // el objeto se usa al apretar (no al mantener): un toque = un objeto
+      if (ent.objeto && !objetoAntes && !seguido) fiesta.usar(0);
+      objetoAntes = !!ent.objeto;
+    }
     info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
     info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo; info.ultimoTruco = e.ultimoTruco || null; info.caballito = fin(e.caballito); info.claxon = !!ent.claxon;
+    if (fiesta) { info.objeto = fiesta.inventario(0) || null; info.escudo = fin(e.escudo); info.mareo = fin(e.mareo); info.turbo = fin(e.turbo); }
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
     info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
@@ -653,7 +735,14 @@ export function montarManejo(contenedor, op = {}) {
       e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo }); cam.listo = false;
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
+      if (fiesta) fiesta.reiniciar();
     },
+    /** Carreras de fiesta: lo que trae la persona (id del objeto o null) y usarlo (true si había). */
+    objeto: () => (fiesta ? fiesta.inventario(0) || null : null),
+    usarObjeto: () => (fiesta ? !!fiesta.usar(0) : false),
+    fiesta,
+    /** Las rampas de la pista (cajas {x0,z0,x1,z1}); vacío si no hay. */
+    rampas: () => entorno.rampas || [],
     /** Foto del recuerdo: `fn(dataURL|null)` recibe la imagen del siguiente cuadro (solo el mundo 3D, sin botones). Se queda en el teléfono. */
     foto(fn) { fotoFn = typeof fn === 'function' ? fn : null; },
     /** El retrovisor de las carreras: `el` es su marco en el DOM (ver arriba); null lo apaga. */

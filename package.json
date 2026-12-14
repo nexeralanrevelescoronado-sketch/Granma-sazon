@@ -44,7 +44,8 @@
     "qa:convivir": "node scripts/qa-convivir.mjs",
     "qa:rendimiento-360": "node scripts/qa-rendimiento-360.mjs",
     "qa": "node scripts/qa-offline.mjs && node scripts/qa-descargas.mjs && node scripts/qa-animaciones.mjs && node scripts/qa-rendimiento.mjs && node scripts/qa-pruebas.mjs && node scripts/qa-biblia-cronometro.mjs && node scripts/qa-escrituras.mjs && node scripts/qa-hablar-glosario.mjs && node scripts/qa-oido-propio.mjs && node scripts/qa-primera-vez.mjs && node scripts/qa-app.mjs && node scripts/qa-cuenta.mjs && node scripts/qa-regiones.mjs && node scripts/qa-loteria.mjs && node scripts/qa-loteria-familia.mjs && node scripts/qa-loteria-cache.mjs && node scripts/qa-juntos.mjs && node scripts/qa-juegos.mjs && node scripts/qa-rondas.mjs && node scripts/qa-paquete-viejo.mjs && node scripts/qa-actualizar.mjs && node scripts/qa-rutas.mjs && node scripts/qa-convivir.mjs",
-    "qa:manejo-moto": "node scripts/qa-manejo-moto.mjs"
+    "qa:manejo-moto": "node scripts/qa-manejo-moto.mjs",
+    "qa:manejo-objetos": "node scripts/qa-manejo-objetos.mjs"
   },
   "engines": {
     "node": ">=20"

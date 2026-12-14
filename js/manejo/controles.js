@@ -29,7 +29,7 @@ export function giroDeArrastre(dx, ancho = 70) {
 }
 
 const TECLAS = {
-  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'], nitro: ['KeyN', 'ShiftLeft', 'ShiftRight'], truco: ['KeyT'], claxon: ['KeyH'],
+  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'], nitro: ['KeyN', 'ShiftLeft', 'ShiftRight'], truco: ['KeyT'], claxon: ['KeyH'], objeto: ['KeyE'],
 };
 
 /**
@@ -46,16 +46,17 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
   const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
   const toque = { volante: null, x0: 0, giro: 0 }; // dedo del volante
-  const pedal = { acel: new Set(), freno: new Set(), mano: new Set(), derrape: new Set(), nitro: new Set(), truco: new Set(), claxon: new Set() }; // dedos sobre cada pedal
+  const pedal = { acel: new Set(), freno: new Set(), mano: new Set(), derrape: new Set(), nitro: new Set(), truco: new Set(), claxon: new Set(), objeto: new Set() }; // dedos sobre cada pedal
   let giroTeclas = 0, ultBotonCam = false;
   const oyentes = [];
   const oir = (el, ev, fn, op) => { if (!el) return; el.addEventListener(ev, fn, op); oyentes.push(() => el.removeEventListener(ev, fn, op)); };
+  let objetoToque = false; // el objeto se usa al apretar: se recuerda el toque hasta el siguiente cuadro
   const esTecla = (e) => Object.values(TECLAS).some((l) => l.includes(e.code));
 
   oir(window, 'keydown', (e) => {
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.code === 'KeyC' && !e.repeat) { if (typeof alCamara === 'function') alCamara(); return; }
-    if (esTecla(e)) { abajo.add(e.code); e.preventDefault(); }
+    if (esTecla(e)) { abajo.add(e.code); e.preventDefault(); if (e.code === 'KeyE' && !e.repeat) objetoToque = true; }
   });
   oir(window, 'keyup', (e) => { abajo.delete(e.code); });
   oir(window, 'blur', () => soltar());
@@ -81,6 +82,7 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
     e.preventDefault();
     if (b.dataset.apagado === '1') return; // un botón apagado (derrapar en la moto) no hace nada
     pedal[b.dataset.pedal]?.add(e.pointerId);
+    if (b.dataset.pedal === 'objeto') objetoToque = true; // un toque rápido (bajar y subir entre dos cuadros) también cuenta
     b.dataset.activo = '1';
     try { b.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
   };
@@ -114,13 +116,13 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
       const cam = b(3) > 0.5;
       if (cam && !ultBotonCam && typeof alCamara === 'function') alCamara();
       ultBotonCam = cam;
-      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5, derrape: b(4) > 0.5, nitro: b(5) > 0.5, claxon: b(10) > 0.5, truco: b(11) > 0.5 };
+      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5, derrape: b(4) > 0.5, nitro: b(5) > 0.5, claxon: b(10) > 0.5, truco: b(11) > 0.5, objeto: b(12) > 0.5 };
     }
     return null;
   }
 
   const t = (k) => TECLAS[k].some((c) => abajo.has(c));
-  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false, nitro: false, truco: false, claxon: false };
+  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false, nitro: false, truco: false, claxon: false, objeto: false };
   function leer(dt) {
     const obj = (t('izq') ? 1 : 0) - (t('der') ? 1 : 0);
     giroTeclas = suavizarGiro(giroTeclas, obj, dt);
@@ -132,9 +134,11 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
     entrada.nitro = !!conNitro && (t('nitro') || pedal.nitro.size > 0 || !!(m && m.nitro));
     entrada.truco = t('truco') || pedal.truco.size > 0 || !!(m && m.truco);
     entrada.claxon = t('claxon') || pedal.claxon.size > 0 || !!(m && m.claxon);
+    entrada.objeto = objetoToque || t('objeto') || pedal.objeto.size > 0 || !!(m && m.objeto);
+    objetoToque = false; // carreras de fiesta: usar lo de la caja (E, 🎁 o la cruceta arriba)
     if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
       if (entrada.acel > 0 && !pidioAndar) { pidioAndar = true; if (typeof alMarcha === 'function') alMarcha('P', 'andar'); } else if (entrada.acel === 0) pidioAndar = false;
-      entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.nitro = false; entrada.truco = false; entrada.mano = true; // el claxon sí suena estacionado
+      entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.nitro = false; entrada.truco = false; entrada.objeto = false; entrada.mano = true; // el claxon sí suena estacionado
     }
     // el sensor se lee siempre (para que su suavizado no se atrase), pero el dedo en el volante manda
     const inclinado = inclinar ? fin(inclinar.leer(dt)) : 0;

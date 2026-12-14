@@ -219,3 +219,96 @@ baja sin golpe y no da NaN. `scripts/qa-manejo-nitro.mjs` (`npm run qa:manejo-ni
 girado y a 1280: que el retrovisor se vea y su espejo caiga dentro del marco, que N empuje y baje el tanque, que 🪞 lo apague y lo prenda,
 y que los pedales no se enciman.
 
+
+## 9. Carreras de fiesta: cajas sorpresa y pistas nuevas (dic 2026, parte AG)
+
+Pedido del dueño: «que las carreras en lancha puedan tener misiles y cosas así para combatir y ponerle trampas a los demás, cosas
+divertidas, que sean más vueltas y que la ruta esté más chida; quizás también en auto». Decidió (preguntado): **mezcla** de objetos
+(cohetes de feria en lugar de misiles, más cosas de la casa) y **solo contra la computadora**.
+
+Reglas de tono: nada de armas ni violencia. Los objetos son de fiesta: a quien le pegan **da una vueltita y sigue** (nunca se
+destruye, nunca se cae, nadie se lastima). Textos amables y bilingües.
+
+**Dónde.** Solo en las pistas con `objetos: true` del catálogo (las dos nuevas). Las pistas de antes siguen iguales. Con amigos y en vivo
+**no** aparecen las pistas de objetos (se quitan de esas listas): los objetos son de la computadora de cada quien y no se mandan por
+la red, así que no cambia nada del servidor ni de los datos de las personas.
+
+### 9.1 Pistas nuevas (`pista.js`, ayudante 1)
+
+| id | nombre | clase | vueltas | rivales | objetos |
+|---|---|---|---|---|---|
+| `rio-cascada` | Río de la Cascada / Waterfall River | circuito, `agua: true` | 3 | 3 | sí |
+| `feria` | Circuito de la Feria / Fair Circuit | circuito | 3 | 3 | sí |
+
+Van al final de `PISTAS`, en ese orden, con `objetos: true` en su entrada del catálogo y en lo que devuelve `crearPista`.
+- `rio-cascada`: en el mar de `crearMar`, como la regata pero en otra zona sin chocar con la regata ni con la bahía (canal de 24 m con
+  boyas), vuelta de 1500 a 2200 m. Trae una **cueva** (arco de roca sobre el canal, de 60 a 90 m de largo, con paredes de roca a los lados
+  como `cajas` fuera del canal), una **cascada** (cortina de agua de colores claros que cae de un risco y cruza el canal: el canal pasa
+  por debajo; es solo dibujo, no choca) y **2 rampas flotantes** en rectas.
+- `feria`: circuito de asfalto de 12 m (como `curvas`), vuelta de 1600 a 2300 m, nunca se cruza. Trae un **túnel de cueva** por dentro
+  de un cerro (60 a 90 m), una **cascada** junto a la pista que cae a un estanque (y una cortina que cruza la pista en un tramo), **2
+  rampas** en rectas, y adornos de feria: rueda de la fortuna quieta, puestos de colores con toldos, papel picado y banderas.
+- **Rampas** (`rampas: [{ x0, z0, x1, z1, s }]`): rectángulos alineados a los ejes, sobre una **recta que corre norte-sur o este-oeste**,
+  de 8 m de largo y del ancho del asfalto (o del canal), con al menos 70 m de recta libre después (se cae derechito sobre la pista).
+  Malla: una cuña de colores (rojo y blanco en tierra, amarillo y blanco flotando en el agua) que sube de 0 a 1,2 m. No son `cajas`.
+- **Cajas sorpresa** (`cajasSorpresa: [{ s, lado }]`): 3 filas por vuelta (en rectas, lejos de las rampas ≥ 40 m), cada fila de 4
+  cajas a lo ancho del asfalto (lados −4,5, −1,5, 1,5, 4,5; en el agua −7,5, −2,5, 2,5, 7,5). Solo los datos: la escena las dibuja.
+- Todo lo demás, igual que las otras pistas (contrato §2.3): parrilla, salida, controles, árbol de luces, mallas válidas y < 300 ms.
+- Pruebas en `test/manejo-pista.test.mjs` (catálogo con 8 pistas; las nuevas cierran, no se cruzan, rampas sobre rectas alineadas a los
+  ejes, con 70 m libres después y dentro del asfalto; cajas sorpresa sobre el asfalto; la cueva no tapa el paso: un auto por cualquier
+  lado dentro de ±3,9 en `feria` y ±9 en `rio-cascada` no roza ninguna caja) y en `test/manejo-regata.test.mjs` si aplica.
+
+### 9.2 Física (`fisica.js`, principal)
+- `entorno.rampas` (opcional, cajas alineadas a los ejes): al entrar a una rampa a más de 8 m/s, brinca: `_vy = clamp(3 + 0,2·v, 4, 9,5)` (`RAMPA`)
+  (en el agua, con `_sal`). En el aire la moto puede hacer sus trucos.
+- Estado nuevo (todo con valor sano en `limpiar`): `mareo` (s que le quedan a la vueltita; mientras dura, la entrada es «sin gas, freno
+  0,35, volante derecho») con `_mareoDur` y `mareoGiro` (rad, solo para dibujar: da 2 vueltas suaves y termina en un múltiplo de 2π);
+  `turbo` (s de chile turbo: empuja como el nitro sin gastar el tanque y prende la flama); `escudo` (s de escudo de piñata).
+  `marear(estado, seg, freno)` exportada: pone la vueltita y baja la velocidad (`v *= freno`); si hay `escudo`, no hace nada y lo gasta.
+
+### 9.3 Objetos (`js/manejo/objetos.js`, ayudante 2)
+```js
+export const OBJETOS = ['cohete', 'globo', 'cascara', 'chile', 'escudo', 'confeti'];
+export const DATOS_OBJETO = { cohete: { emoji: '🚀', nombre: { es: 'Cohete de feria', en: 'Fair rocket' } }, … };
+export function crearObjetos(pista, { semilla = 1, cantidad = pista.rivales } = {})
+  → { cajas, proyectiles, trampas, inventario(i), usar(i), paso(dt, corredores, corriendo) → eventos[], reiniciar() }
+```
+Lógica pura, sin DOM, sin `Math.random()` (semilla). Índice `i`: 0 = la persona, 1…cantidad = los rivales.
+- `corredores`: `[{ e, progreso }]` (largo `1 + cantidad`): `e` es el **estado de la física** (se muta: `marear`, `turbo`, `escudo`), y
+  `progreso` el avance en la carrera (para saber quién va adelante). La persona puede faltar (`null`).
+- **Cajas sorpresa** (`cajas: [{ x, z, s, lado, activa }]`, de `pista.cajasSorpresa`): quien pasa a menos de 2,2 m de una activa la
+  agarra si no trae objeto; la caja se apaga 4 s y vuelve. El objeto sale del azar con semilla, con **ayuda a quien va atrás**: el
+  primer lugar saca más cáscaras, globos y escudos; los de atrás, más cohetes y chiles. Sin pista con cajas → todo vacío.
+- **Uso** (`usar(i)` → true si había objeto):
+  - 🚀 **cohete de feria**: sale por la pista (sigue `s`, 50 m/s, o 1,4× la velocidad de quien lo lanza si es mayor) hacia el **siguiente
+    corredor de adelante** y se le va acercando de lado; le pega a menos de 2,5 m → `marear(e, 1,2, 0,35)`. Dura 10 s; si no hay nadie
+    adelante, va derecho y se apaga a los 3 s.
+  - 🎈 **globo de agua**: sale hacia adelante en línea recta (35 m/s + la velocidad de quien lo lanza) hasta 70 m; le pega al primero que
+    toque (2 m) → `marear(e, 0,7, 0,6)`.
+  - 🍌 **cáscara de plátano**: se queda en la pista 4 m atrás de quien la suelta; quien la pisa (1,8 m) → `marear(e, 1,0, 0,45)`. Dura 40 s.
+  - 🌶️ **chile turbo**: `e.turbo = 1,6`.
+  - 🪅 **escudo de piñata**: `e.escudo = 8`; para un golpe (cohete, globo, cáscara o confeti) y se acaba.
+  - 🎉 **nube de confeti**: se queda 4 m atrás, de 4 m de radio; quien pasa por ella → `marear(e, 0,5, 0,7)`. Dura 25 s.
+  - Quien lanza no se pega con lo suyo el primer segundo.
+- **La computadora también juega**: cada rival con objeto decide con calma (revisa cada 0,4 s, con un poco de azar): cohete si hay alguien
+  adelante a menos de 150 m; globo si hay alguien adelante a menos de 40 m y con `lado` parecido (±3 m); cáscara o confeti si hay alguien
+  atrás a menos de 50 m (o al pasar 8 s con él); chile en una recta (curvatura < 0,004) o si va en los últimos lugares; escudo al momento.
+  Un rival nunca lanza en la cuenta ni después de terminar.
+- **Eventos** (para la persona, uno por cosa): `{ tipo: 'objeto', que: 'agarro' | 'pego' | 'te-pego' | 'escudo' | 'turbo', objeto, quien,
+  texto: { es, en } }`. Textos cortos y amables («¡Agarraste un cohete de feria!», «¡Le atinaste con el globo!», «¡Uy, te tocó una
+  cáscara! Ándale, sigue», «¡Tu escudo de piñata te cuidó!»). Los golpes entre rivales no generan evento.
+- `paso(dt, corredores, corriendo)`: con `corriendo` falso, nadie agarra ni usa nada y nada se mueve.
+- `proyectiles: [{ tipo, x, y, z, rumbo }]`, `trampas: [{ tipo, x, z }]`: arreglos que se mutan en sitio (la escena los dibuja).
+- `reiniciar()`: cajas activas, sin inventarios, sin proyectiles ni trampas.
+- Rendimiento: `paso` con 4 corredores y todo lleno < 0,5 ms.
+- Pruebas `test/manejo-objetos.test.mjs` (con una pista real de `pista.js` cuando exista; si no, una falsa con el mismo contrato):
+  determinismo; agarrar caja (y no si ya trae objeto), apagado y vuelta a los 4 s; cada objeto hace lo suyo; el escudo para un golpe;
+  quien lanza no se pega; el cohete alcanza al de adelante; la ayuda a los de atrás (estadística con muchas cajas); la computadora usa
+  sus objetos en una carrera simulada con `crearRivales`; nada con `corriendo` falso; entradas raras sin NaN.
+
+### 9.4 Pegamento (principal)
+`rivales.js`: `estados()` (los estados de la física de cada rival, para `objetos.paso`), rampas en su entorno, y `mareoGiro`, `escudo`,
+`turbo` copiados a `autos`. Escena: dibuja cajas, proyectiles, trampas, escudo, la vueltita y la flama del chile; con «reducir
+movimiento», las cajas no giran y la vueltita no se dibuja (igual se frena). Vista: botón 🎁 con el objeto que traes (tecla E o la cruceta
+arriba del control), avisos de Granma, y las pistas de objetos marcadas «🎁 Con cajas sorpresa» en la lista. QA en navegador
+`scripts/qa-manejo-objetos.mjs` (390 y 1280).

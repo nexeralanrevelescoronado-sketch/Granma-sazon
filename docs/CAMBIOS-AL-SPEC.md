@@ -1232,4 +1232,8 @@ Pedido del dueño: «siguen saliendo los anuncios en grande mientras conduces y 
   Siguen debajo del tablero.
 - En la barra del recorrido, «Seguir» baja a su propio renglón para que el texto se lea completo.
 - Lo vigila `scripts/qa-manejo-mandados.mjs` (la barra a la derecha y el aviso chico, a 390 y 1280 px).
+- **Semáforos que se leen**: el dueño avisó que no se veían ni en rojo, ni en amarillo, ni en verde. Los focos eran esferas de 17 cm con la
+  luz normal de la escena, así que de día salían casi negros. Ahora el foco encendido mide 22 cm, brilla con su propio color (`emite: 1`) y
+  lleva un halo transparente del mismo color que se ve de lejos; los apagados son de su color oscuro (rojo, ámbar y verde) y la caja es un poco
+  más ancha. Las luces de salida de las carreras también brillan solas. Lo vigila `test/manejo-ciudad.test.mjs`.
 - No cambia nada del servidor ni de los datos de las personas.

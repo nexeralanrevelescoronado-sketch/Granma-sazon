@@ -268,3 +268,15 @@ test('vehículos: el color pinta la carrocería y se acepta hex o [r,g,b]', () =
   const a = mallaVehiculo('deportivo'), b = mallaVehiculo('deportivo');
   assert.ok(igualMalla(a.cuerpo, b.cuerpo), 'determinista');
 });
+
+test('los semáforos se leen: tres focos en orden (rojo arriba, verde abajo) y el encendido brilla con su color y un halo', async () => {
+  const porPoste = new Map();
+  for (const f of ciudad.focos) { const k = `${f.cruce}|${f.eje}|${f.x.toFixed(2)}|${f.z.toFixed(2)}`; if (!porPoste.has(k)) porPoste.set(k, {}); porPoste.get(k)[f.color] = f.y; }
+  assert.ok(porPoste.size > 0);
+  for (const [k, c] of porPoste) assert.ok(c.rojo > c.amarillo && c.amarillo > c.verde, k);
+  // de día la luz de la escena los dejaba casi negros: el foco encendido va con `emite: 1` (su color tal cual) y un halo transparente
+  const { readFile } = await import('node:fs/promises');
+  const esc = await readFile(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
+  assert.match(esc, /id: idFoco\[f\.color\][^}]*emite: 1/, 'el foco encendido brilla solo');
+  assert.match(esc, /id: idHalo\[f\.color\][^}]*emite: 1, alfa: 0\.\d+/, 'y lleva su halo');
+});

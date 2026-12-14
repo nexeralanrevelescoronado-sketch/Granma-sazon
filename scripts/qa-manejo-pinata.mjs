@@ -147,6 +147,9 @@ for (const ancho of [390, 1280]) {
   ok(await pg.getAttribute('[data-pin-pendulo]', 'data-rota') === '1' && await pg.getAttribute('[data-pin-pendulo]', 'data-grieta') === '2', 'la piñata ya no está (solo la cuerda)');
   ok(await pg.locator('.mj-pin-dulce').count() === 5 && await pg.evaluate(() => [...document.querySelectorAll('.mj-pin-dulce svg')].every((x) => x.getBoundingClientRect().width > 20)), 'los cinco dulces se dibujan');
   ok(await pg.evaluate(() => document.querySelector('[data-pin-dale]').inert) && !(await pg.evaluate(() => document.querySelector('[data-pin-dulces]').inert)), 'ya no se da el palazo; ahora se tocan los dulces');
+  ok(await pg.locator('.mj-pin-per').count() === 5 && await pg.evaluate(() => [...document.querySelectorAll('.mj-pin-per svg')].every((x) => x.getBoundingClientRect().height > 30)), 'cinco personas echando porras se dibujan atrás');
+  const grito = await texto('[data-pin-coro] b');
+  ok(/Bravo/.test(grito) && await pg.evaluate(() => getComputedStyle(document.querySelector('[data-pin-coro]')).opacity !== '0'), `al romperse la gente grita «${grito}»`);
   ok(await pg.locator('.mj-pin-confeti i').count() === (movil ? 0 : 28) && await pg.locator('.mj-pin-mitad').count() === (movil ? 0 : 2), movil ? 'con «reducir movimiento» no hay confeti ni mitades' : 'la piñata se parte en dos y sale el confeti');
   const pide = await texto('[data-pin-pedido] b');
   ok(new RegExp(`^Grab the ${DULCE}$`).test(pide), `Granma pide en inglés: «${pide}»`);

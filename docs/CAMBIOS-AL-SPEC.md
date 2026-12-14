@@ -1156,5 +1156,8 @@ Spec: `docs/specs/SPEC-manejo-pinata.md`. Pedido del dueño: «Hace rato me diji
 - **Al romperse (pedido del dueño, dic 2026):** la piñata se parte en dos mitades que salen volando, hay un destello, 28 pedacitos de confeti que
   estallan y caen, y los dulces salen del punto del golpe y caen rodando hasta su lugar (solo `transform` y `opacity`; una sola vez; con «reducir
   movimiento» todo aparece directo).
+- **La fiesta (pedido del dueño, dic 2026):** cinco personas dibujadas atrás echando porras con pompones; con cada palazo su globo dice «¡Dale, dale,
+  dale! / No pierdas el tino…» en español (con el inglés abajo y, con la voz encendida, se oye) y al romperse gritan «¡Bravo, se rompió!». Sus
+  brincos y el reposo lento son de actuación; con «reducir movimiento» quedan quietos.
 - Pruebas: `test/manejo-pinata.test.mjs` (13; un ayudante que sabe termina con 465 puntos y ningún error) y `scripts/qa-manejo-pinata.mjs`
   (390 girado y 1280).

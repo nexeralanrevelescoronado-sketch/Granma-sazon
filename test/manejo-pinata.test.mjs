@@ -249,6 +249,12 @@ test('la vista: el golpe y los dulces son botones, sale en la hoja del templo, p
   assert.match(vista, /prefers-reduced-motion: reduce/); assert.match(vista, /calma: quieto\(\)/); assert.match(vista, /stopPropagation\(\)/); assert.match(vista, /ArrowLeft/);
   assert.match(vista, /lang="\$\{meta\(\)\}"/, 'cada nombre dice en qué idioma está');
   assert.match(vista, /decir\(Lt\(pedidoDe\(/, 'con la voz encendida, Granma dice el pedido en el idioma que se aprende');
+  // la gente de la fiesta: cinco personas echando porras y un globo que dice el canto en español con el inglés abajo
+  assert.equal(D.GENTE.length, 5); for (const g of D.GENTE) assert.match(D.personaSvg(g.id), /mj-pin-br-i[\s\S]*mj-pin-br-d/, `${g.id}: dos brazos`);
+  assert.match(vista, /class="mj-pin-per"/); assert.match(vista, /class="mj-pin-coro"[^>]*aria-hidden="true"/, 'el globo no se anuncia dos veces');
+  assert.match(vista, /decir\(d\.es, 'es', 'marchante'\)/, 'con la voz encendida, la gente dice el canto en español');
+  assert.match(vista, /e\.tipo === 'palo'\) \{[^}]*porra\(\)/, 'cada palazo trae su pedacito del canto');
+  assert.deepEqual(Pi.CANTO.map((c) => c.es).slice(0, 2), ['¡Dale, dale, dale!', 'No pierdas el tino…']);
   assert.doesNotMatch(vista, /style\.(width|height|left|top)\b/);
   assert.doesNotMatch(vista + dibujos, /<img|<canvas|https?:\/\/(?!www\.w3\.org)/, 'dibujos propios, sin imágenes ni direcciones de fuera');
   assert.doesNotMatch(vista, /fetch\(|localStorage|navigator\./, 'no manda ni guarda nada por su cuenta');
@@ -264,8 +270,9 @@ test('la vista: el golpe y los dulces son botones, sale en la hoja del templo, p
   assert.ok(movida, 'hay bloque de movimiento');
   assert.doesNotMatch(quieta, /transition:|animation:/, 'con «reducir movimiento» nada menea ni entra');
   // nada va en bucle; lo único que pasa de 300 ms es la fiesta del romper (las mitades, el confeti y los dulces que caen: una sola vez, sin ser interfaz)
-  assert.doesNotMatch(bloque, /infinite/, 'nada en bucle');
-  for (const m of movida.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\b\d*\.?\d+s\b/.test(m[2])) assert.ok(['.mj-pin-confeti i', '.mj-pin-dulce', '.mj-pin-dulce::before', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="i"]', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="d"]'].includes(m[1].trim()), m[0]);
+  // (solo la gente de la fiesta, que es actuación y no interfaz, tiene un reposo lento en bucle: 1,4 s, y se pausa con la pestaña oculta)
+  for (const m of bloque.matchAll(/([^{}]+)\{([^{}]*infinite[^{}]*)\}/g)) assert.match(m[1].trim(), /^\.mj-pin-(per svg|br-[id])$/, `solo la gente va en bucle: ${m[1]}`);
+  for (const m of movida.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\b\d*\.?\d+s\b/.test(m[2])) assert.ok(['.mj-pin-confeti i', '.mj-pin-dulce', '.mj-pin-dulce::before', '.mj-pin-per svg', '.mj-pin-br-i', '.mj-pin-br-d', '.mj-pin-gente[data-p] .mj-pin-per', '.mj-pin-gente[data-p] .mj-pin-br-i', '.mj-pin-gente[data-p] .mj-pin-br-d', '.mj-pin-gente[data-f] .mj-pin-per', '.mj-pin-gente[data-f] .mj-pin-br-i', '.mj-pin-gente[data-f] .mj-pin-br-d', '.mj-pin-coro[data-p]', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="i"]', '.mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="d"]'].includes(m[1].trim()), m[0]);
   assert.match(movida, /\.mj-pin\[data-quieta\] \.mj-pin-confeti i,[^{]*\.mj-pin\[data-quieta\] \.mj-pin-dulce,[^{]*\.mj-pin\[data-quieta\] \.mj-pin-mitad[^{]*\{animation-play-state:paused\}/, 'en pausa nada se mueve');
   assert.match(quieta, /\.mj-pin-dale\{[^}]*min-width:44px;min-height:44px/, 'el golpe mide 44 px o más');
   assert.match(quieta, /\.mj-pin-dulce\{[^}]*min-width:44px;min-height:44px/, 'cada dulce mide 44 px o más');

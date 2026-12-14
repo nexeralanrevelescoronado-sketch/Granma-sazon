@@ -108,7 +108,7 @@ for (const ancho of [390, 1280]) {
     const tam = await pg.$$eval('.mj-llegada .mj-btn', (xs) => xs.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));
     ok(tam.length >= 3 && tam.every((t) => t >= 44), `botones del resultado de al menos 44 px (mínimo ${Math.min(...tam)})`);
   }
-  await pg.click('[data-accion="otra"]');
+  await pg.click('[data-llegada] [data-accion="otra"]:not([hidden])');
   const otraVez = await esperar(async () => (await carrera()).fase === 'cuenta' && (await pg.locator('[data-llegada]').isHidden()), 2000);
   ok(otraVez, '«Otra vez» repite la carrera desde la cuenta');
 

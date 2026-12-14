@@ -207,7 +207,7 @@ export function resolverChoques(estado, cajas, limites) {
 
 // ---------------------------------------------------------------- un sub-paso
 function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
-  const { acel: a, freno: b, giro, mano } = ent;
+  const { acel: a, freno: b, giro, mano, derrape } = ent;
   const piso = sup ? superficieEn(sup, e.x, e.z) : 'asfalto';
   const tierra = piso === 'tierra';
   const v0 = e.v;
@@ -240,6 +240,7 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   let gt = gBase, sostiene = false;
   if (P.derrapa) {
     if (mano) gt = P.agarreMano;
+    else if (derrape && vab > 4) gt = P.agarreMano * 1.5; // el botón de derrapar: suelta la cola sin frenar (con gas se sostiene)
     else if (a > 0.5 && Math.abs(e.vLat) > 3 && vab > 6) { gt = gBase * 0.3; sostiene = true; }
   }
   e._g += (gt - e._g) * (1 - Math.exp(-(gt < e._g ? 12 : sostiene ? 2 : 7) * h));
@@ -263,7 +264,7 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   e.z += (e.v * fz + e.vLat * lz) * h;
   e.odometro += Math.abs(e.v) * h;
   e.rodar += (e.v / P.radioRueda) * h;
-  e.derrapando = P.derrapa && vab > 3 && (Math.abs(e.vLat) > 2.5 || (mano && Math.abs(e.vLat) > 1));
+  e.derrapando = P.derrapa && vab > 3 && (Math.abs(e.vLat) > 2.5 || ((mano || derrape) && Math.abs(e.vLat) > 1));
 
   // --- vibración: solo en tierra, crece con la velocidad (sin superficie o en asfalto se apaga rápido)
   const vibObj = tierra ? clamp(kmh(vab) / VIBRA_KMH, 0, 1) : 0;
@@ -403,7 +404,7 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
 }
 
 /**
- * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool } y el `entorno`
+ * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool, derrape: bool } y el `entorno`
  * { cajas, limites, topes, superficie, ola } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
  * jamás deja NaN aunque la entrada traiga basura.
  */
@@ -413,7 +414,7 @@ export function paso(estado, entrada, dt, entorno) {
   limpiar(estado, P);
   const en = entrada && typeof entrada === 'object' ? entrada : {};
   const ent = {
-    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano,
+    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape,
   };
   const T = clamp(num(dt), 0, DT_TOTAL);
   estado.choque = Math.max(0, estado.choque - T / CHOQUE_SEG);

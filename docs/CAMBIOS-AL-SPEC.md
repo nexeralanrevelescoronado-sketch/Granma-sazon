@@ -1161,3 +1161,18 @@ Spec: `docs/specs/SPEC-manejo-pinata.md`. Pedido del dueño: «Hace rato me diji
   brincos y el reposo lento son de actuación; con «reducir movimiento» quedan quietos.
 - Pruebas: `test/manejo-pinata.test.mjs` (13; un ayudante que sabe termina con 465 puntos y ningún error) y `scripts/qa-manejo-pinata.mjs`
   (390 girado y 1280).
+
+## Manejar, parte AD: avisos chicos, botón de derrapar y marcha P/D (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo.md` (Controles). Pedido del dueño, con captura de la pantalla: «que cuando salgan los anuncios o mensajes salgan
+pequeños para que no estorben el ver el camino, y que también tenga un botón para derrapar y para drive».
+
+- Los avisos, el letrero verde y el chip de «Mandados de Granma» pasan a pastillas pequeñas y un poco transparentes que no capturan el dedo;
+  el camino queda libre. La zona táctil del chip sigue en 44 px.
+- Botón **🌀 Derrapar**: suelta la cola sin frenar (`entrada.derrape`). Solo el deportivo derrapa; con los demás vehículos se ve apagado.
+- Selector **P / D**: P estaciona (freno de mano fijo, el gas no mueve nada y Granma avisa «Pon la D para avanzar»), D maneja. El botón 🅿️ de
+  freno de mano se quitó de la pantalla táctil (Espacio en teclado sigue). Los tres mandos ocupan el lugar de los pedales sin encimarse.
+- Interpretación: «drive» se tomó como la marcha D de un carro automático, junto con su P. Si el dueño quería otra cosa, se ajusta.
+- No cambia nada del servidor ni de los datos de las personas.
+- Pruebas: `test/manejo-fisica.test.mjs` (derrape: suelta la cola sin frenar, la moto no cambia, la basura no da NaN) y
+  `scripts/qa-manejo.mjs` (aviso ≤ 13 px, botón de derrapar activo/apagado según el vehículo, P estaciona, D avanza; 390 girado y 1280).

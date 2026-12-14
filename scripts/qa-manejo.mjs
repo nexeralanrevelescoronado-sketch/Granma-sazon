@@ -122,6 +122,30 @@ for (const ancho of [390, 1280]) {
     ok(Math.hypot(t1.x - t0.x, t1.z - t0.z) > 3, 'el pedal de acelerar mueve el carro');
     const tam = await pg.$$eval('.mj-btn,.mj-pedal', (xs) => xs.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));
     ok(tam.every((t) => t >= 44), `botones y pedales de al menos 44 px (mínimo ${Math.min(...tam)})`);
+    // avisos chiquitos, derrapar y la marcha P / D
+    const fuente = await pg.evaluate(() => parseFloat(getComputedStyle(document.querySelector('[data-aviso]')).fontSize));
+    ok(fuente <= 13, `el aviso es chico y no estorba el camino (${fuente}px)`);
+    ok(await pg.locator('[data-pedal="derrape"]').isVisible(), 'hay botón de derrapar');
+    for (let n = 0; n < 2; n++) { // con el botón de vehículo: activo en el deportivo y apagado en la moto
+      await pg.click('[data-accion="vehiculo"]'); await pg.waitForTimeout(250);
+      const v = (await est()).tipo;
+      ok((await pg.getAttribute('[data-pedal="derrape"]', 'aria-disabled')) === String(v === 'moto'), `derrapar ${v === 'moto' ? 'se apaga en la moto' : 'está activo en el deportivo'}`);
+    }
+    if ((await est()).tipo !== 'deportivo') await pg.click('[data-accion="vehiculo"]');
+    ok((await pg.getAttribute('[data-marcha="D"]', 'aria-pressed')) === 'true' && (await pg.getAttribute('[data-marcha="P"]', 'aria-pressed')) === 'false', 'el carro empieza en D');
+    await api((m) => m.reiniciar());
+    await pg.click('[data-marcha="P"]');
+    ok((await pg.getAttribute('[data-marcha="P"]', 'aria-pressed')) === 'true', 'P estaciona');
+    const e0 = await est();
+    const ca = await pg.locator('[data-pedal="acel"]').boundingBox();
+    await pg.mouse.move(ca.x + ca.width / 2, ca.y + ca.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1200); await pg.mouse.up();
+    const e1 = await est();
+    ok(Math.hypot(e1.x - e0.x, e1.z - e0.z) < 0.5, 'en P el carro no avanza aunque se acelere');
+    ok(/Pon la D|Shift to D/.test((await pg.textContent('[data-aviso]')) || ''), 'y Granma avisa que falta la D');
+    await pg.click('[data-marcha="D"]');
+    await pg.mouse.move(ca.x + ca.width / 2, ca.y + ca.height / 2); await pg.mouse.down(); await pg.waitForTimeout(1200); await pg.mouse.up();
+    const e2 = await est();
+    ok(Math.hypot(e2.x - e1.x, e2.z - e1.z) > 2, 'con D el carro vuelve a avanzar');
   } else {
     ok(await pg.locator('.mj-teclas').isVisible(), 'en computadora se ven las teclas');
   }

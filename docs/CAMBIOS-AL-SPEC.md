@@ -1114,3 +1114,24 @@ y sin soldados, armas ni guerra, y eligió el tema «Espantar traviesos» en las
   movimiento» la carta no gira: cambia de cara al instante.
 - Pruebas: `test/manejo-memorama.test.mjs` (12; un ayudante que juega de memoria termina sin descuidos) y `scripts/qa-manejo-memorama.mjs`
   (390 girado y 1280).
+
+## Manejar, parte AB: «La pesca del muelle», el juego de El muelle del malecón (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-pesca.md`. Pedido del dueño: «Va, el siguiente juego»; de las opciones eligió «Pesca en el malecón».
+
+- Juego propio de pescar con tino (no copia nombre, personajes ni arte de otro juego): los peces nadan en tres alturas, Granma pide uno en el
+  idioma que se aprende y se toca el agua a esa altura para soltar el anzuelo cuando va pasando. Tres rondas que van subiendo: colores
+  (6 peces), números del 1 al 10 (6) y color con número (8). Aquí nadie pierde y no hay prisa: sin corazones ni reloj, y al final los peces
+  regresan al agua.
+- Se aprende al jugar: el pedido se lee (y se oye, con la voz encendida) completo: «Catch the blue fish number seven». Cada pez que sale,
+  sea o no el pedido, dice su nombre en los dos idiomas; a los dos equivocados sale la pista sola en tu idioma. Los colores ya salían en los
+  chapulines; los números son nuevos.
+- Los puntos premian el tino: pez +10, seguidos +5, bono de la ronda (30 menos 5 por cada pez equivocado; el anzuelo vacío no resta) y +10 sin
+  pedir la pista (💡).
+- Va en la hoja de **El muelle** del malecón (parada de «vista», que no tenía juego), con la misma ficha de $1 y mejor marca en
+  `manejo.maquinitas.records.pesca`. Solo en el teléfono: no guarda datos nuevos de las personas.
+- El agua son tres botones de verdad: se juega con el dedo, el ratón o el teclado (1, 2 y 3, o flechas y Enter). Con «reducir movimiento» los
+  peces nadan más despacio, no menean la cola y el anzuelo no viaja. Límite dicho en la spec: es un juego de tino visual y de colores, así
+  que con lector de pantalla no se puede jugar completo.
+- Pruebas: `test/manejo-pesca.test.mjs` (13; un ayudante que sabe termina con 405 puntos y ningún error) y `scripts/qa-manejo-pesca.mjs`
+  (390 girado y 1280).

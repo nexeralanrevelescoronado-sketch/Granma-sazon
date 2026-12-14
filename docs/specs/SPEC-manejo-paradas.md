@@ -66,6 +66,8 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
   se aprende, con la misma ficha de $1. Detalle en `SPEC-manejo-taquero.md`.
 - **«La lotería del marchante» (solo en la Fonda del mercado, parte X):** después del menú, la lotería rápida donde el marchante canta lo que
   vende en el idioma que se aprende y se le pone el frijolito en la tabla, con la misma ficha de $1. Detalle en `SPEC-manejo-marchante.md`.
+- **«La pesca del muelle» (solo en El muelle del malecón, parte AB):** después de las palabras del lugar, el juego de pescar con tino el pez
+  que pide Granma por su color y su número, en el idioma que se aprende, con la misma ficha de $1. Detalle en `SPEC-manejo-pesca.md`.
 - **Mirador, templo y muelle (vista):** cuatro palabras para aprender, en los dos idiomas (mirador/lookout, paisaje/landscape,
   sierra/mountain range, pino/pine · templo/church, torre/tower, campanas/bells, plaza/square · muelle/pier, faro/lighthouse, ola/wave,
   lancha/boat).

@@ -855,3 +855,74 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 }
 @keyframes mj-mem-ok{from{opacity:0;transform:scale(.9)}}
 @keyframes mj-mem-dice{from{opacity:0;transform:translate(-50%,4px)}}
+
+/* La pesca del muelle (SPEC-manejo-pesca): el juego de «El muelle» del malecón. Usa el armazón de «Brincos por el mandado» (.mj-bri-*), sin
+   lienzo: el agua son tres botones de verdad (arriba, en medio y abajo, ≥44 px) y los peces son dibujos SVG que solo cambian su transform.
+   Las medidas salen del hueco que hay (unidades del contenedor), así que cabe igual con el teléfono acostado que en computadora. Arriba,
+   en el cielo, va lo que pide Granma (a la izquierda) y lo que salió (a la derecha); el pez pescado se enseña en medio. Solo transform y
+   opacity: el aro responde en 100 ms, el pedido entra en 180 ms y el aviso en 160 ms. El meneo de la cola es reposo del personaje (lento,
+   se detiene en pausa). Con «reducir movimiento» nada menea ni entra: los peces nadan más despacio y el anzuelo aparece abajo y arriba. */
+.mj-pes-gab{background:#0d2a3c}
+.mj-pes-mar{--cielo:clamp(78px,24cqh,120px);position:absolute;inset:54px 8px 8px;container-type:size;overflow:hidden;border-radius:12px;background:linear-gradient(#a9dcf2,#dff4fb)}
+.mj-pes-pedido,.mj-pes-dice{position:absolute;z-index:2;top:calc((var(--cielo) - 12px) / 2);transform:translateY(-50%);box-sizing:border-box;max-width:calc(50% - 10cqw);margin:0;font-weight:800;line-height:1.15;pointer-events:none}
+.mj-pes-pedido{left:10px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:.3em;color:#10263a;font-size:clamp(.88rem,2cqw,1.5rem);line-height:1.12}
+.mj-pes-pedido b{display:block}
+.mj-pes-pedido small{grid-column:2;font-size:.78em;font-weight:700;color:#274a63}
+.mj-pes-dice{right:10px;padding:4px 12px;border-radius:14px;background:rgba(13,10,18,.84);border:2px solid rgba(255,248,235,.28);color:#FFF8EB;font-size:clamp(.82rem,1.8cqw,1.15rem);text-align:center}
+.mj-pes-pedido:empty,.mj-pes-dice:empty{display:none}
+.mj-pes-dice[data-tono="bien"]{border-color:#7BE08F}
+.mj-pes-dice em{font-style:normal;color:#FFE27A}
+.mj-pes-dice small{font-size:.8em;font-weight:600;opacity:.9}
+.mj-pes-muelle{position:absolute;z-index:1;left:0;right:0;top:calc(var(--cielo) - 12px);height:12px;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#9a6a3c 0 46px,#7d5330 46px 48px);box-shadow:0 2px 0 #5d3d22}
+.mj-pes-guia{position:absolute;left:50%;top:var(--cielo);bottom:0;border-left:2px dashed rgba(255,255,255,.26);transform:translateX(-1px);pointer-events:none}
+.mj-pes-agua{position:absolute;left:0;right:0;top:var(--cielo);bottom:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));
+  background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 12px),linear-gradient(0deg,#d8bf8a 0 6px,rgba(216,191,138,0) 6px),linear-gradient(#35a7d4,#1c78ab 55%,#12527d)}
+.mj-pes-agua[inert]{pointer-events:none}
+.mj-pes-carril{position:relative;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-top:1px dashed rgba(255,255,255,.2);background:none;color:inherit;font:inherit;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-pes-carril:first-child{border-top:0}
+.mj-pes-carril:active{background:rgba(255,255,255,.1)}
+.mj-pes-carril:focus-visible{outline:3px solid #FFE27A;outline-offset:-4px}
+.mj-pes-carril kbd{position:absolute;left:8px;top:8px;display:grid;place-items:center;pointer-events:none;min-width:1.5rem;height:1.5rem;border-radius:6px;background:rgba(13,10,18,.5);color:#FFF8EB;font:700 .8rem/1 var(--sans,system-ui,sans-serif)}
+@media (hover:none) and (pointer:coarse){.mj-pes-carril kbd{display:none}}
+.mj-pes-aro{position:absolute;left:50%;top:50%;width:clamp(34px,7cqw,66px);aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.6);transform:translate(-50%,-50%)}
+.mj-pes-mar[data-ocupado] .mj-pes-aro{opacity:.35}
+.mj-pes-peces{position:absolute;inset:0;pointer-events:none}
+.mj-pes-pez{position:absolute;left:0;width:15cqw;aspect-ratio:2/1;will-change:transform}
+.mj-pes-pez[hidden]{display:none}
+.mj-pes-pez[data-c="0"]{top:calc(var(--cielo) + (100cqh - var(--cielo)) * .1667)}
+.mj-pes-pez[data-c="1"]{top:calc(var(--cielo) + (100cqh - var(--cielo)) * .5)}
+.mj-pes-pez[data-c="2"]{top:calc(var(--cielo) + (100cqh - var(--cielo)) * .8333)}
+.mj-pes-pez[data-anz]{z-index:3}
+.mj-pes-pez svg,.mj-pes-mini svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-pes-pez[data-dir="-1"] svg{transform:scaleX(-1)}
+.mj-pes-num{position:absolute;left:57%;top:52%;display:grid;place-items:center;height:58%;aspect-ratio:1;border-radius:50%;background:#FFF8EB;border:2px solid var(--orilla,#2b2733);
+  color:#1b1822;font:800 clamp(.9rem,2.9cqw,1.9rem)/1 var(--sans,system-ui,sans-serif);letter-spacing:-.04em;transform:translate(-50%,-50%)}
+.mj-pes-num:empty{display:none}
+.mj-pes-pez[data-dir="-1"] .mj-pes-num{left:43%}
+.mj-pes-anzuelo{position:absolute;z-index:2;left:50%;top:0;width:clamp(20px,3.2cqw,34px);pointer-events:none}
+.mj-pes-anzuelo[hidden]{display:none}
+.mj-pes-anzuelo svg{display:block;width:100%;height:auto}
+.mj-pes-hilo{position:absolute;left:50%;bottom:calc(100% - 5px);width:2px;height:100cqh;margin-left:-1px;background:#2b2733;opacity:.75}
+.mj-pes-foco:disabled{opacity:.4}
+.mj-pes .mj-bri-portada{background:#10263a}
+.mj-pes-papel{width:min(100%,36rem)}
+.mj-pes-cuento{max-width:32rem;line-height:1.3}
+.mj-pes-ejemplo{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;margin:0;font-size:1.1rem}
+.mj-pes-mini{position:relative;display:block;flex:none;width:6.5rem;aspect-ratio:2/1}
+.mj-pes-mini .mj-pes-num{font-size:1.2rem}
+.mj-pes-cuantos{font-size:.86rem;color:#6a4b33}
+@media (prefers-reduced-motion:no-preference){
+  .mj-pes-aro{transition:transform 100ms var(--mj-ease),opacity 100ms var(--mj-ease)}
+  .mj-pes-carril:active .mj-pes-aro{transform:translate(-50%,-50%) scale(.9)}
+  .mj-pes-pez:not([hidden]){animation:mj-pes-entra 180ms var(--mj-ease) both}
+  .mj-pes-cola{transform-box:fill-box;transform-origin:100% 50%;animation:mj-pes-cola .9s cubic-bezier(.45,0,.55,1) infinite alternate}
+  .mj-pes[data-quieta] .mj-pes-cola{animation-play-state:paused}
+  .mj-pes-pedido b{animation:mj-pes-pide 180ms var(--mj-ease) both}
+  .mj-pes-dice[data-tono="bien"]{animation:mj-pes-dice 160ms var(--mj-ease) both}
+}
+@keyframes mj-pes-entra{from{opacity:0}}
+@keyframes mj-pes-cola{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes mj-pes-pide{from{opacity:0;transform:translateY(4px)}}
+@keyframes mj-pes-dice{from{opacity:0;transform:translateY(calc(-50% + 4px))}}

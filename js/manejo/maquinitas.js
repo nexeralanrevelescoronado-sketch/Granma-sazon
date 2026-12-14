@@ -81,7 +81,8 @@ const deTema = (cat) => PALABRAS.filter((p) => p.cat === cat);
 /**
  * Los juegos de las maquinitas. `granma`: cómo se juega, dicho por Granma. `propia`: el juego trae su propia pantalla (no la de los tres
  * primeros): «Brincos por el mandado» está en `brincos.js` y `vistas/manejo-brincos.js` (SPEC-manejo-brincos) y «¡Fuera, traviesos!» en
- * `traviesos.js` y `vistas/manejo-traviesos.js` (SPEC-manejo-traviesos).
+ * `traviesos.js` y `vistas/manejo-traviesos.js` (SPEC-manejo-traviesos) y «El memorama de Granma» en `memorama.js` y
+ * `vistas/manejo-memorama.js` (SPEC-manejo-memorama).
  */
 export const JUEGOS = [
   {
@@ -108,6 +109,11 @@ export const JUEGOS = [
     id: 'traviesos', icono: '🌽', color: '#b5521a', propia: true, nombre: { es: '¡Fuera, traviesos!', en: 'Shoo, Critters!' },
     granma: { es: 'Unos traviesos se andan llevando la comida, mijo. Aviéntales granitos de maíz cerquita: se espantan, sueltan lo que traen y se van. Nadie sale lastimado.', en: 'Some little critters are carrying off the food, mijo. Toss corn kernels near them: they get startled, drop what they carry and leave. Nobody gets hurt.' },
     como: { es: 'Corre con ◀ ▶, brinca con ⤒ y lanza granitos con 🌽 (se apuntan solos al travieso más cercano). Son tres historias. A las gallinas no: son de la casa.', en: 'Run with ◀ ▶, hop with ⤒ and toss kernels with 🌽 (they aim themselves at the nearest critter). There are three stories. Not the hens: they live here.' },
+  },
+  {
+    id: 'memorama', icono: '🃏', color: '#127a80', propia: true, nombre: { es: 'El memorama de Granma', en: 'Granma’s Memory Match' },
+    granma: { es: 'Voltea dos cartas, mijo. Si son pareja, se quedan destapadas; si no, se voltean solas. Acuérdate dónde quedó cada una. Aquí nadie pierde y no hay prisa.', en: 'Flip two cards, mijo. If they match, they stay face up; if not, they flip back on their own. Remember where each one is. Nobody loses here and there’s no rush.' },
+    como: { es: 'Toca dos cartas para voltearlas. Son tres rondas: dibujo con dibujo, dibujo con palabra y, al final, español con inglés. Con 👀 echas un ojito una vez por ronda.', en: 'Tap two cards to flip them. There are three rounds: picture with picture, picture with word and, at the end, Spanish with English. With 👀 you get one peek per round.' },
   },
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;

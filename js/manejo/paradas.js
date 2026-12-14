@@ -115,9 +115,9 @@ export function maquinitaCerca(paradas, x, z, vel) {
 
 // ------------------------------------------------------------------------------------------------ el dibujo del puesto
 /** Dónde van las maquinitas junto a la Dulcería (a lo ancho, en m desde el centro del mostrador): una por juego, en el orden de los juegos. */
-export const MAQUINITAS_A = [2.15, 2.95, 3.75, 4.55, 5.35];
+export const MAQUINITAS_A = [2.15, 2.95, 3.75, 4.55, 5.35, 6.15];
 /** El juego de cada gabinete y su color (los mismos de JUEGOS en maquinitas.js; la prueba vigila que coincidan). */
-export const MAQUINITAS_JUEGO = [['canasta', '#d6407f'], ['carriles', '#2b5d8a'], ['chapulines', '#2f6f4e'], ['brincos', '#7a4fb5'], ['traviesos', '#b5521a']];
+export const MAQUINITAS_JUEGO = [['canasta', '#d6407f'], ['carriles', '#2b5d8a'], ['chapulines', '#2f6f4e'], ['brincos', '#7a4fb5'], ['traviesos', '#b5521a'], ['memorama', '#127a80']];
 const TAU_P = Math.PI * 2;
 
 /**
@@ -173,6 +173,14 @@ function motivo(L, juego, cu, cv, s, k) {
     D(0.13, 0.36, 0.05, negro, k + 1, 0.035); D(0.085, 0.385, 0.028, negro, k + 2); // el cuervo: cuerpo y cabeza
     P2([[0.06, 0.39], [0.03, 0.375], [0.06, 0.37]], H('#f2b92c'), k + 3); // el pico
     P2([[0.11, 0.37], [0.2, 0.46], [0.17, 0.36]], H('#34395a'), k + 2); P2([[0.17, 0.35], [0.22, 0.37], [0.2, 0.33]], negro, k + 2); // el ala y la cola
+  } else if (juego === 'memorama') { // el memorama: cuatro cartas en abanico, dos boca abajo con su flor y dos destapadas que son pareja (un jitomate)
+    const crema = H('#fff8eb'), reves = H('#1d5559'), amarillo = H('#ffd23f');
+    const cartaM = (u, v, c, kk) => { R(u - 0.085, v - 0.115, u + 0.085, v + 0.115, crema, kk); R(u - 0.07, v - 0.1, u + 0.07, v + 0.1, c, kk + 1); };
+    cartaM(-0.105, 0.26, reves, k); D(-0.105, 0.26, 0.04, crema, k + 2); D(-0.105, 0.26, 0.016, amarillo, k + 3);
+    cartaM(0.105, 0.26, crema, k); D(0.105, 0.25, 0.045, H('#dc3b2c'), k + 2); P2([[0.08, 0.29], [0.105, 0.31], [0.13, 0.29], [0.105, 0.275]], H('#3f8f3a'), k + 3);
+    cartaM(-0.105, -0.01, crema, k); D(-0.105, -0.02, 0.045, H('#dc3b2c'), k + 2); P2([[-0.13, 0.02], [-0.105, 0.04], [-0.08, 0.02], [-0.105, 0.005]], H('#3f8f3a'), k + 3);
+    cartaM(0.105, -0.01, reves, k); D(0.105, -0.01, 0.04, crema, k + 2); D(0.105, -0.01, 0.016, amarillo, k + 3);
+    for (const [gu, gv] of [[-0.19, -0.19], [0, -0.2], [0.19, -0.19]]) D(gu, gv, 0.014, amarillo, k + 1); // tres frijolitos de adorno
   } else { // los chapulines: tres hoyos en la tierra y uno que se asoma brincando, con pasto
     R(-0.21, -0.2, 0.21, -0.05, H('#8a5a34'));
     for (const u of [-0.13, 0, 0.13]) D(u, -0.1, 0.055, H('#2a1a10'), k + 1, 0.022);
@@ -213,6 +221,14 @@ function pantallaDe(L, juego, k) {
     for (const u of [-0.07, -0.02, 0.03]) L.disco(u, 0.0 + (u + 0.07) * 0.6, 0.012, H('#ffd23f'), k + 2, 0.012, 6); // los granitos
     L.disco(0.12, 0.09, 0.04, H('#23263a'), k + 2, 0.028, 6); L.poli([[0.08, 0.1], [0.05, 0.085], [0.08, 0.075]], H('#f2b92c'), k + 3); // el cuervo
     L.disco(0.12, 0.03, 0.022, H('#fff8eb'), k + 2, 0.022, 6); // lo que se lleva
+  } else if (juego === 'memorama') { // la mesa: dos filas de cuatro cartas; dos ya destapadas que son pareja
+    L.rect(-0.24, -0.2, 0.24, 0.2, H('#123a3d'), k);
+    for (const [j, v] of [-0.085, 0.085].entries()) for (const [i, u] of [-0.165, -0.055, 0.055, 0.165].entries()) {
+      const destapada = (j === 1 && i === 1) || (j === 0 && i === 2);
+      L.rect(u - 0.045, v - 0.065, u + 0.045, v + 0.065, H('#fff8eb'), k + 1);
+      if (destapada) L.disco(u, v, 0.024, H('#dc3b2c'), k + 2, 0.024, 6);
+      else { L.rect(u - 0.035, v - 0.055, u + 0.035, v + 0.055, H('#127a80'), k + 2); L.disco(u, v, 0.014, H('#ffd23f'), k + 3, 0.014, 6); }
+    }
   } else {
     L.rect(-0.24, -0.2, 0.24, 0.2, H('#3f8f3a'), k);
     for (const u of [-0.13, 0, 0.13]) for (const v of [-0.12, 0, 0.12]) L.disco(u, v, 0.045, H('#2a1a10'), k + 1, 0.025, 6);
@@ -267,7 +283,7 @@ function dibujarMaquinita(B, P, ac, juego, tinta, ua, ub, costados = [-1, 1], di
   const db = -0.2, dy = 0.53, l = Math.hypot(db, dy), nb = dy / l, ny = -db / l;
   const S = lamina(B, (u, v, d) => { const t = 0.5 + v / l; return P(ac + u, 0.97 + dy * t + ny * d, -0.42 + db * t + nb * d); }, [ub[0] * nb, ny, ub[1] * nb]);
   S.rect(-0.29, -0.25, 0.29, 0.25, H('#08070c'));
-  pantallaDe(S, juego, 2);
+  if (dibujos) pantallaDe(S, juego, 2); // en las ciudades más grandes la pantalla va apagada (cabe en el tope de vértices)
   // la marquesina iluminada: color claro del juego, focos alrededor y su dibujo
   const M = lamina(B, (u, v, d) => P(ac + u, v, -0.36 + d), [ub[0], 0, ub[1]]);
   M.rect(-w + 0.03, 1.53, w - 0.03, 1.77, muyClara);
@@ -296,7 +312,7 @@ function cajaP(B, P, a0, y0, b0, a1, y1, b1, c, ua, ub) {
  * Dibuja un puesto con `B.poli(pts, haciaDonde, color)` (la ciudad y la carretera tienen ese método). El frente mira hacia `rumbo`
  * (convención del juego: hacia (−sin r, −cos r)); el centro del mostrador queda en (x, z) y el puesto se extiende 2 m hacia atrás.
  * `y0`: la altura del piso (la banqueta, el paseo). `detalle`: con −2 (las ciudades más grandes) las maquinitas van sin los dibujos de
- * su serigrafía (quedan sus colores, la pantalla y la marquesina) para no pasar el tope de vértices. Devuelve su caja de choque alineada a los ejes.
+ * su serigrafía ni de su pantalla (quedan sus colores, la pantalla apagada y la marquesina) para no pasar el tope de vértices. Devuelve su caja de choque alineada a los ejes.
  */
 export function dibujarPuesto(B, { x, z, rumbo, tipo, y0 = 0, detalle = 2 }) {
   const t = tipoDe(tipo) || TIPOS.tacos;

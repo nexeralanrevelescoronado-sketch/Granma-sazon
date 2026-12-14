@@ -78,5 +78,5 @@ los niveles de ningún otro juego.
   lo que se llevan y los tropiezos; las gallinas; el morral, el maíz, el costal y el corazón; los «altos»; el más travieso de cada historia y
   cómo se mueve; la cuenta y el fin; **un ayudante que juega y termina las tres historias** (semillas 1, 2 y 3, cada una en menos del tiempo
   que da bono); la marca, la ficha y el gabinete; y el piso del CSS.
-- `test/manejo-maquinitas.test.mjs`: cinco juegos, cinco gabinetes con su color y la caja de choque que los cubre.
+- `test/manejo-maquinitas.test.mjs`: los juegos y sus gabinetes con su color, y la caja de choque que los cubre (desde la parte AA son seis).
 - `scripts/qa-manejo-traviesos.mjs` (`npm run qa:manejo-traviesos`): navegador real a 390 px (girado, con «reducir movimiento») y 1280 px.

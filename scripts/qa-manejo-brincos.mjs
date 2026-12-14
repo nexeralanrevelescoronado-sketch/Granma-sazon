@@ -74,7 +74,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(700);
   await pg.click('[data-pa="entrar"]');
   await pg.waitForSelector('.mj-pa-maq li', { timeout: 15000 });
-  ok(await pg.locator('.mj-pa-maq li').count() === 5, 'la Dulcería trae 5 maquinitas');
+  ok(await pg.locator('.mj-pa-maq li').count() === 6, 'la Dulcería trae 6 maquinitas');
   ok(/Hopping for Groceries/.test(await pg.textContent('.mj-pa-maq')), 'la cuarta es «Brincos por el mandado», con su nombre en el idioma que se aprende');
   await pg.evaluate(() => document.querySelector('[data-pa-maq="brincos"]').scrollIntoView({ block: 'center' }));
   await pg.screenshot({ path: join(CAPT, `bri-hoja-${ancho}.png`) });

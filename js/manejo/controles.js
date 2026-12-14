@@ -1,9 +1,10 @@
 // Controles de «Manejar» (SPEC-manejo §5): teclado, pantalla táctil y control de juego, todo a una sola entrada
-// `{ acel, freno, giro, mano }` (giro positivo = izquierda). Las teclas son de todo o nada; por eso el volante se suaviza (sube en
+// `{ acel, freno, giro, mano, derrape }` (giro positivo = izquierda). Las teclas son de todo o nada; por eso el volante se suaviza (sube en
 // ~0,15 s y regresa solo al centro más rápido), como en los juegos de carreras arcade. Lo táctil ya es proporcional.
 //
 // Celular: la mitad izquierda es el volante (deslizar el dedo a los lados desde donde se tocó), abajo a la derecha los pedales
-// (acelerar y frenar) y el botón de freno de mano. Los pedales son botones con `data-pedal`, los pone la vista.
+// (acelerar y frenar), el botón de derrapar y la marcha P/D (estacionar y manejar). Los pedales son botones con `data-pedal`, los pone la vista.
+// P pone el freno de mano fijo y suelta el acelerador hasta que se elige D; el freno de mano de teclado (Espacio) sigue igual.
 // Con el juego girado 90° (pantalla horizontal en un teléfono vertical, js/manejo/horizontal.js) el volante se lee en el eje girado.
 // Si la persona lo activó, el teléfono también es volante: se inclina a los lados (js/manejo/inclinar.js). El dedo manda mientras toca.
 import { ejeHorizontal } from './horizontal.js';
@@ -33,16 +34,16 @@ const TECLAS = {
 
 /**
  * Escucha teclado, toques y control de juego sobre `zona` (el elemento de la escena). `pedales` es el contenedor de los botones
- * con `data-pedal="acel|freno|mano"`. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
+ * con `data-pedal="acel|freno|mano|derrape"` y la marcha en botones `data-marcha="P|D"`. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
  * botón Y/triángulo del control. `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
  * `inclinar` (opcional) es el lector del sensor: `{ leer(dt) → giro −1..1 }`.
  */
-export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {}) {
+export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMarcha } = {}) {
   const estaGirada = () => (typeof girada === 'function' ? !!girada() : false);
   const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
   const toque = { volante: null, x0: 0, giro: 0 }; // dedo del volante
-  const pedal = { acel: new Set(), freno: new Set(), mano: new Set() }; // dedos sobre cada pedal
+  const pedal = { acel: new Set(), freno: new Set(), mano: new Set(), derrape: new Set() }; // dedos sobre cada pedal
   let giroTeclas = 0, ultBotonCam = false;
   const oyentes = [];
   const oir = (el, ev, fn, op) => { if (!el) return; el.addEventListener(ev, fn, op); oyentes.push(() => el.removeEventListener(ev, fn, op)); };
@@ -73,6 +74,7 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {
     const b = e.target.closest && e.target.closest('[data-pedal]');
     if (!b) return;
     e.preventDefault();
+    if (b.dataset.apagado === '1') return; // un botón apagado (derrapar en la moto) no hace nada
     pedal[b.dataset.pedal]?.add(e.pointerId);
     b.dataset.activo = '1';
     try { b.setPointerCapture(e.pointerId); } catch { /* sin captura */ }
@@ -82,6 +84,17 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {
   };
   oir(pedales, 'pointerup', soltarPedal); oir(pedales, 'pointercancel', soltarPedal); oir(pedales, 'lostpointercapture', soltarPedal);
   oir(pedales, 'contextmenu', (e) => e.preventDefault());
+
+  // marcha: P estaciona (freno de mano fijo, sin gas) y D deja manejar; empieza en D
+  let marcha = 'D', pidioAndar = false;
+  const pintarMarcha = () => { if (pedales) for (const b of pedales.querySelectorAll('[data-marcha]')) b.setAttribute('aria-pressed', String(b.dataset.marcha === marcha)); };
+  function ponerMarcha(m) {
+    if (m !== 'P' && m !== 'D') return;
+    const cambio = m !== marcha; marcha = m; pidioAndar = false; pintarMarcha();
+    if (cambio && typeof alMarcha === 'function') alMarcha(m, 'elegida');
+  }
+  oir(pedales, 'click', (e) => { const b = e.target.closest && e.target.closest('[data-marcha]'); if (b) ponerMarcha(b.dataset.marcha); });
+  pintarMarcha();
 
   function mando() {
     const lista = typeof navigator !== 'undefined' && navigator.getGamepads ? navigator.getGamepads() : null;
@@ -93,13 +106,13 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {
       const cam = b(3) > 0.5;
       if (cam && !ultBotonCam && typeof alCamara === 'function') alCamara();
       ultBotonCam = cam;
-      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5 || b(5) > 0.5 };
+      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5 || b(5) > 0.5, derrape: b(4) > 0.5 };
     }
     return null;
   }
 
   const t = (k) => TECLAS[k].some((c) => abajo.has(c));
-  const entrada = { acel: 0, freno: 0, giro: 0, mano: false };
+  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false };
   function leer(dt) {
     const obj = (t('izq') ? 1 : 0) - (t('der') ? 1 : 0);
     giroTeclas = suavizarGiro(giroTeclas, obj, dt);
@@ -107,6 +120,11 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {
     entrada.acel = Math.max(t('acel') ? 1 : 0, pedal.acel.size ? 1 : 0, m ? m.acel : 0);
     entrada.freno = Math.max(t('freno') ? 1 : 0, pedal.freno.size ? 1 : 0, m ? m.freno : 0);
     entrada.mano = t('mano') || pedal.mano.size > 0 || !!(m && m.mano);
+    entrada.derrape = pedal.derrape.size > 0 || !!(m && m.derrape);
+    if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
+      if (entrada.acel > 0 && !pidioAndar) { pidioAndar = true; if (typeof alMarcha === 'function') alMarcha('P', 'andar'); } else if (entrada.acel === 0) pidioAndar = false;
+      entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.mano = true;
+    }
     // el sensor se lee siempre (para que su suavizado no se atrase), pero el dedo en el volante manda
     const inclinado = inclinar ? fin(inclinar.leer(dt)) : 0;
     const tactil = toque.volante !== null ? toque.giro : inclinado;
@@ -119,5 +137,5 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar } = {
     if (pedales) for (const b of pedales.querySelectorAll('[data-pedal]')) b.dataset.activo = '0';
   }
   function destruir() { soltar(); for (const f of oyentes) f(); oyentes.length = 0; }
-  return { leer, soltar, destruir, usaVolante: () => toque.volante !== null };
+  return { leer, soltar, destruir, usaVolante: () => toque.volante !== null, marcha: () => marcha, ponerMarcha };
 }

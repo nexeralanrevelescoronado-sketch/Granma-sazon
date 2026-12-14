@@ -440,3 +440,23 @@ test('superficie: con basura en la entrada y dt raros jamás da NaN en vibra', (
   for (const dt of [0, -1, NaN, 0.5, Infinity, 0.016]) paso(e, { acel: NaN, freno: undefined, giro: 'x', mano: 1 }, dt, { superficie: todo('tierra') });
   assert.ok(finito(e) && Number.isFinite(e.vibra) && e.vibra >= 0 && e.vibra <= 1);
 });
+
+test('derrape: el botón de derrapar suelta la cola sin frenar; la moto no derrapa', () => {
+  const armar = (tipo) => { const e = crearEstado(tipo); e.v = 30; return e; };
+  const con = armar('deportivo'), sin = armar('deportivo'), moto = armar('moto'), mano = armar('deportivo');
+  let maxCon = 0, maxSin = 0, marcado = false;
+  correr(con, { ...NEUTRO, acel: 0.7, giro: 0.8, derrape: true }, 1.5, undefined, DT, (s) => { maxCon = Math.max(maxCon, Math.abs(s.vLat)); marcado ||= s.derrapando; });
+  correr(sin, { ...NEUTRO, acel: 0.7, giro: 0.8 }, 1.5, undefined, DT, (s) => { maxSin = Math.max(maxSin, Math.abs(s.vLat)); });
+  const moto2 = armar('moto');
+  correr(moto, { ...NEUTRO, acel: 0.7, giro: 0.8, derrape: true }, 1.5); correr(moto2, { ...NEUTRO, acel: 0.7, giro: 0.8 }, 1.5);
+  correr(mano, { ...NEUTRO, acel: 0.7, giro: 0.8, mano: true }, 1.5);
+  assert.ok(maxCon > 3 && marcado, `con derrapar vLat=${maxCon}`);
+  assert.ok(maxCon > maxSin * 2, `sin derrapar vLat=${maxSin}`);
+  assert.ok(con.v > mano.v + 3, `derrapar no frena como el freno de mano (${con.v.toFixed(1)} vs ${mano.v.toFixed(1)} m/s)`);
+  assert.equal(moto.vLat, moto2.vLat, 'la moto no derrapa: el botón no cambia nada'); assert.equal(moto.x, moto2.x);
+  // parado o muy despacio, el botón no hace nada raro
+  const lento = crearEstado('deportivo'); lento.v = 2; correr(lento, { ...NEUTRO, giro: 1, derrape: true }, 1);
+  assert.ok(Math.abs(lento.vLat) < 1 && finito(lento));
+  // basura en la entrada nunca da NaN
+  const raro = crearEstado('deportivo'); raro.v = 20; correr(raro, { acel: 1, giro: 'x', derrape: 'si' }, 1); assert.ok(finito(raro));
+});

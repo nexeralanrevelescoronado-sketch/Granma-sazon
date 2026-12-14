@@ -18,6 +18,7 @@ import { reducirMovimiento } from '../util.js';
 import { SinDescargar, camino as cargarCamino } from '../datos.js';
 import { montarManejo } from '../manejo/escena.js';
 import { crearControles } from '../manejo/controles.js';
+import { VEHICULOS } from '../manejo/fisica.js';
 import { lugaresManejo, viajesDesde, planViaje, semillaCiudad } from '../manejo/viajes.js';
 import { crearCarretera } from '../manejo/carretera.js';
 import { crearArbitroCarretera } from '../manejo/reglas-carretera.js';
@@ -294,7 +295,11 @@ export async function montar(main, { args = [] } = {}) {
     <p class="mj-letrero" aria-live="polite" data-letrero hidden></p>
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
     <div class="mj-pedales" data-pedales>
-      <button type="button" class="mj-pedal mj-mano" data-pedal="mano" aria-label="${u('Freno de mano', 'Handbrake')}" ${agua ? 'hidden' : ''}>🅿️</button>
+      <div class="mj-marcha" role="group" aria-label="${u('Marcha: estacionar o manejar', 'Gear: park or drive')}" ${agua ? 'hidden' : ''}>
+        <button type="button" class="mj-pedal mj-marcha-p" data-marcha="P" aria-pressed="false" aria-label="${u('P: estacionar', 'P: park')}">P</button>
+        <button type="button" class="mj-pedal mj-marcha-d" data-marcha="D" aria-pressed="true" aria-label="${u('D: manejar', 'D: drive')}">D</button>
+      </div>
+      <button type="button" class="mj-pedal mj-derrape" data-pedal="derrape" aria-label="${u('Derrapar: mantenlo apretado al girar', 'Drift: hold it while turning')}" ${agua ? 'hidden' : ''}><span aria-hidden="true">🌀</span>${u('Derrapar', 'Drift')}</button>
       <button type="button" class="mj-pedal mj-freno" data-pedal="freno" aria-label="${agua ? u('Reversa', 'Reverse') : u('Frenar o reversa', 'Brake or reverse')}">${agua ? u('Reversa', 'Reverse') : u('Freno', 'Brake')}</button>
       <button type="button" class="mj-pedal mj-acel" data-pedal="acel" aria-label="${u('Acelerar', 'Accelerate')}">${u('Acelerar', 'Gas')}</button>
     </div>
@@ -472,7 +477,15 @@ export async function montar(main, { args = [] } = {}) {
   // el teléfono como volante (se inclina a los lados): la lectura del sensor se queda en el teléfono
   const inclinar = crearInclinar({ girada: () => horizontal.girada() });
   limpiezas.push(() => inclinar.destruir());
-  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar });
+  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar,
+    alMarcha: (m, como) => { if (como === 'andar') hablar(u('Pon la D para avanzar', 'Shift to D to drive'), 'marcha'); else if (m === 'P') hablar(u('Estacionado. Pon la D para avanzar', 'Parked. Shift to D to drive'), 'marcha'); } });
+  /** Derrapar solo sirve en el deportivo (la moto y las lanchas no derrapan): en los demás el botón se ve apagado. */
+  function pintarDerrape() {
+    const b = $('[data-pedal="derrape"]'); if (!b) return;
+    const si = !!(VEHICULOS[tipo] && VEHICULOS[tipo].derrapa);
+    b.setAttribute('aria-disabled', String(!si)); b.dataset.apagado = si ? '0' : '1';
+  }
+  pintarDerrape();
   limpiezas.push(() => controles.destruir());
   let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. En todos, no maneja
   escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
@@ -697,7 +710,9 @@ export async function montar(main, { args = [] } = {}) {
     lineas.push(nuevo ? u('¡Nuevo récord!', 'New record!') : antes !== null ? u(`Tu récord: ${fmtTiempo(antes, carrera.arrancon)}.`, `Your record: ${fmtTiempo(antes, carrera.arrancon)}.`) : '');
     $('[data-llegada-p]').textContent = lineas.filter(Boolean).join(' ');
     $('[data-llegada]').hidden = false;
-    $('[data-accion="otra"]').focus({ preventScroll: true });
+    // El recorrido guiado también tiene un «otra» (oculto en las carreras): el foco va al visible.
+    const otra = $('[data-llegada] .mj-acciones:not([hidden]) [data-accion="otra"]:not([hidden])') || $('[data-accion="otra"]');
+    otra?.focus({ preventScroll: true });
   }
 
   function cambiarCamara() {
@@ -715,6 +730,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!FLOTA.includes(t)) return;
     tipo = escena.cambiarVehiculo(t);
     elVeh.textContent = ICONO[otroDe(tipo)]; // el botón muestra al que se cambia
+    pintarDerrape();
     mj.querySelectorAll('[data-elige]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.elige === tipo)));
     if (agua) pref.vehiculoMar = tipo; else pref.vehiculo = tipo;
     guardar();

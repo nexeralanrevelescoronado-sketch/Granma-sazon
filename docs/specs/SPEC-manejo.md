@@ -51,7 +51,7 @@ export function resolverChoques(estado, cajas)      // empuja fuera de las cajas
 export const kmh = (ms) => ms * 3.6
 ```
 
-- `entrada = { acel: 0..1, freno: 0..1, giro: −1..1, mano: bool }` (mano = freno de mano). Freno con el vehículo casi parado y sin
+- `entrada = { acel: 0..1, freno: 0..1, giro: −1..1, mano: bool, derrape: bool }` (mano = freno de mano; derrape = el botón de derrapar, ver abajo). Freno con el vehículo casi parado y sin
   acelerar = **reversa** (hasta `vReversa`).
 - `entorno = { cajas: [{x0, z0, x1, z1}], limites: {x0, z0, x1, z1}, topes: [{x0, z0, x1, z1}] }` (todo opcional).
 - `estado = { tipo, x, z, y, rumbo, v /*m/s hacia adelante, negativa en reversa*/, vLat /*m/s de lado: derrape*/, giroRueda /*rad*/,
@@ -143,8 +143,18 @@ export function mallaVehiculo(tipo, { color } = {}) // tipo 'deportivo' | 'moto'
 - Ruta `#/manejar` (y botón «Manejar» en el Camino). Pantalla completa como el Camino.
 - **Cámara**: tercera persona (detrás y arriba, con resorte; se abre el campo de visión con la velocidad para que se sienta rápido) y
   primera persona (desde `ojo`, con el tablero o el manubrio a la vista). Botón y tecla `C` para cambiar.
-- **Controles**: celular — pedal de acelerar y de frenar (abajo a la derecha), volante deslizando el dedo en la mitad izquierda, botón de
-  freno de mano; teclado — flechas/WASD, espacio = freno de mano, C = cámara; control de juego si hay (`navigator.getGamepads`).
+- **Controles**: celular — pedal de acelerar y de frenar (abajo a la derecha), volante deslizando el dedo en la mitad izquierda, un botón
+  **🌀 Derrapar** y un selector de marcha **P / D**; teclado — flechas/WASD, espacio = freno de mano, C = cámara; control de juego si hay
+  (`navigator.getGamepads`, el botón 4 derrapa).
+  - **P / D (dic 2026):** empieza en **D** (manejar). **P** estaciona: el freno de mano queda puesto y el gas no hace nada; si das gas en P,
+    Granma avisa una sola vez «Pon la D para avanzar» / «Shift to D to drive». Cambiar de marcha no se anima ni tarda. Sustituye al botón
+    🅿️ de freno de mano de la pantalla táctil (en teclado, Espacio sigue siendo freno de mano).
+  - **Derrapar (dic 2026):** suelta la cola del vehículo sin frenar (`entrada.derrape`, agarre trasero ×1,5 de `agarreMano`); sirve para
+    girar de lado sin perder velocidad. Solo el deportivo derrapa (`derrapa: true`): con la moto, la lancha y la moto acuática el botón
+    se ve apagado (`aria-disabled`) y no hace nada. En el agua no aparece.
+  - **Avisos chicos (dic 2026):** los avisos de las reglas, el letrero verde de la carretera y el chip de «Mandados de Granma» son pastillas
+    pequeñas (≤ 13 px de letra, un ancho máximo de poco más de la mitad de la pantalla, fondo un poco transparente y sin capturar el dedo)
+    para no tapar el camino. Siguen leyéndose por voz con la cola de Granma.
 - **Tablero**: velocímetro en km/h, límite de la zona, puntos de buen conductor, y avisos de las reglas.
 - **Sonido**: motor sintetizado con WebAudio (sube con `rpm`), sin archivos de audio de nadie; se apaga con el botón de sonido de la app.
 - Día con cielo y sol; la noche con luces queda para la parte B.

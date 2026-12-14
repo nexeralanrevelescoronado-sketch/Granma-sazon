@@ -22,12 +22,12 @@ import { clamp } from '../camino/mates.js';
 export const VEHICULOS = Object.freeze({
   deportivo: Object.freeze({
     vMax: 58, acel: 9, freno: 16, vReversa: 8, distanciaEjes: 2.6, giroMax: 0.6, giroV: 10,
-    agarre: 9, agarreMano: 1.6, derrapa: true, manoFreno: 3.5, roce: 1.4, aire: 0.00015,
+    agarre: 9, agarreMano: 1.6, agarreDerrape: 2.4, derrapa: true, manoFreno: 3.5, roce: 1.4, aire: 0.00015,
     largo: 4.4, ancho: 1.9, radioRueda: 0.33, inclinMax: 0,
   }),
   moto: Object.freeze({
     vMax: 62, acel: 11, freno: 14, vReversa: 2, distanciaEjes: 1.4, giroMax: 0.5, giroV: 10,
-    agarre: 12, agarreMano: 12, derrapa: false, manoFreno: 9, roce: 1.4, aire: 0.00015,
+    agarre: 12, agarreMano: 12, agarreDerrape: 2.6, derrapa: false, derrapaBoton: true, trucos: true, manoFreno: 9, roce: 1.4, aire: 0.00015,
     largo: 2.1, ancho: 0.8, radioRueda: 0.3, inclinMax: 0.785,
   }),
   // Agua. Aquí `giroV` es la velocidad (m/s) a la que gira más; `giroW` el giro máximo (rad/s); `resLin`/`resCuad` la resistencia del
@@ -73,6 +73,11 @@ const MARCHAS = [0.14, 0.27, 0.43, 0.62, 0.82, 1]; // tope de cada marcha, como 
 // velocidad se pierde poco a poco (SOBRE_FRENA m/s²), nunca de golpe. Si se vacía, hay que soltar el botón para volver a usarlo.
 export const NITRO = Object.freeze({ seg: 3, recarga: 14, acel: 1.7, vMax: 1.25, minimo: 0.15 });
 const SOBRE_FRENA = 6;
+// Trucos de la moto (SPEC-manejo §moto): el botón «Truco» tocado (< TRUCO_TOQUE s) da un brinco y en el aire hace un mortal (volante
+// derecho) o un giro (volante a un lado); sostenido hace caballito. El truco del aire dura justo lo que falta para caer: siempre aterriza
+// bien (es un juego familiar). `estado.ultimoTruco` = { n, nombre: 'mortal'|'giro'|'caballito', puntos } cuando uno termina (n crece).
+export const TRUCOS = Object.freeze({ toque: 0.22, vBrinco: 6.5, vMin: 5.5, aireMin: 0.32, puntos: { mortal: 20, giro: 15 }, caballitoSeg: 5, caballitoAng: 0.5 });
+const GRAVEDAD = 22;
 
 const fin = Number.isFinite;
 const num = (v, d = 0) => (typeof v === 'number' && fin(v) ? v : d);
@@ -95,6 +100,11 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     nitro: 1,                 // 0..1: tanque del nitro (lleno al empezar)
     nitroActivo: false,       // true mientras el nitro empuja
     _nitroVacio: false,       // se vació con el botón apretado: hay que soltarlo antes de volver a usarlo
+    caballito: 0,             // 0..1: qué tan levantada va la rueda de adelante (solo la moto)
+    trucoRx: 0, trucoRz: 0,   // vuelta del truco en el aire (rad): mortal = alrededor de x, giro = alrededor de z
+    trucos: 0,                // trucos terminados en este paseo
+    ultimoTruco: null,        // { n, nombre, puntos } del último truco terminado
+    _trucoT: -1, _truco: null, _cabT: 0, // internos: cuánto lleva apretado el botón, el truco del aire y el tiempo de caballito
     _t: 0,                    // tiempo acumulado (s): las olas lo usan
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
   };
@@ -102,7 +112,7 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
 
 /** Si algún campo se volvió NaN/infinito (o nunca existió) lo regresa a un valor sano. Nunca deja NaN en el estado. */
 function limpiar(e, P) {
-  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, nitro: 1, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, nitro: 1, caballito: 0, trucoRx: 0, trucoRz: 0, trucos: 0, _trucoT: -1, _cabT: 0, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
   if (P.agua) d._sal = 0;
   for (const k in d) if (typeof e[k] !== 'number' || !fin(e[k])) e[k] = d[k];
   if (!(e.marcha >= 1 && e.marcha <= 6)) e.marcha = 1;
@@ -114,6 +124,8 @@ function limpiar(e, P) {
   e.nitro = clamp(e.nitro, 0, 1);
   e.nitroActivo = !!e.nitroActivo;
   e._nitroVacio = !!e._nitroVacio;
+  e.caballito = clamp(e.caballito, 0, 1);
+  if (e._truco && typeof e._truco !== 'object') e._truco = null;
   if (P.agua) e._sal = clamp(e._sal, 0, 5);
   e.v = clamp(e.v, -P.vMax * 2, P.vMax * 2);
   e.vLat = clamp(e.vLat, -P.vMax * 2, P.vMax * 2);
@@ -232,6 +244,58 @@ function nitroPaso(e, ent, h) {
   return e.nitroActivo;
 }
 
+// ---------------------------------------------------------------- trucos de la moto
+const suave = (x) => x * x * (3 - 2 * x);
+function terminarTruco(e, nombre, puntos) {
+  e.trucos += 1;
+  e.ultimoTruco = { n: e.trucos, nombre, puntos };
+}
+/** Un truco del aire empieza si queda bastante tiempo de vuelo: dura justo lo que falta para caer. */
+function empezarAire(e, giro) {
+  const resta = (e._vy + Math.sqrt(Math.max(0, e._vy * e._vy + 2 * GRAVEDAD * Math.max(0, e.y)))) / GRAVEDAD;
+  if (!(resta >= TRUCOS.aireMin)) return false;
+  e._truco = { tipo: Math.abs(giro) > 0.3 ? 'giro' : 'mortal', dir: giro < 0 ? -1 : 1, t: 0, dur: resta };
+  return true;
+}
+/** Botón «Truco» de la moto: toque = brinco con truco en el aire; sostenido = caballito. */
+function trucosMoto(e, ent, h, vab, sobreTope) {
+  const enPiso = e.y <= 0 && e._vy <= 0;
+  if (ent.truco) {
+    if (e._trucoT < 0) { // se acaba de apretar
+      e._trucoT = 0;
+      if (!enPiso && !e._truco) empezarAire(e, ent.giro); // en el aire (después de un tope o de un brinco): truco al momento
+    } else e._trucoT += h;
+  }
+  // caballito: sostenido en el piso, con velocidad; la rueda de adelante sube y baja suave
+  const cab = ent.truco && e._trucoT >= TRUCOS.toque && enPiso && !e._truco && e.v > TRUCOS.vMin * 0.6;
+  e.caballito += ((cab ? 1 : 0) - e.caballito) * (1 - Math.exp(-(cab ? 6 : 9) * h));
+  if (e.caballito < 0.002) e.caballito = 0;
+  if (cab) e._cabT += h;
+  else if (e._cabT > 0) {
+    const seg = e._cabT; e._cabT = 0;
+    if (seg >= 1) terminarTruco(e, 'caballito', Math.round(Math.min(seg, TRUCOS.caballitoSeg) * 5));
+  }
+  if (!ent.truco && e._trucoT >= 0) { // se soltó: si fue un toque en el piso con velocidad, brinca
+    if (e._trucoT < TRUCOS.toque && enPiso && !e._truco && e.v > TRUCOS.vMin && !sobreTope) {
+      e._vy = TRUCOS.vBrinco; e.y = Math.max(e.y, 1e-4);
+      empezarAire(e, ent.giro);
+    }
+    e._trucoT = -1;
+  }
+  // el truco del aire avanza con el tiempo de vuelo
+  if (e._truco) {
+    const k = e._truco; k.t += h;
+    const p = suave(clamp(k.t / k.dur, 0, 1)), ang = 2 * Math.PI * p;
+    if (k.tipo === 'mortal') { e.trucoRx = ang; e.trucoRz = 0; } else { e.trucoRz = ang * k.dir; e.trucoRx = 0; }
+  }
+}
+/** Al tocar el piso: el truco del aire se completa (siempre cae derechita). */
+function aterrizar(e) {
+  if (!e._truco) return;
+  const k = e._truco; e._truco = null; e.trucoRx = 0; e.trucoRz = 0;
+  terminarTruco(e, k.tipo, TRUCOS.puntos[k.tipo]);
+}
+
 // ---------------------------------------------------------------- un sub-paso
 function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   const { freno: b, giro, mano, derrape } = ent;
@@ -270,13 +334,15 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   // --- agarre de atrás: el freno de mano lo baja; con acelerador el derrape se sostiene (baja rápido, sube lento)
   const kAg = tierra ? AGARRE_TIERRA : 1, gBase = P.agarre * kAg;
   let gt = gBase, sostiene = false;
-  if (P.derrapa) {
-    if (mano) gt = P.agarreMano;
-    else if (derrape && vab > 4) gt = P.agarreMano * 1.5; // el botón de derrapar: suelta la cola sin frenar (con gas se sostiene)
+  const puedeDerrapar = P.derrapa || P.derrapaBoton; // la moto derrapa solo con el botón (su freno de mano solo frena)
+  if (puedeDerrapar) {
+    if (mano && P.derrapa) gt = P.agarreMano;
+    else if (derrape && vab > 4) gt = P.agarreDerrape; // el botón de derrapar: suelta la cola sin frenar (con gas se sostiene)
     else if (a > 0.5 && Math.abs(e.vLat) > 3 && vab > 6) { gt = gBase * 0.3; sostiene = true; }
   }
   e._g += (gt - e._g) * (1 - Math.exp(-(gt < e._g ? 12 : sostiene ? 2 : 7) * h));
-  const suelto = P.derrapa ? clamp((gBase - e._g) / Math.max(1e-6, gBase - P.agarreMano), 0, 1) : 0;
+  const gSuelto = P.derrapa ? P.agarreMano : P.agarreDerrape;
+  const suelto = puedeDerrapar ? clamp((gBase - e._g) / Math.max(1e-6, gBase - gSuelto), 0, 1) : 0;
   const w = (e.v / P.distanciaEjes) * Math.tan(e.giroRueda) * (1 + 0.6 * suelto); // velocidad de giro (rad/s)
 
   // --- el cuerpo gira: la velocidad real sigue igual en el mundo, así que sus componentes se rotan
@@ -296,7 +362,7 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   e.z += (e.v * fz + e.vLat * lz) * h;
   e.odometro += Math.abs(e.v) * h;
   e.rodar += (e.v / P.radioRueda) * h;
-  e.derrapando = P.derrapa && vab > 3 && (Math.abs(e.vLat) > 2.5 || ((mano || derrape) && Math.abs(e.vLat) > 1));
+  e.derrapando = puedeDerrapar && vab > 3 && (Math.abs(e.vLat) > 2.5 || (((mano && P.derrapa) || derrape) && Math.abs(e.vLat) > 1));
 
   // --- vibración: solo en tierra, crece con la velocidad (sin superficie o en asfalto se apaga rápido)
   const vibObj = tierra ? clamp(kmh(vab) / VIBRA_KMH, 0, 1) : 0;
@@ -324,9 +390,10 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   e._cabV += (-110 * (e.cabeceo - cabObj) - 15 * e._cabV) * h;
   e.cabeceo += e._cabV * h;
   e.cabeceo = clamp(e.cabeceo, -0.4, 0.4);
+  if (P.trucos) trucosMoto(e, ent, h, vab, sobre);
   if (e.y > 0 || e._vy > 0) {
-    e.y += e._vy * h; e._vy -= 22 * h;
-    if (e.y <= 0) { e.y = 0; e._vy = 0; }
+    e.y += e._vy * h; e._vy -= GRAVEDAD * h;
+    if (e.y <= 0) { e.y = 0; e._vy = 0; aterrizar(e); }
   }
 
   // --- choques (hasta 3 pases por si una esquina empuja contra otra caja)
@@ -443,7 +510,7 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
 }
 
 /**
- * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool, derrape: bool, nitro: bool } y el `entorno`
+ * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool, derrape: bool, nitro: bool, truco: bool } y el `entorno`
  * { cajas, limites, topes, superficie, ola } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
  * jamás deja NaN aunque la entrada traiga basura.
  */
@@ -453,7 +520,7 @@ export function paso(estado, entrada, dt, entorno) {
   limpiar(estado, P);
   const en = entrada && typeof entrada === 'object' ? entrada : {};
   const ent = {
-    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape, nitro: !!en.nitro,
+    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape, nitro: !!en.nitro, truco: !!en.truco,
   };
   const T = clamp(num(dt), 0, DT_TOTAL);
   estado.choque = Math.max(0, estado.choque - T / CHOQUE_SEG);

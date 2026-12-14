@@ -16,6 +16,9 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
   -webkit-user-select:none;user-select:none;transition:transform 120ms var(--mj-ease)}
 .mj-btn:active{transform:scale(.97)}
 .mj-icono{width:44px;padding:0;font-size:1.05rem}
+/* claxon (📯): suena mientras se mantiene apretado; se hunde como los pedales */
+.mj-claxon{touch-action:none;-webkit-touch-callout:none}
+.mj-claxon[data-activo="1"]{transform:scale(.94);background:#FFE08A}
 .mj-primario{background:var(--verde-ink,#256F69);border-color:#1B5450;color:#fff;box-shadow:0 3px 0 #1B5450,0 6px 14px rgba(27,84,80,.3);min-height:52px;padding:0 28px;font-size:1.05rem}
 
 /* ------------------------------------------------------------------ barra de arriba: salir, tablero, cámara/vehículo/reinicio */
@@ -45,24 +48,27 @@ html.mj-activo,html.mj-activo body{overflow:hidden;overscroll-behavior:none}
 
 /* ------------------------------------------------------------------ pedales (solo en pantallas táctiles) */
 .mj-pedales{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;
-  grid-template-columns:auto auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
+  grid-template-columns:auto auto auto auto;grid-template-rows:auto auto;gap:10px;align-items:end}
 .mj-pedal{display:grid;place-items:center;border:3px solid rgba(0,0,0,.25);color:#fff;font:800 .9rem/1.1 var(--sans,system-ui,sans-serif);
   cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   box-shadow:0 4px 0 rgba(0,0,0,.28),0 8px 18px rgba(0,0,0,.22);transition:transform 100ms var(--mj-ease)}
 .mj-pedal[data-activo="1"]{transform:scale(.94)}
-.mj-acel{grid-column:3;grid-row:1/3;width:84px;height:132px;border-radius:22px;background:#2F7D4F}
-.mj-freno{grid-column:2;grid-row:2;width:76px;height:76px;border-radius:20px;background:#A33A2A}
-.mj-derrape{grid-column:1;grid-row:2;width:70px;height:76px;border-radius:20px;background:#6B4FB8;gap:2px;align-content:center;font-size:.74rem;text-align:center}
+.mj-acel{grid-column:4;grid-row:1/3;width:84px;height:132px;border-radius:22px;background:#2F7D4F}
+.mj-freno{grid-column:3;grid-row:2;width:76px;height:76px;border-radius:20px;background:#A33A2A}
+.mj-derrape{grid-column:2;grid-row:2;width:70px;height:76px;border-radius:20px;background:#6B4FB8;gap:2px;align-content:center;font-size:.74rem;text-align:center}
 .mj-derrape span{font-size:1.25rem;line-height:1}
 .mj-derrape[data-apagado="1"]{opacity:.35;box-shadow:none}
-.mj-derrape[hidden],.mj-marcha[hidden]{display:none}
-.mj-marcha{grid-column:1/3;grid-row:1;justify-self:end;display:flex;gap:8px}
+.mj-derrape[hidden],.mj-marcha[hidden],.mj-truco[hidden]{display:none}
+/* Truco (solo la moto): tocar = brinco con mortal o giro; mantener = caballito */
+.mj-truco{grid-column:1;grid-row:2;width:64px;height:76px;border-radius:20px;background:#1F6E8C;gap:2px;align-content:center;font-size:.74rem;text-align:center}
+.mj-truco span{font-size:1.25rem;line-height:1}
+.mj-marcha{grid-column:1/4;grid-row:1;justify-self:end;display:flex;gap:8px}
 .mj-marcha .mj-pedal{width:52px;height:48px;border-radius:14px;background:#4A2E1B;font-size:1.15rem;opacity:.72;box-shadow:0 3px 0 rgba(0,0,0,.28)}
 .mj-marcha .mj-pedal[aria-pressed="true"]{opacity:1;border-color:#fff}
 .mj-marcha-p[aria-pressed="true"]{background:#A33A2A}
 .mj-marcha-d[aria-pressed="true"]{background:#2F7D4F}
 /* Nitro (solo en las carreras): ocupa el lugar de P/D; el tanque es una barrita dentro del botón (se llena con scaleX) */
-.mj-nitro{grid-column:1/3;grid-row:1;justify-self:end;position:relative;width:124px;height:48px;border-radius:14px;background:#B0451A;
+.mj-nitro{grid-column:1/4;grid-row:1;justify-self:end;position:relative;width:124px;height:48px;border-radius:14px;background:#B0451A;
   display:flex;align-items:center;justify-content:center;gap:4px;padding-bottom:6px;font-size:.95rem}
 .mj-nitro span[aria-hidden]{font-size:1.1rem;line-height:1}
 .mj-nitro[data-listo="0"]{opacity:.55}

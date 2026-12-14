@@ -1,6 +1,6 @@
 // Manejar por México: física arcade de carro y moto (SPEC-manejo §4.1).
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { VEHICULOS, NITRO, crearEstado, paso, resolverChoques, kmh } from '../js/manejo/fisica.js';
+import { VEHICULOS, NITRO, TRUCOS, crearEstado, paso, resolverChoques, kmh } from '../js/manejo/fisica.js';
 
 const DT = 1 / 60;
 const NEUTRO = { acel: 0, freno: 0, giro: 0, mano: false };
@@ -441,7 +441,7 @@ test('superficie: con basura en la entrada y dt raros jamás da NaN en vibra', (
   assert.ok(finito(e) && Number.isFinite(e.vibra) && e.vibra >= 0 && e.vibra <= 1);
 });
 
-test('derrape: el botón de derrapar suelta la cola sin frenar; la moto no derrapa', () => {
+test('derrape: el botón de derrapar suelta la cola sin frenar, también en la moto (su freno de mano no la derrapa)', () => {
   const armar = (tipo) => { const e = crearEstado(tipo); e.v = 30; return e; };
   const con = armar('deportivo'), sin = armar('deportivo'), moto = armar('moto'), mano = armar('deportivo');
   let maxCon = 0, maxSin = 0, marcado = false;
@@ -453,7 +453,9 @@ test('derrape: el botón de derrapar suelta la cola sin frenar; la moto no derra
   assert.ok(maxCon > 3 && marcado, `con derrapar vLat=${maxCon}`);
   assert.ok(maxCon > maxSin * 2, `sin derrapar vLat=${maxSin}`);
   assert.ok(con.v > mano.v + 3, `derrapar no frena como el freno de mano (${con.v.toFixed(1)} vs ${mano.v.toFixed(1)} m/s)`);
-  assert.equal(moto.vLat, moto2.vLat, 'la moto no derrapa: el botón no cambia nada'); assert.equal(moto.x, moto2.x);
+  assert.ok(Math.abs(moto.vLat) > Math.abs(moto2.vLat) * 2 && Math.abs(moto.vLat) > 2, `la moto derrapa con el botón (${moto.vLat.toFixed(2)} vs ${moto2.vLat.toFixed(2)})`);
+  const motoMano = armar('moto'); correr(motoMano, { ...NEUTRO, acel: 0.7, giro: 0.8, mano: true }, 1.5);
+  assert.ok(Math.abs(motoMano.vLat) < Math.abs(moto.vLat) / 2, 'el freno de mano de la moto sigue sin derraparla');
   // parado o muy despacio, el botón no hace nada raro
   const lento = crearEstado('deportivo'); lento.v = 2; correr(lento, { ...NEUTRO, giro: 1, derrape: true }, 1);
   assert.ok(Math.abs(lento.vLat) < 1 && finito(lento));
@@ -489,3 +491,32 @@ test('nitro: empuja más fuerte y más rápido, dura su tanque, se llena solo y 
   const nada = crearEstado('deportivo'); correr(nada, { ...NEUTRO, acel: 1 }, 1); assert.equal(nada.nitro, 1); assert.equal(nada.nitroActivo, false);
   const raro = crearEstado('lancha'); raro.nitro = NaN; correr(raro, { acel: 1, nitro: 'si' }, 1); assert.ok(finito(raro) && raro.nitro >= 0 && raro.nitro <= 1);
 });
+
+test('trucos de la moto: toque = brinco con mortal o giro que aterriza bien; sostenido = caballito; el carro no hace trucos', () => {
+  // toque corto con velocidad y volante derecho: brinca, da un mortal completo y cae derechita
+  const m = crearEstado('moto'); m.v = 15; let maxY = 0, maxRx = 0;
+  correr(m, { ...NEUTRO, acel: 0.5, truco: true }, 0.1); // 0,1 s < toque
+  correr(m, { ...NEUTRO, acel: 0.5 }, 1.2, undefined, DT, (s) => { maxY = Math.max(maxY, s.y); maxRx = Math.max(maxRx, s.trucoRx); });
+  assert.ok(maxY > 0.6, `brinca (${maxY.toFixed(2)} m)`);
+  assert.ok(maxRx > 5.5, `da la vuelta completa (${maxRx.toFixed(2)} rad)`);
+  assert.equal(m.y, 0); assert.equal(m.trucoRx, 0);
+  assert.deepEqual(m.ultimoTruco, { n: 1, nombre: 'mortal', puntos: TRUCOS.puntos.mortal });
+  // con el volante a un lado: giro (alrededor de z), hacia ese lado
+  const g = crearEstado('moto'); g.v = 15; let minRz = 0;
+  correr(g, { ...NEUTRO, acel: 0.5, giro: -1, truco: true }, 0.1);
+  correr(g, { ...NEUTRO, acel: 0.5, giro: -1 }, 1.2, undefined, DT, (s) => { minRz = Math.min(minRz, s.trucoRz); });
+  assert.ok(minRz < -5.5 && g.ultimoTruco.nombre === 'giro' && g.trucoRz === 0, `giro a la derecha (${minRz.toFixed(2)})`);
+  // sostenido: caballito mientras se aprieta; al soltar después de 2 s cuenta 10 puntos
+  const c = crearEstado('moto'); c.v = 12; let maxCab = 0;
+  correr(c, { ...NEUTRO, acel: 0.6, truco: true }, 2.2, undefined, DT, (s) => { maxCab = Math.max(maxCab, s.caballito); });
+  assert.ok(maxCab > 0.9 && c.y === 0, `caballito (${maxCab.toFixed(2)})`);
+  correr(c, { ...NEUTRO, acel: 0.6 }, 1);
+  assert.ok(c.caballito < 0.05 && c.ultimoTruco.nombre === 'caballito' && c.ultimoTruco.puntos === 10, JSON.stringify(c.ultimoTruco));
+  // parada no brinca; un caballito de menos de 1 s no cuenta; el carro y la lancha no hacen trucos
+  const p = crearEstado('moto'); correr(p, { ...NEUTRO, truco: true }, 0.1); correr(p, NEUTRO, 0.5); assert.ok(p.y === 0 && p.trucos === 0);
+  const corto = crearEstado('moto'); corto.v = 12; correr(corto, { ...NEUTRO, acel: 0.6, truco: true }, 0.7); correr(corto, NEUTRO, 0.5); assert.equal(corto.trucos, 0);
+  for (const t of ['deportivo', 'lancha']) { const x = crearEstado(t); x.v = 15; correr(x, { ...NEUTRO, truco: true }, 0.1); correr(x, NEUTRO, 1); assert.ok(x.trucos === 0 && x.caballito === 0, t); }
+  // en el aire de un tope a buena velocidad, apretar hace el truco ahí mismo; la basura no da NaN
+  const raro = crearEstado('moto'); raro.v = 15; correr(raro, { acel: 'x', truco: 'si', giro: NaN }, 0.5); correr(raro, {}, 1); assert.ok(finito(raro));
+});
+

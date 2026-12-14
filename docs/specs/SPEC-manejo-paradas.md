@@ -59,7 +59,8 @@ el frente del puesto (convención del juego). El catálogo y el dibujo del puest
   «Son monedas de juego: no se usa dinero de verdad». Sin movimiento nuevo.
 - **Maquinitas (solo en la Dulcería, parte V):** antes de los dulces, «🕹️ Maquinitas» con tres juegos para aprender palabras que se juegan con
   una ficha de $1 del domingo; a un lado del puesto hay tres maquinitas en 3D, una por juego. Detalle en `SPEC-manejo-maquinitas.md`. Desde la
-  parte Y hay una cuarta, «👟 Brincos por el mandado» (plataformas, con su propia pantalla): `SPEC-manejo-brincos.md`.
+  parte Y hay una cuarta, «👟 Brincos por el mandado» (plataformas, con su propia pantalla): `SPEC-manejo-brincos.md`. Y desde la parte Z,
+  una quinta, «🌽 ¡Fuera, traviesos!» (acción en tres historias, también con su pantalla): `SPEC-manejo-traviesos.md`.
 - **«¡Arma el taco!» (solo en el Puesto de tacos, parte W):** después del menú, el juego de armar el taco que pide cada cliente en el idioma que
   se aprende, con la misma ficha de $1. Detalle en `SPEC-manejo-taquero.md`.
 - **«La lotería del marchante» (solo en la Fonda del mercado, parte X):** después del menú, la lotería rápida donde el marchante canta lo que

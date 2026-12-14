@@ -643,7 +643,7 @@ function generar(sem, N, nivel, pueblo = false) {
       ocupados.push([borde - sx * 1.5, zp, 4.0]); // sin árbol ni poste enfrente del puesto
       if (tipo === 'dulceria') { // ni encima de sus maquinitas (van a un lado del mostrador)
         const r = -sx * Math.PI / 2, ub = [-Math.sin(r), -Math.cos(r)], ua = [ub[1], -ub[0]], a = (MAQUINITAS_A[0] + MAQUINITAS_A[MAQUINITAS_A.length - 1]) / 2;
-        ocupados.push([xf + ua[0] * a - ub[0] * 0.6, zp + ua[1] * a - ub[1] * 0.6, 2.1]);
+        ocupados.push([xf + ua[0] * a - ub[0] * 0.6, zp + ua[1] * a - ub[1] * 0.6, (MAQUINITAS_A[MAQUINITAS_A.length - 1] - MAQUINITAS_A[0]) / 2 + 0.9]);
       }
       paradas.push({ id: `${tipo}-plaza`, tipo, x: borde + sx * 2.2, z: zp, rumbo: -sx * Math.PI / 2, ...(tipo === 'dulceria' ? { mostrador: { x: xf, z: zp } } : {}) });
     }

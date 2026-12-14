@@ -83,7 +83,7 @@ export function montarMaquinita({ mj, girada = () => false, alCerrar = () => {} 
   // ---------------------------------------------------------------- abrir, portada y fin
   function abrir(id, volverA) {
     const j = juegoDe(id);
-    if (!j || j.propia) return; // «Brincos por el mandado» tiene su pantalla (manejo-brincos.js)
+    if (!j || j.propia) return; // «Brincos por el mandado» y «¡Fuera, traviesos!» tienen su pantalla (manejo-brincos.js, manejo-traviesos.js)
     juego = j; volver = volverA || document.activeElement; st = null; corre = false; pausa = false;
     caja.style.setProperty('--maq', j.color);
     caja.dataset.juego = j.id;

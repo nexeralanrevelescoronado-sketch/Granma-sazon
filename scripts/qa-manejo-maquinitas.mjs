@@ -45,7 +45,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(700);
   await pg.click('[data-pa="entrar"]');
   await pg.waitForSelector('.mj-pa-maq li', { timeout: 15000 });
-  ok(await pg.locator('.mj-pa-maq li').count() === 4, 'la Dulcería trae 4 maquinitas');
+  ok(await pg.locator('.mj-pa-maq li').count() === 5, 'la Dulcería trae 5 maquinitas');
   ok(/\$1/.test(await pg.textContent('[data-pa-ficha]')), `dice cuánto cuesta: «${(await pg.textContent('[data-pa-ficha]')).trim()}»`);
   await pg.evaluate(() => document.querySelector('[data-pa-maq]').scrollIntoView({ block: 'start' }));
   await pg.screenshot({ path: join(CAPT, `maq-lista-${ancho}.png`) });

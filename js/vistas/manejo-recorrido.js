@@ -186,6 +186,8 @@ export function montarRecorrido({ mj, lugar, hablar = () => {}, jugando = () => 
 
   return {
     abrirLista: () => abrir('lista'),
+    /** Los tipos de parada que faltan en este lugar para el tramo que va (para el minimapa); vacío si el tramo es de otro lugar. */
+    pendientes() { const c = actual(m()); return c && c.lugar === lugar && !c.listo ? c.faltan.slice() : []; },
     presentar,
     /** Para la hoja de la parada: la cosita de Granma si esta parada es del tramo que va (y la marca como vista). */
     extra(p) {

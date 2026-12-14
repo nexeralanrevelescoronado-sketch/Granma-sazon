@@ -181,11 +181,13 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
   }
 
   // ---- la barra (cada cuadro) y el banderín en el destino
+  let destinoAhora = null;   // a dónde va la caravana mientras falta llegar (lo lee el minimapa)
   function pintarBarra() {
     const mia = cliente.miCaravana();
     const d = mia && destinoDe(mia.destino);
     enLaDe = mia ? mia.lider : null;
     if (!mia) {
+      destinoAhora = null;
       if (!barra.hidden) barra.hidden = true;
       if (!meta.hidden) meta.hidden = true;
       btn.dataset.activa = '0';
@@ -194,6 +196,7 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
     btn.dataset.activa = '1';
     const e = propio(), fn = posDe();
     const lejos = distancia(e, d);
+    destinoAhora = d && Number.isFinite(d.x) && Number.isFinite(d.z) && lejos > RADIO_LLEGADA ? d : null;
     const orden = ordenCaravana({ lider: mia.lider, miembros: mia.miembros.filter((n) => !ocultos.has(n)), destino: d, posDe: fn });
     const yoN = mia.pasajera ? (cliente.monta() || {}).con : yo();
     const k = orden.findIndex((q) => q.n === yoN) + 1;
@@ -303,6 +306,8 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
 
   return {
     cuadro,
+    /** A dónde va la caravana (para el minimapa), o null si no hay o ya llegaste. */
+    destino: () => destinoAhora,
     destruir() {
       for (const q of quitar) { try { q(); } catch { /* ya */ } }
       clearTimeout(tCarta);

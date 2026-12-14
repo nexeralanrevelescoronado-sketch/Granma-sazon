@@ -23,6 +23,10 @@
 //     mapa completo (cámara a 300+ unidades) no queda tapado por la niebla. Sin `foco` las distancias son absolutas.
 //   - `objetos[i]` admite `alfa` (0..1), `decal:true` (compensación de profundidad para líneas pegadas al piso) y `doble:true`.
 //     `emite` (0..1, solo «solido»): cuánto brilla por sí mismo (faroles y faros de noche); 1 = su color tal cual, sin luz ni sombra.
+//   - `dibujar({ …, recuadro: { x, y, w, h }, espejo })`: dibuja solo dentro de ese rectángulo (píxeles del lienzo, y desde abajo, como
+//     GL) sin borrar lo demás: así se pinta un retrovisor encima de la vista principal en el mismo cuadro. `espejo: true` voltea la
+//     imagen de izquierda a derecha (la proyección ya debe venir con x negada) y corrige el sentido de las caras. Las estadísticas de
+//     ese dibujo se suman a las del principal.
 //   - Opciones: `api` ('auto' | 'webgl2' | 'webgl') y `exigirGpu` (rechaza render por software).
 //   - Extras: `reemplazar`, `perdido`, `gl`, `muestras`, y las funciones puras exportadas (`empaquetarMalla`, `partirMalla`,
 //     `matrizNormal`, `mallaSombra`) que se prueban en Node.
@@ -559,6 +563,14 @@ export function crearRenderer(canvas, opciones = {}) {
     if (!V || !P || V.length !== 16 || P.length !== 16) return;
     const w = canvas.width | 0, h = canvas.height | 0;
     if (w < 1 || h < 1) return; // canvas oculto o sin tamaño
+    // recuadro (retrovisor): un rectángulo entero dentro del lienzo; si no cabe, no se dibuja nada
+    const rq = d.recuadro;
+    let rx = 0, ry = 0, rw = w, rh = h;
+    if (rq) {
+      rx = Math.max(0, Math.round(fin(rq.x, 0))); ry = Math.max(0, Math.round(fin(rq.y, 0)));
+      rw = Math.min(w - rx, Math.round(fin(rq.w, 0))); rh = Math.min(h - ry, Math.round(fin(rq.h, 0)));
+      if (!(rw >= 2 && rh >= 2)) return;
+    }
     marcaCuadro++;
     m4.multiplicar(P, V, vp);
     const o = d.ojo;
@@ -566,13 +578,16 @@ export function crearRenderer(canvas, opciones = {}) {
     const foco = Math.max(0, fin(d.foco, 0));
     rangoNiebla[0] = foco + esc.nieblaInicio; rangoNiebla[1] = foco + esc.nieblaFin;
     const tiempo = fin(d.tiempo, 0) % PERIODO_OLAS;
-    stats.llamadas = 0; stats.vertices = 0; stats.triangulos = 0;
+    const msPrevio = rq ? stats.ms : 0;
+    if (!rq) { stats.llamadas = 0; stats.vertices = 0; stats.triangulos = 0; }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, muestras > 0 ? fbo : null);
-    gl.viewport(0, 0, w, h);
+    gl.viewport(rx, ry, rw, rh);
+    if (rq) { gl.enable(gl.SCISSOR_TEST); gl.scissor(rx, ry, rw, rh); }
     gl.depthMask(true); estadoGL.mascara = true;
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     stats.llamadas += dibujarCielo(V, P, d);
+    if (rq && d.espejo) gl.frontFace(gl.CW); // con x negada las caras de frente quedan al revés (el cielo ya se pintó)
 
     for (let i = 0; i < N_PASADAS; i++) cubos[i].length = 0;
     const objetos = d.objetos;
@@ -587,12 +602,13 @@ export function crearRenderer(canvas, opciones = {}) {
       for (let i = 0; i < N_PASADAS; i++) { ordenarPorId(cubos[i]); dibujarPasada(cubos[i], i, tiempo); }
     }
     mezcla(false); mascara(true);
+    if (rq) { gl.frontFace(gl.CCW); gl.disable(gl.SCISSOR_TEST); }
 
     if (muestras > 0) {
       const primera = !avisoMsaa;
       if (primera) gl.getError(); // vacía errores anteriores para que el que se mida sea solo el del blit
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
-      gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+      gl.blitFramebuffer(rx, ry, rx + rw, ry + rh, rx, ry, rx + rw, ry + rh, gl.COLOR_BUFFER_BIT, gl.NEAREST);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
       if (primera) { // una sola vez: si el navegador no deja resolver el multimuestra al lienzo, se sigue sin antialias
         avisoMsaa = true;
@@ -600,7 +616,7 @@ export function crearRenderer(canvas, opciones = {}) {
       }
     }
     stats.muestras = muestras > 0 ? muestras : muestrasCtx; stats.dpi = dpiActual; stats.pixeles = w * h;
-    stats.ms = ahora() - t0;
+    stats.ms = msPrevio + ahora() - t0;
   }
 
   // ---------------------------------------------------------------- API de mallas

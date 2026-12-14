@@ -68,6 +68,11 @@ const FRENA_ARENA = 30;    // …y qué tan fuerte la frena si llegó rápido (m
 const K_BAJO = 0.6;        // agua baja: vMax × esto
 const PLANEO = 0.12;       // lo que sube el casco al ir a vMax (m)
 const MARCHAS = [0.14, 0.27, 0.43, 0.62, 0.82, 1]; // tope de cada marcha, como fracción de vMax
+// Nitro (SPEC-manejo-carreras §nitro): un tanque 0..1 que dura NITRO_SEG apretado y se llena solo en NITRO_RECARGA s sin usarlo.
+// Mientras empuja: acelerador a fondo, NITRO_ACEL × la aceleración y NITRO_VMAX × la velocidad máxima. Al soltarlo, lo que sobra de
+// velocidad se pierde poco a poco (SOBRE_FRENA m/s²), nunca de golpe. Si se vacía, hay que soltar el botón para volver a usarlo.
+export const NITRO = Object.freeze({ seg: 3, recarga: 14, acel: 1.7, vMax: 1.25, minimo: 0.15 });
+const SOBRE_FRENA = 6;
 
 const fin = Number.isFinite;
 const num = (v, d = 0) => (typeof v === 'number' && fin(v) ? v : d);
@@ -87,6 +92,9 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     rodar: 0,                 // ángulo acumulado de las llantas (rad), para dibujarlas girando
     _g: VEHICULOS[t].agarre,  // agarre de atrás en uso (baja con el freno de mano)
     estela: 0,                // 0..1: espuma que deja en el agua (siempre 0 en tierra)
+    nitro: 1,                 // 0..1: tanque del nitro (lleno al empezar)
+    nitroActivo: false,       // true mientras el nitro empuja
+    _nitroVacio: false,       // se vació con el botón apretado: hay que soltarlo antes de volver a usarlo
     _t: 0,                    // tiempo acumulado (s): las olas lo usan
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
   };
@@ -94,7 +102,7 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
 
 /** Si algún campo se volvió NaN/infinito (o nunca existió) lo regresa a un valor sano. Nunca deja NaN en el estado. */
 function limpiar(e, P) {
-  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
+  const d = { x: 0, z: 0, y: 0, rumbo: 0, v: 0, vLat: 0, giroRueda: 0, inclinacion: 0, cabeceo: 0, choque: 0, rpm: 0.18, odometro: 0, rodar: 0, vibra: 0, estela: 0, nitro: 1, _t: 0, _g: P.agarre, _cabV: 0, _vy: 0 };
   if (P.agua) d._sal = 0;
   for (const k in d) if (typeof e[k] !== 'number' || !fin(e[k])) e[k] = d[k];
   if (!(e.marcha >= 1 && e.marcha <= 6)) e.marcha = 1;
@@ -103,6 +111,9 @@ function limpiar(e, P) {
   e.rpm = clamp(e.rpm, 0, 1);
   e.vibra = clamp(e.vibra, 0, 1);
   e.estela = clamp(e.estela, 0, 1);
+  e.nitro = clamp(e.nitro, 0, 1);
+  e.nitroActivo = !!e.nitroActivo;
+  e._nitroVacio = !!e._nitroVacio;
   if (P.agua) e._sal = clamp(e._sal, 0, 5);
   e.v = clamp(e.v, -P.vMax * 2, P.vMax * 2);
   e.vLat = clamp(e.vLat, -P.vMax * 2, P.vMax * 2);
@@ -205,16 +216,36 @@ export function resolverChoques(estado, cajas, limites) {
   return toco;
 }
 
+// ---------------------------------------------------------------- nitro
+/** Gasta o llena el tanque en un sub-paso. Devuelve true si el nitro empuja en este sub-paso. */
+function nitroPaso(e, ent, h) {
+  if (!ent.nitro) e._nitroVacio = false;
+  const quiere = ent.nitro && !ent.mano && !e._nitroVacio && e.v > -0.3;
+  if (quiere && e.nitro > (e.nitroActivo ? 0 : NITRO.minimo)) {
+    e.nitroActivo = true;
+    e.nitro = Math.max(0, e.nitro - h / NITRO.seg);
+    if (e.nitro <= 0) { e.nitroActivo = false; e._nitroVacio = true; }
+  } else {
+    e.nitroActivo = false;
+    if (!ent.nitro) e.nitro = Math.min(1, e.nitro + h / NITRO.recarga);
+  }
+  return e.nitroActivo;
+}
+
 // ---------------------------------------------------------------- un sub-paso
 function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
-  const { acel: a, freno: b, giro, mano, derrape } = ent;
+  const { freno: b, giro, mano, derrape } = ent;
   const piso = sup ? superficieEn(sup, e.x, e.z) : 'asfalto';
   const tierra = piso === 'tierra';
   const v0 = e.v;
+  // --- nitro: acelerador a fondo, más fuerza y más velocidad máxima mientras dura el tanque
+  const nitro = nitroPaso(e, ent, h);
+  const a = nitro ? 1 : ent.acel;
+  const vTope = nitro ? P.vMax * NITRO.vMax : P.vMax, acelM = nitro ? P.acel * NITRO.acel : P.acel;
 
-  // --- motor y freno (la fuerza baja cerca de vMax)
+  // --- motor y freno (la fuerza baja cerca de la velocidad máxima)
   let dv = 0;
-  if (a > 0.02) dv += e.v > -0.3 ? P.acel * a * (1 - Math.pow(clamp(e.v / P.vMax, 0, 1), 3)) : P.freno; // acelerar con la reversa puesta = frenar
+  if (a > 0.02) dv += e.v > -0.3 ? acelM * a * (1 - Math.pow(clamp(e.v / vTope, 0, 1), 3)) : P.freno; // acelerar con la reversa puesta = frenar
   let frenaAlto = false, reversa = false;
   if (b > 0.02) {
     if (e.v > 0.5) { dv -= P.freno * b; frenaAlto = a < 0.1; }
@@ -228,7 +259,8 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
   const extra = tierra ? ROCE_TIERRA + kTierra(P) * v * v : piso === 'acotamiento' ? ROCE_ACOT : 0;
   const perdida = (P.aire * v * v + (rueda ? P.roce : 0) + (mano ? P.manoFreno : 0) + extra) * h;
   v -= signo(v) * Math.min(Math.abs(v), perdida);
-  e.v = Math.min(v, P.vMax);
+  if (v > vTope) v = Math.max(vTope, Math.min(v, v0) - SOBRE_FRENA * h); // lo que sobra tras el nitro se pierde poco a poco
+  e.v = v;
   const aLong = (e.v - v0) / h;
 
   // --- dirección: el giro máximo de la rueda baja con la velocidad
@@ -313,10 +345,13 @@ function subpaso(e, P, ent, h, cajas, lim, topes, sup) {
 
 // ---------------------------------------------------------------- un sub-paso en el agua
 function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
-  const { acel: a, freno: b, giro } = ent;
+  const { freno: b, giro } = ent;
   const piso = sup ? superficieEn(sup, e.x, e.z, 'agua') : 'agua';
   const arena = piso === 'arena';
-  const vEf = arena ? V_ARENA : piso === 'bajo' ? P.vMax * K_BAJO : P.vMax;
+  const nitro = !arena && nitroPaso(e, ent, h);
+  if (arena) { e.nitroActivo = false; if (!ent.nitro) e.nitro = Math.min(1, e.nitro + h / NITRO.recarga); }
+  const a = nitro ? 1 : ent.acel, kN = nitro ? NITRO.vMax : 1, acelM = nitro ? P.acel * NITRO.acel : P.acel;
+  const vEf = arena ? V_ARENA : (piso === 'bajo' ? P.vMax * K_BAJO : P.vMax) * kN;
   const D = (s) => P.resLin * s + P.resCuad * s * s;       // resistencia del agua (m/s²) a la rapidez s ≥ 0
   const v0 = e.v;
   e._t += h;
@@ -324,7 +359,11 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
   // --- motor (el empuje deja la velocidad en vEf a todo gas), reversa suave y resistencia del agua
   let dv = 0, frenaAlto = false, reversa = false;
   if (a > 0.02) {
-    if (e.v > -0.3) { const u = clamp(e.v / vEf, 0, 1); dv += u < 1 ? a * (D(Math.max(0, e.v)) + P.acel * (1 - u * u)) : 0; }
+    if (e.v > -0.3) {
+      const u = clamp(e.v / vEf, 0, 1);
+      if (u < 1) dv += a * (D(Math.max(0, e.v)) + acelM * (1 - u * u));
+      else if (!nitro && piso === 'agua' && e.v > P.vMax) dv += a * Math.max(0, D(e.v) - SOBRE_FRENA); // tras el nitro, con gas baja poco a poco
+    }
     else dv += P.freno;                                      // acelerar con la reversa puesta = frenar
   }
   if (b > 0.02) {
@@ -336,7 +375,7 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
   if (reversa && v < -P.vReversa) v = -P.vReversa;
   v -= signo(v) * Math.min(Math.abs(v), D(Math.abs(v)) * h); // el agua frena sola; nunca cruza el cero
   if (arena && Math.abs(v) > V_ARENA) v = signo(v) * Math.max(V_ARENA, Math.abs(v) - FRENA_ARENA * h);
-  e.v = clamp(v, -Math.max(P.vReversa, V_ARENA), P.vMax);
+  e.v = clamp(v, -Math.max(P.vReversa, V_ARENA), P.vMax * NITRO.vMax); // arriba de vMax solo con nitro; al soltarlo el agua lo frena sola
   const aLong = (e.v - v0) / h;
   const vab = Math.abs(e.v);
 
@@ -404,7 +443,7 @@ function subpasoAgua(e, P, ent, h, cajas, lim, sup, ola) {
 }
 
 /**
- * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool, derrape: bool } y el `entorno`
+ * Avanza `estado` `dt` segundos con la `entrada` { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), mano: bool, derrape: bool, nitro: bool } y el `entorno`
  * { cajas, limites, topes, superficie, ola } (todo opcional). Muta y devuelve `estado`. Un `dt` largo se subdivide (y se recorta a 0,25 s);
  * jamás deja NaN aunque la entrada traiga basura.
  */
@@ -414,7 +453,7 @@ export function paso(estado, entrada, dt, entorno) {
   limpiar(estado, P);
   const en = entrada && typeof entrada === 'object' ? entrada : {};
   const ent = {
-    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape,
+    acel: clamp(num(en.acel), 0, 1), freno: clamp(num(en.freno), 0, 1), giro: clamp(num(en.giro), -1, 1), mano: !!en.mano, derrape: !!en.derrape, nitro: !!en.nitro,
   };
   const T = clamp(num(dt), 0, DT_TOTAL);
   estado.choque = Math.max(0, estado.choque - T / CHOQUE_SEG);

@@ -1,6 +1,6 @@
 // Manejar por México: física arcade de carro y moto (SPEC-manejo §4.1).
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { VEHICULOS, crearEstado, paso, resolverChoques, kmh } from '../js/manejo/fisica.js';
+import { VEHICULOS, NITRO, crearEstado, paso, resolverChoques, kmh } from '../js/manejo/fisica.js';
 
 const DT = 1 / 60;
 const NEUTRO = { acel: 0, freno: 0, giro: 0, mano: false };
@@ -459,4 +459,33 @@ test('derrape: el botón de derrapar suelta la cola sin frenar; la moto no derra
   assert.ok(Math.abs(lento.vLat) < 1 && finito(lento));
   // basura en la entrada nunca da NaN
   const raro = crearEstado('deportivo'); raro.v = 20; correr(raro, { acel: 1, giro: 'x', derrape: 'si' }, 1); assert.ok(finito(raro));
+});
+
+test('nitro: empuja más fuerte y más rápido, dura su tanque, se llena solo y al soltarlo baja sin golpe (carro, moto y lancha)', () => {
+  for (const tipo of ['deportivo', 'moto', 'lancha', 'motoagua']) {
+    const P = VEHICULOS[tipo];
+    const con = crearEstado(tipo), sin = crearEstado(tipo);
+    correr(con, { ...NEUTRO, acel: 1, nitro: true }, 1.5); correr(sin, { ...NEUTRO, acel: 1 }, 1.5);
+    assert.ok(con.v > sin.v * 1.2, `${tipo}: con nitro acelera más (${con.v.toFixed(1)} vs ${sin.v.toFixed(1)} m/s)`);
+    assert.ok(con.nitroActivo && con.nitro < 1 && con.nitro > 0, `${tipo}: el tanque baja mientras empuja (${con.nitro})`);
+    // a toda velocidad: con nitro pasa de vMax, pero nunca de vMax × NITRO.vMax
+    const rapido = crearEstado(tipo); rapido.v = P.vMax; let maxV = 0;
+    correr(rapido, { ...NEUTRO, acel: 1, nitro: true }, NITRO.seg + 1, undefined, DT, (s) => { maxV = Math.max(maxV, s.v); });
+    assert.ok(maxV > P.vMax * 1.05 && maxV <= P.vMax * NITRO.vMax + 1e-6, `${tipo}: tope con nitro ${maxV.toFixed(1)} (vMax ${P.vMax})`);
+    assert.equal(rapido.nitro, 0, `${tipo}: el tanque se acaba en ${NITRO.seg} s`); assert.equal(rapido.nitroActivo, false);
+    // vacío y con el botón apretado no vuelve a empujar aunque se llene un poco
+    correr(rapido, { ...NEUTRO, acel: 1, nitro: true }, 2); assert.equal(rapido.nitroActivo, false, `${tipo}: hay que soltarlo`);
+    // al soltar, lo que sobra de velocidad se pierde poco a poco (sin golpe) y el tanque se llena solo
+    const ya = crearEstado(tipo); ya.v = P.vMax; correr(ya, { ...NEUTRO, acel: 1, nitro: true }, 1.5);
+    let peorCaida = 0, antes = ya.v;
+    correr(ya, { ...NEUTRO, acel: 1 }, NITRO.recarga + 1, undefined, DT, (s) => { peorCaida = Math.max(peorCaida, (antes - s.v) / DT); antes = s.v; });
+    assert.ok(peorCaida < 15, `${tipo}: al soltar baja a lo más ${peorCaida.toFixed(1)} m/s² (sin frenazo)`);
+    assert.ok(ya.v <= P.vMax + 0.01, `${tipo}: regresa a su velocidad normal (${ya.v.toFixed(2)})`);
+    assert.equal(ya.nitro, 1, `${tipo}: el tanque se llena solo en ${NITRO.recarga} s`);
+  }
+  // con el freno de mano, en reversa o sin pedirlo no hace nada; la basura en la entrada no da NaN
+  const mano = crearEstado('deportivo'); correr(mano, { ...NEUTRO, nitro: true, mano: true }, 1); assert.ok(Math.abs(mano.v) < 0.5 && mano.nitro === 1);
+  const atras = crearEstado('deportivo'); atras.v = -5; correr(atras, { ...NEUTRO, nitro: true }, 0.05); assert.equal(atras.nitroActivo, false);
+  const nada = crearEstado('deportivo'); correr(nada, { ...NEUTRO, acel: 1 }, 1); assert.equal(nada.nitro, 1); assert.equal(nada.nitroActivo, false);
+  const raro = crearEstado('lancha'); raro.nitro = NaN; correr(raro, { acel: 1, nitro: 'si' }, 1); assert.ok(finito(raro) && raro.nitro >= 0 && raro.nitro <= 1);
 });

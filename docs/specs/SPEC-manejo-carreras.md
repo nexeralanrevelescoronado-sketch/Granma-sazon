@@ -185,3 +185,37 @@ reacción; vuelta válida e inválida (atajo); sentido contrario; posiciones; fi
   (se guarda en el teléfono solo el mejor tiempo por pista y vehículo: avance del juego). Botones «Otra vez», «Otra pista», «Volver al
   Camino». La cuenta y el resultado respetan «reducir movimiento» (sin animación, solo cambia el texto).
 - QA en navegador a 390 y 1280 px (`scripts/qa-manejo-carreras.mjs`).
+
+## 8. Nitro y retrovisor (dic 2026)
+
+Pedido del dueño: «que el carro y la lancha puedan tener modo turbo o nitro, y que en especial la lancha tenga retrovisores para ver dónde vienen
+los contrincantes de la carrera; si se puede, en el carro y la moto también».
+
+**Dónde.** Solo en las carreras (pista cerrada): las pistas, la regata, con amigos y en vivo. En la ciudad, la carretera y el mar libre no
+aparecen, porque ahí se enseñan los límites de velocidad. Valen para los cuatro vehículos: deportivo, moto, lancha y moto acuática.
+
+**Nitro** (`fisica.js`, `NITRO`). Hay un tanque de 0 a 1 en `estado.nitro`, lleno al empezar y al volver a la salida. Apretado dura 3 s
+(`NITRO.seg`) y se llena solo en 14 s (`NITRO.recarga`) mientras no se usa. Mientras empuja (`estado.nitroActivo`):
+- el acelerador va a fondo, la aceleración es 1,7 × y la velocidad máxima 1,25 ×;
+- al soltarlo, lo que sobra de velocidad se pierde a 6 m/s², nunca de golpe (en el agua también);
+- si se vacía con el botón apretado, hay que soltarlo antes de volver a usarlo, y necesita al menos 15 % para arrancar otra vez;
+- con freno de mano o en reversa no hace nada.
+Entrada: `entrada.nitro` (bool), que llega del botón **🔥 Nitro** de la pantalla táctil, de las teclas N o Shift, o del botón R1 del
+control de juego (el freno de mano del control queda solo en el botón X/cuadrado). El botón ocupa en las carreras el lugar del selector
+P/D, que ahí no hace falta. Dentro trae una barrita que muestra el tanque: se dibuja con `scaleX` y se ve apagada debajo de 15 %.
+Al usarlo sale una flama atrás del vehículo y la cámara se abre un poco (14 %). Con «reducir movimiento», la flama no titila y la
+cámara no cambia. Los rivales de la computadora no usan nitro.
+
+**Retrovisor** (`escena.retrovisor(el)` y `render.dibujar({ recuadro, espejo })`). Es un marco arriba al centro, debajo de la barra de
+la carrera (`.mj-retrovisor`, `min(36 %, 300 px)` × 78 px). En cada cuadro, la escena vuelve a dibujar el mundo visto hacia atrás desde
+arriba de la cola, volteado de izquierda a derecha como un espejo de verdad, solo dentro del marco (scissor y viewport, sin borrar lo
+demás). El marco se mide con `offset*`, que no ven el giro de 90° del modo horizontal; por eso se centra sin `transform`. Se ve
+durante la carrera, no mientras se elige pista ni al «solo ver» a otra persona. El botón **🪞** lo apaga o lo prende, y se recuerda en
+el teléfono (`manejo.retrovisor`, un ajuste del juego y no un dato de la persona). Cuando está a la vista, los avisos bajan para no
+taparlo. Cuesta un segundo dibujo del mundo por cuadro: en un teléfono modesto se puede apagar con 🪞.
+
+**Pruebas.** `test/manejo-fisica.test.mjs` revisa el nitro en los cuatro vehículos: empuja más, respeta su tope, se acaba, se llena,
+baja sin golpe y no da NaN. `scripts/qa-manejo-nitro.mjs` (`npm run qa:manejo-nitro`) prueba en navegador, con carro y lancha, a 390
+girado y a 1280: que el retrovisor se vea y su espejo caiga dentro del marco, que N empuje y baje el tanque, que 🪞 lo apague y lo prenda,
+y que los pedales no se enciman.
+

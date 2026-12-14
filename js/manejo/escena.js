@@ -18,6 +18,11 @@
 //   vehículo propio no se dibuja; si da null, vuelve al propio. `seguir(null)` lo apaga.
 //   `foto(fn)`: foto del recuerdo (SPEC-manejo-paradas). En el siguiente cuadro, justo después de dibujar, `fn(dataURL|null)` recibe la imagen del
 //   mundo 3D (sin botones). Se queda en el teléfono.
+//   `retrovisor(el | null)`: el espejo de las carreras (SPEC-manejo-carreras §retrovisor). `el` es el marco en el DOM (encima del lienzo, dentro
+//   del mismo contenedor): cada cuadro se vuelve a dibujar el mundo, visto hacia atrás y volteado como espejo, solo dentro de ese marco. Con
+//   null se apaga. No se dibuja mientras se sigue a otra persona («solo ver»). `medirRetrovisor()` vuelve a leer dónde quedó el marco.
+//   Nitro: mientras `estado().nitroActivo`, sale una flama atrás del vehículo y la cámara se abre un poco (sin flama que tiemble ni cámara
+//   que se abra con «reducir movimiento»). `info.nitro` (0..1) es el tanque y `info.nitroActivo` si empuja.
 //   `pasajeros(fn)`: aventón (SPEC-manejo-aventon). Cada cuadro `fn()` da [{ veh: 'propio' | auto, k, persona }] y se dibuja a cada persona
 //   sentada en el asiento `k` de ese vehículo (ASIENTOS de vehiculos.js; k = −1 es quien maneja el carro). Nada de esto se mueve solo.
 import { m4 } from '../camino/mates.js';
@@ -144,6 +149,8 @@ export function montarManejo(contenedor, op = {}) {
   const idLuz = {}, mLuces = [];
   if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
   const idSombra = r.subir(mallaSombra());
+  // flama del nitro: dos cajas encendidas (naranja por fuera, amarilla por dentro), de 1 m de largo; se estira con su matriz
+  const idFlama = r.subir(unir([caja(0.38, 0.22, 1, [1, 0.42, 0.08]), transformar(caja(0.2, 0.12, 0.8, [1, 0.88, 0.3]), m4.componer({ t: [0, 0.05, -0.05] }))]));
 
   // ---------------------------------------------------------------- de noche (SPEC-manejo-hora-clima): faroles, faros y lluvia
   // Todos los focos de los faroles van en UNA malla (una sola llamada de dibujo) que brilla sola; debajo de los más cercanos, un círculo de
@@ -246,6 +253,7 @@ export function montarManejo(contenedor, op = {}) {
   const motor = { actual: crearMotor(tipo) };
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
+  const mFlama = new Float32Array(16), mEspV = new Float32Array(16), mEspP = new Float32Array(16);
   const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mPozaPropia = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
   // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
   const glPersona = [], matsPersona = [];
@@ -382,6 +390,12 @@ export function montarManejo(contenedor, op = {}) {
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
     if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
     ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
+    if (e.nitroActivo) { // la flama sale de la cola (atrás = +z del vehículo) y, si se permite el movimiento, titila
+      const k = reducir ? 1 : 0.85 + 0.3 * Math.abs(Math.sin(t * 37)) + 0.15 * Math.sin(t * 23);
+      m4.componer({ t: [0, veh.alto * (veh.agua ? 0.32 : 0.24), veh.largo / 2 + 0.45 * k], e: [1, 1, k] }, mTmp);
+      m4.multiplicar(mVeh, mTmp, mFlama);
+      objetos.push({ id: idFlama, programa: 'solido', modelo: mFlama, emite: 1, alfa: 0.88 });
+    }
   }
   function armarResto() {
     if (trafico) {
@@ -454,6 +468,33 @@ export function montarManejo(contenedor, op = {}) {
   }
 
   const Vm = new Float32Array(16), Pm = new Float32Array(16);
+  let kNitro = 0;
+  // ---------------------------------------------------------------- retrovisor
+  // El marco vive en el DOM; su caja se mide en coordenadas de diseño (offset*, que no ven el giro de 90° del modo horizontal) contra las
+  // del lienzo, y se pasa a píxeles del lienzo (y desde abajo, como GL). Se mide al prender, al cambiar de tamaño y con medirRetrovisor().
+  let espejo = null; const caja3 = { x: 0, y: 0, w: 0, h: 0 }, ojoE = [0, 0, 0], miraE = [0, 0, 0], ARRIBA = [0, 1, 0];
+  const offsets = (el) => { let x = 0, y = 0; for (let n = el; n; n = n.offsetParent) { x += n.offsetLeft || 0; y += n.offsetTop || 0; } return [x, y]; };
+  function medirEspejo() {
+    caja3.w = 0;
+    if (!espejo || !espejo.isConnected || W < 1 || H < 1) return;
+    const [ex, ey] = offsets(espejo), [lx, ly] = offsets(lienzo);
+    const k = lienzo.width / W, w = espejo.offsetWidth, h = espejo.offsetHeight;
+    if (!(w > 8 && h > 8)) return;
+    const b = 3; // el borde del marco queda fuera del dibujo
+    caja3.x = (ex - lx + b) * k; caja3.w = (w - 2 * b) * k; caja3.h = (h - 2 * b) * k;
+    caja3.y = lienzo.height - (ey - ly + b) * k - caja3.h;
+  }
+  function dibujarRetrovisor() {
+    if (!(caja3.w > 4)) return;
+    // ojo arriba de la cola, mirando hacia atrás y un poco hacia abajo; volteado de izquierda a derecha como un espejo de verdad
+    const fx = -Math.sin(e.rumbo), fz = -Math.cos(e.rumbo), atras = veh.largo / 2 + 0.25, alto = fin(e.y) + veh.alto + (veh.agua ? 0.5 : 0.35);
+    ojoE[0] = e.x - fx * atras; ojoE[1] = alto; ojoE[2] = e.z - fz * atras;
+    miraE[0] = ojoE[0] - fx * 30; miraE[1] = alto - 2.2; miraE[2] = ojoE[2] - fz * 30;
+    m4.mirarA(ojoE, miraE, ARRIBA, mEspV);
+    m4.perspectiva(0.42, caja3.w / caja3.h, 0.3, 600, mEspP);
+    mEspP[0] = -mEspP[0];
+    r.dibujar({ vista: mEspV, proyeccion: mEspP, ojo: ojoE, foco: 0, tiempo: t, objetos, recuadro: caja3, espejo: true });
+  }
   function cuadro(ts) {
     raf = 0;
     if (destruido || pausado || doc.hidden) return;
@@ -494,14 +535,19 @@ export function montarManejo(contenedor, op = {}) {
     // fuera del asfalto la cámara tiembla un poquito (no con «reducir movimiento»)
     const vibra = fin(e.vibra);
     if (vibra > 0 && !reducir && !seguido) { c.ojo[1] += Math.sin(t * 47) * 0.035 * vibra; c.ojo[0] += Math.sin(t * 31) * 0.02 * vibra; }
+    // con el nitro la cámara se abre un poco (sensación de velocidad); con «reducir movimiento», no
+    kNitro += ((e.nitroActivo && !reducir && !seguido ? 1 : 0) - kNitro) * (1 - Math.exp(-6 * dt));
+    c.fov *= 1 + 0.14 * kNitro;
     matrices(c, W / Math.max(1, H), Vm, Pm);
     armarObjetos();
     r.dibujar({ vista: Vm, proyeccion: Pm, ojo: c.ojo, foco: 0, tiempo: t, objetos });
     pintarLluvia(dt);
     if (fotoFn) { const f = fotoFn; fotoFn = null; let url = null; try { url = lienzo.toDataURL('image/jpeg', 0.9); } catch { url = null; } f(url); }
-    motor.actual.poner(fin(e.rpm), fin(ent.acel), true);
+    if (espejo && !seguido) dibujarRetrovisor();
+    motor.actual.poner(fin(e.rpm), e.nitroActivo ? 1 : fin(ent.acel), true);
     info.kmh = Math.round(Math.abs(fin(foco.v)) * 3.6); info.siguiendo = seguido ? seguido.n ?? true : null; info.limite = limiteEn(e.x, e.z); info.puntos = arbitro.puntos();
     info.rpm = fin(e.rpm); info.marcha = e.marcha || 1; info.camara = cam.modo; info.tipo = tipo; info.derrapando = !!e.derrapando; info.choque = fin(e.choque);
+    info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo;
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
     info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
@@ -520,6 +566,7 @@ export function montarManejo(contenedor, op = {}) {
     W = w; H = hh;
     if (W > 0 && H > 0) r.redimensionar(W, H);
     medirLluvia();
+    medirEspejo();
     evaluar();
   }
   const oyentes = [];
@@ -562,6 +609,9 @@ export function montarManejo(contenedor, op = {}) {
     },
     /** Foto del recuerdo: `fn(dataURL|null)` recibe la imagen del siguiente cuadro (solo el mundo 3D, sin botones). Se queda en el teléfono. */
     foto(fn) { fotoFn = typeof fn === 'function' ? fn : null; },
+    /** El retrovisor de las carreras: `el` es su marco en el DOM (ver arriba); null lo apaga. */
+    retrovisor(el) { espejo = el && el.nodeType === 1 ? el : null; medirEspejo(); return !!espejo; },
+    medirRetrovisor() { medirEspejo(); return { ...caja3 }; },
     /** Aventón: quién va sentado y dónde (ver arriba). `null` lo apaga. */
     pasajeros(fn) { pasajerosFn = typeof fn === 'function' ? fn : null; },
     seguir(fn) { seguirFn = typeof fn === 'function' ? fn : null; if (!seguirFn) { seguido = null; cam.listo = false; } },

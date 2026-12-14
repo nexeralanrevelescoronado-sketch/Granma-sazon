@@ -29,21 +29,22 @@ export function giroDeArrastre(dx, ancho = 70) {
 }
 
 const TECLAS = {
-  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'],
+  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'], nitro: ['KeyN', 'ShiftLeft', 'ShiftRight'],
 };
 
 /**
  * Escucha teclado, toques y control de juego sobre `zona` (el elemento de la escena). `pedales` es el contenedor de los botones
- * con `data-pedal="acel|freno|mano|derrape"` y la marcha en botones `data-marcha="P|D"`. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
+ * con `data-pedal="acel|freno|mano|derrape|nitro"` y la marcha en botones `data-marcha="P|D"`. `nitro` (bool, por omisión false) dice si el nitro
+ * vale aquí (solo en las carreras: pista cerrada); se aprieta con su botón, con N o Shift, o con el botón R1 del control. Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
  * botón Y/triángulo del control. `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
  * `inclinar` (opcional) es el lector del sensor: `{ leer(dt) → giro −1..1 }`.
  */
-export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMarcha } = {}) {
+export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMarcha, nitro: conNitro = false } = {}) {
   const estaGirada = () => (typeof girada === 'function' ? !!girada() : false);
   const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
   const toque = { volante: null, x0: 0, giro: 0 }; // dedo del volante
-  const pedal = { acel: new Set(), freno: new Set(), mano: new Set(), derrape: new Set() }; // dedos sobre cada pedal
+  const pedal = { acel: new Set(), freno: new Set(), mano: new Set(), derrape: new Set(), nitro: new Set() }; // dedos sobre cada pedal
   let giroTeclas = 0, ultBotonCam = false;
   const oyentes = [];
   const oir = (el, ev, fn, op) => { if (!el) return; el.addEventListener(ev, fn, op); oyentes.push(() => el.removeEventListener(ev, fn, op)); };
@@ -106,13 +107,13 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
       const cam = b(3) > 0.5;
       if (cam && !ultBotonCam && typeof alCamara === 'function') alCamara();
       ultBotonCam = cam;
-      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5 || b(5) > 0.5, derrape: b(4) > 0.5 };
+      return { acel: Math.max(b(7), b(0)), freno: Math.max(b(6), b(1) > 0.5 ? 1 : 0), giro: Math.abs(eje) > 0.08 ? -eje : 0, mano: b(2) > 0.5, derrape: b(4) > 0.5, nitro: b(5) > 0.5 };
     }
     return null;
   }
 
   const t = (k) => TECLAS[k].some((c) => abajo.has(c));
-  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false };
+  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false, nitro: false };
   function leer(dt) {
     const obj = (t('izq') ? 1 : 0) - (t('der') ? 1 : 0);
     giroTeclas = suavizarGiro(giroTeclas, obj, dt);
@@ -121,9 +122,10 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
     entrada.freno = Math.max(t('freno') ? 1 : 0, pedal.freno.size ? 1 : 0, m ? m.freno : 0);
     entrada.mano = t('mano') || pedal.mano.size > 0 || !!(m && m.mano);
     entrada.derrape = pedal.derrape.size > 0 || !!(m && m.derrape);
+    entrada.nitro = !!conNitro && (t('nitro') || pedal.nitro.size > 0 || !!(m && m.nitro));
     if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
       if (entrada.acel > 0 && !pidioAndar) { pidioAndar = true; if (typeof alMarcha === 'function') alMarcha('P', 'andar'); } else if (entrada.acel === 0) pidioAndar = false;
-      entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.mano = true;
+      entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.nitro = false; entrada.mano = true;
     }
     // el sensor se lee siempre (para que su suavizado no se atrase), pero el dedo en el volante manda
     const inclinado = inclinar ? fin(inclinar.leer(dt)) : 0;

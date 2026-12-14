@@ -11,6 +11,7 @@
 // tu bolsita. Se guarda con el avance, en el teléfono. Y como en las tienditas, hay maquinitas: tres juegos para aprender palabras que se
 // juegan con una ficha de $1 del domingo (SPEC-manejo-maquinitas; la pantalla está en manejo-maquinitas.js).
 // En «El muelle» del malecón, además, está «La pesca del muelle» (SPEC-manejo-pesca; la pantalla está en manejo-pesca.js), con la misma ficha.
+// En «El templo de la plaza» del pueblo, además, está «¡Dale a la piñata!» (SPEC-manejo-pinata; la pantalla está en manejo-pinata.js), con la misma ficha.
 // Movimiento: solo la hoja entra (opacidad y 8 px, 220 ms) y solo si se permite; los botones responden en 120 ms.
 import { u, Lt, Ln, estado, guardar } from '../state.js';
 import { recetas } from '../datos.js';
@@ -26,6 +27,7 @@ import { montarBrincos } from './manejo-brincos.js';
 import { montarTraviesos } from './manejo-traviesos.js';
 import { montarMemorama } from './manejo-memorama.js';
 import { seccionPesca, montarPesca } from './manejo-pesca.js';
+import { seccionPinata, montarPinata } from './manejo-pinata.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -150,7 +152,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     const x = extra(p), elCos = $('[data-pa-cosita]');
     elCos.hidden = !x;
     elCos.innerHTML = x ? `<p>${esc(x.texto)}</p>${x.palabra ? `<p class="mj-pa-cos-pal"><b lang="${u('en', 'es')}">${esc(Lt(x.palabra))}</b> · <span lang="${u('es', 'en')}">${esc(Ln(x.palabra))}</span></p>` : ''}` : '';
-    elCuerpo.innerHTML = t.clase === 'comida' ? `<p class="mj-tenue">${u('Cargando el menú…', 'Loading the menu…')}</p>` : cuerpoVista(t) + (p.tipo === 'muelle' ? `<div data-pa-pes>${seccionPesca()}</div>` : '');
+    elCuerpo.innerHTML = t.clase === 'comida' ? `<p class="mj-tenue">${u('Cargando el menú…', 'Loading the menu…')}</p>` : cuerpoVista(t) + (p.tipo === 'muelle' ? `<div data-pa-pes>${seccionPesca()}</div>` : '') + (p.tipo === 'templo' ? `<div data-pa-pin>${seccionPinata()}</div>` : '');
     fondo.hidden = false; hoja.hidden = false; mj.dataset.parada = '1';
     alAbrir(true);
     pintarBoton(); pintarMesa();
@@ -230,6 +232,16 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       return t && t.querySelector('[data-pa-pes="jugar"]');
     } });
     pesca.abrir(b);
+  }
+  // ---- «¡Dale a la piñata!» en El templo de la plaza (SPEC-manejo-pinata)
+  let pinata = null;
+  function jugarPinata(b) {
+    if (!pinata) pinata = montarPinata({ mj, alCerrar: () => {
+      const t = $('[data-pa-pin]');
+      if (t) t.innerHTML = seccionPinata();
+      return t && t.querySelector('[data-pa-pin="jugar"]');
+    } });
+    pinata.abrir(b);
   }
   /** Jugar con la maquinita que tienes enfrente, sin bajarse a la Dulcería: mientras se juega no se maneja. */
   function jugarCalle() {
@@ -370,6 +382,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     else if (b.dataset.paTaq) jugarTaquero(b);
     else if (b.dataset.paMar) jugarMarchante(b);
     else if (b.dataset.paPes) jugarPesca(b);
+    else if (b.dataset.paPin) jugarPinata(b);
   }
   const alTecla = (ev) => { if (ev.key === 'Escape' && abierta) { ev.preventDefault(); ev.stopPropagation(); cerrar(); } };
   caja.addEventListener('click', alClic);
@@ -423,6 +436,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     taquero: () => taquero,
     marchante: () => marchante,
     pesca: () => pesca,
+    pinata: () => pinata,
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
@@ -432,6 +446,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       if (taquero) { taquero.destruir(); taquero = null; }
       if (marchante) { marchante.destruir(); marchante = null; }
       if (pesca) { pesca.destruir(); pesca = null; }
+      if (pinata) { pinata.destruir(); pinata = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }
       caja.removeEventListener('click', alClic);
       fondo.removeEventListener('click', cerrar);

@@ -27,7 +27,7 @@ Cuando la carretera termina en el lugar del siguiente tramo, la llegada ya lleva
    cada recorrido (lugares, descripción y estado) y los botones «Empezar», «Seguir» u «Otra vez».
 2. «Empezar» guarda el recorrido y lleva al lugar del primer tramo. Al empezar a manejar, **Granma presenta el tramo** en el aviso, por turnos:
    si hay un sello o un letrero, espera.
-3. Arriba al centro aparece la **barra del recorrido**: «🧭 Tramo 1 de 2 · ○🧺 ○🛕». Lleva solo los iconos para que quepa; los nombres los lee
+3. Arriba a la derecha aparece la **barra del recorrido**: «🧭 Tramo 1 de 2 · ○🧺 ○🛕». Lleva solo los iconos para que quepa; los nombres los lee
    el lector de pantalla y están en la lista. En otro lugar, la barra dice «Tu recorrido sigue en …» con un botón «Ir».
 4. Al bajarse en una parada del tramo, la hoja de la parada muestra la **cosita** de Granma en un recuadro verde, con su palabra
    («fold · doblar»), y la barra la palomea.
@@ -64,7 +64,7 @@ Cuando la carretera termina en el lugar del siguiente tramo, la llegada ya lleva
 ## 6. Movimiento
 
 La barra y las hojas entran como las de los mandados: opacidad y 6-8 px, en 200-220 ms, y solo si se permite moverse. Nada más se mueve. Con la
-hoja del recorrido, la llegada o el panel de inicio abiertos, lo de arriba al centro se oculta para que no se encime.
+hoja del recorrido, la llegada o el panel de inicio abiertos, lo de arriba a la derecha se oculta para que no se encime.
 
 ## 7. Pruebas
 

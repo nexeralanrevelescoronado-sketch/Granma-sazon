@@ -1,4 +1,4 @@
-// QA en navegador real de los mandados de Granma (SPEC-manejo-mandados), a 390 (con «reducir movimiento» y «mija») y 1280 px: en la plaza
+// QA en navegador real de los mandados de Granma (SPEC-manejo-mandados; la barra va arriba a la derecha y el aviso es chico), a 390 (con «reducir movimiento» y «mija») y 1280 px: en la plaza
 // se abre «Mandados de Granma», se elige llevar la leche a la dulcería, arriba queda la barra con la flecha que apunta bien y los metros,
 // el banderín flota en el destino, al orillarse sale «Entregar» (y el botón de bajarse cede su lugar), la entrega trae las gracias, dos
 // palabras y la preguntita (la mala no regaña, la buena cumple el mandado, lo guarda y da XP), Escape cierra y el foco regresa; «Dejar»
@@ -73,6 +73,10 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(250);
   ok(!(await visible('[data-man-hoja]')), 'al elegir, la hoja se cierra');
   ok(await visible('[data-man-barra]') && !(await visible('.mj-man-chip')), 'arriba queda la barra del mandado');
+  const lado = await pg.evaluate(() => { const mj = document.querySelector('.mj'), c = document.querySelector('.mj-centro'), av = document.querySelector('.mj-aviso');
+    return { izq: c.offsetLeft, der: mj.clientWidth - c.offsetLeft - c.offsetWidth, ancho: mj.clientWidth, avAncho: av.offsetWidth, letra: parseFloat(getComputedStyle(av).fontSize) }; });
+  ok(lado.izq > lado.ancho / 2 && lado.der <= 16, `la barra va arriba a la derecha y deja libre el centro (${lado.izq}–${lado.ancho - lado.der} de ${lado.ancho} px)`);
+  ok(lado.letra <= 11 && lado.avAncho <= 272, `los avisos al manejar son chicos (letra ${lado.letra} px, hasta ${lado.avAncho} px de ancho)`);
   await irA('dulceria', 120, 0.7);   // de lado: la flecha no apunta ni enfrente ni atrás
   const bt = await texto('[data-man-bt]');
   ok(/Dulcería|Sweet shop/.test(bt) && /\d+ m/.test(bt), `la barra dice qué, a dónde y cuánto falta («${bt}»)`);

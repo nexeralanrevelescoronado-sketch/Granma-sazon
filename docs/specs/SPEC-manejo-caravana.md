@@ -21,7 +21,7 @@ aventón con la voz para «vámonos juntos a tal lugar». Es la parte **N**, des
 
 ## 3. Seguirla
 
-- A las demás les llega una tarjeta arriba al centro (`[data-car-carta]`, `role="alertdialog"`): «🚗 {apodo} arma una caravana a 🌮 Puesto
+- A las demás les llega una tarjeta arriba a la derecha (`[data-car-carta]`, `role="alertdialog"`): «🚗 {apodo} arma una caravana a 🌮 Puesto
   de tacos. ¿La sigues?» con **«Seguir»** y **«Ahora no»** (44 px). Una a la vez; a los 15 s se cierra sola. No le llega a quien ya va en
   una caravana, a quien va de pasajera ni si tiene oculta a quien la guía.
 - Quien la dejó pasar puede seguirla después desde la hoja («Caravanas de aquí» → «Seguir»). Seguir otra caravana deja la anterior; quien
@@ -31,7 +31,7 @@ aventón con la voz para «vámonos juntos a tal lugar». Es la parte **N**, des
 
 ## 4. En el camino
 
-- Barra arriba al centro (`[data-car-barra]`): una **flecha** que apunta al destino desde el vehículo (0 = enfrente; `rumboHacia`, sigue al
+- Barra arriba a la derecha (`[data-car-barra]`): una **flecha** que apunta al destino desde el vehículo (0 = enfrente; `rumboHacia`, sigue al
   vehículo cuadro a cuadro, no se anima sola), «Guías / Sigues a {apodo}: 🌮 Puesto de tacos · 240 m · vas 2.º de 3» y **«Salir»**
   (o **«Terminar»** para quien guía). Quién va adelante sale de quién está más cerca del destino (`ordenCaravana`); la pasajera cuenta donde
   va quien maneja.

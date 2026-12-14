@@ -1221,3 +1221,15 @@ diseño es propio, de feria mexicana, sin nada que identifique a otro juego de c
 - **Solo contra la computadora**: estas dos pistas no salen en las salas con amigos ni en las carreras en vivo (ni en la API). Las demás pistas no cambian.
 - Con «reducir movimiento» las piñatitas no giran y el tambaleo no se dibuja (el vehículo igual frena un momento).
 - No cambia nada del servidor ni de los datos de las personas; nada nuevo se guarda.
+
+## Manejar, parte AH: el centro de la pantalla queda libre al manejar (dic 2026)
+
+Pedido del dueño: «siguen saliendo los anuncios en grande mientras conduces y lo de mandados ponlos arriba a la derecha que no tape la vista».
+
+- **Mandados, caravana y recorrido van arriba a la derecha**, debajo de los botones (`.mj-centro`, ancho `--mj-lado`: entre 15 y 18 rem, 30 %
+  de la pantalla). Con amigos, a la izquierda de los saludos. El centro queda libre para ver el camino.
+- **Avisos más chicos**: letra de 0,66 rem, a lo más dos renglones, más transparentes y más angostos (nunca alcanzan la barra de la derecha).
+  Siguen debajo del tablero.
+- En la barra del recorrido, «Seguir» baja a su propio renglón para que el texto se lea completo.
+- Lo vigila `scripts/qa-manejo-mandados.mjs` (la barra a la derecha y el aviso chico, a 390 y 1280 px).
+- No cambia nada del servidor ni de los datos de las personas.

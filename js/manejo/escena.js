@@ -25,10 +25,10 @@
 //   que se abra con «reducir movimiento»). `info.nitro` (0..1) es el tanque y `info.nitroActivo` si empuja.
 //   `pasajeros(fn)`: aventón (SPEC-manejo-aventon). Cada cuadro `fn()` da [{ veh: 'propio' | auto, k, persona }] y se dibuja a cada persona
 //   sentada en el asiento `k` de ese vehículo (ASIENTOS de vehiculos.js; k = −1 es quien maneja el carro). Nada de esto se mueve solo.
-//   Carreras de fiesta (SPEC-manejo-carreras §9): `mundo.objetos` (crearObjetos) trae las cajas sorpresa y los objetos. Cada cuadro, después de la
+//   Carreras de fiesta (SPEC-manejo-carreras §9): `mundo.objetos` (crearObjetos) trae las piñatitas de premio y los objetos. Cada cuadro, después de la
 //   física, `objetos.paso(dt, corredores, corriendo)` (corredores = la persona y los estados de `trafico.estados()`) y sus eventos se suman a
-//   los del árbitro. Se dibujan las cajas (giran despacio), cohetes, globos, cáscaras, confeti, el escudo y la vueltita de quien se mareó; con
-//   «reducir movimiento» las cajas no giran y la vueltita no se dibuja. `objeto()` = lo que trae la persona y `usarObjeto()` lo usa.
+//   los del árbitro. Se dibujan las piñatitas colgadas (giran despacio), cohetes, globos, palomitas, confeti, la sombrilla y el tambaleo de
+//   quien recibió un golpe; con «reducir movimiento» las piñatitas no giran y el tambaleo no se dibuja. `objeto()` = lo que trae la persona y `usarObjeto()` lo usa.
 //   `mundo.datos.rampas` (cajas) son las rampas: van al entorno de la física.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
@@ -38,7 +38,7 @@ import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
 import { crearEstado, paso, VEHICULOS, TRUCOS } from './fisica.js';
 import { mallaPersona } from './peatones.js';
-import { mallaRegalo, mallaCohete, mallaGlobo, mallaCascara, mallaConfeti, mallaEscudo } from './fiesta-mallas.js';
+import { mallaPinatita, mallaCohete, mallaGlobo, mallaPalomitas, mallaConfeti, mallaSombrilla } from './fiesta-mallas.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
 import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
 import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
@@ -188,10 +188,10 @@ export function montarManejo(contenedor, op = {}) {
   if (typeof arbitro.focosEn === 'function') for (const [c, rgb] of Object.entries(COLORES_FOCO)) idLuz[c] = r.subir(esfera(0.24, 6, 10, rgb, { suave: true }));
   const idSombra = r.subir(mallaSombra());
   // flama del nitro: dos cajas encendidas (naranja por fuera, amarilla por dentro), de 1 m de largo; se estira con su matriz
-  // carreras de fiesta: cajas sorpresa (4 colores), cohete, globo, cáscara, confeti y escudo (solo se suben si la pista trae objetos)
+  // carreras de fiesta: piñatitas (4 colores), cohete, globo, palomitas, confeti y sombrilla (solo se suben si la pista trae objetos)
   const idF = fiesta ? {
-    regalo: [0, 1, 2, 3].map((k) => r.subir(mallaRegalo(k))), cohete: r.subir(mallaCohete()), globo: r.subir(mallaGlobo()),
-    cascara: r.subir(mallaCascara()), confeti: r.subir(mallaConfeti()), escudo: r.subir(mallaEscudo()),
+    pinata: [0, 1, 2, 3].map((k) => r.subir(mallaPinatita(k))), cohete: r.subir(mallaCohete()), globo: r.subir(mallaGlobo()),
+    palomitas: r.subir(mallaPalomitas()), confeti: r.subir(mallaConfeti()), sombrilla: r.subir(mallaSombrilla()),
   } : null;
   const matsF = [];
   const matF = (i) => matsF[i] || (matsF[i] = new Float32Array(16));
@@ -421,7 +421,7 @@ export function montarManejo(contenedor, op = {}) {
     armarPasajeros();
     armarNoche();
   }
-  /** Cajas sorpresa, cohetes, globos, cáscaras y confeti de las carreras de fiesta (los lejanos no: la niebla los tapa). */
+  /** Piñatitas, cohetes, globos, palomitas y confeti de las carreras de fiesta (los lejanos no: la niebla los tapa). */
   function armarFiesta() {
     let n = 0;
     const lejos = (x, z) => Math.hypot(x - focoX, z - focoZ) > niebla.fin;
@@ -429,9 +429,9 @@ export function montarManejo(contenedor, op = {}) {
     for (let i = 0; i < cajasF.length; i++) {
       const c = cajasF[i];
       if (!c || !c.activa || !Number.isFinite(c.x) || !Number.isFinite(c.z) || lejos(c.x, c.z)) continue;
-      const ry = reducir ? 0.6 : t * 1.3 + i * 0.7, y = reducir ? 0.5 : 0.5 + 0.15 * Math.sin(t * 2.2 + i);
-      m4.componer({ t: [c.x, y, c.z], ry }, matF(n));
-      objetos.push({ id: idF.regalo[i % 4], programa: 'solido', modelo: matF(n++) });
+      // colgada a 1,9 m (el vehículo pasa por debajo y la rompe); gira despacio sobre su mecate
+      m4.componer({ t: [c.x, 1.9, c.z], ry: reducir ? 0.6 : t * 0.7 + i * 0.7 }, matF(n));
+      objetos.push({ id: idF.pinata[i % 4], programa: 'solido', modelo: matF(n++) });
     }
     for (const p of fiesta.proyectiles || []) {
       if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z) || lejos(p.x, p.z)) continue;
@@ -447,16 +447,16 @@ export function montarManejo(contenedor, op = {}) {
       if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || lejos(q.x, q.z)) continue;
       const conf = q.tipo === 'confeti', ry = conf && !reducir ? t * 0.4 : fin(q.rumbo);
       m4.componer({ t: [q.x, conf ? 0 : 0.02, q.z], ry }, matF(n));
-      objetos.push({ id: conf ? idF.confeti : idF.cascara, programa: 'solido', modelo: matF(n++) });
+      objetos.push({ id: conf ? idF.confeti : idF.palomitas, programa: 'solido', modelo: matF(n++) });
     }
   }
-  /** Burbuja rosa del escudo de piñata alrededor de un vehículo (translúcida; brilla más cuando le queda poco, sin parpadear). */
+  /** Sombrilla de feria abierta sobre el vehículo mientras protege (en el último segundo se ve más clarita, sin parpadear). */
   function ponerEscudo(M, v, escudo, destino) {
     if (!idF || !(escudo > 0)) return;
-    const k = Math.min(1, escudo / 2);
-    m4.componer({ t: [0, v.alto * 0.5, 0], e: [v.ancho * 0.85 + 0.4, v.alto * 0.8 + 0.4, v.largo * 0.62 + 0.4] }, mTmp);
+    const k = Math.max(0.55, Math.min(0.85, v.ancho * 0.42)); // del ancho del vehículo: no tapa el camino
+    m4.componer({ t: [0, v.alto + 0.45, 0], e: [k, k, k] }, mTmp);
     m4.multiplicar(M, mTmp, destino);
-    objetos.push({ id: idF.escudo, programa: 'solido', modelo: destino, alfa: 0.16 + 0.14 * k });
+    objetos.push({ id: idF.sombrilla, programa: 'solido', modelo: destino, alfa: escudo < 1 ? 0.5 + 0.5 * escudo : 1 });
   }
   const mEscudoP = new Float32Array(16);
   const mPiv = new Float32Array(16), mGir = new Float32Array(16), mAux = new Float32Array(16);
@@ -522,7 +522,7 @@ export function montarManejo(contenedor, op = {}) {
           pozaFaros(a.x, a.z, fin(a.rumbo), g.v, mt.poza || (mt.poza = new Float32Array(16)));
         }
         if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);
-        if (fiesta) { // chile turbo (flama) y escudo de piñata de los rivales
+        if (fiesta) { // chile turbo (flama) y sombrilla de los rivales
           if (a.nitroActivo) { m4.componer({ t: [0, g.v.alto * (g.v.agua ? 0.32 : 0.24), g.v.largo / 2 + 0.45] }, mTmp); m4.multiplicar(mt.m, mTmp, mt.flama || (mt.flama = new Float32Array(16))); objetos.push({ id: idFlama, programa: 'solido', modelo: mt.flama, emite: 1, alfa: 0.88 }); }
           ponerEscudo(mt.m, g.v, fin(a.escudo), mt.escudo || (mt.escudo = new Float32Array(16)));
         }

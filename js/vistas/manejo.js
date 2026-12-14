@@ -222,7 +222,7 @@ export async function montar(main, { args = [] } = {}) {
     if (enAgua) pref.vehiculoMar = veh; else pref.vehiculo = veh;
     pref.nivel = niv;
     mundo = { datos, arbitro: carrera.arbitro, trafico: rivales };
-    // carreras de fiesta (solo contra la computadora): cajas sorpresa y objetos para la persona y los rivales
+    // carreras de fiesta (solo contra la computadora): piñatitas de premio y objetos para la persona y los rivales
     if (carrera.info && carrera.info.objetos) mundo.objetos = crearObjetos(datos, { semilla: 13, cantidad: rivales.autos.length });
   } else if (modoRuta === 'ciudad' && lugar(a1)) {
     paseo = lugar(a1);
@@ -302,7 +302,7 @@ export async function montar(main, { args = [] } = {}) {
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
     <div class="mj-pedales" data-pedales>
       ${carrera ? `<button type="button" class="mj-pedal mj-nitro" data-pedal="nitro" data-listo="1" aria-label="${u('Nitro: mantenlo apretado para ir más rápido', 'Nitro: hold it to go faster')}"><span aria-hidden="true">🔥</span>Nitro<span class="mj-nitro-tanque" aria-hidden="true"><i data-nitro-barra></i></span></button>` : ''}
-      ${mundo.objetos ? `<button type="button" class="mj-pedal mj-objeto" data-pedal="objeto" data-hay="0" aria-label="${u('Objeto sorpresa: pasa por una caja 🎁 y tócalo para usarlo', 'Surprise item: drive through a 🎁 box and tap it to use it')}"><span data-objeto-emoji aria-hidden="true">🎁</span></button>` : ''}
+      ${mundo.objetos ? `<button type="button" class="mj-pedal mj-objeto" data-pedal="objeto" data-hay="0" aria-label="${u('Premio: pasa debajo de una piñatita 🪅 y tócalo para usarlo', 'Prize: drive under a 🪅 piñata and tap it to use it')}"><span data-objeto-emoji aria-hidden="true">🪅</span></button>` : ''}
       <div class="mj-marcha" role="group" aria-label="${u('Marcha: estacionar o manejar', 'Gear: park or drive')}" ${agua || carrera ? 'hidden' : ''}>
         <button type="button" class="mj-pedal mj-marcha-p" data-marcha="P" aria-pressed="false" aria-label="${u('P: estacionar', 'P: park')}">P</button>
         <button type="button" class="mj-pedal mj-marcha-d" data-marcha="D" aria-pressed="true" aria-label="${u('D: manejar', 'D: drive')}">D</button>
@@ -572,7 +572,7 @@ export async function montar(main, { args = [] } = {}) {
       escena.retrovisor(ver ? elEspejo : null);
     }
   }
-  // ---------------------------------------------------------------- carreras de fiesta: el botón 🎁 muestra lo que trae la persona
+  // ---------------------------------------------------------------- carreras de fiesta: el botón 🪅 muestra lo que trae la persona
   const btnObjeto = $('[data-pedal="objeto"]'), elObjeto = $('[data-objeto-emoji]');
   let ultObjeto;
   function pintarObjeto(info) {
@@ -580,9 +580,9 @@ export async function montar(main, { args = [] } = {}) {
     if (k === ultObjeto) return;
     ultObjeto = k;
     const d = k && DATOS_OBJETO[k];
-    elObjeto.textContent = d ? d.emoji : '🎁';
+    elObjeto.textContent = d ? d.emoji : '🪅';
     btnObjeto.dataset.hay = d ? '1' : '0';
-    btnObjeto.setAttribute('aria-label', d ? u(`Usar ${d.nombre.es}`, `Use ${d.nombre.en}`) : u('Objeto sorpresa: pasa por una caja 🎁 y tócalo para usarlo', 'Surprise item: drive through a 🎁 box and tap it to use it'));
+    btnObjeto.setAttribute('aria-label', d ? u(`Usar ${d.nombre.es}`, `Use ${d.nombre.en}`) : u('Premio: pasa debajo de una piñatita 🪅 y tócalo para usarlo', 'Prize: drive under a 🪅 piñata and tap it to use it'));
   }
   function ponerRetrovisor(si) {
     pref.retrovisor = !!si; guardar();
@@ -899,7 +899,7 @@ export async function montar(main, { args = [] } = {}) {
     $('[data-pistas]').innerHTML = PISTAS.map((p) => {
       const veh = vehPara(p), r = rec[`${p.id}:${veh}`], actual = carrera && carrera.id === p.id;
       const clase = p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : p.agua ? u('Regata', 'Regatta') : u('Circuito', 'Circuit');
-      const sub = Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.objetos ? u('🎁 Con cajas sorpresa', '🎁 With surprise boxes') : clase;
+      const sub = Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.objetos ? u('🪅 Con piñatitas de premio', '🪅 With prize piñatas') : clase;
       return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${sub}</span></button>`;
     }).join('');
   }

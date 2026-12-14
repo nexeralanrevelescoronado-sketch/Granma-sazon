@@ -522,7 +522,7 @@ test('trucos de la moto: toque = brinco con mortal o giro que aterriza bien; sos
 
 
 // ---------------------------------------------------------------- carreras de fiesta (SPEC-manejo-carreras §9.2)
-test('fiesta: rampas, vueltita (marear), chile turbo y escudo de piñata', () => {
+test('fiesta: rampas, tambaleo (marear), chile turbo y sombrilla', () => {
   const recta = (tipo) => { const e = crearEstado(tipo, { x: 0, z: 0, rumbo: 0 }); e.v = 25; return e; };
   // rampa en tierra: brinca y cae derechito, sin NaN
   for (const tipo of ['deportivo', 'moto']) {
@@ -539,23 +539,24 @@ test('fiesta: rampas, vueltita (marear), chile turbo y escudo de piñata', () =>
   const l = recta('lancha'); let altoL = 0;
   for (let i = 0; i < 180; i++) { paso(l, { acel: 1 }, 1 / 60, { rampas: [{ x0: -12, z0: -20, x1: 12, z1: -12 }] }); altoL = Math.max(altoL, l._sal); }
   assert.ok(altoL > 1, `lancha: la rampa flotante la levanta (${altoL.toFixed(2)} m)`);
-  // marear: frena, gira dos vueltas y termina en un múltiplo de 2π; mientras dura no acelera
+  // marear: frena, se tambalea de lado a lado (nunca una vuelta completa) y termina derecho; mientras dura no acelera
   const m = recta('deportivo');
   assert.equal(marear(m, 1.2, 0.35), 'mareo');
   assert.ok(Math.abs(m.v - 25 * 0.35) < 1e-9);
-  const v1 = m.v; let maxGiro = 0;
-  for (let i = 0; i < 30; i++) { paso(m, { acel: 1 }, 1 / 60, {}); maxGiro = Math.max(maxGiro, m.mareoGiro); }
+  const v1 = m.v; let maxGiro = 0, minGiro = 0;
+  for (let i = 0; i < 30; i++) { paso(m, { acel: 1 }, 1 / 60, {}); maxGiro = Math.max(maxGiro, m.mareoGiro); minGiro = Math.min(minGiro, m.mareoGiro); }
   assert.ok(m.v < v1, 'mareado no acelera aunque pida gas');
-  assert.ok(maxGiro > 3, 'la vueltita se dibuja girando');
+  assert.ok(maxGiro > 0.15 && minGiro < -0.1, `se tambalea a los dos lados (${minGiro.toFixed(2)}..${maxGiro.toFixed(2)})`);
+  assert.ok(maxGiro <= 0.45 && minGiro >= -0.45, 'nunca da la vuelta: ±0,45 rad como máximo');
   for (let i = 0; i < 60; i++) paso(m, { acel: 1 }, 1 / 60, {});
   assert.equal(m.mareo, 0); assert.equal(m.mareoGiro, 0, 'termina derechito');
   const v2 = m.v; for (let i = 0; i < 30; i++) paso(m, { acel: 1 }, 1 / 60, {});
   assert.ok(m.v > v2, 'después de la vueltita vuelve a acelerar');
-  // escudo: para un golpe y se acaba
+  // sombrilla (campo `escudo`): para un golpe y se cierra
   const s = recta('moto'); s.escudo = 8;
   assert.equal(marear(s, 1, 0.3), 'escudo'); assert.equal(s.escudo, 0); assert.equal(s.mareo, 0); assert.equal(s.v, 25);
   assert.equal(marear(s, 1, 0.3), 'mareo');
-  // el escudo se gasta con el tiempo
+  // la sombrilla se cierra con el tiempo
   const s2 = recta('deportivo'); s2.escudo = 1; for (let i = 0; i < 90; i++) paso(s2, {}, 1 / 60, {}); assert.equal(s2.escudo, 0);
   // chile turbo: empuja más que sin él y no gasta el tanque del nitro
   for (const tipo of ['deportivo', 'lancha']) {

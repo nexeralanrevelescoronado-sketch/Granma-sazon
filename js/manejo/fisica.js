@@ -80,14 +80,14 @@ export const TRUCOS = Object.freeze({ toque: 0.22, vBrinco: 6.5, vMin: 5.5, aire
 const GRAVEDAD = 22;
 /** Rampas de las carreras de fiesta: a más de `vMin` m/s, el brinco sale con `vy0 + kv·v` m/s hacia arriba (entre `min` y `max`). */
 export const RAMPA = Object.freeze({ vMin: 8, vy0: 3, kv: 0.2, min: 4, max: 9.5 });
-const MAREO_MAX = 5;
+const MAREO_MAX = 5; const TAMBALEO = 0.45;
 const TAU_F = Math.PI * 2;
 const MAREADO = Object.freeze({ acel: 0, freno: 0.35, giro: 0, mano: false, derrape: false, nitro: false, truco: false });
 const SIN_RAMPAS = Object.freeze([]);
 
 /**
- * Un objeto de la carrera de fiesta le pegó (SPEC-manejo-carreras §9.2): da una vueltita de `seg` segundos y su velocidad se multiplica
- * por `freno` (0..1). Si trae escudo de piñata, no le pasa nada y el escudo se acaba. Devuelve 'escudo', 'mareo' o null (estado raro).
+ * Un objeto de la carrera de fiesta le pegó (SPEC-manejo-carreras §9.2): se tambalea `seg` segundos y su velocidad se multiplica
+ * por `freno` (0..1). Si trae la sombrilla abierta (`escudo`), no le pasa nada y se cierra. Devuelve 'escudo', 'mareo' o null (estado raro).
  */
 export function marear(estado, seg = 1, freno = 0.5) {
   if (!estado || typeof estado !== 'object') return null;
@@ -131,10 +131,10 @@ export function crearEstado(tipo, { x = 0, z = 0, rumbo = 0 } = {}) {
     _trucoT: -1, _truco: null, _cabT: 0, // internos: cuánto lleva apretado el botón, el truco del aire y el tiempo de caballito
     _t: 0,                    // tiempo acumulado (s): las olas lo usan
     _cabV: 0, _vy: 0, _tope: false, // internos: velocidad del cabeceo, del brinco y «estoy sobre un tope»
-    mareo: 0, _mareoDur: 0,   // carreras de fiesta (SPEC-manejo-carreras §9): s que le quedan a la vueltita y cuánto duraba
-    mareoGiro: 0,             // rad de la vueltita (solo para dibujar): 2 vueltas suaves que acaban en un múltiplo de 2π
+    mareo: 0, _mareoDur: 0,   // carreras de fiesta (SPEC-manejo-carreras §9): s que le quedan al tambaleo y cuánto duraba
+    mareoGiro: 0,             // rad del tambaleo (solo para dibujar): de lado a lado, hasta ±0,45 rad, y acaba en 0
     turbo: 0,                 // s de chile turbo: empuja como el nitro sin gastar el tanque
-    escudo: 0,                // s de escudo de piñata: para un golpe
+    escudo: 0,                // s de sombrilla de feria abierta: para un golpe
     _rampa: false,            // interno: «estoy sobre una rampa»
   };
 }
@@ -571,11 +571,12 @@ export function paso(estado, entrada, dt, entorno) {
   estado.choque = Math.max(0, estado.choque - T / CHOQUE_SEG);
   if (T <= 0) return estado;
   estado.escudo = Math.max(0, estado.escudo - T);
-  if (estado.mareo > 0) { // la vueltita: sin gas, frenando un poco y con el volante derecho; se dibuja girando dos veces
+  if (estado.mareo > 0) { // el tambaleo: sin gas, frenando un poco y con el volante derecho; se dibuja girando dos veces
     ent = MAREADO;
     estado.mareo = Math.max(0, estado.mareo - T);
     const k = estado._mareoDur > 0 ? 1 - estado.mareo / estado._mareoDur : 1;
-    estado.mareoGiro = estado.mareo > 0 ? 2 * TAU_F * suave(clamp(k, 0, 1)) : 0;
+    // tambaleo (no una vuelta completa): de lado a lado tres veces, cada vez menos, y termina derecho
+    estado.mareoGiro = estado.mareo > 0 ? TAMBALEO * Math.sin(3 * TAU_F * clamp(k, 0, 1)) * (1 - clamp(k, 0, 1)) : 0;
     if (estado.mareo <= 0) estado._mareoDur = 0;
   }
   const env = entorno && typeof entorno === 'object' ? entorno : {};

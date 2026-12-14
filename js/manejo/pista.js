@@ -38,9 +38,9 @@ export const PISTAS = [
   { id: 'regata', nombre: { es: 'Regata de la Bahía', en: 'Bay Regatta' }, clase: 'circuito', agua: true,
     descripcion: { es: 'En lancha o moto acuática por mar abierto: sigue las boyas, dos vueltas contra tres rivales.', en: 'By motorboat or water bike on open sea: follow the buoys, two laps against three rivals.' } },
   { id: 'rio-cascada', nombre: { es: 'Río de la Cascada', en: 'Waterfall River' }, clase: 'circuito', agua: true, objetos: true,
-    descripcion: { es: 'Tres vueltas por un río con cueva, cascada, rampas y cajas sorpresa. ¡A pasar por debajo del agua!', en: 'Three laps down a river with a cave, a waterfall, ramps and surprise boxes. Drive right under the falls!' } },
+    descripcion: { es: 'Tres vueltas por un río con cueva, cascada, rampas y piñatitas de premio. ¡A pasar por debajo del agua!', en: 'Three laps down a river with a cave, a waterfall, ramps and prize piñatas. Drive right under the falls!' } },
   { id: 'feria', nombre: { es: 'Circuito de la Feria', en: 'Fair Circuit' }, clase: 'circuito', objetos: true,
-    descripcion: { es: 'Tres vueltas por la feria con túnel, cascada, rampas y cajas sorpresa. ¡Hay rueda de la fortuna y papel picado!', en: 'Three laps through the fair with a tunnel, a waterfall, ramps and surprise boxes. Look for the big wheel and the paper flags!' } },
+    descripcion: { es: 'Tres vueltas por la feria con túnel, cascada, rampas y piñatitas de premio. ¡Hay rueda de la fortuna y papel picado!', en: 'Three laps through the fair with a tunnel, a waterfall, ramps and prize piñatas. Look for the big wheel and the paper flags!' } },
 ];
 
 const PI = Math.PI, TAU = PI * 2;

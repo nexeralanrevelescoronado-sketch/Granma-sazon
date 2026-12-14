@@ -17,7 +17,7 @@ test('regata: está en el catálogo como circuito en el agua, con nombre biling�
   const p = PISTAS.find((q) => q.id === 'regata');
   assert.ok(p && p.agua === true && p.clase === 'circuito');
   assert.equal(p.nombre.es, 'Regata de la Bahía'); assert.equal(p.nombre.en, 'Bay Regatta');
-  assert.ok(PISTAS.filter((q) => q.agua).length === 1, 'solo la regata es en el agua');
+  assert.deepEqual(PISTAS.filter((q) => q.agua).map((q) => q.id), ['regata', 'rio-cascada'], 'en el agua: la regata y el río de la fiesta');
 });
 
 test('regata: contrato de pista con el mar (tipo mar, superficie y ola del mar, mallas suelo/mar/detalles)', () => {

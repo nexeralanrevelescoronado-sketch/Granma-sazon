@@ -1,4 +1,4 @@
-// Manejar por México, parte AG: cajas sorpresa y objetos de las carreras de fiesta (SPEC-manejo-carreras §9.3).
+// Manejar por México, parte AG: piñatitas de premio y objetos de las carreras de fiesta (SPEC-manejo-carreras §9.3).
 // Se prueba con una copia del óvalo real de pista.js a la que se le ponen `cajasSorpresa`; y, si ya traen cajas, con `feria` y `rio-cascada`.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { crearObjetos, OBJETOS, DATOS_OBJETO, PESOS, AJUSTES } from '../js/manejo/objetos.js';
@@ -35,19 +35,19 @@ function correr(ob, cs, seg, corriendo = true) {
 }
 
 test('catálogo: 6 objetos con emoji y nombre bilingüe, y tabla de pesos completa', () => {
-  assert.deepEqual([...OBJETOS], ['cohete', 'globo', 'cascara', 'chile', 'escudo', 'confeti']);
-  const emojis = { cohete: '🚀', globo: '🎈', cascara: '🍌', chile: '🌶️', escudo: '🪅', confeti: '🎉' };
+  assert.deepEqual([...OBJETOS], ['cohete', 'globo', 'palomitas', 'chile', 'sombrilla', 'confeti']);
+  const emojis = { cohete: '🎆', globo: '🎈', palomitas: '🍿', chile: '🌶️', sombrilla: '☂️', confeti: '🎉' };
   for (const k of OBJETOS) {
     assert.equal(DATOS_OBJETO[k].emoji, emojis[k]);
     assert.ok(DATOS_OBJETO[k].nombre.es && DATOS_OBJETO[k].nombre.en);
   }
-  assert.equal(DATOS_OBJETO.cohete.nombre.es, 'Cohete de feria');
-  assert.equal(DATOS_OBJETO.escudo.nombre.en, 'Piñata shield');
+  assert.equal(DATOS_OBJETO.cohete.nombre.es, 'Cohete de colores');
+  assert.equal(DATOS_OBJETO.sombrilla.nombre.en, 'Fair umbrella');
   for (const lugar of ['primero', 'medio', 'ultimo']) for (const k of OBJETOS) assert.ok(PESOS[lugar][k] > 0, `${lugar}.${k}`);
   assert.throws(() => { 'use strict'; PESOS.primero.cohete = 99; });
 });
 
-test('agarrar caja: la agarra quien pasa cerca, con aviso; no si ya trae objeto; se apaga 4 s y vuelve', () => {
+test('romper piñatita: la rompe quien pasa cerca, con aviso; no si ya trae objeto; se apaga 4 s y vuelve', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 5 });
   assert.equal(ob.cajas.length, 12);
@@ -59,7 +59,7 @@ test('agarrar caja: la agarra quien pasa cerca, con aviso; no si ya trae objeto;
   assert.ok(OBJETOS.includes(ob.inventario(0)), 'agarró un objeto');
   assert.equal(evs.length, 1);
   assert.equal(evs[0].tipo, 'objeto'); assert.equal(evs[0].que, 'agarro'); assert.equal(evs[0].objeto, ob.inventario(0));
-  assert.ok(evs[0].texto.es.includes('Agarraste') && evs[0].texto.en);
+  assert.ok(evs[0].texto.es.includes('Te salió') && evs[0].texto.en);
   assert.equal(ob.cajas.filter((c) => !c.activa).length, 1, 'solo se apaga la que agarró');
   const apagada = ob.cajas.find((c) => !c.activa);
   const tuvo = ob.inventario(0);
@@ -93,89 +93,86 @@ test('determinismo: la misma semilla da lo mismo y otra semilla cambia el repart
   assert.notEqual(secuencia(7), secuencia(8));
 });
 
-test('cohete: sale por la pista hacia el de adelante, lo alcanza en una curva y lo marea', () => {
+test('cohete: va DERECHO hacia donde apunta (no persigue ni sigue la curva) y le pega al que está enfrente', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 1 });
-  const yo = corredor(pista, 330, 0, 0, 330), otro = corredor(pista, 460, 1, 0, 460);          // 460 ya está dentro de la curva
-  const cs = [yo, otro, corredor(pista, 800, 0, 0, 800), corredor(pista, 900, 0, 0, 900), corredor(pista, 1000, 0, 0, 1000)];
-  cs[2].progreso = 20; cs[3].progreso = 10; cs[4].progreso = 5;                                  // los demás van atrás
+  const yo = corredor(pista, 100, 0, 0, 100), enfrente = corredor(pista, 140, 0, 0, 140);
+  const cs = [yo, enfrente, corredor(pista, 800, 0, 0, 1), corredor(pista, 900, 0, 0, 2), corredor(pista, 1000, 0, 0, 3)];
   ob.paso(DT, cs, true);
   ob.dar(0, 'cohete');
   assert.equal(ob.usar(0), true);
   assert.equal(ob.inventario(0), null);
   assert.equal(ob.usar(0), false, 'ya no queda nada');
   ob.paso(DT, cs, true);
-  assert.equal(ob.proyectiles.length, 1);
   const p = ob.proyectiles[0];
   assert.equal(p.tipo, 'cohete'); assert.ok(Math.abs(p.y - 1.2) < 0.01);
-  let evs = [], maxLado = 0;
-  for (let k = 0; k < 120 && otro.e.mareo <= 0; k++) {
+  const fx = -Math.sin(yo.e.rumbo), fz = -Math.cos(yo.e.rumbo);
+  const evs = [];
+  for (let k = 0; k < 60 && enfrente.e.mareo <= 0; k++) {
     evs.push(...ob.paso(DT, cs, true));
-    if (ob.proyectiles[0]) maxLado = Math.max(maxLado, Math.abs(pista.proyectar(ob.proyectiles[0].x, ob.proyectiles[0].z).lado));
+    if (ob.proyectiles[0]) { // siempre sobre la recta de salida: el vector desde quien lo lanzó es paralelo a su rumbo
+      const dx = ob.proyectiles[0].x - yo.e.x, dz = ob.proyectiles[0].z - yo.e.z;
+      assert.ok(Math.abs(dx * fz - dz * fx) < 1e-6, 'va en línea recta');
+    }
   }
-  assert.ok(otro.e.mareo > 0, 'el cohete le pegó al de adelante');
+  assert.ok(enfrente.e.mareo > 0, 'le pegó al de enfrente');
   assert.equal(yo.e.mareo, 0);
-  assert.ok(maxLado < 6, `siguió la pista, no una recta (lado máximo ${maxLado.toFixed(1)})`);
-  assert.equal(ob.proyectiles.length, 0);
   const pego = evs.filter((e) => e.que === 'pego');
   assert.equal(pego.length, 1); assert.equal(pego[0].quien, 1); assert.equal(pego[0].objeto, 'cohete');
 });
 
-test('cohete: sin nadie adelante va derecho y se apaga a los 3 s; con lanzador veloz va 1,4 veces más rápido', () => {
+test('cohete: no dobla hacia quien va adelante en otro lado de la pista; se apaga a los 110 m; con lanzador veloz va 1,3 veces más rápido', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 1 });
-  const yo = corredor(pista, 50, 0, 0, 500);
-  const cs = [yo, corredor(pista, 10, 0, 0, 1), corredor(pista, 20, 0, 0, 2), corredor(pista, 30, 0, 0, 3), corredor(pista, 40, 0, 0, 4)];
+  const yo = corredor(pista, 100, -4.5, 0, 100), otroLado = corredor(pista, 140, 4.5, 0, 140);
+  const cs = [yo, otroLado, corredor(pista, 800, 0, 0, 1), corredor(pista, 900, 0, 0, 2), corredor(pista, 1000, 0, 0, 3)];
   ob.paso(DT, cs, true); ob.dar(0, 'cohete'); ob.usar(0); ob.paso(DT, cs, true);
-  const p = ob.proyectiles[0];
-  const x0 = p.x, z0 = p.z;
+  const p = ob.proyectiles[0], x0 = p.x, z0 = p.z;
   correr(ob, cs, 1);
-  assert.ok(Math.hypot(p.x - x0, p.z - z0) > 45 && Math.hypot(p.x - x0, p.z - z0) < 55, '50 m/s');
-  correr(ob, cs, 2.2);
-  assert.equal(ob.proyectiles.length, 0, 'se apagó a los 3 s');
-  // lanzador a 60 m/s: 84 m/s
+  assert.equal(otroLado.e.mareo, 0, 'no persigue: el que va del otro lado no se toca');
+  assert.ok(Math.hypot(p.x - x0, p.z - z0) > 50 && Math.hypot(p.x - x0, p.z - z0) < 60, '55 m/s');
+  correr(ob, cs, 1.2);
+  assert.equal(ob.proyectiles.length, 0, 'se apagó a los 110 m');
+  // lanzador a 60 m/s: 78 m/s
   const ob2 = crearObjetos(pista, { semilla: 1 });
   const rapido = corredor(pista, 50, 0, 60, 500);
-  const cs2 = [rapido, ...cs.slice(1)];
+  const cs2 = [rapido, corredor(pista, 800, 0, 0, 1), corredor(pista, 900, 0, 0, 2), corredor(pista, 1000, 0, 0, 3), corredor(pista, 1100, 0, 0, 4)];
   ob2.paso(DT, cs2, true); ob2.dar(0, 'cohete'); ob2.usar(0); ob2.paso(DT, cs2, true);
   const q = ob2.proyectiles[0], xq = q.x, zq = q.z;
   correr(ob2, cs2, 0.5);
   const d = Math.hypot(q.x - xq, q.z - zq);
-  assert.ok(d > 38 && d < 46, `0,5 s a ~84 m/s (${d.toFixed(1)} m)`);
+  assert.ok(d > 35 && d < 43, `0,5 s a ~78 m/s (${d.toFixed(1)} m)`);
 });
 
-test('globo: sale en línea recta, le pega al primero que toca y se apaga a los 70 m', () => {
+test('globo: se avienta en arco, en el aire no le pega a nadie y al caer (~22 m) salpica a todos en 3,5 m', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 2 });
-  const yo = corredor(pista, 100, 0, 0, 100), otro = corredor(pista, 130, 0, 0, 130);
-  const cs = [yo, otro, corredor(pista, 20, 0, 0, 1), corredor(pista, 30, 0, 0, 2), corredor(pista, 40, 0, 0, 3)];
+  const yo = corredor(pista, 100, 0, 0, 100), cerca = corredor(pista, 110, 0, 0, 110), cae1 = corredor(pista, 122, -1.5, 0, 122), cae2 = corredor(pista, 123, 1.5, 0, 123);
+  const cs = [yo, cerca, cae1, cae2, corredor(pista, 600, 0, 0, 1)];
   ob.paso(DT, cs, true); ob.dar(0, 'globo'); assert.equal(ob.usar(0), true);
-  const evs = correr(ob, cs, 2);
-  assert.ok(otro.e.mareo > 0 || otro.e.mareoGiro >= 0 && otro.e._mareoDur > 0, 'el globo le pegó');
+  ob.paso(DT, cs, true);
+  let alto = 0;
+  const evs = [];
+  for (let k = 0; k < 40 && ob.proyectiles.length; k++) { alto = Math.max(alto, ob.proyectiles[0].y); evs.push(...ob.paso(DT, cs, true)); }
+  assert.ok(alto > 4, `sube en arco (${alto.toFixed(1)} m)`);
+  assert.equal(cerca.e.mareo, 0, 'el de 10 m no se moja: el globo pasa por arriba');
+  assert.ok(cae1.e.mareo > 0 && cae2.e.mareo > 0, 'salpica a los dos que están donde cae');
   assert.equal(ob.proyectiles.length, 0);
   const pego = evs.filter((e) => e.que === 'pego');
-  assert.equal(pego.length, 1); assert.equal(pego[0].objeto, 'globo'); assert.ok(pego[0].texto.es.includes('globo'));
-  // sin nadie: se apaga
-  const ob2 = crearObjetos(pista, { semilla: 2 });
-  const cs2 = [corredor(pista, 100, 0, 0, 100), corredor(pista, 20, 0, 0, 1), corredor(pista, 30, 0, 0, 2), corredor(pista, 40, 0, 0, 3), corredor(pista, 50, 0, 0, 4)];
-  ob2.paso(DT, cs2, true); ob2.dar(0, 'globo'); ob2.usar(0); ob2.paso(DT, cs2, true);
-  const g = ob2.proyectiles[0];
-  assert.ok(g && g.tipo === 'globo');
-  correr(ob2, cs2, 2.2);
-  assert.equal(ob2.proyectiles.length, 0);
+  assert.equal(pego.length, 2); assert.ok(pego.every((e) => e.objeto === 'globo' && e.texto.es.includes('globo')));
 });
 
-test('cáscara: queda 4 m atrás; quien la pisa da una vueltita y la cáscara se va; dura 40 s', () => {
+test('palomitas: quedan 4 m atrás; quien pasa se tambalea y se acaban; duran 30 s', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 3 });
   const yo = corredor(pista, 300, 0, 0, 400);
   const otro = corredor(pista, 100, 0, 0, 100);
   const cs = [yo, otro, corredor(pista, 600, 0, 0, 1), corredor(pista, 620, 0, 0, 2), corredor(pista, 640, 0, 0, 3)];
-  ob.paso(DT, cs, true); ob.dar(0, 'cascara'); assert.equal(ob.usar(0), true);
+  ob.paso(DT, cs, true); ob.dar(0, 'palomitas'); assert.equal(ob.usar(0), true);
   ob.paso(DT, cs, true);
   assert.equal(ob.trampas.length, 1);
   const t = ob.trampas[0];
-  assert.equal(t.tipo, 'cascara');
+  assert.equal(t.tipo, 'palomitas');
   assert.ok(Math.abs(Math.hypot(t.x - yo.e.x, t.z - yo.e.z) - 4) < 0.05, 'a 4 m');
   assert.ok(t.z > yo.e.z, 'atrás (el rumbo es norte = −z)');
   poner(otro, t.x, t.z);
@@ -183,20 +180,20 @@ test('cáscara: queda 4 m atrás; quien la pisa da una vueltita y la cáscara se
   assert.ok(otro.e.mareo > 0);
   assert.equal(ob.trampas.length, 0);
   assert.equal(evs.filter((e) => e.que === 'pego').length, 1);
-  // dura 40 s
+  // duran 30 s
   const ob2 = crearObjetos(pista, { semilla: 3 });
   const cs2 = [corredor(pista, 300, 0, 0, 400), ...cs.slice(1)];
-  ob2.paso(DT, cs2, true); ob2.dar(0, 'cascara'); ob2.usar(0);
-  correr(ob2, cs2, 39); assert.equal(ob2.trampas.length, 1);
+  ob2.paso(DT, cs2, true); ob2.dar(0, 'palomitas'); ob2.usar(0);
+  correr(ob2, cs2, 29); assert.equal(ob2.trampas.length, 1);
   correr(ob2, cs2, 2); assert.equal(ob2.trampas.length, 0);
 });
 
-test('chile turbo y escudo de piñata: ponen turbo 1,6 y escudo 8; chile avisa a la persona', () => {
+test('chile turbo y sombrilla: ponen turbo 1,6 y escudo 8; chile avisa a la persona', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 4 });
   const cs = [corredor(pista, 140, 0, 20, 140), corredor(pista, 150, 0, 20, 150), corredor(pista, 160, 0, 0, 160), corredor(pista, 170, 0, 0, 170), corredor(pista, 180, 0, 0, 180)];
   ob.paso(DT, cs, true);
-  ob.dar(0, 'chile'); ob.dar(1, 'escudo');
+  ob.dar(0, 'chile'); ob.dar(1, 'sombrilla');
   assert.equal(ob.usar(0), true); assert.equal(ob.usar(1), true);
   const evs = ob.paso(DT, cs, true);
   assert.equal(cs[0].e.turbo, 1.6);
@@ -229,10 +226,10 @@ test('confeti: nube de 4 m de radio 4 m atrás, marea a quien pasa una vez por v
   correr(ob, cs, 1.5); assert.equal(ob.trampas.length, 0);
 });
 
-test('el escudo para un golpe: ni mareo ni evento de golpe, el escudo se gasta y avisa; el siguiente sí pega', () => {
+test('la sombrilla para un golpe: ni mareo ni evento de golpe, el escudo se gasta y avisa; el siguiente sí pega', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 8 });
-  const yo = corredor(pista, 130, 0, 10, 130), rival = corredor(pista, 100, 0, 0, 100);
+  const yo = corredor(pista, 122, 0, 0, 122), rival = corredor(pista, 100, 0, 0, 100);
   const cs = [yo, rival, corredor(pista, 20, 0, 0, 1), corredor(pista, 30, 0, 0, 2), corredor(pista, 40, 0, 0, 3)];
   ob.paso(DT, cs, true);
   yo.e.escudo = 8;
@@ -241,13 +238,13 @@ test('el escudo para un golpe: ni mareo ni evento de golpe, el escudo se gasta y
   assert.equal(yo.e.mareo, 0);
   assert.equal(yo.e.escudo, 0);
   const esc = evs.filter((e) => e.que === 'escudo');
-  assert.equal(esc.length, 1); assert.equal(esc[0].texto.es, '¡Tu escudo de piñata te cuidó!');
+  assert.equal(esc.length, 1); assert.equal(esc[0].texto.es, '¡Tu sombrilla te cuidó!');
   assert.equal(evs.filter((e) => e.que === 'te-pego').length, 0);
   // sin escudo, el segundo sí pega y avisa
   poner(yo, yo.e.x, yo.e.z);
-  ob.dar(1, 'globo'); rival.progreso = 100; yo.progreso = 130;
+  ob.dar(1, 'globo'); rival.progreso = 100; yo.progreso = 122;
   const q = pista.puntoEn(100); poner(rival, q.x, q.z); rival.e.rumbo = q.rumbo;
-  poner(yo, q.x + Math.sin(q.rumbo) * 0, q.z - 30);
+  poner(yo, q.x - Math.sin(q.rumbo) * 22, q.z - Math.cos(q.rumbo) * 22); // donde cae el globo
   ob.usar(1);
   const evs2 = correr(ob, cs, 1.5);
   assert.ok(yo.e.mareo > 0 || yo.e._mareoDur > 0);
@@ -260,7 +257,7 @@ test('quien lanza no se pega con lo suyo el primer segundo (después, sí)', () 
   const ob = crearObjetos(pista, { semilla: 9 });
   const yo = corredor(pista, 300, 0, 0, 400);
   const cs = [yo, corredor(pista, 600, 0, 0, 1), corredor(pista, 620, 0, 0, 2), corredor(pista, 640, 0, 0, 3), corredor(pista, 660, 0, 0, 4)];
-  ob.paso(DT, cs, true); ob.dar(0, 'cascara'); ob.usar(0); ob.paso(DT, cs, true);
+  ob.paso(DT, cs, true); ob.dar(0, 'palomitas'); ob.usar(0); ob.paso(DT, cs, true);
   const t = ob.trampas[0];
   const mio = { x: yo.e.x, z: yo.e.z };
   poner(yo, t.x, t.z);
@@ -275,7 +272,7 @@ test('quien lanza no se pega con lo suyo el primer segundo (después, sí)', () 
   assert.equal(evs.filter((e) => e.que === 'te-pego' && e.quien === 0).length, 1);
 });
 
-test('ayuda a quien va atrás: el primero saca más cáscaras, globos y escudos; el último, más cohetes y chiles', () => {
+test('ayuda a quien va atrás: el primero saca más palomitas, globos y sombrillas; el último, más cohetes y chiles', () => {
   const pista = pistaConCajas([100]);
   const ob = crearObjetos(pista, { semilla: 11 });
   const cuenta = { primero: {}, ultimo: {} };
@@ -287,12 +284,12 @@ test('ayuda a quien va atrás: el primero saca más cáscaras, globos y escudos;
     for (let k = 0; k < N; k++) { ob.reiniciar(); ob.paso(DT, cs, true); cuenta[quien][ob.inventario(0)]++; }
   }
   const frac = (q, ks) => ks.reduce((a, k) => a + cuenta[q][k], 0) / N;
-  const delante = ['cascara', 'globo', 'escudo'], detras = ['cohete', 'chile'];
+  const delante = ['palomitas', 'globo', 'sombrilla'], detras = ['cohete', 'chile'];
   assert.ok(frac('primero', delante) > frac('ultimo', delante) + 0.2, 'el primero saca más de los defensivos');
   assert.ok(frac('ultimo', detras) > frac('primero', detras) + 0.2, 'el último saca más cohetes y chiles');
   const suma = (t) => OBJETOS.reduce((a, k) => a + t[k], 0);
   assert.ok(Math.abs(cuenta.ultimo.cohete / N - PESOS.ultimo.cohete / suma(PESOS.ultimo)) < 0.04, 'sigue la tabla');
-  assert.ok(Math.abs(cuenta.primero.cascara / N - PESOS.primero.cascara / suma(PESOS.primero)) < 0.04);
+  assert.ok(Math.abs(cuenta.primero.palomitas / N - PESOS.primero.palomitas / suma(PESOS.primero)) < 0.04);
 });
 
 test('con corriendo falso nadie agarra ni usa nada y nada se mueve', () => {
@@ -313,23 +310,23 @@ test('con corriendo falso nadie agarra ni usa nada y nada se mueve', () => {
   // y la computadora no usa nada en la cuenta
   const ob2 = crearObjetos(pista, { semilla: 12 });
   ob2.paso(DT, cs, false);
-  ob2.dar(1, 'escudo');
+  ob2.dar(1, 'sombrilla');
   for (let k = 0; k < 90; k++) ob2.paso(DT, cs, false);
-  assert.equal(ob2.inventario(1), 'escudo');
+  assert.equal(ob2.inventario(1), 'sombrilla');
 });
 
-test('la computadora usa lo que trae: escudo al momento; cohete si hay alguien adelante; cáscara al pasar 8 s', () => {
+test('la computadora usa lo que trae: sombrilla al momento; cohete si hay alguien adelante en su carril; palomitas al pasar 8 s', () => {
   const pista = pistaConCajas();
   const ob = crearObjetos(pista, { semilla: 13 });
-  const cs = [corredor(pista, 130, 0, 0, 130), corredor(pista, 150, 0, 0, 150), corredor(pista, 230, 0, 0, 230), corredor(pista, 330, 0, 0, 330), corredor(pista, 900, 0, 0, 900)];
+  const cs = [corredor(pista, 130, 0, 0, 130), corredor(pista, 150, 0, 0, 150), corredor(pista, 230, 0, 0, 230), corredor(pista, 300, 0, 0, 300), corredor(pista, 900, 0, 0, 900)];
   ob.paso(DT, cs, true);
-  ob.dar(1, 'escudo'); ob.dar(2, 'cohete'); ob.dar(3, 'cascara');
+  ob.dar(1, 'sombrilla'); ob.dar(2, 'cohete'); ob.dar(3, 'palomitas');
   correr(ob, cs, 0.9);
   assert.equal(ob.inventario(1), null); assert.equal(cs[1].e.escudo > 0, true);
-  assert.equal(ob.inventario(2), null, 'el cohete salió: había alguien a menos de 150 m');
-  // el cohete no se queda sin usar para siempre; la cáscara sin nadie atrás se suelta a los 8 s
-  assert.equal(ob.inventario(3), 'cascara', 'sin nadie atrás a menos de 50 m todavía no');
-  for (let t = 0; t < 9; t += DT) { ob.paso(DT, cs, true); cs[3].e.mareo = 0; } // aquí nadie corre la física: la vueltita no se acaba sola
+  assert.equal(ob.inventario(2), null, 'el cohete salió: había alguien a menos de 80 m en su carril');
+  // las palomitas sin nadie atrás se suelta a los 8 s
+  assert.equal(ob.inventario(3), 'palomitas', 'sin nadie atrás a menos de 50 m todavía no');
+  for (let t = 0; t < 9; t += DT) { ob.paso(DT, cs, true); cs[3].e.mareo = 0; } // aquí nadie corre la física: el tambaleo no se acaba solo
 
   assert.equal(ob.inventario(3), null);
   // chile en una recta
@@ -346,9 +343,9 @@ test('la computadora no lanza después de terminar ni mareada', () => {
   const ob = crearObjetos(pista, { semilla: 14 });
   const cs = [corredor(pista, 100, 0, 0, 100), corredor(pista, 150, 0, 0, 150), corredor(pista, 160, 0, 0, 160), corredor(pista, 170, 0, 0, 170), corredor(pista, 180, 0, 0, 180)];
   cs[1].termino = true;
-  ob.paso(DT, cs, true); ob.dar(1, 'escudo');
+  ob.paso(DT, cs, true); ob.dar(1, 'sombrilla');
   correr(ob, cs, 3);
-  assert.equal(ob.inventario(1), 'escudo');
+  assert.equal(ob.inventario(1), 'sombrilla');
   cs[1].termino = false;
   correr(ob, cs, 1);
   assert.equal(ob.inventario(1), null);
@@ -386,7 +383,7 @@ test('carrera simulada en el óvalo (60 s): los rivales agarran y usan objetos y
   void golpes;
 });
 
-test('pistas nuevas con cajas sorpresa (feria y rio-cascada), si ya existen', (t) => {
+test('pistas nuevas con piñatitas (feria y rio-cascada)', (t) => {
   let hubo = 0;
   for (const id of ['feria', 'rio-cascada']) {
     let pista = null;
@@ -463,7 +460,7 @@ test('rendimiento: paso con 4 corredores y todo lleno tarda menos de 0,5 ms en p
   const cs = [corredor(pista, 100, 0, 30, 400), corredor(pista, 300, 0, 30, 300), corredor(pista, 500, 0, 30, 200), corredor(pista, 700, 0, 30, 100)];
   const mover = (k) => { for (let i = 0; i < 4; i++) { const q = pista.puntoEn(100 + i * 200 + (k % 40)); poner(cs[i], q.x, q.z); cs[i].e.rumbo = q.rumbo; } };
   ob.paso(DT, cs, true);
-  const OB = ['cohete', 'globo', 'cascara', 'confeti'];
+  const OB = ['cohete', 'globo', 'palomitas', 'confeti'];
   let total = 0, n = 0;
   for (let k = 0; k < 3000; k++) {
     mover(k);
@@ -481,7 +478,7 @@ test('rendimiento: paso con 4 corredores y todo lleno tarda menos de 0,5 ms en p
 test('los textos son amables y bilingües (nada de violencia)', () => {
   const pista = pistaConCajas();
   const todos = [];
-  for (const objeto of ['cohete', 'globo', 'cascara', 'confeti']) {
+  for (const objeto of ['cohete', 'globo', 'palomitas', 'confeti']) {
     for (const victima of [0, 1]) {
       const ob = crearObjetos(pista, { semilla: 1 });
       const yo = corredor(pista, victima ? 100 : 130, 0, 0, victima ? 100 : 130);

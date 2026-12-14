@@ -1,4 +1,5 @@
-// Manejar por México, parte AG: cajas sorpresa y objetos de las «carreras de fiesta» (SPEC-manejo-carreras §9.3).
+// Manejar por México, parte AG: piñatitas de premio y objetos de las «carreras de fiesta» (SPEC-manejo-carreras §9.3).
+// Diseño propio de feria mexicana: nada copiado de otros juegos (sin cajas flotantes con signo, sin plátanos, sin proyectiles que persiguen).
 //
 // Lógica pura: sin DOM, sin WebGL y sin `Math.random()` (todo el azar sale de un generador con semilla). La escena solo DIBUJA lo que aquí
 // se mueve: `cajas`, `proyectiles` y `trampas` son siempre el mismo arreglo, que se muta en sitio (nada de arreglos nuevos cada cuadro).
@@ -6,7 +7,7 @@
 // Convenciones (las de pista.js): 1 unidad = 1 m, norte = −z, este = +x; con rumbo r, «adelante» = (−sin r, 0, −cos r) y la derecha de quien
 // avanza = (cos r, 0, −sin r); `lado` + = a la derecha. El índice 0 es la persona y 1…cantidad son los rivales que maneja la app.
 //
-// Tono: son cosas de fiesta. A quien le pegan da una vueltita y sigue (`marear` de fisica.js): nadie se destruye, nadie se lastima.
+// Tono: son cosas de fiesta. A quien le pegan se tambalea, frena tantito y sigue (`marear` de fisica.js): nadie se destruye, nadie se lastima.
 // Con amigos y en vivo no se usan (los objetos son de la computadora de cada quien y no viajan por la red).
 import { marear } from './fisica.js';
 
@@ -15,35 +16,37 @@ const num = (v, d = 0) => (typeof v === 'number' && fin(v) ? v : d);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // ------------------------------------------------------------------------------------------------ catálogo y números
-export const OBJETOS = Object.freeze(['cohete', 'globo', 'cascara', 'chile', 'escudo', 'confeti']);
+export const OBJETOS = Object.freeze(['cohete', 'globo', 'palomitas', 'chile', 'sombrilla', 'confeti']);
 
 export const DATOS_OBJETO = Object.freeze({
-  cohete: Object.freeze({ emoji: '🚀', nombre: Object.freeze({ es: 'Cohete de feria', en: 'Fair rocket' }) }),
+  cohete: Object.freeze({ emoji: '🎆', nombre: Object.freeze({ es: 'Cohete de colores', en: 'Color rocket' }) }),
   globo: Object.freeze({ emoji: '🎈', nombre: Object.freeze({ es: 'Globo de agua', en: 'Water balloon' }) }),
-  cascara: Object.freeze({ emoji: '🍌', nombre: Object.freeze({ es: 'Cáscara de plátano', en: 'Banana peel' }) }),
+  palomitas: Object.freeze({ emoji: '🍿', nombre: Object.freeze({ es: 'Palomitas regadas', en: 'Spilled popcorn' }) }),
   chile: Object.freeze({ emoji: '🌶️', nombre: Object.freeze({ es: 'Chile turbo', en: 'Turbo chili' }) }),
-  escudo: Object.freeze({ emoji: '🪅', nombre: Object.freeze({ es: 'Escudo de piñata', en: 'Piñata shield' }) }),
+  sombrilla: Object.freeze({ emoji: '☂️', nombre: Object.freeze({ es: 'Sombrilla de feria', en: 'Fair umbrella' }) }),
   confeti: Object.freeze({ emoji: '🎉', nombre: Object.freeze({ es: 'Nube de confeti', en: 'Confetti cloud' }) }),
 });
 
 /**
- * Ayuda a quien va atrás: pesos para sacar cada objeto según el lugar de quien agarra la caja. `primero` = va en 1.er lugar, `ultimo` = va
- * en el último, `medio` = todos los demás. El primero saca más cáscaras, globos y escudos; los de atrás, más cohetes y chiles.
+ * Ayuda a quien va atrás: pesos para sacar cada objeto según el lugar de quien rompe la piñatita. `primero` = va en 1.er lugar, `ultimo` = va
+ * en el último, `medio` = todos los demás. El primero saca más palomitas, globos y sombrillas; los de atrás, más cohetes y chiles.
  */
 export const PESOS = Object.freeze({
-  primero: Object.freeze({ cohete: 1, globo: 3, cascara: 4, chile: 1, escudo: 4, confeti: 3 }),
-  medio: Object.freeze({ cohete: 3, globo: 3, cascara: 2, chile: 2, escudo: 2, confeti: 2 }),
-  ultimo: Object.freeze({ cohete: 5, globo: 2, cascara: 1, chile: 5, escudo: 1, confeti: 1 }),
+  primero: Object.freeze({ cohete: 1, globo: 3, palomitas: 4, chile: 1, sombrilla: 4, confeti: 3 }),
+  medio: Object.freeze({ cohete: 3, globo: 3, palomitas: 2, chile: 2, sombrilla: 2, confeti: 2 }),
+  ultimo: Object.freeze({ cohete: 5, globo: 2, palomitas: 1, chile: 5, sombrilla: 1, confeti: 1 }),
 });
 
 /** Todos los números del juego juntos (para las pruebas y para afinar). Segundos, metros y m/s. */
 export const AJUSTES = Object.freeze({
   recogeM: 2.2, cajaApagadaS: 4,
-  cohete: Object.freeze({ vel: 50, mult: 1.4, golpeM: 2.5, vidaS: 10, sinObjetivoS: 3, lateral: 8, mareoS: 1.2, freno: 0.35, y: 1.2 }),
-  globo: Object.freeze({ vel: 35, alcanceM: 70, golpeM: 2, mareoS: 0.7, freno: 0.6, y: 1.0 }),
-  cascara: Object.freeze({ atrasM: 4, golpeM: 1.8, vidaS: 40, mareoS: 1.0, freno: 0.45 }),
+  // el cohete va DERECHO hacia donde apunta quien lo lanza (no sigue la pista ni persigue a nadie)
+  cohete: Object.freeze({ vel: 55, mult: 1.3, alcanceM: 110, golpeM: 2.5, mareoS: 1.1, freno: 0.4, y: 1.2 }),
+  // el globo se avienta en arco: vuela 0,8 s, cae 22 m adelante y salpica a todos en 3,5 m (en el aire no le pega a nadie)
+  globo: Object.freeze({ alcanceM: 22, vueloS: 0.8, alturaM: 4, salpicaM: 3.5, mareoS: 0.8, freno: 0.6, y: 1.0 }),
+  palomitas: Object.freeze({ atrasM: 4, golpeM: 2.2, vidaS: 30, mareoS: 0.9, freno: 0.5 }),
   chile: Object.freeze({ turboS: 1.6 }),
-  escudo: Object.freeze({ escudoS: 8 }),
+  sombrilla: Object.freeze({ escudoS: 8 }),
   confeti: Object.freeze({ atrasM: 4, radioM: 4, vidaS: 25, mareoS: 0.5, freno: 0.7, repiteS: 3 }),
   inmuneS: 1,            // quien lanza no se pega con lo suyo el primer segundo
   iaCadaS: 0.4, iaAzar: 0.7, iaEsperaS: 8,
@@ -53,26 +56,26 @@ export const AJUSTES = Object.freeze({
 // ------------------------------------------------------------------------------------------------ textos (amables, bilingües, sin violencia)
 const TEXTOS = Object.freeze({
   agarro: Object.freeze({
-    cohete: { es: '¡Agarraste un cohete de feria! Tócalo para lanzarlo.', en: 'You got a fair rocket! Tap it to launch it.' },
-    globo: { es: '¡Agarraste un globo de agua! Tócalo para lanzarlo.', en: 'You got a water balloon! Tap it to throw it.' },
-    cascara: { es: '¡Agarraste una cáscara de plátano! Tócala para soltarla atrás.', en: 'You got a banana peel! Tap it to drop it behind you.' },
-    chile: { es: '¡Agarraste un chile turbo! Tócalo para comerlo.', en: 'You got a turbo chili! Tap it to eat it.' },
-    escudo: { es: '¡Agarraste un escudo de piñata! Tócalo para ponértelo.', en: 'You got a piñata shield! Tap it to put it on.' },
-    confeti: { es: '¡Agarraste una nube de confeti! Tócala para soltarla atrás.', en: 'You got a confetti cloud! Tap it to drop it behind you.' },
+    cohete: { es: '¡Te salió un cohete de colores! Apunta derechito y tócalo.', en: 'You got a color rocket! Aim straight and tap it.' },
+    globo: { es: '¡Te salió un globo de agua! Tócalo para aventarlo hacia adelante.', en: 'You got a water balloon! Tap it to toss it ahead.' },
+    palomitas: { es: '¡Te salieron palomitas! Tócalas para regarlas atrás.', en: 'You got popcorn! Tap it to spill it behind you.' },
+    chile: { es: '¡Te salió un chile turbo! Tócalo para comerlo.', en: 'You got a turbo chili! Tap it to eat it.' },
+    sombrilla: { es: '¡Te salió una sombrilla de feria! Tócala para abrirla.', en: 'You got a fair umbrella! Tap it to open it.' },
+    confeti: { es: '¡Te salió confeti! Tócalo para soltarlo atrás.', en: 'You got confetti! Tap it to drop it behind you.' },
   }),
   pego: Object.freeze({
-    cohete: { es: '¡Le atinaste con el cohete de feria!', en: 'Your fair rocket hit its mark!' },
-    globo: { es: '¡Le atinaste con el globo!', en: 'Your water balloon hit its mark!' },
-    cascara: { es: '¡Alguien pisó tu cáscara!', en: 'Someone stepped on your banana peel!' },
+    cohete: { es: '¡Le atinaste con el cohete de colores!', en: 'Your color rocket hit its mark!' },
+    globo: { es: '¡Salpicaste a alguien con el globo!', en: 'Your water balloon splashed someone!' },
+    palomitas: { es: '¡Alguien se resbaló con tus palomitas!', en: 'Someone slid on your popcorn!' },
     confeti: { es: '¡Alguien pasó por tu nube de confeti!', en: 'Someone drove through your confetti cloud!' },
   }),
   tePego: Object.freeze({
-    cohete: { es: '¡Uy, te alcanzó un cohete de feria! Ándale, sigue.', en: 'Oops, a fair rocket got you! Come on, keep going.' },
-    globo: { es: '¡Uy, te cayó un globo de agua! Ándale, sigue.', en: 'Oops, a water balloon splashed you! Come on, keep going.' },
-    cascara: { es: '¡Uy, te tocó una cáscara! Ándale, sigue.', en: 'Oops, you hit a banana peel! Come on, keep going.' },
+    cohete: { es: '¡Uy, te tocó un cohete de colores! Ándale, sigue.', en: 'Oops, a color rocket got you! Come on, keep going.' },
+    globo: { es: '¡Uy, te salpicó un globo de agua! Ándale, sigue.', en: 'Oops, a water balloon splashed you! Come on, keep going.' },
+    palomitas: { es: '¡Uy, te resbalaste con palomitas! Ándale, sigue.', en: 'Oops, you slid on popcorn! Come on, keep going.' },
     confeti: { es: '¡Uy, te cayó confeti! Ándale, sigue.', en: 'Oops, confetti everywhere! Come on, keep going.' },
   }),
-  escudo: { es: '¡Tu escudo de piñata te cuidó!', en: 'Your piñata shield looked after you!' },
+  escudo: { es: '¡Tu sombrilla te cuidó!', en: 'Your umbrella looked after you!' },
   turbo: { es: '¡Ay, qué chile! Turbo.', en: 'Wow, what a chili! Turbo.' },
 });
 
@@ -88,7 +91,7 @@ const corredorOk = (c) => !!c && !!c.e && typeof c.e === 'object' && fin(c.e.x) 
 /**
  * Crea el sistema de objetos de una pista. `pista.cajasSorpresa` = [{ s, lado }]; sin ellas todo queda vacío y nunca pasa nada.
  * Devuelve `{ cajas, proyectiles, trampas, inventario(i), usar(i), dar(i, objeto), paso(dt, corredores, corriendo) → eventos, reiniciar() }`.
- *  · `cajas`: [{ x, z, s, lado, activa }]   · `proyectiles`: [{ tipo: 'cohete' | 'globo', x, y, z, rumbo }]   · `trampas`: [{ tipo: 'cascara' | 'confeti', x, z }]
+ *  · `cajas` (las piñatitas de premio): [{ x, z, s, lado, activa }]   · `proyectiles`: [{ tipo: 'cohete' | 'globo', x, y, z, rumbo }]   · `trampas`: [{ tipo: 'palomitas' | 'confeti', x, z, rumbo }]
  *  · eventos (solo de la persona, uno por cosa): { tipo: 'objeto', que: 'agarro' | 'pego' | 'te-pego' | 'escudo' | 'turbo', objeto, quien, texto: { es, en } }.
  *    `paso` devuelve SIEMPRE el mismo arreglo (se vacía en cada llamada): quien lo quiera guardar, que lo copie.
  *  · `corredores` = [{ e, progreso, termino? }] con `e` el estado de la física (se muta: marear, turbo, escudo).
@@ -103,7 +106,6 @@ export function crearObjetos(pista, opc) {
 
   const cerrada = pi.cerrada === true || pi.clase === 'circuito';
   const largo = Math.max(0, num(pi.largo, 0));
-  const semiAncho = Math.max(2, num(pi.ancho, 12) / 2 - 0.5);
 
   // ---------------------------------------------------------------- consultas seguras a la pista
   const env = (s) => (cerrada && largo > 0 ? ((s % largo) + largo) % largo : s);
@@ -112,7 +114,7 @@ export function crearObjetos(pista, opc) {
   /** Lugar (x, z) a `lado` metros a la derecha del punto `q` de la pista. */
   const lugarEn = (q, lado) => ({ x: q.x + Math.cos(q.rumbo) * lado, z: q.z - Math.sin(q.rumbo) * lado });
 
-  // ---------------------------------------------------------------- cajas sorpresa
+  // ---------------------------------------------------------------- piñatitas de premio (los datos de la pista se llaman cajasSorpresa)
   const cajas = [];
   const datosCajas = Array.isArray(pi.cajasSorpresa) ? pi.cajasSorpresa : [];
   for (let k = 0; k < datosCajas.length; k++) {
@@ -254,28 +256,27 @@ export function crearObjetos(pista, opc) {
     if (objeto === 'chile') {
       e.turbo = AJUSTES.chile.turboS;
       if (i === 0) evento(salida, 'turbo', 'chile', 0, TEXTOS.turbo);
-    } else if (objeto === 'escudo') {
-      e.escudo = AJUSTES.escudo.escudoS;
-    } else if (objeto === 'cascara' || objeto === 'confeti') {
+    } else if (objeto === 'sombrilla') {
+      e.escudo = AJUSTES.sombrilla.escudoS;
+    } else if (objeto === 'palomitas' || objeto === 'confeti') {
       const a = AJUSTES[objeto];
       agregar(trampas, AJUSTES.maxTrampas, {
-        tipo: objeto, x: e.x - fx * a.atrasM, z: e.z - fz * a.atrasM,
+        tipo: objeto, x: e.x - fx * a.atrasM, z: e.z - fz * a.atrasM, rumbo: e.rumbo,
         _dueno: i, _t: a.vidaS, _edad: 0, _hit: objeto === 'confeti' ? new Float64Array(N) : null,
       });
     } else if (objeto === 'globo') {
-      const a = AJUSTES.globo;
+      // en arco: sale de quien lo avienta y cae `alcanceM` más adelante (más lejos si va rápido), sin seguir a nadie
+      const a = AJUSTES.globo, lejos = a.alcanceM + Math.max(0, num(e.v, 0)) * a.vueloS;
       agregar(proyectiles, AJUSTES.maxProyectiles, {
-        tipo: 'globo', x: e.x + fx * 2.5, y: a.y, z: e.z + fz * 2.5, rumbo: e.rumbo,
-        _dueno: i, _edad: 0, _vel: a.vel + Math.max(0, num(e.v, 0)), _rec: 0, _fx: fx, _fz: fz,
+        tipo: 'globo', x: e.x + fx * 2, y: a.y, z: e.z + fz * 2, rumbo: e.rumbo,
+        _dueno: i, _edad: 0, _x0: e.x + fx * 2, _z0: e.z + fz * 2, _fx: fx, _fz: fz, _lejos: lejos,
       });
     } else if (objeto === 'cohete') {
+      // derecho hacia donde apunta el vehículo: hay que apuntar (no persigue ni sigue las curvas)
       const a = AJUSTES.cohete;
-      let obj = -1;
-      if (adelanteDe(i, Infinity, tmp)) obj = tmp.j;
-      const q = punto(env(sCache[i] + 3));
       agregar(proyectiles, AJUSTES.maxProyectiles, {
-        tipo: 'cohete', x: q ? lugarEn(q, ladoCache[i]).x : e.x + fx * 3, y: a.y, z: q ? lugarEn(q, ladoCache[i]).z : e.z + fz * 3, rumbo: q ? q.rumbo : e.rumbo,
-        _dueno: i, _edad: 0, _vel: Math.max(a.vel, a.mult * Math.max(0, num(e.v, 0))), _s: env(sCache[i] + 3), _lado: ladoCache[i], _obj: obj, _vida: obj >= 0 ? a.vidaS : a.sinObjetivoS,
+        tipo: 'cohete', x: e.x + fx * 3, y: a.y, z: e.z + fz * 3, rumbo: e.rumbo,
+        _dueno: i, _edad: 0, _vel: Math.max(a.vel, a.mult * Math.max(0, num(e.v, 0))), _rec: 0, _fx: fx, _fz: fz,
       });
     }
     inv[i] = null; tiene[i] = 0;
@@ -294,11 +295,12 @@ export function crearObjetos(pista, opc) {
     const c = ultimos[i];
     if (!corredorOk(c) || c.termino === true || num(c.e.mareo) > 0) return;
     let usa = false;
-    if (obj === 'escudo') usa = true;
-    else if (obj === 'cohete') usa = adelanteDe(i, 150, tmp) && rng() < AJUSTES.iaAzar;
-    else if (obj === 'globo') {
-      usa = adelanteDe(i, 40, tmp) && Math.abs(ladoCache[tmp.j] - ladoCache[i]) <= ladoParecidoMax && rng() < AJUSTES.iaAzar;
-    } else if (obj === 'cascara' || obj === 'confeti') {
+    if (obj === 'sombrilla') usa = true;
+    else if (obj === 'cohete') { // va derecho: solo si alguien va adelante, cerca y en su mismo carril, en una parte recta
+      usa = adelanteDe(i, 80, tmp) && Math.abs(ladoCache[tmp.j] - ladoCache[i]) <= ladoParecidoMax && Math.abs(curv(sCache[i])) < 0.006 && rng() < AJUSTES.iaAzar;
+    } else if (obj === 'globo') { // cae a ~22 m: lo avienta si alguien va de 12 a 35 m adelante
+      usa = adelanteDe(i, 35, tmp) && tmp.dist >= 12 && rng() < AJUSTES.iaAzar;
+    } else if (obj === 'palomitas' || obj === 'confeti') {
       usa = (atrasDe(i, 50, tmp) && rng() < AJUSTES.iaAzar) || tiene[i] >= AJUSTES.iaEsperaS;
     } else if (obj === 'chile') {
       const recta = Math.abs(curv(sCache[i])) < 0.004;
@@ -312,28 +314,26 @@ export function crearObjetos(pista, opc) {
 
   // ---------------------------------------------------------------- avance de lo lanzado
   function avanzarProyectil(p, h, salida) {
-    if (p.tipo === 'cohete') {
-      const a = AJUSTES.cohete;
-      p._s = env(p._s + p._vel * h);
-      if (p._obj >= 0 && validos[p._obj]) p._lado += clamp(ladoCache[p._obj] - p._lado, -a.lateral * h, a.lateral * h);
-      p._lado = clamp(p._lado, -semiAncho, semiAncho);
-      const q = punto(p._s);
-      if (!q) return false;
-      const l = lugarEn(q, p._lado);
-      p.x = l.x; p.z = l.z; p.rumbo = q.rumbo; p.y = a.y;
-      p._vida -= h;
-    } else {
-      const d = p._vel * h;
-      p.x += p._fx * d; p.z += p._fz * d; p._rec += d;
-    }
     p._edad += h;
-    const a = AJUSTES[p.tipo];
+    if (p.tipo === 'globo') { // en arco; solo salpica al caer
+      const a = AJUSTES.globo, k = Math.min(1, p._edad / a.vueloS);
+      p.x = p._x0 + p._fx * p._lejos * k; p.z = p._z0 + p._fz * p._lejos * k;
+      p.y = a.y + a.alturaM * 4 * k * (1 - k);
+      if (k < 1) return true;
+      for (let j = 0; j < N; j++) {
+        if (!validos[j] || (j === p._dueno && p._edad < AJUSTES.inmuneS)) continue;
+        const e = ultimos[j].e;
+        if (Math.hypot(e.x - p.x, e.z - p.z) < a.salpicaM) golpear('globo', p._dueno, j, salida);
+      }
+      return false;
+    }
+    const a = AJUSTES.cohete, d = p._vel * h; // el cohete: en línea recta
+    p.x += p._fx * d; p.z += p._fz * d; p._rec += d;
     for (let j = 0; j < N; j++) {
       if (!validos[j] || (j === p._dueno && p._edad < AJUSTES.inmuneS)) continue;
       const e = ultimos[j].e;
-      if (Math.hypot(e.x - p.x, e.z - p.z) < a.golpeM) { golpear(p.tipo, p._dueno, j, salida); return false; }
+      if (Math.hypot(e.x - p.x, e.z - p.z) < a.golpeM) { golpear('cohete', p._dueno, j, salida); return false; }
     }
-    if (p.tipo === 'cohete') return p._vida > 0;
     return p._rec < a.alcanceM;
   }
 
@@ -352,7 +352,7 @@ export function crearObjetos(pista, opc) {
         t._hit[j] = a.repiteS;
       } else {
         if (num(e.mareo) > 0) continue;
-        golpear('cascara', t._dueno, j, salida);
+        golpear('palomitas', t._dueno, j, salida);
         return false;
       }
     }
@@ -373,7 +373,7 @@ export function crearObjetos(pista, opc) {
     cola.length = 0;
     leer(ultimos);
 
-    // cajas: quien pasa cerca y no trae objeto, la agarra
+    // piñatitas: quien pasa debajo y no trae objeto, la rompe y le sale un premio
     for (let k = 0; k < cajas.length; k++) {
       const b = cajas[k];
       if (!b.activa) { b._t -= T; if (b._t <= 0) { b.activa = true; b._t = 0; } continue; }

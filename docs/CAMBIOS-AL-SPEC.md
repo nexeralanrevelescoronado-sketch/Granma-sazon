@@ -1204,18 +1204,20 @@ Spec: `docs/specs/SPEC-manejo.md` §5. Pedido del dueño: «en la moto quiero qu
 - Interpretación: «subirse a la moto» se tomó como parte de los trucos; no hay animación de subirse ni bajarse.
 - No cambia nada del servidor ni de los datos de las personas; nada nuevo se guarda.
 
-## Manejar, parte AG: carreras de fiesta con cajas sorpresa y dos pistas nuevas (dic 2026)
+## Manejar, parte AG: carreras de fiesta con piñatitas de premio y dos pistas nuevas (dic 2026)
 
-Spec: `docs/specs/SPEC-manejo-carreras.md` §9. Pedido del dueño: carreras «como de karts», con objetos para usar y trampas para los demás, más
-vueltas, rampas y una ruta más chida, en lancha y en carro.
+Spec: `docs/specs/SPEC-manejo-carreras.md` §9. Pedido del dueño: carreras con objetos para usar y trampas para los demás, más vueltas,
+rampas y una ruta más chida, en lancha y en carro. Y después: «que todo sea muy distinto para que no vayan a reclamarme», así que el
+diseño es propio, de feria mexicana, sin nada que identifique a otro juego de carreras.
 
 - **Dos pistas nuevas**, al final de la lista: **Río de la Cascada** (lancha y moto acuática: cueva, cascada y rampas flotantes) y **Circuito de
-  la Feria** (carro y moto: túnel, cascada, rampas, rueda de la fortuna y papel picado). Tres vueltas cada una, con 3 filas de cajas 🎁 por vuelta.
-- **Objetos de fiesta** en lugar de armas: 🚀 cohete de feria, 🎈 globo de agua, 🍌 cáscara de plátano, 🌶️ chile turbo, 🪅 escudo de piñata y
-  🎉 nube de confeti. A quien le pegan **da una vueltita y sigue** (nadie choca ni se rompe). El escudo aguanta un golpe.
+  la Feria** (carro y moto: túnel, cascada, rampas, rueda de la fortuna y papel picado). Tres vueltas cada una, con 3 filas de piñatitas por vuelta.
+- **Piñatitas de premio** colgadas sobre el camino: al pasar debajo se rompe una y sale un premio (en lugar de cajas flotantes).
+- **Objetos de fiesta**: 🎆 cohete de colores (va derecho, hay que apuntar; no persigue), 🎈 globo de agua (se avienta en arco y salpica al
+  caer), 🍿 palomitas regadas, 🌶️ chile turbo, ☂️ sombrilla de feria (aguanta un golpe) y 🎉 confeti. A quien le pegan **se tambalea y
+  sigue** (nada de vueltas completas; nadie choca ni se rompe).
 - **Los rivales también los usan**, y a los que van atrás les tocan objetos que ayudan más (cohetes y chiles) para que la carrera sea pareja.
-- Botón 🎁 (muestra lo que traes), tecla E o la cruceta arriba del control. Avisos de Granma cuando agarras, pegas o te pegan.
+- Botón 🪅 (muestra lo que traes), tecla E o la cruceta arriba del control. Avisos de Granma cuando te sale algo, atinas o te tocan.
 - **Solo contra la computadora**: estas dos pistas no salen en las salas con amigos ni en las carreras en vivo (ni en la API). Las demás pistas no cambian.
-- Con «reducir movimiento» las cajas no giran y la vueltita no se dibuja (el vehículo igual se frena un momento).
+- Con «reducir movimiento» las piñatitas no giran y el tambaleo no se dibuja (el vehículo igual frena un momento).
 - No cambia nada del servidor ni de los datos de las personas; nada nuevo se guarda.
-

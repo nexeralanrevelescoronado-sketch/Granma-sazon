@@ -26,7 +26,7 @@ export function cupoDe(lugar) {
   let m = /^viaje:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/.exec(lugar);
   if (m) return m[1] !== m[2] ? CUPO_PASEO : null;
   m = /^pista:([a-z0-9-]{1,40})$/.exec(lugar);
-  const pista = m && PISTAS.find((p) => p.id === m[1] && !p.objetos); // las carreras de fiesta (cajas sorpresa) son solo contra la computadora
+  const pista = m && PISTAS.find((p) => p.id === m[1] && !p.objetos); // las carreras de fiesta (piñatitas de premio) son solo contra la computadora
   return pista ? (pista.clase === 'arrancon' ? 2 : 4) : null;
 }
 

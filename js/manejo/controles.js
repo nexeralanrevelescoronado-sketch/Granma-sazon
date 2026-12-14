@@ -135,7 +135,7 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
     entrada.truco = t('truco') || pedal.truco.size > 0 || !!(m && m.truco);
     entrada.claxon = t('claxon') || pedal.claxon.size > 0 || !!(m && m.claxon);
     entrada.objeto = objetoToque || t('objeto') || pedal.objeto.size > 0 || !!(m && m.objeto);
-    objetoToque = false; // carreras de fiesta: usar lo de la caja (E, 🎁 o la cruceta arriba)
+    objetoToque = false; // carreras de fiesta: usar lo de la caja (E, 🪅 o la cruceta arriba)
     if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
       if (entrada.acel > 0 && !pidioAndar) { pidioAndar = true; if (typeof alMarcha === 'function') alMarcha('P', 'andar'); } else if (entrada.acel === 0) pidioAndar = false;
       entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.nitro = false; entrada.truco = false; entrada.objeto = false; entrada.mano = true; // el claxon sí suena estacionado

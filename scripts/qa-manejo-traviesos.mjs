@@ -86,7 +86,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(700);
   await pg.click('[data-accion="empezar"]');
   await pg.waitForTimeout(300);
-  // de lejos: la Dulcería con sus cinco maquinitas a un lado
+  // de lejos: la Dulcería con sus maquinitas a un lado
   await api((m) => { const p = m.mundo.paradas.find((q) => q.tipo === 'dulceria'), ub = [-Math.sin(p.rumbo), -Math.cos(p.rumbo)], ua = [ub[1], -ub[0]];
     const cx = p.mostrador.x, cz = p.mostrador.z, tx = cx + ua[0] * 3.75 - ub[0] * 0.6, tz = cz + ua[1] * 3.75 - ub[1] * 0.6;
     const x = cx + ub[0] * 8 + ua[0] * 5.5, z = cz + ub[1] * 8 + ua[1] * 5.5; m.teletransportar(x, z, Math.atan2(-(tx - x), -(tz - z))); });
@@ -96,7 +96,7 @@ for (const ancho of [390, 1280]) {
   await pg.waitForTimeout(700);
   await pg.click('[data-pa="entrar"]');
   await pg.waitForSelector('.mj-pa-maq li', { timeout: 15000 });
-  ok(await pg.locator('.mj-pa-maq li').count() === 5, 'la Dulcería trae 5 maquinitas');
+  ok(await pg.locator('.mj-pa-maq li').count() === 6, 'la Dulcería trae 6 maquinitas');
   ok(/Shoo, Critters!/.test(await pg.textContent('.mj-pa-maq li:nth-child(5)')), 'la quinta es «¡Fuera, traviesos!», con su nombre en el idioma que se aprende');
   await pg.evaluate(() => document.querySelector('[data-pa-maq="traviesos"]').scrollIntoView({ block: 'center' }));
   await pg.screenshot({ path: join(CAPT, `tra-hoja-${ancho}.png`) });

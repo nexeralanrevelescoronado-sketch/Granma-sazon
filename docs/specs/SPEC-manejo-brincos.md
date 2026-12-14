@@ -68,3 +68,4 @@ los personajes, el arte, la música ni los niveles de ningún otro juego.
 
 - El de acción ya está: **«¡Fuera, traviesos!»**, la quinta maquinita (parte Z, `SPEC-manejo-traviesos.md`). Usa el mismo armazón de pantalla
   (`.mj-bri-*`) que este juego.
+- Y el de memoria: **«El memorama de Granma»**, la sexta maquinita (parte AA, `SPEC-manejo-memorama.md`), con el mismo armazón.

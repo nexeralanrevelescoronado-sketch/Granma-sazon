@@ -404,8 +404,8 @@ test('la marca se guarda con las de las maquinitas, la ficha es la misma y tiene
   assert.deepEqual(M.anotarPuntos(m, 'traviesos', 640), { record: 640, nuevo: true });
   assert.deepEqual(M.anotarPuntos(m, 'traviesos', 300), { record: 640, nuevo: false });
   assert.equal(M.guardado(m).records.traviesos, 640);
-  assert.equal(M.JUEGOS.length, 5); assert.equal(MAQUINITAS_A.length, 5);
-  assert.deepEqual(MAQUINITAS_JUEGO.at(-1), ['traviesos', j.color]);
+  assert.ok(M.JUEGOS.length >= 5 && MAQUINITAS_A.length === M.JUEGOS.length);
+  assert.deepEqual(MAQUINITAS_JUEGO[4], ['traviesos', j.color], 'es el quinto gabinete');
   for (let k = 1; k < MAQUINITAS_A.length; k++) assert.ok(MAQUINITAS_A[k] - MAQUINITAS_A[k - 1] >= 0.79, 'los gabinetes no se enciman');
 });
 

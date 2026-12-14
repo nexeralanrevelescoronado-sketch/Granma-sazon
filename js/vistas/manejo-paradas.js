@@ -23,6 +23,7 @@ import { seccionTaquero, montarTaquero } from './manejo-taquero.js';
 import { seccionMarchante, montarMarchante } from './manejo-marchante.js';
 import { montarBrincos } from './manejo-brincos.js';
 import { montarTraviesos } from './manejo-traviesos.js';
+import { montarMemorama } from './manejo-memorama.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -162,8 +163,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     }
   }
   // ---- las maquinitas (la pantalla se arma la primera vez que alguien juega)
-  let maquinita = null, brincos = null, traviesos = null;
-  const jugando = () => !!((maquinita && maquinita.abierta()) || (brincos && brincos.abierta()) || (traviesos && traviesos.abierta()));
+  let maquinita = null, brincos = null, traviesos = null, memorama = null;
+  const jugando = () => !!((maquinita && maquinita.abierta()) || (brincos && brincos.abierta()) || (traviesos && traviesos.abierta()) || (memorama && memorama.abierta()));
   /** Al salir de una maquinita se vuelven a pintar la alcancía y las marcas, y el foco regresa al botón de ese juego. */
   function alCerrarMaq(cual) {
     if (desdeCalle) { // se jugó desde la calle: se vuelve a manejar y el foco regresa al botón de jugar
@@ -187,6 +188,11 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     if (id === 'traviesos') { // y «¡Fuera, traviesos!» la suya (SPEC-manejo-traviesos)
       if (!traviesos) traviesos = montarTraviesos({ mj, girada, alCerrar: () => alCerrarMaq('traviesos') });
       traviesos.abrir(b);
+      return;
+    }
+    if (id === 'memorama') { // y «El memorama de Granma», la suya (SPEC-manejo-memorama)
+      if (!memorama) memorama = montarMemorama({ mj, alCerrar: () => alCerrarMaq('memorama') });
+      memorama.abrir(b);
       return;
     }
     if (j.propia) return;
@@ -400,6 +406,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     maquinita: () => maquinita,
     brincos: () => brincos,
     traviesos: () => traviesos,
+    memorama: () => memorama,
     taquero: () => taquero,
     marchante: () => marchante,
     destruir() {
@@ -407,6 +414,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
       if (maquinita) { maquinita.destruir(); maquinita = null; }
       if (brincos) { brincos.destruir(); brincos = null; }
       if (traviesos) { traviesos.destruir(); traviesos = null; }
+      if (memorama) { memorama.destruir(); memorama = null; }
       if (taquero) { taquero.destruir(); taquero = null; }
       if (marchante) { marchante.destruir(); marchante = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }

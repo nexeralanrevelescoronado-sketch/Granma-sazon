@@ -21,6 +21,8 @@ al repositorio.
     `SPEC-manejo-brincos.md`. Lo de este documento sobre «los tres juegos» se refiere a los tres primeros, los de palabras.
   - **¡Fuera, traviesos!** (color barro, parte Z): el quinto gabinete, con la milpa, una mazorca, tres granitos y un cuervo. Es un juego de
     acción de tres historias con su propia pantalla; su detalle está en `SPEC-manejo-traviesos.md`.
+  - **El memorama de Granma** (turquesa, parte AA): el sexto gabinete, con cuatro cartas (dos boca abajo y dos que son pareja). Es un
+    memorama de tres rondas con su propia pantalla; su detalle está en `SPEC-manejo-memorama.md`.
 - El color de cada gabinete es el de su juego en `JUEGOS`; la prueba vigila que coincidan. La caja de choque del puesto los incluye y no se
   ponen árboles ni postes encima (`ocupados` en `ciudad.js`).
 - **Se juega acercándose a la maquinita** (pedido del dueño, dic 2026): frente a cada gabinete (a 1,5 m de su tablero, `frentesMaquinitas`), casi

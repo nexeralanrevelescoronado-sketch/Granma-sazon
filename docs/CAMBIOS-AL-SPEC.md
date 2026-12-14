@@ -1098,3 +1098,19 @@ y sin soldados, armas ni guerra, y eligió el tema «Espantar traviesos» en las
 - Mandos: ◀ ▶, ⤒ brincar y 🌽 lanzar en la pantalla; flechas o A y D, barra y X en computadora. Con «reducir movimiento» nada aletea, flota ni se
   desliza.
 - Pruebas: `test/manejo-traviesos.test.mjs` (16; un ayudante termina las tres historias) y `scripts/qa-manejo-traviesos.mjs` (390 girado y 1280).
+
+## Manejar, parte AA: «El memorama de Granma», la sexta maquinita (dic 2026)
+
+- Memorama propio para aprender las palabras del mercado en los dos idiomas (no copia nombre, cartas ni arte de otro juego): se voltean dos
+  cartas y, si son pareja, se quedan. Tres rondas que van subiendo: con dibujos (6 parejas), dibujo y palabra (8) y puras palabras, español
+  con inglés (8). Aquí nadie pierde y no hay prisa: sin corazones ni reloj.
+- Se aprende al jugar: cada pareja dice su palabra en los dos idiomas con su dibujo y se oye en el idioma que se aprende; entre las tres
+  rondas salen los 16 productos del mercado y al final se repasan.
+- Los puntos premian la memoria: pareja +10, seguidas +5, bono de la ronda (30 menos 3 por cada carta ya vista que se voltea sin ser; explorar
+  cartas nuevas nunca resta) y +10 sin usar el ojito (👀, una vez por ronda destapa todas un momento).
+- Sexto gabinete en la Dulcería (turquesa) y sexta entrada en `JUEGOS` con `propia: true` (`manejo-memorama.js`). Misma ficha que las demás y
+  mejor marca en `manejo.maquinitas.records.memorama`. Solo en el teléfono: no guarda datos nuevos de las personas.
+- Las cartas son botones de verdad: se juega con el dedo, el ratón, el teclado (flechas y Enter) y con lector de pantalla. Con «reducir
+  movimiento» la carta no gira: cambia de cara al instante.
+- Pruebas: `test/manejo-memorama.test.mjs` (12; un ayudante que juega de memoria termina sin descuidos) y `scripts/qa-manejo-memorama.mjs`
+  (390 girado y 1280).

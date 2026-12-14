@@ -795,3 +795,63 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-tra-pide li:nth-child(5){animation-delay:200ms}
   .mj-tra-pide li:nth-child(6){animation-delay:240ms}
 }
+
+/* El memorama de Granma (SPEC-manejo-memorama): la sexta maquinita. Usa el armazón de «Brincos por el mandado» (.mj-bri-*), pero sin lienzo:
+   la mesa son dos filas de cartas que son botones de verdad (≥44 px), con el marcador arriba y, abajo, lo que dice Granma. El tamaño de la
+   carta sale del hueco que hay (--w), así que cabe igual con el teléfono acostado que en computadora. Solo transform y opacity: la carta se
+   voltea en 260 ms, el botón responde en 100 ms y la palomita del par entra en 200 ms. Con «reducir movimiento» nada gira: la carta cambia
+   de cara al instante. */
+.mj-mem-gab{background:radial-gradient(120% 90% at 50% 0%,#1d5559 0%,#123a3d 55%,#0d2a2c 100%)}
+.mj-mem-mesa{position:absolute;inset:58px 10px 46px;container-type:size;display:grid;place-items:center}
+.mj-mem-mesa[inert]{pointer-events:none}
+.mj-mem-rejilla{--cols:8;--g:8px;--w:min(9.5rem,calc((100cqw - (var(--cols) - 1) * var(--g)) / var(--cols)),calc((100cqh - var(--g)) * .375));
+  display:grid;grid-template-columns:repeat(var(--cols),var(--w));grid-auto-rows:calc(var(--w) * 4 / 3);gap:var(--g)}
+.mj-mem-carta{position:relative;min-width:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:inherit;font:inherit;
+  cursor:pointer;perspective:640px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-mem-carta[data-hecha]{cursor:default}
+.mj-mem-carta:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
+.mj-mem-hoja{position:absolute;inset:0;display:block}
+.mj-mem-cara{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:10px;border:3px solid #FFF8EB;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.mj-mem-dorso{background:var(--maq)}
+.mj-mem-dorso svg{display:block;width:100%;height:100%}
+.mj-mem-frente{opacity:0;align-content:center;gap:2px;padding:3px;background:#FFF8EB;color:#2b1a0f;text-align:center}
+.mj-mem-carta[data-arriba] .mj-mem-frente{opacity:1}
+.mj-mem-carta[data-arriba] .mj-mem-dorso{opacity:0}
+.mj-mem-carta[data-hecha] .mj-mem-frente{border-color:#3fae5a;background:#E9F8EC}
+.mj-mem-frente svg,.mj-mem-mini svg{display:block;width:62%;height:auto;aspect-ratio:1}
+.mj-mem-frente svg:only-child{width:80%}
+.mj-mem-palabra{display:block;max-width:100%;font-weight:800;font-size:clamp(.72rem,calc(var(--w) * .16),1.2rem);line-height:1.08;overflow-wrap:anywhere}
+.mj-mem-idioma{display:block;padding:1px 7px;border-radius:999px;background:#127a80;color:#fff;font:800 .66rem/1.4 var(--sans,system-ui,sans-serif);letter-spacing:.04em}
+.mj-mem-idioma[data-de="propio"]{background:#b5521a}
+.mj-mem-idioma+.mj-mem-palabra{font-size:clamp(.8rem,calc(var(--w) * .165),1.35rem)}
+.mj-mem-palabra[data-larga],.mj-mem-idioma+.mj-mem-palabra[data-larga]{font-size:clamp(.66rem,calc(var(--w) * .138),1.1rem);letter-spacing:-.01em}
+.mj-mem-ok{position:absolute;right:3px;top:3px;display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:50%;background:#2f9e5b;color:#fff;font:800 .8rem/1 var(--sans,system-ui,sans-serif)}
+.mj-mem-ojo:disabled{opacity:.4}
+.mj-mem .mj-bri-portada{background:#1a1030}
+.mj-mem-dice{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:.35em;min-height:32px;max-width:calc(100% - 20px);
+  margin:0;padding:3px 14px;border-radius:999px;background:rgba(13,10,18,.82);border:2px solid rgba(255,248,235,.28);color:#FFF8EB;font-weight:800;text-align:center;white-space:nowrap;pointer-events:none}
+.mj-mem-dice:empty{display:none}
+.mj-mem-dice[data-tono="bien"]{border-color:#7BE08F}
+.mj-mem-dice svg{flex:none;width:1.7em;height:1.7em;padding:1px;border-radius:50%;background:#fff}
+.mj-mem-dice em{font-style:normal;color:#FFE27A}
+.mj-mem-dice small{font-size:.8em;font-weight:600;opacity:.9}
+.mj-mem-papel{width:min(100%,36rem)}
+.mj-mem-cuento{max-width:32rem;line-height:1.3}
+.mj-mem-ejemplo{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;font-size:1.3rem;font-weight:800}
+.mj-mem-ejemplo>i{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:#2f9e5b;color:#fff;font-style:normal}
+.mj-mem-mini{--w:4.4rem;position:relative;display:grid;place-items:center;align-content:center;gap:2px;width:4.4rem;height:5.4rem;padding:3px;border-radius:9px;
+  background:#fff;border:2px solid #d9c9a8;box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.mj-mem-cuantas{font-size:.86rem;color:#6a4b33}
+@media (prefers-reduced-motion:no-preference){
+  .mj-mem-carta{transition:transform 100ms var(--mj-ease)}
+  .mj-mem-carta:not([data-hecha]):active{transform:scale(.97)}
+  .mj-mem-hoja{transform-style:preserve-3d;transition:transform 260ms var(--mj-ease)}
+  .mj-mem-cara{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .mj-mem-frente{opacity:1;transform:rotateY(180deg)}
+  .mj-mem-carta[data-arriba] .mj-mem-dorso{opacity:1}
+  .mj-mem-carta[data-arriba] .mj-mem-hoja{transform:rotateY(180deg)}
+  .mj-mem-ok{animation:mj-mem-ok 200ms var(--mj-ease) 180ms both}
+  .mj-mem-dice[data-tono="bien"]{animation:mj-mem-dice 160ms var(--mj-ease) both}
+}
+@keyframes mj-mem-ok{from{opacity:0;transform:scale(.9)}}
+@keyframes mj-mem-dice{from{opacity:0;transform:translate(-50%,4px)}}

@@ -958,9 +958,14 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-pin-pina svg{display:block;width:100%;height:100%;overflow:visible}
 .mj-pin-g1,.mj-pin-g2{opacity:0}
 .mj-pin-pendulo[data-grieta="1"] .mj-pin-g1,.mj-pin-pendulo[data-grieta="2"] .mj-pin-g1,.mj-pin-pendulo[data-grieta="2"] .mj-pin-g2{opacity:1}
-.mj-pin-pendulo[data-rota] .mj-pin-pina{opacity:0}
+.mj-pin-pendulo[data-rota] .mj-pin-pina>svg{opacity:0}
+.mj-pin-mitad{position:absolute;inset:0;pointer-events:none}
+.mj-pin-mitad[data-m="i"]{clip-path:polygon(-10% -10%,52% -10%,45% 22%,55% 46%,46% 72%,52% 110%,-10% 110%)}
+.mj-pin-mitad[data-m="d"]{clip-path:polygon(110% -10%,52% -10%,45% 22%,55% 46%,46% 72%,52% 110%,110% 110%)}
+.mj-pin-mitad svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-pin-pop{position:absolute;left:-7cqh;top:-7cqh;width:14cqh;aspect-ratio:1;border-radius:50%;border:.8cqh solid #FFE27A;opacity:0}
 .mj-pin-confeti{position:absolute;z-index:4;left:55%;top:46cqh;width:0;height:0;pointer-events:none}
-.mj-pin-confeti i{position:absolute;left:-.8cqh;top:-.8cqh;width:1.6cqh;height:2.4cqh;background:var(--c);opacity:0}
+.mj-pin-confeti i{position:absolute;left:-.6cqh;top:-.9cqh;width:var(--w,1.4cqh);height:calc(var(--w,1.4cqh) * 1.6);background:var(--c);opacity:0}
 .mj-pin-nina{position:absolute;z-index:4;left:calc(55% - 54cqh);top:40cqh;width:24cqh;height:40cqh;pointer-events:none}
 .mj-pin-nina svg{display:block;width:100%;height:100%;overflow:visible}
 .mj-pin-palo{position:absolute;left:calc(22.4cqh - .8cqh);top:calc(12.4cqh - 32cqh);width:1.6cqh;min-width:5px;height:32cqh;border-radius:99px;transform-origin:50% 100%;transform:rotate(-25deg);
@@ -975,7 +980,8 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-pin-dale:focus-visible{outline:3px solid #3a1d12;outline-offset:-6px}
 .mj-pin-dulces{position:absolute;z-index:6;left:calc(55% - 12cqh);right:3%;bottom:2.5cqh;height:max(46px,18cqh);display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}
 .mj-pin-dulces[hidden]{display:none}
-.mj-pin-dulce{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:3px;border:2px solid rgba(58,29,18,.55);border-radius:14px;background:rgba(255,248,235,.92);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-pin-dulce{position:relative;isolation:isolate;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:5px;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-pin-dulce::before{content:"";position:absolute;inset:0;z-index:-1;border:2px solid rgba(58,29,18,.55);border-radius:14px;background:rgba(255,248,235,.92)}
 .mj-pin-dulce svg{display:block;width:100%;height:100%;max-height:100%}
 .mj-pin-dulce:focus-visible{outline:3px solid #3a1d12;outline-offset:2px}
 .mj-pin-dulce kbd{position:absolute;left:4px;top:3px;display:grid;place-items:center;pointer-events:none;min-width:1.2rem;height:1.2rem;border-radius:5px;background:rgba(58,29,18,.7);color:#FFF8EB;font:700 .7rem/1 var(--sans,system-ui,sans-serif)}
@@ -993,20 +999,26 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-pin-pendulo[data-s] .mj-pin-pina svg{animation:mj-pin-sacude 200ms var(--mj-ease) both}
   .mj-pin-pendulo[data-s="b"] .mj-pin-pina svg{animation-name:mj-pin-sacude-b}
   .mj-pin-pendulo[data-rota]{transition:transform 280ms var(--mj-ease)}
-  .mj-pin-pendulo[data-rota] .mj-pin-pina{animation:mj-pin-rompe 200ms var(--mj-ease) both}
-  .mj-pin-confeti i{animation:mj-pin-confeti .9s var(--mj-ease) both}
-  .mj-pin-dulce{animation:mj-pin-cae 280ms var(--mj-ease) both;animation-delay:calc(var(--k,0) * 40ms)}
+  .mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="i"]{animation:mj-pin-mitad-i .7s var(--mj-ease) both}
+  .mj-pin-pendulo[data-rota] .mj-pin-mitad[data-m="d"]{animation:mj-pin-mitad-d .7s var(--mj-ease) both}
+  .mj-pin-pop{animation:mj-pin-pop 300ms var(--mj-ease) both}
+  .mj-pin-confeti i{animation:mj-pin-confeti 1.2s var(--mj-ease) both;animation-delay:var(--d,0ms)}
+  .mj-pin-dulce{animation:mj-pin-cae .8s var(--mj-ease) backwards;animation-delay:calc(140ms + var(--k,0) * 70ms)}
+  .mj-pin-dulce::before{animation:mj-pin-tarjeta .8s linear backwards;animation-delay:calc(140ms + var(--k,0) * 70ms)}
   .mj-pin-dulce{transition:transform 100ms var(--mj-ease)}
   .mj-pin-dulce:active{transform:scale(.95)}
   .mj-pin-pedido b{animation:mj-pin-pide 180ms var(--mj-ease) both}
   .mj-pin-dice[data-tono="bien"]{animation:mj-pin-dice 160ms var(--mj-ease) both}
-  .mj-pin[data-quieta] .mj-pin-confeti i,.mj-pin[data-quieta] .mj-pin-dulce{animation-play-state:paused}
+  .mj-pin[data-quieta] .mj-pin-confeti i,.mj-pin[data-quieta] .mj-pin-dulce,.mj-pin[data-quieta] .mj-pin-dulce::before,.mj-pin[data-quieta] .mj-pin-mitad,.mj-pin[data-quieta] .mj-pin-pop{animation-play-state:paused}
 }
 @keyframes mj-pin-palo{from{transform:rotate(-25deg)}33%{transform:rotate(80deg)}45%{transform:rotate(86deg)}to{transform:rotate(-25deg)}}
 @keyframes mj-pin-sacude{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(0) scale(1)}}
 @keyframes mj-pin-sacude-b{from{transform:rotate(7deg) scale(.96)}to{transform:rotate(0) scale(1)}}
-@keyframes mj-pin-rompe{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.9)}}
-@keyframes mj-pin-confeti{from{opacity:1;transform:translate3d(0,0,0) rotate(0)}to{opacity:0;transform:translate3d(var(--x),34cqh,0) rotate(var(--r))}}
-@keyframes mj-pin-cae{from{opacity:0;transform:translateY(-18cqh)}}
+@keyframes mj-pin-mitad-i{from{opacity:1;transform:translate3d(0,0,0) rotate(0)}to{opacity:0;transform:translate3d(-11cqh,24cqh,0) rotate(-70deg)}}
+@keyframes mj-pin-mitad-d{from{opacity:1;transform:translate3d(0,0,0) rotate(0)}to{opacity:0;transform:translate3d(11cqh,24cqh,0) rotate(70deg)}}
+@keyframes mj-pin-pop{from{opacity:.9;transform:scale(.3)}to{opacity:0;transform:scale(1.7)}}
+@keyframes mj-pin-confeti{0%{opacity:1;transform:translate3d(0,0,0) rotate(0);animation-timing-function:var(--mj-ease)}30%{opacity:1;transform:translate3d(var(--x1),var(--y1),0) rotate(calc(var(--r) * .3));animation-timing-function:cubic-bezier(.45,.05,.85,.6)}100%{opacity:0;transform:translate3d(var(--x),var(--y),0) rotate(var(--r))}}
+@keyframes mj-pin-cae{0%{opacity:0;transform:translate3d(var(--dx,0),var(--dy,-18cqh),0) rotate(-200deg) scale(.45);animation-timing-function:var(--mj-ease)}15%{opacity:1}60%{opacity:1;transform:translate3d(0,0,0) rotate(12deg) scale(1.06);animation-timing-function:var(--mj-ease)}78%{transform:translate3d(0,-9px,0) rotate(-4deg) scale(1);animation-timing-function:var(--mj-ease)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}}
+@keyframes mj-pin-tarjeta{0%,55%{opacity:0}100%{opacity:1}}
 @keyframes mj-pin-pide{from{opacity:0;transform:translateY(4px)}}
 @keyframes mj-pin-dice{from{opacity:0;transform:translateY(-4px)}}

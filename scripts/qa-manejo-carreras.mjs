@@ -47,7 +47,7 @@ for (const ancho of [390, 1280]) {
   ok(await pg.locator('[data-modo="carreras"]').isVisible(), 'la tarjeta ofrece «Carreras»');
   await pg.click('[data-modo="carreras"]');
   const nPistas = await pg.locator('[data-pistaid]').count();
-  ok(nPistas === 6, `muestra las 6 pistas, con la regata (${nPistas})`);
+  ok(nPistas === 8, `muestra las 8 pistas, con la regata y las 2 de fiesta (${nPistas})`);
   ok(/pista cerrada|closed track/i.test(await pg.textContent('[data-panel="carreras"]')), 'dice que las carreras son solo en pista cerrada');
   ok(await pg.locator('[data-accion="empezar"]').isHidden(), 'sin pista elegida no se puede «Empezar»');
   await pg.click('[data-nivel="tranquilo"]');

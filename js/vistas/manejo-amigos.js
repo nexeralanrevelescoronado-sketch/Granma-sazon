@@ -24,7 +24,7 @@ export function lugarDeArgs(partes) {
   if (a === 'ciudad' && b === undefined) return 'ciudad';
   if (a === 'mar') return 'mar';
   if (esMundoExtra(a) && b === undefined) return a;
-  if (a === 'pista' && PISTAS.some((p) => p.id === b)) return `pista:${b}`;
+  if (a === 'pista' && PISTAS.some((p) => p.id === b && !p.objetos)) return `pista:${b}`;
   if (a === 'viaje' && RE_ID.test(b) && RE_ID.test(c) && b !== c) return `viaje:${b}:${c}`;
   return null;
 }
@@ -124,7 +124,7 @@ export async function entrarPublica({ lugar, apodo, veh, espera = 9000, azar = M
 }
 
 // ---------------------------------------------------------------- carreras en vivo
-export const pistaVivo = (id) => (PISTAS.some((p) => p.id === id) ? id : null);
+export const pistaVivo = (id) => (PISTAS.some((p) => p.id === id && !p.objetos) ? id : null); // las carreras de fiesta son solo contra la computadora
 /** Ruta de la vista: correr (anotada) o solo ver una carrera en vivo. */
 export const rutaVivo = (id, rol) => `#/manejar/vivo/${encodeURIComponent(id)}/${rol === 'corre' ? 'corre' : 've'}`;
 const urlCarrera = (id) => `${location.protocol === 'http:' ? 'ws:' : 'wss:'}//${location.host}/api/manejo/carrera/${encodeURIComponent(id)}`;

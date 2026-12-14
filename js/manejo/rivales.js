@@ -99,6 +99,7 @@ export function crearRivales(pista, opc) {
   const mitadAncho = Math.max(2, num(pi.ancho, 12) / 2);
   const limLado = Math.max(1, mitadAncho - MARGEN_BORDE);
   const pistaCajas = Array.isArray(pi.cajas) ? pi.cajas.filter((c) => c && fin(c.x0) && fin(c.z0) && fin(c.x1) && fin(c.z1) && c.x1 > c.x0 && c.z1 > c.z0) : [];
+  const pistaRampas = Array.isArray(pi.rampas) ? pi.rampas.filter((c) => c && fin(c.x0) && fin(c.z0) && fin(c.x1) && fin(c.z1) && c.x1 > c.x0 && c.z1 > c.z0) : []; // rampas de las carreras de fiesta
   const parrilla = Array.isArray(pi.parrilla) ? pi.parrilla.filter(poseOk) : [];
   const limites = pi.limites && fin(pi.limites.x0) && fin(pi.limites.x1) && fin(pi.limites.z0) && fin(pi.limites.z1) ? pi.limites : null;
   const superficie = typeof pi.superficie === 'function' ? pi.superficie : null;
@@ -146,7 +147,7 @@ export function crearRivales(pista, opc) {
     });
     autos.push({
       x: 0, y: 0, z: 0, rumbo: 0, v: 0, tipo, color, rodar: 0, inclinacion: 0, cabeceo: 0, giroRueda: 0, derrapando: false, nivel,
-      s: 0, vuelta: 0, progreso: 0, termino: false, tiempoFinal: 0,
+      s: 0, vuelta: 0, progreso: 0, termino: false, tiempoFinal: 0, mareoGiro: 0, escudo: 0, turbo: 0, nitroActivo: false,
     });
   }
 
@@ -167,6 +168,7 @@ export function crearRivales(pista, opc) {
     const e = r.est;
     a.x = e.x; a.y = e.y; a.z = e.z; a.rumbo = e.rumbo; a.v = e.v; a.rodar = e.rodar;
     a.inclinacion = e.inclinacion; a.cabeceo = e.cabeceo; a.giroRueda = e.giroRueda; a.derrapando = e.derrapando;
+    a.mareoGiro = e.mareoGiro; a.escudo = e.escudo; a.turbo = e.turbo; a.nitroActivo = e.nitroActivo; // carreras de fiesta (§9)
     a.s = r.s; a.vuelta = Math.max(0, r.vuelta); a.progreso = r.progreso; a.termino = r.termino; a.tiempoFinal = r.tiempoFinal;
   }
 
@@ -325,7 +327,7 @@ export function crearRivales(pista, opc) {
       const M = VEHICULOS[jug.tipo] || VEHICULOS.deportivo;
       cuadrosDe(jug.x, jug.z, jug.rumbo, M.largo, M.ancho, cajas);
     }
-    return { cajas, limites, topes: vacio, superficie };
+    return { cajas, limites, topes: vacio, superficie, rampas: pistaRampas };
   }
 
   function paso(dt, jugador, corriendo) {
@@ -364,6 +366,9 @@ export function crearRivales(pista, opc) {
     return out;
   }
 
+  /** Los estados de la física de cada rival (para los objetos de las carreras de fiesta, que los marean o les dan turbo). Cambian con `reiniciar`. */
+  function estados() { return rivales.map((r) => r.est); }
+
   reiniciar();
-  return { autos, paso, cajas, reiniciar };
+  return { autos, paso, cajas, reiniciar, estados };
 }

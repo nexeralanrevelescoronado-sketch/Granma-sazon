@@ -26,7 +26,7 @@ export function cupoDe(lugar) {
   let m = /^viaje:([a-z0-9-]{1,40}):([a-z0-9-]{1,40})$/.exec(lugar);
   if (m) return m[1] !== m[2] ? CUPO_PASEO : null;
   m = /^pista:([a-z0-9-]{1,40})$/.exec(lugar);
-  const pista = m && PISTAS.find((p) => p.id === m[1]);
+  const pista = m && PISTAS.find((p) => p.id === m[1] && !p.objetos); // las carreras de fiesta (piñatitas de premio) son solo contra la computadora
   return pista ? (pista.clase === 'arrancon' ? 2 : 4) : null;
 }
 
@@ -41,7 +41,7 @@ export function lugarPublico(partes) {
 }
 
 /** Pista de una carrera abierta a partir de su id, o null. */
-export const pistaAbierta = (id) => (typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id) ? PISTAS.find((p) => p.id === id) || null : null);
+export const pistaAbierta = (id) => (typeof id === 'string' && /^[a-z0-9-]{1,40}$/.test(id) ? PISTAS.find((p) => p.id === id && !p.objetos) || null : null);
 
 async function leer(req) { try { const t = await req.text(); if (t.length > 1024) return null; return JSON.parse(t); } catch { return null; } }
 const sala = (env, codigo) => env.SALAS.get(env.SALAS.idFromName(codigo));
@@ -97,7 +97,7 @@ export async function atender(request, env) {
     // se recuerda 5 s en este isolate: muchas personas viendo el tablero no despiertan las salas a cada rato
     const ahora = Date.now();
     if (tablero.pistas && ahora - tablero.t < TABLERO_MS) return json({ ok: true, pistas: tablero.pistas });
-    const pistas = await Promise.all(PISTAS.map(async (p) => {
+    const pistas = await Promise.all(PISTAS.filter((p) => !p.objetos).map(async (p) => {
       const base = { id: p.id, parrilla: cupoDe(`pista:${p.id}`), corren: 0, ven: 0, corriendo: false };
       try {
         const r = await sala(env, `pub:pista:${p.id}`).fetch('https://sala/cupo');

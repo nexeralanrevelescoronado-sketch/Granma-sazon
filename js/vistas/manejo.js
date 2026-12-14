@@ -35,6 +35,7 @@ import { PISTAS, crearPista } from '../manejo/pista.js';
 import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js';
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
+import { crearObjetos, DATOS_OBJETO } from '../manejo/objetos.js';
 import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 import { montarAventon } from './manejo-aventon.js';
 import { montarVoz } from './manejo-voz.js';
@@ -221,6 +222,8 @@ export async function montar(main, { args = [] } = {}) {
     if (enAgua) pref.vehiculoMar = veh; else pref.vehiculo = veh;
     pref.nivel = niv;
     mundo = { datos, arbitro: carrera.arbitro, trafico: rivales };
+    // carreras de fiesta (solo contra la computadora): piñatitas de premio y objetos para la persona y los rivales
+    if (carrera.info && carrera.info.objetos) mundo.objetos = crearObjetos(datos, { semilla: 13, cantidad: rivales.autos.length });
   } else if (modoRuta === 'ciudad' && lugar(a1)) {
     paseo = lugar(a1);
     const datos = crearCiudad({ semilla: semillaCiudad(paseo.id) });
@@ -299,6 +302,7 @@ export async function montar(main, { args = [] } = {}) {
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
     <div class="mj-pedales" data-pedales>
       ${carrera ? `<button type="button" class="mj-pedal mj-nitro" data-pedal="nitro" data-listo="1" aria-label="${u('Nitro: mantenlo apretado para ir más rápido', 'Nitro: hold it to go faster')}"><span aria-hidden="true">🔥</span>Nitro<span class="mj-nitro-tanque" aria-hidden="true"><i data-nitro-barra></i></span></button>` : ''}
+      ${mundo.objetos ? `<button type="button" class="mj-pedal mj-objeto" data-pedal="objeto" data-hay="0" aria-label="${u('Premio: pasa debajo de una piñatita 🪅 y tócalo para usarlo', 'Prize: drive under a 🪅 piñata and tap it to use it')}"><span data-objeto-emoji aria-hidden="true">🪅</span></button>` : ''}
       <div class="mj-marcha" role="group" aria-label="${u('Marcha: estacionar o manejar', 'Gear: park or drive')}" ${agua || carrera ? 'hidden' : ''}>
         <button type="button" class="mj-pedal mj-marcha-p" data-marcha="P" aria-pressed="false" aria-label="${u('P: estacionar', 'P: park')}">P</button>
         <button type="button" class="mj-pedal mj-marcha-d" data-marcha="D" aria-pressed="true" aria-label="${u('D: manejar', 'D: drive')}">D</button>
@@ -308,7 +312,7 @@ export async function montar(main, { args = [] } = {}) {
       <button type="button" class="mj-pedal mj-freno" data-pedal="freno" aria-label="${agua ? u('Reversa', 'Reverse') : u('Frenar o reversa', 'Brake or reverse')}">${agua ? u('Reversa', 'Reverse') : u('Freno', 'Brake')}</button>
       <button type="button" class="mj-pedal mj-acel" data-pedal="acel" aria-label="${u('Acelerar', 'Accelerate')}">${u('Acelerar', 'Gas')}</button>
     </div>
-    <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara · H: claxon', 'Arrows or WASD · Space: handbrake · C: camera · H: horn')}<span data-tecla-truco hidden>${u(' · T: truco', ' · T: trick')}</span>${carrera ? u(' · N o Shift: nitro', ' · N or Shift: nitro') : ''}</p>
+    <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara · H: claxon', 'Arrows or WASD · Space: handbrake · C: camera · H: horn')}<span data-tecla-truco hidden>${u(' · T: truco', ' · T: trick')}</span>${carrera ? u(' · N o Shift: nitro', ' · N or Shift: nitro') : ''}${mundo.objetos ? u(' · E: usar objeto', ' · E: use item') : ''}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
       <h2 id="mj-ini-t">${envivo ? u('Carrera en vivo', 'Live race') : sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
       ${!paseo && !sala && !envivo ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
@@ -327,7 +331,7 @@ export async function montar(main, { args = [] } = {}) {
             <option value="mar"${mar ? ' selected' : ''}>🌊 ${u('El mar', 'The sea')}</option>
             ${MUNDOS.filter((m) => esMundoExtra(m.id)).map((m) => `<option value="${m.id}"${lugarMundo === m.id ? ' selected' : ''}>${m.icono} ${esc(u(m.nombre.es, m.nombre.en))}</option>`).join('')}
             ${viaje ? `<option value="viaje:${esc(viaje.o.id)}:${esc(viaje.d.id)}">${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}</option>` : ''}
-            ${PISTAS.map((p) => `<option value="pista:${esc(p.id)}">🏁 ${esc(u(p.nombre.es, p.nombre.en))} (${p.clase === 'arrancon' ? u('2 personas', '2 people') : u('hasta 4', 'up to 4')})</option>`).join('')}
+            ${PISTAS.filter((p) => !p.objetos).map((p) => `<option value="pista:${esc(p.id)}">🏁 ${esc(u(p.nombre.es, p.nombre.en))} (${p.clase === 'arrancon' ? u('2 personas', '2 people') : u('hasta 4', 'up to 4')})</option>`).join('')}
           </select></label>
           <button type="button" class="mj-btn mj-primario" data-accion="sala-crear">${u('Crear sala', 'Create room')}</button>
           <p class="mj-nota mj-o">${u('o entra a la de alguien más', 'or join someone else’s')}</p>
@@ -350,7 +354,7 @@ export async function montar(main, { args = [] } = {}) {
         <section class="mj-envivo" aria-labelledby="mj-envivo-t">
           <h3 id="mj-envivo-t"><span aria-hidden="true">🔴</span> ${u('Carreras en vivo', 'Live races')}</h3>
           <p class="mj-nota">${u('Corre o mira con otras personas. Te ven con un apodo al azar y, mientras corres, por dónde va tu vehículo.', 'Race or watch with other people. They see you with a random nickname and, while you race, where your vehicle is.')}</p>
-          <ul class="mj-envivo-lista" data-envivo-lista>${PISTAS.map((p) => filaTablero(p, null)).join('')}</ul>
+          <ul class="mj-envivo-lista" data-envivo-lista>${PISTAS.filter((p) => !p.objetos).map((p) => filaTablero(p, null)).join('')}</ul>
           <p class="mj-nota" data-envivo-nota hidden>${u('No pudimos ver quién está corriendo ahorita. Puedes entrar igual.', 'We couldn’t see who is racing right now. You can still join.')}</p>
         </section>
         <h3 class="mj-sub">${u('A solas, contra los rivales de la app', 'Alone, against the app’s rivals')}</h3>
@@ -511,6 +515,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!pistaFuera && (controles.usaVolante() || inclinar.usado())) { pistaFuera = true; pista.dataset.fuera = '1'; }
     if (carrera && info.carrera) pintarCarrera(info.carrera, info.avance);
     if (carrera) pintarNitroEspejo(info);
+    if (btnObjeto) pintarObjeto(info);
     if (info.ultimoTruco && info.ultimoTruco.n !== ultTruco) festejarTruco(info.ultimoTruco);
     const clCarrera = (sala && sala.cliente) || (envivo && envivo.cliente);
     if (clCarrera && carrera && info.avance) clCarrera.fijarCarrera({ progreso: enEspera ? 0 : info.avance.s, termino: llego });
@@ -566,6 +571,18 @@ export async function montar(main, { args = [] } = {}) {
       elEspejo.hidden = !ver;
       escena.retrovisor(ver ? elEspejo : null);
     }
+  }
+  // ---------------------------------------------------------------- carreras de fiesta: el botón 🪅 muestra lo que trae la persona
+  const btnObjeto = $('[data-pedal="objeto"]'), elObjeto = $('[data-objeto-emoji]');
+  let ultObjeto;
+  function pintarObjeto(info) {
+    const k = info.objeto || null;
+    if (k === ultObjeto) return;
+    ultObjeto = k;
+    const d = k && DATOS_OBJETO[k];
+    elObjeto.textContent = d ? d.emoji : '🪅';
+    btnObjeto.dataset.hay = d ? '1' : '0';
+    btnObjeto.setAttribute('aria-label', d ? u(`Usar ${d.nombre.es}`, `Use ${d.nombre.en}`) : u('Premio: pasa debajo de una piñatita 🪅 y tócalo para usarlo', 'Prize: drive under a 🪅 piñata and tap it to use it'));
   }
   function ponerRetrovisor(si) {
     pref.retrovisor = !!si; guardar();
@@ -646,8 +663,9 @@ export async function montar(main, { args = [] } = {}) {
     const e = [...eventos].reverse().find((x) => x && x.texto && x.tipo !== 'letrero' && x.tipo !== 'llegada' && x.tipo !== 'final');
     if (!e) return;
     const extra = e.tipo === 'reto' && mar ? terminarReto(e) : null;
-    elAviso.textContent = `${e.tipo === 'reto' ? '🏁 ' : e.puntos > 0 ? '👍 ' : e.puntos < 0 ? '🙈 ' : ''}${u(e.texto.es, e.texto.en)}${e.puntos ? ` (${e.puntos > 0 ? '+' : ''}${e.puntos})` : ''}${extra ? ` ${extra}` : ''}`;
-    elAviso.dataset.tipo = e.puntos < 0 ? 'mal' : 'bien';
+    const emo = e.tipo === 'objeto' && DATOS_OBJETO[e.objeto] ? `${DATOS_OBJETO[e.objeto].emoji} ` : '';
+    elAviso.textContent = `${emo}${e.tipo === 'reto' ? '🏁 ' : e.puntos > 0 ? '👍 ' : e.puntos < 0 ? '🙈 ' : ''}${u(e.texto.es, e.texto.en)}${e.puntos ? ` (${e.puntos > 0 ? '+' : ''}${e.puntos})` : ''}${extra ? ` ${extra}` : ''}`;
+    elAviso.dataset.tipo = e.puntos < 0 || (e.tipo === 'objeto' && e.que === 'te-pego') ? 'mal' : 'bien';
     elAviso.hidden = false;
     clearTimeout(tAviso);
     tAviso = setTimeout(() => { elAviso.hidden = true; }, e.tipo === 'reto' ? 5000 : 2600);
@@ -880,7 +898,9 @@ export async function montar(main, { args = [] } = {}) {
     const rec = pref.records && typeof pref.records === 'object' ? pref.records : {};
     $('[data-pistas]').innerHTML = PISTAS.map((p) => {
       const veh = vehPara(p), r = rec[`${p.id}:${veh}`], actual = carrera && carrera.id === p.id;
-      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : p.agua ? u('Regata', 'Regatta') : u('Circuito', 'Circuit')}</span></button>`;
+      const clase = p.clase === 'arrancon' ? u('Arrancón', 'Drag race') : p.agua ? u('Regata', 'Regatta') : u('Circuito', 'Circuit');
+      const sub = Number.isFinite(r) ? `${u('Récord', 'Record')} ${fmtTiempo(r, p.clase === 'arrancon')}` : p.objetos ? u('🪅 Con piñatitas de premio', '🪅 With prize piñatas') : clase;
+      return `<button type="button" class="mj-opcion mj-destino" role="radio" data-pistaid="${esc(p.id)}" aria-checked="${!!actual}"><b>${esc(u(p.nombre.es, p.nombre.en))}</b><span>${sub}</span></button>`;
     }).join('');
   }
   function ponerNivel(k) {

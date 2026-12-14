@@ -37,6 +37,10 @@ export const PISTAS = [
     descripcion: { es: 'Las calles del Centro cerradas para la fiesta: esquinas redondas y casas de colores.', en: 'Downtown streets closed for the party: round corners and colorful houses.' } },
   { id: 'regata', nombre: { es: 'Regata de la Bahía', en: 'Bay Regatta' }, clase: 'circuito', agua: true,
     descripcion: { es: 'En lancha o moto acuática por mar abierto: sigue las boyas, dos vueltas contra tres rivales.', en: 'By motorboat or water bike on open sea: follow the buoys, two laps against three rivals.' } },
+  { id: 'rio-cascada', nombre: { es: 'Río de la Cascada', en: 'Waterfall River' }, clase: 'circuito', agua: true, objetos: true,
+    descripcion: { es: 'Tres vueltas por un río con cueva, cascada, rampas y piñatitas de premio. ¡A pasar por debajo del agua!', en: 'Three laps down a river with a cave, a waterfall, ramps and prize piñatas. Drive right under the falls!' } },
+  { id: 'feria', nombre: { es: 'Circuito de la Feria', en: 'Fair Circuit' }, clase: 'circuito', objetos: true,
+    descripcion: { es: 'Tres vueltas por la feria con túnel, cascada, rampas y piñatitas de premio. ¡Hay rueda de la fortuna y papel picado!', en: 'Three laps through the fair with a tunnel, a waterfall, ramps and prize piñatas. Look for the big wheel and the paper flags!' } },
 ];
 
 const PI = Math.PI, TAU = PI * 2;
@@ -70,6 +74,18 @@ const DEFS = {
     id: 'regata', clase: 'circuito', agua: true, vueltas: 2, rivales: 3, ancho: 24, acot: 24,
     verts: [[-250, 260], [-250, 600], [60, 560], [290, 600], [290, 280], [30, 320]],
     radios: [60, 60, 90, 60, 60, 90],
+  },
+  // río de la cascada: al este de la bahía (x 450…630), en agua honda, lejos de la regata (que va al norte-oeste) y de las islas
+  'rio-cascada': {
+    id: 'rio-cascada', clase: 'circuito', agua: true, objetos: true, vueltas: 3, rivales: 3, ancho: 24, acot: 24,
+    verts: [[450, -60], [450, 630], [570, 630], [630, 550], [630, 0], [570, -60]],
+    radios: [60, 70, 90, 90, 90, 70],
+  },
+  // feria: pasos al norte, un escalón al este y vuelta por el sur; todas las rectas corren al norte-sur o al este-oeste
+  feria: {
+    id: 'feria', clase: 'circuito', objetos: true, vueltas: 3, rivales: 3, ancho: 12, acot: 9,
+    verts: [[0, 0], [0, 520], [300, 520], [300, 330], [560, 330], [560, 0]],
+    radios: [70, 70, 60, 60, 60, 70],
   },
 };
 
@@ -514,6 +530,131 @@ const dibujaCuadros = (c1, c2) => (pl, w, h) => {
   }
 };
 
+// ------------------------------------------------------------------------------------------------ carreras de fiesta (SPEC-manejo-carreras §9.1)
+const RAMPA_LARGO = 8, RAMPA_ALTO = 1.2;
+const ROCA = { clara: H('#a29b8e'), media: H('#8a847a'), oscura: H('#5f5a52'), hondo: H('#3d3a36') };
+const AGUA_CAIDA = [H('#cfeef7'), H('#ffffff'), H('#aadbe8'), H('#e6f7fb')];
+/** Dónde va cada cosa, en metros desde la meta (s): las rampas, las 3 filas de cajas sorpresa y las piezas de la pista. Todo sobre rectas. */
+const PLAN = {
+  'rio-cascada': { rampas: [210, 1050], filas: [290, 790, 1170], cueva: { s: 840, largo: 80 }, cascada: { s: 360, largo: 14 } },
+  feria: { rampas: [430, 1410], filas: [200, 1170, 1650], cueva: { s: 868, largo: 80 }, cortina: 1520, cascada: 1690 },
+};
+const LADOS_SORPRESA = { tierra: [-4.5, -1.5, 1.5, 4.5], agua: [-7.5, -2.5, 2.5, 7.5] };
+const lim12 = (v) => (Math.abs(v) < 1e-12 ? 0 : v);
+
+/** Marco local sobre la pista en s: `ua` hacia adelante y `ub` a la derecha (exactos si la recta corre a los ejes). */
+function marcoEn(geo, s) {
+  const p = geo.puntoEn(s), q = Math.round(p.rumbo / (PI / 2)), r = Math.abs(p.rumbo - (q * PI) / 2) < 1e-6 ? (q * PI) / 2 : p.rumbo;
+  return crearMarco(p.x, p.z, [lim12(-Math.sin(r)), lim12(-Math.cos(r))], [lim12(Math.cos(r)), lim12(-Math.sin(r))]);
+}
+/** Rampas y cajas sorpresa como datos (la escena las dibuja y la física las usa). */
+function datosFiesta(geo, plan, semi, agua) {
+  const rampas = plan.rampas.map((s) => {
+    const F = marcoEn(geo, s), q = [F.P(0, 0, -semi), F.P(RAMPA_LARGO, 0, -semi), F.P(RAMPA_LARGO, 0, semi), F.P(0, 0, semi)];
+    return { x0: Math.min(...q.map((a) => a[0])), z0: Math.min(...q.map((a) => a[2])), x1: Math.max(...q.map((a) => a[0])), z1: Math.max(...q.map((a) => a[2])), s };
+  });
+  const cajasSorpresa = plan.filas.flatMap((s) => LADOS_SORPRESA[agua ? 'agua' : 'tierra'].map((lado) => ({ s, lado })));
+  return { rampas, cajasSorpresa };
+}
+/** Cuña de colores que sube de 0 a 1,2 m (rojo y blanco en tierra; amarilla y blanca con flotadores en el agua). */
+function rampaMalla(B, F, semi, agua) {
+  const y0 = agua ? 0.02 : 0.04, P = F.P, n = Math.max(2, Math.round((2 * semi) / (agua ? 3 : 2))), w = (2 * semi) / n;
+  const c1 = agua ? C.amarillo : C.rojo;
+  for (let k = 0; k < n; k++) {
+    const b0 = -semi + k * w, b1 = b0 + w, c = k % 2 ? C.blanco : c1;
+    B.poli([P(0, y0, b0), P(RAMPA_LARGO, RAMPA_ALTO, b0), P(RAMPA_LARGO, RAMPA_ALTO, b1), P(0, y0, b1)], [0, 1, 0], c);
+    B.poli([P(RAMPA_LARGO, y0, b0), P(RAMPA_LARGO, y0, b1), P(RAMPA_LARGO, RAMPA_ALTO, b1), P(RAMPA_LARGO, RAMPA_ALTO, b0)], [F.ua[0], 0, F.ua[1]], oscurecer(c, 0.12));
+  }
+  for (const sg of [-1, 1]) B.poli([P(0, y0, sg * semi), P(RAMPA_LARGO, y0, sg * semi), P(RAMPA_LARGO, RAMPA_ALTO, sg * semi)], [F.ub[0] * sg, 0, F.ub[1] * sg], C.blanco);
+  if (agua) { // el flotador: una caja blanca debajo y un bote amarillo en cada esquina
+    cajaO(B, F, -0.2, -0.7, -semi - 0.3, RAMPA_LARGO + 0.2, 0.0, semi + 0.3, C.blanco, C.naranja);
+    for (const a of [0.2, RAMPA_LARGO - 0.2]) for (const sg of [-1, 1]) cajaO(B, F, a - 0.3, -0.3, sg * (semi + 0.3) - 0.3, a + 0.3, 0.5, sg * (semi + 0.3) + 0.3, C.amarillo);
+  }
+}
+/**
+ * Macizo de roca con un arco abierto de lado a lado (cueva sobre el río o túnel dentro de un cerro). `F` mira a lo largo (ua) y a la derecha (ub);
+ * `o`: abre (medio ancho de la abertura), hs (altura de donde arranca el arco), hp (altura de la cumbre del arco), ext (medio ancho de afuera),
+ * alto (altura del macizo) y y0 (abajo). Devuelve las dos paredes como cajas alineadas a los ejes (fuera de la abertura).
+ */
+function macizoConArco(B, F, L, o, rng) {
+  const { abre, hs, hp, ext, alto, y0 } = o, P = F.P, { ua, ub } = F, K = 12;
+  const roca = () => variar(ROCA.media, rng, 0.05);
+  const arco = [];
+  for (let k = 0; k <= K; k++) { const t = (PI * k) / K; arco.push([-abre * Math.cos(t), hs + (hp - hs) * Math.sin(t)]); }
+  for (const [a, sg] of [[0, -1], [L, 1]]) { // las dos caras de la entrada y de la salida
+    const hint = [ua[0] * sg, 0, ua[1] * sg], cara = (b0, y0_, b1, y1) => B.poli([P(a, y0_, b0), P(a, y0_, b1), P(a, y1, b1), P(a, y1, b0)], hint, roca());
+    cara(-ext, y0, -abre, alto); cara(abre, y0, ext, alto);
+    for (let i = 0; i < K; i++) B.poli([P(a, arco[i][1], arco[i][0]), P(a, arco[i + 1][1], arco[i + 1][0]), P(a, alto, arco[i + 1][0]), P(a, alto, arco[i][0])], hint, roca());
+  }
+  B.poli([P(0, alto, -ext), P(L, alto, -ext), P(L, alto, ext), P(0, alto, ext)], [0, 1, 0], ROCA.clara);
+  for (const sg of [-1, 1]) {
+    B.poli([P(0, y0, sg * ext), P(L, y0, sg * ext), P(L, alto, sg * ext), P(0, alto, sg * ext)], [ub[0] * sg, 0, ub[1] * sg], roca());
+    B.poli([P(0, y0, sg * abre), P(L, y0, sg * abre), P(L, hs, sg * abre), P(0, hs, sg * abre)], [-ub[0] * sg, 0, -ub[1] * sg], ROCA.oscura); // pared de adentro
+  }
+  const bandas = Math.max(1, Math.round(L / 10));
+  for (let q = 0; q < bandas; q++) for (let i = 0; i < K; i++) { // el techo de adentro, en bandas un poco distintas
+    const a0 = (L * q) / bandas, a1 = (L * (q + 1)) / bandas, bm = (arco[i][0] + arco[i + 1][0]) / 2, ym = (arco[i][1] + arco[i + 1][1]) / 2;
+    B.poli([P(a0, arco[i][1], arco[i][0]), P(a1, arco[i][1], arco[i][0]), P(a1, arco[i + 1][1], arco[i + 1][0]), P(a0, arco[i + 1][1], arco[i + 1][0])],
+      [-ub[0] * bm, hp * 0.4 - ym, -ub[1] * bm], variar(ROCA.hondo, rng, 0.12));
+  }
+  return [aabbDe(F, 0, -ext, L, -abre), aabbDe(F, 0, abre, L, ext)];
+}
+/** Lomas de roca sobre un macizo (dentro de su planta, para que no queden colgando): una cada ~L/2 a lo largo. */
+function lomasSobre(B, F, L, ext, alto, rng, sem) {
+  const n = Math.max(1, Math.round(L / 40)), rad = ext * 0.6;
+  for (let k = 0; k < n; k++) {
+    const m = proto(montana(rad, alto * 0.7, variar(H('#7a8a74'), rng, 0.06), { semilla: 3 + k + (sem % 997), lados: 12, anillos: 4 })), c = F.P((L * (k + 0.5)) / n, alto - 0.6, 0);
+    B.inst(m, c[0], c[1], c[2], rng() * TAU, 1, 1, 1);
+  }
+}
+/** Cortina de agua clara: tiras verticales con huecos (solo dibujo; se cruza sin chocar). */
+function cortinaAgua(B, F, a, b0, b1, yArriba, yAbajo, rng) {
+  const P = F.P;
+  for (let b = b0; b < b1 - 0.3; b += 1.2) {
+    const w = 0.7 + 0.25 * rng(), aa = a + (rng() - 0.5) * 0.25, y1 = (typeof yArriba === 'function' ? yArriba(b + w / 2) : yArriba) - rng() * 0.3, y0 = yAbajo + rng() * 0.25;
+    B.doble([P(aa, y1, b), P(aa, y1, b + w), P(aa, y0, b + w * 0.85), P(aa, y0, b + 0.05)], [F.ua[0], 0, F.ua[1]], AGUA_CAIDA[Math.floor(rng() * AGUA_CAIDA.length)]);
+  }
+}
+/** Gotas de espuma blanca al pie de una cortina (parches planos poco altos). */
+function espuma(B, F, a, b0, b1, y, rng) {
+  for (let b = b0; b < b1 - 0.5; b += 1.6 + rng()) cajaO(B, F, a - 0.5 - rng() * 0.8, y, b, a + 0.5 + rng() * 0.8, y + 0.14, b + 0.9 + rng() * 0.8, C.blanco);
+}
+/** Rueda de la fortuna quieta en el plano x-y (eje a lo largo de z). Devuelve la caja de sus patas. */
+function ruedaFortuna(B, x, z, rng) {
+  const R = 11, hy = 13.5, N = 24, ancho = 0.45, zs = [z - 0.9, z + 0.9];
+  for (const zz of zs) {
+    for (let i = 0; i < N; i++) {
+      const a0 = (TAU * i) / N, a1 = (TAU * (i + 1)) / N, cA = Math.cos(a0), sA = Math.sin(a0), cB = Math.cos(a1), sB = Math.sin(a1);
+      B.doble([[x + (R - ancho) * cA, hy + (R - ancho) * sA, zz], [x + (R + ancho) * cA, hy + (R + ancho) * sA, zz], [x + (R + ancho) * cB, hy + (R + ancho) * sB, zz], [x + (R - ancho) * cB, hy + (R - ancho) * sB, zz]], [0, 0, 1], i % 2 ? C.blanco : C.rojo);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (TAU * i) / 12, c = Math.cos(a), sn = Math.sin(a), nx = -sn * 0.12, ny = c * 0.12;
+      B.doble([[x + nx, hy + ny, zz], [x + R * c + nx, hy + R * sn + ny, zz], [x + R * c - nx, hy + R * sn - ny, zz], [x - nx, hy - ny, zz]], [0, 0, 1], C.metal);
+    }
+    for (const sg of [-1, 1]) B.doble([[x + sg * 5.4, 0, zz], [x + sg * 4.8, 0, zz], [x + sg * 0.3, hy, zz], [x - sg * 0.3, hy, zz]], [0, 0, 1], C.metal);
+  }
+  B.caja(x - 0.6, hy - 0.6, z - 1.0, x + 0.6, hy + 0.6, z + 1.0, C.negro);
+  for (let i = 0; i < 12; i++) { // cabinas colgadas
+    const a = (TAU * (i + 0.5)) / 12, cx = x + R * Math.cos(a), cy = hy + R * Math.sin(a), c = PAPEL[i % PAPEL.length];
+    B.caja(cx - 0.8, cy - 1.9, z - 1.1, cx + 0.8, cy - 0.3, z + 1.1, c);
+    B.caja(cx - 0.9, cy - 0.3, z - 1.2, cx + 0.9, cy - 0.15, z + 1.2, C.blanco);
+  }
+  for (const sg of [-1, 1]) B.caja(x + sg * 5.4 - 0.4, 0, z - 1.1, x + sg * 5.4 + 0.4, 0.4, z + 1.1, C.concreto);
+  return { x0: x - 6.2, z0: z - 2.2, x1: x + 6.2, z1: z + 2.2 };
+}
+/** Puesto de feria con mostrador, mercancía de colores y un toldo de rayas. El frente mira hacia −z (`dir` = 1) o +z (−1). */
+function puesto(B, x, z, A, Bd, dir, rng) {
+  const F = crearMarco(x, z, [1, 0], [0, dir]), P = F.P, col = PAPEL[Math.floor(rng() * PAPEL.length)], col2 = PAPEL[Math.floor(rng() * PAPEL.length)];
+  cajaO(B, F, 0, 0, Bd - 0.2, A, 2.6, Bd, oscurecer(col, 0.15));                       // pared del fondo
+  cajaO(B, F, 0, 0, 0.2, A, 1.0, 0.9, H('#a47a4d'), H('#b98d5a'));           // mostrador
+  for (let a = 0.4; a < A - 0.5; a += 0.8) cajaO(B, F, a, 1.0, 0.35, a + 0.4, 1.0 + 0.25 + rng() * 0.3, 0.75, PAPEL[Math.floor(rng() * PAPEL.length)]);
+  for (const a of [0.05, A - 0.05]) cajaO(B, F, a - 0.05, 0, 0, a + 0.05, 2.9, 0.1, C.metal);
+  const n = Math.max(2, Math.round(A / 0.6)), w = A / n;
+  for (let k = 0; k < n; k++) B.doble([P(k * w, 2.9, 0), P((k + 1) * w, 2.9, 0), P((k + 1) * w, 2.5, Bd), P(k * w, 2.5, Bd)], [0, 1, 0], k % 2 ? C.blanco : col2);
+  for (let k = 0; k < n; k++) B.doble([P(k * w, 2.9, 0), P((k + 1) * w, 2.9, 0), P((k + 1) * w, 2.65, -0.01), P(k * w, 2.65, -0.01)], [0, 0, dir], k % 2 ? C.blanco : col2);
+  return aabbDe(F, 0, 0, A, Bd);
+}
+
 // ------------------------------------------------------------------------------------------------ la pista
 /**
  * Crea una pista (ver el contrato en SPEC-manejo-carreras §2). Un id que no existe da `arrancon-402`; una semilla rara no lanza.
@@ -534,6 +675,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
   }
   const { largo, puntoEn, lateral, cerca, limites } = geo;
   const HALF = def.ancho / 2, ACO = arr ? 6.5 : def.acot;
+  const fiesta = def.objetos ? datosFiesta(geo, PLAN[def.id], HALF, false) : { rampas: [], cajasSorpresa: [] };
   const cajas = [];
   const lamparas = []; // [x, y, z, ySuelo] de cada lámpara: de noche se encienden (SPEC-manejo-hora-clima)
   const ocupados = [];
@@ -852,10 +994,90 @@ export function crearPista(id, { semilla = 1 } = {}) {
         }
       }
     } else {
+      if (def.objetos) construirFeria(D, rng);
       arboles(150, () => true);
     }
     return D.malla();
   };
+
+  /** Circuito de la Feria: rampas, túnel de cueva, cascada con estanque, cortina de agua, rueda de la fortuna, puestos y papel picado. */
+  function construirFeria(D, rng) {
+    const plan = PLAN[def.id], marco = (s) => marcoEn(geo, mod(s, largo));
+    const poste = (F, a, b, alto, c) => { cajaO(D, F, a - 0.4, 0, b - 0.4, a + 0.4, alto, b + 0.4, c); cajas.push(aabbDe(F, a - 0.4, b - 0.4, a + 0.4, b + 0.4)); };
+    // rampas: una cuña sobre el asfalto y un letrero de aviso 50 m antes
+    for (const r of fiesta.rampas) {
+      rampaMalla(D, marco(r.s), HALF, false);
+      for (const sg of [-1, 1]) {
+        const p = lateral(r.s - 50, sg * (ACO + 2.2)), f = dirDe(r.s - 50);
+        placa(D, p.x, p.z, -f[0], -f[1], 1.2, 2.2, 1.7, C.amarillo, C.negro, dibujaChevrones(C.negro)); caja2(p.x, p.z, 0.5);
+      }
+    }
+    // túnel de cueva dentro de un cerro (la abertura queda fuera del acotamiento: las paredes son cajas a ≥ 9,8 m del centro)
+    {
+      const { s, largo: L } = plan.cueva, F = marco(s), abre = ACO + 0.8, hs = 4.6, hp = 8.4, alto = 14, pTecho = proto(cilindro(0.55, 0, 2.2, 5, ROCA.oscura));
+      for (const b of macizoConArco(D, F, L, { abre, hs, hp, ext: abre + 14, alto, y0: 0 }, rng)) ocupa(b);
+      lomasSobre(D, F, L, abre + 14, alto, rng, sem);
+      const techo = (b) => hs + (hp - hs) * Math.sqrt(Math.max(0, 1 - (b / abre) ** 2));
+      for (let a = 5; a < L - 2; a += 7.5) for (const b of [-6, 0, 6]) { // estalactitas colgando del techo
+        const bb = b + (rng() - 0.5) * 1.5, h = 1.2 + rng() * 1.3, q = F.P(a + (rng() - 0.5) * 2, techo(bb) - h + 0.2, bb);
+        D.inst(pTecho, q[0], q[1], q[2], rng() * TAU, 1, h / 2.2, 1, [0.9, 0.9, 0.9]);
+      }
+      for (let a = 8; a < L; a += 16) for (const b of [-3.2, 3.2]) { // lámparas del techo (de noche se encienden)
+        const q = F.P(a, 7.1, b); cajaO(D, F, a - 0.25, 7.0, b - 0.25, a + 0.25, 7.3, b + 0.25, H('#fff1c2')); lamparas.push([q[0], 7.0, q[2], 0]);
+      }
+      for (const sg of [-1, 1]) { // aviso en la boca de entrada
+        const q = F.P(-12, 0, sg * (ACO + 2.2)), f = [F.ua[0], F.ua[1]];
+        placa(D, q[0], q[2], -f[0], -f[1], 1.2, 2.2, 1.7, C.amarillo, C.negro, dibujaChevrones(C.negro)); caja2(q[0], q[2], 0.5);
+      }
+    }
+    // cortina de agua que cruza la pista en un tramo (solo dibujo): dos postes, una viga y tiras que cuelgan
+    {
+      const F = marco(plan.cortina), b0 = -(ACO + 0.2), b1 = ACO + 0.2;
+      for (const sg of [-1, 1]) poste(F, 0, sg * (ACO + 1.4), 8.2, C.metal);
+      cajaO(D, F, -0.45, 7.2, -(ACO + 1.8), 0.45, 8.2, ACO + 1.8, C.rojo, aclarar(C.rojo, 0.1));
+      cortinaAgua(D, F, 0, b0, b1, 7.2, 0.15, rng); cortinaAgua(D, F, 0.3, b0 + 0.6, b1, 7.0, 0.15, rng);
+    }
+    // cascada junto a la pista, por dentro del circuito: risco con una caída de agua y un estanque al pie
+    {
+      const F = marco(plan.cascada), o = F.P(0, 0, ACO + 28), Fr = crearMarco(o[0], o[2], F.ua, F.ub);
+      ocupa(aabbDe(Fr, -9, 7, 9, 17));
+      cajaO(D, Fr, -9, 0, 7, 9, 10, 17, variar(ROCA.media, rng, 0.05), ROCA.clara);
+      cajaO(D, Fr, -7, 10, 8, 7, 11.5, 16, ROCA.clara);
+      const cerro = proto(montana(5, 5, variar(H('#7a8a74'), rng, 0.06), { semilla: 11 + (sem % 997), lados: 10, anillos: 3 }));
+      const c = Fr.P(0, 11.2, 12); D.inst(cerro, c[0], c[1], c[2], 0, 1, 1, 1);
+      // la caída va pegada a la cara del risco que mira a la pista (b = 7): marco con `ua` hacia adentro del circuito
+      const q = Fr.P(0, 0, 7), G = crearMarco(q[0], q[2], Fr.ub, [-Fr.ua[0], -Fr.ua[1]]);
+      cortinaAgua(D, G, -0.05, -3.5, 3.5, 10.2, 0.25, rng);
+      const pts = [], rim = [];
+      for (let k = 0; k < 18; k++) { const t = (TAU * k) / 18; pts.push(Fr.P(Math.cos(t) * 8.5, 0.05, 1 + Math.sin(t) * 6.5)); rim.push(Fr.P(Math.cos(t) * 9.4, 0.04, 1 + Math.sin(t) * 7.4)); }
+      D.poli(rim, [0, 1, 0], ROCA.clara); D.poli(pts, [0, 1, 0], H('#4aa8c8'));
+      ocupados.push(aabbDe(Fr, -10, -7, 10, 7));
+      espuma(D, G, -0.4, -3.5, 3.5, 0.06, rng);
+    }
+    // rueda de la fortuna quieta y puestos de colores en el centro del circuito
+    {
+      ocupa(ruedaFortuna(D, 150, -150, rng));
+      const fila = (z0, dir, xs) => {
+        for (const x0 of xs) {
+          const bx = puesto(D, x0, z0, 4 + rng() * 1.5, 2.6, dir, rng);
+          if (rectLibre(bx.x0, bx.z0, bx.x1, bx.z1, 24) && !choca(bx.x0, bx.z0, bx.x1, bx.z1, 1.5)) ocupa(bx);
+        }
+      };
+      fila(-100, 1, [60, 72, 84, 210, 222, 234]); fila(-205, -1, [60, 72, 84, 210, 222, 234]);
+    }
+    // papel picado cruzando la pista cada tanto y banderas a lo largo de las rectas
+    for (const s of [120, 480, 1200, 1470, 1780]) {
+      if (!geo.enRecta(s, 12)) continue;
+      const a = lateral(s, -(ACO + 1.3)), b = lateral(s, ACO + 1.3);
+      papelPicado(D, a.x, a.z, b.x, b.z, 7.2, rng); caja2(a.x, a.z, 0.3); caja2(b.x, b.z, 0.3);
+    }
+    for (let s = 250; s < largo - 60; s += 60) {
+      if (!geo.enRecta(s, 10)) continue;
+      const p = lateral(s, (Math.floor(s / 60) % 2 ? 1 : -1) * (ACO + 2.4));
+      if (choca(p.x - 1, p.z - 1, p.x + 1, p.z + 1, 1)) continue;
+      bandera(D, p.x, p.z, rng); caja2(p.x, p.z, 0.25);
+    }
+  }
 
   /** Casa o edificio de colores con puerta, ventanas y pretil; el frente (−ub) mira a la calle. */
   function edificio(D, F, A, Bd, alto, rng) {
@@ -886,6 +1108,7 @@ export function crearPista(id, { semilla = 1 } = {}) {
     trazo: geo.trazo, puntoEn, proyectar: geo.proyectar, curvaturaEn: geo.curvaturaEn, superficie: geo.superficie,
     limites, salida, parrilla, meta, controles, arbol, cajas: cajasOk, curvas: geo.curvas, lamparas,
     topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [], limite: null,
+    objetos: !!def.objetos, rampas: fiesta.rampas, cajasSorpresa: fiesta.cajasSorpresa,
     mallas,
   };
 }
@@ -902,6 +1125,9 @@ function crearRegata(def, info, sem, semilla) {
   const geo = crearGeoCircuito(segs, def.ancho / 2, def.acot, true);
   const { largo, puntoEn, lateral } = geo;
   const HALF = def.ancho / 2, dentro = geo.giroTotal > 0 ? -1 : 1;
+  const plan = def.objetos ? PLAN[def.id] : null, fiesta = plan ? datosFiesta(geo, plan, HALF, true) : { rampas: [], cajasSorpresa: [] };
+  // tramos del canal donde hay roca a los lados (cueva y cascada): ahí no van boyas
+  const roca = plan ? [[plan.cueva.s - 3, plan.cueva.s + plan.cueva.largo + 3], [plan.cascada.s - 3, plan.cascada.s + plan.cascada.largo + 3]] : [];
   const slot = (s, lado) => { const p = lateral(s, lado); return { x: p.x, z: p.z, rumbo: p.rumbo }; };
   // las lanchas son largas (6,2 m): las filas de la parrilla van cada 12 m y bien separadas a los lados
   const parrilla = [slot(-8, -4.5), slot(-8, 4.5), slot(-20, -dentro * 4.5)];
@@ -922,7 +1148,7 @@ function crearRegata(def, info, sem, semilla) {
     // dos filas de boyas que marcan el canal (cada 12 m, alternando colores); cerca del pórtico no van para que no estorben
     let k = 0;
     for (let s = 6; s < largo - 6; s += 12, k++) {
-      if (s < 14 || s > largo - 14) continue;
+      if (s < 14 || s > largo - 14 || roca.some(([a, b]) => s >= a && s <= b)) continue;
       for (const sg of [-1, 1]) { const p = lateral(s, sg * (HALF + 1)); D.inst(k % 2 ? boyaB : boyaN, p.x, -0.15, p.z, 0, 1, 1, 1); }
     }
     // boya grande amarilla por fuera de cada vuelta: avisa que viene la curva
@@ -952,8 +1178,31 @@ function crearRegata(def, info, sem, semilla) {
     for (const sg of [-1, 1]) for (const dz of [-1.6, 1.6]) bandera(D, GX + sg * (PORT + 1.0), GZ + dz, rng);
     papelPicado(D, GX - PORT - 1.1, GZ - 30, GX + PORT + 1.1, GZ - 30, 7.0, rng);
     for (const sg of [-1, 1]) D.caja(GX + sg * (PORT + 1.1) - 0.8, -0.5, GZ - 30.8, GX + sg * (PORT + 1.1) + 0.8, 0.3, GZ - 29.2, C.blanco);
+    if (plan) construirRio(D, rng);
     return D.malla();
   };
+
+  /** Río de la Cascada: rampas flotantes, cueva de roca sobre el canal y una cascada que cae de un risco y cruza el canal. */
+  function construirRio(D, rng) {
+    for (const r of fiesta.rampas) rampaMalla(D, marcoEn(geo, r.s), HALF, true);
+    { // cueva: un arco de roca de 60 a 90 m sobre el canal; las paredes (cajas) quedan fuera del canal
+      const { s, largo: L } = plan.cueva, F = marcoEn(geo, s), abre = HALF + 1, hs = 6, hp = 11, alto = 17, ext = abre + 12;
+      for (const b of macizoConArco(D, F, L, { abre, hs, hp, ext, alto, y0: -1.3 }, rng)) cajas.push(b);
+      lomasSobre(D, F, L, ext, alto, rng, sem);
+      const pTecho = proto(cilindro(0.7, 0, 3, 5, ROCA.oscura)), techo = (b) => hs + (hp - hs) * Math.sqrt(Math.max(0, 1 - (b / abre) ** 2));
+      for (let a = 5; a < L - 2; a += 7) for (const b of [-8, -3, 3, 8]) {
+        const bb = b + (rng() - 0.5) * 1.5, h = 1.4 + rng() * 1.8, q = F.P(a + (rng() - 0.5) * 2, techo(bb) - h + 0.2, bb);
+        D.inst(pTecho, q[0], q[1], q[2], rng() * TAU, 1, h / 3, 1, [0.9, 0.9, 0.9]);
+      }
+    }
+    { // cascada: un risco con la cortina de agua pegada al frente, del borde de arriba hasta el agua; el canal pasa por debajo
+      const { s, largo: L } = plan.cascada, F = marcoEn(geo, s), abre = HALF + 1, ext = abre + 12, alto = 18;
+      for (const b of macizoConArco(D, F, L, { abre, hs: 6, hp: 10, ext, alto, y0: -1.3 }, rng)) cajas.push(b);
+      lomasSobre(D, F, L, ext, alto, rng, sem + 1);
+      cortinaAgua(D, F, -0.2, -(ext - 1), ext - 1, alto, 0.1, rng); cortinaAgua(D, F, -0.5, -(ext - 1.6), ext - 1.6, alto - 0.5, 0.1, rng);
+      espuma(D, F, -1.2, -(ext - 1), ext - 1, -0.05, rng);
+    }
+  }
 
   const mallas = { suelo: mar.mallas.suelo, mar: mar.mallas.mar, detalles: unir([mar.mallas.detalles, construirDetalles()]) };
   return {
@@ -962,6 +1211,7 @@ function crearRegata(def, info, sem, semilla) {
     trazo: geo.trazo, puntoEn, proyectar: geo.proyectar, curvaturaEn: geo.curvaturaEn, superficie: mar.superficie, ola: mar.ola,
     limites: mar.limites, salida, parrilla, meta, controles, arbol, cajas, curvas: geo.curvas,
     topes: [], cruces: [], lineasAlto: [], focos: [], zonas: [], limite: null,
+    objetos: !!def.objetos, rampas: fiesta.rampas, cajasSorpresa: fiesta.cajasSorpresa,
     mallas,
   };
 }

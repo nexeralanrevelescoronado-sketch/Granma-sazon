@@ -10,6 +10,8 @@ const TABLA = {
   ovalo: { clase: 'circuito', vueltas: 3, rivales: 3 }, curvas: { clase: 'circuito', vueltas: 2, rivales: 3 }, calle: { clase: 'circuito', vueltas: 2, rivales: 3 },
   regata: { clase: 'circuito', vueltas: 2, rivales: 3 }, // la del mar: sus pruebas van en manejo-regata.test.mjs
 };
+// carreras de fiesta (SPEC-manejo-carreras §9.1): solo contra la computadora
+const FIESTA = { 'rio-cascada': { agua: true, ancho: 24, largo: [1500, 2200] }, feria: { agua: false, ancho: 12, largo: [1600, 2300] } };
 const POR = Object.fromEntries(IDS.map((id) => [id, crearPista(id)]));
 const CIRCUITOS = IDS.filter((id) => TABLA[id].clase === 'circuito');
 const derecha = (r) => [Math.cos(r), -Math.sin(r)];
@@ -24,10 +26,10 @@ const rango = (P) => (P.clase === 'arrancon' ? [-60, P.largo + 300] : [0, P.larg
 const ladoAsfalto = (P) => P.ancho / 2;
 
 // ------------------------------------------------------------------------------------------------ catálogo y forma
-test('pista: catálogo exacto de 6 pistas (5 en tierra y la regata) con nombres bilingües', () => {
-  assert.deepEqual(PISTAS.map((p) => p.id), [...IDS, 'regata']);
+test('pista: catálogo exacto de 8 pistas (5 en tierra, la regata y las 2 de fiesta al final) con nombres bilingües', () => {
+  assert.deepEqual(PISTAS.map((p) => p.id), [...IDS, 'regata', 'rio-cascada', 'feria']);
   for (const p of PISTAS) {
-    assert.equal(p.clase, TABLA[p.id].clase);
+    assert.equal(p.clase, FIESTA[p.id] ? 'circuito' : TABLA[p.id].clase);
     for (const k of ['nombre', 'descripcion']) assert.ok(p[k].es.length > 3 && p[k].en.length > 3, `${p.id} ${k} es/en`);
   }
   assert.equal(PISTAS[0].nombre.es, 'Arrancón de 201 m'); assert.equal(PISTAS[2].nombre.en, 'The Oval');
@@ -301,3 +303,32 @@ test('rendimiento: crear cualquier pista tarda menos de 300 ms', () => {
   const t = performance.now(); for (const id of CIRCUITOS) { const P = POR[id]; for (let i = 0; i < 2000; i++) { P.superficie(i, i * 0.7); P.proyectar(i * 0.3, -i, i); } }
   assert.ok(performance.now() - t < 300, 'las consultas son rápidas');
 });
+
+// ------------------------------------------------------------------------------------------------ carreras de fiesta (§9.1)
+test('fiesta: río y feria con 3 vueltas, 3 rivales, rampas sobre la pista y 12 piñatitas lejos de las rampas', () => {
+  for (const [id, f] of Object.entries(FIESTA)) {
+    const info = PISTAS.find((p) => p.id === id), P = crearPista(id, { semilla: 7 });
+    assert.ok(info.objetos === true && P.objetos === true, `${id}: objetos`);
+    assert.equal(!!info.agua, f.agua); assert.equal(P.vueltas, 3); assert.equal(P.rivales, 3); assert.equal(P.ancho, f.ancho);
+    assert.ok(P.largo >= f.largo[0] && P.largo <= f.largo[1], `${id}: vuelta de ${P.largo.toFixed(0)} m`);
+    assert.equal(P.rampas.length, 2);
+    for (const r of P.rampas) {
+      assert.ok(r.x1 > r.x0 && r.z1 > r.z0, `${id}: rampa bien formada`);
+      assert.ok(Math.abs(Math.min(r.x1 - r.x0, r.z1 - r.z0) - 8) < 0.5, `${id}: rampa de 8 m de largo`);
+      const c = P.proyectar((r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2);
+      assert.ok(Math.abs(c.lado) < 1, `${id}: la rampa va sobre la pista`);
+      assert.ok(difCirc(c.s, r.s, P.largo) < 6, `${id}: la rampa está en su s`);
+    }
+    assert.equal(P.cajasSorpresa.length, 12);
+    for (const k of P.cajasSorpresa) {
+      assert.ok(Math.abs(k.lado) < P.ancho / 2, `${id}: piñatita dentro de la pista`);
+      for (const r of P.rampas) assert.ok(difCirc(k.s, r.s, P.largo) >= 40, `${id}: piñatita a ≥ 40 m de una rampa`);
+    }
+    for (const k of Object.keys(P.mallas)) {
+      assert.deepEqual(validar(P.mallas[k]), [], `${id}/${k}`);
+      assert.ok(conteos(P.mallas[k]).vertices <= 150000, `${id}/${k}`);
+    }
+  }
+  for (const id of [...IDS, 'regata']) { const P = POR[id] || crearPista(id); assert.deepEqual(P.rampas, []); assert.deepEqual(P.cajasSorpresa, []); }
+});
+

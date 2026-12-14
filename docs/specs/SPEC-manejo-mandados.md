@@ -25,7 +25,7 @@ palabras en los dos idiomas y se abre una receta. Es la parte **O**, después de
 
 ## 3. En la pantalla (`js/vistas/manejo-mandados.js`)
 
-- Arriba al centro, en `.mj-centro` (el mismo espacio de la caravana, que va primero), el chip **«📦 Mandados de Granma»** abre la hoja con
+- Arriba a la derecha, debajo de los botones (con amigos, a la izquierda de los saludos), en `.mj-centro` (el mismo espacio de la caravana, que va primero), el chip **«📦 Mandados de Granma»** abre la hoja con
   la lista del lugar: icono, la cosa, a qué parada va y los metros, y **«Llevarlo»** (u «Otra vez» si ya se cumplió). Abajo: «Cumplidos
   aquí: X de N · En total: Y de 16». Mientras la hoja está abierta el vehículo no avanza y se ocultan pedales y botones.
 - Con un mandado en curso, el chip cambia por una barra con una **flecha** hacia el destino (sigue al vehículo cuadro a cuadro), «🥛 leche →

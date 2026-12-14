@@ -462,7 +462,7 @@ export async function montar(main, { args = [] } = {}) {
   limpiezas.push(() => horizontal.destruir());
 
   const $ = (s) => mj.querySelector(s);
-  // arriba al centro se apilan la caravana y el mandado; el aviso, la voz y el letrero se acomodan debajo de lo que haya (--mj-centro)
+  // con amigos, la voz y el aviso de reglas se acomodan debajo de lo de arriba a la derecha (--mj-centro): ahí comparten espacio con los saludos
   { const centro = $('[data-centro]');
     if (centro && typeof ResizeObserver === 'function') {
       let ult = -1;

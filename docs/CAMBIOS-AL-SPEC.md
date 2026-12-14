@@ -1081,3 +1081,20 @@ que se publique primero para probarlo antes de hacer el de acción («Espantar t
 - Mandos: ◀ ▶ y botón de brincar en la pantalla; flechas o A y D, y barra en computadora. Con «reducir movimiento» nada flota ni se desliza.
 - Pruebas: `test/manejo-brincos.test.mjs` (un ayudante termina los tres mundos y cada cosa se alcanza con un brinco) y
   `scripts/qa-manejo-brincos.mjs` (390 girado y 1280).
+
+## Manejar, parte Z: «¡Fuera, traviesos!», la quinta maquinita (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-traviesos.md`. Pedido del dueño: un juego de avanzar hacia delante con varias historias; se acordó que fuera propio
+y sin soldados, armas ni guerra, y eligió el tema «Espantar traviesos» en las maquinitas de la Dulcería.
+
+- Juego propio de acción (no copia nombre, personajes, arte, música ni niveles de otro juego): corres y lanzas granitos de maíz cerca de los
+  animalitos que se llevan la comida; se asustan, sueltan lo que traían y se van. Nadie sale lastimado. Tres historias con su cuento de Granma:
+  los cuervos de la milpa, los ratoncitos del mercado y los mapaches de la fiesta; cada una termina con el más travieso (el cuervo mayor, el
+  ratón más veloz y el mapache goloso).
+- Se aprende al jugar: antes de cada historia salen sus seis cosas en el idioma que se aprende, y cada cosa recuperada dice su nombre en los dos
+  idiomas con su dibujo. A las gallinas de la casa no se les avienta nada (el granito se apunta solo y nunca a ellas).
+- Quinto gabinete en la Dulcería (color barro) y quinta entrada en `JUEGOS` con `propia: true` (`manejo-traviesos.js`). Misma ficha que las demás
+  y mejor marca en `manejo.maquinitas.records.traviesos`. Solo en el teléfono: no guarda datos nuevos de las personas.
+- Mandos: ◀ ▶, ⤒ brincar y 🌽 lanzar en la pantalla; flechas o A y D, barra y X en computadora. Con «reducir movimiento» nada aletea, flota ni se
+  desliza.
+- Pruebas: `test/manejo-traviesos.test.mjs` (16; un ayudante termina las tres historias) y `scripts/qa-manejo-traviesos.mjs` (390 girado y 1280).

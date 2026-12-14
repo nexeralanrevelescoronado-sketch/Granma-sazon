@@ -20,8 +20,8 @@ test('palabras: bilingües, únicas, con dibujo, y cada tema alcanza para jugar'
 });
 
 test('Granma explica cada juego con «mijo» y nunca regaña al terminar', () => {
-  assert.equal(M.JUEGOS.length, 4);
-  assert.deepEqual(M.JUEGOS.filter((j) => j.propia).map((j) => j.id), ['brincos'], 'solo «Brincos por el mandado» trae su propia pantalla');
+  assert.equal(M.JUEGOS.length, 5);
+  assert.deepEqual(M.JUEGOS.filter((j) => j.propia).map((j) => j.id), ['brincos', 'traviesos'], '«Brincos por el mandado» y «¡Fuera, traviesos!» traen su propia pantalla');
   for (const j of M.JUEGOS) for (const l of ['es', 'en']) { assert.match(j.granma[l], /\bmijo\b/); assert.ok(j.nombre[l] && j.como[l]); }
   for (const [p, n] of [[0, false], [30, false], [80, false], [150, false], [90, true]]) {
     const d = M.alTerminar(p, n);
@@ -128,7 +128,7 @@ test('las maquinitas se dibujan junto a la Dulcería y su caja de choque las cub
   const polis = (tipo) => { const B = { n: 0, poli() { this.n++; } }; const c = dibujarPuesto(B, { x: 0, z: 0, rumbo: 0, tipo }); return { n: B.n, c }; };
   const d = polis('dulceria'), t = polis('tacos');
   assert.ok(d.n > t.n + 300, 'los gabinetes con marquesina, pantalla, tablero y serigrafía');
-  assert.ok(d.c.x1 - d.c.x0 > t.c.x1 - t.c.x0 + 3.2, 'la caja de choque incluye las cuatro maquinitas');
+  assert.ok(d.c.x1 - d.c.x0 > t.c.x1 - t.c.x0 + 4, 'la caja de choque incluye las cinco maquinitas');
   assert.equal(MAQUINITAS_A.length, M.JUEGOS.length, 'una maquinita por juego');
   assert.deepEqual(MAQUINITAS_JUEGO, M.JUEGOS.map((j) => [j.id, j.color]), 'cada gabinete lleva la serigrafía y el color de su juego');
 });

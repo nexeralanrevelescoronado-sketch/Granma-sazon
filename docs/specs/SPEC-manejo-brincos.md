@@ -61,10 +61,10 @@ los personajes, el arte, la música ni los niveles de ningún otro juego.
 - `test/manejo-brincos.test.mjs` (12): textos con «mijo» y nada feo ni armas; los tres mapas; la lista; el tiempo detenido en la lista; correr y
   brincar; agarrar; tropiezos; la puerta y el fin; **un ayudante que juega y termina los tres mundos**; **cada cosa del mercado se alcanza con un
   brinco**; la marca y la ficha; y el piso del CSS.
-- `test/manejo-maquinitas.test.mjs`: cuatro juegos, cuatro gabinetes con su color y la caja de choque que los cubre.
+- `test/manejo-maquinitas.test.mjs`: los juegos y sus gabinetes, cada uno con su color, y la caja de choque que los cubre.
 - `scripts/qa-manejo-brincos.mjs` (`npm run qa:manejo-brincos`): navegador real a 390 px (girado, con «reducir movimiento») y 1280 px.
 
 ## 6. Lo que sigue
 
-- Con los comentarios del dueño sobre este juego se hace el de acción, **«Espantar traviesos»** (correr hacia delante lanzando granitos de maíz
-  para espantar a los animalitos que se llevan la comida; tres historias; sin armas ni nadie lastimado), como quinta maquinita.
+- El de acción ya está: **«¡Fuera, traviesos!»**, la quinta maquinita (parte Z, `SPEC-manejo-traviesos.md`). Usa el mismo armazón de pantalla
+  (`.mj-bri-*`) que este juego.

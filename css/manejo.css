@@ -773,3 +773,25 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-bri-pide li:nth-child(3){animation-delay:120ms}
 }
 @keyframes mj-bri-papel{from{opacity:0;transform:translateY(8px)}}
+
+/* ¡Fuera, traviesos! (SPEC-manejo-traviesos): la quinta maquinita. Usa el armazón de «Brincos por el mandado» (.mj-bri-*): el juego ocupa todo
+   el gabinete, con el marcador arriba y los mandos encima, abajo. Aquí va solo lo suyo: dos botones a la derecha (brincar y lanzar), el
+   marcador del morral y de la canasta, y el cuento de Granma con las seis cosas que se andan llevando. Solo transform y opacity. */
+.mj-tra-hud{flex:1 1 0;min-width:0;flex-wrap:wrap}
+.mj-tra-hud [data-pocos] b{color:#FFB37A}
+.mj-tra-acciones{display:flex;align-items:flex-end;gap:10px;pointer-events:auto}
+.mj-tra-lanza{width:78px;height:78px;background:rgba(181,82,26,.78);font-size:2rem}
+.mj-tra .mj-tra-aviso{max-width:calc(100% - 23rem)}
+.mj-tra-aviso svg{display:inline-block;width:1.7em;height:1.7em;margin:-.35em .15em -.35em 0;padding:1px;border-radius:50%;background:#fff;vertical-align:middle}
+.mj-tra-papel{width:min(100%,40rem)}
+.mj-tra-cuento{max-width:34rem;line-height:1.3}
+.mj-tra-pide{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mj-tra-pide svg{width:clamp(2.4rem,11cqmin,3.6rem)}
+.mj-tra-pide b{font-size:.95rem}
+.mj-tra-pide span{font-size:.76rem}
+@container (max-width:34rem){.mj-tra-pide{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){
+  .mj-tra-pide li:nth-child(4){animation-delay:160ms}
+  .mj-tra-pide li:nth-child(5){animation-delay:200ms}
+  .mj-tra-pide li:nth-child(6){animation-delay:240ms}
+}

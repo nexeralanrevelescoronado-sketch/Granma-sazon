@@ -22,6 +22,7 @@ import { seccionMaquinitas, montarMaquinita } from './manejo-maquinitas.js';
 import { seccionTaquero, montarTaquero } from './manejo-taquero.js';
 import { seccionMarchante, montarMarchante } from './manejo-marchante.js';
 import { montarBrincos } from './manejo-brincos.js';
+import { montarTraviesos } from './manejo-traviesos.js';
 
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -161,8 +162,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     }
   }
   // ---- las maquinitas (la pantalla se arma la primera vez que alguien juega)
-  let maquinita = null, brincos = null;
-  const jugando = () => !!((maquinita && maquinita.abierta()) || (brincos && brincos.abierta()));
+  let maquinita = null, brincos = null, traviesos = null;
+  const jugando = () => !!((maquinita && maquinita.abierta()) || (brincos && brincos.abierta()) || (traviesos && traviesos.abierta()));
   /** Al salir de una maquinita se vuelven a pintar la alcancía y las marcas, y el foco regresa al botón de ese juego. */
   function alCerrarMaq(cual) {
     if (desdeCalle) { // se jugó desde la calle: se vuelve a manejar y el foco regresa al botón de jugar
@@ -178,11 +179,17 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   function jugar(id, b) {
     const j = juegoDe(id);
     if (!j) return;
-    if (j.propia) { // «Brincos por el mandado» trae su propia pantalla (SPEC-manejo-brincos)
+    if (id === 'brincos') { // «Brincos por el mandado» trae su propia pantalla (SPEC-manejo-brincos)
       if (!brincos) brincos = montarBrincos({ mj, girada, alCerrar: () => alCerrarMaq('brincos') });
       brincos.abrir(b);
       return;
     }
+    if (id === 'traviesos') { // y «¡Fuera, traviesos!» la suya (SPEC-manejo-traviesos)
+      if (!traviesos) traviesos = montarTraviesos({ mj, girada, alCerrar: () => alCerrarMaq('traviesos') });
+      traviesos.abrir(b);
+      return;
+    }
+    if (j.propia) return;
     if (!maquinita) maquinita = montarMaquinita({ mj, girada, alCerrar: alCerrarMaq });
     maquinita.abrir(id, b);
   }
@@ -392,12 +399,14 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     abierta: () => !!abierta,
     maquinita: () => maquinita,
     brincos: () => brincos,
+    traviesos: () => traviesos,
     taquero: () => taquero,
     marchante: () => marchante,
     destruir() {
       if (abierta) { abierta = null; delete mj.dataset.parada; alAbrir(false); }
       if (maquinita) { maquinita.destruir(); maquinita = null; }
       if (brincos) { brincos.destruir(); brincos = null; }
+      if (traviesos) { traviesos.destruir(); traviesos = null; }
       if (taquero) { taquero.destruir(); taquero = null; }
       if (marchante) { marchante.destruir(); marchante = null; }
       if (desdeCalle) { desdeCalle = false; delete mj.dataset.parada; alAbrir(false); }

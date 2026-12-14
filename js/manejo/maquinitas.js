@@ -80,7 +80,8 @@ const deTema = (cat) => PALABRAS.filter((p) => p.cat === cat);
 
 /**
  * Los juegos de las maquinitas. `granma`: cómo se juega, dicho por Granma. `propia`: el juego trae su propia pantalla (no la de los tres
- * primeros): «Brincos por el mandado» está en `brincos.js` y `vistas/manejo-brincos.js` (SPEC-manejo-brincos).
+ * primeros): «Brincos por el mandado» está en `brincos.js` y `vistas/manejo-brincos.js` (SPEC-manejo-brincos) y «¡Fuera, traviesos!» en
+ * `traviesos.js` y `vistas/manejo-traviesos.js` (SPEC-manejo-traviesos).
  */
 export const JUEGOS = [
   {
@@ -102,6 +103,11 @@ export const JUEGOS = [
     id: 'brincos', icono: '👟', color: '#7a4fb5', propia: true, nombre: { es: 'Brincos por el mandado', en: 'Hopping for Groceries' },
     granma: { es: 'Ve por el mandado, mijo. Te doy la lista: trae solo lo que te pido y brinca con cuidado.', en: 'Go get the groceries, mijo. I’ll give you the list: bring only what I ask for and hop carefully.' },
     como: { es: 'Corre con ◀ ▶ y brinca con el botón redondo. Agarra lo de la lista de Granma y llega a su puerta. Si le caes encima a una gallina, brincas más alto.', en: 'Run with ◀ ▶ and hop with the round button. Grab what’s on Granma’s list and reach her door. Land on a hen and you hop higher.' },
+  },
+  {
+    id: 'traviesos', icono: '🌽', color: '#b5521a', propia: true, nombre: { es: '¡Fuera, traviesos!', en: 'Shoo, Critters!' },
+    granma: { es: 'Unos traviesos se andan llevando la comida, mijo. Aviéntales granitos de maíz cerquita: se espantan, sueltan lo que traen y se van. Nadie sale lastimado.', en: 'Some little critters are carrying off the food, mijo. Toss corn kernels near them: they get startled, drop what they carry and leave. Nobody gets hurt.' },
+    como: { es: 'Corre con ◀ ▶, brinca con ⤒ y lanza granitos con 🌽 (se apuntan solos al travieso más cercano). Son tres historias. A las gallinas no: son de la casa.', en: 'Run with ◀ ▶, hop with ⤒ and toss kernels with 🌽 (they aim themselves at the nearest critter). There are three stories. Not the hens: they live here.' },
   },
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;

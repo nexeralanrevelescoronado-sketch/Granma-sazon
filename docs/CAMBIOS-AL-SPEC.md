@@ -1135,3 +1135,23 @@ Spec: `docs/specs/SPEC-manejo-pesca.md`. Pedido del dueño: «Va, el siguiente j
   que con lector de pantalla no se puede jugar completo.
 - Pruebas: `test/manejo-pesca.test.mjs` (13; un ayudante que sabe termina con 405 puntos y ningún error) y `scripts/qa-manejo-pesca.mjs`
   (390 girado y 1280).
+
+## Manejar, parte AC: «¡Dale a la piñata!», el juego de El templo de la plaza (dic 2026)
+
+Spec: `docs/specs/SPEC-manejo-pinata.md`. Pedido del dueño: «Hace rato me dijiste de un juego donde se le pegaba a la piñata».
+
+- Juego propio de tino (no copia nombre, personajes ni arte de otro juego): la piñata se mece y se le da con el palo cuando pasa por en medio;
+  con cada golpe suena un pedacito del canto de siempre en los dos idiomas. Tres piñatas que van subiendo: la estrella (4 golpes), el burrito (5)
+  y la olla de barro (6). Aquí no se tapan los ojos, nadie pierde y no hay prisa: sin corazones ni reloj.
+- Al romperse caen cinco dulces y Granma pide tres por su nombre, en el idioma que se aprende («Grab the peanut»). Se aprenden ocho palabras
+  (caramelo, paleta, cacahuate, caña, jícama, tejocote, naranja y chocolate). El dulce que no era se nombra («Ese es el cacahuate, mijo. Yo quiero
+  la paleta.») y a los dos equivocados sale la pista sola en tu idioma.
+- Un palazo que no da no resta: Granma dice si fue antes o después y anima. Los puntos premian el tino: golpe +10, seguidos +5, dulce +15, bono
+  de la piñata (30 menos 5 por error) y +10 sin pedir la pista (💡). Máximo 465.
+- Va en la hoja de **El templo de la plaza** del pueblo (parada de «vista», que no tenía juego), con la misma ficha de $1 y mejor marca en
+  `manejo.maquinitas.records.pinata`. Solo en el teléfono: no guarda datos nuevos de las personas.
+- El golpe es un botón de verdad que cubre el patio y los dulces son cinco botones: se juega con el dedo, el ratón o el teclado (Espacio o Enter,
+  1 a 5). Con «reducir movimiento» la piñata se mece más despacio y con más margen, el palo se ve en su lugar y no hay confeti. Límite dicho en
+  la spec: es un juego de tino visual, así que con lector de pantalla no se puede jugar completo.
+- Pruebas: `test/manejo-pinata.test.mjs` (13; un ayudante que sabe termina con 465 puntos y ningún error) y `scripts/qa-manejo-pinata.mjs`
+  (390 girado y 1280).

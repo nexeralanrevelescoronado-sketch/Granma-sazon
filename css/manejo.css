@@ -926,3 +926,87 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 @keyframes mj-pes-cola{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
 @keyframes mj-pes-pide{from{opacity:0;transform:translateY(4px)}}
 @keyframes mj-pes-dice{from{opacity:0;transform:translateY(calc(-50% + 4px))}}
+
+/* La piñata del templo (SPEC-manejo-pinata): el juego de «El templo de la plaza» del pueblo. Usa el armazón de «Brincos por el mandado» (.mj-bri-*),
+   sin lienzo: el golpe es un botón de verdad que cubre el patio (≥44 px), los dulces son cinco botones y todo lo demás son dibujos SVG. Las medidas
+   salen del alto del patio (unidades del contenedor), así que cabe igual con el teléfono acostado que en computadora. La piñata cuelga de un punto
+   arriba y solo gira (transform); el palo es del personaje y su palazo dura 300 ms; el confeti cae una vez. Solo transform y opacity: el letrero y
+   los dulces responden en 100 a 280 ms. Con «reducir movimiento» la piñata se mece más despacio, el palo se ve en su lugar sin viajar y no hay
+   confeti ni meneo: lo que pasó se lee en las palabras de Granma. */
+.mj-pin-gab{background:#3a1d12}
+.mj-pin-escena{--suelo:78cqh;position:absolute;z-index:0;inset:54px 8px 8px;container-type:size;overflow:hidden;border-radius:12px;background:linear-gradient(#ffd7a1,#ffeccb 62%)}
+.mj-pin-picado{position:absolute;z-index:1;left:0;right:0;top:0;height:max(14px,4.5cqh);pointer-events:none;
+  background:repeating-linear-gradient(90deg,#e8505b 0 26px,#f2b134 26px 52px,#3aa6a0 52px 78px,#7b5fc4 78px 104px);box-shadow:0 2px 0 rgba(58,29,18,.35)}
+.mj-pin-templo{position:absolute;z-index:0;right:3%;bottom:calc(100cqh - var(--suelo));width:clamp(90px,24cqh,200px);opacity:.5;pointer-events:none}
+.mj-pin-templo svg{display:block;width:100%;height:auto}
+.mj-pin-suelo{position:absolute;z-index:1;left:0;right:0;top:var(--suelo);bottom:0;pointer-events:none;
+  background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 10px),repeating-linear-gradient(90deg,#c97b47 0 54px,#bd6f3d 54px 56px)}
+.mj-pin-pedido,.mj-pin-dice{position:absolute;z-index:5;top:calc(max(14px,4.5cqh) + 8px);box-sizing:border-box;max-width:calc(45% - 30cqh);margin:0;font-weight:800;line-height:1.15;pointer-events:none}
+.mj-pin-pedido{left:10px;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:.3em;color:#3a1d12;font-size:clamp(.9rem,2cqw,1.5rem)}
+.mj-pin-pedido b{display:block}
+.mj-pin-pedido small{grid-column:2;font-size:.78em;font-weight:700;color:#6a3b22}
+.mj-pin-dice{right:10px;padding:4px 12px;border-radius:14px;background:rgba(13,10,18,.84);border:2px solid rgba(255,248,235,.28);color:#FFF8EB;font-size:clamp(.82rem,1.8cqw,1.15rem);text-align:center}
+.mj-pin-pedido:empty,.mj-pin-dice:empty{display:none}
+.mj-pin-dice[data-tono="bien"]{border-color:#7BE08F}
+.mj-pin-dice em{font-style:normal;color:#FFE27A}
+.mj-pin-dice small{font-size:.8em;font-weight:600;opacity:.9}
+.mj-pin-aro{position:absolute;z-index:2;left:55%;top:46cqh;width:var(--aro,16cqh);height:calc(var(--aro,16cqh) * 1.5);border-radius:50%;border:2px dashed rgba(58,29,18,.45);transform:translate(-50%,-50%);pointer-events:none}
+.mj-pin-aro[hidden]{display:none}
+.mj-pin-pendulo{position:absolute;z-index:3;left:55%;top:max(14px,4.5cqh);width:0;height:0;transform-origin:50% 0;will-change:transform;pointer-events:none}
+.mj-pin-cuerda{position:absolute;left:-1px;top:0;width:2px;height:calc(100cqh * .32 - max(14px,4.5cqh));background:#6b4a2e}
+.mj-pin-pina{position:absolute;left:-14cqh;top:calc(100cqh * .32 - max(14px,4.5cqh) - 3.4cqh);width:28cqh;height:28cqh}
+.mj-pin-pina svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-pin-g1,.mj-pin-g2{opacity:0}
+.mj-pin-pendulo[data-grieta="1"] .mj-pin-g1,.mj-pin-pendulo[data-grieta="2"] .mj-pin-g1,.mj-pin-pendulo[data-grieta="2"] .mj-pin-g2{opacity:1}
+.mj-pin-pendulo[data-rota] .mj-pin-pina{opacity:0}
+.mj-pin-confeti{position:absolute;z-index:4;left:55%;top:46cqh;width:0;height:0;pointer-events:none}
+.mj-pin-confeti i{position:absolute;left:-.8cqh;top:-.8cqh;width:1.6cqh;height:2.4cqh;background:var(--c);opacity:0}
+.mj-pin-nina{position:absolute;z-index:4;left:calc(55% - 54cqh);top:40cqh;width:24cqh;height:40cqh;pointer-events:none}
+.mj-pin-nina svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-pin-palo{position:absolute;left:calc(22.4cqh - .8cqh);top:calc(12.4cqh - 32cqh);width:1.6cqh;min-width:5px;height:32cqh;border-radius:99px;transform-origin:50% 100%;transform:rotate(-25deg);
+  background:linear-gradient(#e8505b 0 7%,#f2b134 7% 14%,#3aa6a0 14% 21%,transparent 21%),linear-gradient(90deg,#b8803f,#8a5a2b)}
+.mj-pin[data-palo] .mj-pin-palo{transform:rotate(80deg)}
+.mj-pin-letrero{position:absolute;z-index:4;left:calc(55% - 88cqh);top:calc(var(--suelo) - 4cqh);display:flex;align-items:center;gap:.4em;padding:3px 12px;border-radius:99px;background:rgba(58,29,18,.86);color:#FFF8EB;
+  font:800 clamp(.8rem,1.9cqw,1.2rem)/1.2 var(--sans,system-ui,sans-serif);pointer-events:none}
+.mj-pin-letrero[hidden]{display:none}
+.mj-pin-letrero kbd{display:grid;place-items:center;min-width:1.5rem;height:1.5rem;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.2);font:700 .8rem/1 var(--sans,system-ui,sans-serif)}
+.mj-pin-dale{position:absolute;z-index:6;inset:0;min-width:44px;min-height:44px;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-pin-dale[inert]{pointer-events:none}
+.mj-pin-dale:focus-visible{outline:3px solid #3a1d12;outline-offset:-6px}
+.mj-pin-dulces{position:absolute;z-index:6;left:calc(55% - 12cqh);right:3%;bottom:2.5cqh;height:max(46px,18cqh);display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:6px}
+.mj-pin-dulces[hidden]{display:none}
+.mj-pin-dulce{position:relative;display:grid;place-items:center;min-width:44px;min-height:44px;margin:0;padding:3px;border:2px solid rgba(58,29,18,.55);border-radius:14px;background:rgba(255,248,235,.92);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.mj-pin-dulce svg{display:block;width:100%;height:100%;max-height:100%}
+.mj-pin-dulce:focus-visible{outline:3px solid #3a1d12;outline-offset:2px}
+.mj-pin-dulce kbd{position:absolute;left:4px;top:3px;display:grid;place-items:center;pointer-events:none;min-width:1.2rem;height:1.2rem;border-radius:5px;background:rgba(58,29,18,.7);color:#FFF8EB;font:700 .7rem/1 var(--sans,system-ui,sans-serif)}
+.mj-pin-dulce[data-tomado]{opacity:0;pointer-events:none}
+@media (hover:none) and (pointer:coarse){.mj-pin-letrero kbd,.mj-pin-dulce kbd{display:none}}
+.mj-pin-foco:disabled{opacity:.4}
+.mj-pin .mj-bri-portada{background:#3a1d12}
+.mj-pin-papel{width:min(100%,36rem)}
+.mj-pin-cuento{max-width:32rem;line-height:1.3}
+.mj-pin-mini{display:block;flex:none;width:clamp(4.6rem,22cqh,6.5rem);aspect-ratio:1}
+.mj-pin-mini svg{display:block;width:100%;height:100%;overflow:visible}
+.mj-pin-cuantos{font-size:.86rem;color:#6a4b33}
+@media (prefers-reduced-motion:no-preference){
+  .mj-pin[data-palo] .mj-pin-palo{animation:mj-pin-palo 300ms var(--mj-ease) both}
+  .mj-pin-pendulo[data-s] .mj-pin-pina svg{animation:mj-pin-sacude 200ms var(--mj-ease) both}
+  .mj-pin-pendulo[data-s="b"] .mj-pin-pina svg{animation-name:mj-pin-sacude-b}
+  .mj-pin-pendulo[data-rota]{transition:transform 280ms var(--mj-ease)}
+  .mj-pin-pendulo[data-rota] .mj-pin-pina{animation:mj-pin-rompe 200ms var(--mj-ease) both}
+  .mj-pin-confeti i{animation:mj-pin-confeti .9s var(--mj-ease) both}
+  .mj-pin-dulce{animation:mj-pin-cae 280ms var(--mj-ease) both;animation-delay:calc(var(--k,0) * 40ms)}
+  .mj-pin-dulce{transition:transform 100ms var(--mj-ease)}
+  .mj-pin-dulce:active{transform:scale(.95)}
+  .mj-pin-pedido b{animation:mj-pin-pide 180ms var(--mj-ease) both}
+  .mj-pin-dice[data-tono="bien"]{animation:mj-pin-dice 160ms var(--mj-ease) both}
+  .mj-pin[data-quieta] .mj-pin-confeti i,.mj-pin[data-quieta] .mj-pin-dulce{animation-play-state:paused}
+}
+@keyframes mj-pin-palo{from{transform:rotate(-25deg)}33%{transform:rotate(80deg)}45%{transform:rotate(86deg)}to{transform:rotate(-25deg)}}
+@keyframes mj-pin-sacude{from{transform:rotate(-7deg) scale(.96)}to{transform:rotate(0) scale(1)}}
+@keyframes mj-pin-sacude-b{from{transform:rotate(7deg) scale(.96)}to{transform:rotate(0) scale(1)}}
+@keyframes mj-pin-rompe{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(.9)}}
+@keyframes mj-pin-confeti{from{opacity:1;transform:translate3d(0,0,0) rotate(0)}to{opacity:0;transform:translate3d(var(--x),34cqh,0) rotate(var(--r))}}
+@keyframes mj-pin-cae{from{opacity:0;transform:translateY(-18cqh)}}
+@keyframes mj-pin-pide{from{opacity:0;transform:translateY(4px)}}
+@keyframes mj-pin-dice{from{opacity:0;transform:translateY(-4px)}}

@@ -117,8 +117,8 @@ export const JUEGOS = [
   },
 ];
 export const juegoDe = (id) => JUEGOS.find((j) => j.id === id) || null;
-/** Los juegos que guardan mejor marca: las maquinitas, «¡Arma el taco!» del Puesto de tacos, la lotería del marchante y la pesca del muelle (usan la misma ficha). */
-export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero', 'marchante', 'pesca'];
+/** Los juegos que guardan mejor marca: las maquinitas, «¡Arma el taco!» del Puesto de tacos, la lotería del marchante, la pesca del muelle y la piñata del templo (usan la misma ficha). */
+export const CON_MARCA = [...JUEGOS.map((j) => j.id), 'taquero', 'marchante', 'pesca', 'pinata'];
 
 // ---------------------------------------------------------------------------------------------------- la ficha y la mejor marca
 

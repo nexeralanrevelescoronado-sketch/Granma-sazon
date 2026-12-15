@@ -70,9 +70,9 @@ Los `id` los pone el build (posición + 1): en una tanda nueva déjalos fuera. T
 - `pares[i] = [palabra en RV1909, palabra en KJV]`, **tal como aparecen** en esos versículos (el validador los busca).
 - No guardes el texto del versículo. Fuente: `scripts/datos/biblia.mjs`.
 
-## Historia 2, pláticas, frases coloquiales y reglas (fuente directa en JSON: `scripts/datos/*.json`)
+## Pláticas, frases coloquiales y reglas (fuente directa en JSON: `scripts/datos/*.json`)
 
-- **Historia 2** — `scripts/datos/historia2.json`: mismo esquema de capítulo (ids 7 a 12), más `versiculo: { libro, cap, desde, hasta }` (solo la cita; el texto sale de `data/biblia/`). Es sobria: fe con respeto, desde una relación con Dios y no desde reglas, sin presión, sin prometer curas ni dinero, sin hablar mal de ninguna iglesia ni persona.
+- **Historia 2** — se quitó a pedido del dueño (dic 2026). Sus ids de capítulo (7 a 12) quedan libres y **no se reúsan**, para que el avance guardado de nadie se mezcle; la Historia 3 y la 4 conservan su número.
 - **Historia 4** — `scripts/datos/historia4.json` (ids 19 a 30, «Granma viaja por México», una receta de «Recetas por ciudad» por capítulo; Granma prueba, pregunta y aprende, **nadie roba nada**). Mismo esquema de capítulo, sin `versiculo`.
 - **Historia 3** — `scripts/datos/historia3.json` (ids 13 a 18, alegre, sin `versiculo`) y sus recetas en `scripts/datos/recetas-fiestas.json` (mismo esquema de receta). «Monito» es la figurita de la rosca: en inglés, *little figure*, nunca *monkey*.
 - **Plática** — `scripts/datos/platicas.json`: `{ id, tema:{es,en}, turnos:[ { granma:{es,en}, respuestas:[ { t:{es,en}, r:{es,en} } ×3 ] } ×3 ], cierre:{es,en} }`. No hay respuestas malas; Granma contesta alegre a las tres.

@@ -1,4 +1,4 @@
-// QA en navegador: Historia 2 (sobria, con versículo), Platica con Granma, Así se habla y Reglas claras.
+// QA en navegador: que la Historia 2 («Granma a los 25», quitada a pedido del dueño) ya no aparezca; Platica con Granma, Así se habla y Reglas claras.
 // Uso: node scripts/qa-historia2.mjs
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -6,7 +6,7 @@ const R = join(dirname(fileURLToPath(import.meta.url)), '..'), CAPT = join(R, '.
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html'; const f = join(R, p); if (!existsSync(f) || statSync(f).isDirectory()) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream' }); s.end(readFileSync(f)); }).listen(0);
 const B = `http://localhost:${srv.address().port}/`, fallas = [], ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
-const J = (f) => JSON.parse(readFileSync(join(R, f), 'utf8')), h2 = J('data/historia2.json'), reglas = J('data/reglas.json'), platicas = J('data/platicas.json'), col = J('data/coloquial.json');
+const J = (f) => JSON.parse(readFileSync(join(R, f), 'utf8')), reglas = J('data/reglas.json'), platicas = J('data/platicas.json'), col = J('data/coloquial.json');
 const estado = (ap, caps = {}) => JSON.stringify({ v: 1, perfil: { aprende: ap, interes: 'biblia', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1' }, xp: 0, racha: { n: 0, ultimo: null }, caps, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2, oido: 'local' }, constancia: { fecha: null } });
 const b = await chromium.launch(), errores = [];
 async function abrir(ap, caps) {
@@ -17,55 +17,16 @@ async function abrir(ap, caps) {
 const sinDesborde = (pg) => pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const ir = async (pg, hash, sel) => { await pg.goto(B + hash); await pg.waitForSelector(sel); await pg.waitForTimeout(250); };
 
-console.log('1) Historia 2: mapa propio, título claro y primer capítulo libre');
-let pg = await abrir('en');
+console.log('1) La Historia 2 («Granma a los 25») ya no está: no se asoma, su dirección abre la Historia 1 y sus capítulos no se abren');
+let pg = await abrir('en', { 7: { hecho: true } });
 await ir(pg, '#/historia', '.otra-historia');
-ok(/Granma a los 25: cómo conocí a Dios/.test(await pg.locator('.otra-historia').first().textContent()), 'la Historia 1 asoma la Historia 2 con su título completo');
-await pg.locator('.otra-historia').first().click(); await pg.waitForSelector('.mapa'); await pg.waitForTimeout(200);
-ok(pg.url().endsWith('#/historia/2') && (await pg.locator('h1').textContent()) === h2.titulo.es, 'abre el mapa de la Historia 2');
-const nodos = await pg.evaluate(() => [...document.querySelectorAll('.mapa > li:not(.li-prueba) .nodo')].map((n) => ({ t: n.textContent.trim(), a: n.tagName, h: n.getAttribute('href') })));
-ok(nodos.length === 6 && nodos[0].a === 'A' && nodos[0].h === '#/leccion/7' && nodos[0].t === '1' && nodos.slice(1).every((n) => n.a === 'SPAN'), 'seis capítulos numerados del 1 al 6; solo el primero está abierto');
-ok(await sinDesborde(pg), 'sin desborde a 390 px'); await pg.screenshot({ path: join(CAPT, '50-historia2-mapa.png'), fullPage: true });
-await pg.goto(B + '#/leccion/8'); await pg.waitForTimeout(500); ok(pg.url().endsWith('#/historia/2'), 'un capítulo cerrado regresa al mapa de la Historia 2');
-await ir(pg, '#/leccion/7', '.pista-glosa');
-ok((await pg.locator('.etiqueta').first().textContent()).includes('1 / 6') && (await pg.locator('[data-versiculo]').count()) === 0, 'capítulo 1 de 6, todavía sin versículo (la fe entra poco a poco)');
-await pg.context().close();
-
-console.log('2) El versículo: texto exacto de dominio público, en tarjeta formal');
-for (const ap of ['en', 'es']) {
-  pg = await abrir(ap, { 7: { hecho: true } }); await ir(pg, '#/leccion/8', '.versiculo .versos');
-  const T = ap, N = ap === 'en' ? 'es' : 'en', V = { es: 'rv1909', en: 'kjv' }, esperado = (l) => J(`data/biblia/${V[l]}/mat.json`).c[10][27];
-  const v = await pg.evaluate(() => ({ cita: document.querySelector('.versiculo .etiqueta').textContent, t: document.querySelector('.versiculo .versos p').textContent, lt: document.querySelector('.versiculo .versos p').lang, n: document.querySelector('.versiculo > p.muted[lang]').textContent, pie: document.querySelector('.versiculo .chico').textContent, botones: document.querySelectorAll('.versiculo button').length }));
-  ok(v.t === esperado(T) && v.n === esperado(N) && v.lt === T, `${ap}: Mateo 11:28 idéntico a ${V[T].toUpperCase()} y, debajo, a ${V[N].toUpperCase()}`);
-  ok(/11:28/.test(v.cita) && /Reina-Valera 1909/.test(v.pie) && /King James/.test(v.pie) && v.botones === 0, `${ap}: lleva cita y versión, y no es ejercicio (sin botones)`);
-  if (ap === 'en') { await pg.locator('.versiculo').scrollIntoViewIfNeeded(); await pg.screenshot({ path: join(CAPT, '51-versiculo.png') }); }
-  await pg.context().close();
-}
-
-console.log('3) Capítulo completo de la Historia 2: cierre sobrio, sin tortillas');
-pg = await abrir('en', { 7: { hecho: true } }); await ir(pg, '#/leccion/8', '.pista-glosa');
-await pg.click('[data-accion="palabras"]'); await pg.click('[data-accion="ejercicios"]');
-const cap8 = h2.capitulos[1], pares = new Map([...cap8.palabras, ...Object.values(cap8.palabrasInteres).flat()].map((p) => [p.en, p.es])), sabidas = new Map();
-for (let k = 0; k < 40; k++) {
-  await pg.waitForSelector('.sesion, [data-accion="fin"]'); await pg.waitForTimeout(60);
-  if (await pg.locator('[data-accion="fin"]').count()) break;
-  const tipo = await pg.evaluate(() => (document.querySelector('.pares') ? 'pares' : document.querySelector('.decir') ? 'di' : document.querySelector('.fichas') ? 'orden' : 'mcq'));
-  const clave = (await pg.locator('.pregunta').textContent()).trim();
-  if (tipo === 'di') { await pg.click('[data-nohablo]'); continue; }
-  if (tipo === 'pares') { for (const i of await pg.locator('.par[data-lado="i"]').all()) { const w = await i.getAttribute('data-v'); await i.click(); await pg.locator(`.par[data-lado="d"][data-v="${pares.get(w)}"]`).click(); } }
-  else if (tipo === 'mcq') { const s = sabidas.get(clave); await (s ? pg.locator(`.opcion[data-op="${s.replace(/"/g, '\\"')}"]`) : pg.locator('.opcion').first()).click(); await pg.click('[data-comprobar]'); const buena = await pg.locator('.opcion.ok').first().getAttribute('data-op'); sabidas.set(clave, buena); }
-  else { const s = sabidas.get(clave), letras = await pg.locator('.fichas.letras').count();
-    if (s) { for (const w of (letras ? [...s] : s.split(/\s+/))) await pg.locator('[data-fichas] .ficha:not(.usada)', { hasText: new RegExp(`^${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`) }).first().click(); }
-    else while (await pg.locator('[data-fichas] .ficha:not(.usada)').count()) await pg.locator('[data-fichas] .ficha:not(.usada)').first().click();
-    await pg.click('[data-comprobar]'); const r = await pg.locator('.retro small strong').count(); if (r) sabidas.set(clave, await pg.locator('.retro small strong').textContent()); }
-  await pg.click('[data-seguir]');
-}
-await pg.waitForSelector('[data-accion="fin"]'); ok((await pg.locator('.globo.abuelo').textContent()).includes(cap8.consejo.en), 'al terminar los ejercicios, el Abuelo da su consejo');
-await pg.click('[data-accion="fin"]'); await pg.waitForSelector('[data-premio]'); await pg.waitForTimeout(1500);
-const fin = await pg.evaluate(() => ({ premio: document.querySelector('[data-premio]').textContent, tortillas: document.querySelectorAll('.tortillas-cap .tortilla').length, coloquial: document.querySelectorAll('.coloquial').length, mapa: [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === '#/historia/2'), sig: [...document.querySelectorAll('a')].some((a) => a.getAttribute('href') === '#/leccion/9'), hecho: JSON.parse(localStorage.getItem('granma:v1')).caps[8]?.hecho }));
-ok(/Gracias por escucharme/.test(fin.premio) && !/pale|taquitos|tortillas/.test(fin.premio) && fin.tortillas === 0 && fin.coloquial === 0, 'cierre sobrio: Granma agradece, sin porra ni tortillas');
-ok(fin.hecho && fin.mapa && fin.sig, 'el capítulo queda terminado, con paso al siguiente y regreso a su mapa');
-await pg.screenshot({ path: join(CAPT, '52-historia2-fin.png'), fullPage: true });
+const otras = (await pg.locator('.otra-historia').allTextContents()).join(' | ');
+ok(!/Granma a los 25|cómo conocí a Dios|came to know God/.test(otras) && /Historia 3|Story 3/.test(otras), 'la Historia 1 asoma las demás, sin la Historia 2');
+await ir(pg, '#/historia/2', '.mapa');
+ok(!/Granma a los 25|conocí a Dios/.test(await pg.locator('h1').textContent()), '#/historia/2 abre la Historia 1');
+for (const c of [7, 8, 9]) { await pg.goto(B + `#/leccion/${c}`); await pg.waitForTimeout(700);
+  ok(!(await pg.locator('main').textContent()).includes('Granma a los 25') && !(await pg.locator('[data-versiculo], .versiculo').count()), `#/leccion/${c} ya no muestra la historia`); }
+ok(await sinDesborde(pg), 'sin desborde a 390 px'); await pg.screenshot({ path: join(CAPT, '50-historia-sin-h2.png'), fullPage: true });
 await pg.context().close();
 
 console.log('4) Platica con Granma');
@@ -118,8 +79,8 @@ for (const ap of ['en', 'es']) {
 console.log('7) Historia 3 (las fiestas) y las recetas de fiesta');
 { const h3 = J('data/historia3.json'), recs = J('data/recetas.json');
   pg = await abrir('en'); await ir(pg, '#/historia', '.otra-historia');
-  ok((await pg.locator('.otra-historia').count()) === 3 && /Las fiestas de mi familia/.test(await pg.locator('.otra-historia').nth(1).textContent()), 'desde la Historia 1 se asoman las otras tres');
-  await pg.locator('.otra-historia').nth(1).click(); await pg.waitForSelector('.mapa'); await pg.waitForTimeout(200);
+  ok((await pg.locator('.otra-historia').count()) === 2 && /Las fiestas de mi familia/.test(await pg.locator('.otra-historia').nth(0).textContent()), 'desde la Historia 1 se asoman las otras dos (la 3 y la 4)');
+  await pg.locator('.otra-historia').nth(0).click(); await pg.waitForSelector('.mapa'); await pg.waitForTimeout(200);
   const n3 = await pg.evaluate(() => [...document.querySelectorAll('.mapa > li:not(.li-prueba) .nodo')].map((n) => ({ a: n.tagName, h: n.getAttribute('href') })));
   ok(pg.url().endsWith('#/historia/3') && n3.length === 6 && n3[0].h === '#/leccion/13' && n3.slice(1).every((x) => x.a === 'SPAN') && await sinDesborde(pg), 'mapa de la Historia 3: seis capítulos, el primero abierto');
   await pg.screenshot({ path: join(CAPT, '56-historia3-mapa.png'), fullPage: true });

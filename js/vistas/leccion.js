@@ -11,7 +11,7 @@ import { sonido } from '../sound.js';
 
 export async function montar(main, { args }) {
   const S = estado(), id = +args[0] || 1, h = await historiaDe(id), cap = h.capitulos.find((c) => c.id === id);
-  // Historia 2 («Granma a los 25») es sobria: sin tortillas ni gritos; su mapa vive en #/historia/2
+  // Una historia «sobria» va sin tortillas ni gritos (hoy ninguna lo es: la Historia 2, que lo era, se quitó)
   const sobria = !!h.sobria, mapa = mapaDe(h), num = h.capitulos.indexOf(cap) + 1;
   if (!cap) { location.hash = '#/historia'; return; }
   if (num > 1 && !S.caps[h.capitulos[num - 2].id]?.hecho && !S.caps[id]?.hecho) { location.hash = mapa; return; }
@@ -70,7 +70,7 @@ export async function montar(main, { args }) {
     main.innerHTML = sinEnergiaHTML(Ln(cap.titulo));
   }
   let resultado = { aciertos: 0, errores: 0 };
-  // Cierre de los capítulos de la Historia 2: Granma agradece con calma (sin porra ni tortillas)
+  // Cierre de los capítulos de una historia sobria: Granma agradece con calma (sin porra ni tortillas)
   const cierreSobrio = () => `<div class="dialogo" data-premio><div class="globo"><span class="quien">Granma</span><p class="bilingue"><span class="l1 premio" lang="${N}">${u('Gracias por escucharme, mijo. Te ganaste un cafecito conmigo.', 'Thank you for listening, mijo. You earned a little coffee with me.')}</span><br><span class="l2" lang="${T}">${tratar(T === 'en' ? 'Thank you for listening, mijo. You earned a little coffee with me.' : 'Gracias por escucharme, mijo. Te ganaste un cafecito conmigo.')}</span></p></div></div>`;
   function consejo() {
     const c = cap.consejo, claves = c.clave;

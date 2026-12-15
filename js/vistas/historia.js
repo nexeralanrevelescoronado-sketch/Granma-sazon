@@ -1,4 +1,4 @@
-// Mapa de capítulos. #/historia = Historia 1 (la vida de Granma); #/historia/2 = Granma a los 25; #/historia/3 = las fiestas de su familia; #/historia/4 = su viaje por México.
+// Mapa de capítulos. #/historia = Historia 1 (la vida de Granma); #/historia/3 = las fiestas de su familia; #/historia/4 = su viaje por México.
 import { estado, u, Ln, Lt } from '../state.js';
 import { historiaN, historias, numeroDe, mapaDe } from '../datos.js';
 import { pj } from '../personajes.js';

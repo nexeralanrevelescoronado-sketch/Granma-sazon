@@ -1370,3 +1370,14 @@ su historia con Dios y desea que otros lo conozcan.
 - Anima a compartir la fe, acercarse a una iglesia, hacer comunidad y buscar compañeros de vida en la fe, con respeto y sin presión
   («es una invitación, no una obligación»). Lleva un botón a la Biblia (RV1909/KJV/WEB, dominio público).
 - No guarda ni pide datos de nadie. Lo vigilan `test/contenido.test.mjs` (texto, tono y lugar) y `scripts/qa-historia2.mjs` (390 y 1280 px).
+
+## Guion del Abuelo completo para grabar con voz real (dic 2026)
+
+El dueño pidió grabar su voz para todo lo que dice el Abuelo. El guion pasó de 57 a **107 frases**:
+
+- Una sola lista en `scripts/guion-abuelo.mjs`, que usan `scripts/audios.mjs` (guion y procesar) y `scripts/build.mjs` (qué frase dice cada archivo).
+- Las frases 1 a 57 no se mueven (consejos y capítulos 1 a 6 y 13 a 18). Se agregan al final: los consejos de los capítulos 31 a 45 y 19 a 30, Convivir con
+  cariño (entrada y sus 8 lecciones), las 11 frases serias del Abuelo en Cotorreo y 3 frases fijas de pantallas. «Quien persevera, alcanza.» se graba
+  una vez (consejo 19) y suena también en la bienvenida, porque la grabación se busca por el texto.
+- El guion trae también la lista en inglés (opcional, mismo orden, `--idioma en`). Lo que no se grabe sigue con la voz del teléfono.
+- El PDF para leer al grabar se publica en `granmasazon.app/docs/GUION-ABUELO.pdf`. Lo vigilan `test/guion-abuelo.test.mjs` y `test/contenido.test.mjs`.

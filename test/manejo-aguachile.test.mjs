@@ -199,17 +199,17 @@ test('la receta de verdad: aguachile de coco con camarón cocido, medidas exacta
 });
 
 test('la vista: se abre desde la isla, no se maneja mientras se cocina, pausa con la pestaña oculta y el CSS cumple el piso', () => {
-  const vista = leer('../js/vistas/manejo-aguachile.js'), logica = leer('../js/manejo/aguachile.js'), isla = leer('../js/vistas/manejo-isla.js');
+  const vista = leer('../js/vistas/manejo-cocina.js') + leer('../js/vistas/manejo-aguachile.js'), logica = leer('../js/manejo/aguachile.js'), isla = leer('../js/vistas/manejo-isla.js');
   const manejo = leer('../js/vistas/manejo.js'), css = leer('../css/manejo.css'), pkg = JSON.parse(leer('../package.json'));
-  assert.match(manejo, /import \{ montarAguachile \} from '\.\/manejo-aguachile\.js'/);
+  assert.match(manejo, /import \{ montarCocina \} from '\.\/manejo-cocina\.js'/);
   assert.match(manejo, /alCocinar: \(v\) => cocina\.abrir\(v\)/, 'la isla abre la cocina');
-  assert.match(manejo, /montarAguachile\(\{ mj, alCerrar: \(\) => \{ enIsla = false;/, 'hasta salir de la cocina no se maneja');
-  assert.match(manejo, /cocina\.destruir\(\)/); assert.match(manejo, /delete mj\.__aguachile/);
-  assert.match(isla, /data-isl="cocinar"/); assert.match(isla, /alcanzaAguachile\(manejo\(\)\)\.ok/, 'el botón sale solo si alcanza');
+  assert.match(manejo, /montarCocina\(\{ mj, alCerrar: \(\) => \{ enIsla = false;/, 'hasta salir de la cocina no se maneja');
+  assert.match(manejo, /cocina\.destruir\(\)/); assert.match(manejo, /delete mj\.__cocina/);
+  assert.match(isla, /data-isl="cocinar"/); assert.match(isla, /algoParaCocinar\(manejo\(\)\)/, 'el botón sale solo si alcanza para alguna receta');
   assert.match(vista, /aria-label/); assert.match(vista, /aria-live="polite"/); assert.match(vista, /setAttribute\('role', 'dialog'\)/);
   assert.match(vista, /\.inert = /); assert.match(vista, /visibilitychange/); assert.match(vista, /document\.hidden\) pausar\(\)/);
-  assert.match(vista, /gastarDespensa\(m\)/); assert.match(vista, /anotarPuntos\(m, 'aguachile'/); assert.match(vista, /guardar\(\)/);
-  assert.match(vista, /href="#\/receta\/aguachile-de-coco"/, 'al final se puede ver la receta de verdad');
+  assert.match(vista, /R\.gastar\(m\)/); assert.match(vista, /gastar: gastarDespensa/); assert.match(vista, /anotarPuntos\(m, R\.marca/); assert.match(vista, /marca: 'aguachile'/); assert.match(vista, /guardar\(\)/);
+  assert.match(vista, /href="#\/receta\/\$\{R\.receta\}"/); assert.match(vista, /receta: 'aguachile-de-coco'/, 'al final se puede ver la receta de verdad');
   assert.doesNotMatch(vista, /meterFicha\(/, 'la cocina es gratis');
   assert.match(vista, /lang="\$\{meta\(\)\}"/);
   assert.doesNotMatch(vista, /style\.(width|height|left|top)\b/);
@@ -232,10 +232,10 @@ test('aguachile: «1 coco» y no «1 cocos»; al terminar de elegir, el foco pas
   assert.deepEqual(nombreIsla('coco', 1), { es: 'coco', en: 'coconut' });
   assert.deepEqual(nombreIsla('chile', 1), { es: 'chile serrano', en: 'serrano pepper' });
   assert.deepEqual(nombreIsla('coco', 0), PLURAL_ISLA.coco); assert.deepEqual(nombreIsla('coco', 2), PLURAL_ISLA.coco);
-  const v = leer('../js/vistas/manejo-aguachile.js'), vi = leer('../js/vistas/manejo-isla.js');
+  const v = leer('../js/vistas/manejo-cocina.js'), vi = leer('../js/vistas/manejo-isla.js');
   assert.ok(!v.includes('PLURAL_ISLA') && v.includes('nombreIsla(k, n)') && v.includes('nombreIsla(k, d[k])'), 'la cocina cuenta con singular');
   assert.ok(vi.includes('nombreCosa(k, fin.despensa[k])'), 'la isla también');
-  assert.ok(v.includes("queHaceAguachile(st) === 'nada' && !elige.hidden") && v.includes('(sig || btnAccion).focus('), 'con todo en la licuadora, la barra pone la tapa (no aprieta el chocolate)');
+  assert.ok(v.includes("R.queHace(st) === 'nada' && !elige.hidden") && v.includes('(sig || btnAccion).focus('), 'con todo en la licuadora, la barra pone la tapa (no aprieta el chocolate)');
   const css = leer('../css/manejo.css');
   assert.ok(css.includes('.mj-agu-elige{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') && css.includes('align-content:safe end'), 'las 7 opciones caben en el celular girado');
 });

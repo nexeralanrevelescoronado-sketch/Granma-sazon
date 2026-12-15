@@ -3,7 +3,7 @@
 // receta, lo que hay y el cuidado; se juega paso por paso con el botón grande (echar y sacar los camarones, exprimir, servir el agua de coco
 // dejando apretado, elegir lo de la licuadora, tapa y licuar, cortar en lo verde y armar el plato en orden); pausa con Escape; al final salen
 // estrellas, puntos, la marca guardada, lo que queda en la despensa (se gasta solo al terminar), las palabras y el enlace a la receta de
-// verdad; al salir se vuelve a la lancha. Botones de 44 px o más, dentro del gabinete, sin desborde y sin errores.
+// verdad; al salir se vuelve a la lancha. Ahora la cocina abre con el menú de recetas y de ahí se elige el aguachile. Botones de 44 px o más, dentro del gabinete, sin desborde y sin errores.
 // Uso: node scripts/qa-manejo-aguachile.mjs
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -66,6 +66,12 @@ for (const ancho of [390, 1280]) {
   await pg.click('.mj-isl [data-isl="cocinar"]');
   await pg.waitForSelector('.mj-agu:not([hidden])', { timeout: 5000 });
   ok(!(await visible('.mj-isl')), 'la isla se esconde y abre la cocina');
+  ok((await pg.locator('.mj-agu .mj-agu-plato').count()) === 2, 'la cocina abre con el menú de las dos recetas');
+  ok(await visible('.mj-agu [data-agu-b="elegir"][data-receta="zarandeado"]'), 'con los 2 pescados, el zarandeado también se puede');
+  ok(await desborde(), 'sin desborde en el menú');
+  await pg.screenshot({ path: join(CAPT, `agu-menu-${ancho}.png`) });
+  await pg.click('.mj-agu [data-agu-b="elegir"][data-receta="aguachile"]');
+  await pg.waitForTimeout(150);
   ok(await visible('.mj-agu [data-agu-b="jugar"]'), 'la portada trae «¡A cocinar!»');
   ok((await pg.locator('.mj-agu .mj-isl-pide li').count()) === 4, 'dice lo que usa la receta (4 cosas)');
   ok(/adulto|adult/.test(await pg.textContent('.mj-agu .mj-isl-cuidado')), 'y el cuidado de la receta');
@@ -164,6 +170,7 @@ for (const ancho of [390, 1280]) {
   ok(g.maquinitas && g.maquinitas.records && g.maquinitas.records.aguachile === s.puntos, `se guarda la mejor marca (${g.maquinitas && g.maquinitas.records && g.maquinitas.records.aguachile})`);
   ok(g.despensa && g.despensa.coco === 1 && g.despensa.limon === 0 && g.despensa.chile === 1 && g.despensa.camaron === 0 && g.despensa.pescado === 2, `se gasta lo de la receta (${JSON.stringify(g.despensa)})`);
   ok(!(await visible('.mj-agu [data-agu-b="jugar"]')), 'sin despensa suficiente no ofrece otro');
+  ok(await visible('.mj-agu [data-agu-b="menu"]'), 'pero con los pescados ofrece «Otra receta»');
   ok((await chicos()).length === 0, `botones del final de 44 px o más ${JSON.stringify(await chicos())}`);
   ok(await desborde(), 'sin desborde en el final');
   await pg.screenshot({ path: join(CAPT, `agu-fin-${ancho}.png`) });

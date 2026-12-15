@@ -1,29 +1,13 @@
-// Manejar: «Cocina con Granma: aguachile con coco» (SPEC-manejo-aguachile). Con lo que se juntó en la isla (la despensa de la cocina) se
-// cocina con Granma paso por paso, como en la receta de verdad (`#/receta/aguachile-de-coco`). La lógica vive en `../manejo/aguachile.js`;
-// aquí se dibuja cada paso con SVG propio (la olla, la jarrita, la taza medidora, la licuadora, la tabla, el plato y el reloj) y se lee el
-// botón grande, que cambia de nombre según lo que toca. Cuando hay que elegir (lo que va en la licuadora, el orden del plato) salen botones.
-//
-// Mandos: el botón grande con el pulgar (se deja apretado para servir el agua de coco y para licuar). En computadora: la barra, Z, J, ↑ o W.
-// ⏸ pausa; con la pestaña oculta se pausa sola; Escape pausa y sale. Es gratis (no cuesta ficha). Movimiento: lo que cambia con el reloj
-// del juego (el color del camarón, lo que sube en la taza, la rayita del cuchillo, la manecilla) se mueve con `transform` y `opacity`; al
-// cambiar de paso el dibujo entra en 160 ms (solo opacidad) y con «reducir movimiento» cambia de golpe.
-import { u, Lt, Ln, estado, guardar } from '../state.js';
-import { sfx, desbloquear } from '../audio.js';
-import { decir, callar } from '../voz.js';
-import { anotarPuntos } from '../manejo/maquinitas.js';
-import { despensaDe, COSAS_ISLA, nombreIsla } from '../manejo/isla.js';
+// Manejar: la receta «Aguachile con coco» de la cocina de Granma (SPEC-manejo-aguachile). La lógica vive en `../manejo/aguachile.js`; la
+// pantalla (menú, gabinete, botón grande, pausa y final) es la de `./manejo-cocina.js`, que comparten todas las recetas. Aquí está lo propio:
+// cada paso dibujado con SVG propio (la olla, la jarrita, la taza medidora, la licuadora, la tabla, el plato y el reloj), lo que pide Granma y
+// lo que dice el botón grande. Lo que cambia con el reloj del juego (el color del camarón, lo que sube en la taza, la rayita del cuchillo, la
+// manecilla) se mueve con `transform` y `opacity` en `animar`.
 import {
   AGUACHILE, GASTA_AGUACHILE, PASOS_AGUACHILE, LICUADORA, CORTES, PLATO, AGUACHILE_TXT, crearAguachile, pasoAguachile, elegirAguachile,
   queHaceAguachile, tinoCuchillo, dichoAguachile, alTerminarAguachile, palabraAguachile, alcanzaAguachile, textoFaltan, gastarDespensa,
 } from '../manejo/aguachile.js';
 
-const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const meta = () => u('en', 'es'), nativo = () => u('es', 'en');
-const par = (w) => `<b lang="${meta()}">${esc(Lt(w))}</b> · <span lang="${nativo()}">${esc(Ln(w))}</span>`;
-const manejo = () => { const S = estado(); return S.manejo || (S.manejo = {}); };
-const conVoz = () => !!estado().ajustes.voz;
-const COLOR = '#d2691e';
-const ICO = { coco: '🥥', limon: '🍋', chile: '🌶️', camaron: '🦐', pescado: '🐟' };
 const B = (es, en) => ({ es, en });
 
 /** El botón grande: su dibujo y su nombre según lo que toca. */
@@ -138,280 +122,46 @@ function svgPaso(st) {
   return partes.join('');
 }
 
-// ---------------------------------------------------------------------------------------------------- la pantalla del juego
-/** «Cocina con Granma». `alCerrar()` devuelve a qué botón regresa el foco. → { abrir(volverA), abierta(), destruir() } */
-export function montarAguachile({ mj, alCerrar = () => null }) {
-  const caja = document.createElement('section');
-  caja.className = 'mj-maq mj-agu';
-  caja.hidden = true;
-  caja.style.setProperty('--maq', COLOR);
-  caja.setAttribute('role', 'dialog');
-  caja.setAttribute('aria-modal', 'true');
-  caja.setAttribute('aria-labelledby', 'mj-agu-t');
-  caja.innerHTML = `
-    <div class="mj-maq-gabinete mj-agu-gab">
-      <header class="mj-maq-marquesina">
-        <h2 id="mj-agu-t">🍳 ${esc(u(AGUACHILE_TXT.corto.es, AGUACHILE_TXT.corto.en))}</h2>
-        <span class="mj-taq-marq-btn">
-          <button type="button" class="mj-btn mj-icono" data-agu-b="pausa" aria-label="${u('Pausa', 'Pause')}"><span class="mj-maq-pausa-ico" aria-hidden="true"></span></button>
-          <button type="button" class="mj-btn mj-icono" data-agu-b="salir" aria-label="${u('Salir de la cocina', 'Leave the kitchen')}">✕</button>
-        </span>
-      </header>
-      <div class="mj-maq-hud mj-agu-hud" data-agu-hud></div>
-      <div class="mj-agu-escena">
-        <p class="mj-agu-pide" data-agu-pide aria-live="polite"></p>
-        <svg class="mj-agu-dibujo" data-agu-dibujo viewBox="0 0 200 124" role="img" aria-label="${u('La cocina de Granma', 'Granma’s kitchen')}" focusable="false"></svg>
-        <p class="mj-maq-aviso" data-agu-aviso role="status" aria-live="polite"></p>
-      </div>
-      <div class="mj-agu-mandos" data-agu-mandos>
-        <div class="mj-agu-elige" data-agu-elige role="group" aria-label="${u('Elige', 'Choose')}" hidden></div>
-        <button type="button" class="mj-agu-accion" data-agu-accion><span class="mj-agu-accion-ico" data-agu-accion-ico aria-hidden="true">🦐</span><span class="mj-agu-accion-txt" data-agu-accion-txt></span></button>
-      </div>
-      <div class="mj-maq-portada mj-agu-portada" data-agu-portada></div>
-    </div>`;
-  mj.appendChild(caja);
-  caja.__st = () => st; // solo lectura, para las pruebas en navegador
-  const $ = (s) => caja.querySelector(s);
-  const hud = $('[data-agu-hud]'), pideEl = $('[data-agu-pide]'), dibujo = $('[data-agu-dibujo]'), aviso = $('[data-agu-aviso]');
-  const mandos = $('[data-agu-mandos]'), elige = $('[data-agu-elige]'), btnAccion = $('[data-agu-accion]'), accIco = $('[data-agu-accion-ico]'), accTxt = $('[data-agu-accion-txt]');
-  const portada = $('[data-agu-portada]');
-
-  let st = null, corre = false, pausa = false, raf = 0, ultimo = 0, volver = null, tAviso = 0, semilla = (Date.now() & 0xffff) + 71;
-  let hudTxt = '', pideTxt = '', accVal = '', eligeTxt = '', pasoPintado = '';
-  const tecla = { accion: false }, dedo = { accion: false }, mando = { accion: false };
-  const juntar = () => { mando.accion = tecla.accion || dedo.accion; btnAccion.toggleAttribute('data-apretado', mando.accion); };
-  const soltarTodo = () => { tecla.accion = dedo.accion = false; juntar(); };
-  const enJuego = () => corre && !pausa && st && !st.fin;
-  const bloquear = () => { mandos.inert = !enJuego(); };
-
-  // ---------------------------------------------------------------- abrir, portada y fin
-  function abrir(volverA) {
-    volver = volverA || document.activeElement; st = null; corre = false; pausa = false;
-    caja.hidden = false; aviso.textContent = ''; pideEl.textContent = ''; dibujo.innerHTML = ''; pasoPintado = '';
-    soltarTodo(); pintarHud(); pintarPortada('inicio');
+// ---------------------------------------------------------------------------------------------------- la receta para la cocina
+/** Lo que se mueve con el reloj del juego (solo transform y opacity). `q(nombre)` busca un `[data-agu="nombre"]` del dibujo. */
+function animar(st, q, dibujo) {
+  const A = AGUACHILE;
+  if (st.paso === 'cocer' && st.cocer.echados) {
+    const c = colorCamaron(st.cocer.p);
+    for (const el of dibujo.querySelectorAll('[data-agu-cam]')) if (el.getAttribute('stroke') !== c) el.setAttribute('stroke', c);
+    const pt = q('punto'); if (pt) pt.setAttribute('transform', `translate(${(140 * Math.min(1, st.cocer.p / A.pasado)).toFixed(1)} 0)`);
+  } else if (st.paso === 'coco') {
+    const nv = q('nivel'); if (nv) nv.setAttribute('transform', `translate(0 104) scale(1 ${(st.coco.ml / A.cocoMax).toFixed(3)}) translate(0 -104)`);
+    const ch = q('chorro'); if (ch) ch.setAttribute('opacity', st.coco.sirviendo ? '1' : '0');
+  } else if (st.paso === 'licuar') {
+    const v = q('verde'); if (v) v.setAttribute('opacity', Math.min(1, st.licuar.t / A.licuar).toFixed(2));
+  } else if (st.paso === 'cortar') {
+    const k = q('cuchillo'); if (k) k.setAttribute('transform', `translate(${(140 * tinoCuchillo(st.cortar.tino)).toFixed(1)} 0)`);
+  } else if (st.paso === 'reposar') {
+    const m = q('manecilla'); if (m) m.setAttribute('transform', `rotate(${Math.min(360, 360 * st.reposar.t / A.reposo).toFixed(1)} 176 26)`);
   }
-  const despensaHTML = (d) => COSAS_ISLA.map((k) => `<span aria-hidden="true">${ICO[k]}</span> ${d[k]}`).join(' · ');
-  const despensaLector = (d) => COSAS_ISLA.map((k) => { const w = nombreIsla(k, d[k]); return `${d[k]} ${esc(u(w.es, w.en))}`; }).join(', ');
-  function pintarPortada(modo, fin = null) {
-    portada.hidden = false; bloquear();
-    const salir = `<button type="button" class="mj-btn mj-sec" data-agu-b="salir">${u('Volver a la lancha', 'Back to the boat')}</button>`;
-    if (modo === 'inicio') {
-      const al = alcanzaAguachile(manejo()), d = despensaDe(manejo());
-      const usa = `<ul class="mj-isl-pide">${Object.entries(GASTA_AGUACHILE).map(([k, n]) => `<li><span aria-hidden="true">${ICO[k]}</span> <b>${n}</b> ${esc(u(nombreIsla(k, n).es, nombreIsla(k, n).en))}</li>`).join('')}</ul>`;
-      const falta = al.ok ? '' : `<p class="mj-maq-sin">🏝️ ${esc(u(textoFaltan(al.faltan).es, textoFaltan(al.faltan).en))} ${u('Bájate a la isla a juntarlo.', 'Go ashore to gather it.')}</p>`;
-      const jugar = al.ok ? `<button type="button" class="mj-btn mj-primario" data-agu-b="jugar">🍳 ${u('¡A cocinar!', 'Let’s cook!')}</button>` : '';
-      portada.innerHTML = `<div class="mj-maq-carta mj-bri-fin"><div class="mj-bri-fin-a"><p class="mj-maq-granma">👵 ${esc(u(AGUACHILE_TXT.granma.es, AGUACHILE_TXT.granma.en))}</p>
-        <p class="mj-maq-sub">${u('Lo que usamos de la despensa', 'What we use from the pantry')}</p>${usa}
-        <p class="mj-maq-alc mj-isl-cocina" aria-label="${u('En la cocina de Granma hay', 'In Granma’s kitchen there are')}: ${despensaLector(d)}">🍳 ${u('En la cocina:', 'In the kitchen:')} ${despensaHTML(d)}</p>
-        ${falta}<div class="mj-av-botones">${jugar}${salir}</div></div>
-        <div class="mj-bri-fin-b"><p class="mj-maq-como">${esc(u(AGUACHILE_TXT.como.es, AGUACHILE_TXT.como.en))}</p>
-        <p class="mj-maq-como mj-bri-teclas">⌨️ ${u('En computadora: la barra para el botón grande (déjala apretada para servir y licuar).', 'On a computer: the space bar for the big button (hold it to pour and blend).')}</p>
-        <p class="mj-isl-cuidado">ℹ️ ${esc(u(AGUACHILE_TXT.cuidado.es, AGUACHILE_TXT.cuidado.en))}</p></div></div>`;
-    } else if (modo === 'pausa') {
-      portada.innerHTML = `<div class="mj-maq-carta"><p class="mj-maq-granma">⏸ ${u('Pausa. Yo cuido la olla, mijo.', 'Paused. I’ll watch the pot, mijo.')}</p>
-        <button type="button" class="mj-btn mj-primario" data-agu-b="seguir">▶ ${u('Seguir', 'Resume')}</button></div>`;
-    } else {
-      const d = alTerminarAguachile(fin.puntos, fin.nuevo, fin.estrellas, fin.hechos);
-      const pal = st.aprendidas.map(palabraAguachile).filter(Boolean);
-      const estrellas = '⭐'.repeat(fin.estrellas) + '☆'.repeat(3 - fin.estrellas);
-      const otra = alcanzaAguachile(manejo()).ok ? `<button type="button" class="mj-btn mj-primario" data-agu-b="jugar">🔁 ${u('Otro aguachile', 'Another aguachile')}</button>` : '';
-      portada.innerHTML = `<div class="mj-maq-carta${pal.length ? ' mj-bri-fin' : ''}"><div class="mj-bri-fin-a">
-        <p class="mj-maq-total"><span>${u('Puntos', 'Points')}</span><b>${fin.puntos}</b></p>
-        <p class="mj-agu-estrellas" aria-label="${u(`${fin.estrellas} de 3 estrellas`, `${fin.estrellas} of 3 stars`)}">${estrellas}</p>
-        <p class="mj-maq-granma">👵 ${esc(u(d.es, d.en))}</p>
-        <p class="mj-maq-alc">🏆 ${u(`Tu mejor marca: ${fin.record}`, `Your best: ${fin.record}`)}</p>
-        <p class="mj-maq-alc mj-isl-cocina" aria-label="${u('En la cocina de Granma quedan', 'Left in Granma’s kitchen')}: ${despensaLector(fin.despensa)}">🍳 ${u('Quedan:', 'Left:')} ${despensaHTML(fin.despensa)}</p>
-        <p class="mj-agu-receta"><a class="mj-btn mj-sec" href="#/receta/aguachile-de-coco">📖 ${u('Ver la receta de verdad', 'See the real recipe')}</a></p>
-        <div class="mj-av-botones">${otra}${salir}</div></div>
-        ${pal.length ? `<div class="mj-bri-fin-b"><p class="mj-maq-sub">${u('Palabras de la cocina', 'Kitchen words')}</p><ul class="mj-maq-palabras">${pal.map((t) => `<li><span aria-hidden="true">${t.ico}</span> ${par(t)}</li>`).join('')}</ul></div>` : ''}</div>`;
-    }
-    const b = portada.querySelector('[data-agu-b="jugar"], [data-agu-b="seguir"]') || portada.querySelector('[data-agu-b="salir"]');
-    if (b) b.focus({ preventScroll: true });
-  }
-
-  function empezar() {
-    if (!alcanzaAguachile(manejo()).ok) { pintarPortada('inicio'); return; }
-    desbloquear();
-    sfx(392, 0.08, 0, 'sine', 0.06); sfx(523, 0.12, 0.08, 'sine', 0.06);
-    st = crearAguachile(semilla++);
-    portada.hidden = true; portada.innerHTML = ''; aviso.textContent = ''; pasoPintado = '';
-    corre = true; pausa = false; soltarTodo(); bloquear();
-    pintarTodo();
-    btnAccion.focus({ preventScroll: true });
-    if (conVoz()) decir(u(AGUACHILE_TXT.corto.es, AGUACHILE_TXT.corto.en), u('es', 'en'), 'granma');
-    ultimo = 0; raf = requestAnimationFrame(cuadro);
-  }
-  function acabar() {
-    corre = false; cancelAnimationFrame(raf); soltarTodo(); bloquear(); callar();
-    const m = manejo(), despensa = gastarDespensa(m) || despensaDe(m), a = anotarPuntos(m, 'aguachile', st.puntos);
-    guardar();
-    sfx(659, 0.1, 0, 'triangle', 0.08); sfx(784, 0.1, 0.1, 'triangle', 0.08); sfx(1047, 0.22, 0.2, 'triangle', 0.08);
-    pintarHud();
-    pintarPortada('fin', { puntos: st.puntos, record: a.record, nuevo: a.nuevo, estrellas: st.estrellas, hechos: m.aguachiles || 1, despensa });
-  }
-  function pausar() { if (!corre || pausa) return; pausa = true; cancelAnimationFrame(raf); soltarTodo(); callar(); pintarPortada('pausa'); }
-  function seguir() {
-    if (!corre) return;
-    pausa = false; portada.hidden = true; portada.innerHTML = ''; soltarTodo(); bloquear(); ultimo = 0; raf = requestAnimationFrame(cuadro);
-    btnAccion.focus({ preventScroll: true });
-  }
-  /** Salir: a media receta no se gasta nada de la despensa. */
-  function cerrar() {
-    if (caja.hidden) return;
-    corre = false; pausa = false; cancelAnimationFrame(raf); callar(); soltarTodo();
-    caja.hidden = true; st = null; bloquear();
-    const otro = alCerrar(), v = otro && otro.isConnected ? otro : volver;
-    if (v && v.isConnected) v.focus({ preventScroll: true });
-  }
-
-  // ---------------------------------------------------------------- pintar
-  function pintarHud() {
-    const p = st ? st.puntos : 0, i = st ? PASOS_AGUACHILE.indexOf(st.paso) : 0, n = PASOS_AGUACHILE.length;
-    const puntos = PASOS_AGUACHILE.map((x, k) => `<i data-hecho="${st && (k < i || st.fin) ? 1 : 0}" data-ahora="${st && k === i && !st.fin ? 1 : 0}"></i>`).join('');
-    const txt = `<span>⭐ <b>${p}</b></span><span class="mj-agu-pasos" aria-label="${u(`Paso ${Math.min(n, i + 1)} de ${n}`, `Step ${Math.min(n, i + 1)} of ${n}`)}"><span aria-hidden="true">${puntos}</span><b aria-hidden="true">${Math.min(n, i + 1)}/${n}</b></span>`;
-    if (txt !== hudTxt) { hudTxt = txt; hud.innerHTML = txt; }
-  }
-  function pintarPide() {
-    const d = pideDe(st), txt = `👵 ${esc(u(d.es, d.en))}`;
-    if (txt !== pideTxt) { pideTxt = txt; pideEl.innerHTML = txt; }
-  }
-  function pintarAccion() {
-    const q = queHaceAguachile(st), [ico, t] = ACCION[q] || ACCION.nada, val = `${q}|${u(t.es, t.en)}`;
-    if (val === accVal) return;
-    accVal = val; accIco.textContent = ico; accTxt.textContent = u(t.es, t.en); btnAccion.dataset.que = q;
-    btnAccion.setAttribute('aria-disabled', String(q === 'nada' || q === 'espera'));
-  }
-  function pintarElige() {
-    let ops = null;
-    if (st.paso === 'licuar' && !st.licuar.tapa) ops = st.licuar.opciones.map((id) => { const x = LICUADORA.find((y) => y.id === id); return { ...x, ya: st.licuar.dentro.includes(id) }; });
-    else if (st.paso === 'emplatar') ops = st.emplatar.opciones.map((id) => { const x = PLATO.find((y) => y.id === id); return { ...x, ya: st.emplatar.puestos.includes(id) }; });
-    const txt = ops ? ops.map((o) => `${o.id}${o.ya ? '1' : '0'}`).join() + u('es', 'en') : '';
-    if (txt === eligeTxt) return;
-    eligeTxt = txt; elige.hidden = !ops;
-    elige.innerHTML = ops ? ops.map((o) => `<button type="button" class="mj-agu-op" data-agu-op="${o.id}" aria-pressed="${o.ya}"${o.ya ? ' disabled' : ''}><span aria-hidden="true">${o.ico}</span><span><b lang="${meta()}">${esc(Lt(o))}</b><span class="mj-taq-nat" lang="${nativo()}">${esc(Ln(o))}</span></span></button>`).join('') : '';
-  }
-  function pintarDibujo() {
-    const clave = `${st.paso}|${st.cocer.echados}|${st.exprimir.quedan}|${st.coco.abierto >= AGUACHILE.abreCoco}|${st.licuar.dentro.length}|${st.licuar.tapa}|${st.cortar.i}|${st.cortar.hechas}|${st.emplatar.puestos.length}|${st.reposar.listo}`;
-    if (clave !== pasoPintado) {
-      const nuevoPaso = pasoPintado.split('|')[0] !== st.paso;
-      pasoPintado = clave; dibujo.innerHTML = svgPaso(st);
-      if (nuevoPaso) { dibujo.classList.remove('mj-agu-entra'); void dibujo.getBoundingClientRect(); dibujo.classList.add('mj-agu-entra'); }
-    }
-    // lo que se mueve con el reloj del juego: solo transform y opacity
-    const A = AGUACHILE, q = (s) => dibujo.querySelector(`[data-agu="${s}"]`);
-    if (st.paso === 'cocer' && st.cocer.echados) {
-      const c = colorCamaron(st.cocer.p);
-      for (const el of dibujo.querySelectorAll('[data-agu-cam]')) if (el.getAttribute('stroke') !== c) el.setAttribute('stroke', c);
-      const pt = q('punto'); if (pt) pt.setAttribute('transform', `translate(${(140 * Math.min(1, st.cocer.p / A.pasado)).toFixed(1)} 0)`);
-    } else if (st.paso === 'coco') {
-      const nv = q('nivel'); if (nv) nv.setAttribute('transform', `translate(0 104) scale(1 ${(st.coco.ml / A.cocoMax).toFixed(3)}) translate(0 -104)`);
-      const ch = q('chorro'); if (ch) ch.setAttribute('opacity', st.coco.sirviendo ? '1' : '0');
-    } else if (st.paso === 'licuar') {
-      const v = q('verde'); if (v) v.setAttribute('opacity', Math.min(1, st.licuar.t / A.licuar).toFixed(2));
-    } else if (st.paso === 'cortar') {
-      const k = q('cuchillo'); if (k) k.setAttribute('transform', `translate(${(140 * tinoCuchillo(st.cortar.tino)).toFixed(1)} 0)`);
-    } else if (st.paso === 'reposar') {
-      const m = q('manecilla'); if (m) m.setAttribute('transform', `rotate(${Math.min(360, 360 * st.reposar.t / A.reposo).toFixed(1)} 176 26)`);
-    }
-  }
-  function pintarTodo() { pintarHud(); pintarPide(); pintarAccion(); pintarElige(); pintarDibujo(); }
-  function avisar(html, tono) {
-    aviso.innerHTML = html; aviso.dataset.tono = tono; tAviso = 2800;
-    aviso.classList.remove('mj-maq-aviso-entra'); void aviso.offsetWidth; aviso.classList.add('mj-maq-aviso-entra');
-  }
-
-  // ---------------------------------------------------------------- cada cuadro
-  function cuadro(ahora) {
-    if (!corre || pausa) return;
-    const dt = ultimo ? Math.min(0.05, (ahora - ultimo) / 1000) : 1 / 60;
-    ultimo = ahora;
-    pasoAguachile(st, dt, mando);
-    atenderEventos();
-    if (tAviso > 0 && (tAviso -= dt * 1000) <= 0) aviso.textContent = '';
-    pintarTodo();
-    if (st.fin) { acabar(); return; }
-    raf = requestAnimationFrame(cuadro);
-  }
-  function atenderEventos() {
-    for (const e of st.eventos.splice(0)) {
-      if (e.tipo === 'paso') continue;
-      const d = dichoAguachile(e), mas = e.puntos ? ` <b>+${e.puntos}</b>` : '';
-      if (e.tipo === 'limon') { avisar(`🍋 ${par(palabraAguachile('limon'))} · ${e.ml} ml${mas}`, 'bien'); sfx(700 + e.ml * 2, 0.05, 0, 'triangle', 0.04); continue; }
-      if (e.tipo === 'licua' || e.tipo === 'plato') {
-        const x = (e.tipo === 'licua' ? LICUADORA : PLATO).find((y) => y.id === e.id);
-        avisar(`${x.ico} ${par(x)}${mas}`, 'bien'); sfx(784, 0.06, 0, 'triangle', 0.05);
-        if (conVoz()) decir(Lt(x), meta(), 'granma');
-        continue;
-      }
-      if (!d.es) continue;
-      const bien = !['grises', 'masTantito', 'noVa', 'ordenNo', 'gruesa'].includes(e.tipo);
-      avisar(`${esc(u(d.es, d.en))}${mas}`, bien ? 'bien' : 'ojo');
-      if (bien) { sfx(784, 0.06, 0, 'triangle', 0.05); sfx(1047, 0.09, 0.06, 'triangle', 0.05); } else sfx(330, 0.1, 0, 'sine', 0.05);
-      if (conVoz() && e.tipo !== 'fina' && e.tipo !== 'gruesa') decir(u(d.es, d.en), u('es', 'en'), 'granma');
-    }
-  }
-
-  // ---------------------------------------------------------------- mandos
-  function alClic(ev) {
-    const b = ev.target.closest('button, a');
-    if (!b || !caja.contains(b)) return;
-    if (b.tagName === 'A') { cerrar(); return; } // «Ver la receta»: se sale de la cocina y el enlace hace lo suyo
-    const a = b.dataset.aguB;
-    if (a === 'jugar') empezar();
-    else if (a === 'seguir') seguir();
-    else if (a === 'pausa') { if (corre && !pausa) pausar(); }
-    else if (a === 'salir') cerrar();
-    else if (b.dataset.aguOp && enJuego()) {
-      if (!elegirAguachile(st, b.dataset.aguOp)) sfx(330, 0.08, 0, 'sine', 0.04);
-      atenderEventos(); pintarTodo();
-      // si ya le toca al botón grande (la tapa), el foco va a él; si no, a la siguiente opción
-      const sig = queHaceAguachile(st) === 'nada' && !elige.hidden && elige.querySelector('button:not([disabled])');
-      (sig || btnAccion).focus({ preventScroll: true });
-    }
-  }
-  const alAccion = (ev) => { if (!enJuego()) return; ev.preventDefault(); btnAccion.setPointerCapture?.(ev.pointerId); dedo.accion = true; juntar(); };
-  const soltarAccion = () => { dedo.accion = false; juntar(); };
-  // con el teclado, «Enter» sobre el botón grande también cuenta como un toque (lo suelta en el siguiente cuadro)
-  const alClicAccion = (ev) => { if (ev.detail === 0 && enJuego()) { tecla.accion = true; juntar(); requestAnimationFrame(() => requestAnimationFrame(() => { tecla.accion = false; juntar(); })); } };
-  const TECLAS = new Set([' ', 'z', 'Z', 'j', 'J', 'w', 'W', 'ArrowUp']);
-  function alTecla(ev) {
-    if (caja.hidden) return;
-    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); if (corre && !pausa) pausar(); else cerrar(); return; }
-    if (!TECLAS.has(ev.key) || ev.ctrlKey || ev.metaKey || ev.altKey) { ev.stopPropagation(); return; }
-    if (!enJuego()) { if (ev.key !== ' ') ev.stopPropagation(); return; }
-    const foco = document.activeElement;
-    if (ev.key === ' ' && foco && foco.matches && foco.matches('.mj-agu-op, .mj-btn')) { ev.stopPropagation(); return; } // la barra aprieta el botón con foco
-    ev.preventDefault(); ev.stopPropagation();
-    tecla.accion = true; juntar();
-  }
-  function alSoltarTecla(ev) { if (caja.hidden || !TECLAS.has(ev.key)) return; ev.stopPropagation(); tecla.accion = false; juntar(); }
-  const alOcultar = () => { if (document.hidden) pausar(); };
-  const sinMenu = (ev) => ev.preventDefault();
-  caja.addEventListener('click', alClic);
-  btnAccion.addEventListener('pointerdown', alAccion);
-  btnAccion.addEventListener('click', alClicAccion);
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) btnAccion.addEventListener(t, soltarAccion);
-  mandos.addEventListener('contextmenu', sinMenu);
-  window.addEventListener('keydown', alTecla, true);
-  window.addEventListener('keyup', alSoltarTecla, true);
-  window.addEventListener('blur', soltarTodo);
-  document.addEventListener('visibilitychange', alOcultar);
-
-  return {
-    abrir,
-    abierta: () => !caja.hidden,
-    destruir() {
-      corre = false; cancelAnimationFrame(raf); callar();
-      caja.removeEventListener('click', alClic);
-      btnAccion.removeEventListener('pointerdown', alAccion);
-      btnAccion.removeEventListener('click', alClicAccion);
-      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) btnAccion.removeEventListener(t, soltarAccion);
-      mandos.removeEventListener('contextmenu', sinMenu);
-      window.removeEventListener('keydown', alTecla, true);
-      window.removeEventListener('keyup', alSoltarTecla, true);
-      window.removeEventListener('blur', soltarTodo);
-      document.removeEventListener('visibilitychange', alOcultar);
-      caja.remove();
-    },
-  };
 }
+/** Las opciones para elegir en el paso de ahora (o null). */
+function opciones(st) {
+  if (st.paso === 'licuar' && !st.licuar.tapa) return st.licuar.opciones.map((id) => ({ ...LICUADORA.find((y) => y.id === id), ya: st.licuar.dentro.includes(id) }));
+  if (st.paso === 'emplatar') return st.emplatar.opciones.map((id) => ({ ...PLATO.find((y) => y.id === id), ya: st.emplatar.puestos.includes(id) }));
+  return null;
+}
+/** Las cosas que se echan o se ponen (el aviso dice su palabra en los dos idiomas). */
+function cosaDe(e) {
+  if (e.tipo === 'limon') return { ...palabraAguachile('limon'), extra: ` · ${e.ml} ml`, tono: 700 + e.ml * 2, decir: false };
+  if (e.tipo === 'licua' || e.tipo === 'plato') return (e.tipo === 'licua' ? LICUADORA : PLATO).find((y) => y.id === e.id) || null;
+  return null;
+}
+
+/** «Aguachile con coco» para la cocina de Granma. */
+export const COCINA_AGUACHILE = {
+  id: 'aguachile', ico: '🦐', color: '#d2691e', marca: 'aguachile', receta: 'aguachile-de-coco', contador: 'aguachiles',
+  txt: AGUACHILE_TXT, gasta: GASTA_AGUACHILE, pasos: PASOS_AGUACHILE,
+  alcanza: alcanzaAguachile, faltan: textoFaltan, gastar: gastarDespensa,
+  crear: crearAguachile, paso: pasoAguachile, queHace: queHaceAguachile, elegir: elegirAguachile, opciones,
+  dicho: dichoAguachile, alTerminar: alTerminarAguachile, palabra: palabraAguachile,
+  accion: ACCION, pide: pideDe, svg: svgPaso, animar, cosaDe,
+  clave: (st) => `${st.cocer.echados}|${st.exprimir.quedan}|${st.coco.abierto >= AGUACHILE.abreCoco}|${st.licuar.dentro.length}|${st.licuar.tapa}|${st.cortar.i}|${st.cortar.hechas}|${st.emplatar.puestos.length}|${st.reposar.listo}`,
+  ojo: ['grises', 'masTantito', 'noVa', 'ordenNo', 'gruesa'], callados: ['fina', 'gruesa'],
+};

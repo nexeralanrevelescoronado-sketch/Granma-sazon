@@ -3,7 +3,7 @@
 // dice qué le falta) y se elige el zarandeado; se juega paso por paso con el botón grande (echar los chiles a remojar, el adobo sin canela
 // ni leche, tapa y licuar, untar por dentro y por fuera, piel abajo y cebolla, voltear y sacar en lo dorado, la prueba del tenedor y servir
 // con lo que va); pausa con Escape; al final salen estrellas, la marca, los pescados gastados, las palabras y la receta de verdad.
-// Botones de 44 px o más, dentro del gabinete, sin desborde y sin errores.
+// La primera vez deja su postal en el Recetario de Granma. Botones de 44 px o más, dentro del gabinete, sin desborde y sin errores.
 // Uso: node scripts/qa-manejo-zarandeado.mjs
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -94,6 +94,9 @@ for (const ancho of [390, 1280]) {
 
   // 2. el adobo
   ok((await pg.locator('.mj-agu [data-agu-op]').count()) === 8, 'salen las 8 opciones del adobo');
+  const entero = await pg.$eval('[data-agu-accion]', (b) => { const r = b.getBoundingClientRect(), m = b.closest('[data-agu-mandos]').getBoundingClientRect(); return r.left >= Math.max(0, m.left) - 1 && r.top >= Math.max(0, m.top) - 1 && r.right <= Math.min(innerWidth, m.right) + 1 && r.bottom <= Math.min(innerHeight, m.bottom) + 1; });
+  ok(entero, 'con todas las opciones, el botón grande se ve completo');
+  ok(await pg.$eval('[data-agu-elige]', (e) => e.scrollHeight <= e.clientHeight + 1), 'y todas las opciones caben sin desplazar');
   await elegir('canela'); await pg.waitForTimeout(80);
   ok(!(await partida()).licuar.dentro.includes('canela'), 'la canela no va');
   for (const id of ['guajillo', 'ajo', 'jugo', 'soya', 'aceite', 'sal']) { await elegir(id); await pg.waitForTimeout(60); }
@@ -161,10 +164,15 @@ for (const ancho of [390, 1280]) {
   ok(g.maquinitas && g.maquinitas.records && g.maquinitas.records.zarandeado === s.puntos, `se guarda la mejor marca (${g.maquinitas && g.maquinitas.records && g.maquinitas.records.zarandeado})`);
   ok(g.despensa && g.despensa.pescado === 0 && g.despensa.coco === 1 && g.zarandeados === 1, `se gastan los pescados (${JSON.stringify(g.despensa)})`);
   ok(!(await visible('.mj-agu [data-agu-b="jugar"]')) && !(await visible('.mj-agu [data-agu-b="menu"]')), 'sin despensa no ofrece otro ni otra receta');
+  ok(await visible('.mj-agu .mj-rec-nueva'), 'la primera vez, Granma guarda la postal en el recetario');
+  g.recetario && ok(/^\d{4}-\d{2}-\d{2}$/.test(g.recetario.zarandeado), `con el día de hoy (${g.recetario.zarandeado})`);
   ok((await chicos()).length === 0, `botones del final de 44 px o más ${JSON.stringify(await chicos())}`);
   ok(await desborde(), 'sin desborde en el final');
   await pg.screenshot({ path: join(CAPT, `zar-fin-${ancho}.png`) });
-  await pg.click('.mj-agu [data-agu-portada] [data-agu-b="salir"]');
+  await pg.click('.mj-agu [data-agu-b="recetario"]'); await pg.waitForTimeout(150);
+  ok((await pg.locator('.mj-agu .mj-rec-postal[data-platillo="zarandeado"]').count()) === 1, 'y en el recetario ya está su postal');
+  await pg.screenshot({ path: join(CAPT, `zar-recetario-${ancho}.png`) });
+  await pg.click('.mj-agu .mj-rec [data-agu-b="salir"]');
   await pg.waitForTimeout(250);
   ok(!(await visible('.mj-agu')) && !(await visible('.mj-isl')), 'al salir se cierra la cocina');
   ok(errores.length === 0, `sin errores ${JSON.stringify(errores.slice(0, 3))}`);

@@ -2,7 +2,8 @@
 // se cocina con Granma paso por paso, como en la receta de verdad. Esta es la pantalla que comparten todas las recetas: el menú (qué se puede
 // cocinar con lo que hay), la portada de cada receta, el gabinete con el dibujo, lo que pide Granma, las opciones para elegir y el botón
 // grande, la pausa y el final. Lo propio de cada receta (su lógica pura en `../manejo/<receta>.js`, sus dibujos SVG y lo que dice el botón)
-// vive en su archivo: `./manejo-aguachile.js` y `./manejo-zarandeado.js`.
+// vive en su archivo: `./manejo-aguachile.js` y `./manejo-zarandeado.js`. Desde el menú se abre el Recetario de Granma (SPEC-manejo-recetario):
+// cada platillo cocinado deja su postal (`./manejo-recetario.js`).
 //
 // Mandos: el botón grande con el pulgar (se deja apretado cuando la receta lo pide: servir, licuar, untar). En computadora: la barra, Z, J,
 // ↑ o W. ⏸ pausa; con la pestaña oculta se pausa sola; Escape pausa y sale. Es gratis (no cuesta ficha). Movimiento: lo que cambia con el
@@ -15,6 +16,10 @@ import { anotarPuntos } from '../manejo/maquinitas.js';
 import { despensaDe, COSAS_ISLA, nombreIsla } from '../manejo/isla.js';
 import { COCINA_AGUACHILE } from './manejo-aguachile.js';
 import { COCINA_ZARANDEADO } from './manejo-zarandeado.js';
+import { recetario, anotarPlatillo, RECETARIO_TXT } from '../manejo/recetario.js';
+import { recetarioHTML } from './manejo-recetario.js';
+import { voltearPostal } from './postal.js';
+import { fechaLocal } from '../util.js';
 
 /** Las recetas de la cocina, en el orden del menú. */
 export const RECETAS_COCINA = [COCINA_AGUACHILE, COCINA_ZARANDEADO];
@@ -83,12 +88,14 @@ export function montarCocina({ mj, alCerrar = () => null }) {
   function abrir(volverA) {
     volver = volverA || document.activeElement; st = null; corre = false; pausa = false;
     caja.hidden = false; aviso.textContent = ''; pideEl.textContent = ''; dibujo.innerHTML = ''; pasoPintado = '';
-    soltarTodo(); ponerReceta(null); pintarHud(); pintarPortada('menu');
+    soltarTodo(); ponerReceta(null); pintarHud();
+    pintarPortada(RECETAS_COCINA.some((r) => r.alcanza(manejo()).ok) ? 'menu' : 'recetario'); // sin nada que cocinar, directo al recetario
   }
   const despensaHTML = (d) => COSAS_ISLA.map((k) => `<span aria-hidden="true">${ICO[k]}</span> ${d[k]}`).join(' · ');
   const despensaLector = (d) => COSAS_ISLA.map((k) => { const w = nombreIsla(k, d[k]); return `${d[k]} ${esc(u(w.es, w.en))}`; }).join(', ');
   const usaHTML = (r) => `<ul class="mj-isl-pide">${Object.entries(r.gasta).map(([k, n]) => `<li><span aria-hidden="true">${ICO[k]}</span> <b>${n}</b> ${esc(u(nombreIsla(k, n).es, nombreIsla(k, n).en))}</li>`).join('')}</ul>`;
   const cocinaHTML = (d, antes) => `<p class="mj-maq-alc mj-isl-cocina" aria-label="${antes}: ${despensaLector(d)}">🍳 ${antes}: ${despensaHTML(d)}</p>`;
+  const recetarioBtn = () => `<button type="button" class="mj-btn mj-sec" data-agu-b="recetario">📖 ${esc(u(RECETARIO_TXT.titulo.es, RECETARIO_TXT.titulo.en))}</button>`;
   const salirHTML = () => `<button type="button" class="mj-btn mj-sec" data-agu-b="salir">${u('Volver a la lancha', 'Back to the boat')}</button>`;
   function pintarPortada(modo, fin = null) {
     portada.hidden = false; bloquear();
@@ -103,7 +110,9 @@ export function montarCocina({ mj, alCerrar = () => null }) {
       portada.innerHTML = `<div class="mj-maq-carta mj-agu-menu"><p class="mj-maq-granma">👵 ${u('¿Qué cocinamos hoy, mijo? Con lo que juntaste en la isla hay para esto:', 'What shall we cook today, mijo? With what you gathered on the island we can make:')}</p>
         <ul class="mj-agu-platos">${tarjetas}</ul>
         ${cocinaHTML(d, u('En la cocina', 'In the kitchen'))}
-        <div class="mj-av-botones">${salirHTML()}</div></div>`;
+        <div class="mj-av-botones">${recetarioBtn()}${salirHTML()}</div></div>`;
+    } else if (modo === 'recetario') {
+      portada.innerHTML = recetarioHTML(recetario(manejo()), recetaDe, manejo());
     } else if (modo === 'inicio') {
       const al = R.alcanza(manejo()), d = despensaDe(manejo());
       const falta = al.ok ? '' : `<p class="mj-maq-sin">🏝️ ${esc(u(R.faltan(al.faltan).es, R.faltan(al.faltan).en))} ${u('Bájate a la isla a juntarlo.', 'Go ashore to gather it.')}</p>`;
@@ -130,11 +139,12 @@ export function montarCocina({ mj, alCerrar = () => null }) {
         <p class="mj-maq-granma">👵 ${esc(u(d.es, d.en))}</p>
         <p class="mj-maq-alc">🏆 ${u(`Tu mejor marca: ${fin.record}`, `Your best: ${fin.record}`)}</p>
         ${cocinaHTML(fin.despensa, u('Quedan', 'Left'))}
+        ${fin.nueva ? `<p class="mj-maq-alc mj-rec-nueva">📮 ${esc(u(RECETARIO_TXT.nueva.es, RECETARIO_TXT.nueva.en))}</p>` : ''}
         <p class="mj-agu-receta"><a class="mj-btn mj-sec" href="#/receta/${R.receta}">📖 ${u('Ver la receta de verdad', 'See the real recipe')}</a></p>
-        <div class="mj-av-botones">${otra}${menu}${salirHTML()}</div></div>
+        <div class="mj-av-botones">${otra}${menu}${recetarioBtn()}${salirHTML()}</div></div>
         ${pal.length ? `<div class="mj-bri-fin-b"><p class="mj-maq-sub">${u('Palabras de la cocina', 'Kitchen words')}</p><ul class="mj-maq-palabras">${pal.map((t) => `<li><span aria-hidden="true">${t.ico}</span> ${par(t)}</li>`).join('')}</ul></div>` : ''}</div>`;
     }
-    const b = portada.querySelector('[data-agu-b="jugar"], [data-agu-b="seguir"], [data-agu-b="elegir"]') || portada.querySelector('[data-agu-b="salir"]');
+    const b = portada.querySelector('[data-agu-b="jugar"], [data-agu-b="seguir"], [data-agu-b="elegir"]') || portada.querySelector('[data-agu-b="salir"], [data-agu-b="menu"]');
     if (b) b.focus({ preventScroll: true });
   }
 
@@ -152,11 +162,11 @@ export function montarCocina({ mj, alCerrar = () => null }) {
   }
   function acabar() {
     corre = false; cancelAnimationFrame(raf); soltarTodo(); bloquear(); callar();
-    const m = manejo(), despensa = R.gastar(m) || despensaDe(m), a = anotarPuntos(m, R.marca, st.puntos);
+    const m = manejo(), despensa = R.gastar(m) || despensaDe(m), a = anotarPuntos(m, R.marca, st.puntos), nueva = anotarPlatillo(m, R.id, fechaLocal());
     guardar();
     sfx(659, 0.1, 0, 'triangle', 0.08); sfx(784, 0.1, 0.1, 'triangle', 0.08); sfx(1047, 0.22, 0.2, 'triangle', 0.08);
     pintarHud();
-    pintarPortada('fin', { puntos: st.puntos, record: a.record, nuevo: a.nuevo, estrellas: st.estrellas, hechos: m[R.contador] || 1, despensa });
+    pintarPortada('fin', { puntos: st.puntos, record: a.record, nuevo: a.nuevo, estrellas: st.estrellas, hechos: m[R.contador] || 1, despensa, nueva });
   }
   function pausar() { if (!corre || pausa) return; pausa = true; cancelAnimationFrame(raf); soltarTodo(); callar(); pintarPortada('pausa'); }
   function seguir() {
@@ -249,9 +259,11 @@ export function montarCocina({ mj, alCerrar = () => null }) {
     const b = ev.target.closest('button, a');
     if (!b || !caja.contains(b)) return;
     if (b.tagName === 'A') { cerrar(); return; } // «Ver la receta»: se sale de la cocina y el enlace hace lo suyo
+    if (b.hasAttribute('data-postal-voltear')) { voltearPostal(b); return; }
     const a = b.dataset.aguB;
     if (a === 'elegir') { ponerReceta(recetaDe(b.dataset.receta)); if (R) { st = null; pintarHud(); pintarPortada('inicio'); } }
     else if (a === 'menu') { corre = false; st = null; ponerReceta(null); pintarHud(); pintarPortada('menu'); }
+    else if (a === 'recetario') { corre = false; st = null; ponerReceta(null); pintarHud(); pintarPortada('recetario'); }
     else if (a === 'jugar') empezar();
     else if (a === 'seguir') seguir();
     else if (a === 'pausa') { if (corre && !pausa) pausar(); }

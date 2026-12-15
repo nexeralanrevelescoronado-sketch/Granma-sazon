@@ -999,9 +999,10 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-agu-dibujo{width:100%;height:100%;min-height:0;display:block}
 .mj-agu .mj-maq-aviso{top:auto;bottom:8px;border-radius:14px;line-height:1.3}
 .mj-agu .mj-maq-aviso[data-tono="ojo"]{border-color:#FF9F5A}
-.mj-agu-mandos{grid-area:m;min-height:0;display:grid;gap:8px;align-content:safe end;overflow:auto;container-type:inline-size}
+/* el botón grande siempre se ve completo: si las opciones no caben, se desplazan ellas (no el botón) */
+.mj-agu-mandos{grid-area:m;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;container-type:inline-size}
 .mj-agu-mandos[inert]{opacity:.55}
-.mj-agu-elige{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mj-agu-elige{grid-row:1;align-self:end;max-height:100%;min-height:0;overflow:auto;overscroll-behavior:contain;padding:3px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .mj-agu-elige[hidden]{display:none}
 .mj-agu-op{min-height:46px;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;border:2px solid #e4cfa6;background:#FFF8EB;color:#2b1a0f;
   font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -1011,19 +1012,40 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-agu-op .mj-taq-nat{font-size:.7rem;line-height:1.1}
 .mj-agu-op[disabled]{background:#C9F2D2;border-color:#23704A;cursor:default}
 .mj-agu-op:focus-visible,.mj-agu-accion:focus-visible{outline:3px solid #FFE27A;outline-offset:2px}
-.mj-agu-accion{min-height:68px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;border-radius:999px;border:3px solid #0d0a12;
+.mj-agu-accion{grid-row:2;min-height:68px;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 16px;border-radius:999px;border:3px solid #0d0a12;
   background:#a34a10;color:#fff;font:900 1.1rem/1.15 var(--sans,system-ui,sans-serif);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;
   -webkit-tap-highlight-color:transparent}
 .mj-agu-accion-ico{font-size:1.8rem;line-height:1;filter:drop-shadow(0 0 2px rgba(13,10,18,.85))}
 .mj-agu-accion[data-que="sacar"],.mj-agu-accion[data-que="cortar"]{background:#a8322a}
 .mj-agu-accion[data-que="servirPlato"]{background:#23704A}
 .mj-agu-accion[aria-disabled="true"]{background:#5a4a3e;cursor:default}
+@container (max-width:380px){
+  .mj-agu-elige{gap:4px}
+  .mj-agu-op{gap:4px;padding:3px 5px;border-radius:10px}
+  .mj-agu-op>span:first-child{font-size:1.05rem}
+  .mj-agu-op b{font-size:.8rem;letter-spacing:-.01em}
+  .mj-agu-op .mj-taq-nat{font-size:.66rem}
+  .mj-agu-accion{min-height:60px}
+}
 .mj-agu-estrellas{font-size:1.8rem;letter-spacing:4px;color:#FFE27A}
 .mj-agu-platos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:10px;width:100%}
 .mj-agu-plato{display:grid;gap:6px;align-content:start;justify-items:center;padding:10px;border-radius:14px;background:rgba(255,248,235,.08);border:2px solid rgba(255,248,235,.22)}
 .mj-agu-plato-t{margin:0;font-size:1.05rem}
 .mj-agu-plato .mj-isl-pide{margin:0}
 .mj-agu-receta .mj-btn{text-decoration:none}
+.mj-rec{max-width:46rem;width:100%}
+.mj-rec-t{margin:0;font-size:1.2rem;color:#FFE27A}
+.mj-rec-t small{font-size:.85rem;color:#FFF8EB;font-variant-numeric:tabular-nums}
+.mj-rec-lista{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:14px;width:100%;text-align:left}
+.mj-rec-lista>li{min-width:0}
+.mj-rec-postal{margin:0;color:var(--cafe,#4A2E1B)}
+.mj-rec-postal figcaption b{color:#FFE27A}
+.mj-rec-postal figcaption small{color:#FFF8EB}
+.mj-rec-datos{margin:0 2px 8px;color:#FFF8EB;font-variant-numeric:tabular-nums}
+.mj-rec-blanco{display:grid;gap:6px;justify-items:center;align-content:center;min-height:11rem;padding:14px;border-radius:12px;border:2px dashed rgba(255,248,235,.35);text-align:center}
+.mj-rec-blanco p{margin:0}
+.mj-rec-blanco-ico{font-size:2.4rem;opacity:.55}
+.mj-rec-nueva{color:#FFE27A}
 @media (prefers-reduced-motion:no-preference){
   .mj-agu-entra{animation:mj-taq-entra 160ms var(--mj-ease) both}
   .mj-agu-accion,.mj-agu-op{transition:transform 120ms var(--mj-ease)}

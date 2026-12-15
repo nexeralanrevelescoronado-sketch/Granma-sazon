@@ -115,6 +115,9 @@ for (const ancho of [390, 1280]) {
   // 4. licuar: lo que sí va, tapa y licuar
   ok((await pg.locator('.mj-agu [data-agu-op]').count()) === 7, 'salen las 7 opciones de la licuadora');
   await pg.screenshot({ path: join(CAPT, `agu-licuadora-${ancho}.png`) });
+  const entero = await pg.$eval('[data-agu-accion]', (b) => { const r = b.getBoundingClientRect(), m = b.closest('[data-agu-mandos]').getBoundingClientRect(); return r.left >= Math.max(0, m.left) - 1 && r.top >= Math.max(0, m.top) - 1 && r.right <= Math.min(innerWidth, m.right) + 1 && r.bottom <= Math.min(innerHeight, m.bottom) + 1; });
+  ok(entero, 'con todas las opciones, el botón grande se ve completo');
+  ok(await pg.$eval('[data-agu-elige]', (e) => e.scrollHeight <= e.clientHeight + 1), 'y todas las opciones caben sin desplazar');
   await elegir('chocolate'); await pg.waitForTimeout(80);
   s = await partida();
   ok(!s.licuar.dentro.includes('chocolate'), 'el chocolate no entra a la licuadora');

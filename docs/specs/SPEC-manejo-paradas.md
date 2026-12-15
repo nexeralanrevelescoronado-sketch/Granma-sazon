@@ -104,3 +104,37 @@ guarda con el avance (como todo lo demás del juego), igual que la bolsita de du
   enlace a la receta, el carro no avanza con la hoja abierta, «Pedir» guardado, zonas táctiles, sin desborde, postal no negra, Escape,
   templo, mirador, mercado y mariscos, sin errores. En la Dulcería, con $4 en la alcancía: comprar un jamoncillo la deja en $1, llena la
   bolsita y se guarda; el ate ya no alcanza y Granma dice «Te faltan $2, mija»; 44 px y sin desborde.
+
+## Fotos de los platillos del menú (parte AQ)
+
+- Los 18 platillos de los menús de los puestos (tacos, dulcería, fonda del mercado, fonda del parador y mariscos) tienen foto en
+  `assets/platillos/` (512 × 512 WebP, menos de 70 KB cada una): 17 nuevas y el pescado zarandeado de la parte AP. La lista única es
+  `js/platillos-fotos.js` (`FOTOS_PLATILLOS`, `fotoDe(id)`).
+- Son imágenes **generadas con IA** (Figma). En el menú se ven como miniatura de 72 px a la izquierda de cada platillo, con la línea
+  «📷 Las fotos de los platillos son imágenes generadas con IA» debajo de la lista; en la página de la receta, hasta 300 px con
+  «📷 Imagen generada con IA» debajo y en el texto alternativo. La ficha de Google de la receta no las usa.
+- Descripciones con que se generaron (todas terminan en: «sobre mesa de madera clara; luz natural suave; hecho en casa; sin texto, logos,
+  manos ni personas»; en las bebidas, también «sin popotes de plástico»):
+  - Tacos al pastor: foto cenital de tres tacos al pastor en tortillas de maíz chicas, cerdo en adobo de guajillo y achiote dorado en sartén,
+    trocitos de piña dorada, cebolla blanca y cilantro, en plato de barro, con gajos de limón.
+  - Esquites: en vaso de papel, granos de elote con epazote, mayonesa, queso cotija, chile piquín y una cucharita; gajos de limón.
+  - Agua de jamaica: vaso de vidrio rojo rubí con hielos y condensación, jarra al lado y flores de jamaica secas.
+  - Horchata: vaso de vidrio blanco y cremoso con hielos y canela molida encima; rajas de canela y arroz crudo al lado.
+  - Jericalla: en recipiente de barro, flan de leche horneado con la superficie tostada y manchas doradas oscuras; cucharita y canela.
+  - Arroz con leche: tazón de cerámica, cremoso, con pasitas, canela molida y una raja de canela; una cuchara.
+  - Cocada: montoncitos de coco con leche y canela, dorados por encima, en plato de barro; media cáscara de coco y canela.
+  - Agua de limón con chía: vaso verde pálido con chía hidratada, hielos y una rodaja de limón; limones partidos al lado.
+  - Pozole: plato hondo de barro con pozole rojo de guajillo, maíz cacahuazintle y cerdo, con lechuga, rábanos, cebolla y orégano;
+    limones y tostadas.
+  - Enchiladas: tortillas enrolladas con pollo, bañadas en salsa de guajillo, con crema, queso fresco y aros de cebolla.
+  - Chilaquiles rojos: foto cenital de totopos en salsa roja de guajillo y jitomate, con crema, queso fresco, cebolla, cilantro y un huevo
+    estrellado.
+  - Champurrado: jarrito de barro con bebida espesa de masa, chocolate de mesa y piloncillo, con vapor suave; chocolate, piloncillo y canela.
+  - Machacado con huevo: carne seca deshebrada con huevo, jitomate, cebolla y chile serrano; tortillas de harina en servilleta de tela.
+  - Gorditas laguneras: tres gorditas doradas en comal, de papas con chorizo y de frijoles con queso; lechuga y salsa roja.
+  - Frijoles charros: cazuela de barro con frijol pinto caldoso, tocino, chorizo, salchicha, jitomate, cebolla, serrano y cilantro.
+  - Agua de tamarindo: vaso café dorado con hielos y condensación; vainas de tamarindo enteras y una abierta.
+  - Aguachile de camarón cocido: foto cenital de camarones cocidos en salsa verde de limón, serrano y cilantro, sobre pepino y cebolla
+    morada; gajos de limón y tostadas.
+- Lo vigilan `test/platillos-fotos.test.mjs` (cada platillo de los menús tiene foto, archivos ligeros y en el núcleo, nada suelto, rótulo de
+  IA) y `npm run qa:platillos-fotos` (las 19 recetas con foto, a 390 y 1280 px).

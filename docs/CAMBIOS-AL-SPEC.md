@@ -1333,3 +1333,17 @@ El dueño pidió que la comida se vea real y antojable, con imagen de IA de Figm
   cocina y en la postal del recetario, pegada como instantánea sobre el mantel. Si la foto no carga, se ve el dibujo de antes.
 - Pesan 80 KB las dos y van en el núcleo, así que sirven sin internet. Los pasos del juego siguen dibujados con código, porque el plato se
   arma poco a poco.
+
+## Manejar, parte AQ: fotos de los platillos de los menús (dic 2026)
+
+El dueño pidió revisar qué otros platillos de la app no se veían bien (tacos y demás) y hacerlos en Figma. Eligió los 17 de los menús de los
+puestos de Manejar. Detalle en `docs/specs/SPEC-manejo-paradas.md`.
+
+- Tacos al pastor, esquites, agua de jamaica, horchata, jericalla, arroz con leche, cocada, agua de limón con chía, pozole, enchiladas,
+  chilaquiles rojos, champurrado, machacado con huevo, gorditas laguneras, frijoles charros, agua de tamarindo y aguachile de camarón cocido
+  tienen foto generada con IA (Figma), rotulada siempre así.
+- Se ve en el menú de cada puesto (miniatura de 72 px y la línea «📷 Las fotos de los platillos son imágenes generadas con IA») y en la página
+  de la receta (hasta 300 px, con «📷 Imagen generada con IA» debajo y en su texto alternativo). Las recetas sin foto se ven como antes.
+- Una sola lista para toda la app: `js/platillos-fotos.js` (`fotoDe(id)`). Pesan unos 0,7 MB entre las 17 y van en el núcleo (sin internet).
+- La ficha de Google de la receta (JSON-LD) no usa estas imágenes, para no presentar una imagen de IA como foto del platillo.
+- Lo vigilan `test/platillos-fotos.test.mjs` y `npm run qa:platillos-fotos` (navegador real, 390 y 1280 px).

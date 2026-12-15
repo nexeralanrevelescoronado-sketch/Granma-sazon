@@ -15,6 +15,7 @@
 // Movimiento: solo la hoja entra (opacidad y 8 px, 220 ms) y solo si se permite; los botones responden en 120 ms.
 import { u, Lt, Ln, estado, guardar } from '../state.js';
 import { recetas } from '../datos.js';
+import { fotoDe, FOTOS_IA } from '../platillos-fotos.js';
 import { tipoDe, paradaParaBajar, cercanas, RADIO_ETIQUETA, maquinitaCerca, frentesMaquinitas } from '../manejo/paradas.js';
 import { juegoDe } from '../manejo/maquinitas.js';
 import { anotar } from '../manejo/pasaporte.js';
@@ -263,8 +264,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     const ya = new Set(probados());
     return `<h3 class="mj-pa-sub">${u('Menú', 'Menu')}</h3><ul class="mj-pa-menu">${items.map((r) => {
       const pal = (r.aprende || []).slice(0, 3).map((w) => `<span><b lang="${u('en', 'es')}">${esc(Lt(w))}</b> · <span lang="${u('es', 'en')}">${esc(Ln(w))}</span></span>`).join('');
-      const probe = ya.has(r.id);
-      return `<li>
+      const probe = ya.has(r.id), foto = fotoDe(r.id);
+      return `<li>${foto ? `<img class="mj-pa-platofoto" src="${foto}" width="72" height="72" alt="" loading="lazy" decoding="async">` : ''}
         <div class="mj-pa-plato">
           <b lang="${u('en', 'es')}">${esc(Lt(r.nombre))}</b><span class="mj-tenue" lang="${u('es', 'en')}">${esc(Ln(r.nombre))}</span>
           <span class="mj-pa-resumen" lang="${u('es', 'en')}">${esc(Ln(r.resumen))}</span>
@@ -274,7 +275,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
             <a class="mj-btn mj-sec" href="#/receta/${encodeURIComponent(r.id)}">${u('Ver la receta', 'See the recipe')}</a>
           </span>
         </div></li>`;
-    }).join('')}</ul>`;
+    }).join('')}</ul>${items.some((r) => fotoDe(r.id)) ? `<p class="mj-pa-nota mj-pa-ia">📷 ${esc(u(FOTOS_IA.es, FOTOS_IA.en))}</p>` : ''}`;
   }
   // ---- la Dulcería: dulces que se compran con el domingo (monedas de juego de la alcancía)
   const manejo = () => S.manejo || (S.manejo = {});

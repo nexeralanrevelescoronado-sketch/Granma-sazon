@@ -1388,3 +1388,9 @@ Con el mismo cuidado de las primeras (imagen generada con IA en Figma, rotulada 
 mole, tamales, chiles en nogada, birria, torta ahogada, flan, churros con chocolate, tlayudas, pozole blanco, buñuelos, rosca de Reyes, ponche,
 chocolate caliente, chiles rellenos, carne en su jugo, pozole verde, cemitas, chalupas poblanas, memelas y capirotada. Ya son 39 de 58 recetas con foto;
 las 19 restantes siguen como antes. Se hicieron por tandas para no agotar los créditos de IA de Figma.
+
+## Las 58 recetas con foto (dic 2026)
+
+Las 19 que faltaban (pipián, tejuino, horchata de fresa, discada, rollos y ate de membrillo, cabrito, glorias, chilorio, asado de boda, gorditas de horno,
+caldillo duranguense, patoles, tortitas de Santa Clara, mole negro, tejate y las 3 barbacoas) ya tienen su foto, igual que las demás (IA de Figma,
+rotulada). Una receta nueva necesita la suya; si no, se ve como antes. Lo vigilan `test/platillos-fotos.test.mjs` y `npm run qa:platillos-fotos`.

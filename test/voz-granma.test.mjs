@@ -77,7 +77,7 @@ test('build y app: las grabaciones de Granma entran al índice y a un paquete op
   assert.ok(leer('js/vistas/descargas.js').includes('p.nota ?'), 'cada paquete opcional puede traer su propia nota');
   // quien habla pasa siempre por rutaGrabada: la película, la lotería y los globos
   assert.ok(/decir\(textoDe\(c, r, idioma\), idioma, 'granma'\)/.test(leer('js/vistas/pelicula.js')) && /decir\(c\[idioma\], idioma, 'granma'\)/.test(leer('js/vistas/loteria.js')) && /decirPreferido\(\[\[texto, idioma\], \.\.\.otras\], quien/.test(leer('js/habla.js')));
-  assert.ok(/rutaGrabada\(texto, idioma, quien\)/.test(leer('js/voz.js')) && /tocarGrabacion\(ruta, lenta\)\) return cerrar\(true\);[\s\S]*await decirSintetica/.test(leer('js/voz.js')), 'si no hay grabación o falla, habla el teléfono');
+  assert.ok(/rutaGrabada\(texto, idioma, quien\)/.test(leer('js/voz.js')) && /tocarGrabacion\(ruta, lenta[^\n]*\)\) return cerrar\(true\);[\s\S]*await decirSintetica/.test(leer('js/voz.js')), 'si no hay grabación o falla, habla el teléfono');
   // los textos de la app que se graban existen tal cual en el código
   assert.ok(leer('js/vistas/loteria.js').includes('Yo canto las cartas y tú le pones su frijolito a cada una hasta llenar tu tabla. ¿Jugamos?') && leer('js/vistas/hablar.js').includes('primero me escuchas con calma y luego lo dices tú. Sin prisa.') && leer('js/vistas/platica.js').includes('nomás platicamos') && leer('js/pelicula.js').includes("DESPEDIDA = { es: '¡Buen provecho!'"));
 });

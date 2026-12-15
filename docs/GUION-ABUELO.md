@@ -94,7 +94,7 @@ Generado con `node scripts/audios.mjs guion`. No lo edites a mano: sale de `scri
 78. Un dulce compartido sabe el doble.
 79. Cada ciudad cuida su comida como a una joya.
 80. El mercado es el corazón de la ciudad.
-81. El mole no se hace sola: se hace en familia.
+81. El mole no se hace solo: se hace en familia.
 82. Hasta en el lugar más apurado hay un momento para sonreír.
 83. Quien camina con orgullo y canta con alegría siempre tiene amigos.
 84. Dar gracias por cada plato es la mejor forma de viajar.

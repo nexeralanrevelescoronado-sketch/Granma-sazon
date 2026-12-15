@@ -1279,3 +1279,16 @@ Detalle en `docs/specs/SPEC-manejo-isla.md`. Es la parte 2 de 3 del mar (sigue c
   maquinitas. Lo vigilan `test/manejo-isla.test.mjs` y `scripts/qa-manejo-isla.mjs`.
 - No cambia nada del servidor ni de los datos de las personas.
 
+
+## Manejar, parte AL: cocina con Granma, aguachile con coco (dic 2026)
+
+Pedido del dueño: preparar el aguachile con coco «como le enseñó la abuela» con lo que se junta en la isla. Detalle en
+`docs/specs/SPEC-manejo-aguachile.md`. Con esto queda completo el mar (buceo, isla y cocina).
+
+- En la portada de la isla sale «🍳 Cocinar con Granma» cuando la despensa alcanza (1 coco, 6 limones, 2 chiles y 8 camarones).
+- Siete pasos como la receta: cocer los camarones hasta rosados, exprimir, servir 150 ml de agua de coco, licuar lo que va (sin chocolate ni
+  frijoles), cortar fino, armar el plato en orden y reposar. Estrellas, marca y palabras de cocina. Se gasta la despensa solo al terminar.
+- Receta nueva `aguachile-de-coco` (Sinaloa, con su historia, su cuento y su página), al final de la lista para no mover los códigos de las
+  frases ya impresas; las frases nuevas G-R58 están por grabar.
+- La historia de todas las recetas lleva el aviso de que los datos salieron de internet y de una IA y pueden tener errores.
+- No cambia nada del servidor ni de los datos de las personas.

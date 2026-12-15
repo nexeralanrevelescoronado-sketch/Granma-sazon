@@ -376,6 +376,7 @@ a.modo{text-decoration:none;color:inherit}
 .historia-receta .historia-oir .btn{min-height:44px}
 .historia-receta h3{margin:16px 0 4px;font-size:1.05rem}
 .historia-receta p{margin:0 0 6px}
+.historia-receta .historia-aviso{margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:var(--crema-2);font-size:.9rem;line-height:1.4}
 .historia-receta .leyenda{margin:14px 0 0;padding:12px;border-radius:12px;background:var(--crema-2)}
 .historia-receta .leyenda .etiqueta{background:var(--blanco);margin-bottom:8px}
 .historia-receta ul.curiosos{padding-left:20px;margin:0}

@@ -43,6 +43,7 @@ function historiaHTML(r, L, otro) {
   const es = L === 'es', par = (o) => `<p lang="${L}">${esc(o[L])}</p><p class="muted" lang="${otro}">${esc(o[otro])}</p>`;
   return `<details class="tarjeta historia-receta" open><summary><h2>📜 ${es ? 'Su historia' : 'Its story'}</h2></summary>
     ${vozDisponible() ? `<p class="historia-oir"><button type="button" class="btn sec" data-historia-oir aria-pressed="false" lang="${L}">${botonOir(L, false)}</button></p>` : ''}
+    <p class="historia-aviso" role="note" lang="${L}"><b>${es ? 'Ojo' : 'Heads up'}:</b> ${es ? 'estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.' : 'this information came from the internet and an AI. The AI can make mistakes and the information may not be fully verified.'}</p>
     <h3 lang="${L}">${es ? '¿Por qué se llama así?' : 'Why is it called that?'}</h3>${par(h.nombre)}
     <h3 lang="${L}">${es ? '¿De dónde viene?' : 'Where does it come from?'}</h3>${par(h.origen)}
     ${h.leyenda ? `<div class="leyenda"><span class="etiqueta">📖 ${es ? 'Leyenda: no está comprobada' : 'Legend: not proven'}</span>${par(h.leyenda)}</div>` : ''}

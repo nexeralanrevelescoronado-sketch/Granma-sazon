@@ -7,11 +7,11 @@ import { claveGranma, claveAudio, rutaGrabada } from '../js/voz.js';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), leer = (f) => readFileSync(join(RAIZ, f), 'utf8');
 const hayFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 
-test('frases de Granma: 625 con código único, en 5 rondas, al día con los datos de la app y con los códigos del PDF', () => {
+test('frases de Granma: 633 con código único, en 5 rondas, al día con los datos de la app y con los códigos del PDF', () => {
   const f = frasesGranma(), guardadas = JSON.parse(leer('data/frases-granma.json'));
   assert.deepEqual(guardadas, f, 'data/frases-granma.json está al día (corre: node scripts/frases-granma.mjs)');
-  assert.equal(f.length, 625); assert.equal(new Set(f.map((x) => x.codigo)).size, 625, 'códigos únicos');
-  for (const [r, n] of Object.entries({ 1: 66, 2: 85, 3: 33, 4: 85, 5: 356 })) assert.equal(f.filter((x) => x.ronda === r).length, n, `ronda ${r}`);
+  assert.equal(f.length, 633); assert.equal(new Set(f.map((x) => x.codigo)).size, 633, 'códigos únicos');
+  for (const [r, n] of Object.entries({ 1: 66, 2: 85, 3: 33, 4: 85, 5: 364 })) assert.equal(f.filter((x) => x.ronda === r).length, n, `ronda ${r}`);
   for (const x of f) { assert.match(x.codigo, /^G-[A-Z]\d*(-[A-Z]?\d+)*(-T)?$|^G-R\d\d-(T|P\d\d)$/, x.codigo); assert.ok(x.texto.trim().length >= 2 && !/undefined|null|\[object/.test(x.texto), x.codigo); }
   // estos códigos ya están impresos en el PDF que se le dio a quien graba: no pueden cambiar de lugar
   const en = (c) => f.find((x) => x.codigo === c)?.texto;
@@ -57,7 +57,7 @@ test('script de audios de Granma: prepara una carpeta por código, avisa lo raro
     let r = run('procesar', entrada, '--salida', salida); assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(readdirSync(salida).sort(), ['G-A12.m4a', 'G-L01.m4a', 'G-R01-T.m4a'], 'cada audio queda con el nombre de su código');
     assert.match(r.stdout, /3 frases listas/); assert.match(r.stdout, /G-A12 .*«¡Buen provecho!»/); assert.match(r.stdout, /G-R01-T[^\n]*⚠ muy corta/, 'una frase de 18 palabras grabada en 1,5 segundos avisa que ¿se cortó? (muy corta)');
-    r = run('estado', '--salida', salida); assert.match(r.stdout, /Ronda 1: 2 de 66/); assert.match(r.stdout, /Ronda 2: 1 de 85/); assert.match(r.stdout, /Total: 3 de 625/);
+    r = run('estado', '--salida', salida); assert.match(r.stdout, /Ronda 1: 2 de 66/); assert.match(r.stdout, /Ronda 2: 1 de 85/); assert.match(r.stdout, /Total: 3 de 633/);
     // errores que se explican en palabras
     const mala = join(tmp, 'mala'); spawnSync('mkdir', ['-p', mala]); tono('Nota 1.m4a', 1); tono('G-A01.m4a', 1); tono('G-A01 otra.m4a', 1); for (const n of ['Nota 1.m4a', 'G-A01.m4a', 'G-A01 otra.m4a']) spawnSync('mv', [join(tmp, n), join(mala, n)]);
     r = run('procesar', mala, '--salida', join(tmp, 'x')); assert.equal(r.status, 1); assert.match(r.stderr, /Sin código en el nombre[^\n]*Nota 1\.m4a/); assert.match(r.stderr, /Dos audios para la misma frase[^\n]*G-A01/); assert.ok(!existsSync(join(tmp, 'x')) || readdirSync(join(tmp, 'x')).length === 0, 'si hay errores no se guarda nada a medias');

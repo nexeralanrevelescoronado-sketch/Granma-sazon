@@ -7324,5 +7324,200 @@
     "en": "tortillas"
    }
   ]
+ },
+ {
+  "id": "aguachile-de-coco",
+  "icono": "aguachile-de-coco",
+  "insignia": null,
+  "nombre": {
+   "es": "Aguachile de coco",
+   "en": "Coconut aguachile"
+  },
+  "resumen": {
+   "es": "Camarones hervidos y fríos, bañados en una salsa verde de agua de coco, limón y chile, con pepino y tiritas de coco.",
+   "en": "Boiled, chilled shrimp bathed in a green sauce of coconut water, lime and chile, with cucumber and thin strips of coconut."
+  },
+  "porciones": 4,
+  "tiempoPrep": 30,
+  "tiempoCoccion": 5,
+  "nivel": {
+   "es": "Con ayuda de un adulto",
+   "en": "With an adult's help"
+  },
+  "nota": {
+   "es": "Lleva camarón (mariscos): si alguien en casa tiene alergia a los mariscos, no lo prepares. Aquí el camarón se hierve completo: el limón NO cuece de verdad el camarón crudo, solo cambia su aspecto. El agua hirviendo, abrir el coco y el cuchillo van con un adulto. Lávate las manos después de tocar los chiles y no te toques los ojos.",
+   "en": "It has shrimp (shellfish): if anyone at home is allergic to shellfish, do not make it. Here the shrimp is fully boiled: lime juice does NOT truly cook raw shrimp, it only changes how it looks. Boiling water, opening the coconut and the knife go with an adult. Wash your hands after touching chiles and do not touch your eyes."
+  },
+  "ingredientes": [
+   {
+    "cant": 500,
+    "un": "g",
+    "es": "camarones medianos, pelados y sin vena",
+    "en": "medium shrimp, peeled and deveined"
+   },
+   {
+    "cant": 1,
+    "un": "L",
+    "es": "agua, para hervir",
+    "en": "water, for boiling"
+   },
+   {
+    "cant": 1,
+    "un": "cdta",
+    "es": "sal, para el agua",
+    "en": "salt, for the water"
+   },
+   {
+    "cant": 1,
+    "un": "taza",
+    "es": "hielo",
+    "en": "ice"
+   },
+   {
+    "cant": 1,
+    "un": "pza",
+    "es": "coco fresco, con su agua",
+    "en": "fresh coconut, with its water"
+   },
+   {
+    "cant": 150,
+    "un": "ml",
+    "es": "agua de coco (de ese coco)",
+    "en": "coconut water (from that coconut)"
+   },
+   {
+    "cant": 120,
+    "un": "ml",
+    "es": "jugo de limón (unos 6 limones)",
+    "en": "lime juice (about 6 limes)"
+   },
+   {
+    "cant": 2,
+    "un": "pza",
+    "es": "chiles serranos, sin semillas",
+    "en": "serrano chiles, seeded"
+   },
+   {
+    "cant": 0.5,
+    "un": "taza",
+    "es": "cilantro fresco",
+    "en": "fresh cilantro"
+   },
+   {
+    "cant": 0.5,
+    "un": "cdta",
+    "es": "sal, para la salsa",
+    "en": "salt, for the sauce"
+   },
+   {
+    "cant": 1,
+    "un": "pza",
+    "es": "pepino, en medias lunas finas",
+    "en": "cucumber, in thin half-moons"
+   },
+   {
+    "cant": 0.5,
+    "un": "pza",
+    "es": "cebolla morada, en pluma fina",
+    "en": "red onion, thinly sliced"
+   },
+   {
+    "cant": 80,
+    "un": "g",
+    "es": "pulpa de coco fresca, en tiras finas",
+    "en": "fresh coconut meat, in thin strips"
+   },
+   {
+    "cant": 1,
+    "un": "pza",
+    "es": "aguacate, en rebanadas",
+    "en": "avocado, sliced"
+   },
+   {
+    "cant": 8,
+    "un": "pza",
+    "es": "tostadas",
+    "en": "tostadas"
+   }
+  ],
+  "pasos": [
+   {
+    "es": "Con ayuda de un adulto, hierve el agua con la sal. Echa los camarones y cuécelos hasta que estén rosados y firmes.",
+    "en": "With an adult's help, boil the water with the salt. Add the shrimp and cook until pink and firm.",
+    "min": 3
+   },
+   {
+    "es": "Escúrrelos y pásalos a un tazón con hielo para que se enfríen rápido. Escúrrelos otra vez y sécalos.",
+    "en": "Drain them and move them to a bowl with ice to cool quickly. Drain again and pat dry.",
+    "min": 5
+   },
+   {
+    "es": "Un adulto abre el coco con cuidado. Sirve 150 ml de su agua en una taza medidora y saca la pulpa con una cuchara.",
+    "en": "An adult carefully opens the coconut. Pour 150 ml of its water into a measuring cup and scoop out the meat with a spoon.",
+    "min": 5
+   },
+   {
+    "es": "Licúa el agua de coco con el jugo de limón, los chiles, el cilantro y la sal hasta tener una salsa verde. Lávate las manos después de tocar los chiles.",
+    "en": "Blend the coconut water with the lime juice, chiles, cilantro and salt into a green sauce. Wash your hands after touching the chiles.",
+    "min": 3
+   },
+   {
+    "es": "Con ayuda de un adulto, corta el pepino, la cebolla y la pulpa de coco en rebanadas finas, con los dedos doblados como garrita.",
+    "en": "With an adult's help, slice the cucumber, onion and coconut meat thinly, keeping your fingers curled like a little claw.",
+    "min": 8
+   },
+   {
+    "es": "Acomoda en un plato el pepino y la cebolla, pon encima los camarones fríos, baña todo con la salsa y termina con la pulpa de coco.",
+    "en": "Arrange the cucumber and onion on a plate, put the cold shrimp on top, pour the sauce over everything and finish with the coconut meat.",
+    "min": 4
+   },
+   {
+    "es": "Déjalo reposar 10 minutos en el refrigerador y sírvelo frío con aguacate y tostadas.",
+    "en": "Let it rest 10 minutes in the fridge and serve it cold with avocado and tostadas.",
+    "min": 10
+   }
+  ],
+  "historia": {
+   "nombre": {
+    "es": "Aguachile quiere decir «agua de chile». En esta versión, parte del líquido es agua de coco, que le da un sabor fresco y un poquito dulce.",
+    "en": "Aguachile means «chile water». In this version, part of the liquid is coconut water, which gives it a fresh, slightly sweet taste."
+   },
+   "origen": {
+    "es": "El aguachile es de Sinaloa y de la costa del Pacífico. La versión con agua de coco es una variante reciente: hoy la publican cocineros y revistas de cocina de México, y cada quien la prepara a su manera.",
+    "en": "Aguachile comes from Sinaloa and the Pacific coast. The version with coconut water is a recent variation: today Mexican cooks and cooking magazines publish it, and everyone makes it their own way."
+   },
+   "curiosos": [
+    {
+     "es": "El agua de coco es el líquido transparente que trae dentro el coco; la leche de coco, en cambio, se hace con la pulpa.",
+     "en": "Coconut water is the clear liquid inside the coconut; coconut milk, on the other hand, is made from the meat."
+    },
+    {
+     "es": "En el aguachile clásico el camarón va crudo en limón, pero el limón no lo cuece de verdad: por eso aquí se hierve antes.",
+     "en": "In classic aguachile the shrimp goes raw in lime, but lime does not truly cook it: that is why here it is boiled first."
+    }
+   ]
+  },
+  "aprende": [
+   {
+    "es": "camarones",
+    "en": "shrimp"
+   },
+   {
+    "es": "coco",
+    "en": "coconut"
+   },
+   {
+    "es": "limón",
+    "en": "lime"
+   },
+   {
+    "es": "pepino",
+    "en": "cucumber"
+   },
+   {
+    "es": "cilantro",
+    "en": "cilantro"
+   }
+  ]
  }
 ]

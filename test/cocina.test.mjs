@@ -36,7 +36,7 @@ test('cocina: cada paso se vuelve una acción por sus palabras (la primera que a
   assert.equal(accionDePaso('Almendras, cacahuates y pasas.'), 'menear', '«pasas» no es pasar'); assert.equal(accionDePaso('Pasa la salsa por un colador.'), 'lavar'); assert.equal(accionDePaso('Una salsa picante.'), 'menear', '«picante» no es picar'); assert.equal(accionDePaso('Pícala fino.'), 'picar');
   const ids = new Set(ACCIONES.map((a) => a.id)), cuenta = {}; let pasos = 0;
   for (const r of recetas) { const propias = new Set(); for (const p of r.pasos) { const a = accionDePaso(p.es); assert.ok(ids.has(a), `${r.id}: ${a}`); cuenta[a] = (cuenta[a] || 0) + 1; propias.add(a); pasos++; } assert.ok(propias.size >= 2, `${r.id}: sus pasos se ven distintos (${[...propias]})`); }
-  assert.equal(recetas.length, 57); assert.ok(pasos >= 380);
+  assert.equal(recetas.length, 58); assert.ok(pasos >= 380);
   // pasos reales que antes salían con la escena equivocada (los halló la revisión): palabras flojas, verbos que mandan y sustantivos que engañan
   const paso = (id, trozo) => { const p = recetas.find((r) => r.id === id).pasos.find((x) => x.es.includes(trozo)); assert.ok(p, `${id}: no hay paso con «${trozo}»`); return accionDePaso(p.es); };
   const reales = [['tamales', 'Cubre las hojas', 'esperar'], ['rosca', 'ralladura', 'agregar'], ['capirotada', 'Engrasa', 'armar'], ['glorias-de-linares', 'Engrasa', 'amasar'], ['champurrado', 'Retira la canela', 'batir'], ['chocolate', 'Quita la canela', 'batir'],

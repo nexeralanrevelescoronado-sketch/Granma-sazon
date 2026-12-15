@@ -1313,3 +1313,14 @@ Segunda de las tres de «Dale con los 3». Detalle en `docs/specs/SPEC-manejo-re
 - Arreglo: en el celular girado, el botón grande de la cocina ya no se corta cuando hay muchas opciones.
 - Solo guarda en el teléfono el día de la primera vez de cada platillo. No cambia nada del servidor.
 
+
+## Manejar, parte AO: vida en el mar, delfines y tortugas (dic 2026)
+
+Tercera de las tres de «Dale con los 3». Detalle en `docs/specs/SPEC-manejo-fauna-mar.md`.
+
+- Tres manadas de delfines (12 en total) nadan en el mar con la aleta afuera y saltan en arco. Si la lancha pasa cerca a buen paso
+  (8 a 45 km/h), vienen solitos a jugar con su ola unos 22 segundos y se despiden; no se les persigue, y Granma lo recuerda con cariño.
+- Seis tortugas marinas pasean despacio junto al muelle y junto a los muellecitos de las islas. Ir despacito cerca de ellas da +2;
+  pasar con prisa muy cerca da −3 y la tortuga se sumerge un ratito.
+- Con «reducir movimiento» no saltan ni se mecen (siguen nadando). Son de adorno: cada teléfono tiene los suyos, no se guardan ni se
+  comparten. No cambia nada del servidor ni de los datos de las personas.

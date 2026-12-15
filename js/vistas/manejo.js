@@ -28,6 +28,7 @@ import { crearArbitro } from '../manejo/reglas.js';
 import { crearPeatones } from '../manejo/peatones.js';
 import { crearPeatonesMalecon } from '../manejo/peatones-malecon.js';
 import { crearMar } from '../manejo/mar.js';
+import { crearFauna } from '../manejo/fauna-mar.js';
 import { crearArbitroMar } from '../manejo/reglas-mar.js';
 import { crearHorizontal } from '../manejo/horizontal.js';
 import { crearInclinar } from '../manejo/inclinar.js';
@@ -244,6 +245,7 @@ export async function montar(main, { args = [] } = {}) {
     const datos = crearMar({ semilla: 7 });
     mar = { datos };
     mundo = { datos, arbitro: crearArbitroMar(datos) };
+    if (!carrera) mundo.fauna = crearFauna(datos, { semilla: 7 }); // delfines y tortugas (de adorno: cada teléfono tiene los suyos)
   }
   if (!mundo) { const datos = crearCiudad({ semilla: 7 }); mundo = { datos, arbitro: crearArbitro(datos) }; } // la ciudad de prueba
   // en la ciudad caminan personas por las banquetas (cada teléfono tiene las suyas: son de adorno y no se comparten)

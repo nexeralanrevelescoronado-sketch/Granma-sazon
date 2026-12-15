@@ -161,6 +161,8 @@ export const COCINA_AGUACHILE = {
   alcanza: alcanzaAguachile, faltan: textoFaltan, gastar: gastarDespensa,
   crear: crearAguachile, paso: pasoAguachile, queHace: queHaceAguachile, elegir: elegirAguachile, opciones,
   dicho: dichoAguachile, alTerminar: alTerminarAguachile, palabra: palabraAguachile,
+  /** El platillo ya servido (para la postal del recetario). */
+  plato: () => { const st = crearAguachile(1); st.paso = 'emplatar'; st.emplatar.puestos = PLATO.map((x) => x.id); return svgPaso(st); },
   accion: ACCION, pide: pideDe, svg: svgPaso, animar, cosaDe,
   clave: (st) => `${st.cocer.echados}|${st.exprimir.quedan}|${st.coco.abierto >= AGUACHILE.abreCoco}|${st.licuar.dentro.length}|${st.licuar.tapa}|${st.cortar.i}|${st.cortar.hechas}|${st.emplatar.puestos.length}|${st.reposar.listo}`,
   ojo: ['grises', 'masTantito', 'noVa', 'ordenNo', 'gruesa'], callados: ['fina', 'gruesa'],

@@ -237,5 +237,8 @@ test('aguachile: «1 coco» y no «1 cocos»; al terminar de elegir, el foco pas
   assert.ok(vi.includes('nombreCosa(k, fin.despensa[k])'), 'la isla también');
   assert.ok(v.includes("R.queHace(st) === 'nada' && !elige.hidden") && v.includes('(sig || btnAccion).focus('), 'con todo en la licuadora, la barra pone la tapa (no aprieta el chocolate)');
   const css = leer('../css/manejo.css');
-  assert.ok(css.includes('.mj-agu-elige{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))') && css.includes('align-content:safe end'), 'las 7 opciones caben en el celular girado');
+  assert.match(css, /\.mj-agu-elige\{[^}]*overflow:auto[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/, 'las opciones van en 3 columnas y, si no caben, se desplazan ellas');
+  assert.match(css, /\.mj-agu-mandos\{[^}]*grid-template-rows:minmax\(0,1fr\) auto/, 'el botón grande tiene su propio renglón…');
+  assert.match(css, /\.mj-agu-accion\{grid-row:2;/, '…y siempre se ve completo en el celular girado');
+  assert.doesNotMatch(css, /\.mj-agu-mandos\{[^}]*overflow:auto/, 'los mandos no se desplazan (eso escondía el botón)');
 });

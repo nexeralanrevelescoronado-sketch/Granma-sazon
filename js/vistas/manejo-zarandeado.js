@@ -166,6 +166,8 @@ export const COCINA_ZARANDEADO = {
   alcanza: alcanzaZarandeado, faltan: textoFaltanZarandeado, gastar: gastarZarandeado,
   crear: crearZarandeado, paso: pasoZarandeado, queHace: queHaceZarandeado, elegir: elegirZarandeado, opciones: opcionesZarandeado,
   dicho: dichoZarandeado, alTerminar: alTerminarZarandeado, palabra: palabraZarandeado,
+  /** El platillo ya servido (para la postal del recetario). */
+  plato: () => { const st = crearZarandeado(1); st.paso = 'servir'; st.servir.puestos = ACOMPANA.filter((x) => x.va).map((x) => x.id); return svgPaso(st); },
   accion: ACCION, pide: pideDe, svg: svgPaso, animar, cosaDe,
   clave: (st) => `${st.remojar.chiles}|${st.remojar.chiles >= ZARANDEADO.chiles}|${st.licuar.dentro.length}|${st.licuar.tapa}|${st.untar.lado}|${st.untar.volteando > 0}|${st.acomodar.puestos.length}|${st.asar.lado}|${st.asar.girando > 0}|${st.servir.puestos.length}`,
   ojo: ['noVa', 'pielArriba', 'primeroPescado', 'crudito'], callados: [],

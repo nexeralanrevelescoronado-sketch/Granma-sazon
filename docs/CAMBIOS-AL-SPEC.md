@@ -1303,3 +1303,13 @@ Pedido del dueño: «Dale con los 3» (zarandeado, recetario y vida en el mar). 
 - La isla ofrece cocinar cuando alcanza para cualquiera de las recetas.
 - No cambia nada del servidor ni de los datos de las personas.
 
+## Manejar, parte AN: el Recetario de Granma (dic 2026)
+
+Segunda de las tres de «Dale con los 3». Detalle en `docs/specs/SPEC-manejo-recetario.md`.
+
+- Cada platillo cocinado deja su postal en el recetario: el platillo servido, el día de la primera vez, las veces, la mejor marca y sus
+  estrellas; al reverso, lo que escribe Granma. Los que faltan salen en blanco con lo que hace falta.
+- Se abre desde el menú de la cocina y desde el final; si ya no alcanza para cocinar, la isla lo ofrece directo.
+- Arreglo: en el celular girado, el botón grande de la cocina ya no se corta cuando hay muchas opciones.
+- Solo guarda en el teléfono el día de la primera vez de cada platillo. No cambia nada del servidor.
+

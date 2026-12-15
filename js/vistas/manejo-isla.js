@@ -13,7 +13,7 @@ import { sfx, desbloquear } from '../audio.js';
 import { decir, callar } from '../voz.js';
 import { ejeHorizontal } from '../manejo/horizontal.js';
 import { anotarPuntos } from '../manejo/maquinitas.js';
-import { algoParaCocinar } from '../manejo/cocina.js';
+import { algoParaCocinar, hayCocina } from '../manejo/cocina.js';
 import {
   ISLA, LUGARES_ISLA, LISTA_ISLA, COSAS_ISLA, ISLA_TXT, crearIsla, pasoIsla, queHace, guiaDe, tinoDe, dichoIsla, alTerminarIsla,
   palabraIsla, juntadoDe, dejarIsla, guardarDespensa, PLURAL_ISLA, nombreIsla as nombreCosa,
@@ -111,7 +111,9 @@ export function montarIsla({ mj, girada = () => false, alCerrar = () => null, al
     const jugar = `<button type="button" class="mj-btn mj-primario" data-isl="jugar">${modo === 'fin' ? '🔁 ' + u('Otra vuelta', 'Another trip') : '🏝️ ' + u('¡A la isla!', 'To the island!')}</button>`;
     const salir = `<button type="button" class="mj-btn mj-sec" data-isl="salir">${u('Volver a la lancha', 'Back to the boat')}</button>`;
     // con lo de la despensa ya alcanza para el aguachile: se puede ir a la cocina con Granma (SPEC-manejo-aguachile)
-    const cocinar = alCocinar && algoParaCocinar(manejo()) ? `<button type="button" class="mj-btn mj-primario" data-isl="cocinar">🍳 ${u('Cocinar con Granma', 'Cook with Granma')}</button>` : '';
+    // si ya no alcanza pero ya se cocinó algo, el mismo botón abre el Recetario de Granma (SPEC-manejo-recetario)
+    const cocinar = !alCocinar || !hayCocina(manejo()) ? '' : algoParaCocinar(manejo()) ? `<button type="button" class="mj-btn mj-primario" data-isl="cocinar">🍳 ${u('Cocinar con Granma', 'Cook with Granma')}</button>`
+      : `<button type="button" class="mj-btn mj-sec" data-isl="cocinar">📖 ${u('Recetario de Granma', 'Granma’s recipe book')}</button>`;
     const pide = `<ul class="mj-isl-pide">${COSAS_ISLA.map((k) => { const w = PLURAL_ISLA[k]; return `<li><span aria-hidden="true">${ICO[k]}</span> <b>${LISTA_ISLA[k]}</b> ${esc(u(w.es, w.en))}</li>`; }).join('')}</ul>`;
     if (modo === 'inicio') {
       const donde = nombreIsla ? `<p class="mj-maq-sub">🏝️ ${esc(u(nombreIsla.es, nombreIsla.en))}</p>` : '';

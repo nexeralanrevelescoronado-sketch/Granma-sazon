@@ -90,3 +90,25 @@ test('recetario: la vista arma las postales y las páginas en blanco', async () 
   assert.match(h, /1\/2/);
   assert.match(h, /id="[^"]*-rec-|<svg x="22"/);
 });
+
+test('las fotos de los platillos: ligeras, sin internet y siempre rotuladas como generadas con IA', async () => {
+  const { statSync, readFileSync: leerB } = await import('node:fs');
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const id of ['aguachile', 'zarandeado']) {
+    const ruta = `assets/platillos/${id}.webp`, url = new URL(`../${ruta}`, import.meta.url);
+    const b = leerB(url);
+    assert.equal(b.subarray(0, 4).toString(), 'RIFF', `${id}: es webp`);
+    assert.equal(b.subarray(8, 12).toString(), 'WEBP', `${id}: es webp`);
+    assert.ok(statSync(url).size < 70 * 1024, `${id}: pesa ${statSync(url).size} bytes`);
+    assert.ok(sw.includes(`"${ruta}"`), `${id}: va en el núcleo del service worker (sirve sin internet)`);
+  }
+  const ag = readFileSync(new URL('../js/vistas/manejo-aguachile.js', import.meta.url), 'utf8'), za = readFileSync(new URL('../js/vistas/manejo-zarandeado.js', import.meta.url), 'utf8');
+  assert.match(ag, /foto: 'assets\/platillos\/aguachile\.webp'/);
+  assert.match(za, /foto: 'assets\/platillos\/zarandeado\.webp'/);
+  const coc = readFileSync(new URL('../js/vistas/manejo-cocina.js', import.meta.url), 'utf8'), rec = readFileSync(new URL('../js/vistas/manejo-recetario.js', import.meta.url), 'utf8');
+  assert.match(coc, /<img class="mj-agu-foto" src="\$\{r\.foto\}" width="64" height="64" alt=""/, 'la foto del menú lleva width y height');
+  assert.match(coc, /FOTOS_IA/, 'el menú dice que las fotos son de IA');
+  assert.match(rec, /<p class="mj-rec-ia">📷 \$\{esc\(T\(FOTO_IA\)\)\}<\/p>/, 'la postal dice que la foto es de IA');
+  assert.match(rec, /<svg x="20" y="46"[^>]*>\$\{plato\}<\/svg>\s*<image href="\$\{R\.foto\}"/, 'debajo de la foto queda el dibujo por si no carga');
+  for (const t of [RC.FOTO_IA, RC.FOTOS_IA]) { assert.match(t.es, /generadas? con IA/); assert.match(t.en, /AI-generated/); }
+});

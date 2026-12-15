@@ -23,6 +23,9 @@ export const RECETARIO_TXT = {
   vacio: { es: 'Todavía no lo cocinamos juntos.', en: 'We haven’t cooked this one together yet.' },
   nueva: { es: 'Granma guardó la postal en tu recetario.', en: 'Granma saved the postcard in your recipe book.' },
 };
+/** Rótulo de las fotos de los platillos (`assets/platillos/`): son imágenes generadas con IA y siempre se dice así, a la vista. */
+export const FOTO_IA = { es: 'Imagen generada con IA', en: 'AI-generated image' };
+export const FOTOS_IA = { es: 'Las fotos de los platillos son imágenes generadas con IA', en: 'The dish photos are AI-generated images' };
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const veces = (m, p) => Math.max(0, Math.min(999, Math.floor(+(m && m[p.contador])) || 0));

@@ -170,6 +170,7 @@ const nucleo = [
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),
+  ...listar(j('assets', 'platillos')).map(url), // fotos de los platillos de la cocina del mar (generadas con IA, ~80 KB): sirven sin internet
   ...listar(j('assets', 'iconos'), (f) => !/og-1200/.test(f)).map(url),
 ].sort();
 const hash = createHash('sha1');

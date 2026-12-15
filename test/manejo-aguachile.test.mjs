@@ -213,7 +213,9 @@ test('la vista: se abre desde la isla, no se maneja mientras se cocina, pausa co
   assert.doesNotMatch(vista, /meterFicha\(/, 'la cocina es gratis');
   assert.match(vista, /lang="\$\{meta\(\)\}"/);
   assert.doesNotMatch(vista, /style\.(width|height|left|top)\b/);
-  assert.doesNotMatch(vista, /<img|https?:\/\//, 'dibujos propios, sin imágenes ni direcciones de fuera');
+  assert.doesNotMatch(vista, /https?:\/\//, 'nada de direcciones de fuera');
+  // la única imagen es la foto propia del platillo (assets/platillos, rotulada como generada con IA); los pasos siguen dibujados con código
+  assert.deepEqual([...vista.matchAll(/<img[^>]*>/g)].map((x) => x[0].replace(/\s+/g, ' ')), ['<img class="mj-agu-foto" src="${r.foto}" width="64" height="64" alt="" decoding="async">']);
   assert.doesNotMatch(vista, /fetch\(|localStorage|navigator\./);
   assert.doesNotMatch(logica, /document\.|window\.|Math\.random|Date\.now|setTimeout/, 'la lógica es pura y con semilla');
   assert.ok(pkg.scripts['qa:manejo-aguachile']); assert.match(pkg.scripts.test, /test\/manejo-aguachile\.test\.mjs/);

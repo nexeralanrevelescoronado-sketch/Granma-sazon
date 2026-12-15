@@ -1324,3 +1324,12 @@ Tercera de las tres de «Dale con los 3». Detalle en `docs/specs/SPEC-manejo-fa
   pasar con prisa muy cerca da −3 y la tortuga se sumerge un ratito.
 - Con «reducir movimiento» no saltan ni se mecen (siguen nadando). Son de adorno: cada teléfono tiene los suyos, no se guardan ni se
   comparten. No cambia nada del servidor ni de los datos de las personas.
+
+## Manejar, parte AP: fotos de los platillos (dic 2026)
+
+El dueño pidió que la comida se vea real y antojable, con imagen de IA de Figma. Detalle en `docs/specs/SPEC-manejo-recetario.md`.
+
+- El aguachile con coco y el pescado zarandeado tienen su foto (generada con IA, rotulada así a la vista): en las tarjetas del menú de la
+  cocina y en la postal del recetario, pegada como instantánea sobre el mantel. Si la foto no carga, se ve el dibujo de antes.
+- Pesan 80 KB las dos y van en el núcleo, así que sirven sin internet. Los pasos del juego siguen dibujados con código, porque el plato se
+  arma poco a poco.

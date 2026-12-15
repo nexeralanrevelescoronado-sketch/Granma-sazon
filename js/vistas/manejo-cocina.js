@@ -16,7 +16,7 @@ import { anotarPuntos } from '../manejo/maquinitas.js';
 import { despensaDe, COSAS_ISLA, nombreIsla } from '../manejo/isla.js';
 import { COCINA_AGUACHILE } from './manejo-aguachile.js';
 import { COCINA_ZARANDEADO } from './manejo-zarandeado.js';
-import { recetario, anotarPlatillo, RECETARIO_TXT } from '../manejo/recetario.js';
+import { recetario, anotarPlatillo, RECETARIO_TXT, FOTOS_IA } from '../manejo/recetario.js';
 import { recetarioHTML } from './manejo-recetario.js';
 import { voltearPostal } from './postal.js';
 import { fechaLocal } from '../util.js';
@@ -105,10 +105,12 @@ export function montarCocina({ mj, alCerrar = () => null }) {
         const al = r.alcanza(m), f = al.ok ? null : r.faltan(al.faltan);
         const boton = al.ok ? `<button type="button" class="mj-btn mj-primario" data-agu-b="elegir" data-receta="${r.id}">🍳 ${u('Cocinar', 'Cook')}</button>`
           : `<p class="mj-maq-sin">🏝️ ${esc(u(f.es, f.en))}</p>`;
-        return `<li class="mj-agu-plato" data-receta="${r.id}"><p class="mj-agu-plato-t"><span aria-hidden="true">${r.ico}</span> <b>${esc(u(r.txt.corto.es, r.txt.corto.en))}</b></p>${usaHTML(r)}${boton}</li>`;
+        const foto = r.foto ? `<img class="mj-agu-foto" src="${r.foto}" width="64" height="64" alt="" decoding="async">` : '';
+        return `<li class="mj-agu-plato" data-receta="${r.id}"><p class="mj-agu-plato-t">${foto}<span><span aria-hidden="true">${r.ico}</span> <b>${esc(u(r.txt.corto.es, r.txt.corto.en))}</b></span></p>${usaHTML(r)}${boton}</li>`;
       }).join('');
       portada.innerHTML = `<div class="mj-maq-carta mj-agu-menu"><p class="mj-maq-granma">👵 ${u('¿Qué cocinamos hoy, mijo? Con lo que juntaste en la isla hay para esto:', 'What shall we cook today, mijo? With what you gathered on the island we can make:')}</p>
         <ul class="mj-agu-platos">${tarjetas}</ul>
+        ${RECETAS_COCINA.some((r) => r.foto) ? `<p class="mj-agu-ia">📷 ${esc(u(FOTOS_IA.es, FOTOS_IA.en))}</p>` : ''}
         ${cocinaHTML(d, u('En la cocina', 'In the kitchen'))}
         <div class="mj-av-botones">${recetarioBtn()}${salirHTML()}</div></div>`;
     } else if (modo === 'recetario') {

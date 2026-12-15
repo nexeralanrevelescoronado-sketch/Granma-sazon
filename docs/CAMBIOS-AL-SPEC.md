@@ -1359,3 +1359,14 @@ El dueño pidió quitar la historia donde Granma platica cómo conoció a Dios (
   Historia 1. Los ids 7 a 12 no se reúsan, para que el avance guardado de nadie se mezcle.
 - El avance que alguien ya tenía de esos capítulos se queda en su teléfono sin usarse: no se borra nada de las personas.
 - La Biblia (ruta, mapa y Escrituras) no cambia. Lo vigilan `test/contenido.test.mjs`, `scripts/qa-historia2.mjs` y `scripts/qa-historia1.mjs`.
+
+## Nota de quien hizo la app en las Historias (dic 2026)
+
+El dueño pidió que, en vez de que Granma cuente cómo conoció a Dios, quede claro que **Granma es un personaje** y que quien hizo la app sí tiene
+su historia con Dios y desea que otros lo conozcan.
+
+- Al final del mapa de cada historia (`#/historia`, `#/historia/3`, `#/historia/4`) va una tarjeta «Una nota de quien hizo esta app» /
+  «A note from the person who made this app» (`NOTA_FE` en `js/vistas/historia.js`), en primera persona, bilingüe.
+- Anima a compartir la fe, acercarse a una iglesia, hacer comunidad y buscar compañeros de vida en la fe, con respeto y sin presión
+  («es una invitación, no una obligación»). Lleva un botón a la Biblia (RV1909/KJV/WEB, dominio público).
+- No guarda ni pide datos de nadie. Lo vigilan `test/contenido.test.mjs` (texto, tono y lugar) y `scripts/qa-historia2.mjs` (390 y 1280 px).

@@ -27,6 +27,14 @@ ok(!/Granma a los 25|conocí a Dios/.test(await pg.locator('h1').textContent()),
 for (const c of [7, 8, 9]) { await pg.goto(B + `#/leccion/${c}`); await pg.waitForTimeout(700);
   ok(!(await pg.locator('main').textContent()).includes('Granma a los 25') && !(await pg.locator('[data-versiculo], .versiculo').count()), `#/leccion/${c} ya no muestra la historia`); }
 ok(await sinDesborde(pg), 'sin desborde a 390 px'); await pg.screenshot({ path: join(CAPT, '50-historia-sin-h2.png'), fullPage: true });
+for (const [w, h] of [[390, 844], [1280, 800]]) for (const ruta of ['#/historia', '#/historia/3', '#/historia/4']) {
+  await pg.setViewportSize({ width: w, height: h }); await ir(pg, ruta, '.nota-fe');
+  const nf = await pg.evaluate(() => { const a = document.querySelector('.nota-fe'), r = a.getBoundingClientRect(), b = a.querySelector('a.btn').getBoundingClientRect();
+    return { txt: a.textContent, ancho: r.width, boton: b.height, ultima: a === document.querySelector('main').lastElementChild || !a.nextElementSibling }; });
+  ok(/quien hizo esta app|the person who made this app/.test(nf.txt) && /Granma es un personaje|Granma is a character/.test(nf.txt) && nf.ultima && nf.boton >= 44 && await sinDesborde(pg), `${w} ${ruta}: la nota de quien hizo la app, al final, legible y con botón de 44 px`);
+  if (ruta === '#/historia') { await pg.locator('.nota-fe').scrollIntoViewIfNeeded(); await pg.screenshot({ path: join(CAPT, `53-nota-fe-${w}.png`) }); }
+}
+await pg.setViewportSize({ width: 390, height: 844 });
 await pg.context().close();
 
 console.log('4) Platica con Granma');

@@ -101,9 +101,12 @@ for (const ancho of [390, 1280]) {
     const mx = (linea.x0 + linea.x1) / 2, mz = (linea.z0 + linea.z1) / 2, [dx, dz] = linea.dir;
     const rumbo = Math.atan2(-dx, -dz);
     await api((m, a) => m.teletransportar(a[0], a[1], a[2]), [mx - dx * 14, mz - dz * 14, rumbo]);
+    // un aviso de antes (por ejemplo «Gracias por cuidar a las personas» al cederle el paso a alguien) puede seguir en pantalla: se espera a
+    // que se quite y se busca específicamente el del rojo, para no tomar uno por otro ni revisar los puntos antes de cruzar la línea
+    for (let i = 0; i < 60 && (await pg.locator('[data-aviso]:not([hidden])').count()); i++) await pg.waitForTimeout(100);
     await pg.keyboard.down('ArrowUp');
     let aviso = '';
-    for (let i = 0; i < 30 && !aviso; i++) { await pg.waitForTimeout(100); aviso = (await pg.locator('[data-aviso]:not([hidden])').count()) ? await pg.textContent('[data-aviso]') : ''; }
+    for (let i = 0; i < 60 && !/rojo|red/i.test(aviso); i++) { await pg.waitForTimeout(100); aviso = (await pg.locator('[data-aviso]:not([hidden])').count()) ? await pg.textContent('[data-aviso]') : ''; }
     await pg.keyboard.up('ArrowUp');
     const pts1 = Number(await pg.textContent('[data-puntos]'));
     ok(/rojo|red/i.test(aviso), `al pasarse el rojo avisa con cariño («${aviso.trim()}»)`);

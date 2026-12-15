@@ -27,7 +27,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
         attr: f.getAttribute('width') === '512' && f.getAttribute('height') === '512' }; });
     ok(r.w === 512, `${id}: la foto carga (${r.w})`);
     ok(r.attr, `${id}: con width y height`);
-    ok(/generada con IA|AI-generated/.test(r.cap) && r.capVisible, `${id}: se ve «Imagen generada con IA»`);
+    ok(/ilustrativa generada con IA|Illustrative image, AI-generated/.test(r.cap) && r.capVisible, `${id}: se ve «Imagen ilustrativa generada con IA»`);
     ok(/generada con IA|AI-generated/.test(r.alt), `${id}: el texto alternativo lo dice`);
     ok(r.ancho <= 300.5, `${id}: tamaño contenido (${r.ancho} px)`);
     ok(!r.desborde, `${id}: sin desborde horizontal`);

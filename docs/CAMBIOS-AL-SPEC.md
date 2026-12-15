@@ -1394,3 +1394,7 @@ las 19 restantes siguen como antes. Se hicieron por tandas para no agotar los cr
 Las 19 que faltaban (pipián, tejuino, horchata de fresa, discada, rollos y ate de membrillo, cabrito, glorias, chilorio, asado de boda, gorditas de horno,
 caldillo duranguense, patoles, tortitas de Santa Clara, mole negro, tejate y las 3 barbacoas) ya tienen su foto, igual que las demás (IA de Figma,
 rotulada). Una receta nueva necesita la suya; si no, se ve como antes. Lo vigilan `test/platillos-fotos.test.mjs` y `npm run qa:platillos-fotos`.
+
+## Rótulo «Imagen ilustrativa generada con IA» y uso de las fotos en el negocio (dic 2026)
+
+A pedido del dueño, para protegernos: el rótulo de las fotos de los platillos ahora dice «Imagen ilustrativa generada con IA» («Illustrative image, AI-generated») y, en las listas, «Las fotos de los platillos son imágenes ilustrativas generadas con IA». Va siempre junto a la foto, en letra chica (0,75 rem) pero legible. Se revisaron los Términos de Servicio, los Términos de IA y la Política de uso aceptable de Figma: el plan gratis permite uso de negocio, las imágenes son del dueño y la condición principal es no hacerlas pasar por hechas por una persona ni usarlas para engañar. El detalle, con cada cláusula, está en `docs/DERECHOS-Y-LICENCIAS.md` (fila «Fotos de los platillos»). Lo vigilan `test/platillos-fotos.test.mjs` y `scripts/qa-platillos-fotos.mjs`.

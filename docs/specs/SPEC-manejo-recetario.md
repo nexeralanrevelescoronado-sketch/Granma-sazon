@@ -44,7 +44,7 @@ Cada platillo que se cocina con Granma en la cocina del mar deja su postal en el
 - Cada receta de la cocina trae `foto` (`assets/platillos/<id>.webp`, 512 × 512, menos de 70 KB). Se ve redonda (64 px) en la tarjeta del menú y
   como instantánea en el frente de la postal; debajo de la foto queda el dibujo del platillo por si no carga.
 - Son imágenes **generadas con IA** (Figma). Siempre se dice a la vista: «📷 Las fotos de los platillos son imágenes generadas con IA» en el menú
-  y «📷 Imagen generada con IA» bajo cada postal (`FOTO_IA` y `FOTOS_IA` en `js/manejo/recetario.js`).
+  y «📷 Imagen ilustrativa generada con IA» bajo cada postal (`FOTO_IA` y `FOTOS_IA` en `js/manejo/recetario.js`).
 - Van en el núcleo del service worker (sirven sin internet). Lo vigila `test/manejo-recetario.test.mjs`.
 - Descripciones con que se generaron (para rehacerlas igual):
   - Aguachile: foto cenital de un aguachile con coco casero en plato blanco redondo sobre mesa de madera clara; camarones mariposa curados en limón,

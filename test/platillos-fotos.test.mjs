@@ -39,8 +39,8 @@ test('todos los platillos de los menús de los puestos de Manejar tienen foto', 
 });
 
 test('siempre se dice que son imágenes generadas con IA (menú, receta y cocina)', () => {
-  assert.match(FOTO_IA.es, /generada con IA/); assert.match(FOTO_IA.en, /AI-generated/);
-  assert.match(FOTOS_IA.es, /generadas con IA/); assert.match(FOTOS_IA.en, /AI-generated/);
+  assert.match(FOTO_IA.es, /ilustrativa generada con IA/); assert.match(FOTO_IA.en, /Illustrative image, AI-generated/);
+  assert.match(FOTOS_IA.es, /ilustrativas generadas con IA/); assert.match(FOTOS_IA.en, /illustrative, AI-generated/);
   assert.equal(RC.FOTO_IA, FOTO_IA, 'el recetario usa el mismo rótulo');
   const par = leer('js/vistas/manejo-paradas.js');
   assert.match(par, /<img class="mj-pa-platofoto" src="\$\{foto\}" width="72" height="72" alt="" loading="lazy" decoding="async">/);

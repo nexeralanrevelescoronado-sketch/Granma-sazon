@@ -112,7 +112,7 @@ guarda con el avance (como todo lo demás del juego), igual que la bolsita de du
   `js/platillos-fotos.js` (`FOTOS_PLATILLOS`, `fotoDe(id)`).
 - Son imágenes **generadas con IA** (Figma). En el menú se ven como miniatura de 72 px a la izquierda de cada platillo, con la línea
   «📷 Las fotos de los platillos son imágenes generadas con IA» debajo de la lista; en la página de la receta, hasta 300 px con
-  «📷 Imagen generada con IA» debajo y en el texto alternativo. La ficha de Google de la receta no las usa.
+  «📷 Imagen ilustrativa generada con IA» debajo y en el texto alternativo. La ficha de Google de la receta no las usa.
 - Descripciones con que se generaron (todas terminan en: «sobre mesa de madera clara; luz natural suave; hecho en casa; sin texto, logos,
   manos ni personas»; en las bebidas, también «sin popotes de plástico»):
   - Tacos al pastor: foto cenital de tres tacos al pastor en tortillas de maíz chicas, cerdo en adobo de guajillo y achiote dorado en sartén,

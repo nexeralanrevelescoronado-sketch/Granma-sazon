@@ -1,11 +1,11 @@
-// Fotos de los platillos (`assets/platillos/`, 512 × 512 WebP). Son imágenes GENERADAS CON IA (Figma) y siempre se dice así, a la vista,
-// junto a la foto. Lógica pura: sin DOM; la usan el menú de los puestos de Manejar, la página de cada receta y la cocina del mar.
+// Fotos de los platillos (`assets/platillos/`, 512 × 512 WebP). Son imágenes ILUSTRATIVAS GENERADAS CON IA (Figma) y siempre se dice así, a la
+// vista y en letra chica, junto a la foto (lo piden la Política de uso de Figma y la honestidad con quien cocina: no es el platillo de nadie). Lógica pura: sin DOM; la usan el menú de los puestos de Manejar, la página de cada receta y la cocina del mar.
 // Si un platillo no tiene foto, se sigue viendo como antes (texto, icono o dibujo): nunca se inventa una foto ajena.
 
 /** Rótulo de una sola foto. */
-export const FOTO_IA = { es: 'Imagen generada con IA', en: 'AI-generated image' };
+export const FOTO_IA = { es: 'Imagen ilustrativa generada con IA', en: 'Illustrative image, AI-generated' };
 /** Rótulo de una lista con varias fotos. */
-export const FOTOS_IA = { es: 'Las fotos de los platillos son imágenes generadas con IA', en: 'The dish photos are AI-generated images' };
+export const FOTOS_IA = { es: 'Las fotos de los platillos son imágenes ilustrativas generadas con IA', en: 'The dish photos are illustrative, AI-generated images' };
 
 /** id de receta (`data/recetas.json`) → nombre del archivo en `assets/platillos/` (sin `.webp`). */
 export const FOTOS_PLATILLOS = Object.freeze({

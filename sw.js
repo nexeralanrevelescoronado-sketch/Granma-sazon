@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '7311eee44c';
+const VERSION = '4ab2eabe43';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -35,7 +35,24 @@ const NUCLEO = [
  "assets/personajes/granma-contenta.svg",
  "assets/personajes/granma-hablando.svg",
  "assets/personajes/granma-pensando.svg",
+ "assets/platillos/agua-jamaica.webp",
+ "assets/platillos/agua-limon-chia.webp",
+ "assets/platillos/agua-tamarindo.webp",
+ "assets/platillos/aguachile-camaron-cocido.webp",
  "assets/platillos/aguachile.webp",
+ "assets/platillos/arroz-con-leche.webp",
+ "assets/platillos/champurrado.webp",
+ "assets/platillos/chilaquiles-rojos.webp",
+ "assets/platillos/cocada.webp",
+ "assets/platillos/enchiladas.webp",
+ "assets/platillos/esquites.webp",
+ "assets/platillos/frijoles-charros.webp",
+ "assets/platillos/gorditas-laguneras.webp",
+ "assets/platillos/horchata.webp",
+ "assets/platillos/jericalla.webp",
+ "assets/platillos/machacado-con-huevo.webp",
+ "assets/platillos/pozole.webp",
+ "assets/platillos/tacos-al-pastor.webp",
  "assets/platillos/zarandeado.webp",
  "css/app.css",
  "css/camino.css",
@@ -177,6 +194,7 @@ const NUCLEO = [
  "js/pelicula.js",
  "js/permisos.js",
  "js/personajes.js",
+ "js/platillos-fotos.js",
  "js/porras.js",
  "js/pruebas.js",
  "js/recordatorios.js",

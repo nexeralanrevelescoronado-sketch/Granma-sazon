@@ -3,6 +3,7 @@ import { estado, guardar, u, tgt, nat, Ln, ganarXP, evento, revisarInsignias } f
 import { recetas } from '../datos.js';
 import { pj } from '../personajes.js';
 import { esc, mmss } from '../util.js';
+import { fotoDe, FOTO_IA } from '../platillos-fotos.js';
 import { sonido } from '../sound.js';
 import { confeti } from '../fx.js';
 import { porraHTML, fiesta } from '../porras.js';
@@ -105,6 +106,7 @@ export async function montar(main, { args }) {
     const L = idioma, otro = L === 'es' ? 'en' : 'es';
     main.innerHTML = `<p><a class="volver" href="${args[1] ? `#/regiones/${esc(args[1])}` : '#/recetas'}">← ${args[1] ? u('Regresar', 'Back') : u('Recetas', 'Recipes')}</a></p>
       <div class="dialogo">${pj('granma', 'contento', { ancho: 100, clase: 'anim-flota' })}<div class="globo"><h1 style="font-size:1.35rem;margin:0" lang="${L}">${esc(r.nombre[L])}</h1><p class="muted" lang="${otro}">${esc(r.nombre[otro])}</p><p lang="${L}">${esc(r.resumen[L])}</p></div></div>
+      ${fotoDe(r.id) ? `<figure class="receta-foto"><img src="${fotoDe(r.id)}" width="512" height="512" alt="${esc(`${u(FOTO_IA.es, FOTO_IA.en)}: ${r.nombre[L]}`)}" decoding="async"><figcaption>📷 ${esc(u(FOTO_IA.es, FOTO_IA.en))}</figcaption></figure>` : ''}
       <div class="fila"><div class="interruptor" role="group" aria-label="${u('Idioma de la receta', 'Recipe language')}"><button data-l="es" aria-pressed="${L === 'es'}">Español</button><button data-l="en" aria-pressed="${L === 'en'}">English</button></div>
         <span class="muted">⏱ ${r.tiempoPrep} + ${r.tiempoCoccion} min · 🍽 ${u(`Para unas ${r.porciones} personas`, `Serves about ${r.porciones}`)}</span></div>
       <div class="tarjeta crema2 mt"><strong>⚠ ${u('Ojo', 'Careful')}:</strong> <span lang="${L}">${esc(r.nota[L])}</span></div>

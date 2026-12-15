@@ -308,7 +308,7 @@ test('grabaciones del Abuelo: guion completo, índice coherente y respaldo con l
     assert.ok(frases.has(frase), `grabación de una frase que ya no existe: ${ruta}`);
     assert.ok(existsSync(join(RAIZ, ruta)) && paquete.archivos.includes(ruta), `${ruta} debe existir y viajar en el paquete de consejos`);
   }
-  const v = leer('js/voz.js'); assert.ok(/tocarGrabacion\(ruta, lenta\)\) return cerrar\(true\);[\s\S]*await decirSintetica/.test(v), 'si la grabación falla, habla la voz del dispositivo');
+  const v = leer('js/voz.js'); assert.ok(/tocarGrabacion\(ruta, lenta[^\n]*\)\) return cerrar\(true\);[\s\S]*await decirSintetica/.test(v), 'si la grabación falla, habla la voz del dispositivo');
   const { claveAudio } = await import('../js/voz.js'); assert.equal(claveAudio('  Hola   Mijo. '), 'hola mijo.');
 });
 
@@ -442,8 +442,9 @@ test('derechos: nada de terceros fuera del Oído, sin peticiones externas y con 
   const doc = leer('docs/DERECHOS-Y-LICENCIAS.md'); for (const t of ['Apache-2.0', 'Reina-Valera 1909', 'IMPI', 'No es asesoría legal']) assert.ok(doc.includes(t), t);
   const css = leer('css/app.css') + leer('assets/animaciones/animaciones.css'); assert.ok(!/@font-face|@import|url\(\s*["']?https?:/.test(css), 'sin tipografías ni hojas ajenas');
   const html = leer('index.html'); assert.ok(!/<script[^>]+src=["']https?:|<link[^>]+href=["']https?:\/\/(?!nexeralanrevelescoronado-sketch\.github\.io|granma-sazon\.pages\.dev|granmasazon\.app)/.test(html), 'index.html no carga nada de otros sitios');
-  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos)\//;
+  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos|audio\/abuelo)\//;
   assert.ok(doc.includes('`assets/platillos/`'), 'las fotos de los platillos están en el inventario');
+  assert.ok(doc.includes('`assets/audio/abuelo/`'), 'la voz del Abuelo (IA a partir de la voz del creador) está en el inventario');
   for (const f of readdirSync(join(RAIZ, 'assets'), { recursive: true }).map((x) => 'assets/' + String(x).split('\\').join('/'))) assert.ok(permitidos.test(f) || !f.includes('.'), `archivo fuera de inventario: ${f}`);
   const lic = leer('assets/oido/LICENCIAS.md'); assert.ok(/vosk-model-small-es-0\.42/.test(lic) && !/modelo-es\.tar\.gz` \| `vosk-model-small-es-0\.3/.test(lic), 'el español que se distribuye es el 0.42, con licencia publicada');
   for (const f of readdirSync(join(RAIZ, 'js'), { recursive: true }).filter((x) => String(x).endsWith('.js'))) { const t = leer('js/' + f); assert.ok(!/google-analytics|googletagmanager|facebook\.net|doubleclick|hotjar/.test(t), `${f}: sin rastreadores`); }

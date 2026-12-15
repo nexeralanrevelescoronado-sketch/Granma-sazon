@@ -2,7 +2,7 @@
 //  · El Abuelo: voz de hombre, grave y pausada (tono bajo, ritmo lento), como abuelo que aconseja.
 //  · Granma: voz de mujer, cálida, un poco más ligera.
 // Se prefiere español de México. El acento exacto (por ejemplo, de los Altos de Jalisco) NO se puede elegir
-// con voces del sistema: para eso haría falta audio grabado por una persona (ver docs/CAMBIOS-AL-SPEC.md).
+// con voces del sistema: por eso el Abuelo trae frases grabadas (voz hecha con IA, con su sello visible; ver docs/DERECHOS-Y-LICENCIAS.md).
 const LANG = { es: ['es-MX', 'es-US', 'es-419', 'es'], en: ['en-US', 'en'] };
 export const PERFIL = {
   abuelo: { pitch: 0.55, rate: 0.76 },
@@ -55,8 +55,17 @@ export const claveGranma = (t) => String(t || '').toLowerCase().normalize('NFC')
 let mapa = null, sonando = null;
 const cargarMapa = () => (mapa ||= fetch('data/audios.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export async function rutaGrabada(texto, idioma, quien) { return (await cargarMapa())?.[quien]?.[idioma]?.[quien === 'granma' ? claveGranma(texto) : claveAudio(texto)] || null; }
-function pararGrabacion() { if (sonando) { try { sonando.audio.pause(); } catch { /* ya paró */ } URL.revokeObjectURL(sonando.url); sonando = null; } }
-async function tocarGrabacion(ruta, lenta) {
+/** Voces grabadas que se hicieron con IA (la del Abuelo, a partir de la voz real del creador): mientras suenan se ve el sello que lo dice. */
+export const VOCES_IA = ['abuelo'];
+let sello = null;
+function selloIA(ver) {
+  try {
+    if (!sello && ver) { sello = document.createElement('div'); sello.className = 'voz-ia'; sello.setAttribute('role', 'status'); sello.innerHTML = '<span lang="es">Voz generada con IA a partir de la voz real del creador</span> · <span lang="en">AI-generated voice based on the creator\'s real voice</span>'; document.body.append(sello); }
+    sello?.classList.toggle('ver', ver);
+  } catch { /* sin pantalla */ }
+}
+function pararGrabacion() { selloIA(false); if (sonando) { try { sonando.audio.pause(); } catch { /* ya paró */ } URL.revokeObjectURL(sonando.url); sonando = null; } }
+async function tocarGrabacion(ruta, lenta, ia = false) {
   // Se baja completa y se toca desde memoria: así funciona igual con el paquete guardado y sin internet.
   const r = await fetch(ruta); if (!r.ok) return false;
   const url = URL.createObjectURL(await r.blob()), audio = new Audio(url);
@@ -65,7 +74,7 @@ async function tocarGrabacion(ruta, lenta) {
   return new Promise((ok) => {
     const fin = (v) => { if (sonando?.audio === audio) pararGrabacion(); ok(v); };
     audio.onended = () => fin(true); audio.onerror = () => fin(false);
-    audio.play().catch(() => fin(false));
+    audio.play().then(() => { if (ia && sonando?.audio === audio) selloIA(true); }, () => fin(false));
   });
 }
 
@@ -80,7 +89,7 @@ export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLent
     const porPalabras = lenta && palabrasLentas(texto).length >= 2;
     const ruta = !porPalabras && typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
     if (mio !== turno) return false;      // mientras se buscaba la grabación alguien la calló (pausa, otra pantalla): ya no se dice
-    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta)) return cerrar(true); }
+    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta, VOCES_IA.includes(quien))) return cerrar(true); }
   } catch { /* sin grabación: sigue la voz del dispositivo */ }
   if (mio !== turno) return false;
   return cerrar(await decirSintetica(texto, idioma, quien, lenta));

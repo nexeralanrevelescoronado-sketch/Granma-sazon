@@ -1398,3 +1398,19 @@ rotulada). Una receta nueva necesita la suya; si no, se ve como antes. Lo vigila
 ## Rótulo «Imagen ilustrativa generada con IA» y uso de las fotos en el negocio (dic 2026)
 
 A pedido del dueño, para protegernos: el rótulo de las fotos de los platillos ahora dice «Imagen ilustrativa generada con IA» («Illustrative image, AI-generated») y, en las listas, «Las fotos de los platillos son imágenes ilustrativas generadas con IA». Va siempre junto a la foto, en letra chica (0,75 rem) pero legible. Se revisaron los Términos de Servicio, los Términos de IA y la Política de uso aceptable de Figma: el plan gratis permite uso de negocio, las imágenes son del dueño y la condición principal es no hacerlas pasar por hechas por una persona ni usarlas para engañar. El detalle, con cada cláusula, está en `docs/DERECHOS-Y-LICENCIAS.md` (fila «Fotos de los platillos»). Lo vigilan `test/platillos-fotos.test.mjs` y `scripts/qa-platillos-fotos.mjs`.
+
+## Voz del Abuelo hecha con IA a partir de la voz del creador, con su sello visible (dic 2026)
+
+El dueño probó grabar su propia voz y varias voces con IA, y escogió una mezcla: **su propio timbre** (de una grabación suya, aprobada por él)
+con **la manera de hablar de un abuelito de pueblo de Los Altos de Jalisco**, pausado, cantadito y de voz gruesa. Con ella se grabaron **103 de las 104
+frases que el Abuelo dice en voz alta** del guion (las 3 de Cotorreo que son gestos, como «(Casi sonríe.)», no se dicen, y «Shhh…» sigue con la
+voz del teléfono porque el modelo no sabe hacer un siseo). Solo en español; en inglés sigue la voz del teléfono.
+- Para que todas suenen igual, la frase que aprobó el dueño («Lo que hagas, hazlo bien…») sirvió de molde para las demás, y cada una se midió:
+  si su tono se alejaba del molde (sonaba aguda, «como un niño»), se repitió.
+
+- Se hizo con el modelo abierto Qwen3-TTS (Apache 2.0) en un equipo propio. Cada frase se revisó con Vosk y se repitió la que no se entendía.
+  Los archivos siguen el guion (`assets/audio/abuelo/<archivo>.es.m4a`), así que el build los encuentra solos.
+- **Aviso visible:** mientras suena una grabación del Abuelo se ve el sello «Voz generada con IA a partir de la voz real del creador / AI-generated
+  voice based on the creator's real voice» (pequeño, abajo a la izquierda, sin tapar toques; aparece con opacidad en 180 ms). Perfil → Créditos
+  lo explica. Lo vigila `test/voz-ia.test.mjs`.
+- De paso se corrigió «un mole no se hace sola» → «solo» (capítulo 27 y su consejo).

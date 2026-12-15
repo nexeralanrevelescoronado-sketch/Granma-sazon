@@ -6,6 +6,7 @@
 //   op: { tipo: 'deportivo'|'moto'|'lancha'|'motoagua', color, reducir, semilla, mundo?, alCuadro(info), alEventos(eventos) }
 //     En el mar (crearMar, SPEC-manejo-mar-en-vivo) van la lancha y la moto acuática: sin llantas, con estela y meciéndose con `mundo.datos.ola`.
 //     `mundo.peatones` (crearPeatones) son las personas de las banquetas: se dibujan caminando y sus avisos se suman a los del árbitro.
+//     `mundo.fauna` (crearFauna, en el mar) son los delfines y las tortugas: se dibujan nadando y sus avisos se suman igual.
 //     `mundo` (opcional) = { datos, arbitro, trafico? }: `datos` es una ciudad (crearCiudad), una carretera (crearCarretera, parte B) o
 //     una pista (crearPista, parte C); `arbitro` el suyo (crearArbitro, crearArbitroCarretera o crearCarrera) y `trafico` el de
 //     crearTrafico o crearRivales (los rivales esperan la verde: reciben `arbitro.corriendo(t)`). Sin `mundo`, la ciudad de prueba.
@@ -38,6 +39,7 @@ import { crearCiudad } from './ciudad.js';
 import { mallaVehiculo, ASIENTOS } from './vehiculos.js';
 import { crearEstado, paso, VEHICULOS, TRUCOS } from './fisica.js';
 import { mallaPersona } from './peatones.js';
+import { mallaDelfin, mallaTortuga } from './fauna-mar.js';
 import { mallaPinatita, mallaCohete, mallaGlobo, mallaPalomitas, mallaConfeti, mallaSombrilla } from './fiesta-mallas.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
 import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
@@ -136,6 +138,7 @@ export function montarManejo(contenedor, op = {}) {
   const arbitro = op.mundo && op.mundo.arbitro ? op.mundo.arbitro : crearArbitro(ciudad);
   const trafico = op.mundo && op.mundo.trafico ? op.mundo.trafico : null;
   const peatones = op.mundo && op.mundo.peatones ? op.mundo.peatones : null;
+  const fauna = op.mundo && op.mundo.fauna && typeof op.mundo.fauna.paso === 'function' ? op.mundo.fauna : null;
   const fiesta = op.mundo && op.mundo.objetos && typeof op.mundo.objetos.paso === 'function' ? op.mundo.objetos : null;
   const esCarretera = ciudad.tipo === 'carretera' || ciudad.tipo === 'mar'; // horizonte abierto
   const focos = Array.isArray(ciudad.focos) ? ciudad.focos : [], cruces = Array.isArray(ciudad.cruces) ? ciudad.cruces : [];
@@ -307,6 +310,8 @@ export function montarManejo(contenedor, op = {}) {
   // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
   const glPersona = [], matsPersona = [];
   if (peatones) for (let k = 0; k < 6; k++) { const p = mallaPersona(k); glPersona.push({ p, cuerpo: r.subir(p.cuerpo), pierna: r.subir(p.pierna) }); }
+  // delfines y tortugas del mar: una malla por especie, cada animal con su matriz (se reutiliza)
+  const glFauna = fauna ? { delfin: r.subir(mallaDelfin()), tortuga: r.subir(mallaTortuga()) } : null, matsFauna = [];
   /** Estela de espuma detrás de una lancha o moto acuática: nace en la popa y crece con la velocidad (k de 0 a 1). */
   function ponerEstela(id, v, x, z, rumbo, k, destino) {
     if (!(id >= 0) || !(k > 0.04)) return;
@@ -556,6 +561,19 @@ export function montarManejo(contenedor, op = {}) {
         if (d < 70) { m4.componer({ t: [q.x, fin(q.y) + ALTO_BANQUETA + 0.03, q.z], e: [0.5, 1, 0.5] }, mt.s); objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.s }); }
       }
     }
+    // delfines y tortugas (solo los cercanos)
+    if (fauna) {
+      const lista = fauna.animales;
+      for (let i = 0; i < lista.length; i++) {
+        const a = lista[i];
+        if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || Math.hypot(a.x - focoX, a.z - focoZ) > 150) continue;
+        const id = glFauna[a.tipo];
+        if (!(id >= 0)) continue;
+        const mt = matsFauna[i] || (matsFauna[i] = new Float32Array(16));
+        m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo), rx: reducir ? 0 : fin(a.cabeceo), rz: reducir ? 0 : fin(a.alabeo) }, mt);
+        objetos.push({ id, programa: 'solido', modelo: mt });
+      }
+    }
     // plumas de la caseta
     plumas.forEach((p, i) => {
       const s = estPluma[i];
@@ -646,6 +664,14 @@ export function montarManejo(contenedor, op = {}) {
         ev = ev && ev.length ? ev.concat(ep) : ep;
       }
     }
+    if (fauna) {
+      fauna.paso(dt, e, reducir);
+      const ef = fauna.revisar(e, t);
+      if (ef && ef.length) {
+        if (typeof arbitro.ajustar === 'function') for (const x of ef) if (x && Number.isFinite(x.puntos) && x.puntos) arbitro.ajustar(x.puntos);
+        ev = ev && ev.length ? ev.concat(ef) : ef;
+      }
+    }
     if (ev && ev.length && typeof op.alEventos === 'function') op.alEventos(ev);
     if (e.choque > 0.35 && typeof navigator !== 'undefined' && navigator.vibrate && !reducir) { try { navigator.vibrate(18); } catch { /* sin vibrar */ } }
     // «solo ver»: la cámara va detrás del vehículo que se sigue (otra persona de la carrera); si ya no está, vuelve al propio
@@ -718,6 +744,7 @@ export function montarManejo(contenedor, op = {}) {
     mundo: ciudad,
     trafico,
     peatones,
+    fauna,
     arbitro,
     fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
     cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
@@ -740,6 +767,7 @@ export function montarManejo(contenedor, op = {}) {
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
       if (fiesta) fiesta.reiniciar();
+      if (fauna) fauna.reiniciar();
     },
     /** Carreras de fiesta: lo que trae la persona (id del objeto o null) y usarlo (true si había). */
     objeto: () => (fiesta ? fiesta.inventario(0) || null : null),

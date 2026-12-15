@@ -38,3 +38,18 @@ Cada platillo que se cocina con Granma en la cocina del mar deja su postal en el
 - `scripts/qa-manejo-recetario.mjs` (`npm run qa:manejo-recetario`): en navegador real a 390 y 1280.
 - `scripts/qa-manejo-zarandeado.mjs` comprueba que al terminar queda la postal; los QA de la cocina comprueban que el botón y las opciones
   se ven completos.
+
+## Fotos de los platillos (parte AP)
+
+- Cada receta de la cocina trae `foto` (`assets/platillos/<id>.webp`, 512 × 512, menos de 70 KB). Se ve redonda (64 px) en la tarjeta del menú y
+  como instantánea en el frente de la postal; debajo de la foto queda el dibujo del platillo por si no carga.
+- Son imágenes **generadas con IA** (Figma). Siempre se dice a la vista: «📷 Las fotos de los platillos son imágenes generadas con IA» en el menú
+  y «📷 Imagen generada con IA» bajo cada postal (`FOTO_IA` y `FOTOS_IA` en `js/manejo/recetario.js`).
+- Van en el núcleo del service worker (sirven sin internet). Lo vigila `test/manejo-recetario.test.mjs`.
+- Descripciones con que se generaron (para rehacerlas igual):
+  - Aguachile: foto cenital de un aguachile con coco casero en plato blanco redondo sobre mesa de madera clara; camarones mariposa curados en limón,
+    rosados y brillantes, sobre medias lunas de pepino y aros finos de cebolla morada, bañados en salsa cremosa verde pálido de leche de coco, limón
+    y chile serrano, con tiras de pulpa de coco y hojas de cilantro, gajo de limón; luz natural suave; sin texto, logos, manos ni personas.
+  - Zarandeado: foto cenital de un pescado zarandeado casero: huachinango entero abierto en mariposa, asado al carbón, con adobo naranja rojizo de
+    chile guajillo, ajo y cítricos, marcas de la parrilla y orillas doraditas; en platón ovalado blanco sobre mesa de madera clara, con gajos de
+    limón, salsa roja y tortillas de maíz en una servilleta; luz natural suave; sin texto, logos, manos ni personas.

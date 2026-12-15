@@ -1032,6 +1032,10 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-agu-plato{display:grid;gap:6px;align-content:start;justify-items:center;padding:10px;border-radius:14px;background:rgba(255,248,235,.08);border:2px solid rgba(255,248,235,.22)}
 .mj-agu-plato-t{margin:0;font-size:1.05rem}
 .mj-agu-plato .mj-isl-pide{margin:0}
+.mj-agu-plato-t{display:flex;align-items:center;gap:10px;text-align:left}
+.mj-agu-foto{flex:none;width:64px;height:64px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #FFF8EB,0 3px 8px rgba(0,0,0,.35);background:#FFF3DC}
+.mj-agu-ia,.mj-rec-ia{margin:0;font-size:.8rem;color:#FFE9C7}
+.mj-rec-ia{margin:6px 2px 0}
 .mj-agu-receta .mj-btn{text-decoration:none}
 .mj-rec{max-width:46rem;width:100%}
 .mj-rec-t{margin:0;font-size:1.2rem;color:#FFE27A}

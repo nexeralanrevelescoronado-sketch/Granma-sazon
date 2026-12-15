@@ -1,13 +1,14 @@
 // Manejar: las páginas del Recetario de Granma (SPEC-manejo-recetario). Las usa la cocina del mar (`manejo-cocina.js`).
 //
 // Cada platillo cocinado deja una postal con las mismas piezas que las de los recorridos (`postal.js`, clases `.postal-*` de app.css): al
-// frente, el platillo servido sobre un mantel de cuadros, dibujado con código (el mismo dibujo del último paso del juego), con su timbre, el
+// frente, el platillo servido sobre un mantel de cuadros: la foto del platillo (`R.foto`, generada con IA y rotulada así debajo) pegada como
+// instantánea, con el dibujo del último paso del juego debajo por si la foto no carga; con su timbre, el
 // matasellos del día de la primera vez y sus estrellas; al reverso, lo que Granma escribe, para quién es, las veces y las palabras. «Voltear»
 // usa `voltearPostal`. Lo que no se ha cocinado sale como página en blanco con lo que hace falta. Nada sale del teléfono.
 import { u, Lt } from '../state.js';
 import { esc } from '../util.js';
 import { fechaPostal } from '../manejo/postales.js';
-import { RECETARIO_TXT } from '../manejo/recetario.js';
+import { RECETARIO_TXT, FOTO_IA } from '../manejo/recetario.js';
 
 const T = (o) => u(o.es, o.en);
 const estrellasTxt = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
@@ -23,7 +24,12 @@ function svgFrente(pag, R, uid, etiqueta) {
     <text x="222" y="39" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7a2e1c" opacity=".85">${esc(f)}</text>` : '';
   return `<svg class="postal-svg" viewBox="0 0 300 200" role="img" aria-label="${esc(etiqueta)}" focusable="false">
     <rect width="300" height="200" fill="#FFF3DC"/><g fill="${R.color}" opacity=".16">${mantel}</g>
-    <svg x="22" y="34" width="256" height="159" viewBox="0 0 200 124">${plato}</svg>
+    ${R.foto ? `<g transform="rotate(-2.5 110 115)">
+      <rect x="14" y="40" width="190" height="152" rx="3" fill="#fffdf7" stroke="#e7d6b6"/>
+      <clipPath id="foto-${uid}"><rect x="20" y="46" width="178" height="140" rx="2"/></clipPath>
+      <svg x="20" y="46" width="178" height="140" viewBox="0 0 200 124">${plato}</svg>
+      <image href="${R.foto}" x="20" y="46" width="178" height="140" preserveAspectRatio="xMidYMid slice" clip-path="url(#foto-${uid})"/>
+    </g>` : `<svg x="22" y="34" width="256" height="159" viewBox="0 0 200 124">${plato}</svg>`}
     <rect x="242" y="10" width="46" height="54" rx="3" fill="#F4E3C4" stroke="${R.color}" stroke-width="2" stroke-dasharray="4 2.5"/>
     <text x="265" y="46" text-anchor="middle" font-size="24">${R.ico}</text>${sello}
     <text x="14" y="28" font-size="17" font-weight="800" fill="#7a2e1c">${esc(T(R.txt.corto))}</text>
@@ -52,6 +58,7 @@ export function postalPlatilloHTML(pag, R, { uid, llega = false } = {}) {
       </div>
     </div>
     <figcaption><b><span aria-hidden="true">${p.ico}</span> ${esc(T(R.txt.corto))}</b>${f ? ` <small>${esc(f)}</small>` : ''}</figcaption>
+    ${R.foto ? `<p class="mj-rec-ia">📷 ${esc(T(FOTO_IA))}</p>` : ''}
     <p class="mj-rec-datos">${esc(vecesTxt(pag.veces))} · 🏆 ${pag.record} · <span aria-label="${esc(u(`${pag.estrellas} de 3 estrellas`, `${pag.estrellas} of 3 stars`))}">${'⭐'.repeat(pag.estrellas)}</span></p>
     <button type="button" class="postal-voltear" data-postal-voltear aria-pressed="false">🔄 ${esc(u('Voltear la postal', 'Flip the postcard'))}</button>
   </figure>`;

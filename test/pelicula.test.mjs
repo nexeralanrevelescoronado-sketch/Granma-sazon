@@ -7,7 +7,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..'), leer = (f) => 
 const lista = (() => { const d = JSON.parse(leer('data/recetas.json')); return Array.isArray(d) ? d : d.recetas; })();
 
 test('película: cada receta es su título, un cuadro por paso y su cierre; cada paso tiene su escena y su tiempo para leerse', () => {
-  assert.equal(lista.length, 57); const ids = new Set(ACCIONES.map((a) => a.id));
+  assert.equal(lista.length, 58); const ids = new Set(ACCIONES.map((a) => a.id));
   for (const r of lista) {
     const cs = cuadrosDe(r); assert.equal(cs.length, r.pasos.length + 2, r.id); assert.equal(cs[0].tipo, 'titulo'); assert.equal(cs.at(-1).tipo, 'fin');
     assert.deepEqual(cs.slice(1, -1).map((c) => c.i), r.pasos.map((_, i) => i), `${r.id}: los pasos van en orden, sin saltarse ninguno`);
@@ -24,16 +24,16 @@ test('película: cada receta es su título, un cuadro por paso y su cierre; cada
   assert.ok(MS.fundido <= 300, 'el fundido entre cuadros es corto');
 });
 
-test('película: avanza cuadro por cuadro por las 57 recetas sin perderse, y se acaba al final; atrás, brincos y lugares dañados no rompen', () => {
+test('película: avanza cuadro por cuadro por las 58 recetas sin perderse, y se acaba al final; atrás, brincos y lugares dañados no rompen', () => {
   let p = { r: 0, c: 0 }, vistos = 0, recetasVistas = new Set(), total = lista.reduce((t, r) => t + r.pasos.length + 2, 0);
   for (let i = 0; i < 5000 && p; i++) { vistos++; recetasVistas.add(lista[p.r].id); assert.ok(cuadrosDe(lista[p.r])[p.c], 'cada lugar es un cuadro que existe'); const s = siguiente(lista, p); if (s) assert.ok((s.r === p.r && s.c === p.c + 1) || (s.r === p.r + 1 && s.c === 0)); p = s; }
-  assert.equal(p, null, 'la película termina'); assert.equal(vistos, total, 'pasa por todos los cuadros, una sola vez'); assert.equal(recetasVistas.size, 57, 'las 57 recetas corren completas');
+  assert.equal(p, null, 'la película termina'); assert.equal(vistos, total, 'pasa por todos los cuadros, una sola vez'); assert.equal(recetasVistas.size, 58, 'las 58 recetas corren completas');
   // y de regreso, desde el último cuadro hasta el primero
-  let q = { r: 56, c: cuadrosDe(lista[56]).length - 1 }, atras = 1; while (!(q.r === 0 && q.c === 0) && atras < 5000) { q = anterior(lista, q); atras++; } assert.equal(atras, total); assert.deepEqual(anterior(lista, { r: 0, c: 0 }), { r: 0, c: 0 }, 'en el primer cuadro se queda');
+  let q = { r: 57, c: cuadrosDe(lista[57]).length - 1 }, atras = 1; while (!(q.r === 0 && q.c === 0) && atras < 5000) { q = anterior(lista, q); atras++; } assert.equal(atras, total); assert.deepEqual(anterior(lista, { r: 0, c: 0 }), { r: 0, c: 0 }, 'en el primer cuadro se queda');
   assert.deepEqual(siguiente(lista, { r: 0, c: cuadrosDe(lista[0]).length - 1 }), { r: 1, c: 0 }, 'del cierre de una pasa al título de la siguiente'); assert.deepEqual(anterior(lista, { r: 1, c: 0 }), { r: 0, c: cuadrosDe(lista[0]).length - 1 });
-  assert.deepEqual(otraReceta(lista, { r: 3, c: 4 }, 1), { r: 4, c: 0 }); assert.deepEqual(otraReceta(lista, { r: 0, c: 2 }, -1), { r: 0, c: 0 }); assert.deepEqual(otraReceta(lista, { r: 56, c: 1 }, 1), { r: 56, c: 0 }, 'no se sale de la lista');
+  assert.deepEqual(otraReceta(lista, { r: 3, c: 4 }, 1), { r: 4, c: 0 }); assert.deepEqual(otraReceta(lista, { r: 0, c: 2 }, -1), { r: 0, c: 0 }); assert.deepEqual(otraReceta(lista, { r: 57, c: 1 }, 1), { r: 57, c: 0 }, 'no se sale de la lista');
   assert.deepEqual(lugarDe(lista, 'mole'), { r: lista.findIndex((x) => x.id === 'mole'), c: 0 }); assert.deepEqual(lugarDe(lista, 'no-existe'), { r: 0, c: 0 });
-  for (const raro of [undefined, null, 'x', 7, {}, { r: -1, c: 2 }, { r: 999, c: 0 }, { r: 1.5, c: 0 }, { r: '2', c: 1 }, { r: 2, c: 999 }, { r: 2, c: -3 }]) { const l = lugar(lista, raro); assert.ok(Number.isInteger(l.r) && l.r >= 0 && l.r < 57 && Number.isInteger(l.c) && l.c >= 0 && l.c < cuadrosDe(lista[l.r]).length, `lugar dañado: ${JSON.stringify(raro)}`); }
+  for (const raro of [undefined, null, 'x', 7, {}, { r: -1, c: 2 }, { r: 999, c: 0 }, { r: 1.5, c: 0 }, { r: '2', c: 1 }, { r: 2, c: 999 }, { r: 2, c: -3 }]) { const l = lugar(lista, raro); assert.ok(Number.isInteger(l.r) && l.r >= 0 && l.r < 58 && Number.isInteger(l.c) && l.c >= 0 && l.c < cuadrosDe(lista[l.r]).length, `lugar dañado: ${JSON.stringify(raro)}`); }
   assert.deepEqual(lugar(lista, { r: 2, c: 999 }), { r: 2, c: 0 }, 'un cuadro que no existe cae al título de su receta');
   const min = duracionTotal(lista, 'es') / 60000; assert.ok(min > 45 && min < 90, `la película completa dura ${min.toFixed(0)} minutos`); assert.equal(duracionTotal(lista, 'es'), lista.reduce((t, r) => t + duracionDe(r, 'es'), 0));
 });

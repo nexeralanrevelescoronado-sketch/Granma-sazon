@@ -3138,5 +3138,45 @@
   "codigo": "G-R57-P08",
   "ronda": "5",
   "texto": "Calienta las tortillas y sirve la carne con cebolla y limón. ¡Buen provecho, mijo!"
+ },
+ {
+  "codigo": "G-R58-T",
+  "ronda": "5",
+  "texto": "Aguachile de coco. Camarones hervidos y fríos, bañados en una salsa verde de agua de coco, limón y chile, con pepino y tiritas de coco."
+ },
+ {
+  "codigo": "G-R58-P01",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, hierve el agua con la sal. Echa los camarones y cuécelos hasta que estén rosados y firmes."
+ },
+ {
+  "codigo": "G-R58-P02",
+  "ronda": "5",
+  "texto": "Escúrrelos y pásalos a un tazón con hielo para que se enfríen rápido. Escúrrelos otra vez y sécalos."
+ },
+ {
+  "codigo": "G-R58-P03",
+  "ronda": "5",
+  "texto": "Un adulto abre el coco con cuidado. Sirve 150 ml de su agua en una taza medidora y saca la pulpa con una cuchara."
+ },
+ {
+  "codigo": "G-R58-P04",
+  "ronda": "5",
+  "texto": "Licúa el agua de coco con el jugo de limón, los chiles, el cilantro y la sal hasta tener una salsa verde. Lávate las manos después de tocar los chiles."
+ },
+ {
+  "codigo": "G-R58-P05",
+  "ronda": "5",
+  "texto": "Con ayuda de un adulto, corta el pepino, la cebolla y la pulpa de coco en rebanadas finas, con los dedos doblados como garrita."
+ },
+ {
+  "codigo": "G-R58-P06",
+  "ronda": "5",
+  "texto": "Acomoda en un plato el pepino y la cebolla, pon encima los camarones fríos, baña todo con la salsa y termina con la pulpa de coco."
+ },
+ {
+  "codigo": "G-R58-P07",
+  "ronda": "5",
+  "texto": "Déjalo reposar 10 minutos en el refrigerador y sírvelo frío con aguacate y tostadas."
  }
 ]

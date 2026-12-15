@@ -13,9 +13,10 @@ import { sfx, desbloquear } from '../audio.js';
 import { decir, callar } from '../voz.js';
 import { ejeHorizontal } from '../manejo/horizontal.js';
 import { anotarPuntos } from '../manejo/maquinitas.js';
+import { alcanzaAguachile } from '../manejo/aguachile.js';
 import {
   ISLA, LUGARES_ISLA, LISTA_ISLA, COSAS_ISLA, ISLA_TXT, crearIsla, pasoIsla, queHace, guiaDe, tinoDe, dichoIsla, alTerminarIsla,
-  palabraIsla, juntadoDe, dejarIsla, guardarDespensa, PLURAL_ISLA,
+  palabraIsla, juntadoDe, dejarIsla, guardarDespensa, PLURAL_ISLA, nombreIsla as nombreCosa,
 } from '../manejo/isla.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -47,7 +48,7 @@ const ICO = { coco: '🥥', limon: '🍋', chile: '🌶️', camaron: '🦐', pe
  * «Cosecha en la isla»: una pantalla encima del juego. `girada()`: el juego va girado 90° con CSS. `alCerrar()` devuelve a qué botón regresa
  * el foco. → { abrir(volverA, nombre), abierta(), destruir() }
  */
-export function montarIsla({ mj, girada = () => false, alCerrar = () => null }) {
+export function montarIsla({ mj, girada = () => false, alCerrar = () => null, alCocinar = null }) {
   const caja = document.createElement('section');
   caja.className = 'mj-maq mj-bri mj-isl';
   caja.hidden = true;
@@ -109,12 +110,14 @@ export function montarIsla({ mj, girada = () => false, alCerrar = () => null }) 
     portada.hidden = false; bloquear();
     const jugar = `<button type="button" class="mj-btn mj-primario" data-isl="jugar">${modo === 'fin' ? '🔁 ' + u('Otra vuelta', 'Another trip') : '🏝️ ' + u('¡A la isla!', 'To the island!')}</button>`;
     const salir = `<button type="button" class="mj-btn mj-sec" data-isl="salir">${u('Volver a la lancha', 'Back to the boat')}</button>`;
+    // con lo de la despensa ya alcanza para el aguachile: se puede ir a la cocina con Granma (SPEC-manejo-aguachile)
+    const cocinar = alCocinar && alcanzaAguachile(manejo()).ok ? `<button type="button" class="mj-btn mj-primario" data-isl="cocinar">🍳 ${u('Cocinar con Granma', 'Cook with Granma')}</button>` : '';
     const pide = `<ul class="mj-isl-pide">${COSAS_ISLA.map((k) => { const w = PLURAL_ISLA[k]; return `<li><span aria-hidden="true">${ICO[k]}</span> <b>${LISTA_ISLA[k]}</b> ${esc(u(w.es, w.en))}</li>`; }).join('')}</ul>`;
     if (modo === 'inicio') {
       const donde = nombreIsla ? `<p class="mj-maq-sub">🏝️ ${esc(u(nombreIsla.es, nombreIsla.en))}</p>` : '';
       portada.innerHTML = `<div class="mj-maq-carta mj-bri-fin"><div class="mj-bri-fin-a">${donde}<p class="mj-maq-granma">👵 ${esc(u(ISLA_TXT.granma.es, ISLA_TXT.granma.en))}</p>
         ${pide}
-        <div class="mj-av-botones">${jugar}${salir}</div></div>
+        <div class="mj-av-botones">${jugar}${cocinar}${salir}</div></div>
         <div class="mj-bri-fin-b"><p class="mj-maq-como">${esc(u(ISLA_TXT.como.es, ISLA_TXT.como.en))}</p>
         <p class="mj-maq-como mj-bri-teclas">⌨️ ${u('En computadora: flechas para caminar y la barra para el botón grande.', 'On a computer: arrow keys to walk and the space bar for the big button.')}</p>
         <p class="mj-isl-cuidado">ℹ️ ${esc(u(ISLA_TXT.cuidado.es, ISLA_TXT.cuidado.en))}</p></div></div>`;
@@ -129,11 +132,11 @@ export function montarIsla({ mj, girada = () => false, alCerrar = () => null }) 
         <p class="mj-maq-total"><span>${u('Puntos', 'Points')}</span><b>${fin.puntos}</b></p>
         <p class="mj-maq-granma">👵 ${esc(u(d.es, d.en))}</p>
         <p class="mj-maq-alc">🏆 ${u(`Tu mejor marca: ${fin.record}`, `Your best: ${fin.record}`)}</p>
-        <p class="mj-maq-alc mj-isl-cocina" aria-label="${u('En la cocina de Granma hay', 'In Granma’s kitchen there are')}: ${COSAS_ISLA.map((k) => `${fin.despensa[k]} ${esc(u(PLURAL_ISLA[k].es, PLURAL_ISLA[k].en))}`).join(', ')}">🍳 ${u('En la cocina:', 'In the kitchen:')} ${cocina}</p>
-        <div class="mj-av-botones">${jugar}${salir}</div></div>
+        <p class="mj-maq-alc mj-isl-cocina" aria-label="${u('En la cocina de Granma hay', 'In Granma’s kitchen there are')}: ${COSAS_ISLA.map((k) => { const w = nombreCosa(k, fin.despensa[k]); return `${fin.despensa[k]} ${esc(u(w.es, w.en))}`; }).join(', ')}">🍳 ${u('En la cocina:', 'In the kitchen:')} ${cocina}</p>
+        <div class="mj-av-botones">${cocinar}${jugar}${salir}</div></div>
         ${pal.length ? `<div class="mj-bri-fin-b"><p class="mj-maq-sub">${u('Palabras de la isla', 'Island words')}</p><ul class="mj-maq-palabras">${pal.map((t) => `<li><span aria-hidden="true">${t.ico}</span> ${par(t)}</li>`).join('')}</ul></div>` : ''}</div>`;
     }
-    const b = portada.querySelector('[data-isl="jugar"], [data-isl="seguir"]') || $('[data-isl="salir"]');
+    const b = (modo === 'fin' && portada.querySelector('[data-isl="cocinar"]')) || portada.querySelector('[data-isl="jugar"], [data-isl="seguir"]') || $('[data-isl="salir"]');
     b.focus({ preventScroll: true });
   }
 
@@ -167,6 +170,13 @@ export function montarIsla({ mj, girada = () => false, alCerrar = () => null }) 
     if (!corre) return;
     pausa = false; portada.hidden = true; portada.innerHTML = ''; soltarTodo(); bloquear(); ultimo = 0; raf = requestAnimationFrame(cuadro);
     $('[data-isl="pausa"]').focus({ preventScroll: true });
+  }
+  /** Ir a la cocina: la isla se esconde sin avisar que se cerró (se sigue fuera del volante) y abre la cocina de Granma. */
+  function aCocinar() {
+    if (caja.hidden || !alCocinar || (corre && st && !st.fin)) return;
+    corre = false; pausa = false; cancelAnimationFrame(raf); callar(); soltarTodo();
+    caja.hidden = true; st = null; bloquear();
+    alCocinar(volver);
   }
   function cerrar() {
     if (caja.hidden) return;
@@ -499,6 +509,7 @@ export function montarIsla({ mj, girada = () => false, alCerrar = () => null }) 
     else if (a === 'seguir') seguir();
     else if (a === 'pausa') { if (corre && !pausa) pausar(); }
     else if (a === 'salir') { if (corre && st && !st.fin) rendirse(); else cerrar(); }
+    else if (a === 'cocinar') aCocinar();
   }
   const IZQ = new Set(['ArrowLeft', 'a', 'A']), DER = new Set(['ArrowRight', 'd', 'D']), ACC = new Set([' ', 'ArrowUp', 'w', 'W', 'z', 'Z', 'j', 'J']);
   const teclaDe = (k) => (IZQ.has(k) ? 'izq' : DER.has(k) ? 'der' : ACC.has(k) ? 'accion' : null);

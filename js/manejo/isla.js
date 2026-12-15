@@ -34,6 +34,12 @@ export const PLURAL_ISLA = {
   coco: { es: 'cocos', en: 'coconuts' }, limon: { es: 'limones', en: 'limes' }, chile: { es: 'chiles serranos', en: 'serrano peppers' },
   camaron: { es: 'camarones', en: 'shrimp' }, pescado: { es: 'pescados', en: 'fish' },
 };
+const SINGULAR_ISLA = {
+  coco: { es: 'coco', en: 'coconut' }, limon: { es: 'limón', en: 'lime' }, chile: { es: 'chile serrano', en: 'serrano pepper' },
+  camaron: { es: 'camarón', en: 'shrimp' }, pescado: { es: 'pescado', en: 'fish' },
+};
+/** El nombre de una cosa de la isla según cuántas son («1 coco», «2 cocos»). → { es, en } */
+export const nombreIsla = (k, n) => (n === 1 ? SINGULAR_ISLA[k] : PLURAL_ISLA[k]);
 /** Los puntos de cada cosa, y los bonos: coco al centro, pescado jalado rapidito y por regresar pronto con la lista completa. */
 export const PREMIOS_ISLA = { coco: 30, cocoCentro: 20, limon: 15, chile: 10, camaron: 10, pescado: 40, pescadoRapido: 10, rapidezMax: 150 };
 

@@ -1247,3 +1247,6 @@ Pedido del dueño: «sí me gustaría el minimapa». Detalle en `docs/specs/SPEC
   que falta del recorrido (🧭) y la meta de la carretera (🏁); si quedan lejos, van en la orilla, del lado en que están.
 - Gira con el vehículo (lo de enfrente queda arriba); con «reducir movimiento» queda fijo con el norte arriba. Se esconde con las hojas abiertas.
 - Lo vigilan `test/manejo-minimapa.test.mjs` y `scripts/qa-manejo-minimapa.mjs`. No cambia nada del servidor ni de los datos de las personas.
+- **Revisión de noche y con lluvia** (dic 2026): de noche el minimapa se oscurece para no deslumbrar (los destinos y la flecha siguen
+  con su color); las frases de Granma sobre el clima se acortaron para que no se corten en el aviso, y en el mar hablan del agua y no del
+  piso. Lo vigilan `test/manejo-minimapa.test.mjs` y `test/manejo-hora-clima.test.mjs`.

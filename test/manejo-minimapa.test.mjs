@@ -91,3 +91,11 @@ test('la vista monta el minimapa en Manejar, sin estorbar y sin animar', () => {
   assert.match(bloque, /pointer-events:none/, 'no roba los toques');
   assert.doesNotMatch(bloque, /transition|animation/, 'no se anima');
 });
+
+test('de noche el minimapa se oscurece para no deslumbrar, debajo de los destinos y la flecha', () => {
+  const m = readFileSync(new URL('../js/vistas/manejo-minimapa.js', import.meta.url), 'utf8');
+  const i = m.indexOf('escena.ambiente'), r = m.indexOf('for (const r of rivales()'), f = m.indexOf('flechita(cx');
+  assert.ok(i > 0, 'lee si es de noche de la escena');
+  assert.ok(i < r && i < f, 'la sombra va antes de los rivales, los destinos y la flecha');
+  assert.match(m.slice(i, r), /rgba\(14,18,38,/, 'una capa azul oscura');
+});

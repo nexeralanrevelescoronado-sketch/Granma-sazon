@@ -47,6 +47,8 @@ import { montarMinimapa } from './manejo-minimapa.js';
 import { montarRadio } from './manejo-radio.js';
 import { montarBuceo } from './manejo-buceo.js';
 import { puntoParaBucear } from '../manejo/buceo.js';
+import { montarIsla } from './manejo-isla.js';
+import { puntoParaDesembarcar } from '../manejo/isla.js';
 import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
 import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
@@ -503,8 +505,8 @@ export async function montar(main, { args = [] } = {}) {
   }
   pintarDerrape();
   limpiezas.push(() => controles.destruir());
-  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false, enBuceo = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. enBuceo: bajó a buscar tesoros al mar. En todos, no maneja
-  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido && !enBuceo ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false, enBuceo = false, enIsla = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. enBuceo: bajó a buscar tesoros al mar. enIsla: se bajó a la isla a juntar lo del aguachile. En todos, no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido && !enBuceo && !enIsla ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -531,6 +533,7 @@ export async function montar(main, { args = [] } = {}) {
     if (jugando && climaPendiente) { decirClima(); if (recorridoUI) recorridoUI.presentar(); }
     if (paradasUI && jugando) paradasUI.cuadro();
     if (buceoUI) buceoUI.cuadro(jugando);
+    if (islaUI) islaUI.cuadro(jugando);
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
@@ -1036,7 +1039,7 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null, minimapa = null, buceoUI = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null, minimapa = null, buceoUI = null, islaUI = null;
   // recorridos guiados de Granma (SPEC-manejo-recorrido): fuera de las carreras y de las salas con amigos; el avance vive en el teléfono
   const lugarRec = carrera || sala ? null : mar ? 'mar' : viaje || paseo ? null : lugarMundo || 'ciudad';
   if (lugarRec) {
@@ -1074,11 +1077,31 @@ export async function montar(main, { args = [] } = {}) {
     btn.addEventListener('click', abrir);
     buceoUI = {
       cuadro(jug) {
-        const e = escena.estado(), p = jug && !enBuceo && !montado && !enRecorrido && e ? puntoParaBucear(mundo.datos.buceo, e.x, e.z, e.v) : null;
+        const e = escena.estado(), p = jug && !enBuceo && !enIsla && !montado && !enRecorrido && e ? puntoParaBucear(mundo.datos.buceo, e.x, e.z, e.v) : null;
         if (btn.hidden !== !p) btn.hidden = !p;
       },
     };
     limpiezas.push(() => { btn.removeEventListener('click', abrir); juego.destruir(); btn.remove(); delete mj.__buceo; buceoUI = null; enBuceo = false; });
+  }
+  // la cosecha en la isla (SPEC-manejo-isla): con la lancha casi parada en el muellecito de una isla sale «🏝️ Bajar a la isla»; nunca en una carrera
+  if (mar && !carrera && Array.isArray(mundo.datos.desembarco) && mundo.datos.desembarco.length) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'mj-btn mj-primario mj-pa-entrar mj-isl-entrar'; btn.hidden = true; btn.dataset.isla = '';
+    btn.textContent = `🏝️ ${u('Bajar a la isla', 'Go ashore')}`;
+    mj.appendChild(btn);
+    const juego = montarIsla({ mj, girada: () => horizontal.girada(), alCerrar: () => { enIsla = false; return btn.hidden ? null : btn; } });
+    mj.__isla = juego; // solo lectura, para las pruebas en navegador
+    let aqui = null;
+    const abrir = () => { if (btn.hidden || enIsla || enBuceo) return; enIsla = true; controles.soltar(); btn.hidden = true; juego.abrir(btn, aqui && aqui.nombre); };
+    btn.addEventListener('click', abrir);
+    islaUI = {
+      cuadro(jug) {
+        const e = escena.estado();
+        aqui = jug && !enIsla && !enBuceo && !montado && !enRecorrido && e ? puntoParaDesembarcar(mundo.datos.desembarco, e.x, e.z, e.v) : null;
+        if (btn.hidden !== !aqui) btn.hidden = !aqui;
+      },
+    };
+    limpiezas.push(() => { btn.removeEventListener('click', abrir); juego.destruir(); btn.remove(); delete mj.__isla; islaUI = null; enIsla = false; });
   }
   // el minimapa (SPEC-manejo-minimapa): arriba a la izquierda, en todos los lugares; marca a dónde vas con un mandado, la caravana o el recorrido
   const COLOR_VEH = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };
@@ -1092,6 +1115,7 @@ export async function montar(main, { args = [] } = {}) {
       const dc = caravana && caravana.destino ? caravana.destino() : null;
       if (dc) out.push({ x: dc.x, z: dc.z, color: '#256F69', emoji: '🚩' });
       if (Array.isArray(mundo.datos.buceo) && !carrera) for (const p of mundo.datos.buceo) out.push({ x: p.x, z: p.z, color: '#C8372D', emoji: '🤿' }); // las boyas de buceo
+      if (Array.isArray(mundo.datos.desembarco) && !carrera) for (const p of mundo.datos.desembarco) out.push({ x: p.x, z: p.z, color: '#2F8F5B', emoji: '🏝️' }); // los muellecitos de las islas
       if (recorridoUI && recorridoUI.pendientes) for (const t of recorridoUI.pendientes()) {
         const p = ps.find((q) => q.tipo === t) || ls.find((q) => q.id === t);
         if (p) out.push({ x: p.x, z: p.z, color: '#2F6B5F', emoji: '🧭' });

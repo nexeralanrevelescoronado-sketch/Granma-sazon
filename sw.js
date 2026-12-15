@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '41a9190f5b';
+const VERSION = 'c34b45f550';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -132,6 +132,7 @@ const NUCLEO = [
  "js/manejo/fisica.js",
  "js/manejo/horizontal.js",
  "js/manejo/inclinar.js",
+ "js/manejo/isla.js",
  "js/manejo/mandados.js",
  "js/manejo/maquinitas.js",
  "js/manejo/mar.js",
@@ -200,6 +201,7 @@ const NUCLEO = [
  "js/vistas/manejo-brincos.js",
  "js/vistas/manejo-buceo.js",
  "js/vistas/manejo-caravana.js",
+ "js/vistas/manejo-isla.js",
  "js/vistas/manejo-mandados.js",
  "js/vistas/manejo-maquinitas.js",
  "js/vistas/manejo-marchante.js",

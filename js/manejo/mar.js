@@ -27,6 +27,13 @@ export const PUNTOS_BUCEO = [
   { id: 'buceo-chica', x: -250, z: 260 },
   { id: 'buceo-faro', x: -420, z: -180 },
 ];
+/** Muellecitos de las islas (SPEC-manejo-isla): de madera, en la orilla de las islas con palmas y de cara a la bahía. Con la lancha casi
+ *  parada en su punta sale «🏝️ Bajar a la isla». `a`: hacia dónde sale el muelle desde el centro de la isla (0 = +x, π/2 = +z). */
+export const MUELLES_ISLA = [
+  { id: 'isla-palmas', isla: 'palmas', a: Math.PI / 2 },
+  { id: 'isla-chica', isla: 'chica', a: 0 },
+];
+const MUELLE_ISLA = { adentro: 3, afuera: 8, ancho: 2.4, cubierta: 0.75, llega: 3 }; // m desde la orilla: lo que entra en la arena, lo que sale al agua y dónde se para la lancha
 const TAU = Math.PI * 2;
 
 /** Puntos por donde pasa el circuito (centros de las puertas), en sentido contrario a las manecillas (por el este se va al norte). */
@@ -308,6 +315,18 @@ export function crearMar({ semilla = 1 } = {}) {
   // ---------------------------------------------------------------------------------- puntos de buceo (con la lancha parada junto a la boya se baja a buscar tesoros)
   const buceo = PUNTOS_BUCEO.filter((p) => superficie(p.x, p.z) === 'agua').map((p) => ({ ...p }));
 
+  // ---------------------------------------------------------------------------------- muellecitos de las islas (con la lancha parada en la punta se baja a juntar lo del aguachile)
+  const desembarco = MUELLES_ISLA.map((d) => {
+    const is = isla(d.isla), ro = is.radio(d.a), ux = Math.cos(d.a), uz = Math.sin(d.a), M = MUELLE_ISLA;
+    const en = (s) => [is.x + ux * (ro + s), is.z + uz * (ro + s)];
+    const [ax, az] = en(-M.adentro), [bx, bz] = en(M.afuera), [x, z] = en(M.afuera + M.llega);
+    const hx = Math.abs(uz) * (M.ancho / 2), hz = Math.abs(ux) * (M.ancho / 2); // medio ancho de lado (el muelle va derecho, en x o en z)
+    const caja = { x0: Math.min(ax, bx) - hx, z0: Math.min(az, bz) - hz, x1: Math.max(ax, bx) + hx, z1: Math.max(az, bz) + hz };
+    cajas.push({ ...caja });
+    const lugar = lugares.find((l) => l.id === d.isla);
+    return { id: d.id, isla: d.isla, a: d.a, x, z, caja, nombre: lugar ? { ...lugar.nombre } : { es: 'Isla', en: 'Island' } };
+  });
+
   // ================================================================================== MALLAS
   const mallas = { suelo: construirSuelo(), mar: construirMar(), detalles: construirDetalles() };
 
@@ -316,7 +335,7 @@ export function crearMar({ semilla = 1 } = {}) {
     salida: { ...SALIDA }, limite: 60,
     zonas: [{ x0: DESPACIO.x0, z0: DESPACIO.z0, x1: DESPACIO.x1, z1: LIM, limite: DESPACIO.limite }],
     cajas, topes: [], focos: [], cruces: [],
-    superficie, ola, boyas, reto, lugares, buceo, mallas,
+    superficie, ola, boyas, reto, lugares, buceo, desembarco, mallas,
   };
 
   // ---------------------------------------------------------------------------------- malla: fondo, playa, islas, cerros
@@ -579,6 +598,24 @@ export function crearMar({ semilla = 1 } = {}) {
         poner(extras, p, b.x, -0.35, b.z);
         if (b.tipo === 'reto') { // banderita triangular arriba del palo
           D.tri2([b.x, 2.45 - 0.35, b.z], [b.x, 1.75 - 0.35, b.z], [b.x + 0.9, 2.1 - 0.35, b.z], C.naranja);
+        }
+      }
+      // los muellecitos de las islas: tablones, vigas, pilotes y dos postes con su farolito en la punta
+      {
+        const M = MUELLE_ISLA, y = M.cubierta, tablas = [C.madera, C.maderaClara, mezcla(C.madera, C.maderaOscura, 0.35)];
+        const pilote = cilindro(0.16, 0.18, y + 0.1 - FONDO, 6, C.poste);
+        for (const d of desembarco) {
+          const is = isla(d.isla), ro = is.radio(d.a), ux = Math.cos(d.a), uz = Math.sin(d.a), w = M.ancho / 2;
+          const en = (s, lado = 0) => [is.x + ux * (ro + s) - uz * lado, is.z + uz * (ro + s) + ux * lado];
+          const tabla = (s0, s1, l0, l1, y0, y1, c) => { const [ax, az] = en(s0, l0), [bx, bz] = en(s1, l1); D.caja(Math.min(ax, bx), y0, Math.min(az, bz), Math.max(ax, bx), y1, Math.max(az, bz), c); };
+          let k = 0;
+          for (let s = -M.adentro; s < M.afuera; s += 1, k++) tabla(s, s + 0.9, -w, w, y - 0.12, y, tablas[(k * 7 + (k >> 1)) % 3]);
+          for (const l of [-w, w - 0.22]) tabla(-M.adentro, M.afuera, l, l + 0.22, y - 0.42, y - 0.12, C.maderaOscura); // las vigas de los lados
+          for (let s = 0; s <= M.afuera; s += 4) for (const l of [-w + 0.2, w - 0.2]) { const [px, pz] = en(s, l); poner(extras, pilote, px, FONDO, pz); }
+          for (const l of [-w + 0.15, w - 0.15]) { // los postes de la punta con su farolito
+            tabla(M.afuera - 0.4, M.afuera - 0.25, l - 0.07, l + 0.07, y, y + 1.6, C.poste);
+            tabla(M.afuera - 0.47, M.afuera - 0.18, l - 0.14, l + 0.14, y + 1.6, y + 1.82, C.cristal);
+          }
         }
       }
       // las boyas de buceo: blancas, con su palo y la bandera roja con la franja blanca en diagonal

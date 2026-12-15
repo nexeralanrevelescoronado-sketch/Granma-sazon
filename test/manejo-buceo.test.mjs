@@ -206,7 +206,7 @@ test('la vista: sale en el mar (nunca en una carrera), la lancha no se maneja mi
   const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
   assert.match(manejo, /import \{ montarBuceo \} from '\.\/manejo-buceo\.js'/);
   assert.match(manejo, /if \(mar && !carrera && Array\.isArray\(mundo\.datos\.buceo\)/, 'solo en el mar y nunca en una carrera');
-  assert.match(manejo, /!enRecorrido && !enBuceo \? controles\.leer\(dt\)/, 'mientras se bucea, la lancha no se maneja');
+  assert.match(manejo, /!enRecorrido && !enBuceo[^?]*\? controles\.leer\(dt\)/, 'mientras se bucea, la lancha no se maneja');
   assert.match(manejo, /enBuceo = true; controles\.soltar\(\)/);
   assert.match(manejo, /juego\.destruir\(\)/, 'se limpia al salir de Manejar');
   assert.match(manejo, /emoji: '🤿'/, 'las boyas de buceo salen en el minimapa');

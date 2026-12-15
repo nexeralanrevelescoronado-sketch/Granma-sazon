@@ -1002,6 +1002,33 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-buc-cuidado{margin:0;font-size:.86rem;color:#F6E7CF}
 .mj-buc .mj-bri-aviso{top:52px;bottom:auto;max-width:calc(100% - 16px)} /* arriba, en el agua: abajo está el fondo con los cofres */
 @container (max-width:40rem){.mj-buc .mj-bri-aviso{font-size:.86rem}}
+/* Cosecha en la isla (SPEC-manejo-isla): bajarse en el muellecito de una isla a juntar lo del aguachile. Usa el armazón de «Brincos por el
+   mandado» (.mj-bri-*) con su lienzo y su ◀ ▶; aquí solo va lo propio: la lista de Granma, su flechita y el botón grande que cambia según
+   lo que toca hacer. Solo transform y opacity. */
+.mj-isl .mj-bri-portada{background:#123b2a}
+.mj-isl-lista{flex:0 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:4px;margin:0;padding:0;list-style:none}
+.mj-isl-lista li{display:flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;background:rgba(13,10,18,.78);color:#FFF8EB;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mj-isl-lista li b{color:#FFE27A}
+.mj-isl-lista li[data-ya]{background:#23704A}
+.mj-isl-lista li[data-ya] b{color:#FFF8EB}
+.mj-isl .mj-bri-barra-btn{margin-left:auto}
+.mj-isl-lista li[data-ya] b::after{content:" ✓"}
+.mj-isl-guia{flex:none;display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(13,10,18,.78);color:#FFF8EB;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mj-isl-guia:empty{display:none}
+.mj-isl-flecha{color:#FFE27A}
+@container (max-width:34rem){.mj-isl-guia{display:none}.mj-isl-lista li{padding:3px 6px;font-size:.86rem}}
+.mj-isl-accion{width:96px;border-radius:39px;display:flex;flex-direction:column;justify-content:center;gap:2px;background:rgba(35,112,74,.9)}
+.mj-isl-accion-ico{font-size:1.7rem;line-height:1;filter:drop-shadow(0 0 2px rgba(13,10,18,.85))}
+.mj-isl-accion-txt{max-width:88px;font:800 .72rem/1.1 var(--sans,system-ui,sans-serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mj-isl-accion[data-que="nada"],.mj-isl-accion[data-que="espera"]{background:rgba(13,10,18,.55)}
+.mj-isl-accion[data-que="tino"],.mj-isl-accion[data-que="jalar"]{background:rgba(200,55,45,.82)}
+.mj-isl-cuidado{margin:0;font-size:.86rem;color:#F6E7CF}
+.mj-isl-pide{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0;padding:0;list-style:none}
+.mj-isl-pide li{padding:4px 10px;border-radius:999px;background:rgba(255,248,235,.12)}
+.mj-isl-cocina{overflow-wrap:anywhere}
+.mj-isl .mj-bri-aviso{top:52px;bottom:auto;max-width:calc(100% - 16px)} /* arriba, en el cielo: abajo están la isla y los mandos */
+@container (max-width:40rem){.mj-isl .mj-bri-aviso{font-size:.86rem}}
+
 /* La piñata del templo (SPEC-manejo-pinata): el juego de «El templo de la plaza» del pueblo. Usa el armazón de «Brincos por el mandado» (.mj-bri-*),
    sin lienzo: el golpe es un botón de verdad que cubre el patio (≥44 px), los dulces son cinco botones y todo lo demás son dibujos SVG. Las medidas
    salen del alto del patio (unidades del contenedor), así que cabe igual con el teléfono acostado que en computadora. La piñata cuelga de un punto

@@ -1264,3 +1264,18 @@ Detalle en `docs/specs/SPEC-manejo-buceo.md`. Es la parte 1 de 3 del mar (siguen
   verdad cuidan el mar.
 - Gratis; la mejor marca se guarda con las de las maquinitas. Lo vigilan `test/manejo-buceo.test.mjs` y `scripts/qa-manejo-buceo.mjs`.
 - No cambia nada del servidor ni de los datos de las personas.
+
+## Manejar, parte AK: cosecha en la isla y pesca (dic 2026)
+
+Pedido del dueño: bajarse a la isla a cortar cocos, limones y chiles, y pescar pescados y camarones, para el aguachile con coco.
+Detalle en `docs/specs/SPEC-manejo-isla.md`. Es la parte 2 de 3 del mar (sigue cocinar el aguachile con coco con Granma).
+
+- Un muellecito de madera en la Isla de las Palmas y en la Isla Chiquita (también en el minimapa 🏝️). Con la lancha casi parada en su punta
+  sale «🏝️ Bajar a la isla».
+- Juego de lado: se camina con ◀ ▶ y un botón grande que cambia según el lugar: bajar cocos con la vara (rayita en lo verde), sacudir el
+  limonero y cachar los limones con la canasta, cortar chiles serranos, echar la atarraya donde salen burbujitas y pescar en el muelle
+  jalando cuando se hunde el corcho. Con la lista de Granma completa se regresa a la lancha.
+- Lo juntado se guarda en la despensa de la cocina (`manejo.despensa`) para la parte 3. Gratis; la mejor marca se guarda con las de las
+  maquinitas. Lo vigilan `test/manejo-isla.test.mjs` y `scripts/qa-manejo-isla.mjs`.
+- No cambia nada del servidor ni de los datos de las personas.
+

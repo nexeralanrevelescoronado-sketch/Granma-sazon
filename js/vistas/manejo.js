@@ -45,6 +45,8 @@ import { montarMandados } from './manejo-mandados.js';
 import { montarRecorrido } from './manejo-recorrido.js';
 import { montarMinimapa } from './manejo-minimapa.js';
 import { montarRadio } from './manejo-radio.js';
+import { montarBuceo } from './manejo-buceo.js';
+import { puntoParaBucear } from '../manejo/buceo.js';
 import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
 import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
@@ -501,8 +503,8 @@ export async function montar(main, { args = [] } = {}) {
   }
   pintarDerrape();
   limpiezas.push(() => controles.destruir());
-  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. En todos, no maneja
-  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
+  let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false, enBuceo = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. enBuceo: bajó a buscar tesoros al mar. En todos, no maneja
+  escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido && !enBuceo ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
@@ -528,6 +530,7 @@ export async function montar(main, { args = [] } = {}) {
     if (jugando && !lugarAnotado) anotarLugar();
     if (jugando && climaPendiente) { decirClima(); if (recorridoUI) recorridoUI.presentar(); }
     if (paradasUI && jugando) paradasUI.cuadro();
+    if (buceoUI) buceoUI.cuadro(jugando);
     if (mar) pintarReto(info.carrera);
     if ((viaje || ruta) && info.avance) {
       const p = Math.max(0, Math.min(1, info.avance.s / Math.max(1, info.avance.largo)));
@@ -1033,7 +1036,7 @@ export async function montar(main, { args = [] } = {}) {
   document.addEventListener('visibilitychange', alOcultar);
   limpiezas.push(() => document.removeEventListener('visibilitychange', alOcultar));
   // ---------------------------------------------------------------- con amigos: crear, entrar, jugar y correr a la misma hora
-  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null, minimapa = null;
+  let capa = null, tSalida = 0, aventon = null, paradasUI = null, voz = null, caravana = null, mandados = null, recorridoUI = null, minimapa = null, buceoUI = null;
   // recorridos guiados de Granma (SPEC-manejo-recorrido): fuera de las carreras y de las salas con amigos; el avance vive en el teléfono
   const lugarRec = carrera || sala ? null : mar ? 'mar' : viaje || paseo ? null : lugarMundo || 'ciudad';
   if (lugarRec) {
@@ -1059,6 +1062,24 @@ export async function montar(main, { args = [] } = {}) {
       alAbrir: (si) => { enMandado = !!si; if (si) controles.soltar(); } });
     limpiezas.push(() => { if (mandados) { mandados.destruir(); mandados = null; } enMandado = false; });
   }
+  // tesoros del mar (SPEC-manejo-buceo): con la lancha casi parada junto a una boya de buceo sale «🤿 Bucear»; nunca en una carrera
+  if (mar && !carrera && Array.isArray(mundo.datos.buceo) && mundo.datos.buceo.length) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'mj-btn mj-primario mj-pa-entrar mj-buc-entrar'; btn.hidden = true; btn.dataset.bucear = '';
+    btn.textContent = `🤿 ${u('Bucear por tesoros', 'Dive for treasure')}`;
+    mj.appendChild(btn);
+    const juego = montarBuceo({ mj, girada: () => horizontal.girada(), alCerrar: () => { enBuceo = false; return btn.hidden ? null : btn; } });
+    mj.__buceo = juego; // solo lectura, para las pruebas en navegador
+    const abrir = () => { if (btn.hidden || enBuceo) return; enBuceo = true; controles.soltar(); btn.hidden = true; juego.abrir(btn); };
+    btn.addEventListener('click', abrir);
+    buceoUI = {
+      cuadro(jug) {
+        const e = escena.estado(), p = jug && !enBuceo && !montado && !enRecorrido && e ? puntoParaBucear(mundo.datos.buceo, e.x, e.z, e.v) : null;
+        if (btn.hidden !== !p) btn.hidden = !p;
+      },
+    };
+    limpiezas.push(() => { btn.removeEventListener('click', abrir); juego.destruir(); btn.remove(); delete mj.__buceo; buceoUI = null; enBuceo = false; });
+  }
   // el minimapa (SPEC-manejo-minimapa): arriba a la izquierda, en todos los lugares; marca a dónde vas con un mandado, la caravana o el recorrido
   const COLOR_VEH = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };
   minimapa = montarMinimapa({ mj, escena, datos: mundo.datos, reducir: reducirMovimiento(), color: COLOR_VEH[tipo] || COLOR_VEH.deportivo,
@@ -1070,6 +1091,7 @@ export async function montar(main, { args = [] } = {}) {
       if (pm) out.push({ x: pm.x, z: pm.z, color: '#B5502F', emoji: '📦' });
       const dc = caravana && caravana.destino ? caravana.destino() : null;
       if (dc) out.push({ x: dc.x, z: dc.z, color: '#256F69', emoji: '🚩' });
+      if (Array.isArray(mundo.datos.buceo) && !carrera) for (const p of mundo.datos.buceo) out.push({ x: p.x, z: p.z, color: '#C8372D', emoji: '🤿' }); // las boyas de buceo
       if (recorridoUI && recorridoUI.pendientes) for (const t of recorridoUI.pendientes()) {
         const p = ps.find((q) => q.tipo === t) || ls.find((q) => q.id === t);
         if (p) out.push({ x: p.x, z: p.z, color: '#2F6B5F', emoji: '🧭' });

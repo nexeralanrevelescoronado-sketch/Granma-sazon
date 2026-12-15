@@ -979,6 +979,29 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj[data-mandado="1"] .mj-minimapa,.mj[data-parada="1"] .mj-minimapa,.mj[data-recorrido="1"] .mj-minimapa,.mj[data-car-hoja="1"] .mj-minimapa,
 .mj:has(.mj-llegada:not([hidden])) .mj-minimapa,.mj:has(.mj-inicio[data-inicio]:not([hidden])) .mj-minimapa{visibility:hidden}
 
+/* Tesoros del mar (SPEC-manejo-buceo): bucear desde la lancha. Usa el armazón de «Brincos por el mandado» (.mj-bri-*) con su lienzo; aquí
+   solo va lo propio: el aire, la brújula de Granma, la cruz redonda para nadar y el medidor de nadar rápido. Solo transform y opacity. */
+.mj-buc .mj-bri-portada{background:#0b2a40}
+.mj-buc-aire,.mj-buc-guia{flex:none;display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(13,10,18,.78);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mj-buc-barra{position:relative;display:block;width:clamp(4.5rem,14cqw,8rem);height:10px;border-radius:999px;background:rgba(255,248,235,.22);overflow:hidden}
+.mj-buc-barra i{position:absolute;inset:0;border-radius:inherit;background:#7FE3FF;transform-origin:left center}
+.mj-buc-aire[data-poco="1"] .mj-buc-barra i{background:#FF9F5A}
+.mj-buc-guia{flex:1 1 auto;min-width:0;justify-content:center;max-width:9rem}
+.mj-buc-guia:empty{display:none}
+.mj-buc-flecha{display:inline-block;color:#FFE27A}
+@container (max-width:30rem){.mj-buc-guia{display:none}}
+.mj-buc-pad{position:relative;width:132px;height:132px;flex:none;border-radius:50%;border:2px solid rgba(255,248,235,.8);background:rgba(13,10,18,.42);pointer-events:auto;touch-action:none}
+.mj-buc-perilla{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,248,235,.85);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.mj-buc-pad[data-on] .mj-buc-perilla{background:#FFE27A}
+.mj-buc-der{display:flex;align-items:flex-end;gap:12px;pointer-events:auto}
+.mj-buc-turbo{position:relative;pointer-events:auto;background:rgba(31,127,168,.72);font-size:1.6rem}
+.mj-buc-turbo[data-vacio="1"]{opacity:.55}
+.mj-buc-medidor{position:absolute;left:10px;right:10px;bottom:7px;height:5px;border-radius:999px;background:rgba(255,248,235,.3);overflow:hidden}
+.mj-buc-medidor i{position:absolute;inset:0;background:#FFE27A;transform-origin:left center}
+.mj-buc-arpon{background:rgba(200,55,45,.75)}
+.mj-buc-cuidado{margin:0;font-size:.86rem;color:#F6E7CF}
+.mj-buc .mj-bri-aviso{top:52px;bottom:auto;max-width:calc(100% - 16px)} /* arriba, en el agua: abajo está el fondo con los cofres */
+@container (max-width:40rem){.mj-buc .mj-bri-aviso{font-size:.86rem}}
 /* La piñata del templo (SPEC-manejo-pinata): el juego de «El templo de la plaza» del pueblo. Usa el armazón de «Brincos por el mandado» (.mj-bri-*),
    sin lienzo: el golpe es un botón de verdad que cubre el patio (≥44 px), los dulces son cinco botones y todo lo demás son dibujos SVG. Las medidas
    salen del alto del patio (unidades del contenedor), así que cabe igual con el teléfono acostado que en computadora. La piñata cuelga de un punto

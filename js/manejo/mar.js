@@ -21,6 +21,12 @@ const MUELLE = { x: 0, zFin: 413, ancho: 6, cubierta: 1.2 };   // cuerpo del mue
 const PUNTA = { x0: -9, x1: 9, z0: 402, z1: 413 };
 const DESPACIO = { x0: -230, x1: 230, z0: 440, limite: 15 };
 const SALIDA = { x: 30, z: 424, rumbo: 0 };
+/** Puntos de buceo (SPEC-manejo-buceo): boyas con la bandera roja de franja blanca, en agua honda y lejos de las islas, las otras boyas y los barcos. */
+export const PUNTOS_BUCEO = [
+  { id: 'buceo-palmas', x: 150, z: -230 },
+  { id: 'buceo-chica', x: -250, z: 260 },
+  { id: 'buceo-faro', x: -420, z: -180 },
+];
 const TAU = Math.PI * 2;
 
 /** Puntos por donde pasa el circuito (centros de las puertas), en sentido contrario a las manecillas (por el este se va al norte). */
@@ -299,6 +305,9 @@ export function crearMar({ semilla = 1 } = {}) {
     { id: 'chica', x: isla('chica').x, z: isla('chica').z, radio: 90, nombre: { es: 'Isla Chiquita', en: 'Little Island' } },
   ];
 
+  // ---------------------------------------------------------------------------------- puntos de buceo (con la lancha parada junto a la boya se baja a buscar tesoros)
+  const buceo = PUNTOS_BUCEO.filter((p) => superficie(p.x, p.z) === 'agua').map((p) => ({ ...p }));
+
   // ================================================================================== MALLAS
   const mallas = { suelo: construirSuelo(), mar: construirMar(), detalles: construirDetalles() };
 
@@ -307,7 +316,7 @@ export function crearMar({ semilla = 1 } = {}) {
     salida: { ...SALIDA }, limite: 60,
     zonas: [{ x0: DESPACIO.x0, z0: DESPACIO.z0, x1: DESPACIO.x1, z1: LIM, limite: DESPACIO.limite }],
     cajas, topes: [], focos: [], cruces: [],
-    superficie, ola, boyas, reto, lugares, mallas,
+    superficie, ola, boyas, reto, lugares, buceo, mallas,
   };
 
   // ---------------------------------------------------------------------------------- malla: fondo, playa, islas, cerros
@@ -570,6 +579,16 @@ export function crearMar({ semilla = 1 } = {}) {
         poner(extras, p, b.x, -0.35, b.z);
         if (b.tipo === 'reto') { // banderita triangular arriba del palo
           D.tri2([b.x, 2.45 - 0.35, b.z], [b.x, 1.75 - 0.35, b.z], [b.x + 0.9, 2.1 - 0.35, b.z], C.naranja);
+        }
+      }
+      // las boyas de buceo: blancas, con su palo y la bandera roja con la franja blanca en diagonal
+      const deBuceo = unir([cilindro(0.5, 0.62, 1.0, 10, C.blanco), transformar(cilindro(0.63, 0.63, 0.18, 10, C.rojo), m4.componer({ t: [0, 0.45, 0] })), cilindro(0.04, 0.04, 3.2, 5, C.cromo)]);
+      for (const p of buceo) {
+        poner(extras, deBuceo, p.x, -0.35, p.z);
+        const x = p.x + 0.05, y1 = 2.75, y0 = 1.85, w = 1.3;
+        D.tri2([x, y1, p.z], [x, y0, p.z], [x + w, y1, p.z], C.rojo); D.tri2([x + w, y1, p.z], [x, y0, p.z], [x + w, y0, p.z], C.rojo);
+        for (const dz of [-0.03, 0.03]) { // la franja, por los dos lados
+          D.tri2([x, y1, p.z + dz], [x + 0.26, y1, p.z + dz], [x + w, y0, p.z + dz], C.blanco); D.tri2([x, y1, p.z + dz], [x + w, y0, p.z + dz], [x + w - 0.26, y0, p.z + dz], C.blanco);
         }
       }
     }

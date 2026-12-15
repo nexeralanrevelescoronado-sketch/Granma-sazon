@@ -1250,3 +1250,17 @@ Pedido del dueño: «sí me gustaría el minimapa». Detalle en `docs/specs/SPEC
 - **Revisión de noche y con lluvia** (dic 2026): de noche el minimapa se oscurece para no deslumbrar (los destinos y la flecha siguen
   con su color); las frases de Granma sobre el clima se acortaron para que no se corten en el aviso, y en el mar hablan del agua y no del
   piso. Lo vigilan `test/manejo-minimapa.test.mjs` y `test/manejo-hora-clima.test.mjs`.
+
+## Manejar, parte AJ: tesoros del mar con traje de buceo (dic 2026)
+
+Pedido del dueño: misiones en el mar para buscar tesoros con traje de buceo, un arma contra los tiburones y botones para nadar más rápido.
+Detalle en `docs/specs/SPEC-manejo-buceo.md`. Es la parte 1 de 3 del mar (siguen la isla y la pesca, y el aguachile con coco).
+
+- Tres boyas de buceo en el mar (bandera roja con franja blanca, también en el minimapa 🤿). Con la lancha casi parada junto a una sale
+  «🤿 Bucear por tesoros».
+- Juego de lado: tres cofres con palabras en los dos idiomas, aire que se gasta y se llena arriba, 🚀 nadar rápido y 🔱 arpón.
+- **Excepción aprobada por el dueño**: el arpón «destruye» a los tiburones. Se hace sin nada feo: son de caricatura y se deshacen en burbujas;
+  los textos nunca dicen «arma», «matar» ni parecidas, y Granma aclara que en el mar de verdad se bucea con un adulto y que los tiburones de
+  verdad cuidan el mar.
+- Gratis; la mejor marca se guarda con las de las maquinitas. Lo vigilan `test/manejo-buceo.test.mjs` y `scripts/qa-manejo-buceo.mjs`.
+- No cambia nada del servidor ni de los datos de las personas.

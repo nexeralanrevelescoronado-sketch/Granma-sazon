@@ -29,12 +29,11 @@ function listar(dir, filtro = () => true) {
 
 // ---- 1) datos
 escribir(j('data', 'historia.json'), historia);
-// Contenido que se escribe directo en JSON (scripts/datos/*.json): Historia 2, frases coloquiales, reglas y pláticas con Granma.
+// Contenido que se escribe directo en JSON (scripts/datos/*.json): Historias 3 y 4, frases coloquiales, reglas y pláticas con Granma.
 const fuente = (n) => JSON.parse(readFileSync(j('scripts', 'datos', `${n}.json`), 'utf8'));
-const historia2 = fuente('historia2');
 const historia3 = fuente('historia3');
 const historia4 = fuente('historia4');
-for (const n of ['historia2', 'historia3', 'historia4', 'coloquial', 'reglas', 'platicas', 'loteria', 'convivencia', 'convivir', 'juegos-calle', 'rondas']) escribir(j('data', `${n}.json`), n === 'historia2' ? historia2 : n === 'historia3' ? historia3 : n === 'historia4' ? historia4 : fuente(n));
+for (const n of ['historia3', 'historia4', 'coloquial', 'reglas', 'platicas', 'loteria', 'convivencia', 'convivir', 'juegos-calle', 'rondas']) escribir(j('data', `${n}.json`), n === 'historia3' ? historia3 : n === 'historia4' ? historia4 : fuente(n));
 // Lotería de Granma: si hay ilustración (assets/loteria/<id>.webp) la carta la usa; si no, se dibuja con CSS.
 { const l = fuente('loteria'); for (const c of l.cartas) if (existsSync(j('assets', 'loteria', `${c.id}.webp`))) c.img = `assets/loteria/${c.id}.webp`; escribir(j('data', 'loteria.json'), l); }
 escribir(j('data', 'recetas.json'), recetas);
@@ -110,7 +109,7 @@ const audios = { abuelo: { es: {}, en: {} }, granma: { es: {} } }, audioFiles = 
 const claveAudio = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
 if (existsSync(j('assets', 'audio', 'abuelo'))) for (const f of readdirSync(j('assets', 'audio', 'abuelo')).sort()) {
   const m = /^(consejo|cap)-(\d+)\.(es|en)\.m4a$/.exec(f); if (!m) continue;
-  const de = m[1] === 'consejo' ? consejos.find((c) => c.id === +m[2]) : [...historia.capitulos, ...historia2.capitulos, ...historia3.capitulos, ...historia4.capitulos].find((c) => c.id === +m[2])?.consejo;
+  const de = m[1] === 'consejo' ? consejos.find((c) => c.id === +m[2]) : [...historia.capitulos, ...historia3.capitulos, ...historia4.capitulos].find((c) => c.id === +m[2])?.consejo;
   if (!de) throw new Error(`Grabación sin consejo: ${f}`);
   audios.abuelo[m[3]][claveAudio(de[m[3]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
 }
@@ -140,7 +139,7 @@ const FIJO = /^(data\/biblia\/|assets\/oido\/|assets\/audio\/)|\.(mp3|m4a|ogg|wa
 const peso = (rutas) => rutas.reduce((s, r) => s + statSync(j(r)).size, 0);
 const bibliaFiles = [...listar(j('data', 'biblia'), (f) => f.endsWith('.json')).map(url)].sort();
 const paquetes = [
-  { id: 'historia', nombre: { es: 'Historia de Granma', en: 'Granma\'s story' }, icono: '📖', archivos: ['data/historia.json', 'data/historia2.json', 'data/historia3.json', 'data/historia4.json'] },
+  { id: 'historia', nombre: { es: 'Historia de Granma', en: 'Granma\'s story' }, icono: '📖', archivos: ['data/historia.json', 'data/historia3.json', 'data/historia4.json'] },
   { id: 'recetas', nombre: { es: 'Recetas mexicanas', en: 'Mexican recipes' }, icono: '🍲', archivos: ['data/recetas.json', ...recetas.map((r) => `recetas/${r.id}.html`)] },
   { id: 'cotorreo', nombre: { es: 'Cotorreo con Granma', en: 'Chat with Granma' }, icono: '😄', archivos: ['data/cotorreo.json'] },
   ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma', en: 'Granma\'s voice' }, icono: '🎙️', nota: { es: 'Opcional · la voz grabada de Granma se oye sin internet', en: 'Optional · Granma\'s recorded voice plays offline' }, archivos: vozGranma }] : []),

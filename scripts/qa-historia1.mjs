@@ -1,5 +1,5 @@
 // QA en navegador real: Historia 1 ampliada a 21 capítulos (los 6 primeros y 15 más de vida diaria, ids 31-45).
-// Mapa, desbloqueo en orden (del 6 al 31), lección, prueba, cierre con la Constancia y que la Historia 2 siga igual.
+// Mapa, desbloqueo en orden (del 6 al 31), lección, prueba, cierre con la Constancia y que la Historia 2 (quitada) no aparezca.
 // Uso: node scripts/qa-historia1.mjs
 import { createRequire } from 'node:module';
 let chromium; try { ({ chromium } = await import('playwright')); } catch { ({ chromium } = createRequire('/opt/node-tools/x.js')('playwright')); }
@@ -34,7 +34,7 @@ for (const w of [390, 1280]) {
   ok(await sinDesborde(pg), `sin desborde horizontal a ${w} px`); await pg.screenshot({ path: join(CAPT, `60-historia1-mapa-${w}.png`), fullPage: true });
   await pg.context().close();
 
-  // Con los 6 primeros hechos, el siguiente es el capítulo 31 (no el 7, que es de la Historia 2)
+  // Con los 6 primeros hechos, el siguiente es el capítulo 31 (el 7 al 12 eran de la Historia 2, que se quitó)
   pg = await abrir(w, hechos([1, 2, 3, 4, 5, 6])); await ir(pg, '#/historia', '.mapa'); n = await nodos(pg);
   ok(n[6].a === 'A' && n[6].h === '#/leccion/31' && n[6].t === '7', 'terminado el capítulo 6, se abre el 7 del mapa (id 31)');
   ok(n.slice(7).every((x) => x.a === 'SPAN'), 'del 8 en adelante siguen cerrados');
@@ -69,9 +69,9 @@ for (const w of [390, 1280]) {
   pg = await abrir(w, hechos([1, 2, 3, 4, 5, 6]), { constancia: { fecha: '2026-11-30', nombre: 'Ana' } }); await ir(pg, '#/perfil', 'main');
   ok(await sinDesborde(pg), 'el perfil con constancia previa sin desborde'); await pg.context().close();
 
-  // La Historia 2 sigue como estaba: su primer capítulo es el 7 y solo ese está abierto
+  // La Historia 2 se quitó (dic 2026): su dirección abre la Historia 1, que empieza en el capítulo 1
   pg = await abrir(w, {}); await ir(pg, '#/historia/2', '.mapa'); n = await nodos(pg);
-  ok(n.length === 6 && n[0].h === '#/leccion/7' && n.slice(1).every((x) => x.a === 'SPAN'), 'Historia 2 igual: seis capítulos, abre en el 7');
+  ok(n[0].h === '#/leccion/1' && !n.some((x) => /#\/leccion\/(7|8|9|10|11|12)$/.test(x.h || '')), '#/historia/2 abre la Historia 1 (sin capítulos 7 a 12)');
   await pg.context().close();
 }
 ok(errores.length === 0, 'sin errores en la consola' + (errores.length ? ': ' + errores.slice(0, 3).join(' | ') : ''));

@@ -41,7 +41,7 @@ test('cotorreos de Granma: ≥ 30, 5 temas, 3 claves y pregunta', () => {
 });
 
 test('contenido sano: cero groserías, burlas, culpa ni miedo', () => {
-  const todo = textoDe([consejos, cotorreos, historia, recetas, ...['historia2', 'historia3', 'coloquial', 'reglas', 'platicas'].map((f) => json(`data/${f}.json`))]);
+  const todo = textoDe([consejos, cotorreos, historia, recetas, ...['historia3', 'coloquial', 'reglas', 'platicas'].map((f) => json(`data/${f}.json`))]);
   const RAICES = ['estúpid', 'pendej', 'imbécil', 'maric', 'stupid'];
   for (const p of PROHIBIDAS) assert.ok(!new RegExp(`(^|[^\\p{L}])${p}${RAICES.some((r) => p.startsWith(r)) ? '' : '($|[^\\p{L}])'}`, 'u').test(todo), `palabra no permitida: «${p}»`);
 });
@@ -296,7 +296,7 @@ test('manos: el Abuelo levanta la mano abierta (palma, 4 dedos y pulgar), nunca 
 });
 
 test('grabaciones del Abuelo: guion completo, índice coherente y respaldo con la voz del dispositivo', async () => {
-  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia2', 'historia3'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos).filter((c) => !(c.id >= 31 && c.id <= 45)); // los 15 capítulos de vida diaria de la Historia 1 se leen con la voz del dispositivo: no cambian el guion ni los PDF de grabación
+  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia3'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos).filter((c) => !(c.id >= 31 && c.id <= 45)); // los 15 capítulos de vida diaria de la Historia 1 se leen con la voz del dispositivo: no cambian el guion ni los PDF de grabación
   for (const c of consejos) assert.ok(guion.includes(c.es), `falta en el guion el consejo ${c.id}`);
   for (const c of caps) assert.ok(guion.includes(c.consejo.es), `falta en el guion el consejo del capítulo ${c.id}`);
   assert.equal((guion.match(/^\d+\. /gm) || []).length - 5, consejos.length + caps.length, 'el guion se regenera con: node scripts/audios.mjs guion');
@@ -316,7 +316,7 @@ test('glosario al toque: toda palabra del contenido tiene su significado, en los
   const anda = (o) => { if (!o || typeof o !== 'object') return; if (Array.isArray(o)) return o.forEach(anda);
     for (const [k, v] of Object.entries(o)) { const l = k === 'en' || k === 'we' ? 'en' : k === 'es' || k === 'ws' ? 'es' : null;
       if (l) (Array.isArray(v) ? v : [v]).forEach((x) => (typeof x === 'string' ? suma(l, x) : anda(x))); else anda(v); } };
-  for (const f of ['historia', 'historia2', 'historia3', 'coloquial', 'reglas', 'platicas', 'consejos', 'cotorreo', 'recetas', 'loteria', 'convivir', 'biblia/ruta']) anda(JSON.parse(leer(`data/${f}.json`)));
+  for (const f of ['historia', 'historia3', 'coloquial', 'reglas', 'platicas', 'consejos', 'cotorreo', 'recetas', 'loteria', 'convivir', 'biblia/ruta']) anda(JSON.parse(leer(`data/${f}.json`)));
   for (const l of ['en', 'es']) assert.equal(faltan[l].size, 0, `faltan en scripts/datos/glosario/${l}.json: ${[...faltan[l]].join(', ')}`);
   for (const l of ['en', 'es']) for (const [w, s] of Object.entries(g[l])) assert.ok(s && s.length <= 60 && w === w.toLowerCase(), `glosa rara: ${w}`);
   globalThis.localStorage ||= { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; } };
@@ -539,35 +539,14 @@ test('hablar y escuchar: sección propia, bocina lenta, parejas con voz, turnos 
   assert.ok(/\.tortilla\.pegada\{width:\d+px/.test(leer('css/app.css')), 'la estrellada se dibuja grande, no se agranda borrosa');
 });
 
-test('Historia 2 (Granma a los 25): 6 capítulos sobrios, fe con respeto y versículos solo de dominio público', async () => {
-  const h2 = json('data/historia2.json'), libros = json('data/biblia/libros.json').libros;
-  assert.equal(h2.id, 'historia-2'); assert.equal(h2.sobria, true, 'sin porras ni tortillas'); assert.ok(/Dios/.test(h2.titulo.es) && /God/.test(h2.titulo.en), 'el título dice claro de qué trata');
-  assert.deepEqual(h2.capitulos.map((c) => c.id), [7, 8, 9, 10, 11, 12], 'la numeración sigue a la Historia 1: el avance no choca');
-  const vistas = new Set(historia.capitulos.filter((c) => c.id <= 6).flatMap((c) => c.palabras.map((p) => p.en.toLowerCase()))); // los 15 capítulos de refuerzo de la Historia 1 (31-45) pueden repetir palabras a propósito
-  for (const c of h2.capitulos) {
-    assert.ok(c.palabras.length >= 8 && c.palabras.length <= 10 && c.relato.es.length >= 3 && c.relato.es.length === c.relato.en.length, `cap ${c.id}`);
-    assert.ok(/mij[oa]/i.test(c.relato.es.join(' ')), `cap ${c.id}: lo cuenta Granma`);
-    assert.equal(c.consejo.clave.length, 2); for (const k of c.consejo.clave) { assert.ok(norm(c.consejo.es).includes(norm(k.es))); assert.ok(norm(c.consejo.en).includes(norm(k.en))); }
-    assert.ok(c.consejo.es.length <= 100 && !/[!¡]|mij[oa]/i.test(c.consejo.es), `cap ${c.id}: el Abuelo, sereno`);
-    assert.ok(recetas.some((r) => r.id === c.receta));
-    for (const p of c.palabras) { assert.ok(!vistas.has(p.en.toLowerCase()), `cap ${c.id}: «${p.en}» ya salió antes`); vistas.add(p.en.toLowerCase()); }
-    for (const interes of ['trabajo', 'amigos', 'biblia', 'viajes', 'cocina']) {
-      const ej = c.ejemplos[interes]; assert.equal(ej.length, 3); assert.equal(new Set(ej.map((e) => e.we)).size, 3);
-      for (const e of ej) { assert.ok(c.palabras.some((p) => norm(p.en) === norm(e.we) && norm(p.es) === norm(e.ws)), `cap ${c.id}: «${e.we}/${e.ws}»`); assert.ok(new RegExp(`\\b${e.we}\\b`, 'i').test(e.en) && new RegExp(`(^|[^\\p{L}])${e.ws}([^\\p{L}]|$)`, 'iu').test(e.es), `cap ${c.id}: «${e.we}» en su frase`); }
-      const pi = c.palabrasInteres[interes]; assert.equal(pi.length, 3);
-      for (const w of pi) assert.ok(new RegExp(`\\b${w.en}\\b`, 'i').test(w.f.en) && new RegExp(`(^|[^\\p{L}])${w.es}([^\\p{L}]|$)`, 'iu').test(w.f.es), `cap ${c.id} ${interes}: «${w.en}/${w.es}» en su frase`);
-    }
-    // el versículo es solo una referencia: el texto sale de RV1909 y KJV, nunca se escribe a mano
-    if (c.versiculo) { const l = libros.find((x) => x.id === c.versiculo.libro); assert.ok(l && c.versiculo.desde <= l.caps[c.versiculo.cap - 1], `cap ${c.id}: la cita existe`);
-      for (const v of ['rv1909', 'kjv']) { const t = json(`data/biblia/${v}/${c.versiculo.libro}.json`).c[c.versiculo.cap - 1][c.versiculo.desde - 1]; assert.ok(t && t.length > 20); assert.ok(!JSON.stringify(c.relato).includes(t.slice(0, 40)), `cap ${c.id}: el relato no copia el versículo`); } }
-  }
-  assert.equal(h2.capitulos[0].versiculo, undefined, 'la fe entra poco a poco: el primer capítulo no trae versículo');
-  assert.ok(h2.capitulos.slice(1).every((c) => c.versiculo), 'del segundo en adelante, cada capítulo trae su versículo');
-  const todo = JSON.stringify(h2).toLowerCase();
-  for (const mala of ['ntv', 'nlt', 'reina-valera 1960', 'rv1960', 'pecador', 'condena', 'tienes que creer', 'debes creer', 'te vas a', 'falsa religión', 'religiosos']) assert.ok(!todo.includes(mala), `Historia 2: «${mala}» no va con el tono`);
-  assert.ok(/sin prisa|no hay prisa/.test(todo) && /si un día quieres/.test(todo), 'la invitación a leer la Biblia es sin presión');
-  const lec = leer('js/vistas/leccion.js'); assert.ok(/if \(!sobria\) fiesta\(/.test(lec) && /sobria \? cierreSobrio\(\)/.test(lec) && /class="versos"/.test(lec), 'cierre sobrio y versículo en tarjeta formal');
-  assert.ok(/'rv1909'/.test(lec) && /'kjv'/.test(lec) && !/rv1960|ntv|nlt/i.test(lec));
+test('la Historia 2 («Granma a los 25: cómo conocí a Dios») se quitó a pedido del dueño y no queda rastro en la app', () => {
+  assert.ok(!existsSync(join(RAIZ, 'data', 'historia2.json')) && !existsSync(join(RAIZ, 'scripts', 'datos', 'historia2.json')), 'sin sus archivos');
+  assert.ok(!json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.some((a) => /historia2/.test(a)), 'no viaja en el paquete');
+  assert.ok(!leer('sw.js').includes('historia2'), 'ni en el service worker');
+  for (const f of ['js/datos.js', 'js/vistas/hablar.js', 'scripts/build.mjs', 'scripts/frases-granma.mjs', 'scripts/audios.mjs']) assert.ok(!/historia2\b|'historia-2'/.test(leer(f)), `${f} ya no la carga`);
+  assert.ok(!/cómo conocí a Dios|Granma a los 25/i.test(leer('data/frases-granma.json')) && !/G-H2\d/.test(leer('data/frases-granma.json')), 'ni sus frases para grabar');
+  const caps = ['historia', 'historia3', 'historia4'].flatMap((f) => json(`data/${f}.json`).capitulos.map((c) => c.id));
+  for (const id of [7, 8, 9, 10, 11, 12]) assert.ok(!caps.includes(id), `el capítulo ${id} ya no existe`);
 });
 
 test('Así se habla, Reglas claras y Platica con Granma: esquema completo, sano y bilingüe', () => {
@@ -596,15 +575,14 @@ test('Así se habla, Reglas claras y Platica con Granma: esquema completo, sano 
   const hab = leer('js/vistas/hablar.js'); for (const h of ['#/platica', '#/asi', '#/reglas']) assert.ok(hab.includes(h), `Hablar enlaza ${h}`);
   assert.ok(leer('js/vistas/inicio.js').includes('#/platica'), 'Granma saca plática desde el inicio');
   const sw = leer('sw.js'); for (const f of ['data/coloquial.json', 'data/reglas.json', 'data/platicas.json']) assert.ok(sw.includes(f), `${f} funciona sin internet`);
-  assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia2.json'), 'la Historia 2 se descarga con la historia');
 });
 
 test('Historia 3 (las fiestas de mi familia): 6 capítulos alegres con sus tradiciones y sus 8 recetas de fiesta', async () => {
-  const h3 = json('data/historia3.json'), h2 = json('data/historia2.json');
+  const h3 = json('data/historia3.json');
   assert.equal(h3.id, 'historia-3'); assert.ok(!h3.sobria, 'esta historia sí lleva porras y tortillas');
   assert.deepEqual(h3.capitulos.map((c) => c.id), [13, 14, 15, 16, 17, 18]);
   assert.deepEqual(h3.capitulos.map((c) => c.receta), ['rosca', 'tamales', 'enchiladas', 'birria', 'chiles-en-nogada', 'pipian'], 'cada fiesta con su receta');
-  const vistas = new Set([...historia.capitulos.filter((c) => c.id <= 6), ...h2.capitulos].flatMap((c) => c.palabras.map((p) => p.en.toLowerCase())));
+  const vistas = new Set(historia.capitulos.filter((c) => c.id <= 6).flatMap((c) => c.palabras.map((p) => p.en.toLowerCase())));
   for (const c of h3.capitulos) {
     assert.ok(c.palabras.length >= 8 && c.palabras.length <= 10 && c.relato.es.length >= 3 && c.relato.es.length === c.relato.en.length, `cap ${c.id}`);
     assert.ok(/mij[oa]/i.test(c.relato.es.join(' ')) && /famili/i.test(c.relato.es.join(' ')), `cap ${c.id}: lo cuenta Granma y habla de la familia`);
@@ -668,7 +646,7 @@ test('trato, actualización y permisos: «mijo» o «mija» en toda la app, bot�
   assert.ok(cap4 && tratarComo(cap4, 'mijo').includes('«Mija, el mole no tiene prisa'));
   // en todo el contenido: con «mija» no queda ningún «mijo» fuera de comillas, y al revés
   const sinCitas = (t) => t.replace(/«[^»]*»|“[^”]*”|"[^"]*"/g, '');
-  for (const f of ['historia', 'historia2', 'historia3', 'cotorreo', 'platicas', 'reglas', 'recetas']) {
+  for (const f of ['historia', 'historia3', 'cotorreo', 'platicas', 'reglas', 'recetas']) {
     const textos = []; (function anda(o) { if (typeof o === 'string') textos.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(anda); })(json(`data/${f}.json`));
     for (const t of textos) { if (/mijo/i.test(t) && /mija/i.test(t)) continue;
       assert.ok(!/(^|[^\p{L}])mijo(?![\p{L}])/iu.test(sinCitas(tratarComo(t, 'mija'))), `${f}: quedó «mijo» con trato mija: ${t.slice(0, 60)}`);
@@ -891,7 +869,7 @@ test('Historia 4 (Granma viaja por México): 12 capítulos, uno por ciudad o zon
   const texto = JSON.stringify(h4.capitulos.map((c) => c.relato)).toLowerCase();
   assert.ok(!/\brob(ó|o|é|ar|aba)\b|\bladr/.test(texto), 'nadie roba nada: Granma prueba, pregunta y aprende');
   assert.ok(/chapala/.test(texto) && /tlaquepaque/.test(texto), 'Guadalajara con el lago y el centro de Tlaquepaque');
-  const d = leer('js/datos.js'); assert.ok(/historia4 = \(\) => cargarJSON\('data\/historia4\.json'/.test(d) && /const CARGAS = \[historia, historia2, historia3, historia4\]/.test(d));
+  const d = leer('js/datos.js'); assert.ok(/historia4 = \(\) => cargarJSON\('data\/historia4\.json'/.test(d) && /const CARGAS = \{ 1: historia, 3: historia3, 4: historia4 \}/.test(d));
   assert.ok(/\[2, 3, 4\]\.includes/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/4');
   assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia4.json'));
   for (const f of ['receta', 'recetas', 'regiones']) assert.ok(/personas/.test(leer(`js/vistas/${f}.js`)), `${f}: dice para cuántas personas rinde`);

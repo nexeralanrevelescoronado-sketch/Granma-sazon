@@ -1347,3 +1347,15 @@ puestos de Manejar. Detalle en `docs/specs/SPEC-manejo-paradas.md`.
 - Una sola lista para toda la app: `js/platillos-fotos.js` (`fotoDe(id)`). Pesan unos 0,7 MB entre las 17 y van en el núcleo (sin internet).
 - La ficha de Google de la receta (JSON-LD) no usa estas imágenes, para no presentar una imagen de IA como foto del platillo.
 - Lo vigilan `test/platillos-fotos.test.mjs` y `npm run qa:platillos-fotos` (navegador real, 390 y 1280 px).
+
+## Se quita la Historia 2 «Granma a los 25: cómo conocí a Dios» (dic 2026)
+
+El dueño pidió quitar la historia donde Granma platica cómo conoció a Dios (capítulos 7 a 12, `#/historia/2`).
+
+- Se borran `scripts/datos/historia2.json` y `data/historia2.json`, y se quitan del cargador (`js/datos.js`), de Hablar, del armado, del
+  paquete de descarga, de las frases para grabar de Granma (de 633 a 603: los códigos `G-H2…` ya no se graban; los demás no cambian) y del
+  guion del Abuelo (sus 6 consejos de capítulo; el PDF se regeneró).
+- La Historia 3 y la 4 conservan su número y su dirección (`#/historia/3`, `#/historia/4`). `#/historia/2` y los capítulos 7 a 12 abren la
+  Historia 1. Los ids 7 a 12 no se reúsan, para que el avance guardado de nadie se mezcle.
+- El avance que alguien ya tenía de esos capítulos se queda en su teléfono sin usarse: no se borra nada de las personas.
+- La Biblia (ruta, mapa y Escrituras) no cambia. Lo vigilan `test/contenido.test.mjs`, `scripts/qa-historia2.mjs` y `scripts/qa-historia1.mjs`.

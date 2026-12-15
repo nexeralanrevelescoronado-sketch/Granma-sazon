@@ -17,23 +17,24 @@ export async function cargarJSON(ruta, paquete) {
   memo.set(ruta, datos); return datos;
 }
 export const historia = () => cargarJSON('data/historia.json', 'historia');
-// Historia 2 («Granma a los 25»): sus capítulos siguen la numeración (7 a 12), así el avance de las dos historias vive junto sin chocar.
-export const historia2 = () => cargarJSON('data/historia2.json', 'historia');
+// La Historia 2 («Granma a los 25», capítulos 7 a 12) se quitó a pedido del dueño (dic 2026). Las demás conservan su número (3 y 4) para que
+// sus direcciones (#/historia/3) y el avance guardado no cambien.
 // Historia 3 («Las fiestas de mi familia»): capítulos 13 a 18.
 export const historia3 = () => cargarJSON('data/historia3.json', 'historia');
 // Historia 4 («Granma viaja por México»): capítulos 19 a 30, uno por cada ciudad o zona con recetas.
 export const historia4 = () => cargarJSON('data/historia4.json', 'historia');
-const CARGAS = [historia, historia2, historia3, historia4];
-/** La historia número n (1, 2, 3 o 4). */
-export const historiaN = (n) => (CARGAS[n - 1] || historia)();
-export const historias = () => Promise.all(CARGAS.map((f) => f()));
-/** El número de una historia («historia-2» → 2) y la dirección de su mapa. */
+const CARGAS = { 1: historia, 3: historia3, 4: historia4 };
+const LISTA = Object.values(CARGAS);
+/** La historia número n (1, 3 o 4); cualquier otro número abre la Historia 1. */
+export const historiaN = (n) => (Object.hasOwn(CARGAS, n) ? CARGAS[n] : historia)();
+export const historias = () => Promise.all(LISTA.map((f) => f()));
+/** El número de una historia («historia-3» → 3) y la dirección de su mapa. */
 export const numeroDe = (h) => +String(h.id).split('-')[1] || 1;
 export const mapaDe = (h) => (numeroDe(h) === 1 ? '#/historia' : `#/historia/${numeroDe(h)}`);
 /** La historia a la que pertenece un capítulo (por su número). Si esa historia no está descargada, se sigue buscando en las demás. */
 export async function historiaDe(capId) {
   let primera = null;
-  for (const f of CARGAS) { try { const h = await f(); primera ||= h; if (h.capitulos.some((c) => c.id === capId)) return h; } catch (e) { if (!primera) throw e; } }
+  for (const f of LISTA) { try { const h = await f(); primera ||= h; if (h.capitulos.some((c) => c.id === capId)) return h; } catch (e) { if (!primera) throw e; } }
   return primera;
 }
 export const coloquial = () => cargarJSON('data/coloquial.json');

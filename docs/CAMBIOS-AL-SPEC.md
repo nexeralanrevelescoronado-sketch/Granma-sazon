@@ -1381,3 +1381,10 @@ El dueño pidió grabar su voz para todo lo que dice el Abuelo. El guion pasó d
   una vez (consejo 19) y suena también en la bienvenida, porque la grabación se busca por el texto.
 - El guion trae también la lista en inglés (opcional, mismo orden, `--idioma en`). Lo que no se grabe sigue con la voz del teléfono.
 - El PDF para leer al grabar se publica en `granmasazon.app/docs/GUION-ABUELO.pdf`. Lo vigilan `test/guion-abuelo.test.mjs` y `test/contenido.test.mjs`.
+
+## 20 fotos más de recetas (dic 2026)
+
+Con el mismo cuidado de las primeras (imagen generada con IA en Figma, rotulada a la vista, 512 px WebP, en el núcleo para verse sin internet):
+mole, tamales, chiles en nogada, birria, torta ahogada, flan, churros con chocolate, tlayudas, pozole blanco, buñuelos, rosca de Reyes, ponche,
+chocolate caliente, chiles rellenos, carne en su jugo, pozole verde, cemitas, chalupas poblanas, memelas y capirotada. Ya son 39 de 58 recetas con foto;
+las 19 restantes siguen como antes. Se hicieron por tandas para no agotar los créditos de IA de Figma.

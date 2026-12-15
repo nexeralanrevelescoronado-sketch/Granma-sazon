@@ -296,12 +296,14 @@ test('manos: el Abuelo levanta la mano abierta (palma, 4 dedos y pulgar), nunca 
 });
 
 test('grabaciones del Abuelo: guion completo, índice coherente y respaldo con la voz del dispositivo', async () => {
-  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia3'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos).filter((c) => !(c.id >= 31 && c.id <= 45)); // los 15 capítulos de vida diaria de la Historia 1 se leen con la voz del dispositivo: no cambian el guion ni los PDF de grabación
+  // Desde dic 2026 el guion trae TODO lo del Abuelo (scripts/guion-abuelo.mjs): los 57 de antes no se mueven y lo nuevo va al final.
+  const guion = leer('docs/GUION-ABUELO.md'), consejos = JSON.parse(leer('data/consejos.json')), caps = ['historia', 'historia3', 'historia4'].flatMap((f) => JSON.parse(leer(`data/${f}.json`)).capitulos).filter((c) => c.consejo);
+  const { guion: lista } = await import('../scripts/guion-abuelo.mjs'), g = lista();
   for (const c of consejos) assert.ok(guion.includes(c.es), `falta en el guion el consejo ${c.id}`);
   for (const c of caps) assert.ok(guion.includes(c.consejo.es), `falta en el guion el consejo del capítulo ${c.id}`);
-  assert.equal((guion.match(/^\d+\. /gm) || []).length - 5, consejos.length + caps.length, 'el guion se regenera con: node scripts/audios.mjs guion');
+  assert.equal((guion.match(/^\d+\. /gm) || []).length - 5, 2 * g.length, 'el guion se regenera con: node scripts/audios.mjs guion');
   const audios = JSON.parse(leer('data/audios.json')), paquete = JSON.parse(leer('data/paquetes.json')).paquetes.find((p) => p.id === 'consejos');
-  const frases = new Set([...consejos, ...caps.map((c) => c.consejo)].flatMap((c) => [c.es, c.en]).map((t) => t.toLowerCase().replace(/\s+/g, ' ').trim()));
+  const frases = new Set(g.flatMap((c) => [c.es, c.en]).map((t) => t.toLowerCase().replace(/\s+/g, ' ').trim()));
   for (const l of ['es', 'en']) for (const [frase, ruta] of Object.entries(audios.abuelo[l])) {
     assert.ok(frases.has(frase), `grabación de una frase que ya no existe: ${ruta}`);
     assert.ok(existsSync(join(RAIZ, ruta)) && paquete.archivos.includes(ruta), `${ruta} debe existir y viajar en el paquete de consejos`);

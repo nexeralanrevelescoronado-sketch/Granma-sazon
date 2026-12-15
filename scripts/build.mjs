@@ -10,6 +10,7 @@ import { recetas } from './datos/recetas.mjs';
 import { accionDePaso } from '../js/cocina.js';
 import { claveGranma } from '../js/voz.js';
 import { consejos } from './datos/consejos.mjs';
+import { guion as guionAbuelo } from './guion-abuelo.mjs';
 import { cotorreos } from './datos/cotorreo.mjs';
 import { rutaBiblia } from './datos/biblia.mjs';
 
@@ -104,14 +105,17 @@ ${r.cuento ? `<h2>Cuento de Granma <small>(inventado para ti)</small></h2><h3>${
   escribir(j('recetas', `${r.id}.html`), html);
 }
 
-// ---- grabaciones del Abuelo: assets/audio/abuelo/consejo-<id>.<es|en>.m4a y cap-<n>.<es|en>.m4a
+// ---- grabaciones del Abuelo: assets/audio/abuelo/<archivo del guion>.<es|en>.m4a (consejo-<id>, cap-<n>, convivir-…, cotorreo-<id>, ui-…; ver scripts/guion-abuelo.mjs)
 const audios = { abuelo: { es: {}, en: {} }, granma: { es: {} } }, audioFiles = [], vozGranma = [];
 const claveAudio = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
-if (existsSync(j('assets', 'audio', 'abuelo'))) for (const f of readdirSync(j('assets', 'audio', 'abuelo')).sort()) {
-  const m = /^(consejo|cap)-(\d+)\.(es|en)\.m4a$/.exec(f); if (!m) continue;
-  const de = m[1] === 'consejo' ? consejos.find((c) => c.id === +m[2]) : [...historia.capitulos, ...historia3.capitulos, ...historia4.capitulos].find((c) => c.id === +m[2])?.consejo;
-  if (!de) throw new Error(`Grabación sin consejo: ${f}`);
-  audios.abuelo[m[3]][claveAudio(de[m[3]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
+if (existsSync(j('assets', 'audio', 'abuelo'))) {
+  const porArchivo = new Map(guionAbuelo().map((x) => [x.archivo, x]));
+  for (const f of readdirSync(j('assets', 'audio', 'abuelo')).sort()) {
+    const m = /^([a-z0-9-]+)\.(es|en)\.m4a$/.exec(f); if (!m) continue;
+    const de = porArchivo.get(m[1]);
+    if (!de) throw new Error(`Grabación del Abuelo sin frase en el guion: ${f}`);
+    audios.abuelo[m[2]][claveAudio(de[m[2]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
+  }
 }
 // Granma (voz real de una persona, solo en español): assets/audio/granma/<código>.m4a; cada código sale de data/frases-granma.json (scripts/frases-granma.mjs)
 if (existsSync(j('assets', 'audio', 'granma'))) {

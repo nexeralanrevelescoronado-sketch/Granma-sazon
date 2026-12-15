@@ -12,7 +12,7 @@ const cierra=()=>{if(lista){h+=`</${lista}>`;lista=null}};
 for(const l of md){
   if(l.startsWith('Generado con'))continue;
   if(l.startsWith('# ')){cierra();h+=`<h1>${fmt(l.slice(2))}</h1>`}
-  else if(l.startsWith('## ')){cierra();frases=l.includes('Frases');h+=`<h2>${fmt(l.slice(3))}</h2>`}
+  else if(l.startsWith('## ')){cierra();frases=/Frases|inglés/.test(l);h+=`<h2>${fmt(l.slice(3))}</h2>`}
   else if(/^\d+\. /.test(l)){if(lista!=='ol'){cierra();h+=`<ol class="${frases?'frases':''}">`;lista='ol'}h+=`<li>${fmt(l.replace(/^\d+\. /,''))}`}
   else if(/^\s+- /.test(l)){h+=`<div class="sub">• ${fmt(l.trim().slice(2))}</div>`}
   else if(l.trim()){cierra();h+=`<p>${fmt(l)}</p>`}

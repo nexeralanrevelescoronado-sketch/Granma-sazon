@@ -9,18 +9,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { consejos } from './datos/consejos.mjs';
-import { historia } from './datos/historia.mjs';
-import { readFileSync } from 'node:fs';
+import { guion } from './guion-abuelo.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SALIDA = join(RAIZ, 'assets', 'audio', 'abuelo');
 
-/** El guion completo, en orden: primero los consejos, luego el consejo de cada capítulo. */
-export const guion = () => [
-  ...consejos.map((c) => ({ archivo: `consejo-${c.id}`, es: c.es, en: c.en })),
-  ...[...historia.capitulos.filter((c) => c.id <= 6), ...['historia3'].flatMap((n) => JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'datos', `${n}.json`), 'utf8')).capitulos)].map((c) => ({ archivo: `cap-${c.id}`, es: c.consejo.es, en: c.consejo.en })),
-];
+export { guion };   // vive en scripts/guion-abuelo.mjs (lo comparten el build y este script)
 
 const [, , orden, ...resto] = process.argv;
 const opcion = (n, d) => { const i = resto.indexOf(`--${n}`); return i < 0 ? d : resto[i + 1]; };
@@ -44,6 +38,13 @@ Generado con \`node scripts/audios.mjs guion\`. No lo edites a mano: sale de \`s
 ## Frases
 
 ${g.map((x, i) => `${i + 1}. ${x.es}`).join('\n')}
+
+## En inglés (opcional, la misma lista y el mismo orden)
+
+Si también quieres grabar el inglés, es esta lista. Lo que no se grabe en inglés se sigue oyendo con la voz del teléfono.
+Se procesa con \`node scripts/audios.mjs procesar <carpeta|archivo> --idioma en\`.
+
+${g.map((x, i) => `${i + 1}. ${x.en}`).join('\n')}
 `;
   writeFileSync(join(RAIZ, 'docs', 'GUION-ABUELO.md'), md);
   console.log(`docs/GUION-ABUELO.md: ${g.length} frases`);

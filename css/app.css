@@ -316,6 +316,9 @@ html[data-tgt="en"] main [lang="en"]:not(button),html[data-tgt="es"] main [lang=
 /* ---------- Historia 2, pláticas, «Así se habla» y «Reglas claras» ---------- */
 .otra-historia{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit}
 .otra-historia .ir{font-weight:800;color:var(--terra-ink)}
+.nota-fe{border-left:4px solid var(--verde)}
+.nota-fe h2{font-size:1.05rem;margin:0 0 6px}
+.nota-fe p{margin:0 0 10px}
 .versiculo{border-left:6px solid var(--verde);background:var(--blanco)}
 .versiculo .versos p{font-family:Georgia,serif;font-size:1.12rem;line-height:1.55;margin:8px 0}
 a.modo{text-decoration:none;color:inherit}

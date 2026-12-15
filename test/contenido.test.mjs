@@ -539,6 +539,20 @@ test('hablar y escuchar: sección propia, bocina lenta, parejas con voz, turnos 
   assert.ok(/\.tortilla\.pegada\{width:\d+px/.test(leer('css/app.css')), 'la estrellada se dibuja grande, no se agranda borrosa');
 });
 
+test('nota de quien hizo la app en las historias: bilingüe, honesta (Granma es un personaje), con respeto y sin presión', async () => {
+  const v = leer('js/vistas/historia.js'), m = /export const NOTA_FE = (\{[\s\S]*?\n\});/.exec(v); assert.ok(m, 'la nota existe');
+  const N = new Function(`return ${m[1]}`)();
+  for (const k of ['titulo', 'texto']) assert.ok(N[k].es && N[k].en, `${k} en los dos idiomas`);
+  assert.match(N.texto.es, /Granma es un personaje/); assert.match(N.texto.en, /Granma is a character/);
+  assert.match(N.texto.es, /quien hizo esta app/); assert.match(N.texto.en, /the person who made this app/);
+  for (const [es, en] of [['fe', 'faith'], ['iglesia', 'church'], ['comunidad', 'community'], ['compañeros de vida', 'life companions'], ['Dios', 'God']]) { assert.ok(N.texto.es.includes(es), es); assert.ok(N.texto.en.includes(en), en); }
+  assert.match(N.texto.es, /invitación, no una obligación/); assert.match(N.texto.en, /invitation, not an obligation/);
+  const todo = `${N.texto.es} ${N.texto.en}`.toLowerCase();
+  for (const mala of ['tienes que', 'debes', 'te vas a', 'condena', 'pecador', 'falsa', 'religiosos', 'you must', 'you have to']) assert.ok(!todo.includes(mala), `sin presión ni juicio: «${mala}»`);
+  assert.match(v, /<aside class="tarjeta nota-fe mt2" aria-labelledby="h-nota-fe"><h2 id="h-nota-fe">/, 'se ve al final del mapa de cada historia, con su título');
+  assert.match(v, /n = \[3, 4\]\.includes\(\+args\[0\]\)/, 'el 2 ya no es una historia');
+});
+
 test('la Historia 2 («Granma a los 25: cómo conocí a Dios») se quitó a pedido del dueño y no queda rastro en la app', () => {
   assert.ok(!existsSync(join(RAIZ, 'data', 'historia2.json')) && !existsSync(join(RAIZ, 'scripts', 'datos', 'historia2.json')), 'sin sus archivos');
   assert.ok(!json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.some((a) => /historia2/.test(a)), 'no viaja en el paquete');
@@ -623,7 +637,7 @@ test('Historia 3 (las fiestas de mi familia): 6 capítulos alegres con sus tradi
   for (const id of ['chiles-en-nogada', 'chiles-rellenos', 'birria', 'pipian', 'enchiladas', 'tamales']) assert.ok(/no te toques los ojos/i.test(R[id].nota.es), `${id}: cuidado con los chiles`);
   // la app: tercera historia en el mapa y recetas agrupadas
   const d = leer('js/datos.js'); assert.ok(/historia3 = \(\) => cargarJSON\('data\/historia3\.json'/.test(d) && /mapaDe/.test(d));
-  assert.ok(/\[2, 3, 4\]\.includes\(\+args\[0\]\)/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/3');
+  assert.ok(/\[3, 4\]\.includes\(\+args\[0\]\)/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/3');
   assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia3.json'));
   assert.ok(/FIESTA/.test(leer('js/vistas/recetas.js')));
 });
@@ -870,7 +884,7 @@ test('Historia 4 (Granma viaja por México): 12 capítulos, uno por ciudad o zon
   assert.ok(!/\brob(ó|o|é|ar|aba)\b|\bladr/.test(texto), 'nadie roba nada: Granma prueba, pregunta y aprende');
   assert.ok(/chapala/.test(texto) && /tlaquepaque/.test(texto), 'Guadalajara con el lago y el centro de Tlaquepaque');
   const d = leer('js/datos.js'); assert.ok(/historia4 = \(\) => cargarJSON\('data\/historia4\.json'/.test(d) && /const CARGAS = \{ 1: historia, 3: historia3, 4: historia4 \}/.test(d));
-  assert.ok(/\[2, 3, 4\]\.includes/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/4');
+  assert.ok(/\[3, 4\]\.includes/.test(leer('js/vistas/historia.js')), 'mapa en #/historia/4');
   assert.ok(json('data/paquetes.json').paquetes.find((p) => p.id === 'historia').archivos.includes('data/historia4.json'));
   for (const f of ['receta', 'recetas', 'regiones']) assert.ok(/personas/.test(leer(`js/vistas/${f}.js`)), `${f}: dice para cuántas personas rinde`);
 });

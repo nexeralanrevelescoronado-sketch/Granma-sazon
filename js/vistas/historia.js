@@ -6,8 +6,18 @@ import { esc } from '../util.js';
 
 const PJ = { 1: 'contento', 2: 'carinosa', 3: 'aplaudiendo', 4: 'contenta' };
 
+/** Nota de quien hizo la app (pedido del dueño, dic 2026). Granma es un personaje: no dice que ella conoció a Dios; quien habla aquí es la
+ *  persona que hizo la app, en primera persona, con respeto y sin presión. Va al final del mapa de cada historia. */
+export const NOTA_FE = {
+  titulo: { es: 'Una nota de quien hizo esta app', en: 'A note from the person who made this app' },
+  texto: {
+    es: 'Granma es un personaje, pero quien hizo esta app sí tiene su propia historia con Dios y desea que tú también lo conozcas. Te animo a compartir tu fe con otros, a acercarte a una iglesia, a hacer comunidad y a buscar compañeros de vida que caminen contigo en la fe. Sin prisa y con respeto: es una invitación, no una obligación.',
+    en: 'Granma is a character, but the person who made this app does have their own story with God and hopes you will come to know Him too. I encourage you to share your faith with others, to get close to a church, to build community, and to look for life companions who walk with you in faith. No rush and with respect: it is an invitation, not an obligation.',
+  },
+};
+
 export async function montar(main, { args = [] } = {}) {
-  const S = estado(), n = [2, 3, 4].includes(+args[0]) ? +args[0] : 1, h = await historiaN(n), dos = !!h.sobria;
+  const S = estado(), n = [3, 4].includes(+args[0]) ? +args[0] : 1, h = await historiaN(n), dos = !!h.sobria;
   const hechos = h.capitulos.filter((c) => S.caps[c.id]?.hecho).length, todos = hechos === h.capitulos.length;
   // Las otras historias se asoman en tarjetas, con su título completo para que cada quien sepa a qué entra.
   let otra = ''; try { otra = (await historias()).filter((o) => o.id !== h.id).map((o) => { const k = o.capitulos.filter((c) => S.caps[c.id]?.hecho).length;
@@ -25,5 +35,7 @@ export async function montar(main, { args = [] } = {}) {
     ${todos && n === 4 ? `<div class="tarjeta verde mt2"><h2>🧳 ${u('¡Terminaste el viaje de Granma por México!', 'You finished Granma\'s trip through Mexico!')}</h2><p>${u('Ya probaste, con ella, un platillo de cada ciudad. Ahora cocínalos en casa, mijo.', 'You tasted, with her, a dish from every city. Now cook them at home, mijo.')}</p><a class="btn olla" href="#/regiones">${u('Ver las recetas por ciudad', 'See the recipes by city')}</a></div>` : ''}
     ${todos && n === 3 ? `<div class="tarjeta verde mt2"><h2>🎉 ${u('¡Terminaste las fiestas de Granma!', 'You finished Granma\'s celebrations!')}</h2><p>${u('Ahora te toca a ti poner la mesa, mijo. Las recetas te esperan.', 'Now it is your turn to set the table, mijo. The recipes are waiting.')}</p><a class="btn olla" href="#/recetas">${u('Ver las recetas', 'See the recipes')}</a></div>` : ''}
     ${todos && dos ? `<div class="tarjeta verde mt2"><h2>${u('Gracias por escuchar mi historia', 'Thank you for listening to my story')}</h2><p>${u('Si un día quieres, mijo, aquí está la Biblia para leerla con calma.', 'If one day you want to, mijo, the Bible is here to read calmly.')}</p><a class="btn sec" href="#/biblia">${u('Abrir la Biblia', 'Open the Bible')}</a></div>` : ''}
-    ${otra}`;
+    ${otra}
+    <aside class="tarjeta nota-fe mt2" aria-labelledby="h-nota-fe"><h2 id="h-nota-fe">${esc(u(NOTA_FE.titulo.es, NOTA_FE.titulo.en))}</h2>
+      <p lang="${u('es', 'en')}">${esc(u(NOTA_FE.texto.es, NOTA_FE.texto.en))}</p><a class="btn sec" href="#/biblia">${u('Abrir la Biblia', 'Open the Bible')}</a></aside>`;
 }

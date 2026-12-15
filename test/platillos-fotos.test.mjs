@@ -21,7 +21,7 @@ test('cada foto es de una receta que existe, pesa poco y va en el núcleo del se
     assert.ok(statSync(url).size < 70 * 1024, `${ruta}: menos de 70 KB`);
     assert.ok(sw.includes(ruta), `${ruta}: sirve sin internet`);
   }
-  assert.equal(fotoDe('mole'), null, 'sin foto, se queda como antes');
+  assert.equal(fotoDe('tejate'), null, 'sin foto, se queda como antes');
   assert.equal(fotoDe('constructor'), null, 'solo ids propios');
 });
 

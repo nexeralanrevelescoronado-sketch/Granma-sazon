@@ -33,7 +33,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
     ok(!r.desborde, `${id}: sin desborde horizontal`);
     if (id === 'tacos-al-pastor') await pg.screenshot({ path: join(CAPT, `platillos-receta-${w}.png`) });
   }
-  await pg.goto(`${B}#/receta/mole`); await pg.waitForSelector('h1');
+  await pg.goto(`${B}#/receta/tejate`); await pg.waitForSelector('h1');
   ok(!(await pg.$('.receta-foto')), 'una receta sin foto se ve como antes');
   ok(!errores.length, `sin errores en la consola ${errores.join(' | ')}`);
   console.log(`  ✔ ${Object.keys(FOTOS_PLATILLOS).length} recetas con foto revisadas`);

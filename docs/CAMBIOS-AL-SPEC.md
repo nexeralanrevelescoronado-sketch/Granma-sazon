@@ -1292,3 +1292,14 @@ Pedido del dueño: preparar el aguachile con coco «como le enseñó la abuela»
   frases ya impresas; las frases nuevas G-R58 están por grabar.
 - La historia de todas las recetas lleva el aviso de que los datos salieron de internet y de una IA y pueden tener errores.
 - No cambia nada del servidor ni de los datos de las personas.
+
+## Manejar, parte AM: cocina con menú y pescado zarandeado (dic 2026)
+
+Pedido del dueño: «Dale con los 3» (zarandeado, recetario y vida en el mar). Esta es la primera. Detalle en `docs/specs/SPEC-manejo-zarandeado.md`.
+
+- La cocina ahora abre con un menú de recetas: aguachile con coco y pescado zarandeado. Cada una tiene su portada, su juego y su final.
+- El pescado zarandeado usa los 2 pescados de la isla: remojar los guajillos, licuar el adobo, untar por dentro y por fuera, acomodar con la
+  piel hacia abajo, voltear y sacar en lo dorado, la prueba del tenedor y servir con limón, tortillas y salsa.
+- La isla ofrece cocinar cuando alcanza para cualquiera de las recetas.
+- No cambia nada del servidor ni de los datos de las personas.
+

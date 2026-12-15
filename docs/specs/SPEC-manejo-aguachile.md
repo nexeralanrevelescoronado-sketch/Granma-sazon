@@ -7,7 +7,8 @@ el buceo (`SPEC-manejo-buceo.md`) y la 2 es la cosecha en la isla (`SPEC-manejo-
 
 - En la portada de la isla (al llegar y al terminar) sale «🍳 Cocinar con Granma» cuando la despensa alcanza para un aguachile:
   **1 coco, 6 limones, 2 chiles serranos y 8 camarones** (`GASTA_AGUACHILE`). Los pescados no se usan: son para la cena.
-- La cocina abre en lugar de la isla (la isla se esconde sin cerrarse) y al salir se vuelve a la lancha.
+- La cocina abre en lugar de la isla (la isla se esconde sin cerrarse) y al salir se vuelve a la lancha. Desde la parte AM abre con un
+  menú de recetas y de ahí se elige el aguachile (`SPEC-manejo-zarandeado.md`).
 - Si no alcanza, la portada dice qué falta («Faltan 3 camarones…») e invita a bajarse a la isla.
 - Gratis (no cuesta ficha). **Lo de la despensa se gasta solo al terminar** el platillo; salir a medias no gasta nada.
 

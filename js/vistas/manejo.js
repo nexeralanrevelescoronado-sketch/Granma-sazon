@@ -48,7 +48,7 @@ import { montarRadio } from './manejo-radio.js';
 import { montarBuceo } from './manejo-buceo.js';
 import { puntoParaBucear } from '../manejo/buceo.js';
 import { montarIsla } from './manejo-isla.js';
-import { montarAguachile } from './manejo-aguachile.js';
+import { montarCocina } from './manejo-cocina.js';
 import { puntoParaDesembarcar } from '../manejo/isla.js';
 import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
@@ -1090,11 +1090,11 @@ export async function montar(main, { args = [] } = {}) {
     btn.type = 'button'; btn.className = 'mj-btn mj-primario mj-pa-entrar mj-isl-entrar'; btn.hidden = true; btn.dataset.isla = '';
     btn.textContent = `🏝️ ${u('Bajar a la isla', 'Go ashore')}`;
     mj.appendChild(btn);
-    // la cocina de Granma (SPEC-manejo-aguachile): se abre desde la isla cuando lo de la despensa alcanza; mientras, se sigue fuera del volante
-    const cocina = montarAguachile({ mj, alCerrar: () => { enIsla = false; return btn.hidden ? null : btn; } });
+    // la cocina de Granma (SPEC-manejo-aguachile y SPEC-manejo-zarandeado): se abre desde la isla cuando lo de la despensa alcanza para alguna receta; mientras, se sigue fuera del volante
+    const cocina = montarCocina({ mj, alCerrar: () => { enIsla = false; return btn.hidden ? null : btn; } });
     const juego = montarIsla({ mj, girada: () => horizontal.girada(), alCerrar: () => { enIsla = false; return btn.hidden ? null : btn; }, alCocinar: (v) => cocina.abrir(v) });
     mj.__isla = juego; // solo lectura, para las pruebas en navegador
-    mj.__aguachile = cocina;
+    mj.__cocina = cocina;
     let aqui = null;
     const abrir = () => { if (btn.hidden || enIsla || enBuceo) return; enIsla = true; controles.soltar(); btn.hidden = true; juego.abrir(btn, aqui && aqui.nombre); };
     btn.addEventListener('click', abrir);
@@ -1105,7 +1105,7 @@ export async function montar(main, { args = [] } = {}) {
         if (btn.hidden !== !aqui) btn.hidden = !aqui;
       },
     };
-    limpiezas.push(() => { btn.removeEventListener('click', abrir); juego.destruir(); cocina.destruir(); btn.remove(); delete mj.__isla; delete mj.__aguachile; islaUI = null; enIsla = false; });
+    limpiezas.push(() => { btn.removeEventListener('click', abrir); juego.destruir(); cocina.destruir(); btn.remove(); delete mj.__isla; delete mj.__cocina; islaUI = null; enIsla = false; });
   }
   // el minimapa (SPEC-manejo-minimapa): arriba a la izquierda, en todos los lugares; marca a dónde vas con un mandado, la caravana o el recorrido
   const COLOR_VEH = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };

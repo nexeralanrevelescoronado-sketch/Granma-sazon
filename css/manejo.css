@@ -1019,6 +1019,10 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-agu-accion[data-que="servirPlato"]{background:#23704A}
 .mj-agu-accion[aria-disabled="true"]{background:#5a4a3e;cursor:default}
 .mj-agu-estrellas{font-size:1.8rem;letter-spacing:4px;color:#FFE27A}
+.mj-agu-platos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:10px;width:100%}
+.mj-agu-plato{display:grid;gap:6px;align-content:start;justify-items:center;padding:10px;border-radius:14px;background:rgba(255,248,235,.08);border:2px solid rgba(255,248,235,.22)}
+.mj-agu-plato-t{margin:0;font-size:1.05rem}
+.mj-agu-plato .mj-isl-pide{margin:0}
 .mj-agu-receta .mj-btn{text-decoration:none}
 @media (prefers-reduced-motion:no-preference){
   .mj-agu-entra{animation:mj-taq-entra 160ms var(--mj-ease) both}

@@ -67,12 +67,21 @@ export function ambienteManejo(hora, clima) {
   };
 }
 
-/** Lo que dice Granma al empezar a manejar con esa hora y ese clima (null si es de día y despejado). Bilingüe. */
-export function fraseClima(hora, clima) {
-  const n = nocheDe(hora), h = ((num(hora, 12) % 24) + 24) % 24, lluvia = climaOk(clima) === 'lluvia';
-  if (lluvia && n > 0.5) return { es: 'Está lloviendo y ya es de noche, mijo: luces prendidas y despacito, que el piso mojado resbala.', en: 'It’s raining and it’s already dark, mijo: lights on and nice and slow, the wet road is slippery.' };
-  if (lluvia) return { es: 'Está lloviendo, mijo: con el piso mojado se maneja más despacito.', en: 'It’s raining, mijo: on a wet road we drive more slowly.' };
-  if (n > 0.5) return { es: 'Ya se metió el sol, mijo: prende las luces y maneja despacito.', en: 'The sun has set, mijo: turn on your lights and drive nice and slow.' };
+/**
+ * Lo que dice Granma al empezar a manejar con esa hora y ese clima (null si es de día y despejado). Bilingüe y corta (cabe en dos renglones
+ * del aviso). `lugar`: 'mar' para hablar del agua en vez del piso.
+ */
+export function fraseClima(hora, clima, lugar = '') {
+  const n = nocheDe(hora), h = ((num(hora, 12) % 24) + 24) % 24, lluvia = climaOk(clima) === 'lluvia', mar = lugar === 'mar';
+  if (lluvia && n > 0.5) return mar
+    ? { es: 'Está lloviendo y ya es de noche, mijo: luces prendidas y despacito en el agua.', en: 'It’s raining and it’s already dark, mijo: lights on and go slow on the water.' }
+    : { es: 'Está lloviendo y ya es de noche, mijo: luces prendidas y despacito.', en: 'It’s raining and it’s already dark, mijo: lights on and nice and slow.' };
+  if (lluvia) return mar
+    ? { es: 'Está lloviendo, mijo: con lluvia el mar se mueve más, vamos despacito.', en: 'It’s raining, mijo: rain makes the sea choppy, so let’s go slow.' }
+    : { es: 'Está lloviendo, mijo: con el piso mojado se maneja más despacito.', en: 'It’s raining, mijo: on a wet road we drive more slowly.' };
+  if (n > 0.5) return mar
+    ? { es: 'Ya se metió el sol, mijo: prende las luces y navega despacito.', en: 'The sun has set, mijo: turn on your lights and steer nice and slow.' }
+    : { es: 'Ya se metió el sol, mijo: prende las luces y maneja despacito.', en: 'The sun has set, mijo: turn on your lights and drive nice and slow.' };
   if (n > 0.05 && h > 12) return { es: 'Ya se está metiendo el sol, mijo. Mira qué bonito se pinta el cielo.', en: 'The sun is going down, mijo. Look how pretty the sky gets.' };
   return null;
 }

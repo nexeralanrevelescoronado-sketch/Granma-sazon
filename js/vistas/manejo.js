@@ -714,12 +714,12 @@ export async function montar(main, { args = [] } = {}) {
     escena.fijarTiempo({ hora: h, clima: climaElegido });
     mj.querySelectorAll('[data-hora]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.hora === horaElegida)));
     mj.querySelectorAll('[data-clima]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.clima === climaElegido)));
-    const f = fraseClima(h, climaElegido), el = $('[data-clima-frase]');
+    const f = fraseClima(h, climaElegido, mar ? 'mar' : ''), el = $('[data-clima-frase]');
     if (el) { el.hidden = !f; el.textContent = f ? `👵 ${u(f.es, f.en)}` : ''; }
   }
   function decirClima() {
     climaPendiente = false;
-    const f = fraseClima(horaDe(horaElegida), climaElegido);
+    const f = fraseClima(horaDe(horaElegida), climaElegido, mar ? 'mar' : '');
     if (!f) return;
     hablar(`👵 ${u(f.es, f.en)}`); // si está el sello del pasaporte, Granma habla después
   }

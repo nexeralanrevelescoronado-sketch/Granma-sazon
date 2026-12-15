@@ -62,3 +62,10 @@ servidor (ni en las salas en línea) y no se consulta el clima en internet. El a
 - `npm run qa:manejo-hora-clima` (navegador real, 390 con «reducir movimiento» y «mija», y 1280): opciones, noche más oscura y con luces,
   Granma en el panel y al empezar, lo elegido se recuerda, lluvia quieta o cayendo según el caso, sierra con lluvia, malecón de noche,
   zonas de 44 px, sin desborde y sin errores. Capturas en `.qa/hora-*.png`.
+
+## Ajuste (dic 2026): frases que caben y frases del mar
+
+- Las frases de Granma sobre la hora y el clima miden a lo más 80 caracteres en español (82 en inglés), para que quepan completas en los dos
+  renglones del aviso; antes la de «lluvia y noche» se cortaba.
+- En el mar, `fraseClima(hora, clima, 'mar')` habla del agua («despacito en el agua», «el mar se mueve más», «navega despacito») y no del piso.
+- Lo vigila `test/manejo-hora-clima.test.mjs`.

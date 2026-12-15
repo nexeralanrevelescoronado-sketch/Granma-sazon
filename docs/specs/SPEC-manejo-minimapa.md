@@ -27,6 +27,8 @@ sin tapar la vista. Es la parte **AI**, después de AH (el centro de la pantalla
 
 - Con el **frente hacia arriba**: el mapa gira con el vehículo, así que lo que tienes delante queda arriba.
 - Con **«reducir movimiento»** el mapa no gira: el norte queda arriba y gira solo la flecha.
+- **De noche** el mapa se oscurece con una capa azul oscura (según qué tan de noche sea) para no deslumbrar; los destinos, los rivales y la
+  flecha se dibujan encima, con su color.
 - Se redibuja cada 80 ms (no en cada cuadro), con densidad de pantalla de 2× como máximo; la pista se dibuja una sola vez y se reusa. No hay
   transiciones ni animaciones de CSS.
 

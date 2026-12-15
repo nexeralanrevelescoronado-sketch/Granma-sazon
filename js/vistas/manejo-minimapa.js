@@ -116,6 +116,9 @@ export function montarMinimapa({ mj, escena, datos, reducir, color = '#C8102E', 
       }
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(fondoPista, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     } else base(v, e);
+    // de noche el mapa se oscurece para no deslumbrar (los destinos, los rivales y la flecha se dibujan encima, con su color)
+    const amb = escena.ambiente && escena.ambiente(), oscuro = amb && Number.isFinite(amb.noche) ? Math.max(0, Math.min(1, amb.noche)) : 0;
+    if (oscuro > 0.02) { ctx.fillStyle = `rgba(14,18,38,${(0.55 * oscuro).toFixed(3)})`; ctx.fillRect(0, 0, tam, tam); }
     for (const r of rivales() || []) {
       if (!r || !Number.isFinite(r.x) || !Number.isFinite(r.z)) continue;
       const [x, y] = v.a(r.x, r.z), o = enOrilla(x, y, v.c, 4);

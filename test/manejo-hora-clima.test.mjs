@@ -124,3 +124,16 @@ test('es solo visual y se queda en el teléfono: clima.js no manda nada; la esce
   const css = readFileSync(new URL('../css/manejo.css', import.meta.url), 'utf8');
   assert.match(css, /\.mj-lluvia\{[^}]*pointer-events:none/);
 });
+
+test('fraseClima: cabe en los dos renglones del aviso (no se corta) y en el mar habla del agua, no del piso', () => {
+  const horas = [22.5, 18.9, 12], climas = ['despejado', 'lluvia'];
+  for (const lugar of ['', 'mar']) for (const h of horas) for (const c of climas) {
+    const f = fraseClima(h, c, lugar);
+    if (!f) continue;
+    assert.ok(f.es.length <= 80 && f.en.length <= 82, `${lugar || 'calle'} ${h} ${c}: corta (${f.es.length}/${f.en.length}) «${f.es}»`);
+    if (lugar === 'mar') assert.doesNotMatch(`${f.es} ${f.en}`, /piso|road|maneja\b|drive\b/i, `en el mar no habla del piso ni de manejar: «${f.es}»`);
+  }
+  assert.notEqual(fraseClima(22.5, 'lluvia', 'mar').es, fraseClima(22.5, 'lluvia').es, 'el mar tiene su propia frase');
+  const v = readFileSync(new URL('../js/vistas/manejo.js', import.meta.url), 'utf8');
+  assert.equal((v.match(/fraseClima\(.*?, mar \? 'mar' : ''\)/g) || []).length, 2, 'la vista le dice si es el mar');
+});

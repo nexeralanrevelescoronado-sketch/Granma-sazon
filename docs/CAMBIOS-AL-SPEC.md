@@ -1462,3 +1462,21 @@ revisa antes de pasar los otros 9 videos y las tandas nuevas a este estilo.
   izquierda a derecha al empezar cada escena (1,1 s, solo `transform`). La palabra original sale como un letrero. Funciona en los 10 videos.
 - **Movimiento:** solo `transform` y `opacity`. Con «reducir movimiento» la tinta no se desliza, las escenas solo se funden y nada se mueve. Con la
   pestaña oculta se pausa. Lo vigilan `test/escrituras-video.test.mjs` y `scripts/qa-escrituras-video.mjs` (390 y 1280 px).
+
+### Más creativo y didáctico: pausas para pensar, preguntas para platicar y el libro en 3D (dic 2026)
+
+El dueño pidió que la gente no se aburra: más didáctico, «más chido» y con preguntas que pongan a pensar a quien lo ve o a su mentor. También lo dejó
+como regla en `CLAUDE.md`: en todo lo visual se usan **todas** las skills de diseño que apliquen, incluidas las de movimiento y 3D.
+- **Pausas para pensar** (`piensa` en una escena de la guía, de 2 a 3 por video): al terminar esa escena el video se detiene con una pregunta abierta,
+  en los dos idiomas y con su pasaje. Dice «No hay respuesta mala» y **espera a la persona**; sigue con «Ya lo pensé · Seguir», con la barra
+  espaciadora o con «Siguiente». En Génesis: por qué lo primero que Dios hace es bendecir (1:28), por qué Dios pregunta dónde estás (3:9) y qué le
+  ayudó a José a perdonar (50:19-20).
+- **Para platicar** (`platicar`, 3 preguntas por video, al menos una apunta a Jesús con un pasaje del Nuevo Testamento): salen en la pantalla final,
+  para el mentor, la familia o los amigos, cada una con sus pasajes para abrirlos.
+- **El mapa como libro abierto en 3D** (cuando el libro tiene dos partes): llega cerrado, la página derecha se abre girando por el lomo y el lomo es la
+  bisagra. Cuando la guía habla de la bisagra, el libro se dobla un poco por ahí. Solo `transform` y `opacity`; con «reducir movimiento» se ve
+  abierto y quieto.
+- **Arreglo:** la pantalla final se quedaba transparente cuando el video terminaba solo (su desvanecido se creaba en pausa). Ahora la QA revisa que
+  se vea.
+- El validador (`scripts/validar-escrituras.mjs`) pide las pausas y las 3 preguntas en todo video de plática: abiertas (terminan en «?»),
+  ≤ 130 letras, sin comillas y con su pasaje. No van en la escena que pregunta ni en la última.

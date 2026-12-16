@@ -34,6 +34,7 @@ const ICONO = {
   sonido: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5h4L13 5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   pizarron: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l3.6-.9L19 7.7a1.9 1.9 0 000-2.7l-.1-.1a1.9 1.9 0 00-2.7 0L4.9 16.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   bisagra: '<svg viewBox="0 0 24 40" width="20" height="34" aria-hidden="true"><path d="M12 1v38" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="3" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="15" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="27" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/></svg>',
+  foco: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="ev-foco-l" d="M12 1.5v2.2M4.2 4.6l1.6 1.6M19.8 4.6l-1.6 1.6M1.8 11.5H4M20 11.5h2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 16.2a6 6 0 117.6 0c-.7.6-1 1.3-1 2.1v.4H9.2v-.4c0-.8-.3-1.5-1-2.1z" fill="currentColor"/><path d="M9.4 21h5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   mudo: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5h4L13 5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
 };
 
@@ -74,6 +75,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       <div class="ev-sub"${platica ? ' aria-hidden="true"' : ' aria-live="polite"'}><p class="ev-l1" lang="${yo}"></p><p class="ev-l2" lang="${otro}"></p></div>
       ${platica ? '<p class="ev-sr" aria-live="polite"></p><div class="ev-portada" hidden></div><div class="ev-palabra" hidden></div>' : ''}
       <div class="ev-mapa" hidden></div>
+      ${platica ? '<div class="ev-piensa" hidden></div>' : ''}
       <p class="ev-ref"></p>
       <div class="ev-carta" hidden></div>
       <p class="ev-sello" hidden><span lang="es">${SELLO_NARRADOR[0]}</span> · <span lang="en">${SELLO_NARRADOR[1]}</span></p>
@@ -126,7 +128,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   }
 
   // ---------------------------------------------------------------- estado del reproductor
-  let i = -1, t = 0, jugando = false, vivo = true, ultimo = 0, raf = 0, anims = [], escActual = null, cartaVista = false, hablando = null, fin = false, esperaVoz = false;
+  let i = -1, t = 0, jugando = false, vivo = true, ultimo = 0, raf = 0, anims = [], escActual = null, cartaVista = false, hablando = null, fin = false, esperaVoz = false, pensando = false;
   const quieto = () => reducirMovimiento();
 
   function animar(el, frames, op) { try { const a = el.animate(frames, { fill: 'both', ...op }); if (!jugando) a.pause(); anims.push(a); return a; } catch { return null; } }
@@ -160,6 +162,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     pararSonido();
     anims.forEach((a) => { try { a.cancel(); } catch { /* ya terminó */ } }); anims = [];
     i = n; t = 0; cartaVista = false; fin = false; esperaVoz = false;
+    quitarPiensa();
     const p = pasos[i], e = p.e, D = p.D * 1000, c = p.c;
     $('.ev-fin').hidden = true;
     let capa = escActual;
@@ -265,9 +268,13 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     m.hidden = !modo;
     if (!modo || !video.partes) { m.dataset.vis = ''; return; }
     m.classList.toggle('ev-mapa-bis', modo === 'bisagra');
+    // con dos partes el mapa es un libro abierto: la bisagra es el lomo y, al hablar de ella, el libro se dobla un poco por ahí
+    const libro = video.partes.length === 2, bis = modo === 'bisagra';
+    const pose = (k) => (bis ? `rotateY(${k === 0 ? 14 : -14}deg)` : 'rotateY(0deg)');
     if (ya && encadena) {
       const b = m.querySelector('.ev-mapa-b');
-      if (b && modo === 'bisagra' && !quieto()) animar(b, [{ opacity: 0.4, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: 200, easing: EASE });
+      if (b && bis && !quieto()) animar(b, [{ opacity: 0.4, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: 200, easing: EASE });
+      if (libro) [...m.querySelectorAll('.ev-mapa-p')].forEach((x, k) => { const de = x.style.transform || 'rotateY(0deg)'; x.style.transform = pose(k); if (!quieto() && de !== pose(k)) animar(x, [{ transform: de }, { transform: pose(k) }], { duration: 600, delay: 150, easing: EASE_IO }); });
       return;
     }
     const cap = (c) => (c[0] === c[1] ? `${c[0]}` : `${c[0]}–${c[1]}`);
@@ -279,7 +286,21 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     }).join('');
     m.innerHTML = `<p class="ev-mapa-cab">${esc(nombre(video.libro, yo))}</p><div class="ev-mapa-ps">${ps}</div>`;
     m.dataset.vis = '1';
-    if (!quieto()) {
+    m.classList.toggle('ev-mapa-libro', libro);
+    if (libro) {
+      const [izq, der] = m.querySelectorAll('.ev-mapa-p');
+      izq.style.transform = pose(0); der.style.transform = pose(1);
+      if (!quieto()) {
+        // el libro llega cerrado y la página derecha se abre girando por el lomo (solo transform y opacity)
+        animar(m, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+        animar(m.querySelector('.ev-mapa-ps'), [{ opacity: 0, transform: 'translateY(14px) rotateX(26deg) scale(0.94)' }, { opacity: 1, transform: 'translateY(0) rotateX(0deg) scale(1)' }], { duration: 520, easing: EASE });
+        animar(der, [{ transform: 'rotateY(-178deg)' }, { transform: pose(1) }], { duration: 820, delay: 260, easing: EASE_IO });
+        animar(izq, [{ transform: 'rotateY(6deg)' }, { transform: pose(0) }], { duration: 820, delay: 260, easing: EASE_IO });
+        [...m.querySelectorAll('.ev-mapa-c,.ev-mapa-n')].forEach((x, k) => animar(x, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 280, delay: 700 + k * 70, easing: EASE }));
+        const b = m.querySelector('.ev-mapa-b');
+        if (b) animar(b, [{ opacity: 0, transform: 'scaleY(0.7)' }, { opacity: 1, transform: 'scaleY(1)' }], { duration: 300, delay: 820, easing: EASE });
+      }
+    } else if (!quieto()) {
       animar(m, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, easing: EASE });
       [...m.querySelectorAll('.ev-mapa-p,.ev-mapa-b')].forEach((x, k) => animar(x, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: 260 + k * 80, easing: EASE }));
     }
@@ -293,6 +314,40 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       if (p.audio) { p.audio.desde = tv; tocar(p.audio); }
       else if (tv < 0.4) { const mio = (hablando = decir(p.texto, yo, p.perfil, { lenta: false }).finally(() => { if (hablando === mio) hablando = null; })); }
     } else if (p.citaAudio) { p.citaAudio.desde = t - p.tCarta; tocar(p.citaAudio); }
+  }
+  /** Pausa para pensar: el video se detiene con una pregunta abierta (sin respuesta mala) y sigue cuando la persona quiera. */
+  function mostrarPiensa() {
+    const p = pasos[i], q = p.e.piensa, c = $('.ev-piensa');
+    p.pensado = true;
+    pausar(); pensando = true;
+    const refs = (q.base || []).map((r) => esc(refTxt(r))).join(' · ');
+    c.innerHTML = `<div class="ev-piensa-t" role="group" aria-label="${u('Pausa para pensar', 'Pause to think')}">
+      <p class="ev-piensa-a"><span class="ev-piensa-i">${ICONO.foco}</span>${u('Piensa', 'Think')}</p>
+      <p class="ev-piensa-q" lang="${yo}">${esc(q[yo])}</p>
+      <p class="ev-piensa-q2" lang="${otro}">${esc(q[otro])}</p>
+      <p class="ev-piensa-n">${u('No hay respuesta mala. Piénsalo o platícalo, y sigue cuando quieras.', 'There is no wrong answer. Think it over or talk it through, and go on when you are ready.')}</p>
+      ${refs ? `<p class="ev-piensa-r">${refs}</p>` : ''}
+      <button type="button" class="ev-btn ev-principal" data-a="seguir">${u('Ya lo pensé · Seguir', 'Got it · Keep going')}</button>
+    </div>`;
+    c.hidden = false;
+    raiz.classList.add('ev-pensando');
+    if (!quieto()) {
+      animar(c, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })?.play();
+      animar(c.firstElementChild, [{ opacity: 0, transform: 'translateY(18px) scale(0.97)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 300, easing: EASE })?.play();
+      animar(c.querySelector('.ev-piensa-i'), [{ opacity: 0.3, transform: 'scale(0.9)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }], { duration: 300, delay: 220, easing: EASE })?.play();
+      [...c.querySelectorAll('.ev-piensa-q,.ev-piensa-q2,.ev-piensa-n,.ev-piensa-r,.ev-principal')].forEach((x, k) => animar(x, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 260, delay: 120 + k * 60, easing: EASE })?.play());
+    }
+    if (pref.sonido) { const mio = (hablando = decir(q[yo], yo, 'narrador', { lenta: false }).finally(() => { if (hablando === mio) hablando = null; })); }
+    try { c.querySelector('[data-a="seguir"]').focus({ preventScroll: true }); } catch { /* sin foco */ }
+  }
+  function quitarPiensa() {
+    pensando = false;
+    const c = $('.ev-piensa'); if (c) { c.hidden = true; c.innerHTML = ''; }
+    raiz.classList.remove('ev-pensando');
+  }
+  function seguir() {
+    pararSonido(); quitarPiensa();
+    if (i + 1 < pasos.length) { ponerEscena(i + 1); reproducir(); } else mostrarFin();
   }
   function mostrarCarta() {
     const p = pasos[i], c = p.e.cita;
@@ -313,17 +368,26 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     marcarVisto(video.libro);
     const refs = [];
     for (const e of video.escenas) for (const r of e.base || []) if (!refs.some((x) => x.libro === r.libro && x.cap === r.cap && x.desde === r.desde && x.hasta === r.hasta)) refs.push(r);
+    const platicar = video.platicar || [];
+    for (const q of platicar) for (const r of q.base || []) refs.push(r);    // van al final: sus botones usan el mismo índice
+    const nRefs = refs.length - platicar.reduce((s, q) => s + (q.base || []).length, 0);
     const f = $('.ev-fin');
     f.innerHTML = `<h2>${u('Ahora sí, a leer', 'Now, on to reading')}</h2>
       <p>${esc(video.titulo[yo])}</p>
       <div class="ev-fin-b"><button type="button" class="ev-btn ev-principal" data-a="leer">${u(`Leer ${nombre(video.libro, 'es')} 1`, `Read ${nombre(video.libro, 'en')} 1`)}</button><button type="button" class="ev-btn" data-a="otra">${u('Ver otra vez', 'Watch again')}</button></div>
+      ${platicar.length ? `<section class="ev-plat" aria-labelledby="ev-plat-h"><h3 id="ev-plat-h"><span class="ev-piensa-i">${ICONO.foco}</span>${u('Para platicar', 'Talk it over')}</h3>
+        <p class="ev-nota">${u('Con tu mentor, tu familia o tus amigos. Cada quien contesta con sus palabras: no hay respuestas malas.', 'With your mentor, your family or your friends. Everyone answers in their own words: there are no wrong answers.')}</p>
+        <ol>${platicar.map((q) => `<li><p lang="${yo}">${esc(q[yo])}</p><p class="ev-plat-2" lang="${otro}">${esc(q[otro])}</p><span class="ev-plat-r">${(q.base || []).map((r) => `<button type="button" class="ev-ref-b" data-ref="${refs.indexOf(r)}">${esc(refTxt(r))}</button>`).join('')}</span></li>`).join('')}</ol></section>` : ''}
       <h3>${u('Dónde lo dice la Biblia', 'Where the Bible says it')}</h3>
       <p class="ev-nota">${u('Cada frase del video sale de estos pasajes. Léelos completos, en su contexto.', 'Every line of the video comes from these passages. Read them in full, in their context.')}</p>
-      <div class="ev-refs">${refs.map((r, k) => `<button type="button" class="ev-ref-b" data-ref="${k}">${esc(refTxt(r))}</button>`).join('')}</div>
+      <div class="ev-refs">${refs.slice(0, nRefs).map((r, k) => `<button type="button" class="ev-ref-b" data-ref="${k}">${esc(refTxt(r))}</button>`).join('')}</div>
       <p class="ev-ia" role="note"><strong>${u('Aviso', 'Notice')}:</strong> ${esc((aviso && aviso[yo]) || '')} ${u('El guion del video se escribió con ayuda de una IA y se revisó contra el texto bíblico.', 'The video script was written with the help of an AI and checked against the Bible text.')}</p>`;
     f.hidden = false;
     f._refs = refs;
-    if (!quieto()) animar(f, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+    if (!quieto()) {
+      animar(f, [{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' })?.play();   // el video ya está en pausa: la animación se crea pausada y hay que soltarla
+      [...f.querySelectorAll('.ev-plat li')].forEach((x, k) => animar(x, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 300, delay: 160 + k * 70, easing: EASE })?.play());
+    }
     try { f.querySelector('h2').setAttribute('tabindex', '-1'); f.querySelector('h2').focus({ preventScroll: true }); } catch { /* sin foco */ }
   }
 
@@ -340,6 +404,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     barras[i].style.transform = `scaleX(${Math.min(1, t / p.D)})`;
     if (t >= p.D) {
       if (hablando && t < p.D + 6) { raf = requestAnimationFrame(cuadro); return; }    // la voz del teléfono va más lenta: se le espera un poco
+      if (p.e.piensa && !p.pensado) { mostrarPiensa(); return; }                         // la pregunta para pensar espera a la persona
       if (i + 1 < pasos.length) ponerEscena(i + 1); else { mostrarFin(); return; }
     }
     raf = requestAnimationFrame(cuadro);
@@ -382,6 +447,8 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     const a = b.dataset.a;
     if (b.dataset.ref !== undefined) { const r = $('.ev-fin')._refs[+b.dataset.ref]; cerrar(); alLeerRef && alLeerRef(r); return; }
     if (a === 'cerrar') cerrar();
+    else if (a === 'seguir' || (pensando && a === 'pausa')) seguir();
+    else if (pensando && a === 'tocar') return;
     else if (a === 'pausa' || a === 'tocar') { if (fin && a === 'tocar') return; if (jugando) pausar(); else reproducir(); }
     else if (a === 'anterior') saltar(t > 1.5 || i === 0 ? i : i - 1);
     else if (a === 'siguiente') { if (i + 1 < pasos.length) saltar(i + 1); else { pausar(); mostrarFin(); } }
@@ -399,7 +466,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   function alTecla(ev) {
     if (!vivo) return;
     if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); cerrar(); }
-    else if (ev.key === ' ' && !(ev.target.closest && ev.target.closest('button'))) { ev.preventDefault(); if (jugando) pausar(); else reproducir(); }
+    else if (ev.key === ' ' && !(ev.target.closest && ev.target.closest('button'))) { ev.preventDefault(); if (pensando) seguir(); else if (jugando) pausar(); else reproducir(); }
     else if (ev.key === 'ArrowRight') { ev.preventDefault(); if (i + 1 < pasos.length) saltar(i + 1); }
     else if (ev.key === 'ArrowLeft') { ev.preventDefault(); saltar(Math.max(0, i - 1)); }
     else if (ev.key === 'Tab') {      // el foco se queda dentro del video
@@ -415,5 +482,5 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   pintarBoton();
   try { $('[data-a="pausa"]').focus({ preventScroll: true }); } catch { /* sin foco */ }
   preparar().then(() => { if (!vivo) return; ponerEscena(0); reproducir(); });
-  return { cerrar, pausar, reproducir, estado: () => ({ escena: i, t, jugando, fin, total: pasos.length, D: pasos.map((p) => p.D) }) };
+  return { cerrar, pausar, reproducir, estado: () => ({ escena: i, t, jugando, fin, pensando, total: pasos.length, D: pasos.map((p) => p.D) }) };
 }

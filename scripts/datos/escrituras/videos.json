@@ -8,6 +8,7 @@
       "pregunta": { "es": "¿Por qué Dios bendice a una sola familia?", "en": "Why does God bless just one family?" },
       "partes": [{ "caps": [1, 11], "es": "Dios y el mundo", "en": "God and the world" }, { "caps": [12, 50], "es": "Dios y la familia de Abraham", "en": "God and Abraham's family" }],
       "bisagra": 12,
+      "platicar": [{ "es": "¿Dónde has visto que Dios convierte algo malo en algo bueno?", "en": "Where have you seen God turn something bad into something good?", "base": [{ "libro": "gen", "cap": 50, "desde": 20, "hasta": 20 }] }, { "es": "Abraham salió sin saber a dónde iba. ¿Qué te ayuda a confiar en Dios cuando no ves todo el camino?", "en": "Abraham set out not knowing where he was going. What helps you trust God when you can't see the whole road?", "base": [{ "libro": "gen", "cap": 12, "desde": 1, "hasta": 1 }, { "libro": "heb", "cap": 11, "desde": 8, "hasta": 8 }] }, { "es": "En Jesús, la bendición de Abraham llega a todos. ¿Con quién puedes compartirla esta semana?", "en": "In Jesus, Abraham's blessing reaches everyone. Who can you share it with this week?", "base": [{ "libro": "gal", "cap": 3, "desde": 14, "hasta": 14 }, { "libro": "gen", "cap": 12, "desde": 2, "hasta": 2 }] }],
       "escenas": [
         {
           "id": "gen-01", "arte": "pergamino", "voz": "pregunta",
@@ -44,6 +45,7 @@
           "es": "Dios crea al ser humano a su imagen. Y lo primero que hace con ellos es bendecirlos.",
           "en": "God creates people in his image. And the first thing he does with them is bless them.",
           "clave": { "es": ["bendecirlos"], "en": ["bless them"] },
+          "piensa": { "es": "Lo primero que Dios hace con las personas es bendecirlas. ¿Qué te dice eso de cómo te mira a ti?", "en": "The first thing God does with people is bless them. What does that tell you about how He sees you?", "base": [{ "libro": "gen", "cap": 1, "desde": 28, "hasta": 28 }] },
           "base": [{ "libro": "gen", "cap": 1, "desde": 27, "hasta": 28 }]
         },
         {
@@ -66,6 +68,7 @@
           "es": "Pero las personas se alejan de Dios, y el mundo se llena de mal. Aun así, Dios sale a buscarlas.",
           "en": "But people turn away from God, and the world fills with evil. Even so, God comes looking for them.",
           "clave": { "es": ["buscarlas"], "en": ["looking for them"] },
+          "piensa": { "es": "Dios busca a quien se alejó y le pregunta dónde está. ¿Por qué crees que lo pregunta, si ya lo sabía?", "en": "God looks for those who walked away and asks where they are. Why do you think He asks, if He already knew?", "base": [{ "libro": "gen", "cap": 3, "desde": 9, "hasta": 9 }] },
           "base": [{ "libro": "gen", "cap": 3, "desde": 8, "hasta": 9 }, { "libro": "gen", "cap": 6, "desde": 5, "hasta": 5 }]
         },
         {
@@ -130,6 +133,7 @@
           "es": "Y a sus hermanos los perdona. Dios convirtió en bien lo que ellos pensaron para mal.",
           "en": "And he forgives his brothers. God turned into good what they meant for evil.",
           "clave": { "es": ["perdona"], "en": ["forgives"] },
+          "piensa": { "es": "José pudo desquitarse y eligió perdonar. ¿Qué crees que le ayudó a hacerlo?", "en": "Joseph could have gotten even, and he chose to forgive. What do you think helped him do it?", "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 20 }] },
           "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 21 }]
         },
         {

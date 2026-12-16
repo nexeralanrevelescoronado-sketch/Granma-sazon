@@ -95,6 +95,29 @@ test('plática: el validador pide pregunta, voces conocidas, palabra de la ficha
   assert.ok(errores(v).some((e) => e.includes('solo va en los videos de plática')));
 });
 
+test('preguntas para pensar: pausas dentro del video y 3 para platicar al final, abiertas y con su pasaje', () => {
+  const g = DATOS.videos.gen;
+  const ps = g.escenas.filter((e) => e.piensa);
+  assert.ok(ps.length >= 2 && ps.length <= 3);
+  for (const q of [...ps.map((e) => e.piensa), ...g.platicar]) {
+    for (const i of ['es', 'en']) { assert.match(q[i].trim(), /\?$/); assert.ok(q[i].length <= 130); }
+    assert.ok(q.base.length >= 1);
+  }
+  assert.equal(g.platicar.length, 3);
+  assert.ok(g.platicar.some((q) => q.base.some((r) => ['mat', 'heb', 'gal', 'jhn', 'rom'].includes(r.libro))), 'una apunta a Jesús');
+  const g2 = (v) => v.find((x) => x.libro === 'gen');
+  let v = copia(); delete g2(v).platicar;
+  assert.ok(errores(v).some((e) => e.includes('3 preguntas «platicar»')));
+  v = copia(); for (const e of g2(v).escenas) delete e.piensa;
+  assert.ok(errores(v).some((e) => e.includes('de 2 a 3 pausas para pensar')));
+  v = copia(); g2(v).escenas.find((e) => e.piensa).piensa.es = 'Esto no es pregunta.';
+  assert.ok(errores(v).some((e) => e.includes('termina en signo de pregunta')));
+  v = copia(); g2(v).platicar = g2(v).platicar.map((q) => ({ ...q, base: [{ libro: 'gen', cap: 1, desde: 1, hasta: 1 }] }));
+  assert.ok(errores(v).some((e) => e.includes('apunta a Jesús')));
+  v = copia(); g2(v).escenas[0].piensa = { es: '¿Sí?', en: 'Yes?', base: [{ libro: 'gen', cap: 1, desde: 1, hasta: 1 }] };
+  assert.ok(errores(v).some((e) => e.includes('después de lo que explica la guía')));
+});
+
 test('subtítulos por trozos: cortos, en la puntuación y sin dejar una palabrita colgando', () => {
   const w = 'El capítulo 12 las une, como una bisagra: ahí Dios llama a Abraham para bendecir a todas las familias.'.split(' ');
   const t = trozos(w);

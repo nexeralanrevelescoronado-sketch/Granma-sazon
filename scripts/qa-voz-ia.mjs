@@ -74,6 +74,12 @@ for (const [w, h, reducir] of [[390, 844, false], [1280, 800, false], [390, 844,
   ok(/real del creador/.test(cruce.selloA2) && !/mamá/.test(cruce.selloA2), 'al volver el Abuelo el sello vuelve al suyo');
   ok(cruce.alCallar === 0 && cruce.sello === '', 'al callar no queda nada sonando ni el sello');
   ok(cruce.bajadas.length === 3 && /\/abuelo\//.test(cruce.bajadas[0]) && /\/granma\//.test(cruce.bajadas[1]) && /\/abuelo\//.test(cruce.bajadas[2]), `cada voz usa su carpeta: ${cruce.bajadas.map((x) => x.split('/').slice(-2).join('/')).join(' · ')}`);
+  // El Abuelo también habla en inglés con su grabación y su sello.
+  const enRuta = await pg.evaluate(async () => { const v = await import('./js/voz.js'); v.callar(); return v.rutaGrabada('Whatever you do, do it well: good work speaks for itself.', 'en', 'abuelo'); });
+  ok(/consejo-1\.en\.m4a$/.test(enRuta || ''), `el consejo en inglés tiene grabación (${enRuta})`);
+  await pg.evaluate(async () => { const v = await import('./js/voz.js'); v.decir('Whatever you do, do it well: good work speaks for itself.', 'en', 'abuelo'); });
+  ok(await pg.waitForSelector('.voz-ia.ver', { timeout: 6000 }).then(() => true, () => false), 'el Abuelo en inglés muestra su sello');
+  await pg.evaluate(async () => (await import('./js/voz.js')).callar());
   ok(!errores.length, `sin errores en la consola ${errores.join(' | ')}`);
   await ctx.close();
 }

@@ -76,7 +76,7 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
     ok(an === 1, '4. la cámara se acerca despacio (una animación de transform)');
   }
   await captura(pg, `1-${op.nombre}`);
-  // 4b. El mapa del libro: sus partes y la bisagra; la palabra original; y el modo pizarrón que elige cada persona
+  // 4b. El mapa del libro: sus partes y la bisagra; la palabra original; y el pizarrón solo al iniciar el libro
   await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 900);
   const mp = await pg.evaluate(() => { const m = document.querySelector('.ev-mapa'); return m && !m.hidden ? { p: [...m.querySelectorAll('.ev-mapa-c')].map((x) => x.textContent), b: m.querySelector('.ev-mapa-b')?.textContent || '', bis: m.classList.contains('ev-mapa-bis'), r: m.getBoundingClientRect(), sub: document.querySelector('.ev-sub').getBoundingClientRect().top } : null; });
   ok(!!mp && mp.p.join(' ') === V.partes.map((x) => `${x.caps[0]}–${x.caps[1]}`).join(' ') && mp.b.includes(String(V.bisagra)), `4b. el mapa del libro muestra sus partes (${mp && mp.p.join(', ')}) y la bisagra del capítulo ${V.bisagra}`);
@@ -86,6 +86,12 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   await captura(pg, `1b-mapa-${op.nombre}`);
   await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 700);
   ok(await pg.evaluate(() => document.querySelector('.ev-mapa').classList.contains('ev-mapa-bis') && !document.querySelector('.ev-mapa').hidden), '   en la escena siguiente se resalta la bisagra, sin volver a armar el mapa');
+  // 4d. El pizarrón va solo al iniciar el libro (portada, pregunta y mapa); ya no hay botón para cambiarlo
+  const pz = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz'), btn: !!document.querySelector('.ev [data-a="piz"]') }));
+  ok(pz.cls && pz.svg && !pz.btn, '4d. al iniciar el libro (pregunta y mapa) se explica en pizarrón: tinta sobre papel, sin botón para cambiarlo');
+  const m2 = await medir(pg);
+  ok(!m2.mal.length && !m2.desborde, `   en el pizarrón los botones siguen ≥ 44 px y sin desborde${m2.mal.length ? ': ' + m2.mal.join(', ') : ''}`);
+  await captura(pg, `1c-pizarron-${op.nombre}`);
   // 4e. Pausa para pensar: el video se detiene con una pregunta abierta y sigue cuando la persona quiere
   const kPi = V.escenas.findIndex((e) => e.piensa);
   while (await escena(pg) < kPi) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
@@ -105,15 +111,8 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   await dormir(op.reducir ? 300 : 900);
   const pal = await pg.evaluate(() => { const x = document.querySelector('.ev-palabra'); return x && !x.hidden ? { o: x.querySelector('.ev-pal-o').textContent, dir: x.querySelector('.ev-pal-o').getAttribute('dir'), p: x.querySelector('.ev-pal-p').textContent } : null; });
   ok(!!pal && pal.o === V.escenas[kPal].palabra.cadena[0].palabra && pal.dir === 'rtl' && pal.p.includes(V.escenas[kPal].palabra.pron[yo]), `4c. la palabra original (${pal && pal.o}) se ve con cómo se dice: ${V.escenas[kPal].palabra.pron[yo]}`);
-  await pg.click('.ev [data-a="piz"]'); await dormir(op.reducir ? 300 : 500);
-  const pz = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz'), pref: JSON.parse(localStorage.getItem('granma:escrituras:video') || '{}').piz, tinta: document.querySelector('.ev-esc:last-child .ev-tinta')?.getAnimations().length || 0, btn: document.querySelector('.ev [data-a="piz"]').getAttribute('aria-pressed') }));
-  ok(pz.cls && pz.svg && pz.pref === true && pz.btn === 'true', '4d. «Pizarrón» pasa la escena a tinta sobre papel y se recuerda en este teléfono');
-  ok(op.reducir ? pz.tinta === 0 : pz.tinta === 1, op.reducir ? '   con reducir movimiento la tinta no se desliza: solo se funde' : '   la tinta se dibuja de izquierda a derecha (una animación de transform)');
-  const m2 = await medir(pg);
-  ok(!m2.mal.length && !m2.desborde, `   en el pizarrón los botones siguen ≥ 44 px y sin desborde${m2.mal.length ? ': ' + m2.mal.join(', ') : ''}`);
-  await dormir(op.reducir ? 200 : 1300); await captura(pg, `1c-pizarron-${op.nombre}`);
-  await pg.click('.ev [data-a="piz"]'); await dormir(400);
-  ok(await pg.evaluate(() => !document.querySelector('.ev').classList.contains('ev-piz') && !!document.querySelector('.ev-esc:last-child svg:not(.ev-svg-piz)')), '   y se puede volver al ilustrado');
+  const pzD = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz') }));
+  ok(!pzD.cls && !pzD.svg, '4d. pasado el inicio del libro, la historia va con los dibujos animados (sin pizarrón)');
   // 5. Pausa con el botón y con la pestaña oculta
   await pg.click('.ev [data-a="pausa"]'); await dormir(250);
   const p1 = await pg.evaluate(() => document.querySelector('.ev-barras b').style.transform); await dormir(700);
@@ -173,7 +172,7 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
       await abrirEstudioDe(pg, l); await pg.waitForSelector(`.ec-video[data-video="${l}"]`, { timeout: 8000 });
       await pg.click(`.ec-video[data-video="${l}"]`); await pg.waitForSelector('.ev .ev-l1 .ev-w', { timeout: 8000 }); await dormir(1200);
       const s = await pg.evaluate(() => ({ txt: document.querySelector('.ev-l1').textContent.replace(/\s+/g, ' ').trim(), n: document.querySelectorAll('.ev-barras i').length }));
-      ok(s.txt === VIDEOS[l].escenas[0][yo] && s.n === VIDEOS[l].escenas.length, `10. el video de ${{ exo: 'Éxodo', lev: 'Levítico', num: 'Números', deu: 'Deuteronomio', jos: 'Josué', jue: 'Jueces', rut: 'Rut', sal: 'Salmos', jua: 'Juan' }[l]} abre con su primera frase y ${s.n} escenas`);
+      ok((VIDEOS[l].platica ? s.txt.length > 0 && VIDEOS[l].escenas[0][yo].startsWith(s.txt) : s.txt === VIDEOS[l].escenas[0][yo]) && s.n === VIDEOS[l].escenas.length, `10. el video de ${{ exo: 'Éxodo', lev: 'Levítico', num: 'Números', deu: 'Deuteronomio', jos: 'Josué', jue: 'Jueces', rut: 'Rut', sal: 'Salmos', jua: 'Juan' }[l]} abre con su primera frase y ${s.n} escenas`);
       await captura(pg, `4-${l}-${op.nombre}`);
       await pg.click('.ev [data-a="cerrar"]'); await dormir(250);
     }

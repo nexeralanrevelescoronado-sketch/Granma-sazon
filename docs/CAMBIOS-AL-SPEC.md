@@ -1480,3 +1480,24 @@ como regla en `CLAUDE.md`: en todo lo visual se usan **todas** las skills de dis
   se vea.
 - El validador (`scripts/validar-escrituras.mjs`) pide las pausas y las 3 preguntas en todo video de plática: abiertas (terminan en «?»),
   ≤ 130 letras, sin comillas y con su pasaje. No van en la escena que pregunta ni en la última.
+
+### Estilo combinado en los otros 9 videos, tanda 1: Éxodo, Levítico y Números (dic 2026)
+
+El dueño dijo que le gustan los dos estilos y pidió combinarlos. Cada video conserva lo narrado (la guía cuenta la historia en tramos largos, la
+cita con el texto de RV1909 / KJV y los mismos dibujos con su pizarrón) y suma lo de la plática: la voz curiosa pregunta (3 veces), el mapa del libro,
+una palabra original de su ficha, 2 o 3 pausas para pensar y 3 preguntas para platicar al final. Para no pasar de 170 s se quitaron escenas que ya
+explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésaj»).
+- **Éxodo:** dos partes (1–18 Dios libera a su pueblo, 19–40 Dios vive con su pueblo), bisagra en el 19 (Sinaí), libro 3D; palabra «Pascua»
+  (pésaj, pasar de largo).
+- **Levítico:** tres partes (1–15 cómo acercarse a Dios, 16 el Día de la Expiación, 17–27 vivir como pueblo santo), el 16 en medio como corazón;
+  palabra «expiar» (lekapér, cubrir).
+- **Números:** tres partes por sus dos censos (1–10, 11–25, 26–36), bisagra en el 26 (la nueva generación); palabra «bendiga» (baráj).
+- **Pizarrón solo al iniciar el libro:** al dueño le gustaron más los dibujos y animaciones de Génesis, y pidió el pizarrón solo para el
+  inicio. Ahora la portada, la pregunta de la voz curiosa y el mapa del libro (con su bisagra) se explican en pizarrón, y desde la primera
+  escena de la historia van los dibujos animados de siempre. Se quitó el botón «Pizarrón». Al pasar del pizarrón a los dibujos, la escena
+  se corta (no sigue el mismo plano) para que no quede un dibujo en tinta. La QA revisa los dos momentos.
+- **Mapa con 3 o 4 partes:** a 390 px los nombres de los paneles se salían («acercarse»). Ahora esos mapas usan números sin cortar, nombres un
+  poco más chicos y la etiqueta de la bisagra más angosta. Lo vigila `scripts/qa-escrituras-platicas.mjs` (`npm run qa:escrituras-platicas`):
+  recorre en navegador real cada video de plática (menos Génesis, que tiene su QA completa) a 390 y 1280 px y en inglés con «reducir movimiento»,
+  revisa que ningún texto del mapa se corte, que nada desborde y que la pantalla final traiga sus 3 preguntas.
+- Todos los pasajes se revisaron en RV1909 y KJV. Siguen: Deuteronomio, Josué y Jueces; luego Rut, Salmos y Juan.

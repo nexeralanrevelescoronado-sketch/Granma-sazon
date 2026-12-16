@@ -91,7 +91,7 @@ test('plática: el validador pide pregunta, voces conocidas, palabra de la ficha
   assert.ok(errores(v).some((e) => e.includes('cómo está armado el libro')));
   v = copia(); for (const e of g(v).escenas) delete e.mapa;
   assert.ok(errores(v).some((e) => e.includes('ninguna escena las muestra')));
-  v = copia(); v.find((x) => x.libro === 'exo').escenas[0].voz = 'pregunta';
+  v = copia(); { const x = v.find((y) => y.libro === 'exo'); delete x.platica; x.escenas[0].voz = 'pregunta'; }
   assert.ok(errores(v).some((e) => e.includes('solo va en los videos de plática')));
 });
 

@@ -46,7 +46,7 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - **Palabra original**: una escena con `palabra: {ficha, pron:{es,en}}`. La palabra sale de `fichas.json`; el reproductor muestra la escritura
   original (de derecha a izquierda si es hebreo), la transliteración, cómo se dice, el sentido, su eco en griego y el versículo.
 - **Subtítulos por trozos** (`trozos` en `escenas.js`): ≤ 40 letras, cortan en la puntuación y nunca terminan en artículo o preposición.
-- **Modo pizarrón** (`dibujar(…, {pizarron:true})`, botón «Pizarrón»): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
+- **Pizarrón solo al iniciar el libro** (dic 2026, lo pidió el dueño: ya no hay botón): la portada, la pregunta y las escenas del mapa van en pizarrón; desde la primera escena de la historia, los dibujos animados de siempre. **Modo pizarrón** (`dibujar(…, {pizarron:true})`): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
   suelo, agua y muros) queda en papel con contorno y tono por capa. La tinta se dibuja de izquierda a derecha (1,1 s, `transform`).
 
 - **Pausas para pensar** (`piensa: {es, en, base}` en 2 a 3 escenas de la guía, nunca en la última): al terminar la escena el video se
@@ -56,6 +56,6 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
   `rotateY`) y, en la escena de la bisagra, las páginas se doblan 14°.
 
 ## Siguiente
-1. El dueño revisa el piloto de Génesis. Si lo aprueba, los otros 9 videos pasan a plática con su mapa, su palabra, sus pausas para pensar y sus preguntas para platicar.
+1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico y Números ya están; siguen Deuteronomio, Josué y Jueces, y luego Rut, Salmos y Juan.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
 3. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), ya en estilo plática, y después el Nuevo Testamento.

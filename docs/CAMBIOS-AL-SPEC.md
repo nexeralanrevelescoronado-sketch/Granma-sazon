@@ -1438,3 +1438,7 @@ Antes de empezar un libro, un video corto (2 a 3 min) cuenta su contexto con esc
 ## Videos «Antes de leer»: Éxodo y Levítico (dic 2026)
 
 Dos videos más (Éxodo, 14 escenas; Levítico, 11), con 16 dibujos nuevos y un acabado más fino para todas las escenas (bruma, filo de luz, nubes, viñeta y grano de papel). Ya son 5 libros con video.
+
+## Videos «Antes de leer»: Números a Rut (dic 2026)
+
+Primera tanda del resto del Antiguo Testamento: Números (11 escenas), Deuteronomio (11), Josué (11), Jueces (9) y Rut (9), con 19 dibujos nuevos. Ya son 10 libros con video.

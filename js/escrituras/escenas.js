@@ -555,6 +555,167 @@ function trompetaJubileo() {
     ${capa(3, `${lomaLuz(616, 26, 0.012, 4, '#6e4a38', 1.25)}${ent(0.5, `${persona({ x: 232, y: 600, s: 1.9, ropa: '#6c5340', manto: '#4e3a2c', piel: PIEL[0], tocado: 'turbante', tela: '#d9c8a8', barba: '#3a2b1e', brazos: 'carga', objeto: 'shofar', voltea: true })}${ondas(232 - 1.9 * 26, 600 - 1.9 * 64, 3, -1)}`)}`)}`;
 }
 
+// ------------------------------------------------------------------ piezas de la tanda 1 (Números a Rut)
+function estandarte(x, y, h, color) {
+  return `<path d="M${x},${y} L${x},${y - h}" stroke="#5b3d26" stroke-width="2.4"/><path d="M${x},${y - h} L${x + 22},${y - h + 6} L${x},${y - h + 14} Z" fill="${color}"/>`;
+}
+function racimo(x, y, s = 1) {
+  const uvas = [[0, 0], [-6, -7], [6, -7], [-10, -15], [0, -15], [10, -15], [-6, -23], [6, -23], [0, -31]].map(([dx, dy]) => `<circle cx="${dx}" cy="${-dy}" r="5.6" fill="#5b2f6a"/><circle cx="${dx - 1.6}" cy="${-dy - 1.8}" r="1.6" fill="#a77fb4"/>`).join('');
+  return `<g transform="translate(${x},${y}) scale(${s})">${uvas}<path d="M-4,-40 Q4,-46 12,-40 Q6,-34 -4,-40 Z" fill="#5a7a3a"/></g>`;
+}
+function serpienteAsta(x, y, h) {
+  const id = uid('m');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a2a"/><stop offset=".5" stop-color="#e3b25a"/><stop offset="1" stop-color="#8a5a2a"/></linearGradient></defs>${halo(x, y - h + 30, 70, '#ffd58a', 0.45)}<rect x="${x - 3}" y="${y - h}" width="6" height="${h}" fill="#6a4a2c"/><rect x="${x - 26}" y="${y - h + 10}" width="52" height="5" fill="#6a4a2c"/><path d="M${x},${y - h - 8} q14,8 0,20 q-14,10 0,22 q14,10 0,22 q-12,9 0,20" stroke="url(#${id})" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="${x + 2}" cy="${y - h - 10}" r="6" fill="#e3b25a"/>`;
+}
+function burra(x, y, s = 1, voltea = false) {
+  const c = '#8d7b6a', o = tono(c, 0.72);
+  return `<g transform="translate(${x},${y}) scale(${voltea ? -s : s},${s})"><ellipse cx="2" cy="1" rx="24" ry="3" fill="#000" opacity=".15"/><path d="M-16,-16 L-17,0 M-9,-16 L-9,0 M10,-16 L11,0 M16,-16 L17,0" stroke="${o}" stroke-width="3.2" stroke-linecap="round"/><path d="M-20,-18 Q-20,-30 -6,-31 L14,-31 Q20,-31 22,-26 L30,-38 Q34,-42 38,-38 L40,-30 Q38,-27 34,-28 L26,-18 Q22,-14 16,-15 L-16,-15 Q-20,-15 -20,-18 Z" fill="${c}"/><path d="M33,-40 L31,-50 L36,-42 Z M37,-40 L38,-50 L40,-40 Z" fill="${o}"/><path d="M-20,-24 Q-26,-22 -26,-12" stroke="${o}" stroke-width="2" fill="none"/><path d="M-6,-31 L-6,-18 L10,-18 L10,-31" fill="#7a3d33"/></g>`;
+}
+function arca(x, y, s = 1) {
+  return `<g transform="translate(${x},${y}) scale(${s})">${halo(0, -14, 60, '#ffe09a', 0.45)}<rect x="-40" y="-2" width="80" height="3.4" fill="#8a5a2a"/><rect x="-22" y="-20" width="44" height="20" fill="#d9a531"/><rect x="-22" y="-20" width="44" height="4" fill="#f0c75e"/><path d="M-20,-20 Q-16,-32 -6,-30 L-4,-22 Z M20,-20 Q16,-32 6,-30 L4,-22 Z" fill="#f0c75e"/></g>`;
+}
+function rio(y, ancho, color = '#4f8aa3') {
+  const id = uid('r');
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${tono(color, 1.25)}"/><stop offset="1" stop-color="${color}"/></linearGradient></defs><path d="M-60,${y} Q90,${y - 10} 180,${y} Q280,${y + 10} 420,${y} L420,${y + ancho} Q270,${y + ancho + 8} 180,${y + ancho} Q80,${y + ancho - 8} -60,${y + ancho} Z" fill="url(#${id})"/>${[0, 1, 2, 3].map((k) => `<path d="M${30 + k * 90},${y + 8 + (k % 2) * 10} l30,0" stroke="#d8eef5" stroke-width="2" stroke-linecap="round" opacity=".6"/>`).join('')}`;
+}
+function cordon(x, y1, y2) {
+  return `<path d="M${x},${y1} Q${x + 6},${(y1 + y2) / 2} ${x - 2},${y2}" stroke="#c8352c" stroke-width="3.4" fill="none" stroke-linecap="round"/>`;
+}
+function senal(x, y) {
+  return `<rect x="${x - 3}" y="${y - 90}" width="6" height="90" fill="#6a4a2c"/><path d="M${x + 3},${y - 84} L${x + 58},${y - 84} L${x + 70},${y - 74} L${x + 58},${y - 64} L${x + 3},${y - 64} Z" fill="#d8bf8e"/><path d="M${x - 3},${y - 56} L${x - 58},${y - 56} L${x - 70},${y - 46} L${x - 58},${y - 36} L${x - 3},${y - 36} Z" fill="#a98b62"/>`;
+}
+function idolo(x, y, s = 1) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-14" y="-6" width="28" height="6" fill="#5a4a3a"/><path d="M-8,-6 L-10,-34 Q0,-46 10,-34 L8,-6 Z" fill="#8a8072"/><circle cx="0" cy="-42" r="6" fill="#8a8072"/><path d="M-6,-46 L-9,-54 M6,-46 L9,-54" stroke="#8a8072" stroke-width="2.4"/></g>`;
+}
+function antorcha(x, y, s = 1) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><rect x="-1.6" y="-22" width="3.2" height="22" fill="#5b3d26"/>${llama(0, -22, 16, 12)}</g>`;
+}
+function bebe(x, y, s = 1) {
+  return `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="0" rx="11" ry="6" fill="#efe6d4"/><path d="M-11,0 Q-4,-6 6,-4" stroke="#d8c9ac" stroke-width="1.4" fill="none"/><circle cx="-8" cy="-3" r="4.6" fill="#b07f58"/></g>`;
+}
+
+// ------------------------------------------------------------------ las artes de Números a Rut
+function campamentoTribus() {
+  const p = PALETAS.dia;
+  const colores = ['#a5463c', '#2f6a7a', '#d9a531', '#5a7a3a', '#7a4aa0', '#c86a2e'];
+  let anillo = '';
+  for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2, x = 180 + Math.cos(a) * 150, y = 530 + Math.sin(a) * 40; anillo += tienda(f1(x), f1(y), 46, 30, '#6b4a33') + estandarte(f1(x + 14), f1(y - 20), 26, colores[k % 6]); }
+  return `${cielo(p)}${capa(1, `${nubeGloria(180, 300, 150)}${rayo(180, 310, 180, 470, 40, 100, '#fff3cf', 0.3)}${lomaLuz(430, 22, 0.012, 1, '#c9a274', 1.12)}${bruma(440, 70, '#f6dfb5', 0.55)}`)}
+    ${capa(2, `${suelo(470, '#c69c6c')}${anillo}${ent(0.3, tabernaculoDibujo(180, 540, 0.62))}`)}
+    ${capa(3, `${suelo(606, '#a47c50')}${ent(0.7, persona({ x: 70, y: 626, s: 1.5, ropa: '#5a6a4a', piel: PIEL[0], tocado: 'turbante', tela: '#d7c7a7', barba: '#2a1c12', objeto: 'rollo', brazos: 'ofrece' }))}${ent(1, persona({ x: 300, y: 628, s: 1.45, ropa: '#7a3d33', piel: PIEL[3], tocado: 'velo', tela: '#e4d2ae', voltea: true }))}`)}`;
+}
+function espiasRacimo() {
+  const p = { cielo: ['#d9e2cf', '#f0d7a6'] };
+  return `${cielo(p)}${capa(1, `${astro(80, 260, 26, '#fff4d8')}${lomaLuz(420, 30, 0.014, 2, '#8fa06a', 1.15)}${arbol(300, 430, 26, '#5f7a42')}${arbol(250, 436, 18, '#6a8648')}${bruma(440, 70, '#f1e3bd', 0.5)}`)}
+    ${capa(2, `${lomaLuz(500, 20, 0.018, 4, '#7d9256', 1.15)}${[40, 90, 140].map((x) => `<path d="M${x},540 L${x},500" stroke="#5b4130" stroke-width="3"/><path d="M${x - 16},508 Q${x},490 ${x + 16},508" stroke="#5f7a3a" stroke-width="6" fill="none"/>`).join('')}`)}
+    ${capa(3, `${suelo(600, '#8a7a4a')}${ent(0.4, `<path d="M96,538 L270,540" stroke="#5b3d26" stroke-width="5" stroke-linecap="round"/>${racimo(184, 550, 2)}${persona({ x: 96, y: 616, s: 1.7, ropa: '#3f5e78', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', brazos: 'carga' })}${persona({ x: 270, y: 618, s: 1.7, ropa: '#a24b37', piel: PIEL[2], tocado: 'turbante', tela: '#e8d6b0', barba: '#1d120b', brazos: 'carga', voltea: true })}`)}`)}`;
+}
+function serpienteBronce() {
+  const p = { cielo: ['#6a4a5a', '#e6a56a'] };
+  return `${cielo(p)}${capa(1, `${astro(260, 380, 34, '#ffe0a8')}${lomaLuz(450, 18, 0.012, 2, '#9a6458', 1.2)}${bruma(450, 80, '#eaa77a', 0.5)}`)}
+    ${capa(2, `${suelo(500, '#8a5a48')}${[30, 300, 350].map((x, k) => tienda(x, 510 + k * 3, 56, 36, '#5a3a33', false)).join('')}${ent(0.3, serpienteAsta(180, 560, 230))}`)}
+    ${capa(3, `${suelo(590, '#6a4238')}${ent(0.8, `${persona({ x: 76, y: 616, s: 1.6, ropa: '#5a6a4a', piel: PIEL[1], tocado: 'turbante', tela: '#d7c7a7', barba: '#2a1c12', brazos: 'arriba', inclina: -6 })}${persona({ x: 130, y: 622, s: 1.3, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e6d3ac', brazos: 'ora' })}${persona({ x: 276, y: 620, s: 1.55, ropa: '#4a5a72', piel: PIEL[0], tocado: 'turbante', tela: '#e0d1b2', barba: '#d9d3c6', postura: 'rodillas', brazos: 'arriba', voltea: true })}`)}`)}`;
+}
+function burraCamino() {
+  const p = PALETAS.dia;
+  return `${cielo(p)}${capa(1, `${lomaLuz(420, 26, 0.013, 1, '#c6a072', 1.15)}${bruma(430, 70, '#f6dfb5', 0.5)}`)}
+    ${capa(2, `${suelo(480, '#b8915e')}<path d="M-60,600 Q100,520 180,500 Q260,480 420,470" stroke="#e7cfa2" stroke-width="40" fill="none" opacity=".75"/>${[20, 330].map((x) => `<path d="M${x - 40},520 L${x + 40},520 L${x + 40},500 L${x - 40},500 Z" fill="#c2a27a"/>`).join('')}${ent(0.3, `${halo(270, 470, 90, '#fff6d6', 0.65)}${rayo(270, 380, 270, 560, 30, 70, '#fffbe8', 0.5)}<g opacity=".92">${persona({ x: 270, y: 560, s: 1.5, ropa: '#fbf6ea', piel: '#e9d7bf', tocado: 'pelo', pelo: '#e9d7bf', brazos: 'arriba', voltea: true, luz: true })}</g>`)}`)}
+    ${capa(3, `${suelo(600, '#9c7646')}${ent(0.8, `${burra(120, 616, 1.8)}${persona({ x: 100, y: 590, s: 1.35, ropa: '#6a4a36', manto: '#4a3428', piel: PIEL[0], tocado: 'turbante', tela: '#d7c7a7', barba: '#d9d3c6', postura: 'sentado', brazos: 'senala' })}`)}`)}`;
+}
+function rioJordan(v) {
+  const p = v === 'alba' ? PALETAS.alba : PALETAS.dia;
+  const extra = v === 'alba'
+    ? `${ent(0.3, `<g transform="translate(180,560)"><path d="M-46,0 L46,0" stroke="#6a4a2c" stroke-width="4"/>${arca(0, -2, 1.2)}${persona({ x: -38, y: 18, s: 1.2, ropa: '#f4efe2', piel: PIEL[1], tocado: 'turbante', tela: '#fff', brazos: 'carga' })}${persona({ x: 38, y: 18, s: 1.2, ropa: '#f4efe2', piel: PIEL[0], tocado: 'turbante', tela: '#fff', brazos: 'carga', voltea: true })}</g>`)}`
+    : ent(0.5, persona({ x: 110, y: 616, s: 1.9, ropa: '#4a5a72', manto: '#36435a', piel: PIEL[0], tocado: 'turbante', tela: '#e0d1b2', barba: '#2a1c12', brazos: 'senala', objeto: 'baston' }));
+  return `${cielo(p)}${capa(1, `${astro(280, 270, 26, '#fff4d8')}${lomaLuz(410, 36, 0.012, 1, '#8fa06a', 1.15)}${palma(60, 440, 70, '#57643f')}${palma(300, 446, 60, '#57643f')}${bruma(440, 70, '#f1e3bd', 0.5)}`)}
+    ${capa(2, `${suelo(470, '#b79a6a')}${v === 'alba' ? `<path d="M-60,500 L130,500 L120,540 L-60,540 Z M230,500 L420,500 L420,540 L240,540 Z" fill="#4f8aa3"/><path d="M130,500 L230,500 L240,540 L120,540 Z" fill="#cfb488"/>` : rio(500, 40)}${juncos(-40, 60, 506, 40, 5)}${juncos(300, 400, 506, 40, 6)}`)}
+    ${capa(3, `${suelo(590, '#9c7e52')}${extra}${[230, 270, 310].map((x, k) => persona({ x, y: 620 + k * 2, s: 1.1 + k * 0.08, ropa: ['#a5503a', '#5a6a4a', '#e0b04f'][k], piel: PIEL[k + 1], tocado: ['velo', 'turbante', 'pelo'][k], tela: '#e6d3ac', voltea: true })).join('')}`)}`;
+}
+function moisesPueblo() {
+  const p = { cielo: ['#e9cfa6', '#f0b07a'] };
+  return `${cielo(p)}${capa(1, `${astro(80, 300, 28, '#fff0cf')}${lomaLuz(430, 24, 0.012, 1, '#b98a62', 1.15)}${rio(456, 14, '#6a9ab0')}${bruma(450, 70, '#f6d6ab', 0.5)}`)}
+    ${capa(2, `${lomaLuz(520, 34, 0.01, 4, '#a37a52', 1.15)}${ent(0.3, persona({ x: 250, y: 500, s: 1.6, ropa: '#6c5340', manto: '#4e3a2c', piel: PIEL[0], tocado: 'turbante', tela: '#d9c8a8', barba: '#e6e0d2', brazos: 'arriba', objeto: 'baston', voltea: true }))}`)}
+    ${capa(3, `${suelo(590, '#8c6a46')}${ent(0.8, Array.from({ length: 7 }, (_, k) => persona({ x: 20 + k * 52, y: 630 + (k % 2) * 6, s: 1.2 + (k % 3) * 0.12, ropa: ['#a5503a', '#5a6a4a', '#3f5e78', '#e0b04f', '#7a3d33', '#6b6a3a', '#4a5a72'][k], piel: PIEL[k % 6], tocado: ['velo', 'turbante', 'pelo', 'velo', 'turbante', 'pelo-largo', 'turbante'][k], tela: '#e6d3ac', pelo: '#2a1a10' })).join(''))}`)}`;
+}
+function casaFamilia() {
+  const p = PALETAS.adentro;
+  return `${cielo(p)}${capa(1, `<rect x="210" y="150" width="90" height="110" fill="#1a1f3a"/>${estrellas(10, 3, 100).replace(/cx="([\d.-]+)"/g, (m, x) => `cx="${f1(220 + (parseFloat(x) + 40) / 440 * 70)}"`).replace(/cy="([\d.-]+)"/g, (m, y) => `cy="${f1(160 + parseFloat(y))}"`)}<rect x="206" y="146" width="98" height="118" fill="none" stroke="#3a2d24" stroke-width="8"/><path d="M255,146 L255,264 M206,205 L304,205" stroke="#3a2d24" stroke-width="5"/>${ladrillos(-60, 300, 480, 200, '#4a3b2f', '#3a2d24')}`)}
+    ${capa(2, `${suelo(500, '#3a2d24')}<rect x="80" y="500" width="200" height="14" fill="#6a4a2c"/>${lampara(180, 500, 1.1)}`)}
+    ${capa(3, `${suelo(600, '#2a2019')}${ent(0.4, `${persona({ x: 100, y: 624, s: 1.7, ropa: '#3f5e78', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', postura: 'sentado', brazos: 'ofrece', objeto: 'rollo' })}${persona({ x: 196, y: 626, s: 1.05, ropa: '#e0b04f', piel: PIEL[5], tocado: 'pelo', pelo: '#2a1a10', postura: 'sentado', voltea: true, brazos: 'cara' })}${persona({ x: 290, y: 624, s: 1.6, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e6d3ac', postura: 'sentado', voltea: true, brazos: 'ora' })}`)}`)}`;
+}
+function dosCaminos() {
+  const p = PALETAS.alba;
+  return `${cielo(p)}${capa(1, `${astro(250, 300, 30, '#fff2d6')}${lomaLuz(430, 20, 0.012, 1, '#a98a6e', 1.15)}${bruma(440, 70, '#f2cfa6', 0.55)}`)}
+    ${capa(2, `${suelo(480, '#a8846a')}<path d="M180,620 Q170,540 250,470 L268,470 Q200,540 214,620 Z" fill="#e7cfa2"/><path d="M160,620 Q160,560 60,500 L46,504 Q130,560 130,620 Z" fill="#8a6a58" opacity=".8"/>${arbol(300, 470, 22, '#6a8648')}${arbol(330, 476, 16, '#5f7a42')}<path d="M40,500 l-6,-16 l12,0 Z M20,512 l-4,-12 l10,0 Z" fill="#5a4436"/>`)}
+    ${capa(3, `${suelo(620, '#8c6a52')}${ent(0.3, senal(176, 600))}${ent(0.8, persona({ x: 112, y: 624, s: 1.8, ropa: '#5a6a4a', piel: PIEL[1], tocado: 'turbante', tela: '#d7c7a7', barba: '#2a1c12', brazos: 'senala' }))}`)}`;
+}
+function monteNebo() {
+  const p = PALETAS.alba;
+  return `${cielo(p)}${capa(1, `${astro(250, 280, 30, '#fff2d6')}${rayo(250, 280, 250, 560, 30, 200, '#fff2cf', 0.25)}${lomaLuz(420, 18, 0.012, 1, '#9aac74', 1.15)}${rio(446, 10, '#7ab0c4')}${lomaLuz(470, 14, 0.016, 3, '#86a066', 1.15)}${bruma(450, 90, '#f4dcb6', 0.55)}`)}
+    ${capa(2, `<path d="M-60,720 L-60,540 Q40,500 120,520 Q170,530 200,600 L200,720 Z" fill="#7a5a48"/><path d="M-60,540 Q40,500 120,520 Q170,530 200,600" stroke="#b08868" stroke-width="3" fill="none"/>`)}
+    ${capa(3, `${ent(0.4, `${persona({ x: 96, y: 528, s: 1.6, ropa: '#6c5340', manto: '#4e3a2c', piel: PIEL[0], tocado: 'turbante', tela: '#d9c8a8', barba: '#f0ece2', brazos: 'senala', objeto: 'baston' })}${persona({ x: 40, y: 540, s: 1.4, ropa: '#4a5a72', piel: PIEL[1], tocado: 'turbante', tela: '#e0d1b2', barba: '#2a1c12', brazos: 'ora' })}`)}`)}`;
+}
+function rahabCordon() {
+  const p = PALETAS.tarde;
+  return `${cielo(p)}${capa(1, `${astro(80, 340, 30, '#ffd58a')}${lomaLuz(450, 16, 0.012, 2, '#8c5458', 1.2)}${palma(320, 460, 70, '#4a4a33')}`)}
+    ${capa(2, `${suelo(500, '#6a3f45')}${ent(0.2, `<rect x="60" y="260" width="300" height="260" fill="#c2a07a"/>${ladrillos(60, 260, 300, 260, '#c2a07a', '#a58460')}<rect x="60" y="250" width="300" height="12" fill="#9a7a58"/><rect x="170" y="330" width="70" height="60" fill="#3a281c"/>${halo(205, 360, 60, '#ffc76e', 0.45)}<rect x="176" y="336" width="58" height="48" fill="#ffcf7d" opacity=".5"/>${cordon(222, 390, 520)}`)}`)}
+    ${capa(3, `${suelo(590, '#3e2530')}${ent(0.6, persona({ x: 204, y: 384, s: 1.1, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e8d6b0', brazos: 'ofrece' }))}${ent(1, `${persona({ x: 130, y: 616, s: 1.5, ropa: '#3a3f55', piel: PIEL[0], tocado: 'turbante', tela: '#5a5a6a', barba: '#1d120b', inclina: 8 })}${persona({ x: 290, y: 618, s: 1.5, ropa: '#3a3f55', piel: PIEL[2], tocado: 'turbante', tela: '#5a5a6a', barba: '#1d120b', voltea: true })}`)}`)}`;
+}
+function jericoMuros() {
+  const p = PALETAS.dia;
+  return `${cielo(p)}${capa(1, `${astro(290, 250, 26, '#fffaf0')}${lomaLuz(430, 18, 0.012, 1, '#c6a072', 1.15)}${bruma(440, 70, '#f6dfb5', 0.5)}`)}
+    ${capa(2, `${suelo(480, '#b8915e')}${ent(0.2, `${muralla(70, 520, 220, 70, '#cdb08a', true)}<path d="M130,452 l14,-18 l10,22 l12,-14 l8,10 Z M220,450 l10,-16 l12,18 Z" fill="#b8915e"/><path d="M110,470 l24,8 M240,470 l-18,10 M150,500 l20,-6" stroke="#7a5a3c" stroke-width="2"/>`)}${polvo(20, 15, 60, 300, 400, 520, '#f2e0bc')}`)}
+    ${capa(3, `${suelo(590, '#a07a4c')}${ent(0.6, `${persona({ x: 80, y: 618, s: 1.6, ropa: '#f4efe2', piel: PIEL[1], tocado: 'turbante', tela: '#fff', barba: '#2c1d12', brazos: 'carga', objeto: 'shofar', voltea: true })}${persona({ x: 290, y: 620, s: 1.6, ropa: '#f4efe2', piel: PIEL[0], tocado: 'turbante', tela: '#fff', barba: '#d9d3c6', brazos: 'carga', objeto: 'shofar' })}${arca(186, 606, 1.3)}`)}`)}`;
+}
+function aldeaIdolo(v) {
+  const p = v === 'tarde' ? PALETAS.tarde : { cielo: ['#a9a1a6', '#d9b48e'] };
+  return `${cielo(p)}${capa(1, `${lomaLuz(430, 20, 0.012, 1, v === 'tarde' ? '#8c5458' : '#a18a74', 1.12)}${casitas(-30, 470, 8, v === 'tarde' ? '#8a6a6a' : '#c6ab88', 41)}${casitas(230, 474, 7, v === 'tarde' ? '#8a6a6a' : '#c6ab88', 42)}${bruma(460, 60, v === 'tarde' ? '#c9826a' : '#e6cdb0', 0.5)}`)}
+    ${capa(2, `${suelo(500, v === 'tarde' ? '#5b3442' : '#a98c6c')}${ent(0.3, idolo(250, 560, 1.6))}${arbol(70, 540, 28, '#5a6a44')}`)}
+    ${capa(3, `${suelo(600, v === 'tarde' ? '#38222c' : '#8c7050')}${ent(0.7, `${persona({ x: 196, y: 620, s: 1.5, ropa: '#6b6a3a', piel: PIEL[2], tocado: 'pelo', pelo: '#1d120b', postura: 'rodillas', brazos: 'arriba', voltea: false })}${persona({ x: 90, y: 626, s: 1.5, ropa: '#4a5a72', piel: PIEL[0], tocado: 'turbante', tela: '#e0d1b2', barba: '#d9d3c6', brazos: 'cara' })}`)}`)}`;
+}
+function deboraPalmera() {
+  const p = PALETAS.dia;
+  return `${cielo(p)}${capa(1, `${astro(80, 230, 26, '#fffaf0')}${lomaLuz(420, 30, 0.012, 2, '#a8a070', 1.15)}${bruma(440, 70, '#f6dfb5', 0.5)}`)}
+    ${capa(2, `${suelo(470, '#b9996a')}${ent(0.2, palma(210, 600, 260, '#4f6a3a', '#6e5034'))}`)}
+    ${capa(3, `${suelo(600, '#9c7c50')}<ellipse cx="226" cy="604" rx="40" ry="8" fill="#000" opacity=".15"/>${ent(0.5, persona({ x: 220, y: 610, s: 1.8, ropa: '#2f5a7a', manto: '#d9a531', piel: PIEL[1], tocado: 'velo', tela: '#efe3c8', postura: 'sentado', brazos: 'senala', voltea: true, objeto: 'rollo' }))}${ent(0.9, `${persona({ x: 70, y: 628, s: 1.5, ropa: '#a5503a', piel: PIEL[3], tocado: 'turbante', tela: '#e8d6b0', barba: '#2c1d12', brazos: 'ora' })}${persona({ x: 120, y: 632, s: 1.2, ropa: '#5a6a4a', piel: PIEL[5], tocado: 'velo', tela: '#e6d3ac' })}`)}`)}`;
+}
+function gedeonCantaros() {
+  const p = PALETAS.noche;
+  return `${cielo(p)}${capa(1, `${estrellas(110, 91, 380)}${astro(70, 120, 14, '#f1ecd9')}${lomaLuz(440, 22, 0.012, 2, '#283055', 1.2)}${[40, 110, 200, 290].map((x, k) => tienda(x, 470 + (k % 2) * 4, 60, 34, '#252a48', false)).join('')}`)}
+    ${capa(2, `${suelo(500, '#1d2244')}${Array.from({ length: 7 }, (_, k) => antorcha(20 + k * 54, 540 + (k % 2) * 8, 1.4)).join('')}`)}
+    ${capa(3, `${suelo(590, '#141833')}${ent(0.4, `${persona({ x: 110, y: 624, s: 1.8, ropa: '#5a4a3a', piel: PIEL[0], tocado: 'turbante', tela: '#c9b48f', barba: '#2a1c12', brazos: 'carga', objeto: 'shofar' })}${antorcha(90, 600, 1.8)}${persona({ x: 260, y: 626, s: 1.7, ropa: '#4a5a72', piel: PIEL[2], tocado: 'turbante', tela: '#d7c7a7', barba: '#1d120b', brazos: 'arriba', objeto: 'jarra', voltea: true })}`)}`)}`;
+}
+function sansonColumnas() {
+  const p = PALETAS.adentro;
+  return `${cielo(p)}${capa(1, `${halo(180, 300, 200, '#ffdca0', 0.35)}<rect x="-60" y="180" width="480" height="40" fill="#4a3b2f"/>${[20, 340].map((x) => columna(x, 600, 34, 380, '#b8a080', '#5a4a3a')).join('')}`)}
+    ${capa(2, `${columna(110, 600, 40, 390, '#cdb38a', '#6a5a46')}${columna(250, 600, 40, 390, '#cdb38a', '#6a5a46')}`)}
+    ${capa(3, `${suelo(600, '#2e251e')}${ent(0.4, persona({ x: 180, y: 604, s: 2.4, ropa: '#6a4a36', piel: PIEL[0], tocado: 'pelo-largo', pelo: '#1a100a', barba: '#1a100a', brazos: 'arriba' }))}${polvo(14, 17, 60, 300, 200, 420, '#e8d6b0')}`)}`;
+}
+function caminoMoab() {
+  const p = { cielo: ['#c9b3a0', '#e8b585'] };
+  return `${cielo(p)}${capa(1, `${astro(290, 320, 26, '#fff0cf')}${lomaLuz(430, 26, 0.012, 1, '#a6826a', 1.15)}${bruma(440, 70, '#f1cfa4', 0.5)}`)}
+    ${capa(2, `${suelo(480, '#a8846a')}<path d="M180,720 Q160,560 280,470 L300,470 Q200,560 230,720 Z" fill="#d8bd92"/>${arbol(70, 500, 18, '#7a8050')}`)}
+    ${capa(3, `${suelo(620, '#8a6a52')}<g class="marcha" style="--dx:10px">${ent(0.4, `${persona({ x: 150, y: 624, s: 1.6, ropa: '#6a5a6a', piel: PIEL[1], tocado: 'velo', tela: '#d8c9b8', brazos: 'abrazo' })}${persona({ x: 200, y: 626, s: 1.55, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e8d6b0', objeto: 'vasija', brazos: 'carga' })}`)}</g>`)}`;
+}
+function boozRut() {
+  const p = { cielo: ['#f0cf9a', '#f2b57a'] };
+  return `${cielo(p)}${capa(1, `${astro(80, 300, 28, '#fff0cf')}${lomaLuz(430, 22, 0.012, 2, '#c99a5e', 1.15)}${bruma(430, 80, '#f7d7a6', 0.55)}`)}
+    ${capa(2, `${suelo(470, '#c69a52')}${espigas(-40, 420, 520, 46, 25, '#d8a845')}${[60, 300].map((x) => gavilla(x, 540)).join('')}`)}
+    ${capa(3, `${suelo(590, '#a77c3e')}${espigas(-60, 60, 640, 90, 29, '#e0b04f')}${espigas(320, 420, 640, 96, 31, '#e0b04f')}${ent(0.4, persona({ x: 236, y: 616, s: 1.85, ropa: '#3f5e78', manto: '#6a4a2c', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', brazos: 'ofrece', objeto: 'pan', voltea: true }))}${ent(0.8, persona({ x: 128, y: 616, s: 1.7, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e8d6b0', postura: 'rodillas', brazos: 'ora' }))}`)}`;
+}
+function puertaCiudad() {
+  const p = PALETAS.dia;
+  return `${cielo(p)}${capa(1, `${lomaLuz(420, 18, 0.012, 1, '#c6a072', 1.15)}${bruma(430, 60, '#f6dfb5', 0.5)}`)}
+    ${capa(2, `${suelo(470, '#b8915e')}${ent(0.2, muralla(20, 560, 320, 150, '#cdb08a', true))}`)}
+    ${capa(3, `${suelo(590, '#a07a4c')}<rect x="20" y="574" width="110" height="14" fill="#8a6a46"/><rect x="230" y="574" width="110" height="14" fill="#8a6a46"/>${ent(0.5, [40, 80, 120].map((x, k) => persona({ x, y: 580, s: 1.15, ropa: ['#5a6a4a', '#7a3d33', '#4a5a72'][k], piel: PIEL[k], tocado: 'turbante', tela: '#e0d1b2', barba: '#d9d3c6', postura: 'sentado' })).join(''))}${ent(0.8, `${persona({ x: 200, y: 626, s: 1.8, ropa: '#3f5e78', manto: '#6a4a2c', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', brazos: 'senala' })}${persona({ x: 300, y: 628, s: 1.6, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e8d6b0', brazos: 'ora', voltea: true })}`)}`)}`;
+}
+function abuelaBebe() {
+  const p = { cielo: ['#e8d3b0', '#efb987'] };
+  return `${cielo(p)}${capa(1, `${astro(280, 300, 26, '#fff0cf')}${lomaLuz(430, 20, 0.012, 2, '#c19a72', 1.15)}${casitas(-20, 470, 8, '#d6bb94', 51)}${bruma(440, 60, '#f5d6ab', 0.5)}`)}
+    ${capa(2, `${suelo(490, '#c09068')}${halo(180, 560, 120, '#fff0cf', 0.35)}`)}
+    ${capa(3, `${suelo(600, '#a8784e')}${ent(0.4, `${persona({ x: 176, y: 620, s: 2.1, ropa: '#6a5a6a', manto: '#8a7a8a', piel: PIEL[1], tocado: 'velo', tela: '#e8e0d0', postura: 'sentado', brazos: 'abrazo' })}${bebe(206, 620 - 2.1 * 34, 1.7)}`)}${ent(0.8, `${persona({ x: 290, y: 626, s: 1.7, ropa: '#a5503a', piel: PIEL[3], tocado: 'velo', tela: '#e8d6b0', brazos: 'ora', voltea: true })}${persona({ x: 60, y: 626, s: 1.8, ropa: '#3f5e78', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12' })}`)}`)}`;
+}
+
 /** Las artes que conocen los guiones (lo comprueba scripts/validar-escrituras.mjs). */
 export const ARTES = {
   'luz-aguas': luzAguas, 'jardin-busca': jardinBusca, 'abraham-estrellas': abrahamEstrellas, 'tiendas-camellos': tiendasCamellos,
@@ -567,6 +728,11 @@ export const ARTES = {
   'puerta-cordero': puertaCordero, 'mar-abierto': marAbierto, 'nube-fuego': nubeFuego, 'monte-sinai': monteSinai, tabernaculo,
   'altar-ofrenda': altarOfrenda, 'sumo-sacerdote': sumoSacerdote, 'campo-espigas': campoEspigas, 'amor-projimo': amorProjimo,
   'chivo-desierto': chivoDesierto, 'fiesta-enramadas': fiestaEnramadas, 'trompeta-jubileo': trompetaJubileo,
+  'campamento-tribus': campamentoTribus, 'espias-racimo': espiasRacimo, 'serpiente-bronce': serpienteBronce, 'burra-camino': burraCamino,
+  'rio-jordan': rioJordan, 'moises-pueblo': moisesPueblo, 'casa-familia': casaFamilia, 'dos-caminos': dosCaminos, 'monte-nebo': monteNebo,
+  'rahab-cordon': rahabCordon, 'jerico-muros': jericoMuros, 'aldea-idolo': aldeaIdolo, 'debora-palmera': deboraPalmera,
+  'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
+  'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

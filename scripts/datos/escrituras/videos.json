@@ -283,6 +283,398 @@
       ]
     },
     {
+      "libro": "num",
+      "titulo": { "es": "Números: Dios guía a su pueblo por el desierto", "en": "Numbers: God guides his people through the wilderness" },
+      "escenas": [
+        {
+          "id": "num-01", "arte": "campamento-tribus",
+          "es": "Números empieza con un censo en el desierto. Cada familia acampa alrededor del tabernáculo, y Dios en medio.",
+          "en": "Numbers opens with a count in the wilderness. Every family camps around the tabernacle, with God in the middle.",
+          "clave": { "es": ["censo"], "en": ["count"] },
+          "base": [{ "libro": "num", "cap": 1, "desde": 1, "hasta": 3 }, { "libro": "num", "cap": 2, "desde": 1, "hasta": 2 }]
+        },
+        {
+          "id": "num-02", "arte": "pergamino",
+          "es": "Escucha la bendición que Dios mandó decir sobre su pueblo.",
+          "en": "Listen to the blessing God told the priests to speak over his people.",
+          "clave": { "es": ["bendición"], "en": ["blessing"] },
+          "cita": { "libro": "num", "cap": 6, "desde": 24, "hasta": 26 },
+          "base": [{ "libro": "num", "cap": 6, "desde": 22, "hasta": 27 }]
+        },
+        {
+          "id": "num-03", "arte": "nube-fuego",
+          "es": "La nube los guiaba. Cuando se alzaba, caminaban; cuando se quedaba, descansaban.",
+          "en": "The cloud led them. When it lifted, they walked; when it stayed, they rested.",
+          "clave": { "es": ["nube"], "en": ["cloud"] },
+          "base": [{ "libro": "num", "cap": 9, "desde": 15, "hasta": 18 }]
+        },
+        {
+          "id": "num-04", "arte": "chivo-desierto",
+          "es": "Pero el pueblo se quejaba del camino y de la comida, y olvidaba todo lo que Dios ya había hecho.",
+          "en": "But the people complained about the road and the food, and forgot all that God had already done.",
+          "clave": { "es": ["se quejaba"], "en": ["complained"] },
+          "base": [{ "libro": "num", "cap": 11, "desde": 1, "hasta": 1 }, { "libro": "num", "cap": 11, "desde": 4, "hasta": 6 }]
+        },
+        {
+          "id": "num-05", "arte": "espias-racimo",
+          "es": "Doce espías vieron una tierra buena y fértil. Diez tuvieron miedo; Josué y Caleb confiaron en Dios.",
+          "en": "Twelve spies saw a good and fruitful land. Ten were afraid; Joshua and Caleb trusted God.",
+          "clave": { "es": ["confiaron"], "en": ["trusted"] },
+          "base": [{ "libro": "num", "cap": 13, "desde": 23, "hasta": 23 }, { "libro": "num", "cap": 13, "desde": 27, "hasta": 28 }, { "libro": "num", "cap": 14, "desde": 6, "hasta": 9 }]
+        },
+        {
+          "id": "num-06", "arte": "monte-sinai",
+          "es": "Por no confiar, esa generación anduvo cuarenta años en el desierto. Aun así, Dios no los dejó.",
+          "en": "For lack of trust, that generation wandered forty years in the wilderness. Even so, God did not leave them.",
+          "clave": { "es": ["cuarenta años"], "en": ["forty years"] },
+          "base": [{ "libro": "num", "cap": 14, "desde": 33, "hasta": 34 }, { "libro": "deu", "cap": 8, "desde": 2, "hasta": 4 }]
+        },
+        {
+          "id": "num-07", "arte": "serpiente-bronce",
+          "es": "Un día Dios mandó alzar una serpiente de bronce en un asta. Quien la miraba con fe, quedaba sano.",
+          "en": "One day God had a bronze serpent lifted up on a pole. Whoever looked at it in faith was made well.",
+          "clave": { "es": ["miraba"], "en": ["looked"] },
+          "base": [{ "libro": "num", "cap": 21, "desde": 8, "hasta": 9 }]
+        },
+        {
+          "id": "num-08", "arte": "cruz-atardecer",
+          "es": "Jesús dijo que así sería levantado Él, para que todo el que crea en Él tenga vida eterna.",
+          "en": "Jesus said he would be lifted up in the same way, so that everyone who believes in him has eternal life.",
+          "clave": { "es": ["levantado"], "en": ["lifted up"] },
+          "base": [{ "libro": "jua", "cap": 3, "desde": 14, "hasta": 15 }]
+        },
+        {
+          "id": "num-09", "arte": "burra-camino",
+          "es": "Un rey pagó a Balaam para maldecir a Israel, pero Dios solo le dejó bendecir. Dios no es hombre para mentir.",
+          "en": "A king paid Balaam to curse Israel, but God let him only bless. God is not a man, that he should lie.",
+          "clave": { "es": ["bendecir"], "en": ["bless"] },
+          "base": [{ "libro": "num", "cap": 22, "desde": 5, "hasta": 6 }, { "libro": "num", "cap": 23, "desde": 19, "hasta": 20 }]
+        },
+        {
+          "id": "num-10", "arte": "rio-jordan",
+          "es": "Al final, una nueva generación llega a orillas del Jordán, lista para entrar a la tierra prometida.",
+          "en": "At the end, a new generation reaches the banks of the Jordan, ready to enter the promised land.",
+          "clave": { "es": ["nueva generación"], "en": ["new generation"] },
+          "base": [{ "libro": "num", "cap": 26, "desde": 63, "hasta": 65 }, { "libro": "num", "cap": 36, "desde": 13, "hasta": 13 }]
+        },
+        {
+          "id": "num-11", "arte": "naciones-luz", "variante": "alba",
+          "es": "Dios prometió que su gloria llenaría toda la tierra. Lee Números preguntando: ¿confío en Dios en mi desierto?",
+          "en": "God promised his glory would fill the whole earth. Read Numbers asking: do I trust God in my wilderness?",
+          "clave": { "es": ["confío"], "en": ["trust"] },
+          "base": [{ "libro": "num", "cap": 14, "desde": 21, "hasta": 21 }, { "libro": "hab", "cap": 2, "desde": 14, "hasta": 14 }, { "libro": "mat", "cap": 28, "desde": 19, "hasta": 20 }]
+        }
+      ]
+    },
+    {
+      "libro": "deu",
+      "titulo": { "es": "Deuteronomio: ama a Dios con todo tu corazón", "en": "Deuteronomy: love God with all your heart" },
+      "escenas": [
+        {
+          "id": "deu-01", "arte": "moises-pueblo",
+          "es": "Deuteronomio son los últimos discursos de Moisés, frente al Jordán, a la nueva generación.",
+          "en": "Deuteronomy is Moses' last speeches, beside the Jordan, to the new generation.",
+          "clave": { "es": ["discursos"], "en": ["speeches"] },
+          "base": [{ "libro": "deu", "cap": 1, "desde": 1, "hasta": 5 }]
+        },
+        {
+          "id": "deu-02", "arte": "nube-fuego",
+          "es": "Les recuerda que Dios los llevó por el desierto como un padre lleva a su hijo.",
+          "en": "He reminds them that God carried them through the wilderness as a father carries his son.",
+          "clave": { "es": ["padre"], "en": ["father"] },
+          "base": [{ "libro": "deu", "cap": 1, "desde": 31, "hasta": 31 }, { "libro": "deu", "cap": 8, "desde": 2, "hasta": 4 }]
+        },
+        {
+          "id": "deu-03", "arte": "pergamino",
+          "es": "Escucha el corazón del libro.",
+          "en": "Listen to the heart of the book.",
+          "clave": { "es": ["corazón"], "en": ["heart"] },
+          "cita": { "libro": "deu", "cap": 6, "desde": 4, "hasta": 5 },
+          "base": [{ "libro": "deu", "cap": 6, "desde": 4, "hasta": 9 }]
+        },
+        {
+          "id": "deu-04", "arte": "casa-familia",
+          "es": "Estas palabras se enseñan en casa, sentados, caminando, al acostarse y al levantarse.",
+          "en": "These words are taught at home: sitting, walking, lying down and getting up.",
+          "clave": { "es": ["en casa"], "en": ["at home"] },
+          "base": [{ "libro": "deu", "cap": 6, "desde": 6, "hasta": 7 }]
+        },
+        {
+          "id": "deu-05", "arte": "campamento-tribus",
+          "es": "Dios los eligió no por ser grandes ni muchos, sino porque los amó y cumple sus promesas.",
+          "en": "God chose them not for being great or many, but because he loved them and keeps his promises.",
+          "clave": { "es": ["los amó"], "en": ["loved them"] },
+          "base": [{ "libro": "deu", "cap": 7, "desde": 7, "hasta": 8 }]
+        },
+        {
+          "id": "deu-06", "arte": "jarras-pan",
+          "es": "Les dio maná para enseñarles que no solo de pan vive el hombre, sino de toda palabra de Dios.",
+          "en": "He gave them manna to teach them that man does not live by bread alone, but by every word of God.",
+          "clave": { "es": ["pan"], "en": ["bread"] },
+          "base": [{ "libro": "deu", "cap": 8, "desde": 3, "hasta": 3 }, { "libro": "mat", "cap": 4, "desde": 4, "hasta": 4 }]
+        },
+        {
+          "id": "deu-07", "arte": "amor-projimo",
+          "es": "Dios ama al extranjero, al huérfano y a la viuda, y pide a su pueblo amarlos también.",
+          "en": "God loves the foreigner, the orphan and the widow, and asks his people to love them too.",
+          "clave": { "es": ["extranjero"], "en": ["foreigner"] },
+          "base": [{ "libro": "deu", "cap": 10, "desde": 18, "hasta": 19 }]
+        },
+        {
+          "id": "deu-08", "arte": "dos-caminos",
+          "es": "Moisés pone delante dos caminos y les ruega: escoge la vida, ama a Dios y escucha su voz.",
+          "en": "Moses sets two paths before them and pleads: choose life, love God and listen to his voice.",
+          "clave": { "es": ["escoge la vida"], "en": ["choose life"] },
+          "base": [{ "libro": "deu", "cap": 30, "desde": 15, "hasta": 16 }, { "libro": "deu", "cap": 30, "desde": 19, "hasta": 20 }]
+        },
+        {
+          "id": "deu-09", "arte": "monte-nebo",
+          "es": "Desde el monte Nebo, Moisés ve la tierra prometida y deja a Josué para guiar al pueblo.",
+          "en": "From Mount Nebo, Moses sees the promised land and leaves Joshua to lead the people.",
+          "clave": { "es": ["Nebo"], "en": ["Nebo"] },
+          "base": [{ "libro": "deu", "cap": 34, "desde": 1, "hasta": 4 }, { "libro": "deu", "cap": 34, "desde": 9, "hasta": 9 }]
+        },
+        {
+          "id": "deu-10", "arte": "camino-jerusalen",
+          "es": "Moisés anunció a un profeta como él. Los apóstoles vieron en Jesús a ese profeta.",
+          "en": "Moses announced a prophet like himself. The apostles saw that prophet in Jesus.",
+          "clave": { "es": ["profeta"], "en": ["prophet"] },
+          "base": [{ "libro": "deu", "cap": 18, "desde": 15, "hasta": 15 }, { "libro": "hch", "cap": 3, "desde": 22, "hasta": 22 }]
+        },
+        {
+          "id": "deu-11", "arte": "naciones-luz", "variante": "alba",
+          "es": "Jesús llamó a este el gran mandamiento. Lee Deuteronomio preguntando: ¿a quién amo con todo mi corazón?",
+          "en": "Jesus called this the great commandment. Read Deuteronomy asking: whom do I love with all my heart?",
+          "clave": { "es": ["gran mandamiento"], "en": ["great commandment"] },
+          "base": [{ "libro": "mat", "cap": 22, "desde": 37, "hasta": 38 }, { "libro": "deu", "cap": 6, "desde": 5, "hasta": 5 }]
+        }
+      ]
+    },
+    {
+      "libro": "jos",
+      "titulo": { "es": "Josué: Dios cumple cada promesa", "en": "Joshua: God keeps every promise" },
+      "escenas": [
+        {
+          "id": "jos-01", "arte": "rio-jordan",
+          "es": "Moisés ya no está. Ahora Josué guía al pueblo para entrar a la tierra que Dios prometió a Abraham.",
+          "en": "Moses is gone. Now Joshua leads the people into the land God promised to Abraham.",
+          "clave": { "es": ["Josué"], "en": ["Joshua"] },
+          "base": [{ "libro": "jos", "cap": 1, "desde": 1, "hasta": 3 }, { "libro": "gen", "cap": 12, "desde": 7, "hasta": 7 }]
+        },
+        {
+          "id": "jos-02", "arte": "pergamino",
+          "es": "Escucha lo que Dios le dijo a Josué antes de empezar.",
+          "en": "Listen to what God told Joshua before he began.",
+          "clave": { "es": ["antes de empezar"], "en": ["before he began"] },
+          "cita": { "libro": "jos", "cap": 1, "desde": 9, "hasta": 9 },
+          "base": [{ "libro": "jos", "cap": 1, "desde": 6, "hasta": 9 }]
+        },
+        {
+          "id": "jos-03", "arte": "rahab-cordon",
+          "es": "En Jericó, Rahab, una extranjera, creyó en el Dios de Israel y escondió a los espías.",
+          "en": "In Jericho, Rahab, a foreigner, believed in the God of Israel and hid the spies.",
+          "clave": { "es": ["creyó"], "en": ["believed"] },
+          "base": [{ "libro": "jos", "cap": 2, "desde": 8, "hasta": 11 }, { "libro": "heb", "cap": 11, "desde": 31, "hasta": 31 }]
+        },
+        {
+          "id": "jos-04", "arte": "rio-jordan", "variante": "alba",
+          "es": "Cuando los sacerdotes entraron al río con el arca, el Jordán se detuvo y el pueblo pasó en seco.",
+          "en": "When the priests stepped into the river with the ark, the Jordan stopped and the people crossed on dry ground.",
+          "clave": { "es": ["el arca"], "en": ["the ark"] },
+          "base": [{ "libro": "jos", "cap": 3, "desde": 15, "hasta": 17 }]
+        },
+        {
+          "id": "jos-05", "arte": "jerico-muros",
+          "es": "En Jericó obedecieron siete días: caminaron, tocaron trompetas y gritaron. Los muros cayeron por Dios.",
+          "en": "At Jericho they obeyed for seven days: they walked, blew trumpets and shouted. The walls fell because of God.",
+          "clave": { "es": ["obedecieron"], "en": ["obeyed"] },
+          "base": [{ "libro": "jos", "cap": 6, "desde": 15, "hasta": 16 }, { "libro": "jos", "cap": 6, "desde": 20, "hasta": 20 }, { "libro": "heb", "cap": 11, "desde": 30, "hasta": 30 }]
+        },
+        {
+          "id": "jos-06", "arte": "aldea-idolo",
+          "es": "Hubo tiempos duros. La Biblia dice que Dios esperó siglos el cambio de esos pueblos, y que Israel no era mejor.",
+          "en": "There were hard times. The Bible says God waited centuries for those nations to change, and that Israel was not better.",
+          "clave": { "es": ["esperó"], "en": ["waited"] },
+          "base": [{ "libro": "gen", "cap": 15, "desde": 16, "hasta": 16 }, { "libro": "deu", "cap": 9, "desde": 4, "hasta": 5 }]
+        },
+        {
+          "id": "jos-07", "arte": "rahab-cordon",
+          "es": "Y aun ahí hubo misericordia: Rahab y su familia vivieron entre el pueblo de Dios.",
+          "en": "Even there, there was mercy: Rahab and her family came to live among God's people.",
+          "clave": { "es": ["misericordia"], "en": ["mercy"] },
+          "base": [{ "libro": "jos", "cap": 6, "desde": 25, "hasta": 25 }]
+        },
+        {
+          "id": "jos-08", "arte": "campamento-tribus",
+          "es": "Al final, la tierra se repartió entre las familias. No faltó ni una palabra de todas las promesas de Dios.",
+          "en": "In the end, the land was shared among the families. Not one word of all God's promises failed.",
+          "clave": { "es": ["ni una palabra"], "en": ["not one word"] },
+          "base": [{ "libro": "jos", "cap": 21, "desde": 43, "hasta": 45 }]
+        },
+        {
+          "id": "jos-09", "arte": "casa-familia",
+          "es": "Ya anciano, Josué le pidió al pueblo escoger a quién servir. Él dijo: yo y mi casa serviremos al Señor.",
+          "en": "When he was old, Joshua asked the people to choose whom to serve. He said: as for me and my house, we will serve the Lord.",
+          "clave": { "es": ["mi casa"], "en": ["my house"] },
+          "base": [{ "libro": "jos", "cap": 24, "desde": 14, "hasta": 15 }]
+        },
+        {
+          "id": "jos-10", "arte": "cruz-atardecer",
+          "es": "Josué y Jesús son el mismo nombre: Dios salva. Jesús nos da un descanso que Josué no pudo dar.",
+          "en": "Joshua and Jesus are the same name: God saves. Jesus gives us a rest that Joshua could not give.",
+          "clave": { "es": ["descanso"], "en": ["rest"] },
+          "base": [{ "libro": "mat", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "heb", "cap": 4, "desde": 8, "hasta": 9 }]
+        },
+        {
+          "id": "jos-11", "arte": "naciones-luz", "variante": "alba",
+          "es": "Rahab aparece en la familia de Jesús. Lee Josué preguntando: ¿qué promesa de Dios estoy viendo cumplirse?",
+          "en": "Rahab appears in Jesus' family line. Read Joshua asking: which of God's promises am I seeing come true?",
+          "clave": { "es": ["promesa"], "en": ["promises"] },
+          "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 5 }, { "libro": "jos", "cap": 23, "desde": 14, "hasta": 14 }]
+        }
+      ]
+    },
+    {
+      "libro": "jue",
+      "titulo": { "es": "Jueces: cuando cada quien hace lo que quiere", "en": "Judges: when everyone does what they want" },
+      "escenas": [
+        {
+          "id": "jue-01", "arte": "aldea-idolo",
+          "es": "Después de Josué se levantó una generación que no conocía al Señor ni lo que había hecho por ellos.",
+          "en": "After Joshua, a generation grew up that did not know the Lord or what he had done for them.",
+          "clave": { "es": ["no conocía"], "en": ["did not know"] },
+          "base": [{ "libro": "jue", "cap": 2, "desde": 10, "hasta": 10 }]
+        },
+        {
+          "id": "jue-02", "arte": "aldea-idolo", "variante": "tarde",
+          "es": "El libro repite un ciclo: se alejan de Dios, sufren, claman, y Dios levanta a alguien que los rescate.",
+          "en": "The book repeats a cycle: they turn from God, they suffer, they cry out, and God raises up someone to rescue them.",
+          "clave": { "es": ["ciclo"], "en": ["cycle"] },
+          "base": [{ "libro": "jue", "cap": 2, "desde": 11, "hasta": 12 }, { "libro": "jue", "cap": 2, "desde": 16, "hasta": 16 }, { "libro": "jue", "cap": 2, "desde": 18, "hasta": 19 }]
+        },
+        {
+          "id": "jue-03", "arte": "debora-palmera",
+          "es": "Débora, profeta y jueza, se sentaba bajo una palmera para ayudar al pueblo, y animó a Barac a confiar en Dios.",
+          "en": "Deborah, a prophet and judge, sat under a palm tree to help the people, and urged Barak to trust God.",
+          "clave": { "es": ["Débora"], "en": ["Deborah"] },
+          "base": [{ "libro": "jue", "cap": 4, "desde": 4, "hasta": 9 }]
+        },
+        {
+          "id": "jue-04", "arte": "gedeon-cantaros",
+          "es": "Gedeón se sentía el más pequeño. Dios le dejó solo trescientos hombres con cántaros y antorchas, para que la gloria fuera suya.",
+          "en": "Gideon felt like the least. God left him only three hundred men with jars and torches, so the glory would be his.",
+          "clave": { "es": ["trescientos"], "en": ["three hundred"] },
+          "base": [{ "libro": "jue", "cap": 6, "desde": 15, "hasta": 16 }, { "libro": "jue", "cap": 7, "desde": 2, "hasta": 2 }, { "libro": "jue", "cap": 7, "desde": 7, "hasta": 7 }, { "libro": "jue", "cap": 7, "desde": 16, "hasta": 16 }]
+        },
+        {
+          "id": "jue-05", "arte": "sanson-columnas",
+          "es": "Sansón era fuerte, pero se dejó llevar por lo que quería. Al final, débil, clamó a Dios: acuérdate de mí.",
+          "en": "Samson was strong, but he followed his own wants. In the end, weak, he cried out to God: remember me.",
+          "clave": { "es": ["acuérdate de mí"], "en": ["remember me"] },
+          "base": [{ "libro": "jue", "cap": 16, "desde": 17, "hasta": 17 }, { "libro": "jue", "cap": 16, "desde": 28, "hasta": 28 }]
+        },
+        {
+          "id": "jue-06", "arte": "pergamino",
+          "es": "Escucha la frase que explica todo el libro.",
+          "en": "Listen to the line that explains the whole book.",
+          "clave": { "es": ["todo el libro"], "en": ["the whole book"] },
+          "cita": { "libro": "jue", "cap": 21, "desde": 25, "hasta": 25 },
+          "base": [{ "libro": "jue", "cap": 17, "desde": 6, "hasta": 6 }, { "libro": "jue", "cap": 21, "desde": 25, "hasta": 25 }]
+        },
+        {
+          "id": "jue-07", "arte": "puerta-ciudad",
+          "es": "Aun así, Dios nunca dejó de escuchar ni de rescatar. Su paciencia es más grande que nuestras caídas.",
+          "en": "Even so, God never stopped listening and rescuing. His patience is greater than our failures.",
+          "clave": { "es": ["paciencia"], "en": ["patience"] },
+          "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }, { "libro": "jue", "cap": 10, "desde": 16, "hasta": 16 }]
+        },
+        {
+          "id": "jue-08", "arte": "cruz-atardecer",
+          "es": "El pueblo necesitaba un rey bueno. Jesús es ese Rey, y su reino no tendrá fin.",
+          "en": "The people needed a good king. Jesus is that King, and his kingdom will have no end.",
+          "clave": { "es": ["Rey"], "en": ["King"] },
+          "base": [{ "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }]
+        },
+        {
+          "id": "jue-09", "arte": "naciones-luz", "variante": "alba",
+          "es": "Jesús libra a todo el que clama a Él. Lee Jueces preguntando: ¿quién manda en mi vida?",
+          "en": "Jesus rescues all who call on him. Read Judges asking: who rules my life?",
+          "clave": { "es": ["quién manda"], "en": ["who rules"] },
+          "base": [{ "libro": "rom", "cap": 10, "desde": 13, "hasta": 13 }, { "libro": "jue", "cap": 21, "desde": 25, "hasta": 25 }]
+        }
+      ]
+    },
+    {
+      "libro": "rut",
+      "titulo": { "es": "Rut: el amor fiel que redime", "en": "Ruth: the faithful love that redeems" },
+      "escenas": [
+        {
+          "id": "rut-01", "arte": "camino-moab",
+          "es": "En tiempos de los jueces hubo hambre. Noemí y su familia se fueron de Belén a Moab.",
+          "en": "In the days of the judges there was a famine. Naomi and her family left Bethlehem for Moab.",
+          "clave": { "es": ["hambre"], "en": ["famine"] },
+          "base": [{ "libro": "rut", "cap": 1, "desde": 1, "hasta": 2 }]
+        },
+        {
+          "id": "rut-02", "arte": "camino-moab",
+          "es": "Allá Noemí perdió a su esposo y a sus dos hijos. Se quedó sola con sus nueras.",
+          "en": "There Naomi lost her husband and her two sons. She was left alone with her daughters-in-law.",
+          "clave": { "es": ["sola"], "en": ["alone"] },
+          "base": [{ "libro": "rut", "cap": 1, "desde": 3, "hasta": 5 }]
+        },
+        {
+          "id": "rut-03", "arte": "pergamino",
+          "es": "Rut, una moabita, no la dejó. Escucha lo que le prometió.",
+          "en": "Ruth, a Moabite, did not leave her. Listen to what she promised.",
+          "clave": { "es": ["prometió"], "en": ["promised"] },
+          "cita": { "libro": "rut", "cap": 1, "desde": 16, "hasta": 16 },
+          "base": [{ "libro": "rut", "cap": 1, "desde": 14, "hasta": 16 }]
+        },
+        {
+          "id": "rut-04", "arte": "campo-espigas",
+          "es": "En Belén, Rut juntaba espigas que quedaban en el campo, como la ley de Dios mandaba dejar para el pobre.",
+          "en": "In Bethlehem, Ruth gathered the grain left in the field, as God's law said to leave for the poor.",
+          "clave": { "es": ["espigas"], "en": ["grain"] },
+          "base": [{ "libro": "rut", "cap": 2, "desde": 2, "hasta": 3 }, { "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }]
+        },
+        {
+          "id": "rut-05", "arte": "booz-rut",
+          "es": "El dueño del campo, Booz, la trató con bondad y la protegió, porque supo de su amor por Noemí.",
+          "en": "The owner of the field, Boaz, treated her with kindness and protected her, because he heard of her love for Naomi.",
+          "clave": { "es": ["bondad"], "en": ["kindness"] },
+          "base": [{ "libro": "rut", "cap": 2, "desde": 8, "hasta": 12 }]
+        },
+        {
+          "id": "rut-06", "arte": "puerta-ciudad",
+          "es": "Booz era pariente y podía redimir: recuperar la tierra de la familia. En la puerta de la ciudad lo hizo y se casó con Rut.",
+          "en": "Boaz was a relative who could redeem: buy back the family land. At the city gate he did it and married Ruth.",
+          "clave": { "es": ["redimir"], "en": ["redeem"] },
+          "base": [{ "libro": "rut", "cap": 4, "desde": 9, "hasta": 10 }, { "libro": "rut", "cap": 4, "desde": 13, "hasta": 13 }]
+        },
+        {
+          "id": "rut-07", "arte": "abuela-bebe",
+          "es": "Nació Obed, y Noemí lo cargó en sus brazos. Obed fue abuelo del rey David.",
+          "en": "Obed was born, and Naomi held him in her arms. Obed was the grandfather of King David.",
+          "clave": { "es": ["abuelo"], "en": ["grandfather"] },
+          "base": [{ "libro": "rut", "cap": 4, "desde": 16, "hasta": 17 }]
+        },
+        {
+          "id": "rut-08", "arte": "cruz-atardecer",
+          "es": "Rut, una extranjera, está en la familia de Jesús. Él es nuestro Redentor, que pagó para darnos un lugar en su familia.",
+          "en": "Ruth, a foreigner, is in Jesus' family line. He is our Redeemer, who paid to give us a place in his family.",
+          "clave": { "es": ["Redentor"], "en": ["Redeemer"] },
+          "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 6 }, { "libro": "gal", "cap": 4, "desde": 4, "hasta": 5 }]
+        },
+        {
+          "id": "rut-09", "arte": "naciones-luz", "variante": "alba",
+          "es": "Dios ve a los que nadie ve. Lee Rut preguntando: ¿dónde está Dios obrando en lo pequeño de mi vida?",
+          "en": "God sees those no one else sees. Read Ruth asking: where is God at work in the small things of my life?",
+          "clave": { "es": ["en lo pequeño"], "en": ["small things"] },
+          "base": [{ "libro": "rut", "cap": 2, "desde": 12, "hasta": 12 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
+        }
+      ]
+    },
+    {
       "libro": "sal",
       "titulo": { "es": "Salmos: el libro para hablar con Dios", "en": "Psalms: the book for talking with God" },
       "escenas": [

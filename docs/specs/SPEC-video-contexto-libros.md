@@ -56,6 +56,6 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
   `rotateY`) y, en la escena de la bisagra, las páginas se doblan 14°.
 
 ## Siguiente
-1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué y Jueces ya están; siguen Rut, Salmos y Juan.
+1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
 3. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), ya en estilo plática, y después el Nuevo Testamento.

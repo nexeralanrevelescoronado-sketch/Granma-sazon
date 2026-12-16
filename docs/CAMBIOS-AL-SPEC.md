@@ -1504,3 +1504,7 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   recorre en navegador real cada video de plática (menos Génesis, que tiene su QA completa) a 390 y 1280 px y en inglés con «reducir movimiento»,
   revisa que ningún texto del mapa se corte, que nada desborde y que la pantalla final traiga sus 3 preguntas.
 - Todos los pasajes se revisaron en RV1909 y KJV. Siguen: Deuteronomio, Josué y Jueces; luego Rut, Salmos y Juan.
+- **Tanda 2: Deuteronomio, Josué y Jueces.** Deuteronomio en tres partes (1–4 mirar atrás, 5–26 cómo vivir en la tierra, 27–34 escoger la
+  vida; palabra «Oye», shemá). Josué en dos partes como libro 3D (1–12 entrar a la tierra, 13–24 repartirla y servir a Dios; bisagra en el 13;
+  palabra «Esfuérzate», jazák). Jueces en tres partes (1–2 el pueblo olvida, 3–16 los jueces, 17–21 cada quien a su manera; palabra «salvador»,
+  moshía). Los pasajes de apoyo se eligieron suaves para niños (por ejemplo, Hebreos 11:30 para Jericó). Sigue la tanda 3: Rut, Salmos y Juan.

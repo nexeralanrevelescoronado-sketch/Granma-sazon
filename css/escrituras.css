@@ -316,3 +316,39 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-mapa-b{width:40px}
 .ev-mapa-b svg{width:24px;height:42px}
 .ev-mapa-b span{font-size:11px}
+/* mapa como libro abierto (dos partes): el lomo es la bisagra; las páginas giran por el lomo (solo transform) */
+.ev-mapa-libro .ev-mapa-ps{perspective:900px;perspective-origin:50% 40%}
+.ev-mapa-libro .ev-mapa-p{backface-visibility:hidden;border-color:#241b13;box-shadow:0 6px 0 -2px #e3d3b1,0 7px 0 -1px #241b13}
+.ev-mapa-libro .ev-mapa-p:first-child{transform-origin:100% 50%;border-radius:4px 0 0 4px;border-right-width:1px;background:linear-gradient(to left,#e4d4b2,#fbf5e6 22%)}
+.ev-mapa-libro .ev-mapa-p:last-child{transform-origin:0 50%;border-radius:0 4px 4px 0;border-left-width:1px;background:linear-gradient(to right,#e4d4b2,#fbf5e6 22%)}
+.ev-mapa-libro .ev-mapa-b{position:relative;z-index:1;align-self:stretch;width:44px;border-radius:3px;background:#241b13;color:#f3e9d3;box-shadow:inset 0 0 0 2px #241b13,inset 6px 0 8px -4px rgba(255,255,255,.18)}
+.ev-mapa-libro .ev-mapa-b span{color:#f3e9d3}
+.ev-mapa-libro.ev-mapa-bis .ev-mapa-b{background:#b2401f;box-shadow:inset 0 0 0 2px #241b13}
+/* pausa para pensar: el video espera a la persona */
+.ev-piensa{position:absolute;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 64px) 6% calc(env(safe-area-inset-bottom,0px) + 96px);background:radial-gradient(90% 70% at 50% 50%,rgba(14,10,8,.62),rgba(8,6,4,.9))}
+.ev-piensa[hidden]{display:none}
+.ev-piensa-t{width:100%;max-width:460px;padding:18px 18px 16px;border-radius:14px;text-align:center;color:#3a2a1b;background:radial-gradient(120% 90% at 50% 30%,#fbf3de 55%,#ead8b0);box-shadow:0 20px 44px rgba(0,0,0,.5),inset 0 0 0 1px rgba(120,84,40,.28)}
+.ev-piensa-t p{margin:0}
+.ev-piensa-a{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 6px;border-radius:999px;background:#241b13;color:#f2c46b;font:800 14px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase}
+.ev-piensa-i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f2c46b;color:#241b13}
+.ev-piensa-q{margin-top:14px!important;font:700 clamp(21px,6.6cqi,28px)/1.25 var(--serif);color:#241b13;text-wrap:balance}
+.ev-piensa-q2{display:none;margin-top:8px!important;font:italic 500 clamp(14px,4.2cqi,17px)/1.35 var(--serif);color:#5a4632;text-wrap:balance}
+.ev-dos .ev-piensa-q2{display:block}
+.ev-piensa-n{margin-top:12px!important;font:500 13px/1.4 var(--sans);color:#5a4632;text-wrap:pretty}
+.ev-piensa-r{margin-top:6px!important;font:700 12px/1.3 var(--sans);color:#8f3a27;letter-spacing:.02em}
+.ev-piensa-t .ev-principal{margin-top:14px;min-height:48px;padding:0 22px;border-radius:999px;font:800 16px var(--sans);box-shadow:inset 0 0 0 2px #241b13}
+.ev-pensando .ev-sub,.ev-pensando .ev-ref{opacity:0}
+.ev-piz .ev-piensa{background:rgba(239,228,204,.82)}
+.ev-piz .ev-piensa-t{background:#fbf5e6;box-shadow:0 0 0 2px #241b13,6px 6px 0 rgba(36,27,19,.18);border-radius:4px}
+/* preguntas para platicar al final */
+.ev-plat{margin:22px auto 0;max-width:520px;text-align:left}
+.ev-plat h3{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:0}
+.ev-plat .ev-nota{text-align:center}
+.ev-plat ol{list-style:none;margin:12px 0 0;padding:0;counter-reset:plat;display:grid;gap:10px}
+.ev-plat li{counter-increment:plat;position:relative;padding:12px 14px 10px 50px;border-radius:12px;background:rgba(242,196,107,.09);box-shadow:inset 0 0 0 1px rgba(242,196,107,.3)}
+.ev-plat li::before{content:counter(plat);position:absolute;left:12px;top:12px;width:26px;height:26px;display:grid;place-items:center;border-radius:50%;background:#f2c46b;color:#241b13;font:800 14px/1 var(--sans)}
+.ev-fin .ev-plat li p{margin:0;color:#fff8ea;font:600 16px/1.35 var(--serif)}
+.ev-fin .ev-plat li .ev-plat-2{display:none;margin-top:4px;color:#e9d9bb;font:italic 500 14px/1.35 var(--serif)}
+.ev-dos .ev-plat li .ev-plat-2{display:block}
+.ev-plat-r{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.ev-plat-r .ev-ref-b{min-height:44px;font-size:12px}

@@ -81,10 +81,26 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   const mp = await pg.evaluate(() => { const m = document.querySelector('.ev-mapa'); return m && !m.hidden ? { p: [...m.querySelectorAll('.ev-mapa-c')].map((x) => x.textContent), b: m.querySelector('.ev-mapa-b')?.textContent || '', bis: m.classList.contains('ev-mapa-bis'), r: m.getBoundingClientRect(), sub: document.querySelector('.ev-sub').getBoundingClientRect().top } : null; });
   ok(!!mp && mp.p.join(' ') === V.partes.map((x) => `${x.caps[0]}–${x.caps[1]}`).join(' ') && mp.b.includes(String(V.bisagra)), `4b. el mapa del libro muestra sus partes (${mp && mp.p.join(', ')}) y la bisagra del capítulo ${V.bisagra}`);
   ok(!!mp && mp.r.bottom <= mp.sub && mp.r.left >= 0 && mp.r.right <= ancho, '   el mapa cabe y no tapa los subtítulos');
+  const lb = await pg.evaluate(() => { const m = document.querySelector('.ev-mapa'); const ps = [...m.querySelectorAll('.ev-mapa-p')]; return { libro: m.classList.contains('ev-mapa-libro'), gira: ps.flatMap((x) => x.getAnimations()).filter((a) => a.effect.getKeyframes().some((k) => /rotateY\(-178deg\)/.test(k.transform || ''))).length, origen: ps.map((x) => getComputedStyle(x).transformOrigin.split(' ')[0]) }; });
+  ok(lb.libro && (op.reducir ? lb.gira === 0 : lb.gira === 1) && lb.origen[1] === '0px', `   con dos partes es un libro que se abre por el lomo (${op.reducir ? 'sin girar con «reducir movimiento»' : 'la página gira por la bisagra'})`);
   await captura(pg, `1b-mapa-${op.nombre}`);
   await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 700);
   ok(await pg.evaluate(() => document.querySelector('.ev-mapa').classList.contains('ev-mapa-bis') && !document.querySelector('.ev-mapa').hidden), '   en la escena siguiente se resalta la bisagra, sin volver a armar el mapa');
+  // 4e. Pausa para pensar: el video se detiene con una pregunta abierta y sigue cuando la persona quiere
+  const kPi = V.escenas.findIndex((e) => e.piensa);
+  while (await escena(pg) < kPi) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
+  await pg.waitForSelector('.ev-piensa:not([hidden])', { timeout: 25000 }).catch(() => {});
+  await dormir(op.reducir ? 100 : 500);
+  const pi = await pg.evaluate(() => { const c = document.querySelector('.ev-piensa'); if (!c || c.hidden) return null; const b = c.querySelector('[data-a="seguir"]').getBoundingClientRect(); return { q: c.querySelector('.ev-piensa-q').textContent, q2: c.querySelector('.ev-piensa-q2').textContent, op: getComputedStyle(c.firstElementChild).opacity, foco: document.activeElement?.dataset?.a, b: [b.width, b.height], lbl: document.querySelector('.ev [data-a="pausa"]').getAttribute('aria-label') }; });
+  ok(!!pi && pi.q === V.escenas[kPi].piensa[yo] && pi.q2 === V.escenas[kPi].piensa[yo === 'es' ? 'en' : 'es'] && pi.op === '1', `4e. al terminar la escena, el video se detiene a pensar: ${pi && pi.q}`);
+  ok(!!pi && pi.foco === 'seguir' && pi.b[0] >= 44 && pi.b[1] >= 44 && /Reproducir|Play/.test(pi.lbl), '   queda en pausa, con el foco en «Seguir» (≥ 44 px)');
+  await captura(pg, `1c-piensa-${op.nombre}`);
+  const t0 = await escena(pg); await dormir(1200);
+  ok(await escena(pg) === t0 && await pg.evaluate(() => !document.querySelector('.ev-piensa').hidden), '   y espera a la persona: no sigue solo');
+  await pg.click('.ev [data-a="seguir"]'); await dormir(300);
+  ok(await escena(pg) === kPi + 1 && await pg.evaluate(() => document.querySelector('.ev-piensa').hidden && document.querySelector('.ev [data-a="pausa"]').getAttribute('aria-label') !== null), '   «Seguir» continúa con la escena siguiente');
   const kPal = V.escenas.findIndex((e) => e.palabra);
+  if (await escena(pg) > kPal) { while (await escena(pg) > kPal) { await pg.click('.ev [data-a="anterior"]'); await dormir(120); await pg.click('.ev [data-a="anterior"]'); await dormir(120); } }
   while (await escena(pg) < kPal) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
   await dormir(op.reducir ? 300 : 900);
   const pal = await pg.evaluate(() => { const x = document.querySelector('.ev-palabra'); return x && !x.hidden ? { o: x.querySelector('.ev-pal-o').textContent, dir: x.querySelector('.ev-pal-o').getAttribute('dir'), p: x.querySelector('.ev-pal-p').textContent } : null; });
@@ -129,10 +145,13 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   // 7. Al final: «Ahora sí, a leer» y todos sus pasajes
   for (let k = kCita; k < V.escenas.length; k++) { await pg.click('.ev [data-a="siguiente"]'); await dormir(100); }
   await pg.waitForSelector('.ev-fin:not([hidden])', { timeout: 5000 }).catch(() => {});
-  const f = await pg.evaluate(() => { const x = document.querySelector('.ev-fin'); return x && !x.hidden ? { refs: x.querySelectorAll('.ev-ref-b').length, ia: /IA|AI/.test(x.querySelector('.ev-ia')?.textContent || ''), leer: !!x.querySelector('[data-a="leer"]') } : null; });
+  await dormir(400);
+  const f = await pg.evaluate(() => { const x = document.querySelector('.ev-fin'); return x && !x.hidden ? { op: getComputedStyle(x).opacity, plat: [...x.querySelectorAll('.ev-plat li > p:first-child')].map((p) => p.textContent), refs: x.querySelectorAll('.ev-refs .ev-ref-b').length, ia: /IA|AI/.test(x.querySelector('.ev-ia')?.textContent || ''), leer: !!x.querySelector('[data-a="leer"]') } : null; });
   const refsGuion = new Set(V.escenas.flatMap((e) => e.base.map((r) => `${r.libro}${r.cap}:${r.desde}-${r.hasta}`))).size;
   ok(!!f && f.refs === refsGuion, `7. la pantalla final trae los ${refsGuion} pasajes de donde sale cada frase`);
   ok(!!f && f.ia && f.leer, '   con el aviso de IA y el botón para empezar a leer');
+  ok(!!f && f.op === '1', '   y se ve (no se queda transparente al terminar en pausa)');
+  if (V.platicar) ok(!!f && f.plat.join('|') === V.platicar.map((q) => q[yo]).join('|'), `   con 3 preguntas para platicar con el mentor o la familia`);
   const visto = await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:escrituras:videos-vistos') || '{}').gen);
   ok(visto === 1, '   queda anotado (solo en este teléfono) que ya lo vio');
   await captura(pg, `3-fin-${op.nombre}`);

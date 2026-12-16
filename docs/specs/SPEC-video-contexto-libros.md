@@ -49,7 +49,13 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - **Modo pizarrón** (`dibujar(…, {pizarron:true})`, botón «Pizarrón»): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
   suelo, agua y muros) queda en papel con contorno y tono por capa. La tinta se dibuja de izquierda a derecha (1,1 s, `transform`).
 
+- **Pausas para pensar** (`piensa: {es, en, base}` en 2 a 3 escenas de la guía, nunca en la última): al terminar la escena el video se
+  detiene con la pregunta y espera a la persona («Ya lo pensé · Seguir»). **Para platicar** (`platicar`: 3 preguntas `{es, en, base}` al
+  final, una apunta a Jesús con el Nuevo Testamento). Las dos son abiertas, terminan en «?», ≤ 130 letras y sin respuesta mala.
+- **Libro 3D**: con dos partes, el mapa es un libro abierto cuyo lomo es la bisagra; la página derecha se abre por el lomo (820 ms,
+  `rotateY`) y, en la escena de la bisagra, las páginas se doblan 14°.
+
 ## Siguiente
-1. El dueño revisa el piloto de Génesis. Si lo aprueba, los otros 9 videos pasan a plática con su mapa y su palabra.
+1. El dueño revisa el piloto de Génesis. Si lo aprueba, los otros 9 videos pasan a plática con su mapa, su palabra, sus pausas para pensar y sus preguntas para platicar.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
 3. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), ya en estilo plática, y después el Nuevo Testamento.

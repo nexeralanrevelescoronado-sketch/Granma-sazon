@@ -154,6 +154,26 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     } else if (v.bisagra !== undefined) mal(`${d}: la bisagra va con las partes del mapa`);
     if (platica && v.partes === undefined) mal(`${d}: la plática explica cómo está armado el libro (pide «partes»)`);
     if (esc.length < 6 || esc.length > maxEsc) mal(`${d}: pide de 6 a ${maxEsc} escenas (trae ${esc.length})`);
+    // preguntas para pensar (dic 2026): abiertas, sin respuesta mala, con su pasaje; «piensa» detiene el video, «platicar» va al final
+    const preguntaOk = (q, de) => {
+      if (!bil(q)) { mal(`${de}: pide el texto en es/en`); return false; }
+      for (const i of ['es', 'en']) {
+        if (q[i].length > 130) mal(`${de}: pasa de 130 caracteres (${i})`);
+        if (!q[i].trim().endsWith('?')) mal(`${de}: termina en signo de pregunta (${i})`);
+        if (/[«»“”"]/.test(q[i])) mal(`${de}: sin comillas (${i})`);
+      }
+      if (!Array.isArray(q.base) || !q.base.length) mal(`${de}: «base» pide el pasaje que la respalda`);
+      return true;
+    };
+    let piensas = 0;
+    if (v.platicar !== undefined) {
+      const qs = Array.isArray(v.platicar) ? v.platicar : [];
+      if (qs.length !== 3) mal(`${d}: «platicar» lleva 3 preguntas para platicar al final`);
+      let nt = false;
+      qs.forEach((q, k) => { if (preguntaOk(q, `${d} platicar ${k + 1}`)) for (const r of q.base || []) if (refOk(r, `${d} platicar ${k + 1}`) && NT.has(r.libro)) nt = true; });
+      if (qs.length && !nt) mal(`${d}: una pregunta para platicar apunta a Jesús con un pasaje del Nuevo Testamento`);
+    }
+    if (platica && v.platicar === undefined) mal(`${d}: la plática cierra con 3 preguntas «platicar» para el mentor o la familia`);
     let segundos = { es: 0, en: 0 }, haciaJesus = false, preguntas = 0, palabras = 0, mapas = 0;
     esc.forEach((e, k) => {
       const de = `${d} escena «${e && e.id}»`;
@@ -189,6 +209,13 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
         if (e.mapa === 'bisagra' && v.bisagra === undefined) mal(`${de}: el mapa con bisagra pide «bisagra» en el video`);
         if (e.cita || e.palabra || e.voz === 'pregunta') mal(`${de}: el mapa va solo, sin cita ni palabra, y lo explica la guía`);
       }
+      if (e.piensa !== undefined) {
+        piensas++;
+        if (!platica) mal(`${de}: «piensa» solo va en los videos de plática`);
+        if (e.voz === 'pregunta' || e.cita) mal(`${de}: la pausa para pensar va después de lo que explica la guía, sin cita`);
+        if (k === esc.length - 1) mal(`${de}: la última escena no pausa (para eso están las preguntas para platicar)`);
+        if (preguntaOk(e.piensa, `${de} piensa`)) for (const r of e.piensa.base || []) refOk(r, `${de} piensa`);
+      }
       if (!Array.isArray(e.base) || !e.base.length) mal(`${de}: «base» pide al menos un pasaje que respalde la frase`);
       for (const r of e.base || []) { if (refOk(r, `${de} base`) && NT.has(r.libro)) haciaJesus = true; }
       if (e.cita !== undefined) {
@@ -206,13 +233,14 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     if (!haciaJesus) mal(`${d}: al menos una escena debe apuntar a Jesús con un pasaje del Nuevo Testamento`);
     if (platica && preguntas < 3) mal(`${d}: la plática pide al menos 3 escenas de la voz que pregunta (trae ${preguntas})`);
     if (v.partes !== undefined && mapas < 1) mal(`${d}: trae las partes del libro pero ninguna escena las muestra («mapa»)`);
+    if (platica && (piensas < 2 || piensas > 3)) mal(`${d}: la plática pide de 2 a 3 pausas para pensar («piensa»; trae ${piensas})`);
     if (platica && palabras !== 1) mal(`${d}: la plática lleva una palabra original (trae ${palabras})`);
     if (platica) { segundos.es += PORTADA_S; segundos.en += PORTADA_S; }
     for (const i of ['es', 'en']) if (segundos[i] > 170) mal(`${d}: dura unos ${Math.round(segundos[i])} s en ${i}; el máximo son 170`);
     const palabraDe = (w) => { const f = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === w.ficha); return f ? { es: f.es, en: f.en, ref: f.ref, cadena: f.cadena, pron: w.pron } : null; };
     videoDe[v.libro] = {
-      libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}),
-      escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), ...(e.voz ? { voz: e.voz } : {}), ...(e.mapa ? { mapa: e.mapa } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}), ...(e.palabra && palabraDe(e.palabra) ? { palabra: palabraDe(e.palabra) } : {}) })),
+      libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}), ...(v.platicar ? { platicar: v.platicar } : {}),
+      escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), ...(e.voz ? { voz: e.voz } : {}), ...(e.mapa ? { mapa: e.mapa } : {}), ...(e.piensa ? { piensa: e.piensa } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}), ...(e.palabra && palabraDe(e.palabra) ? { palabra: palabraDe(e.palabra) } : {}) })),
     };
   }
 

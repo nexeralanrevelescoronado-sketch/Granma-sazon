@@ -1,4 +1,4 @@
-// QA en navegador real de la voz del Abuelo hecha con IA, a 390 y 1280 px: al tocar 🔊 en un consejo suena su grabación y se ve el sello
+// QA en navegador real de las voces hechas con IA (Abuelo y Granma), a 390 y 1280 px: al tocar 🔊 en un consejo suena su grabación y se ve el sello
 // «Voz generada con IA / AI-generated voice» (pequeño, sin desbordar y sin tapar la barra de abajo); al terminar se quita. Con «reducir movimiento»
 // también se ve, sin moverse. Uso: node scripts/qa-voz-ia.mjs   (npm run qa:voz-ia). Capturas en .qa/voz-ia-*.png
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
@@ -38,9 +38,23 @@ for (const [w, h, reducir] of [[390, 844, false], [1280, 800, false], [390, 844,
     const quitado = await pg.waitForFunction(() => !document.querySelector('.voz-ia.ver'), null, { timeout: 15000 }).then(() => true, () => false);
     ok(quitado, 'al terminar la frase el sello se quita');
   }
+  // Granma (voz hecha con IA a partir de la voz de la mamá del creador): suena su grabación y se ve SU sello, no el del Abuelo.
+  const sonoGranma = await pg.evaluate(async () => { const v = await import('./js/voz.js'); v.callar(); return v.rutaGrabada('¡Hola, mija! Hoy es un buen día para empezar tu racha.', 'es', 'granma'); });
+  ok(/assets\/audio\/granma\/G-A01\.m4a$/.test(sonoGranma || ''), `la frase de Granma tiene su grabación (${sonoGranma})`);
+  await pg.evaluate(async () => { const v = await import('./js/voz.js'); v.decir('¡Hola, mija! Hoy es un buen día para empezar tu racha.', 'es', 'granma'); });
+  const vistoG = await pg.waitForSelector('.voz-ia.ver', { timeout: 6000 }).then(() => true, () => false);
+  ok(vistoG, 'al hablar Granma se ve el sello');
+  if (vistoG) {
+    await pg.waitForTimeout(250);
+    const g = await pg.evaluate(() => { const s = document.querySelector('.voz-ia'), c = s.getBoundingClientRect(); return { txt: s.textContent, der: c.right, desborde: document.documentElement.scrollWidth > innerWidth }; });
+    ok(/voz real de la mamá del creador/.test(g.txt) && /real voice of the creator's mother/.test(g.txt) && !/voz real del creador /.test(g.txt), `el sello de Granma dice «la voz real de la mamá del creador» (${g.txt})`);
+    ok(g.der <= w && !g.desborde, 'el sello de Granma no desborda');
+    await pg.screenshot({ path: join(CAPT, `voz-ia-granma-${w}${reducir ? '-reducir' : ''}.png`) });
+    ok(await pg.waitForFunction(() => !document.querySelector('.voz-ia.ver'), null, { timeout: 15000 }).then(() => true, () => false), 'al terminar Granma el sello se quita');
+  }
   ok(!errores.length, `sin errores en la consola ${errores.join(' | ')}`);
   await ctx.close();
 }
 await b.close(); srv.close();
-console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ VOZ DEL ABUELO CON SELLO DE IA OK');
+console.log(fallas.length ? `\n✘ ${fallas.length} fallas` : '\n✔ VOZ DEL ABUELO Y DE GRANMA CON SELLO DE IA OK');
 process.exit(fallas.length ? 1 : 0);

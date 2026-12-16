@@ -1414,3 +1414,15 @@ voz del teléfono porque el modelo no sabe hacer un siseo). Solo en español; en
   voice based on the creator's real voice» (pequeño, abajo a la izquierda, sin tapar toques; aparece con opacidad en 180 ms). Perfil → Créditos
   lo explica. Lo vigila `test/voz-ia.test.mjs`.
 - De paso se corrigió «un mole no se hace sola» → «solo» (capítulo 27 y su consejo).
+
+## Voz de Granma hecha con IA a partir de la voz de la mamá del creador (dic 2026)
+
+El plan era que la mamá del dueño grabara las 603 frases de Granma. El dueño subió dos audios cortos de ella y escogió, entre seis pruebas, la
+versión «F»: **el timbre de su mamá mezclado un poco con el de una abuelita mexicana de unos 80 años**, simpática y cantadita, para que suene
+de más edad (más grave, más pausada y con un temblorcito leve). Con ella se hicieron las frases de `data/frases-granma.json`, que el build
+ya sabía encontrar (`assets/audio/granma/<código>.m4a`, paquete opcional «La voz de Granma»).
+- Mismo modelo que el Abuelo (Qwen3-TTS, Apache 2.0, en un equipo propio). Cada frase se revisó con Vosk y se midió su tono; la que no se
+  entendía o se salía del tono se repitió. Las frases largas se hicieron por oraciones y se unieron con una pausa corta.
+- **Aviso visible:** el sello ahora tiene un texto por voz: con Granma dice «Voz generada con IA a partir de la voz real de la mamá del creador /
+  AI-generated voice based on the real voice of the creator's mother». Perfil → Créditos lo explica. Lo vigila `test/voz-ia.test.mjs`.
+- Solo en español. En inglés y en el saludo con el nombre de quien juega sigue la voz del teléfono.

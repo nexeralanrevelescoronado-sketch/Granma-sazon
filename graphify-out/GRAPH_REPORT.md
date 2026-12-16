@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-16)
 
 ## Corpus Check
-- 492 files · ~1,325,392 words
+- 492 files · ~1,325,701 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .css 5, (none) 3, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7e8f8bf3`
+- Built from commit: `d3da4760`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1215,7 +1215,7 @@ Cohesion: 0.10
 Nodes (22): 1. Dónde hay paradas, 2. Bajarse, 3. La hoja, 4. Movimiento y accesibilidad, 5. Privacidad, 6. Pruebas, Fotos de los platillos del menú (parte AQ), SPEC — Manejar: paradas para comer y turistear (dic 2026) (+14 more)
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `./js/voz.js`, `./js/audio.js` (+5 more)
+- **10 isolated node(s):** `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `./js/voz.js`, `bus` (+5 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2539 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -1223,16 +1223,16 @@ Nodes (22): 1. Dónde hay paradas, 2. Bajarse, 3. La hoja, 4. Movimiento y acces
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `montarUI` to `manejo-traviesos.js`, `manejo-mandados.js`, `$$`, `montarBrincos`, `manejo-caravana.test.mjs`, `montarPesca`, `nat`, `vistas/juntos.js`, `montarCocina`, `guardar`, `camino-mallas.test.mjs`, `contenido.test.mjs`, `isla.js`, `contenido.test.mjs`, `ref_node_assert`, `montarPinata`, `montarPlano`, `empezar`, `js/descargas.js`, `manejo-aventon.js`, `rondas.test.mjs`, `Lt`, `manejo-marchante.js`, `cuenta.js`, `comoJugar`, `montarIsla`, `manejo-taquero.js`, `manejo-memorama.js`, `$$`, `maquinitas.js`, `escrituras/escena.js`, `vistas/pasaporte.js`, `montarTraviesos`, `montarEscena`, `salaEntrar`, `camino/ui.js`, `manejo.js`, `index.js`, `receta.js`, `vistas/pelicula.js`, `montar`, `montarRadio`, `montarBuceo`, `recetario.js`, `nat`, `manejo-hora-clima.test.mjs`, `montarCapaAmigos`, `vistas/fiesta.js`, `Ln`, `manejo-voz.test.mjs`?**
-  _High betweenness centrality (0.110) - this node is a cross-community bridge._
+  _High betweenness centrality (0.103) - this node is a cross-community bridge._
 - **What connects `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
 - **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `Voz de los abuelos`, `gen-personajes.mjs`, `contenido.test.mjs`, `crearCamara`, `mirador-vista.js`, `js/descargas.js`, `rondas.test.mjs`, `Granma Sazón`, `carretera.js`, `$$`, `validar-camino.mjs`, `index.js`, `receta.js`, `unir`, `vistas/fiesta.js`, `Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Ln`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `js/mipersonaje.js` be split into smaller, more focused modules?**
   _Cohesion score 0.13793103448275862 - nodes in this community are weakly interconnected._
-- **Why does `$$` connect `$$` to `manejo-traviesos.js`, `montarBrincos`, `montarPesca`, `nat`, `vistas/juntos.js`, `montarCocina`, `guardar`, `montarUI`, `contenido.test.mjs`, `contenido.test.mjs`, `ref_node_assert`, `montarPinata`, `montarPlano`, `empezar`, `js/descargas.js`, `rondas.test.mjs`, `manejo-marchante.js`, `cuenta.js`, `manejo-taquero.js`, `manejo-memorama.js`, `$$`, `maquinitas.js`, `vistas/pasaporte.js`, `montarTraviesos`, `salaEntrar`, `escrituras.test.mjs`, `camino/ui.js`, `manejo.js`, `index.js`, `receta.js`, `vistas/pelicula.js`, `montar`, `recetario.js`, `nat`, `manejo-hora-clima.test.mjs`, `vistas/fiesta.js`, `Ln`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+- **Why does `montar()` connect `montar` to `manejo-mandados.js`, `$$`, `manejo-caravana.test.mjs`, `viajes.js`, `montarCocina`, `guardar`, `montarUI`, `crearPeatonesMalecon`, `crearArbitroCarretera`, `crearTrafico`, `mar.js`, `ref_node_assert`, `montarManejo`, `manejo-aventon.js`, `pista.js`, `Lt`, `peatones.js`, `ejeHorizontal`, `crearObjetos`, `cuenta.js`, `montarIsla`, `carretera.js`, `crearCarrera`, `vistas/pasaporte.js`, `salaEntrar`, `montarMinimapa`, `montarCapaAmigos`, `crearRivales`, `manejo.js`, `montarRadio`, `montarBuceo`, `manejo/reglas.js`, `manejo-hora-clima.test.mjs`, `ciudad.js`, `manejo-inclinar.test.mjs`, `fauna-mar.js`, `manejo-mar.test.mjs`, `vistas/fiesta.js`, `Ln`, `manejo-voz.test.mjs`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._
 - **Should `emblemas.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09929078014184398 - nodes in this community are weakly interconnected._

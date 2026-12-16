@@ -1496,6 +1496,9 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   inicio. Ahora la portada, la pregunta de la voz curiosa y el mapa del libro (con su bisagra) se explican en pizarrón, y desde la primera
   escena de la historia van los dibujos animados de siempre. Se quitó el botón «Pizarrón». Al pasar del pizarrón a los dibujos, la escena
   se corta (no sigue el mismo plano) para que no quede un dibujo en tinta. La QA revisa los dos momentos.
+- **Regresa el botón «Pizarrón»** (el dueño dijo que le gustan los dos estilos): el video sale en color con el inicio del libro en
+  pizarrón, y quien quiera puede tocar «Pizarrón» para ver todo el video en tinta sobre papel; se recuerda en ese teléfono y se puede volver
+  a los dibujos en color.
 - **Mapa con 3 o 4 partes:** a 390 px los nombres de los paneles se salían («acercarse»). Ahora esos mapas usan números sin cortar, nombres un
   poco más chicos y la etiqueta de la bisagra más angosta. Lo vigila `scripts/qa-escrituras-platicas.mjs` (`npm run qa:escrituras-platicas`):
   recorre en navegador real cada video de plática (menos Génesis, que tiene su QA completa) a 390 y 1280 px y en inglés con «reducir movimiento»,

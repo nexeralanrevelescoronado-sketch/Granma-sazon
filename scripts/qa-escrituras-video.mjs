@@ -86,9 +86,9 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   await captura(pg, `1b-mapa-${op.nombre}`);
   await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 700);
   ok(await pg.evaluate(() => document.querySelector('.ev-mapa').classList.contains('ev-mapa-bis') && !document.querySelector('.ev-mapa').hidden), '   en la escena siguiente se resalta la bisagra, sin volver a armar el mapa');
-  // 4d. El pizarrón va solo al iniciar el libro (portada, pregunta y mapa); ya no hay botón para cambiarlo
+  // 4d. El inicio del libro (portada, pregunta y mapa) siempre va en pizarrón; el botón «Pizarrón» lo pone en todo el video
   const pz = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz'), btn: !!document.querySelector('.ev [data-a="piz"]') }));
-  ok(pz.cls && pz.svg && !pz.btn, '4d. al iniciar el libro (pregunta y mapa) se explica en pizarrón: tinta sobre papel, sin botón para cambiarlo');
+  ok(pz.cls && pz.svg && pz.btn, '4d. al iniciar el libro (pregunta y mapa) se explica en pizarrón: tinta sobre papel');
   const m2 = await medir(pg);
   ok(!m2.mal.length && !m2.desborde, `   en el pizarrón los botones siguen ≥ 44 px y sin desborde${m2.mal.length ? ': ' + m2.mal.join(', ') : ''}`);
   await captura(pg, `1c-pizarron-${op.nombre}`);
@@ -113,6 +113,13 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   ok(!!pal && pal.o === V.escenas[kPal].palabra.cadena[0].palabra && pal.dir === 'rtl' && pal.p.includes(V.escenas[kPal].palabra.pron[yo]), `4c. la palabra original (${pal && pal.o}) se ve con cómo se dice: ${V.escenas[kPal].palabra.pron[yo]}`);
   const pzD = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz') }));
   ok(!pzD.cls && !pzD.svg, '4d. pasado el inicio del libro, la historia va con los dibujos animados (sin pizarrón)');
+  await pg.click('.ev [data-a="piz"]'); await dormir(op.reducir ? 300 : 500);
+  const pzB = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz'), pref: JSON.parse(localStorage.getItem('granma:escrituras:video') || '{}').piz, tinta: document.querySelector('.ev-esc:last-child .ev-tinta')?.getAnimations().length || 0, btn: document.querySelector('.ev [data-a="piz"]').getAttribute('aria-pressed') }));
+  ok(pzB.cls && pzB.svg && pzB.pref === true && pzB.btn === 'true', '   y el botón «Pizarrón» pasa todo el video a tinta sobre papel y se recuerda en este teléfono');
+  ok(op.reducir ? pzB.tinta === 0 : pzB.tinta === 1, op.reducir ? '   con reducir movimiento la tinta no se desliza: solo se funde' : '   la tinta se dibuja de izquierda a derecha (una animación de transform)');
+  await dormir(op.reducir ? 200 : 1300); await captura(pg, `1d-pizarron-todo-${op.nombre}`);
+  await pg.click('.ev [data-a="piz"]'); await dormir(400);
+  ok(await pg.evaluate(() => !document.querySelector('.ev').classList.contains('ev-piz') && !!document.querySelector('.ev-esc:last-child svg:not(.ev-svg-piz)')), '   y se puede volver a los dibujos en color');
   // 5. Pausa con el botón y con la pestaña oculta
   await pg.click('.ev [data-a="pausa"]'); await dormir(250);
   const p1 = await pg.evaluate(() => document.querySelector('.ev-barras b').style.transform); await dormir(700);

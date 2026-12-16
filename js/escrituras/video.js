@@ -32,6 +32,7 @@ const ICONO = {
   atras: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 5v14M19 5.5L9 12l10 6.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   adelante: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M18 5v14M5 5.5L15 12 5 18.5z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
   sonido: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5h4L13 5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  pizarron: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 20l3.6-.9L19 7.7a1.9 1.9 0 000-2.7l-.1-.1a1.9 1.9 0 00-2.7 0L4.9 16.4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
   bisagra: '<svg viewBox="0 0 24 40" width="20" height="34" aria-hidden="true"><path d="M12 1v38" stroke="currentColor" stroke-width="1.6"/><rect x="6.5" y="3" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="15" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/><rect x="6.5" y="27" width="11" height="10" rx="2.5" fill="#f3e9d3" stroke="currentColor" stroke-width="2.2"/></svg>',
   foco: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="ev-foco-l" d="M12 1.5v2.2M4.2 4.6l1.6 1.6M19.8 4.6l-1.6 1.6M1.8 11.5H4M20 11.5h2.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M8.2 16.2a6 6 0 117.6 0c-.7.6-1 1.3-1 2.1v.4H9.2v-.4c0-.8-.3-1.5-1-2.1z" fill="currentColor"/><path d="M9.4 21h5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   mudo: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9.5h4L13 5v14l-5-4.5H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -55,17 +56,18 @@ export function palabrasConClave(texto, claves = []) {
  */
 export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef, alCerrar } = {}) {
   const yo = nat(), otro = yo === 'es' ? 'en' : 'es';
-  const pref = leerJSON(LLAVE_PREF, { dos: true, sonido: true });
+  const pref = leerJSON(LLAVE_PREF, { dos: true, sonido: true, piz: false });   // piz: todo el video en pizarrón (lo elige cada persona)
   const previo = document.activeElement;
   const refTxt = (r, i = yo) => `${nombre(r.libro, i)} ${r.cap}:${r.desde}${r.hasta !== r.desde ? '–' + r.hasta : ''}`;
 
   const raiz = document.createElement('div');
   const platica = video.platica === true;      // estilo plática (dic 2026): dos voces, subtítulos por trozos, escenas encadenadas
-  // Pizarrón solo al iniciar el libro (lo pidió el dueño, dic 2026): la portada, la pregunta y el mapa van en tinta sobre papel; desde la
-  // primera escena de la historia, los dibujos animados de siempre.
+  // Pizarrón (lo pidió el dueño, dic 2026): la portada, la pregunta y el mapa siempre van en tinta sobre papel; desde la primera escena
+  // de la historia, los dibujos animados de siempre, salvo que la persona elija «Pizarrón» para todo el video.
   let finInicio = -1;
   if (platica) { finInicio = 0; while (video.escenas[finInicio + 1]?.mapa) finInicio++; }
-  let piz = platica;
+  const pizEn = (k) => pref.piz || (platica && k <= finInicio);
+  let piz = pref.piz || platica;
   raiz.className = `ev${platica ? ' ev-platica' : ''}${piz ? ' ev-piz' : ''}`;
   raiz.setAttribute('role', 'dialog');
   raiz.setAttribute('aria-modal', 'true');
@@ -75,7 +77,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       <div class="ev-escenario" data-a="tocar"></div>
       <div class="ev-velo" aria-hidden="true"></div>
       <div class="ev-barras" aria-hidden="true">${video.escenas.map(() => '<i><b></b></i>').join('')}</div>
-      <div class="ev-cab"><p class="ev-titulo"><span>${u('Antes de leer', 'Before you read')}</span>${esc(nombre(video.libro, yo))}</p><div class="ev-cab-d"><button type="button" class="ev-btn ev-icono" data-a="cerrar" aria-label="${u('Cerrar el video', 'Close the video')}">${ICONO.cerrar}</button></div></div>
+      <div class="ev-cab"><p class="ev-titulo"><span>${u('Antes de leer', 'Before you read')}</span>${esc(nombre(video.libro, yo))}</p><div class="ev-cab-d"><button type="button" class="ev-btn ev-chip ev-chip-piz" data-a="piz" aria-pressed="${pref.piz}">${ICONO.pizarron}${u('Pizarrón', 'Chalkboard')}</button><button type="button" class="ev-btn ev-icono" data-a="cerrar" aria-label="${u('Cerrar el video', 'Close the video')}">${ICONO.cerrar}</button></div></div>
       <div class="ev-sub"${platica ? ' aria-hidden="true"' : ' aria-live="polite"'}><p class="ev-l1" lang="${yo}"></p><p class="ev-l2" lang="${otro}"></p></div>
       ${platica ? '<p class="ev-sr" aria-live="polite"></p><div class="ev-portada" hidden></div><div class="ev-palabra" hidden></div>' : ''}
       <div class="ev-mapa" hidden></div>
@@ -145,6 +147,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     s.setAttribute('aria-label', pref.sonido ? u('Quitar la voz', 'Mute the voice') : u('Poner la voz', 'Turn the voice on'));
     s.setAttribute('aria-pressed', String(pref.sonido));
     $('[data-a="dos"]').setAttribute('aria-label', u('Subtítulos en los dos idiomas', 'Subtitles in both languages'));
+    $('[data-a="piz"]').setAttribute('aria-label', u('Ver como pizarrón: dibujo en tinta, para aprender con explicación', 'Chalkboard view: ink drawing, to learn by explanation'));
     raiz.classList.toggle('ev-dos', pref.dos);
   }
   function pararSonido() {
@@ -161,12 +164,12 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   /** Arma la escena i (el arte, la cámara, los subtítulos) y la deja en su segundo 0. */
   function ponerEscena(n) {
     // la escena siguiente que usa el mismo dibujo no corta: la cámara sigue desde donde iba (como un solo plano largo)
-    const encadena = platica && escActual && escActual.isConnected && n === i + 1 && pasos[n].c > 0 && (n <= finInicio) === (i <= finInicio);
+    const encadena = platica && escActual && escActual.isConnected && n === i + 1 && pasos[n].c > 0 && pizEn(n) === pizEn(i);
     pararSonido();
     anims.forEach((a) => { try { a.cancel(); } catch { /* ya terminó */ } }); anims = [];
     i = n; t = 0; cartaVista = false; fin = false; esperaVoz = false;
     quitarPiensa();
-    piz = platica && n <= finInicio; raiz.classList.toggle('ev-piz', piz);
+    piz = pizEn(n); raiz.classList.toggle('ev-piz', piz);
     const p = pasos[i], e = p.e, D = p.D * 1000, c = p.c;
     $('.ev-fin').hidden = true;
     let capa = escActual;
@@ -459,6 +462,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     else if (a === 'siguiente') { if (i + 1 < pasos.length) saltar(i + 1); else { pausar(); mostrarFin(); } }
     else if (a === 'dos') { pref.dos = !pref.dos; guardarJSON(LLAVE_PREF, pref); b.setAttribute('aria-pressed', String(pref.dos)); pintarBoton(); }
     else if (a === 'sonido') { pref.sonido = !pref.sonido; guardarJSON(LLAVE_PREF, pref); if (!pref.sonido) pararSonido(); pintarBoton(); if (pref.sonido) preparar().then(() => { if (vivo && jugando) arrancarVoz(); }); }
+    else if (a === 'piz') { pref.piz = !pref.piz; guardarJSON(LLAVE_PREF, pref); b.setAttribute('aria-pressed', String(pref.piz)); if (i >= 0 && !fin) { escActual = null; saltar(i); } else { piz = pref.piz; raiz.classList.toggle('ev-piz', piz); } }
     else if (a === 'otra') { jugando = true; ponerEscena(0); reproducir(); }
     else if (a === 'leer') { cerrar(); alLeer && alLeer(video.libro); }
   });

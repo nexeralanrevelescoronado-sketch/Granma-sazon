@@ -1404,7 +1404,7 @@ A pedido del dueño, para protegernos: el rótulo de las fotos de los platillos 
 El dueño probó grabar su propia voz y varias voces con IA, y escogió una mezcla: **su propio timbre** (de una grabación suya, aprobada por él)
 con **la manera de hablar de un abuelito de pueblo de Los Altos de Jalisco**, pausado, cantadito y de voz gruesa. Con ella se grabaron **103 de las 104
 frases que el Abuelo dice en voz alta** del guion (las 3 de Cotorreo que son gestos, como «(Casi sonríe.)», no se dicen, y «Shhh…» sigue con la
-voz del teléfono porque el modelo no sabe hacer un siseo). Solo en español; en inglés sigue la voz del teléfono.
+voz del teléfono porque el modelo no sabe hacer un siseo). En español y, desde dic 2026, también en inglés (las mismas 103 frases, con el mismo timbre y la misma manera de hablar; `assets/audio/abuelo/<archivo>.en.m4a`).
 - Para que todas suenen igual, la frase que aprobó el dueño («Lo que hagas, hazlo bien…») sirvió de molde para las demás, y cada una se midió:
   si su tono se alejaba del molde (sonaba aguda, «como un niño»), se repitió.
 
@@ -1426,3 +1426,7 @@ ya sabía encontrar (`assets/audio/granma/<código>.m4a`, paquete opcional «La 
 - **Aviso visible:** el sello ahora tiene un texto por voz: con Granma dice «Voz generada con IA a partir de la voz real de la mamá del creador /
   AI-generated voice based on the real voice of the creator's mother». Perfil → Créditos lo explica. Lo vigila `test/voz-ia.test.mjs`.
 - Solo en español. En inglés y en el saludo con el nombre de quien juega sigue la voz del teléfono.
+
+## Abuelo en inglés (dic 2026)
+
+Las 103 frases del Abuelo ahora también suenan en inglés, con la misma voz (molde del timbre del creador, medida con Vosk en inglés y por tono). Viajan en el paquete «Consejos del Abuelo». Granma sigue solo en español; en inglés usa la voz del teléfono (queda en fila).

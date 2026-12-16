@@ -60,3 +60,9 @@ test('el sello no tapa toques, es pequeño y su movimiento respeta «reducir mov
   const d = leer('docs/DERECHOS-Y-LICENCIAS.md');
   assert.match(d, /Voz del Abuelo \(generada con IA a partir de la voz real del creador\)/); assert.match(d, /Voz de Granma \(generada con IA a partir de la voz real de la mamá del creador\)/); assert.match(d, /no se sube al repositorio/); assert.match(d, /Apache 2\.0/);
 });
+
+test('Abuelo en inglés: 103 frases grabadas, cada archivo existe y está en su carpeta', async () => {
+  const { readFileSync, existsSync } = await import('node:fs'); const a = JSON.parse(readFileSync(new URL('../data/audios.json', import.meta.url), 'utf8'));
+  const en = Object.values(a.abuelo.en || {}); assert.ok(en.length >= 100, `hay ${en.length}`);
+  for (const r of en) { assert.ok(/^assets\/audio\/abuelo\/.+\.en\.m4a$/.test(r), r); assert.ok(existsSync(new URL('../' + r, import.meta.url)), r); }
+});

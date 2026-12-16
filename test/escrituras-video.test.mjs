@@ -11,9 +11,9 @@ const DATOS = JSON.parse(readFileSync(new URL('../data/escrituras.json', import.
 const copia = () => JSON.parse(JSON.stringify(FUENTE));
 const errores = (videos) => armarEscrituras({ estricto: false, videos }).errores.filter((e) => e.startsWith('video'));
 
-test('videos: el piloto (Génesis, Salmos y Juan) pasa el validador y llega a data/escrituras.json', () => {
+test('videos: los videos (Génesis, Éxodo, Levítico, Salmos y Juan) pasan el validador y llega a data/escrituras.json', () => {
   assert.deepEqual(errores(FUENTE), []);
-  assert.deepEqual(Object.keys(DATOS.videos).sort(), ['gen', 'jua', 'sal']);
+  assert.deepEqual(Object.keys(DATOS.videos).sort(), ['exo', 'gen', 'jua', 'lev', 'sal']);
   for (const v of Object.values(DATOS.videos)) assert.ok(v.escenas.length >= 6 && v.escenas.length <= 16);
 });
 

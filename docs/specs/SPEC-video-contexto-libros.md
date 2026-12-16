@@ -22,6 +22,12 @@ Solo `transform` y `opacity` con WAAPI y un reloj de `requestAnimationFrame`; si
 - `test/escrituras-video.test.mjs`: validador (casos buenos y malos), todas las escenas se dibujan, palabra clave y duración.
 - `npm run qa:escrituras-video`: navegador real a 390 y 1280 px, en español, en inglés y con reducir movimiento.
 
+## Éxodo y Levítico (dic 2026)
+- Éxodo (14 escenas): de la esclavitud a la tienda donde Dios vive con su pueblo; la Pascua apunta a Jesús, el Cordero de Dios, y el llamado de Éx 19:5-6 a 1 Pedro 2:9.
+- Levítico (11 escenas): cómo vivir cerca de un Dios santo; ofrendas, sacerdotes, el Día de la Expiación (Heb 9-10), el amor al prójimo y al extranjero, las fiestas y el jubileo (Lc 4:18-19).
+- 16 escenas nuevas y un acabado común para todas: bruma entre capas, lomas con filo de luz, nubes de cúmulo, llamas de varias lenguas, viñeta y grano de papel fijos encima de la cámara (no se mueven con ella).
+- Para niños: la señal de la Pascua se dibuja como una franja en el dintel, sin escenas de violencia.
+
 ## Siguiente
 1. Voz de narrador con IA (el dueño aprueba una muestra antes de generar).
-2. Los otros 63 libros, por tandas, si el piloto gusta.
+2. Los otros 61 libros, por tandas.

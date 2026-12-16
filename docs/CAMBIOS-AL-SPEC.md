@@ -1434,3 +1434,7 @@ Las 103 frases del Abuelo ahora también suenan en inglés, con la misma voz (mo
 ## Videos «Antes de leer» en el Camino de las Escrituras (dic 2026)
 
 Antes de empezar un libro, un video corto (2 a 3 min) cuenta su contexto con escenas ilustradas, subtítulos con la palabra clave resaltada y fichas con el versículo en RV1909 y KJV. Cosmovisión cristiana con enfoque misionero: cada video apunta a Jesús y al envío a las naciones, sin tomar partido entre iglesias. Piloto de 3 libros (Génesis, Salmos y Juan); detalle en `docs/specs/SPEC-video-contexto-libros.md`.
+
+## Videos «Antes de leer»: Éxodo y Levítico (dic 2026)
+
+Dos videos más (Éxodo, 14 escenas; Levítico, 11), con 16 dibujos nuevos y un acabado más fino para todas las escenas (bruma, filo de luz, nubes, viñeta y grano de papel). Ya son 5 libros con video.

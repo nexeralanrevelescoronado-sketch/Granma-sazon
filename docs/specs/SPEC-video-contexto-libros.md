@@ -46,7 +46,7 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - **Palabra original**: una escena con `palabra: {ficha, pron:{es,en}}`. La palabra sale de `fichas.json`; el reproductor muestra la escritura
   original (de derecha a izquierda si es hebreo), la transliteración, cómo se dice, el sentido, su eco en griego y el versículo.
 - **Subtítulos por trozos** (`trozos` en `escenas.js`): ≤ 40 letras, cortan en la puntuación y nunca terminan en artículo o preposición.
-- **Pizarrón solo al iniciar el libro** (dic 2026, lo pidió el dueño: ya no hay botón): la portada, la pregunta y las escenas del mapa van en pizarrón; desde la primera escena de la historia, los dibujos animados de siempre. **Modo pizarrón** (`dibujar(…, {pizarron:true})`): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
+- **Pizarrón solo al iniciar el libro** (dic 2026, lo pidió el dueño): la portada, la pregunta y las escenas del mapa van en pizarrón; desde la primera escena de la historia, los dibujos animados de siempre; el botón «Pizarrón» lo pone en todo el video para quien lo prefiera (se recuerda en el teléfono). **Modo pizarrón** (`dibujar(…, {pizarron:true})`): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
   suelo, agua y muros) queda en papel con contorno y tono por capa. La tinta se dibuja de izquierda a derecha (1,1 s, `transform`).
 
 - **Pausas para pensar** (`piensa: {es, en, base}` en 2 a 3 escenas de la guía, nunca en la última): al terminar la escena el video se

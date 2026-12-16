@@ -284,6 +284,8 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-piz .ev-portada-a{color:#8a5a2b}
 .ev-piz .ev-portada-p{color:#3a2c1f}
 /* la palabra original, como letrero escrito en el pizarrón */
+.ev-chip-piz{gap:6px}
+.ev-chip-piz svg{flex:none}
 .ev-piz .ev-palabra{background:#f6eedb;border-radius:3px;transform:rotate(-1.2deg);box-shadow:0 0 0 2px #241b13,6px 6px 0 rgba(36,27,19,.18)}
 .ev-piz .ev-pal-i,.ev-piz .ev-pal-g span{color:#8a5a2b}
 .ev-piz .ev-pal-o,.ev-piz .ev-pal-p b{color:#241b13}

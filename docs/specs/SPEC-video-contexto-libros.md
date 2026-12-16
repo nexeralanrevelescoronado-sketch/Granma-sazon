@@ -36,6 +36,20 @@ Solo `transform` y `opacity` con WAAPI y un reloj de `requestAnimationFrame`; si
 - Rut (9): Rut 1:16, las espigas de Lv 19:9, Booz el redentor y Rut en la familia de Jesús (Mt 1:5, Gá 4:4-5).
 - 19 escenas nuevas; para niños, sin batallas: Jericó se dibuja con los muros que caen y Sansón clamando entre columnas.
 
+## Estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto: Génesis)
+Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los dibujos son propios).
+- **Guion de plática** (`platica: true`, hasta 20 escenas, ≤ 170 s): una `pregunta` central, al menos 3 escenas con `voz: "pregunta"` (sin cita ni
+  palabra) y la guía que explica (`voz: "guia"`). La tarjeta de título dura `PORTADA_S` (2,6 s).
+- **Mapa del libro**: el video lleva `partes` (2 a 4, `{caps:[desde,hasta], es, en}`, seguidas y hasta el último capítulo; nombres ≤ 34 letras) y,
+  si la hay, `bisagra` (el capítulo donde empieza una parte). Las escenas con `mapa: true` o `mapa: "bisagra"` lo muestran; la guía lo explica.
+  Obligatorio en la plática: cada libro explica primero cómo está armado.
+- **Palabra original**: una escena con `palabra: {ficha, pron:{es,en}}`. La palabra sale de `fichas.json`; el reproductor muestra la escritura
+  original (de derecha a izquierda si es hebreo), la transliteración, cómo se dice, el sentido, su eco en griego y el versículo.
+- **Subtítulos por trozos** (`trozos` en `escenas.js`): ≤ 40 letras, cortan en la puntuación y nunca terminan en artículo o preposición.
+- **Modo pizarrón** (`dibujar(…, {pizarron:true})`, botón «Pizarrón»): cada color pasa a tinta, gris o papel por su luz; el fondo (cielo, lomas,
+  suelo, agua y muros) queda en papel con contorno y tono por capa. La tinta se dibuja de izquierda a derecha (1,1 s, `transform`).
+
 ## Siguiente
-1. Voz de narrador con IA (el dueño aprueba una muestra antes de generar).
-2. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), y después el Nuevo Testamento.
+1. El dueño revisa el piloto de Génesis. Si lo aprueba, los otros 9 videos pasan a plática con su mapa y su palabra.
+2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
+3. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), ya en estilo plática, y después el Nuevo Testamento.

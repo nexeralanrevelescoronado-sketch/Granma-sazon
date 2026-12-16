@@ -1442,3 +1442,23 @@ Dos videos más (Éxodo, 14 escenas; Levítico, 11), con 16 dibujos nuevos y un 
 ## Videos «Antes de leer»: Números a Rut (dic 2026)
 
 Primera tanda del resto del Antiguo Testamento: Números (11 escenas), Deuteronomio (11), Josué (11), Jueces (9) y Rut (9), con 19 dibujos nuevos. Ya son 10 libros con video.
+
+## Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)
+
+El dueño pasó dos videos de referencia y pidió que los libros se expliquen así: con preguntas, el contexto y cómo está armado cada libro, y con una vista
+«en el pizarrón» para quien aprende mejor con explicación. Se tomó **la técnica, no sus textos ni sus dibujos**. Por ahora solo Génesis; el dueño lo
+revisa antes de pasar los otros 9 videos y las tandas nuevas a este estilo.
+- **Plática de dos voces** (`platica: true`): una voz pregunta («curioso», masculina) y otra explica («guía»). Hay una pregunta central para todo
+  el video, que sale en la tarjeta de título del inicio (2,6 s). Los subtítulos van **por trozos cortos a media pantalla**, al ritmo de la voz y sin
+  dejar una palabrita colgando al final del renglón. El lector de pantalla recibe la frase completa. Las escenas seguidas que usan el mismo dibujo no
+  cortan: la cámara sigue avanzando.
+- **Una palabra original por libro** (`palabra`), tomada de la ficha del libro (nunca escrita a mano), con su versículo y con cómo se dice. En
+  Génesis es **ברכה berajá**, bendición (Génesis 12:2), con su eco en griego en Gálatas 3:14.
+- **Mapa del libro** (`partes`, `bisagra`, escenas con `mapa`): cómo está armado el libro. Las partes van seguidas y cubren todos sus capítulos; la
+  bisagra es el capítulo que las une. En Génesis: 1–11 Dios y el mundo, 12–50 Dios y la familia de Abraham, unidas por el capítulo 12. El validador
+  lo pide en todo video de plática.
+- **Modo pizarrón** (botón «Pizarrón», lo elige cada persona y se recuerda **solo en el teléfono** en `granma:escrituras:video`): el mismo dibujo en
+  tinta sobre papel. Lo oscuro se vuelve tinta y lo claro papel; el fondo queda claro para que las personas siempre se lean. La tinta se dibuja de
+  izquierda a derecha al empezar cada escena (1,1 s, solo `transform`). La palabra original sale como un letrero. Funciona en los 10 videos.
+- **Movimiento:** solo `transform` y `opacity`. Con «reducir movimiento» la tinta no se desliza, las escenas solo se funden y nada se mueve. Con la
+  pestaña oculta se pausa. Lo vigilan `test/escrituras-video.test.mjs` y `scripts/qa-escrituras-video.mjs` (390 y 1280 px).

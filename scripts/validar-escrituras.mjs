@@ -13,7 +13,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTES, VARIANTES, estimarSegundos } from '../js/escrituras/escenas.js';
+import { ARTES, VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = (...p) => JSON.parse(readFileSync(join(RAIZ, ...p), 'utf8'));
@@ -131,8 +131,30 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     if (videoDe[v.libro]) mal(`${d}: repetido`);
     if (!bil(v.titulo)) mal(`${d}: falta el título en es/en`);
     const esc = Array.isArray(v.escenas) ? v.escenas : [];
-    if (esc.length < 6 || esc.length > 16) mal(`${d}: pide de 6 a 16 escenas (trae ${esc.length})`);
-    let segundos = { es: 0, en: 0 }, haciaJesus = false;
+    // estilo «plática» (dic 2026): dos voces, una pregunta y otra explica, con una pregunta central y una palabra original
+    const platica = v.platica === true;
+    if (v.platica !== undefined && typeof v.platica !== 'boolean') mal(`${d}: «platica» es true o false`);
+    if (platica && !bil(v.pregunta)) mal(`${d}: la plática pide su «pregunta» central en es/en`);
+    const maxEsc = platica ? 20 : 16;
+    // mapa del libro (dic 2026): cómo está armado el libro, en partes seguidas que cubren todos sus capítulos, y la bisagra que las une
+    const nCaps = (capsDe.get(v.libro) || []).length;
+    if (v.partes !== undefined) {
+      const ps = Array.isArray(v.partes) ? v.partes : [];
+      if (ps.length < 2 || ps.length > 4) mal(`${d}: el mapa del libro pide de 2 a 4 partes`);
+      let sig = 1;
+      for (const pt of ps) {
+        const c = pt && pt.caps;
+        if (!bil(pt)) mal(`${d}: cada parte del mapa pide su nombre en es/en`);
+        else if (pt.es.length > 34 || pt.en.length > 34) mal(`${d}: el nombre de una parte pasa de 34 caracteres`);
+        if (!Array.isArray(c) || c.length !== 2 || c[0] !== sig || !(c[1] >= c[0])) mal(`${d}: las partes del mapa van seguidas desde el capítulo ${sig}`);
+        else sig = c[1] + 1;
+      }
+      if (sig !== nCaps + 1) mal(`${d}: las partes del mapa deben llegar al último capítulo (${nCaps})`);
+      if (v.bisagra !== undefined && !(Number.isInteger(v.bisagra) && ps.some((pt) => pt && Array.isArray(pt.caps) && pt.caps[0] === v.bisagra && v.bisagra > 1))) mal(`${d}: la bisagra es el capítulo donde empieza una parte`);
+    } else if (v.bisagra !== undefined) mal(`${d}: la bisagra va con las partes del mapa`);
+    if (platica && v.partes === undefined) mal(`${d}: la plática explica cómo está armado el libro (pide «partes»)`);
+    if (esc.length < 6 || esc.length > maxEsc) mal(`${d}: pide de 6 a ${maxEsc} escenas (trae ${esc.length})`);
+    let segundos = { es: 0, en: 0 }, haciaJesus = false, preguntas = 0, palabras = 0, mapas = 0;
     esc.forEach((e, k) => {
       const de = `${d} escena «${e && e.id}»`;
       if (!e || typeof e.id !== 'string' || !/^[a-z0-9]+-[0-9]{2}$/.test(e.id)) { mal(`${de}: id inválido`); return; }
@@ -147,7 +169,25 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
         const cl = e.clave && e.clave[i];
         if (!Array.isArray(cl) || cl.length < 1 || cl.length > 2) mal(`${de}: la palabra clave en ${i} pide 1 o 2`);
         else for (const c of cl) if (!contiene(e[i], c)) mal(`${de}: la clave «${c}» no está literal en la frase (${i})`);
-        segundos[i] += estimarSegundos(e[i]);
+        segundos[i] += estimarSegundos(e[i], e.voz === 'pregunta' ? 3 : 4.5);
+      }
+      if (e.voz !== undefined && !VOCES_VIDEO.has(e.voz)) mal(`${de}: voz «${e.voz}» desconocida (pregunta o guia)`);
+      if (e.voz !== undefined && !platica) mal(`${de}: «voz» solo va en los videos de plática`);
+      if (e.voz === 'pregunta') { preguntas++; if (e.cita || e.palabra) mal(`${de}: la voz que pregunta no lleva cita ni palabra`); }
+      if (e.palabra !== undefined) {
+        palabras++;
+        const w = e.palabra, de2 = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === (w && w.ficha));
+        if (!platica) mal(`${de}: «palabra» solo va en los videos de plática`);
+        if (!de2) mal(`${de}: la palabra «${w && w.ficha}» no está en la ficha de ${v.libro} (se toma de ahí, nunca escrita a mano)`);
+        if (!w || !bil(w.pron)) mal(`${de}: la palabra pide «pron» (cómo se pronuncia) en es/en`);
+        if (e.cita) mal(`${de}: una escena lleva cita o palabra, no las dos`);
+      }
+      if (e.mapa !== undefined) {
+        mapas++;
+        if (e.mapa !== true && e.mapa !== 'bisagra') mal(`${de}: «mapa» es true o «bisagra»`);
+        if (!v.partes) mal(`${de}: el mapa pide las «partes» del libro`);
+        if (e.mapa === 'bisagra' && v.bisagra === undefined) mal(`${de}: el mapa con bisagra pide «bisagra» en el video`);
+        if (e.cita || e.palabra || e.voz === 'pregunta') mal(`${de}: el mapa va solo, sin cita ni palabra, y lo explica la guía`);
       }
       if (!Array.isArray(e.base) || !e.base.length) mal(`${de}: «base» pide al menos un pasaje que respalde la frase`);
       for (const r of e.base || []) { if (refOk(r, `${de} base`) && NT.has(r.libro)) haciaJesus = true; }
@@ -164,8 +204,16 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
       }
     });
     if (!haciaJesus) mal(`${d}: al menos una escena debe apuntar a Jesús con un pasaje del Nuevo Testamento`);
+    if (platica && preguntas < 3) mal(`${d}: la plática pide al menos 3 escenas de la voz que pregunta (trae ${preguntas})`);
+    if (v.partes !== undefined && mapas < 1) mal(`${d}: trae las partes del libro pero ninguna escena las muestra («mapa»)`);
+    if (platica && palabras !== 1) mal(`${d}: la plática lleva una palabra original (trae ${palabras})`);
+    if (platica) { segundos.es += PORTADA_S; segundos.en += PORTADA_S; }
     for (const i of ['es', 'en']) if (segundos[i] > 170) mal(`${d}: dura unos ${Math.round(segundos[i])} s en ${i}; el máximo son 170`);
-    videoDe[v.libro] = { libro: v.libro, titulo: v.titulo, escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}) })) };
+    const palabraDe = (w) => { const f = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === w.ficha); return f ? { es: f.es, en: f.en, ref: f.ref, cadena: f.cadena, pron: w.pron } : null; };
+    videoDe[v.libro] = {
+      libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}),
+      escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), ...(e.voz ? { voz: e.voz } : {}), ...(e.mapa ? { mapa: e.mapa } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}), ...(e.palabra && palabraDe(e.palabra) ? { palabra: palabraDe(e.palabra) } : {}) })),
+    };
   }
 
   if (errores.length && estricto) throw new Error(`Escrituras: ${errores.length} problema(s)\n  - ${errores.join('\n  - ')}`);

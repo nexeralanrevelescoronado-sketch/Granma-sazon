@@ -8,6 +8,7 @@ export const PERFIL = {
   abuelo: { pitch: 0.55, rate: 0.76 },
   granma: { pitch: 1.12, rate: 0.84 },
   marchante: { pitch: 0.9, rate: 0.96 }, // el marchante del mercado (lotería de Manejar): voz de hombre, viva y clara
+  narrador: { pitch: 0.95, rate: 0.9 },  // el narrador de los videos «Antes de leer» (Escrituras): pausado y claro
 };
 // Botón del perezoso («escuchar despacio»): la misma frase, PALABRA POR PALABRA, más lenta y con una pausa entre palabras
 // para que dé tiempo de repetir cada una (lo pidió el dueño, nov 2026).

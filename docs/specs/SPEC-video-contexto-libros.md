@@ -1,0 +1,27 @@
+# SPEC: videos «Antes de leer» (contexto de cada libro)
+
+Pedido del dueño (dic 2026): antes de leer un libro en el Camino de las Escrituras, un video que explique su contexto, bien explicado, serio con la Biblia, sin sacar palabras de contexto, con cosmovisión cristiana y corazón misionero.
+
+## Qué es
+- Botón «Antes de leer: mira el contexto» arriba de la ficha de estudio del libro y en la lectura del día cuando empieza un libro que tiene video. Después de verlo dice «Ver otra vez el contexto».
+- Reproductor vertical 9:16 (pantalla completa en celular, centrado en escritorio): escenas ilustradas con código (SVG), cámara lenta y paralaje, subtítulos palabra por palabra con 1 o 2 palabras clave en recuadro, la línea en el otro idioma abajo (botón ES + EN) y la referencia de cada frase.
+- Fichas de cita: el versículo sale de `data/biblia/` (RV1909 en español, KJV en inglés), máximo 4 versículos.
+- Pantalla final: todos los pasajes que respaldan el video (cada uno abre el pasaje), el aviso de internet e IA, y «Leer {Libro} 1».
+- Controles: anterior, pausa, siguiente, idiomas, sonido (≥ 44 px). Teclado: Espacio, ← →, Escape. Pausa sola con la pestaña oculta.
+- Narración: la voz del teléfono por ahora (perfil `narrador`, más pausado). Cuando exista la voz de narrador hecha con IA, se reproduce la grabación con su sello «Voz de narrador generada con IA».
+
+## Contenido (`scripts/datos/escrituras/videos.json`)
+- Cada escena: `id`, `arte`, `variante` opcional, frase `es`/`en` (≤ 190 caracteres, sin comillas), `clave` (1-2 por idioma, literales en la frase), `base` (pasajes que la respaldan) y `cita` opcional.
+- Reglas que vigila `scripts/validar-escrituras.mjs`: 6 a 16 escenas, artes conocidos, referencias que existen, al menos un pasaje del Nuevo Testamento (cada libro apunta a Jesús), no termina en cita y dura ≤ 170 s por idioma.
+- Reglas de redacción: nada copiado de otros videos o proyectos; la autoría tradicional se dice como tradición; nada que tome partido entre iglesias; la misión se dice con la Biblia (Gn 12:3, Mt 28:19-20, Hch 1:8), sin nombrar organizaciones.
+
+## Movimiento
+Solo `transform` y `opacity` con WAAPI y un reloj de `requestAnimationFrame`; sin librerías. Con «reducir movimiento» solo hay fundidos de 120 ms y las palabras se ven completas. La interfaz responde en ≤ 300 ms.
+
+## Pruebas
+- `test/escrituras-video.test.mjs`: validador (casos buenos y malos), todas las escenas se dibujan, palabra clave y duración.
+- `npm run qa:escrituras-video`: navegador real a 390 y 1280 px, en español, en inglés y con reducir movimiento.
+
+## Siguiente
+1. Voz de narrador con IA (el dueño aprueba una muestra antes de generar).
+2. Los otros 63 libros, por tandas, si el piloto gusta.

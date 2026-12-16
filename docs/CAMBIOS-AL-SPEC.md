@@ -1430,3 +1430,7 @@ ya sabía encontrar (`assets/audio/granma/<código>.m4a`, paquete opcional «La 
 ## Abuelo en inglés (dic 2026)
 
 Las 103 frases del Abuelo ahora también suenan en inglés, con la misma voz (molde del timbre del creador, medida con Vosk en inglés y por tono). Viajan en el paquete «Consejos del Abuelo». Granma sigue solo en español; en inglés usa la voz del teléfono (queda en fila).
+
+## Videos «Antes de leer» en el Camino de las Escrituras (dic 2026)
+
+Antes de empezar un libro, un video corto (2 a 3 min) cuenta su contexto con escenas ilustradas, subtítulos con la palabra clave resaltada y fichas con el versículo en RV1909 y KJV. Cosmovisión cristiana con enfoque misionero: cada video apunta a Jesús y al envío a las naciones, sin tomar partido entre iglesias. Piloto de 3 libros (Génesis, Salmos y Juan); detalle en `docs/specs/SPEC-video-contexto-libros.md`.

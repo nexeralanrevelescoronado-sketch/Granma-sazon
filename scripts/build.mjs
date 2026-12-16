@@ -117,7 +117,7 @@ if (existsSync(j('assets', 'audio', 'abuelo'))) {
     audios.abuelo[m[2]][claveAudio(de[m[2]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
   }
 }
-// Granma (voz real de una persona, solo en español): assets/audio/granma/<código>.m4a; cada código sale de data/frases-granma.json (scripts/frases-granma.mjs)
+// Granma (voz hecha con IA a partir de la voz real de la mamá del creador, solo en español): assets/audio/granma/<código>.m4a; cada código sale de data/frases-granma.json (scripts/frases-granma.mjs)
 if (existsSync(j('assets', 'audio', 'granma'))) {
   const frases = new Map(JSON.parse(readFileSync(j('data', 'frases-granma.json'), 'utf8')).map((x) => [x.codigo, x]));
   for (const f of readdirSync(j('assets', 'audio', 'granma')).sort()) {
@@ -146,7 +146,7 @@ const paquetes = [
   { id: 'historia', nombre: { es: 'Historia de Granma', en: 'Granma\'s story' }, icono: '📖', archivos: ['data/historia.json', 'data/historia3.json', 'data/historia4.json'] },
   { id: 'recetas', nombre: { es: 'Recetas mexicanas', en: 'Mexican recipes' }, icono: '🍲', archivos: ['data/recetas.json', ...recetas.map((r) => `recetas/${r.id}.html`)] },
   { id: 'cotorreo', nombre: { es: 'Cotorreo con Granma', en: 'Chat with Granma' }, icono: '😄', archivos: ['data/cotorreo.json'] },
-  ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma', en: 'Granma\'s voice' }, icono: '🎙️', nota: { es: 'Opcional · la voz grabada de Granma se oye sin internet', en: 'Optional · Granma\'s recorded voice plays offline' }, archivos: vozGranma }] : []),
+  ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma', en: 'Granma\'s voice' }, icono: '🎙️', nota: { es: 'Opcional · la voz de Granma (hecha con IA) se oye sin internet', en: 'Optional · Granma\'s voice (made with AI) plays offline' }, archivos: vozGranma }] : []),
   { id: 'consejos', nombre: { es: 'Consejos del Abuelo', en: 'Grandpa\'s advice' }, icono: '🎩', archivos: ['data/consejos.json', ...audioFiles] },
   { id: 'italianas', nombre: { es: 'Recetas italianas', en: 'Italian recipes' }, icono: '🍝', archivos: [], proximamente: true },
   { id: 'biblia', nombre: { es: 'Biblia (RV1909, KJV y WEB)', en: 'Bible (RV1909, KJV and WEB)' }, icono: '✝️', archivos: bibliaFiles },

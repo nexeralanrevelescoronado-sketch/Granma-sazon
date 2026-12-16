@@ -1,4 +1,4 @@
-// La voz de Granma grabada por una persona: la lista de frases con sus códigos, la llave con que la app las encuentra, el script que prepara los audios y el respaldo con la voz del teléfono.
+// La voz de Granma (hecha con IA a partir de la voz de la mamá del creador, o grabada si algún día se graba): la lista de frases con sus códigos, la llave con que la app las encuentra, el script que prepara los audios y el respaldo con la voz del teléfono.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, readdirSync, existsSync, writeFileSync, rmSync } from 'node:fs'; import { join, dirname } from 'node:path'; import { fileURLToPath } from 'node:url'; import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';

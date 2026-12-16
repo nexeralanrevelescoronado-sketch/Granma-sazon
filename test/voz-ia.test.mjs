@@ -1,5 +1,5 @@
-// La voz del Abuelo se hizo con IA a partir de la voz real del creador: mientras suena se ve el sello que lo dice, se quita al terminar,
-// no sale con la voz grabada de Granma (todavía no es de IA) y los créditos y documentos lo dicen.
+// Las voces del Abuelo y de Granma se hicieron con IA (a partir de la voz real del creador y de la de su mamá): mientras suenan se ve el sello
+// que lo dice, cada una con su texto, se quita al terminar, no sale con la voz del teléfono y los créditos y documentos lo dicen.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const leer = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -21,7 +21,7 @@ const { decir, VOCES_IA } = await import('../js/voz.js');
 const sello = () => cuerpo.find((e) => e.className === 'voz-ia');
 
 test('voz del Abuelo grabada con IA: el sello se ve mientras suena y se quita al terminar', async () => {
-  assert.deepEqual(VOCES_IA, ['abuelo']);
+  assert.deepEqual(Object.keys(VOCES_IA).sort(), ['abuelo', 'granma']);
   const p = decir('Quien madruga, aprende.', 'es', 'abuelo', { lenta: false });
   for (let i = 0; i < 20 && !sello()?.classList.contains('ver'); i++) await espera();
   const s = sello(); assert.ok(s, 'se creó el sello');
@@ -31,12 +31,21 @@ test('voz del Abuelo grabada con IA: el sello se ve mientras suena y se quita al
   assert.equal(s.classList.contains('ver'), false, 'al terminar se quita');
 });
 
-test('la grabación de Granma no lleva el sello (su voz grabada no es de IA)', async () => {
+test('voz de Granma grabada con IA: su sello dice que sale de la voz real de la mamá del creador, y se quita al terminar', async () => {
   const p = decir('¡Hola, mijo!', 'es', 'granma', { lenta: false });
-  for (let i = 0; i < 20 && !actual?.onended; i++) await espera();
-  await espera();
-  assert.equal(sello().classList.contains('ver'), false);
+  for (let i = 0; i < 20 && !sello()?.classList.contains('ver'); i++) await espera();
+  const s = sello(); assert.ok(s.classList.contains('ver'), 'se ve mientras suena');
+  assert.match(s.innerHTML, /Voz generada con IA a partir de la voz real de la mamá del creador/); assert.match(s.innerHTML, /AI-generated voice based on the real voice of the creator's mother/);
+  assert.ok(!/voz real del creador</.test(s.innerHTML), 'no se queda el texto del Abuelo');
   actual.onended(); await p;
+  assert.equal(s.classList.contains('ver'), false, 'al terminar se quita');
+});
+
+test('la voz del teléfono (sin grabación) no lleva sello', async () => {
+  globalThis.speechSynthesis = { getVoices: () => [], speak: (u) => setTimeout(() => u.onend?.(), 1), cancel() {} };
+  globalThis.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  const p = decir('Una frase sin grabación', 'es', 'granma', { lenta: false });
+  await espera(); assert.equal(sello().classList.contains('ver'), false); await p;
 });
 
 test('el sello no tapa toques, es pequeño y su movimiento respeta «reducir movimiento»; créditos y documentos lo dicen', () => {
@@ -47,6 +56,7 @@ test('el sello no tapa toques, es pequeño y su movimiento respeta «reducir mov
   assert.ok(!/transition:all/.test(regla) && /180ms/.test(regla), 'transición corta y con propiedades exactas');
   const perfil = leer('js/vistas/perfil.js');
   assert.match(perfil, /Voz del Abuelo/); assert.match(perfil, /generada con IA a partir de la voz real del creador/); assert.match(perfil, /Qwen3-TTS/); assert.match(perfil, /AI-generated from the real voice of the app/);
+  assert.match(perfil, /Voz de Granma/); assert.match(perfil, /generada con IA a partir de la voz real de la mamá del creador/); assert.match(perfil, /AI-generated from the real voice of the app creator.{1,2}s mother/);
   const d = leer('docs/DERECHOS-Y-LICENCIAS.md');
-  assert.match(d, /Voz del Abuelo \(generada con IA a partir de la voz real del creador\)/); assert.match(d, /no se sube al repositorio/); assert.match(d, /Apache 2\.0/);
+  assert.match(d, /Voz del Abuelo \(generada con IA a partir de la voz real del creador\)/); assert.match(d, /Voz de Granma \(generada con IA a partir de la voz real de la mamá del creador\)/); assert.match(d, /no se sube al repositorio/); assert.match(d, /Apache 2\.0/);
 });

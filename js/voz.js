@@ -50,22 +50,28 @@ export const callar = () => { pararGrabacion(); cancelarVoz(); turno++; if (ulti
    data/audios.json lo arma el build con lo que haya en assets/audio/: { abuelo: { es: { "<frase>": "ruta" } }, granma: { es: { "<frase sin signos>": "ruta" } } }.
    Si una frase tiene grabación, se oye esa; si falta o no carga (sin internet y sin el paquete), se usa la voz del dispositivo. */
 export const claveAudio = (t) => String(t || '').toLowerCase().replace(/\s+/g, ' ').trim();
-/** La llave de las grabaciones de Granma: solo letras y números, sin acentos de más ni mayúsculas, y «mijo/mija» cuentan igual (la persona escoge cómo le dice Granma, pero la voz grabada dice lo que dijo la grabadora). */
+/** La llave de las grabaciones de Granma: solo letras y números, sin acentos de más ni mayúsculas, y «mijo/mija» cuentan igual (la persona escoge cómo le dice Granma, pero el audio dice lo que dice el texto de la frase). */
 export const claveGranma = (t) => String(t || '').toLowerCase().normalize('NFC').replace(/mij[oa]s?\b/g, 'mijo').replace(/[^\p{L}\p{N}]+/gu, '');
 let mapa = null, sonando = null;
 const cargarMapa = () => (mapa ||= fetch('data/audios.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 export async function rutaGrabada(texto, idioma, quien) { return (await cargarMapa())?.[quien]?.[idioma]?.[quien === 'granma' ? claveGranma(texto) : claveAudio(texto)] || null; }
-/** Voces grabadas que se hicieron con IA (la del Abuelo, a partir de la voz real del creador): mientras suenan se ve el sello que lo dice. */
-export const VOCES_IA = ['abuelo'];
+/** Voces grabadas que se hicieron con IA, con el texto de su sello (español, inglés): mientras suenan se ve el sello que lo dice.
+    El Abuelo, a partir de la voz real del creador; Granma, a partir de la voz real de la mamá del creador. */
+export const VOCES_IA = {
+  abuelo: ['Voz generada con IA a partir de la voz real del creador', 'AI-generated voice based on the creator\'s real voice'],
+  granma: ['Voz generada con IA a partir de la voz real de la mamá del creador', 'AI-generated voice based on the real voice of the creator\'s mother'],
+};
 let sello = null;
-function selloIA(ver) {
+function selloIA(ver, quien) {
   try {
-    if (!sello && ver) { sello = document.createElement('div'); sello.className = 'voz-ia'; sello.setAttribute('role', 'status'); sello.innerHTML = '<span lang="es">Voz generada con IA a partir de la voz real del creador</span> · <span lang="en">AI-generated voice based on the creator\'s real voice</span>'; document.body.append(sello); }
-    sello?.classList.toggle('ver', ver);
+    const t = VOCES_IA[quien];
+    if (!sello && ver) { sello = document.createElement('div'); sello.className = 'voz-ia'; sello.setAttribute('role', 'status'); document.body.append(sello); }
+    if (ver && t) sello.innerHTML = `<span lang="es">${t[0]}</span> · <span lang="en">${t[1]}</span>`;
+    sello?.classList.toggle('ver', !!(ver && t));
   } catch { /* sin pantalla */ }
 }
 function pararGrabacion() { selloIA(false); if (sonando) { try { sonando.audio.pause(); } catch { /* ya paró */ } URL.revokeObjectURL(sonando.url); sonando = null; } }
-async function tocarGrabacion(ruta, lenta, ia = false) {
+async function tocarGrabacion(ruta, lenta, quien = '') {
   // Se baja completa y se toca desde memoria: así funciona igual con el paquete guardado y sin internet.
   const r = await fetch(ruta); if (!r.ok) return false;
   const url = URL.createObjectURL(await r.blob()), audio = new Audio(url);
@@ -74,7 +80,7 @@ async function tocarGrabacion(ruta, lenta, ia = false) {
   return new Promise((ok) => {
     const fin = (v) => { if (sonando?.audio === audio) pararGrabacion(); ok(v); };
     audio.onended = () => fin(true); audio.onerror = () => fin(false);
-    audio.play().then(() => { if (ia && sonando?.audio === audio) selloIA(true); }, () => fin(false));
+    audio.play().then(() => { if (VOCES_IA[quien] && sonando?.audio === audio) selloIA(true, quien); }, () => fin(false));
   });
 }
 
@@ -89,7 +95,7 @@ export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLent
     const porPalabras = lenta && palabrasLentas(texto).length >= 2;
     const ruta = !porPalabras && typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
     if (mio !== turno) return false;      // mientras se buscaba la grabación alguien la calló (pausa, otra pantalla): ya no se dice
-    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta, VOCES_IA.includes(quien))) return cerrar(true); }
+    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta, quien)) return cerrar(true); }
   } catch { /* sin grabación: sigue la voz del dispositivo */ }
   if (mio !== turno) return false;
   return cerrar(await decirSintetica(texto, idioma, quien, lenta));

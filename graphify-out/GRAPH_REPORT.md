@@ -1,7 +1,7 @@
 # Graph Report - granma-sazon  (2026-12-16)
 
 ## Corpus Check
-- 491 files · ~1,314,264 words
+- 491 files · ~1,314,356 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .css 5, (none) 3, .webmanifest 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eda94da6`
+- Built from commit: `01861ee4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -283,16 +283,16 @@
 10. `Lt()` - 101 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
-- `Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)` --references--> `recetas()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/datos.js
 - `4.13 `plano.js` (A4b) — respaldo sin 3D (mismo juego)` --references--> `svgPersonaje()`  [INFERRED]
   docs/specs/SPEC-camino-mexico-3d.md → js/mipersonaje.js
 - `4.12 `ui.js` (A4b) — interfaz DOM sobre el mundo` --references--> `armarMision()`  [INFERRED]
   docs/specs/SPEC-camino-mexico-3d.md → js/camino/preguntas.js
 - `2. Privacidad y seguridad` --references--> `limpiarSenal()`  [INFERRED]
   docs/specs/SPEC-manejo-voz.md → servidor/salas/sala.js
+- `1. Dónde` --references--> `montarPinata()`  [INFERRED]
+  docs/specs/SPEC-manejo-pinata.md → js/vistas/manejo-pinata.js
+- `2. Qué canciones (`js/manejo/radio.js`, lógica sin pantalla)` --references--> `lugaresGanados()`  [INFERRED]
+  docs/specs/SPEC-manejo-radio.md → js/escenarios.js
 
 ## Import Cycles
 - None detected.
@@ -1252,16 +1252,16 @@ Nodes (4): 1. Dónde se ve, 2. Qué dibuja, 3. Cómo se mueve, SPEC — Manejar:
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `u` to `manejo-mandados.js`, `app.js`, `montarBrincos`, `manejo-caravana.test.mjs`, `montarPesca`, `nat`, `vistas/juntos.js`, `viajes.js`, `montarCocina`, `guardar`, `montarUI`, `isla.js`, `manejo-pinata.js`, `montar`, `receta.js`, `postal.js`, `contenido.test.mjs`, `montar`, `montarPlano`, `js/descargas.js`, `manejo-aventon.js`, `mandados.js`, `Lt`, `manejo-marchante.js`, `estado`, `montarIsla`, `manejo-taquero.js`, `montarCaravana`, `manejo-memorama.js`, `$$`, `maquinitas.js`, `vistas/pasaporte.js`, `montarTraviesos`, `vistas/rondas.js`, `clamp`, `manejo-recorrido.js`, `camino/ui.js`, `manejo-recetario.js`, `manejo.js`, `index.js`, `contenido.test.mjs`, `vistas/pelicula.js`, `montar`, `montarPinata`, `montarRadio`, `montarBuceo`, `nat`, `manejo-hora-clima.test.mjs`, `vistas/fiesta.js`, `datos.js`, `montarVoz`?**
-  _High betweenness centrality (0.133) - this node is a cross-community bridge._
+  _High betweenness centrality (0.118) - this node is a cross-community bridge._
 - **What connects `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
-- **Why does `$$` connect `u` to `app.js`, `montarBrincos`, `montarPesca`, `nat`, `vistas/juntos.js`, `montarCocina`, `guardar`, `manejo-pinata.js`, `montar`, `receta.js`, `postal.js`, `contenido.test.mjs`, `montar`, `montarPlano`, `js/descargas.js`, `manejo-marchante.js`, `estado`, `manejo-taquero.js`, `manejo-memorama.js`, `$$`, `maquinitas.js`, `vistas/pasaporte.js`, `montarTraviesos`, `vistas/rondas.js`, `manejo-recorrido.js`, `escrituras.test.mjs`, `camino/ui.js`, `manejo-recetario.js`, `manejo.js`, `index.js`, `contenido.test.mjs`, `vistas/pelicula.js`, `montar`, `montarPinata`, `nat`, `manejo-hora-clima.test.mjs`, `vistas/fiesta.js`, `datos.js`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `decir`, `gen-personajes.mjs`, `mirador.js`, `svgCocina`, `contenido.test.mjs`, `carretera.js`, `crearCamara`, `ref_node_assert`, `js/descargas.js`, `Granma Sazón`, `vistas/rondas.js`, `validar-camino.mjs`, `index.js`, `unir`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `vistas/fiesta.js`, `datos.js`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **Should `emblemas.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09929078014184398 - nodes in this community are weakly interconnected._
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `decir`, `gen-personajes.mjs`, `mirador.js`, `svgCocina`, `contenido.test.mjs`, `carretera.js`, `crearCamara`, `ref_node_assert`, `js/descargas.js`, `Granma Sazón`, `vistas/rondas.js`, `validar-camino.mjs`, `index.js`, `unir`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Voz de los abuelos`, `vistas/fiesta.js`, `datos.js`?**
-  _High betweenness centrality (0.038) - this node is a cross-community bridge._
+- **Why does `$$` connect `u` to `app.js`, `montarBrincos`, `montarPesca`, `nat`, `vistas/juntos.js`, `montarCocina`, `guardar`, `manejo-pinata.js`, `montar`, `receta.js`, `postal.js`, `contenido.test.mjs`, `montar`, `montarPlano`, `js/descargas.js`, `manejo-marchante.js`, `estado`, `manejo-taquero.js`, `manejo-memorama.js`, `$$`, `maquinitas.js`, `vistas/pasaporte.js`, `montarTraviesos`, `vistas/rondas.js`, `manejo-recorrido.js`, `escrituras.test.mjs`, `camino/ui.js`, `manejo-recetario.js`, `manejo.js`, `index.js`, `contenido.test.mjs`, `vistas/pelicula.js`, `montar`, `montarPinata`, `nat`, `manejo-hora-clima.test.mjs`, `vistas/fiesta.js`, `datos.js`?**
+  _High betweenness centrality (0.028) - this node is a cross-community bridge._
 - **Should `build.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.04066985645933014 - nodes in this community are weakly interconnected._

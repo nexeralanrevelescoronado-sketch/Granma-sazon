@@ -345,8 +345,8 @@
         },
         {
           "id": "num-09", "arte": "burra-camino",
-          "es": "Un rey pagó a Balaam para maldecir a Israel, pero Dios solo le dejó bendecir. Dios no es hombre para mentir.",
-          "en": "A king paid Balaam to curse Israel, but God let him only bless. God is not a man, that he should lie.",
+          "es": "Un rey pagó a Balaam para hablar en contra de Israel, pero Dios solo le dejó bendecir. Dios no es hombre para mentir.",
+          "en": "A king paid Balaam to speak against Israel, but God let him only bless. God is not a man, that he should lie.",
           "clave": { "es": ["bendecir"], "en": ["bless"] },
           "base": [{ "libro": "num", "cap": 22, "desde": 5, "hasta": 6 }, { "libro": "num", "cap": 23, "desde": 19, "hasta": 20 }]
         },

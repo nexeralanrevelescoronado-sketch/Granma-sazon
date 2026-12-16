@@ -1,0 +1,3017 @@
+[
+ {
+  "codigo": "G-A01",
+  "ronda": "1",
+  "texto": "Hi, mija! Today is a good day to start your streak."
+ },
+ {
+  "codigo": "G-A02",
+  "ronda": "1",
+  "texto": "Granma's life in Mexico. Six chapters of my life. In each one you learn words and we cook a recipe."
+ },
+ {
+  "codigo": "G-A03",
+  "ronda": "1",
+  "texto": "Recipes from Mexico. Exact measurements, timed steps and in two languages."
+ },
+ {
+  "codigo": "G-A04",
+  "ronda": "1",
+  "texto": "Where are we cooking from today, mija? Every recipe comes with its story: why it has that name, where it comes from and fun facts. And you learn it in Spanish and in English."
+ },
+ {
+  "codigo": "G-A05",
+  "ronda": "1",
+  "texto": "Cotorreo with Granma. Clean jokes to learn while laughing."
+ },
+ {
+  "codigo": "G-A06",
+  "ronda": "1",
+  "texto": "Lotería with Granma. I call the cards and you put a little bean on each one until your board is full. Shall we play?"
+ },
+ {
+  "codigo": "G-A07",
+  "ronda": "1",
+  "texto": "Here you learn with your ears and your voice, mija: first you listen to me calmly and then you say it yourself. No rush."
+ },
+ {
+  "codigo": "G-A08",
+  "ronda": "1",
+  "texto": "Come, mija, sit down! I ask and you answer me. There are no wrong answers here: we just chat."
+ },
+ {
+  "codigo": "G-A09",
+  "ronda": "1",
+  "texto": "Street English is not always in the books, mija. Here I tell you what those phrases mean and what their humor is like."
+ },
+ {
+  "codigo": "G-A10",
+  "ronda": "1",
+  "texto": "Downloads: use it without internet. Download whatever you want and take me everywhere, even where there is no signal."
+ },
+ {
+  "codigo": "G-A11",
+  "ronda": "1",
+  "texto": "Lotería!"
+ },
+ {
+  "codigo": "G-A12",
+  "ronda": "1",
+  "texto": "Enjoy your meal!"
+ },
+ {
+  "codigo": "G-L01",
+  "ronda": "1",
+  "texto": "corn"
+ },
+ {
+  "codigo": "G-L02",
+  "ronda": "1",
+  "texto": "chili pepper"
+ },
+ {
+  "codigo": "G-L03",
+  "ronda": "1",
+  "texto": "tomato"
+ },
+ {
+  "codigo": "G-L04",
+  "ronda": "1",
+  "texto": "avocado"
+ },
+ {
+  "codigo": "G-L05",
+  "ronda": "1",
+  "texto": "onion"
+ },
+ {
+  "codigo": "G-L06",
+  "ronda": "1",
+  "texto": "lime"
+ },
+ {
+  "codigo": "G-L07",
+  "ronda": "1",
+  "texto": "bread"
+ },
+ {
+  "codigo": "G-L08",
+  "ronda": "1",
+  "texto": "cheese"
+ },
+ {
+  "codigo": "G-L09",
+  "ronda": "1",
+  "texto": "egg"
+ },
+ {
+  "codigo": "G-L10",
+  "ronda": "1",
+  "texto": "milk"
+ },
+ {
+  "codigo": "G-L11",
+  "ronda": "1",
+  "texto": "coffee"
+ },
+ {
+  "codigo": "G-L12",
+  "ronda": "1",
+  "texto": "chocolate"
+ },
+ {
+  "codigo": "G-L13",
+  "ronda": "1",
+  "texto": "honey"
+ },
+ {
+  "codigo": "G-L14",
+  "ronda": "1",
+  "texto": "watermelon"
+ },
+ {
+  "codigo": "G-L15",
+  "ronda": "1",
+  "texto": "pineapple"
+ },
+ {
+  "codigo": "G-L16",
+  "ronda": "1",
+  "texto": "mango"
+ },
+ {
+  "codigo": "G-L17",
+  "ronda": "1",
+  "texto": "banana"
+ },
+ {
+  "codigo": "G-L18",
+  "ronda": "1",
+  "texto": "strawberry"
+ },
+ {
+  "codigo": "G-L19",
+  "ronda": "1",
+  "texto": "taco"
+ },
+ {
+  "codigo": "G-L20",
+  "ronda": "1",
+  "texto": "cake"
+ },
+ {
+  "codigo": "G-L21",
+  "ronda": "1",
+  "texto": "spoon"
+ },
+ {
+  "codigo": "G-L22",
+  "ronda": "1",
+  "texto": "grandma"
+ },
+ {
+  "codigo": "G-L23",
+  "ronda": "1",
+  "texto": "grandpa"
+ },
+ {
+  "codigo": "G-L24",
+  "ronda": "1",
+  "texto": "house"
+ },
+ {
+  "codigo": "G-L25",
+  "ronda": "1",
+  "texto": "sun"
+ },
+ {
+  "codigo": "G-L26",
+  "ronda": "1",
+  "texto": "moon"
+ },
+ {
+  "codigo": "G-L27",
+  "ronda": "1",
+  "texto": "star"
+ },
+ {
+  "codigo": "G-L28",
+  "ronda": "1",
+  "texto": "heart"
+ },
+ {
+  "codigo": "G-L29",
+  "ronda": "1",
+  "texto": "flower"
+ },
+ {
+  "codigo": "G-L30",
+  "ronda": "1",
+  "texto": "tree"
+ },
+ {
+  "codigo": "G-L31",
+  "ronda": "1",
+  "texto": "rooster"
+ },
+ {
+  "codigo": "G-L32",
+  "ronda": "1",
+  "texto": "dog"
+ },
+ {
+  "codigo": "G-L33",
+  "ronda": "1",
+  "texto": "cat"
+ },
+ {
+  "codigo": "G-L34",
+  "ronda": "1",
+  "texto": "bird"
+ },
+ {
+  "codigo": "G-L35",
+  "ronda": "1",
+  "texto": "fish"
+ },
+ {
+  "codigo": "G-L36",
+  "ronda": "1",
+  "texto": "bell"
+ },
+ {
+  "codigo": "G-L37",
+  "ronda": "1",
+  "texto": "guitar"
+ },
+ {
+  "codigo": "G-L38",
+  "ronda": "1",
+  "texto": "gift"
+ },
+ {
+  "codigo": "G-L39",
+  "ronda": "1",
+  "texto": "balloon"
+ },
+ {
+  "codigo": "G-L40",
+  "ronda": "1",
+  "texto": "cactus"
+ },
+ {
+  "codigo": "G-L41",
+  "ronda": "1",
+  "texto": "butterfly"
+ },
+ {
+  "codigo": "G-L42",
+  "ronda": "1",
+  "texto": "clock"
+ },
+ {
+  "codigo": "G-L43",
+  "ronda": "1",
+  "texto": "mortar"
+ },
+ {
+  "codigo": "G-L44",
+  "ronda": "1",
+  "texto": "griddle"
+ },
+ {
+  "codigo": "G-L45",
+  "ronda": "1",
+  "texto": "clay pot"
+ },
+ {
+  "codigo": "G-L46",
+  "ronda": "1",
+  "texto": "piñata"
+ },
+ {
+  "codigo": "G-L47",
+  "ronda": "1",
+  "texto": "cut paper"
+ },
+ {
+  "codigo": "G-L48",
+  "ronda": "1",
+  "texto": "shawl"
+ },
+ {
+  "codigo": "G-L49",
+  "ronda": "1",
+  "texto": "sombrero"
+ },
+ {
+  "codigo": "G-L50",
+  "ronda": "1",
+  "texto": "basket"
+ },
+ {
+  "codigo": "G-L51",
+  "ronda": "1",
+  "texto": "clay mug"
+ },
+ {
+  "codigo": "G-L52",
+  "ronda": "1",
+  "texto": "spinning top"
+ },
+ {
+  "codigo": "G-L53",
+  "ronda": "1",
+  "texto": "cup and ball"
+ },
+ {
+  "codigo": "G-L54",
+  "ronda": "1",
+  "texto": "tortilla basket"
+ },
+ {
+  "codigo": "G-R01-T",
+  "ronda": "2",
+  "texto": "Mole poblano. Granma's star recipe: a sauce of chilies, chocolate and spices that wraps around the chicken."
+ },
+ {
+  "codigo": "G-R01-P01",
+  "ronda": "2",
+  "texto": "Put the chicken in a pot with 3 liters of water, half an onion, 2 garlic cloves and 1 teaspoon of salt. Cook over medium heat."
+ },
+ {
+  "codigo": "G-R01-P02",
+  "ronda": "2",
+  "texto": "Meanwhile, open the chilies and remove seeds and veins. Toast them 20 seconds per side on a griddle and soak them in hot water."
+ },
+ {
+  "codigo": "G-R01-P03",
+  "ronda": "2",
+  "texto": "In a pan with 1 tablespoon of lard, brown separately: sesame, almonds, peanuts and raisins, 2 minutes each. Set aside."
+ },
+ {
+  "codigo": "G-R01-P04",
+  "ronda": "2",
+  "texto": "Roast the tomatoes, the half onion and the 3 garlic cloves until soft and lightly charred."
+ },
+ {
+  "codigo": "G-R01-P05",
+  "ronda": "2",
+  "texto": "Blend in batches: drained chilies, nuts, tortillas, tomato, onion, garlic, cinnamon, cloves, pepper, aniseed and 2 cups of broth. It should be very smooth."
+ },
+ {
+  "codigo": "G-R01-P06",
+  "ronda": "2",
+  "texto": "Heat 2 tablespoons of lard in a casserole, pour in the paste (carefully, it splashes) and fry it, stirring constantly."
+ },
+ {
+  "codigo": "G-R01-P07",
+  "ronda": "2",
+  "texto": "Add the chocolate, sugar and the rest of the broth (up to 1 liter). Simmer on low heat, stirring now and then, until it thickens."
+ },
+ {
+  "codigo": "G-R01-P08",
+  "ronda": "2",
+  "texto": "Taste and adjust the salt. Add the chicken pieces to the mole and let them simmer gently to soak up the flavor."
+ },
+ {
+  "codigo": "G-R01-P09",
+  "ronda": "2",
+  "texto": "Serve hot with sesame seeds on top, rice and tortillas. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R02-T",
+  "ronda": "2",
+  "texto": "Rosca de Reyes (Three Kings' bread). The sweet bread of January 6, with candied fruit and a little figure hidden inside."
+ },
+ {
+  "codigo": "G-R02-P01",
+  "ronda": "2",
+  "texto": "Mix the warm milk (you should be able to dip a finger in without burning it) with the yeast and one spoonful of the sugar. Let it rest until it gets foamy."
+ },
+ {
+  "codigo": "G-R02-P02",
+  "ronda": "2",
+  "texto": "In a big bowl put the flour, the rest of the sugar, the salt and the zest. Add the 3 eggs, the vanilla and the milk with yeast, and mix until there is no dry flour left."
+ },
+ {
+  "codigo": "G-R02-P03",
+  "ronda": "2",
+  "texto": "Add the butter in pieces and knead on the floured table until the dough is smooth, soft and stretchy, and comes away from your hands."
+ },
+ {
+  "codigo": "G-R02-P04",
+  "ronda": "2",
+  "texto": "Put the dough in a greased bowl, cover it with a clean cloth and leave it in a warm place until it doubles in size."
+ },
+ {
+  "codigo": "G-R02-P05",
+  "ronda": "2",
+  "texto": "Press the air out of the dough with your fist, shape a rope and join the ends to make an oval ring. Put it on a tray lined with baking paper."
+ },
+ {
+  "codigo": "G-R02-P06",
+  "ronda": "2",
+  "texto": "Cover the rosca and let it rest again until it looks puffy. Meanwhile, mix the butter, flour, powdered sugar and yolk with your hands into a soft paste, and make thin strips."
+ },
+ {
+  "codigo": "G-R02-P07",
+  "ronda": "2",
+  "texto": "Heat the oven to 180 °C (350 °F). Brush the rosca with the beaten egg, place the paste strips and the candied fruit on top, and sprinkle the sugar."
+ },
+ {
+  "codigo": "G-R02-P08",
+  "ronda": "2",
+  "texto": "Bake in the middle of the oven until golden and it sounds hollow when you tap the bottom gently. Take it out with oven mitts or ask an adult to help."
+ },
+ {
+  "codigo": "G-R02-P09",
+  "ronda": "2",
+  "texto": "Let it cool completely on a rack. When it is cold, make a small cut on the bottom, push the figure into the bread and close the cut: this way it does not melt and nobody sees it."
+ },
+ {
+  "codigo": "G-R02-P10",
+  "ronda": "2",
+  "texto": "Tell the guests there is a figure hidden inside, slice the rosca and serve it with hot chocolate. Enjoy, mijo! Whoever finds the little figure treats everyone to tamales on February 2."
+ },
+ {
+  "codigo": "G-R03-T",
+  "ronda": "2",
+  "texto": "Candlemas tamales. Chicken tamales in green sauce, wrapped in corn husks and steamed."
+ },
+ {
+  "codigo": "G-R03-P01",
+  "ronda": "2",
+  "texto": "Cover the corn husks with very hot water, put a plate on top so they do not float and let them soak until they are soft. Drain them and dry them with a cloth."
+ },
+ {
+  "codigo": "G-R03-P02",
+  "ronda": "2",
+  "texto": "Cook the chicken breast in the water with a quarter of the onion, 1 garlic clove and a teaspoon of salt, over medium heat, until it is no longer pink inside. Keep the broth."
+ },
+ {
+  "codigo": "G-R03-P03",
+  "ronda": "2",
+  "texto": "Boil the tomatillos and the serrano chiles in water until they change color. Blend them with the rest of the onion, 2 garlic cloves, the cilantro and a little salt. Let it cool a little first and ask an adult for help."
+ },
+ {
+  "codigo": "G-R03-P04",
+  "ronda": "2",
+  "texto": "Heat the oil in a pan, pour in the sauce and cook it until it thickens a little. Shred the chicken, mix it with the sauce and set the filling aside."
+ },
+ {
+  "codigo": "G-R03-P05",
+  "ronda": "2",
+  "texto": "Beat the shortening until it is white and fluffy."
+ },
+ {
+  "codigo": "G-R03-P06",
+  "ronda": "2",
+  "texto": "Add the masa flour, the baking powder and the salt, alternating with the warm broth little by little. Beat until the dough looks like thick cream and a small ball floats in a glass of cold water."
+ },
+ {
+  "codigo": "G-R03-P07",
+  "ronda": "2",
+  "texto": "Assemble the tamales: spread 3 spoonfuls of dough on a husk, put 2 spoonfuls of filling in the center, fold the sides and then fold the tip up."
+ },
+ {
+  "codigo": "G-R03-P08",
+  "ronda": "2",
+  "texto": "Put leftover husks at the bottom of the steamer and water that does not touch the tamales. Stand them upright, cover them with a cloth and the lid, and steam over medium heat. Add boiling water if needed and ask an adult to help with the steam."
+ },
+ {
+  "codigo": "G-R03-P09",
+  "ronda": "2",
+  "texto": "Turn off the heat and let them rest with the lid on. They are ready when the dough comes away easily from the husk."
+ },
+ {
+  "codigo": "G-R03-P10",
+  "ronda": "2",
+  "texto": "Serve them nice and warm, with the husk opened and a little sauce. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R04-T",
+  "ronda": "2",
+  "texto": "Granny's hot chocolate. Table chocolate with milk and lots of foam, to enjoy with the rosca."
+ },
+ {
+  "codigo": "G-R04-P01",
+  "ronda": "2",
+  "texto": "Chop the chocolate into small pieces so it melts evenly. Ask an adult to help with the knife."
+ },
+ {
+  "codigo": "G-R04-P02",
+  "ronda": "2",
+  "texto": "Heat the milk with the cinnamon in a pot over medium-low heat, until it steams and little bubbles show at the edge."
+ },
+ {
+  "codigo": "G-R04-P03",
+  "ronda": "2",
+  "texto": "Add the chocolate and the sugar. Stir with a wooden spoon until everything dissolves."
+ },
+ {
+  "codigo": "G-R04-P04",
+  "ronda": "2",
+  "texto": "Let it come to a gentle boil, stirring all the time, and turn off the heat right away so it does not spill."
+ },
+ {
+  "codigo": "G-R04-P05",
+  "ronda": "2",
+  "texto": "Remove the cinnamon and whisk with a molinillo (roll it between your palms) or a whisk, until it gets very foamy."
+ },
+ {
+  "codigo": "G-R04-P06",
+  "ronda": "2",
+  "texto": "Let it rest a little and serve it in cups, with a slice of rosca. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R05-T",
+  "ronda": "2",
+  "texto": "Festive red enchiladas. Tortillas dipped in guajillo chile sauce, filled with chicken and topped with cream, cheese and onion."
+ },
+ {
+  "codigo": "G-R05-P01",
+  "ronda": "2",
+  "texto": "Cook the chicken breast in the water with a quarter of the onion and a teaspoon of salt, over medium heat, until it is no longer pink inside. Let it cool."
+ },
+ {
+  "codigo": "G-R05-P02",
+  "ronda": "2",
+  "texto": "Boil the guajillo chiles in the water until they are soft. Ask an adult to help with the hot pot."
+ },
+ {
+  "codigo": "G-R05-P03",
+  "ronda": "2",
+  "texto": "Blend the chiles with a cup of the water they boiled in, the garlic, a quarter of the onion, the cumin and a teaspoon of salt. Let it cool a little first and strain the sauce."
+ },
+ {
+  "codigo": "G-R05-P04",
+  "ronda": "2",
+  "texto": "Cook the sauce in a pot over low heat, stirring, until it thickens and coats the spoon."
+ },
+ {
+  "codigo": "G-R05-P05",
+  "ronda": "2",
+  "texto": "Shred the chicken and mix it with 4 spoonfuls of the sauce so it stays juicy."
+ },
+ {
+  "codigo": "G-R05-P06",
+  "ronda": "2",
+  "texto": "Heat the oil in a pan. Fry each tortilla a few seconds per side, until it softens without browning, and dip it in the warm sauce. Put 2 spoonfuls of chicken, roll it up and arrange it on a platter. Ask an adult to help with the hot oil."
+ },
+ {
+  "codigo": "G-R05-P07",
+  "ronda": "2",
+  "texto": "Cover the enchiladas with the leftover sauce and warm the platter in the oven at 180 °C (350 °F), so they are nice and hot."
+ },
+ {
+  "codigo": "G-R05-P08",
+  "ronda": "2",
+  "texto": "Chop the remaining half onion. Serve the enchiladas with cream, cheese and onion on top. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R06-T",
+  "ronda": "2",
+  "texto": "Party birria. Beef marinated in dried chilies and cooked slowly until it falls apart, served with its broth. Birria is a Mexican party stew; this is the one Granma's grandmother made for her fifteenth birthday."
+ },
+ {
+  "codigo": "G-R06-P01",
+  "ronda": "2",
+  "texto": "Heat a griddle over medium heat and toast the chilies 15 seconds per side, without burning them. Put them in a bowl of very hot water and let them soak."
+ },
+ {
+  "codigo": "G-R06-P02",
+  "ronda": "2",
+  "texto": "With an adult's help, blend the drained chilies with the tomatoes, the half onion, garlic, vinegar, oregano, cumin, cinnamon, cloves, pepper, ginger and 1 cup of the soaking water. Strain the marinade."
+ },
+ {
+  "codigo": "G-R06-P03",
+  "ronda": "2",
+  "texto": "Mix the beef with the salt and the marinade, coating it well on all sides. Let it rest so it soaks up the flavor."
+ },
+ {
+  "codigo": "G-R06-P04",
+  "ronda": "2",
+  "texto": "Put the beef with all the marinade in a large pot and add the 2.5 liters of water and the bay leaves. Cover and cook on low heat, without a hard boil, until the beef falls apart with a fork."
+ },
+ {
+  "codigo": "G-R06-P05",
+  "ronda": "2",
+  "texto": "With an adult's help, lift the beef out onto a plate and shred it with two forks. Remove the bay leaves and spoon off the grease that floats on the broth."
+ },
+ {
+  "codigo": "G-R06-P06",
+  "ronda": "2",
+  "texto": "Return the beef to the broth, warm it on low heat and taste the salt."
+ },
+ {
+  "codigo": "G-R06-P07",
+  "ronda": "2",
+  "texto": "Meanwhile, chop the onion and cilantro, cut the limes and warm the tortillas on the griddle."
+ },
+ {
+  "codigo": "G-R06-P08",
+  "ronda": "2",
+  "texto": "Serve the birria in bowls with its hot broth. Let everyone add onion, cilantro and lime, with warm tortillas. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R07-T",
+  "ronda": "2",
+  "texto": "Chiles en nogada. Poblano chilies stuffed with fruity meat filling, covered in walnut sauce and topped with pomegranate and parsley: green, white and red. They come from Puebla and belong to September."
+ },
+ {
+  "codigo": "G-R07-P01",
+  "ronda": "2",
+  "texto": "Soak the walnuts in the milk. Leave them there while you do the next steps; this makes the sauce smoother and whiter."
+ },
+ {
+  "codigo": "G-R07-P02",
+  "ronda": "2",
+  "texto": "With an adult's help, roast the chilies right over the flame or on a hot griddle, turning them with tongs, until the skin turns black and blistered."
+ },
+ {
+  "codigo": "G-R07-P03",
+  "ronda": "2",
+  "texto": "Put the chilies in a closed bag or a covered pot so they sweat. Then peel them with your fingers, cut a slit along each one and carefully remove the seeds and veins, without tearing them or removing the stem. Wash your hands."
+ },
+ {
+  "codigo": "G-R07-P04",
+  "ronda": "2",
+  "texto": "In a pan with the oil, sauté the onion and garlic for 3 minutes. Add the pork and the beef and cook, stirring, until nothing is pink."
+ },
+ {
+  "codigo": "G-R07-P05",
+  "ronda": "2",
+  "texto": "Add the tomato, apple, pear, peach, raisins, almonds, sugar, cinnamon, clove and salt. Cook on low heat until the fruit is soft and almost no liquid is left."
+ },
+ {
+  "codigo": "G-R07-P06",
+  "ronda": "2",
+  "texto": "Fill each chili with the meat filling without packing it tight, and bring the edges together. Put them in a wide covered pan on very low heat to warm up."
+ },
+ {
+  "codigo": "G-R07-P07",
+  "ronda": "2",
+  "texto": "Blend the walnuts with the milk they soaked in, the cheese, the cream, 1 tablespoon of sugar and a pinch of salt until very smooth. If it is too thick, add a little more milk."
+ },
+ {
+  "codigo": "G-R07-P08",
+  "ronda": "2",
+  "texto": "Set each chili on a plate, cover it with the walnut sauce and top it with pomegranate seeds and parsley leaves. Eat it warm, with the sauce cold. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R08-T",
+  "ronda": "2",
+  "texto": "Cheese-stuffed chiles rellenos. Roasted poblano chilies stuffed with cheese, coated in fluffy egg batter and served in a tomato broth."
+ },
+ {
+  "codigo": "G-R08-P01",
+  "ronda": "2",
+  "texto": "With an adult's help, roast the chilies right over the flame or on a hot griddle, turning them with tongs, until the skin turns black and blistered."
+ },
+ {
+  "codigo": "G-R08-P02",
+  "ronda": "2",
+  "texto": "Put the chilies in a closed bag or a covered pot so they sweat. Then peel them with your fingers, cut a slit along each one and carefully remove the seeds and veins, without tearing them or removing the stem. Wash your hands."
+ },
+ {
+  "codigo": "G-R08-P03",
+  "ronda": "2",
+  "texto": "Dry the chilies very well with paper towels. Put a strip of cheese in each one, bring the edges together and close them with a toothpick."
+ },
+ {
+  "codigo": "G-R08-P04",
+  "ronda": "2",
+  "texto": "Put the tomatoes with the onion and garlic in a pot, cover them with water and boil on medium heat until the tomatoes are soft and their skins split."
+ },
+ {
+  "codigo": "G-R08-P05",
+  "ronda": "2",
+  "texto": "Let it cool for 5 minutes. With an adult's help, blend the tomatoes, onion and garlic with the water or broth (fill the blender only halfway and hold the lid down firmly with a towel)."
+ },
+ {
+  "codigo": "G-R08-P06",
+  "ronda": "2",
+  "texto": "Heat the 2 tablespoons of oil in a casserole, pour in the sauce carefully, add the salt and oregano and cook on low heat until it thickens a little."
+ },
+ {
+  "codigo": "G-R08-P07",
+  "ronda": "2",
+  "texto": "Beat the egg whites with the salt until they form stiff peaks and do not fall when you turn the bowl over. Add the yolks one at a time and mix gently."
+ },
+ {
+  "codigo": "G-R08-P08",
+  "ronda": "2",
+  "texto": "(With an adult) Heat the frying oil in a deep pan. Coat each chili in flour and then in the egg batter, and fry it 2 minutes per side until golden. Drain it on paper towels and remove the toothpick."
+ },
+ {
+  "codigo": "G-R08-P09",
+  "ronda": "2",
+  "texto": "Move the chilies into the tomato broth and let them sit 5 minutes on low heat to soak up the flavor. Serve hot with some broth. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R09-T",
+  "ronda": "2",
+  "texto": "Green pipián with chicken. Chicken in a thick sauce of pumpkin seeds, green tomatoes and chilies: creamy, green and full of flavor. Pipián is a traditional Mexican seed sauce."
+ },
+ {
+  "codigo": "G-R09-P01",
+  "ronda": "2",
+  "texto": "Put the chicken in a pot with the liter of water, the half onion, 2 garlic cloves and 1 teaspoon of salt. Cook it over medium heat until tender. Keep the broth."
+ },
+ {
+  "codigo": "G-R09-P02",
+  "ronda": "2",
+  "texto": "Meanwhile, boil the green tomatoes with the serrano chilies in water over medium heat until they change color and look soft."
+ },
+ {
+  "codigo": "G-R09-P03",
+  "ronda": "2",
+  "texto": "Toast the pumpkin seeds in a dry pan on low heat, stirring all the time and with the pan half-covered, until they puff up and pop. Do not let them get dark, or the sauce turns bitter."
+ },
+ {
+  "codigo": "G-R09-P04",
+  "ronda": "2",
+  "texto": "Let the tomatoes cool for 5 minutes. With an adult's help, blend the seeds with 2 cups of the broth, then add the tomatoes, chilies, cilantro, lettuce, onion, 2 garlic cloves and cumin until very smooth. Blend in two batches and fill the blender only halfway."
+ },
+ {
+  "codigo": "G-R09-P05",
+  "ronda": "2",
+  "texto": "Heat the oil in a casserole and pour in the sauce carefully, because it splatters. Fry it on low heat, stirring constantly, until it darkens a little and thickens."
+ },
+ {
+  "codigo": "G-R09-P06",
+  "ronda": "2",
+  "texto": "Add the chicken pieces and 1 cup of the broth. Simmer on low heat, stirring now and then, and do not let it boil hard. If it is too thick, add a little more broth."
+ },
+ {
+  "codigo": "G-R09-P07",
+  "ronda": "2",
+  "texto": "Taste and adjust the salt. Turn off the heat and let it rest for 5 minutes with the casserole covered."
+ },
+ {
+  "codigo": "G-R09-P08",
+  "ronda": "2",
+  "texto": "Serve the pipián hot with rice and tortillas. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-C01",
+  "ronda": "3",
+  "texto": "I am round and made of corn; with beans I am happy. What am I?"
+ },
+ {
+  "codigo": "G-C02",
+  "ronda": "3",
+  "texto": "Why did the cookie go to the doctor? Because it felt crummy."
+ },
+ {
+  "codigo": "G-C03",
+  "ronda": "3",
+  "texto": "What do you call a fake noodle? An impasta!"
+ },
+ {
+  "codigo": "G-C04",
+  "ronda": "3",
+  "texto": "Peter Piper picked a peck of pickled peppers."
+ },
+ {
+  "codigo": "G-C05",
+  "ronda": "3",
+  "texto": "A full belly, a happy heart."
+ },
+ {
+  "codigo": "G-C06",
+  "ronda": "3",
+  "texto": "Why is the baker so good with money? Because he really kneads dough!"
+ },
+ {
+  "codigo": "G-C07",
+  "ronda": "3",
+  "texto": "Why did the computer go to the doctor? It had a virus."
+ },
+ {
+  "codigo": "G-C08",
+  "ronda": "3",
+  "texto": "It has hands but cannot clap; it has a face but cannot smile. What is it?"
+ },
+ {
+  "codigo": "G-C09",
+  "ronda": "3",
+  "texto": "Do not put off until tomorrow what you can do today."
+ },
+ {
+  "codigo": "G-C10",
+  "ronda": "3",
+  "texto": "How much wood would a woodchuck chuck if a woodchuck could chuck wood?"
+ },
+ {
+  "codigo": "G-C11",
+  "ronda": "3",
+  "texto": "Why was the math book sad? Because it had too many problems."
+ },
+ {
+  "codigo": "G-C12",
+  "ronda": "3",
+  "texto": "Why did the scarecrow win an award? Because he was outstanding in his field."
+ },
+ {
+  "codigo": "G-C13",
+  "ronda": "3",
+  "texto": "What did one hat say to the other? \"You stay here; I will go on ahead.\""
+ },
+ {
+  "codigo": "G-C14",
+  "ronda": "3",
+  "texto": "The more you share it, the bigger it gets. What is it?"
+ },
+ {
+  "codigo": "G-C15",
+  "ronda": "3",
+  "texto": "A friend in need is a friend indeed."
+ },
+ {
+  "codigo": "G-C16",
+  "ronda": "3",
+  "texto": "Friendly Frank fried five fresh fish."
+ },
+ {
+  "codigo": "G-C17",
+  "ronda": "3",
+  "texto": "What does one traffic light say to the other? \"Do not look, I am changing!\""
+ },
+ {
+  "codigo": "G-C18",
+  "ronda": "3",
+  "texto": "Which animal is the oldest? The zebra, because it is in black and white."
+ },
+ {
+  "codigo": "G-C19",
+  "ronda": "3",
+  "texto": "What breaks when you say its name?"
+ },
+ {
+  "codigo": "G-C20",
+  "ronda": "3",
+  "texto": "God helps those who help themselves."
+ },
+ {
+  "codigo": "G-C21",
+  "ronda": "3",
+  "texto": "What did the candle say to the match? \"You light me up!\""
+ },
+ {
+  "codigo": "G-C22",
+  "ronda": "3",
+  "texto": "With faith, you are faith-ful and hopeful."
+ },
+ {
+  "codigo": "G-C23",
+  "ronda": "3",
+  "texto": "It is better to give than to receive."
+ },
+ {
+  "codigo": "G-C24",
+  "ronda": "3",
+  "texto": "It lights up a face without being a fire. What is it?"
+ },
+ {
+  "codigo": "G-C25",
+  "ronda": "3",
+  "texto": "What did one plane say to another? \"See you in the clouds!\""
+ },
+ {
+  "codigo": "G-C26",
+  "ronda": "3",
+  "texto": "I have rivers with no water, cities with no people and mountains with no earth. What am I?"
+ },
+ {
+  "codigo": "G-C27",
+  "ronda": "3",
+  "texto": "A long road is walked step by step."
+ },
+ {
+  "codigo": "G-C28",
+  "ronda": "3",
+  "texto": "Red lorry, yellow lorry."
+ },
+ {
+  "codigo": "G-C29",
+  "ronda": "3",
+  "texto": "Why do birds fly south in winter? Because it is too far to walk."
+ },
+ {
+  "codigo": "G-C30",
+  "ronda": "3",
+  "texto": "What did the ocean say to the beach? Nothing, it just waved."
+ },
+ {
+  "codigo": "G-C31",
+  "ronda": "3",
+  "texto": "Fold me and fill me, I never complain; add some salsa and I shine! What am I?"
+ },
+ {
+  "codigo": "G-C32",
+  "ronda": "3",
+  "texto": "Why did the book have so many friends? Because it was always open to everyone."
+ },
+ {
+  "codigo": "G-C33",
+  "ronda": "3",
+  "texto": "Better late than never."
+ },
+ {
+  "codigo": "G-H101-01",
+  "ronda": "4",
+  "texto": "Mijo, when I was a girl, I lived in a small house on a ranch in Puebla."
+ },
+ {
+  "codigo": "G-H101-02",
+  "ronda": "4",
+  "texto": "Every morning, my mom lit the fire in the kitchen. I sat close by, still sleepy."
+ },
+ {
+  "codigo": "G-H101-03",
+  "ronda": "4",
+  "texto": "She mixed corn, milk and chocolate in a big pot and stirred everything with a wooden spoon."
+ },
+ {
+  "codigo": "G-H101-04",
+  "ronda": "4",
+  "texto": "It smelled so good! My family drank the hot champurrado from clay cups, and we all chatted before going out to work."
+ },
+ {
+  "codigo": "G-H102-01",
+  "ronda": "4",
+  "texto": "Mija, on Sundays we went to the market with my grandmother. I carried the basket and she carried the list."
+ },
+ {
+  "codigo": "G-H102-02",
+  "ronda": "4",
+  "texto": "We bought meat, onions, limes and radishes. The neighbor always gave us a little oregano."
+ },
+ {
+  "codigo": "G-H102-03",
+  "ronda": "4",
+  "texto": "At home, the big pot cooked all afternoon. It was the pozole for the party!"
+ },
+ {
+  "codigo": "G-H102-04",
+  "ronda": "4",
+  "texto": "That night we all gathered, big and small, and nobody left the table without having seconds."
+ },
+ {
+  "codigo": "G-H103-01",
+  "ronda": "4",
+  "texto": "Mijo, in December it was very cold on the ranch. I put on my rebozo and helped my mom with the buñuelos."
+ },
+ {
+  "codigo": "G-H103-02",
+  "ronda": "4",
+  "texto": "We mixed flour, sugar and a little salt. Then we stretched the dough with our hands, nice and thin."
+ },
+ {
+  "codigo": "G-H103-03",
+  "ronda": "4",
+  "texto": "My mom fried them in hot oil and I covered them with piloncillo syrup. What a sweet Christmas!"
+ },
+ {
+  "codigo": "G-H103-04",
+  "ronda": "4",
+  "texto": "A candle in the window and a gift for every child: that was our Christmas Eve."
+ },
+ {
+  "codigo": "G-H104-01",
+  "ronda": "4",
+  "texto": "When I was ten, my mom taught me her most important recipe: mole."
+ },
+ {
+  "codigo": "G-H104-02",
+  "ronda": "4",
+  "texto": "First we toasted the chilies and the seeds. Then we ground them with patience in the molcajete. Two hours of arm work!"
+ },
+ {
+  "codigo": "G-H104-03",
+  "ronda": "4",
+  "texto": "She told me: \"Mija, mole is in no hurry. The secret is love and a pinch of chocolate.\""
+ },
+ {
+  "codigo": "G-H104-04",
+  "ronda": "4",
+  "texto": "That afternoon I tasted the sauce for the first time. It had so much flavor, and I felt very grown up."
+ },
+ {
+  "codigo": "G-H105-01",
+  "ronda": "4",
+  "texto": "At the town party I met a very serious young man with a palm hat. He did not talk much, but he looked at me with a calm smile."
+ },
+ {
+  "codigo": "G-H105-02",
+  "ronda": "4",
+  "texto": "He asked me to dance one song. I was so nervous that I almost dropped my spoon… I was still holding it!"
+ },
+ {
+  "codigo": "G-H105-03",
+  "ronda": "4",
+  "texto": "Time passed and we got married. At my wedding I cooked my mole for all the guests."
+ },
+ {
+  "codigo": "G-H105-04",
+  "ronda": "4",
+  "texto": "That young man was your grandfather, mija. He made me a promise and he kept it: to be together always, with all his heart."
+ },
+ {
+  "codigo": "G-H106-01",
+  "ronda": "4",
+  "texto": "Every December, mijo, my little house filled with people for the posadas. The neighbors arrived with a lantern in hand and red noses from the cold."
+ },
+ {
+  "codigo": "G-H106-02",
+  "ronda": "4",
+  "texto": "The children sang a carol outside the door, asking for shelter like in the story of Joseph and Mary. I opened up and said: \"Come in, come in, there is room for everyone here\"."
+ },
+ {
+  "codigo": "G-H106-03",
+  "ronda": "4",
+  "texto": "Then came the piñata, with its colorful star. Your grandfather, so serious, handed the stick to each child very carefully, and we all laughed when the candy fell."
+ },
+ {
+  "codigo": "G-H106-04",
+  "ronda": "4",
+  "texto": "And for the cold, a big pot of punch: guava, apple and cinnamon, nice and warm. Come on, mijo, today you get to make it with me, with a blanket or without one."
+ },
+ {
+  "codigo": "G-H106-05",
+  "ronda": "4",
+  "texto": "Your grandfather never said much, but at every posada he raised his cup and smiled. That was his way of saying \"thank you for coming\"."
+ },
+ {
+  "codigo": "G-H313-01",
+  "ronda": "4",
+  "texto": "Mijo, every sixth of January, Three Kings Day, my family gathered at my grandmother's house. The uncles, cousins and neighbors arrived with cold hands and smiles on their faces."
+ },
+ {
+  "codigo": "G-H313-02",
+  "ronda": "4",
+  "texto": "My grandmother put the rosca in the middle of the table. Inside there was a hidden \"monito\", a very small figure. Nobody knew where it was."
+ },
+ {
+  "codigo": "G-H313-03",
+  "ronda": "4",
+  "texto": "Meanwhile, she made hot chocolate and coffee in the kitchen. The smell filled the whole house. We kids waited with our eyes wide open."
+ },
+ {
+  "codigo": "G-H313-04",
+  "ronda": "4",
+  "texto": "My uncle cut each slice with a big knife, very slowly. We all watched and nobody spoke. Whose luck would it be?"
+ },
+ {
+  "codigo": "G-H313-05",
+  "ronda": "4",
+  "texto": "Zas! My cousin got the little figure. What a surprise, we all clapped and laughed. He had to make the tamales on Candlemas day. Mijo, the nicest thing was not the rosca, it was being all together."
+ },
+ {
+  "codigo": "G-H314-01",
+  "ronda": "4",
+  "texto": "Mija, the second of February was Candlemas day. My cousin had to invite everyone for tamales, because he got the little figure."
+ },
+ {
+  "codigo": "G-H314-02",
+  "ronda": "4",
+  "texto": "But in my family nobody cooked alone. From early on, everyone came to my grandmother's kitchen, eager to help."
+ },
+ {
+  "codigo": "G-H314-03",
+  "ronda": "4",
+  "texto": "Some kneaded the dough in a big tub. Others spread the dough on the leaves, one by one. My uncle told jokes and laughter filled the house."
+ },
+ {
+  "codigo": "G-H314-04",
+  "ronda": "4",
+  "texto": "Then we wrapped the tamales and put them in the big pot. The steam rose and it smelled like corn. A grown-up watched the fire."
+ },
+ {
+  "codigo": "G-H314-05",
+  "ronda": "4",
+  "texto": "When they were ready, we all ate together with atole. Mija, the tamales were delicious, but the best part was making them all together."
+ },
+ {
+  "codigo": "G-H315-01",
+  "ronda": "4",
+  "texto": "Mijo, at the parties there was always a piñata. My dad hung it from a rope in the yard and we kids looked at it with great excitement."
+ },
+ {
+  "codigo": "G-H315-02",
+  "ronda": "4",
+  "texto": "They covered my eyes with a blindfold and gave me the stick. Everyone sang: \"Dale, dale, dale, no pierdas el tino, porque si lo pierdes, pierdes el camino,\" which means \"Hit it, hit it, hit it, do not lose your aim, because if you lose it, you lose your way.\""
+ },
+ {
+  "codigo": "G-H315-03",
+  "ronda": "4",
+  "texto": "I waited for my turn with a happy heart. I gave it two or three hits, but I never broke it. Oh, so close!"
+ },
+ {
+  "codigo": "G-H315-04",
+  "ronda": "4",
+  "texto": "Then my big brother came and, with one single swing, crack! The piñata opened. All the kids ran to grab the sweets."
+ },
+ {
+  "codigo": "G-H315-05",
+  "ronda": "4",
+  "texto": "I laughed and ran with them. Mijo, I never broke it, but for me everything was perfect: the music, the laughter and my whole family."
+ },
+ {
+  "codigo": "G-H316-01",
+  "ronda": "4",
+  "texto": "Mijo, my fifteenth birthday party was in Durango, because my grandmother lived there. The whole family made a long trip from Puebla."
+ },
+ {
+  "codigo": "G-H316-02",
+  "ronda": "4",
+  "texto": "My mom sewed my white dress for many nights. I put on new shoes and felt like a queen."
+ },
+ {
+  "codigo": "G-H316-03",
+  "ronda": "4",
+  "texto": "My grandmother made birria for all the people at the party. The big pot smelled like chili and spices, and the house filled up with family."
+ },
+ {
+  "codigo": "G-H316-04",
+  "ronda": "4",
+  "texto": "Then I danced the waltz with my dad. I trembled a little, and he said softly, \"Easy, my girl, everyone here loves you.\""
+ },
+ {
+  "codigo": "G-H316-05",
+  "ronda": "4",
+  "texto": "Mijo, I do not remember every gift, but I remember my family's faces. I felt so loved, and that is worth more than anything."
+ },
+ {
+  "codigo": "G-H317-01",
+  "ronda": "4",
+  "texto": "Mijo, in September my town filled up with flags. There were patriotic celebrations, and at my house we made something very special: chiles en nogada."
+ },
+ {
+  "codigo": "G-H317-02",
+  "ronda": "4",
+  "texto": "Chiles en nogada come from Puebla. We make them in September, when there are fresh walnuts and pomegranates."
+ },
+ {
+  "codigo": "G-H317-03",
+  "ronda": "4",
+  "texto": "The whole family sat at the table to peel walnuts. My brothers and I peeled and peeled, and we always ate a few."
+ },
+ {
+  "codigo": "G-H317-04",
+  "ronda": "4",
+  "texto": "The chile was green, the walnut sauce white, and the pomegranates red, like the flag. My mom filled each chile with the stuffing, and everybody said, \"How pretty!\""
+ },
+ {
+  "codigo": "G-H317-05",
+  "ronda": "4",
+  "texto": "Mijo, that table full of colors and laughter was our own family flag."
+ },
+ {
+  "codigo": "G-H318-01",
+  "ronda": "4",
+  "texto": "Mijo, every Sunday my mom made pipián. She ground pumpkin seeds and chili, and the whole house smelled like a party."
+ },
+ {
+  "codigo": "G-H318-02",
+  "ronda": "4",
+  "texto": "My table was long, but on Sundays it got even longer. A cousin, a neighbor or a friend always showed up, and my mom said, \"One more will always fit here.\""
+ },
+ {
+  "codigo": "G-H318-03",
+  "ronda": "4",
+  "texto": "We sat on chairs and on a bench, squeezed together and happy. There was always a place and enough pipián for everyone."
+ },
+ {
+  "codigo": "G-H318-04",
+  "ronda": "4",
+  "texto": "The parties end, mijo, but the family stays. It is always nice to stay a little longer with the people you love."
+ },
+ {
+  "codigo": "G-H318-05",
+  "ronda": "4",
+  "texto": "Now it is your turn, mijo. Soon you will set your own table, and I know you will make a place for one more too."
+ },
+ {
+  "codigo": "G-R10-T",
+  "ronda": "5",
+  "texto": "Red pozole. Granma's party stew, with hominy, guajillo chili and all the toppings."
+ },
+ {
+  "codigo": "G-R10-P01",
+  "ronda": "5",
+  "texto": "Put the pork in a large pot with the water, the half onion, 2 garlic cloves and 1 teaspoon of salt. Cook over medium heat, skimming off the foam."
+ },
+ {
+  "codigo": "G-R10-P02",
+  "ronda": "5",
+  "texto": "Meanwhile, toast the chilies 15 seconds per side and soak them in hot water."
+ },
+ {
+  "codigo": "G-R10-P03",
+  "ronda": "5",
+  "texto": "Blend the drained chilies with 2 garlic cloves, the oregano and 1 cup of broth. Strain the sauce."
+ },
+ {
+  "codigo": "G-R10-P04",
+  "ronda": "5",
+  "texto": "Add the sauce and hominy to the pot. Simmer on low heat until the pork is tender and the hominy has bloomed."
+ },
+ {
+  "codigo": "G-R10-P05",
+  "ronda": "5",
+  "texto": "Taste and adjust the salt. Let it rest for 10 minutes with the lid on."
+ },
+ {
+  "codigo": "G-R10-P06",
+  "ronda": "5",
+  "texto": "Serve in bowls and put lettuce, radish, onion, lime, oregano and tostadas on the table. Everyone builds their own pozole!"
+ },
+ {
+  "codigo": "G-R11-T",
+  "ronda": "5",
+  "texto": "Chocolate champurrado. The thick, warm drink of the mornings on the ranch."
+ },
+ {
+  "codigo": "G-R11-P01",
+  "ronda": "5",
+  "texto": "In a pot, heat the water with the cinnamon, piloncillo and chocolate, stirring until everything dissolves."
+ },
+ {
+  "codigo": "G-R11-P02",
+  "ronda": "5",
+  "texto": "Dissolve the masa flour in the cold milk with a whisk until smooth."
+ },
+ {
+  "codigo": "G-R11-P03",
+  "ronda": "5",
+  "texto": "Pour the milk mixture into the pot through a strainer and add the pinch of salt."
+ },
+ {
+  "codigo": "G-R11-P04",
+  "ronda": "5",
+  "texto": "Cook on low heat, stirring all the time, until it thickens and coats the spoon."
+ },
+ {
+  "codigo": "G-R11-P05",
+  "ronda": "5",
+  "texto": "Remove the cinnamon and froth it with a molinillo until foamy. Serve hot in cups."
+ },
+ {
+  "codigo": "G-R12-T",
+  "ronda": "5",
+  "texto": "Buñuelos with piloncillo syrup. Crispy, thin and sweet: the Christmas of Granma's childhood."
+ },
+ {
+  "codigo": "G-R12-P01",
+  "ronda": "5",
+  "texto": "Mix the flour, baking powder, salt and sugar. Make a well in the center."
+ },
+ {
+  "codigo": "G-R12-P02",
+  "ronda": "5",
+  "texto": "Add the eggs, butter and aniseed water little by little. Knead until the dough is smooth and not sticky."
+ },
+ {
+  "codigo": "G-R12-P03",
+  "ronda": "5",
+  "texto": "Cover the dough with a damp cloth and let it rest."
+ },
+ {
+  "codigo": "G-R12-P04",
+  "ronda": "5",
+  "texto": "Meanwhile, boil the water with the piloncillo and cinnamon until it becomes a light syrup."
+ },
+ {
+  "codigo": "G-R12-P05",
+  "ronda": "5",
+  "texto": "Divide the dough into 12 balls and roll them out very thin (the size of a small plate)."
+ },
+ {
+  "codigo": "G-R12-P06",
+  "ronda": "5",
+  "texto": "(With an adult) Fry each buñuelo in hot oil 1 minute per side until golden. Drain on paper towels."
+ },
+ {
+  "codigo": "G-R12-P07",
+  "ronda": "5",
+  "texto": "Drizzle with the warm syrup and serve right away."
+ },
+ {
+  "codigo": "G-R13-T",
+  "ronda": "5",
+  "texto": "Christmas fruit punch. The warm fruit and cinnamon drink of the posadas."
+ },
+ {
+  "codigo": "G-R13-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, wash the fruit and cut it: guavas in quarters, apples in chunks and oranges in slices."
+ },
+ {
+  "codigo": "G-R13-P02",
+  "ronda": "5",
+  "texto": "In a large pot, put the water with the piloncillo and cinnamon on medium heat, stirring until the piloncillo dissolves."
+ },
+ {
+  "codigo": "G-R13-P03",
+  "ronda": "5",
+  "texto": "Add the guava, apple, prunes and orange."
+ },
+ {
+  "codigo": "G-R13-P04",
+  "ronda": "5",
+  "texto": "Lower the heat and cook covered until the fruit is soft and the aroma fills the kitchen."
+ },
+ {
+  "codigo": "G-R13-P05",
+  "ronda": "5",
+  "texto": "Turn off the heat and let it rest so the flavors blend."
+ },
+ {
+  "codigo": "G-R13-P06",
+  "ronda": "5",
+  "texto": "An adult serves the hot punch in cups, with some fruit in each one."
+ },
+ {
+  "codigo": "G-R14-T",
+  "ronda": "5",
+  "texto": "Guadalajara tejuino. A cold drink of fermented corn masa and piloncillo, with lime, salt and lime sorbet. Only for people who can have alcohol."
+ },
+ {
+  "codigo": "G-R14-P01",
+  "ronda": "5",
+  "texto": "Wash your hands with soap and water. Wash the pot, spoon, glass jar and strainer with hot soapy water and rinse them with purified water. Everything must be very clean."
+ },
+ {
+  "codigo": "G-R14-P02",
+  "ronda": "5",
+  "texto": "In the pot, dissolve the masa in 1 liter of purified water with clean hands until there are no lumps. Strain it."
+ },
+ {
+  "codigo": "G-R14-P03",
+  "ronda": "5",
+  "texto": "Add the piloncillo and the remaining 1.5 liters of water. With an adult's help, cook over medium heat, stirring all the time, until it boils and is like a light atole."
+ },
+ {
+  "codigo": "G-R14-P04",
+  "ronda": "5",
+  "texto": "Turn off the heat, cover the pot and let it cool to room temperature. Do not pour it hot into the jar."
+ },
+ {
+  "codigo": "G-R14-P05",
+  "ronda": "5",
+  "texto": "Pour it into the clean glass jar and cover it with a clean cloth held with a rubber band. Leave it in a cool, shaded place for 24 hours. If it is hot, never go past 48 hours."
+ },
+ {
+  "codigo": "G-R14-P06",
+  "ronda": "5",
+  "texto": "Check it with a clean spoon: it should smell sweet-sour and clean, with fine little bubbles. If it smells rotten, has mold, a gray, pink or green color, lots of foam or a strong alcohol smell, throw it all away and start again."
+ },
+ {
+  "codigo": "G-R14-P07",
+  "ronda": "5",
+  "texto": "When it looks right, put it in the refrigerator, covered, until very cold. It keeps 3 days at most in the refrigerator; after that, throw it away."
+ },
+ {
+  "codigo": "G-R14-P08",
+  "ronda": "5",
+  "texto": "Serve in glasses with a splash of lime juice, one pinch of salt and a scoop of lime sorbet. Only for people who can have alcohol."
+ },
+ {
+  "codigo": "G-R15-T",
+  "ronda": "5",
+  "texto": "Torta ahogada (sandwich bathed in sauce). A salty birote roll filled with carnitas and bathed in tomato sauce, with chile de árbol sauce for those who like it hot."
+ },
+ {
+  "codigo": "G-R15-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, boil the tomatoes with 2 garlic cloves and the quarter onion in enough water to cover them, until soft."
+ },
+ {
+  "codigo": "G-R15-P02",
+  "ronda": "5",
+  "texto": "Blend the tomatoes with the garlic, onion, 250 ml of water and 1 teaspoon of salt. Pour the sauce into a pot and cook it over low heat, uncovered."
+ },
+ {
+  "codigo": "G-R15-P03",
+  "ronda": "5",
+  "texto": "In another small pot, boil the chiles de árbol with 2 garlic cloves in a little water until soft."
+ },
+ {
+  "codigo": "G-R15-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, blend the chilies with the garlic, vinegar, salt and 250 ml of water. This sauce is very hot: keep it aside."
+ },
+ {
+  "codigo": "G-R15-P05",
+  "ronda": "5",
+  "texto": "Warm the carnitas in a pan over medium heat and the birote rolls in the oven or on the griddle until warm and crusty."
+ },
+ {
+  "codigo": "G-R15-P06",
+  "ronda": "5",
+  "texto": "Open each birote on one side, without separating it, and fill it with carnitas."
+ },
+ {
+  "codigo": "G-R15-P07",
+  "ronda": "5",
+  "texto": "Bathe each torta with the tomato sauce until it is well covered. Serve with onion, lime and the chile de árbol sauce on the side, so everyone adds what they can handle."
+ },
+ {
+  "codigo": "G-R16-T",
+  "ronda": "5",
+  "texto": "Carne en su jugo (beef in its own broth). A Guadalajara broth of tiny beef pieces with crispy bacon, tomatillo and beans, served with cilantro, onion and lime."
+ },
+ {
+  "codigo": "G-R16-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, boil the tomatillos with the garlic, the half onion and the serrano chili in 300 ml of the water until they change color and soften."
+ },
+ {
+  "codigo": "G-R16-P02",
+  "ronda": "5",
+  "texto": "Blend everything with the cooking water until you have a smooth sauce. Ask an adult to help because it is hot."
+ },
+ {
+  "codigo": "G-R16-P03",
+  "ronda": "5",
+  "texto": "In a large pot, fry the bacon over medium heat, with no extra oil, until golden and its grease melts out."
+ },
+ {
+  "codigo": "G-R16-P04",
+  "ronda": "5",
+  "texto": "Add the beef cubes and the salt. Stir until the meat changes color on all sides."
+ },
+ {
+  "codigo": "G-R16-P05",
+  "ronda": "5",
+  "texto": "Pour in the sauce and the remaining 700 ml of water. Cover and cook over low heat until the beef is tender."
+ },
+ {
+  "codigo": "G-R16-P06",
+  "ronda": "5",
+  "texto": "Add the beans with their broth and heat everything together. Taste the salt."
+ },
+ {
+  "codigo": "G-R16-P07",
+  "ronda": "5",
+  "texto": "Serve in bowls and top with cilantro and chopped onion. Serve with lime and warm tortillas."
+ },
+ {
+  "codigo": "G-R17-T",
+  "ronda": "5",
+  "texto": "Jericalla (Guadalajara baked custard). A Guadalajara dessert of milk, egg, vanilla and cinnamon, baked until golden on top."
+ },
+ {
+  "codigo": "G-R17-P01",
+  "ronda": "5",
+  "texto": "Heat the oven to 180 °C. With an adult's help, warm the milk with the cinnamon stick over low heat, without boiling, until it smells fragrant."
+ },
+ {
+  "codigo": "G-R17-P02",
+  "ronda": "5",
+  "texto": "Remove the cinnamon and let the milk cool until it is warm."
+ },
+ {
+  "codigo": "G-R17-P03",
+  "ronda": "5",
+  "texto": "Beat the eggs with the sugar and vanilla until well mixed, without making a lot of foam."
+ },
+ {
+  "codigo": "G-R17-P04",
+  "ronda": "5",
+  "texto": "Add the warm milk little by little, stirring all the time. Strain the mixture and pour it into a baking dish."
+ },
+ {
+  "codigo": "G-R17-P05",
+  "ronda": "5",
+  "texto": "Set the baking dish inside a deep tray and fill the tray halfway with the hot water. Sprinkle ground cinnamon on top."
+ },
+ {
+  "codigo": "G-R17-P06",
+  "ronda": "5",
+  "texto": "With an adult's help, bake until it sets and the top is golden."
+ },
+ {
+  "codigo": "G-R17-P07",
+  "ronda": "5",
+  "texto": "Take it out carefully, let it cool and serve warm or cold."
+ },
+ {
+  "codigo": "G-R18-T",
+  "ronda": "5",
+  "texto": "Horchata rice drink. The creamy, cool rice and cinnamon drink that is always on the table."
+ },
+ {
+  "codigo": "G-R18-P01",
+  "ronda": "5",
+  "texto": "Put the rice in a strainer and rinse it under purified running water until the water runs almost clear."
+ },
+ {
+  "codigo": "G-R18-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, break the cinnamon into 2 cm pieces. Put the rice and the cinnamon in a bowl with the 500 ml of soaking water, cover and let it rest at least 4 hours (or overnight in the refrigerator) so the rice softens."
+ },
+ {
+  "codigo": "G-R18-P03",
+  "ronda": "5",
+  "texto": "An adult blends everything, with the soaking water, until it is very smooth with no little bits. If your blender is small, do it in two batches."
+ },
+ {
+  "codigo": "G-R18-P04",
+  "ronda": "5",
+  "texto": "Strain the mixture through a fine strainer lined with a clean cloth, over a pitcher, and squeeze well to get all the milk out of the rice. Throw away the pulp that is left."
+ },
+ {
+  "codigo": "G-R18-P05",
+  "ronda": "5",
+  "texto": "Add the sugar, the vanilla and the other 500 ml of cold water, and stir until the sugar dissolves. If you want it less sweet, use only 60 g of sugar."
+ },
+ {
+  "codigo": "G-R18-P06",
+  "ronda": "5",
+  "texto": "Cover it and let it chill in the refrigerator for at least 1 hour."
+ },
+ {
+  "codigo": "G-R18-P07",
+  "ronda": "5",
+  "texto": "Stir it well before serving, because the rice settles. Serve with ice and a pinch of ground cinnamon. Cheers, mijo!"
+ },
+ {
+  "codigo": "G-R19-T",
+  "ronda": "5",
+  "texto": "Strawberry horchata. Rice and cinnamon horchata with fresh strawberries, pink and very creamy."
+ },
+ {
+  "codigo": "G-R19-P01",
+  "ronda": "5",
+  "texto": "Rinse the rice in a strainer under purified running water until the water runs almost clear."
+ },
+ {
+  "codigo": "G-R19-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, break the cinnamon into 2 cm pieces. Put the rice and the cinnamon in a bowl with the 500 ml of soaking water, cover and let it rest at least 4 hours (or overnight in the refrigerator)."
+ },
+ {
+  "codigo": "G-R19-P03",
+  "ronda": "5",
+  "texto": "Wash the strawberries with water and leave them in water with a fruit and vegetable disinfectant, following the package directions. Rinse them well, remove the stems and, with an adult's help, cut them in half."
+ },
+ {
+  "codigo": "G-R19-P04",
+  "ronda": "5",
+  "texto": "An adult blends the rice, the cinnamon and the soaking water until it is very smooth. If your blender is small, do it in two batches."
+ },
+ {
+  "codigo": "G-R19-P05",
+  "ronda": "5",
+  "texto": "Strain through a fine strainer lined with a clean cloth, over a pitcher, squeezing well. Throw away the pulp that is left."
+ },
+ {
+  "codigo": "G-R19-P06",
+  "ronda": "5",
+  "texto": "An adult blends the strained liquid with the strawberries, the sugar and 250 ml of cold water, until it is smooth and pink. If you want it less sweet, use only 60 g of sugar."
+ },
+ {
+  "codigo": "G-R19-P07",
+  "ronda": "5",
+  "texto": "Strain it once more to remove the tiny seeds, add the other 500 ml of cold water and stir. Cover it and let it chill in the refrigerator for at least 1 hour."
+ },
+ {
+  "codigo": "G-R19-P08",
+  "ronda": "5",
+  "texto": "Stir it well before serving, because the rice settles. Serve with ice."
+ },
+ {
+  "codigo": "G-R20-T",
+  "ronda": "5",
+  "texto": "Hibiscus flower drink. The red, sweet and tart cool drink made with hibiscus flowers."
+ },
+ {
+  "codigo": "G-R20-P01",
+  "ronda": "5",
+  "texto": "Put the flowers in a strainer and rinse them well with clean water to remove the dust."
+ },
+ {
+  "codigo": "G-R20-P02",
+  "ronda": "5",
+  "texto": "An adult boils 1 L of water in a pot. Add the flowers, lower the heat and cook for 10 minutes."
+ },
+ {
+  "codigo": "G-R20-P03",
+  "ronda": "5",
+  "texto": "Turn off the heat, cover the pot and let it rest so the color and flavor come out fully."
+ },
+ {
+  "codigo": "G-R20-P04",
+  "ronda": "5",
+  "texto": "An adult strains the infusion over a large pitcher, pressing the flowers with a spoon. Throw the flowers away."
+ },
+ {
+  "codigo": "G-R20-P05",
+  "ronda": "5",
+  "texto": "Add the sugar while it is still warm and stir until it dissolves. If you want it less sweet, use only 80 g of sugar."
+ },
+ {
+  "codigo": "G-R20-P06",
+  "ronda": "5",
+  "texto": "Add the liter of cold purified water, cover the pitcher and let it chill in the refrigerator for at least 1 hour."
+ },
+ {
+  "codigo": "G-R20-P07",
+  "ronda": "5",
+  "texto": "Stir and serve with ice. How refreshing!"
+ },
+ {
+  "codigo": "G-R21-T",
+  "ronda": "5",
+  "texto": "Tamarind drink. The brown, sweet and tangy cool drink made with the pulp of the pods."
+ },
+ {
+  "codigo": "G-R21-P01",
+  "ronda": "5",
+  "texto": "Remove the brittle shell from the pods and the little strings that cover the pulp."
+ },
+ {
+  "codigo": "G-R21-P02",
+  "ronda": "5",
+  "texto": "Rinse the pulp with clean water."
+ },
+ {
+  "codigo": "G-R21-P03",
+  "ronda": "5",
+  "texto": "An adult boils the pulp with the 500 ml of water until it softens and starts to fall apart."
+ },
+ {
+  "codigo": "G-R21-P04",
+  "ronda": "5",
+  "texto": "Turn off the heat and let the mixture cool down."
+ },
+ {
+  "codigo": "G-R21-P05",
+  "ronda": "5",
+  "texto": "Mash the pulp with the back of a spoon and strain over a pitcher, pressing to separate the seeds. Throw the seeds away."
+ },
+ {
+  "codigo": "G-R21-P06",
+  "ronda": "5",
+  "texto": "Add the sugar and stir until it dissolves. If you want it less sweet, use only 80 g. Add the liter of cold purified water."
+ },
+ {
+  "codigo": "G-R21-P07",
+  "ronda": "5",
+  "texto": "Cover the pitcher and let it chill in the refrigerator for at least 1 hour."
+ },
+ {
+  "codigo": "G-R21-P08",
+  "ronda": "5",
+  "texto": "Stir well and serve with ice."
+ },
+ {
+  "codigo": "G-R22-T",
+  "ronda": "5",
+  "texto": "Lime drink with chia. The cool lime drink with little chia seeds that feel like jelly."
+ },
+ {
+  "codigo": "G-R22-P01",
+  "ronda": "5",
+  "texto": "Put the chia in a glass with the 250 ml of water and stir it. After a minute stir it again so it does not clump, and let it rest until it forms a little layer of gel."
+ },
+ {
+  "codigo": "G-R22-P02",
+  "ronda": "5",
+  "texto": "Wash the limes by rubbing them with your hands under running water. With an adult's help, cut them in half and squeeze them."
+ },
+ {
+  "codigo": "G-R22-P03",
+  "ronda": "5",
+  "texto": "Strain the juice to remove the seeds and the pulp."
+ },
+ {
+  "codigo": "G-R22-P04",
+  "ronda": "5",
+  "texto": "In a pitcher, dissolve the sugar in the liter of cold water. If you want it less sweet, use only 60 g of sugar."
+ },
+ {
+  "codigo": "G-R22-P05",
+  "ronda": "5",
+  "texto": "Add the lime juice and the chia with its gel, and mix well."
+ },
+ {
+  "codigo": "G-R22-P06",
+  "ronda": "5",
+  "texto": "Cover the pitcher and let it chill in the refrigerator for at least 30 minutes."
+ },
+ {
+  "codigo": "G-R22-P07",
+  "ronda": "5",
+  "texto": "Stir well before serving, because the chia settles. Serve with ice."
+ },
+ {
+  "codigo": "G-R23-T",
+  "ronda": "5",
+  "texto": "White pork pozole. The clear, simple party stew: blooming hominy, tender pork and a table full of toppings."
+ },
+ {
+  "codigo": "G-R23-P01",
+  "ronda": "5",
+  "texto": "Chop the lettuce and the onion, slice the radishes and the limes, and put everything in little dishes with the oregano and the piquín chili. This way the table is ready."
+ },
+ {
+  "codigo": "G-R23-P02",
+  "ronda": "5",
+  "texto": "Put the shoulder and the ribs in a large pot with the water, the half onion, 4 garlic cloves and 1 teaspoon of salt. Cook over medium heat and skim off the foam."
+ },
+ {
+  "codigo": "G-R23-P03",
+  "ronda": "5",
+  "texto": "Add the drained hominy and the other 2 crushed garlic cloves. Simmer on low heat, with the pot half covered, until the pork is tender and the hominy has bloomed."
+ },
+ {
+  "codigo": "G-R23-P04",
+  "ronda": "5",
+  "texto": "Taste the broth, adjust the salt with the other teaspoon and let it rest with the lid on."
+ },
+ {
+  "codigo": "G-R23-P05",
+  "ronda": "5",
+  "texto": "Serve in bowls with pork, hominy and plenty of broth. Set the table and let everyone build their own pozole, mijo: lettuce, radishes, onion, oregano, lime, chili and tostadas."
+ },
+ {
+  "codigo": "G-R24-T",
+  "ronda": "5",
+  "texto": "Guerrero-style green pozole. Pork and hominy stew with a green sauce of pumpkin seeds, tomatillos and herbs, the way it is eaten in Guerrero."
+ },
+ {
+  "codigo": "G-R24-P01",
+  "ronda": "5",
+  "texto": "Put the pork in a large pot with the water, the half onion, 2 garlic cloves and 1 teaspoon of salt. Cook over medium heat and skim off the foam."
+ },
+ {
+  "codigo": "G-R24-P02",
+  "ronda": "5",
+  "texto": "Meanwhile, in a small pot with water, cook the tomatillos, the serrano chilies and the poblano chili until the tomatillos change color and soften. Drain them."
+ },
+ {
+  "codigo": "G-R24-P03",
+  "ronda": "5",
+  "texto": "Toast the pumpkin seeds in a dry pan over low heat, stirring all the time and covering the pan from time to time because they pop, until they puff up and smell toasted. Let them cool a moment."
+ },
+ {
+  "codigo": "G-R24-P04",
+  "ronda": "5",
+  "texto": "Blend the pumpkin seeds, tomatillos, chilies, cilantro, epazote, 2 garlic cloves and 1 cup of the hot broth until you have a thick green sauce. Ask an adult to help."
+ },
+ {
+  "codigo": "G-R24-P05",
+  "ronda": "5",
+  "texto": "(With an adult) Heat the oil in a pot and fry the sauce, stirring nonstop, until it turns a darker green and thickens."
+ },
+ {
+  "codigo": "G-R24-P06",
+  "ronda": "5",
+  "texto": "Add the sauce and the drained hominy to the pot with the pork. Simmer on low heat until the pork is tender and the broth gets body. Adjust the salt with the other teaspoon."
+ },
+ {
+  "codigo": "G-R24-P07",
+  "ronda": "5",
+  "texto": "Serve in bowls and put lettuce, radishes, onion, lime, avocado and tostadas on the table. Let everyone build their own pozole!"
+ },
+ {
+  "codigo": "G-R25-T",
+  "ronda": "5",
+  "texto": "Cinnamon rice pudding. Creamy, warm and smelling of cinnamon: the dessert Granma made when the day needed a hug."
+ },
+ {
+  "codigo": "G-R25-P01",
+  "ronda": "5",
+  "texto": "Rinse the rice in a strainer with cold water until the water runs almost clear. Drain it well."
+ },
+ {
+  "codigo": "G-R25-P02",
+  "ronda": "5",
+  "texto": "Put the rice in a pot with the water and the cinnamon sticks. Cook over medium heat until the water is almost gone and the rice is a little soft."
+ },
+ {
+  "codigo": "G-R25-P03",
+  "ronda": "5",
+  "texto": "Add the milk, the sugar and the salt. Cook over low heat, stirring often with the spoon so it does not stick, until it thickens and looks creamy."
+ },
+ {
+  "codigo": "G-R25-P04",
+  "ronda": "5",
+  "texto": "Turn off the heat, take out the cinnamon sticks and stir in the vanilla and the raisins."
+ },
+ {
+  "codigo": "G-R25-P05",
+  "ronda": "5",
+  "texto": "Let it rest, because it thickens a little more as it cools. Serve warm or cold, with ground cinnamon on top. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R26-T",
+  "ronda": "5",
+  "texto": "Lenten capirotada (bread pudding). Toasted bread, piloncillo and cinnamon syrup, cheese, peanuts and raisins: the dessert of Lent and Holy Week."
+ },
+ {
+  "codigo": "G-R26-P01",
+  "ronda": "5",
+  "texto": "Heat the oven to 180 °C (350 °F). Put the bread slices on a tray and toast them, turning them halfway, until they are golden and hard. Ask an adult to help."
+ },
+ {
+  "codigo": "G-R26-P02",
+  "ronda": "5",
+  "texto": "Meanwhile, boil the water with the piloncillo, the cinnamon and the cloves until the piloncillo melts and becomes a light syrup. Strain it."
+ },
+ {
+  "codigo": "G-R26-P03",
+  "ronda": "5",
+  "texto": "Grease a baking dish with the butter. Make layers: bread, cheese, peanuts and raisins, and repeat until done. Keep a little cheese for the top layer."
+ },
+ {
+  "codigo": "G-R26-P04",
+  "ronda": "5",
+  "texto": "Pour the warm syrup over slowly so the bread soaks it up. Cover with aluminum foil and bake."
+ },
+ {
+  "codigo": "G-R26-P05",
+  "ronda": "5",
+  "texto": "Uncover, add the cheese you saved and bake until it melts and turns lightly golden."
+ },
+ {
+  "codigo": "G-R26-P06",
+  "ronda": "5",
+  "texto": "Let it rest before serving, so the syrup finishes spreading. Serve it warm."
+ },
+ {
+  "codigo": "G-R27-T",
+  "ronda": "5",
+  "texto": "Homemade caramel flan. Soft, shiny and topped with caramel: a milk and egg flan cooked in a water bath."
+ },
+ {
+  "codigo": "G-R27-P01",
+  "ronda": "5",
+  "texto": "(With an adult) Put the caramel sugar and water in a saucepan over medium heat, without stirring, until it turns a deep golden color. Pour it right away into a 22 cm mold and tilt it to cover the bottom."
+ },
+ {
+  "codigo": "G-R27-P02",
+  "ronda": "5",
+  "texto": "Heat the milk with the vanilla and the salt over low heat until steam rises but it does not boil. Turn off and let it cool slightly."
+ },
+ {
+  "codigo": "G-R27-P03",
+  "ronda": "5",
+  "texto": "Beat the eggs with the flan sugar, without making foam. Add the warm milk little by little, mixing, and strain the mixture so it is smooth."
+ },
+ {
+  "codigo": "G-R27-P04",
+  "ronda": "5",
+  "texto": "Heat the oven to 160 °C (320 °F). Pour the mixture into the caramel mold, cover with aluminum foil and set it in a deep tray with hot water coming halfway up. Bake in a water bath until the center barely jiggles. Ask an adult to help."
+ },
+ {
+  "codigo": "G-R27-P05",
+  "ronda": "5",
+  "texto": "Carefully take the mold out of the water, let it cool and then put it in the refrigerator until it is firm."
+ },
+ {
+  "codigo": "G-R27-P06",
+  "ronda": "5",
+  "texto": "Run a knife around the edge, put a plate on top and flip in one move. Let the caramel drip down the sides and serve."
+ },
+ {
+  "codigo": "G-R28-T",
+  "ronda": "5",
+  "texto": "Grated coconut cocada. Golden little mounds of coconut, milk and cinnamon: a beach sweet made at home."
+ },
+ {
+  "codigo": "G-R28-P01",
+  "ronda": "5",
+  "texto": "(With an adult) In a pot put the milk, the sugar, the cinnamon and the salt. Cook over medium heat, stirring, until the sugar dissolves and it starts to boil."
+ },
+ {
+  "codigo": "G-R28-P02",
+  "ronda": "5",
+  "texto": "Lower the heat, add the grated coconut and cook, stirring nonstop, until the mixture thickens and pulls away from the bottom."
+ },
+ {
+  "codigo": "G-R28-P03",
+  "ronda": "5",
+  "texto": "Mix the yolks with 3 spoonfuls of the hot mixture, so they do not curdle. Return everything to the pot with the vanilla and cook over low heat, stirring."
+ },
+ {
+  "codigo": "G-R28-P04",
+  "ronda": "5",
+  "texto": "Take out the cinnamon and let it cool slightly. Heat the oven to 160 °C (320 °F) and line a tray with baking paper. With two spoons shape 12 little mounds on the tray."
+ },
+ {
+  "codigo": "G-R28-P05",
+  "ronda": "5",
+  "texto": "Bake until the tips are golden. Take the tray out with oven mitts or ask an adult to help, and let it cool before lifting off the cocadas."
+ },
+ {
+  "codigo": "G-R29-T",
+  "ronda": "5",
+  "texto": "Discada from La Laguna. Mixed meats, bacon, chorizo and vegetables stewed together in one big pan, the way it is made in the fields of La Laguna. You eat it in a flour tortilla."
+ },
+ {
+  "codigo": "G-R29-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, heat a big pan or a deep griddle over medium-high heat. Add the bacon and fry it until it gives off its grease and turns golden."
+ },
+ {
+  "codigo": "G-R29-P02",
+  "ronda": "5",
+  "texto": "Add the chorizo and break it up with a wooden spoon. Stir until it browns."
+ },
+ {
+  "codigo": "G-R29-P03",
+  "ronda": "5",
+  "texto": "Add the pork and the beef. Stir now and then until nothing is pink inside."
+ },
+ {
+  "codigo": "G-R29-P04",
+  "ronda": "5",
+  "texto": "Add the onion, garlic and jalapeño chilies. Cook until the onion looks see-through."
+ },
+ {
+  "codigo": "G-R29-P05",
+  "ronda": "5",
+  "texto": "Add the ham, sausages, tomato and salt. Pour in the broth and cook over medium heat until almost all the liquid has dried up."
+ },
+ {
+  "codigo": "G-R29-P06",
+  "ronda": "5",
+  "texto": "Turn off the heat and stir in the cilantro. Warm the tortillas on another griddle."
+ },
+ {
+  "codigo": "G-R29-P07",
+  "ronda": "5",
+  "texto": "Serve the discada piping hot on flour tortillas, with lime on the side. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R30-T",
+  "ronda": "5",
+  "texto": "Gorditas from La Laguna. Corn dough gorditas, browned on a griddle and filled with potatoes and chorizo or beans and cheese. In La Laguna they are baked in an adobe oven."
+ },
+ {
+  "codigo": "G-R30-P01",
+  "ronda": "5",
+  "texto": "Mix the flour, salt and shortening. Add the warm water little by little and knead until the dough is soft and does not stick to your hands. Let it rest, covered."
+ },
+ {
+  "codigo": "G-R30-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, brown the chorizo in a pan with the oil until it is no longer pink. Add the potatoes and mix. Set aside."
+ },
+ {
+  "codigo": "G-R30-P03",
+  "ronda": "5",
+  "texto": "In a bowl, stir the mashed beans with the cheese."
+ },
+ {
+  "codigo": "G-R30-P04",
+  "ronda": "5",
+  "texto": "Shape 10 balls of dough. Flatten them with your palms or in a press until they are about 8 cm wide and 1 cm thick."
+ },
+ {
+  "codigo": "G-R30-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the gorditas on a hot griddle over medium heat, 5 minutes per side, until they brown and puff up a little."
+ },
+ {
+  "codigo": "G-R30-P06",
+  "ronda": "5",
+  "texto": "Carefully open each one along one side with a blunt knife, like a little pocket. Fill half with potatoes and chorizo and the other half with beans and cheese."
+ },
+ {
+  "codigo": "G-R30-P07",
+  "ronda": "5",
+  "texto": "Serve them hot with lettuce and salsa. Enjoy!"
+ },
+ {
+  "codigo": "G-R31-T",
+  "ronda": "5",
+  "texto": "Quince and pecan rolls. A sweet from La Laguna made of quince paste rolled up with chopped pecans. It is cut in slices and eaten as a treat."
+ },
+ {
+  "codigo": "G-R31-P01",
+  "ronda": "5",
+  "texto": "Wash the quinces and rub off the fuzz with a cloth. Peel them, remove the core with the seeds and cut them into cubes. An adult should help cut them, because they are hard."
+ },
+ {
+  "codigo": "G-R31-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the cubes in the water over medium heat, covered, until they soften and change color."
+ },
+ {
+  "codigo": "G-R31-P03",
+  "ronda": "5",
+  "texto": "Drain and mash the quinces with a potato masher or blender until you have a smooth puree."
+ },
+ {
+  "codigo": "G-R31-P04",
+  "ronda": "5",
+  "texto": "Return the puree to the pot with the sugar and lime. With an adult's help, cook over low heat, stirring all the time, until it thickens and pulls away from the bottom."
+ },
+ {
+  "codigo": "G-R31-P05",
+  "ronda": "5",
+  "texto": "Spread the paste on lightly greased wax paper in a rectangle 1 cm thick. Let it cool and firm up."
+ },
+ {
+  "codigo": "G-R31-P06",
+  "ronda": "5",
+  "texto": "Scatter the chopped pecans on top and roll it up with the help of the paper, pressing gently. Roll the log in the extra sugar."
+ },
+ {
+  "codigo": "G-R31-P07",
+  "ronda": "5",
+  "texto": "Let the wrapped roll rest and then cut it in slices."
+ },
+ {
+  "codigo": "G-R32-T",
+  "ronda": "5",
+  "texto": "Monterrey-style oven-roasted cabrito. Young goat seasoned with garlic and lime, cooked slowly until it falls off the bone and browned at the end. It is the star dish of Monterrey."
+ },
+ {
+  "codigo": "G-R32-P01",
+  "ronda": "5",
+  "texto": "Mix the garlic, lime, salt, pepper, oregano and oil. Rub the cabrito all over with this paste and let it rest in the refrigerator."
+ },
+ {
+  "codigo": "G-R32-P02",
+  "ronda": "5",
+  "texto": "Heat the oven to 160 °C. Put the cabrito in a deep tray, ribs down, and pour the water in the bottom."
+ },
+ {
+  "codigo": "G-R32-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, cover the tray with aluminum foil and bake until the meat is very tender."
+ },
+ {
+  "codigo": "G-R32-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, take off the foil, raise the oven to 200 °C and bake until the skin browns and the meat pulls away from the bone."
+ },
+ {
+  "codigo": "G-R32-P05",
+  "ronda": "5",
+  "texto": "Let the cabrito rest so the heat settles and the juices come together. Cut it into pieces."
+ },
+ {
+  "codigo": "G-R32-P06",
+  "ronda": "5",
+  "texto": "Serve with warm flour tortillas and salsa. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R33-T",
+  "ronda": "5",
+  "texto": "Machacado with eggs. A northern breakfast of shredded dried beef stewed with egg, tomato, onion and chili. You eat it in a flour tortilla."
+ },
+ {
+  "codigo": "G-R33-P01",
+  "ronda": "5",
+  "texto": "Soak the machaca in warm water for a little while and drain it, squeezing out the extra salt."
+ },
+ {
+  "codigo": "G-R33-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oil in a pan over medium heat. Cook the onion and chilies until see-through."
+ },
+ {
+  "codigo": "G-R33-P03",
+  "ronda": "5",
+  "texto": "Add the tomatoes and cook until they release their juice."
+ },
+ {
+  "codigo": "G-R33-P04",
+  "ronda": "5",
+  "texto": "Add the machaca and stir while it cooks until it is hot."
+ },
+ {
+  "codigo": "G-R33-P05",
+  "ronda": "5",
+  "texto": "Beat the eggs, pour them into the pan and stir constantly until they are completely set. Taste for salt."
+ },
+ {
+  "codigo": "G-R33-P06",
+  "ronda": "5",
+  "texto": "Warm the tortillas on a griddle and serve the machacado piping hot. Enjoy!"
+ },
+ {
+  "codigo": "G-R34-T",
+  "ronda": "5",
+  "texto": "Charro beans. Brothy beans cooked with bacon, chorizo and sausage, with tomato, onion and chili. They are from the north and are eaten as a main dish or with grilled meat."
+ },
+ {
+  "codigo": "G-R34-P01",
+  "ronda": "5",
+  "texto": "Put the beans with the water in a big pot. With an adult's help, cook them over medium heat, covered, until soft. If the water runs low, add a little more hot water."
+ },
+ {
+  "codigo": "G-R34-P02",
+  "ronda": "5",
+  "texto": "Meanwhile, in a pan, fry the bacon until it releases its grease. Add the chorizo and sausage and cook until they are no longer pink."
+ },
+ {
+  "codigo": "G-R34-P03",
+  "ronda": "5",
+  "texto": "Add the onion, garlic and chilies. Cook until the onion looks see-through and then add the tomatoes."
+ },
+ {
+  "codigo": "G-R34-P04",
+  "ronda": "5",
+  "texto": "Pour that stew into the pot of beans, with the salt. Cook over low heat so the flavors come together."
+ },
+ {
+  "codigo": "G-R34-P05",
+  "ronda": "5",
+  "texto": "Turn off the heat, stir in the cilantro and taste the salt. Serve very hot."
+ },
+ {
+  "codigo": "G-R35-T",
+  "ronda": "5",
+  "texto": "Linares glorias (burnt milk and pecan candy). Burnt milk and pecan candies from Linares, Nuevo León. Creamy inside, with a caramel flavor."
+ },
+ {
+  "codigo": "G-R35-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, put the milk, sugar, corn syrup and baking soda in a wide pot. Heat over medium heat, stirring until the sugar dissolves."
+ },
+ {
+  "codigo": "G-R35-P02",
+  "ronda": "5",
+  "texto": "Lower to medium-low heat and cook, stirring all the time with a wooden spoon. The mixture will thicken and turn caramel colored."
+ },
+ {
+  "codigo": "G-R35-P03",
+  "ronda": "5",
+  "texto": "When you can see the bottom of the pot as you stir and the paste pulls away, turn off the heat. Add the vanilla and pecans and mix."
+ },
+ {
+  "codigo": "G-R35-P04",
+  "ronda": "5",
+  "texto": "Let the paste cool a little in the same pot, until it no longer burns."
+ },
+ {
+  "codigo": "G-R35-P05",
+  "ronda": "5",
+  "texto": "Grease your hands and a tray with the butter. Shape balls the size of a walnut and set them on the tray."
+ },
+ {
+  "codigo": "G-R35-P06",
+  "ronda": "5",
+  "texto": "Let them cool completely before eating. Keep them in a covered container."
+ },
+ {
+  "codigo": "G-R36-T",
+  "ronda": "5",
+  "texto": "Chilorio (Sinaloa shredded chile pork). Sinaloa pork, boiled, shredded and fried in a dried-chile sauce, for tacos and gorditas."
+ },
+ {
+  "codigo": "G-R36-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, boil the pork with the water and salt over medium heat, covered, until very tender."
+ },
+ {
+  "codigo": "G-R36-P02",
+  "ronda": "5",
+  "texto": "Meanwhile, cover the chiles with hot water and let them soak. Wash your hands after touching them."
+ },
+ {
+  "codigo": "G-R36-P03",
+  "ronda": "5",
+  "texto": "Blend the drained chiles with the garlic, cumin, oregano, vinegar, salt and one cup of the meat broth until smooth."
+ },
+ {
+  "codigo": "G-R36-P04",
+  "ronda": "5",
+  "texto": "Drain the meat and shred it with two forks."
+ },
+ {
+  "codigo": "G-R36-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the lard in a large pan and fry the shredded meat until the edges are golden."
+ },
+ {
+  "codigo": "G-R36-P06",
+  "ronda": "5",
+  "texto": "Add the sauce and cook over low heat, stirring now and then, until it thickens and the meat is juicy."
+ },
+ {
+  "codigo": "G-R36-P07",
+  "ronda": "5",
+  "texto": "Serve hot in tortillas, in gorditas or with beans."
+ },
+ {
+  "codigo": "G-R37-T",
+  "ronda": "5",
+  "texto": "Aguachile with cooked shrimp. Boiled, chilled shrimp bathed in a green sauce of lime, chile and cilantro, with fresh cucumber."
+ },
+ {
+  "codigo": "G-R37-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, boil the water with the salt. Add the shrimp and cook until pink and firm."
+ },
+ {
+  "codigo": "G-R37-P02",
+  "ronda": "5",
+  "texto": "Drain them and move them to a bowl with ice to cool quickly. Drain again and pat dry."
+ },
+ {
+  "codigo": "G-R37-P03",
+  "ronda": "5",
+  "texto": "Blend the lime juice with the chiles, cilantro and salt into a green sauce. Wash your hands after touching the chiles."
+ },
+ {
+  "codigo": "G-R37-P04",
+  "ronda": "5",
+  "texto": "Arrange the cucumber and onion on a plate and put the cold shrimp on top."
+ },
+ {
+  "codigo": "G-R37-P05",
+  "ronda": "5",
+  "texto": "Pour the green sauce over everything, let it rest and serve right away with tostadas or crackers."
+ },
+ {
+  "codigo": "G-R38-T",
+  "ronda": "5",
+  "texto": "Zarandeado fish (grilled butterflied fish). Butterflied fish rubbed with chiles and lime and roasted until juicy."
+ },
+ {
+  "codigo": "G-R38-P01",
+  "ronda": "5",
+  "texto": "Cover the chiles with the hot water and let them soak. Wash your hands after touching them."
+ },
+ {
+  "codigo": "G-R38-P02",
+  "ronda": "5",
+  "texto": "Blend the drained chiles with the garlic, lime juice, soy sauce, oil and salt until smooth."
+ },
+ {
+  "codigo": "G-R38-P03",
+  "ronda": "5",
+  "texto": "Rub the fish inside and out with the sauce and let it rest in a cool place."
+ },
+ {
+  "codigo": "G-R38-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oven to 200 °C. Lay the open fish on the tray, skin side down, with the onion slices on top."
+ },
+ {
+  "codigo": "G-R38-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, bake until the flesh is white and flakes easily with a fork. If there is a charcoal grill, an adult can roast it there, moving it often."
+ },
+ {
+  "codigo": "G-R38-P06",
+  "ronda": "5",
+  "texto": "Serve with lime wedges, tortillas and sauce."
+ },
+ {
+  "codigo": "G-R39-T",
+  "ronda": "5",
+  "texto": "Asado de boda (wedding pork stew). Pork stewed in a red sauce of dried chiles, orange and spices, the festive stew of Zacatecas."
+ },
+ {
+  "codigo": "G-R39-P01",
+  "ronda": "5",
+  "texto": "Cover the chiles with hot water and let them soak. Wash your hands after touching them."
+ },
+ {
+  "codigo": "G-R39-P02",
+  "ronda": "5",
+  "texto": "Blend the drained chiles with the garlic, onion, orange juice, vinegar, cumin, cloves, cinnamon, pepper and a little of the water until smooth. Strain it."
+ },
+ {
+  "codigo": "G-R39-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the lard in a pot and brown the pork cubes on all sides."
+ },
+ {
+  "codigo": "G-R39-P04",
+  "ronda": "5",
+  "texto": "Add the strained sauce, the rest of the water and the salt. Mix well."
+ },
+ {
+  "codigo": "G-R39-P05",
+  "ronda": "5",
+  "texto": "Cover and cook over low heat, stirring now and then, until the meat is very tender and the sauce thickens."
+ },
+ {
+  "codigo": "G-R39-P06",
+  "ronda": "5",
+  "texto": "Taste for salt and serve hot with tortillas, rice or beans."
+ },
+ {
+  "codigo": "G-R40-T",
+  "ronda": "5",
+  "texto": "Gorditas de horno (baked gorditas). Baked corn-dough gorditas filled with beans, chorizo and melted cheese."
+ },
+ {
+  "codigo": "G-R40-P01",
+  "ronda": "5",
+  "texto": "Mix the masa flour with the lard, baking powder and salt. Add the warm water little by little and knead until smooth."
+ },
+ {
+  "codigo": "G-R40-P02",
+  "ronda": "5",
+  "texto": "Cook the chorizo in a pan until fully cooked. Mix it with the refried beans."
+ },
+ {
+  "codigo": "G-R40-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oven to 200 °C. Divide the dough into 12 balls and flatten them into thick discs."
+ },
+ {
+  "codigo": "G-R40-P04",
+  "ronda": "5",
+  "texto": "Put a spoonful of the bean and chorizo filling on half of the discs, add cheese and chile strips, and cover with another disc. Seal the edges."
+ },
+ {
+  "codigo": "G-R40-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, bake the gorditas until golden and firm."
+ },
+ {
+  "codigo": "G-R40-P06",
+  "ronda": "5",
+  "texto": "Let them rest and serve hot with salsa."
+ },
+ {
+  "codigo": "G-R41-T",
+  "ronda": "5",
+  "texto": "Caldillo duranguense (Durango dried-beef and chile stew). A hearty broth of dried beef, potato and tomato with chile pasado, Durango's most loved dish."
+ },
+ {
+  "codigo": "G-R41-P01",
+  "ronda": "5",
+  "texto": "Cover the chile pasado with hot water and let it soak. Wash your hands after touching it."
+ },
+ {
+  "codigo": "G-R41-P02",
+  "ronda": "5",
+  "texto": "Blend the tomatoes with the onion and garlic until smooth."
+ },
+ {
+  "codigo": "G-R41-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oil in a pot and fry the dried beef for a moment."
+ },
+ {
+  "codigo": "G-R41-P04",
+  "ronda": "5",
+  "texto": "Add the tomato sauce and cook until it changes color and thickens a little."
+ },
+ {
+  "codigo": "G-R41-P05",
+  "ronda": "5",
+  "texto": "Add the water, potatoes, chile pasado strips and salt. Cover and cook over low heat."
+ },
+ {
+  "codigo": "G-R41-P06",
+  "ronda": "5",
+  "texto": "Taste for salt, let it rest a little and serve hot with tortillas."
+ },
+ {
+  "codigo": "G-R42-T",
+  "ronda": "5",
+  "texto": "Ate de membrillo (quince paste). A firm sweet of quince cooked with sugar, cut into squares and eaten alone or with cheese."
+ },
+ {
+  "codigo": "G-R42-P01",
+  "ronda": "5",
+  "texto": "Wash the quinces, rub off the fuzz, peel them and cut them into pieces without the core."
+ },
+ {
+  "codigo": "G-R42-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the pieces with the water in a covered pot until very soft."
+ },
+ {
+  "codigo": "G-R42-P03",
+  "ronda": "5",
+  "texto": "Blend or mash the quinces with their water into a smooth puree."
+ },
+ {
+  "codigo": "G-R42-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, return the puree to the pot and add the sugar and lime juice. Cook over low heat, stirring all the time, until you can see the bottom of the pot and the paste pulls away."
+ },
+ {
+  "codigo": "G-R42-P05",
+  "ronda": "5",
+  "texto": "Pour the hot paste into a greased mold and smooth the top. Let it cool and dry until firm."
+ },
+ {
+  "codigo": "G-R42-P06",
+  "ronda": "5",
+  "texto": "Unmold and cut into little squares."
+ },
+ {
+  "codigo": "G-R43-T",
+  "ronda": "5",
+  "texto": "Patoles (Durango white bean soup). A soup of large white beans with chorizo, bacon and sausage, served with pickled chiles."
+ },
+ {
+  "codigo": "G-R43-P01",
+  "ronda": "5",
+  "texto": "Soak the beans in water from the night before. Drain them."
+ },
+ {
+  "codigo": "G-R43-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the beans with the water, garlic and half of the onion over low heat, covered, until very soft."
+ },
+ {
+  "codigo": "G-R43-P03",
+  "ronda": "5",
+  "texto": "In a pan, heat the lard and fry the other half of the chopped onion, the chorizo and the bacon until browned."
+ },
+ {
+  "codigo": "G-R43-P04",
+  "ronda": "5",
+  "texto": "Add the fried mix and the sausages to the beans, with the salt. Cook a little longer."
+ },
+ {
+  "codigo": "G-R43-P05",
+  "ronda": "5",
+  "texto": "Serve hot with the pickled güero chiles and tortillas."
+ },
+ {
+  "codigo": "G-R44-T",
+  "ronda": "5",
+  "texto": "Cemitas poblanas (Puebla sandwiches). The sandwich of Puebla: sesame bread with breaded beef, string cheese, avocado, chipotle and papalo herb."
+ },
+ {
+  "codigo": "G-R44-P01",
+  "ronda": "5",
+  "texto": "Season the steaks with the salt. Beat the eggs in one shallow bowl and put the breadcrumbs in another. Dip each steak in the egg and then in the crumbs, pressing so they stick."
+ },
+ {
+  "codigo": "G-R44-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oil in a pan over medium heat and fry each breaded steak until golden and cooked all the way through. Drain them on paper towels."
+ },
+ {
+  "codigo": "G-R44-P03",
+  "ronda": "5",
+  "texto": "Mash the avocados with a fork and mix in a pinch of salt."
+ },
+ {
+  "codigo": "G-R44-P04",
+  "ronda": "5",
+  "texto": "Cut the rolls in half and warm them a little on a griddle, just until the insides are toasted."
+ },
+ {
+  "codigo": "G-R44-P05",
+  "ronda": "5",
+  "texto": "Build each cemita: avocado on the bread, then the breaded steak, quesillo, onion, chipotle and several papalo leaves. Close with the other half."
+ },
+ {
+  "codigo": "G-R44-P06",
+  "ronda": "5",
+  "texto": "Press gently, cut in half if you like and eat right away. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R45-T",
+  "ronda": "5",
+  "texto": "Chalupas poblanas (little fried tortillas). Little fried tortillas topped with green or red salsa, shredded pork and onion."
+ },
+ {
+  "codigo": "G-R45-P01",
+  "ronda": "5",
+  "texto": "Put the pork in a pot with enough water to cover it, the half onion, 2 garlic cloves and 1 teaspoon of salt. With an adult's help, cook it over medium heat until it falls apart with a fork."
+ },
+ {
+  "codigo": "G-R45-P02",
+  "ronda": "5",
+  "texto": "Take out the meat, let it cool a little and shred it with clean hands. Save a little of the broth."
+ },
+ {
+  "codigo": "G-R45-P03",
+  "ronda": "5",
+  "texto": "Green salsa: cook the tomatillos and serranos in water until they change color and turn soft. Blend them with half a garlic clove and a pinch of salt."
+ },
+ {
+  "codigo": "G-R45-P04",
+  "ronda": "5",
+  "texto": "Red salsa: soak the guajillos in hot water until soft. Cook the tomatoes. Blend everything with half a garlic clove, a little broth and a pinch of salt."
+ },
+ {
+  "codigo": "G-R45-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, fry the tortillas in the oil a few at a time, about 1 minute per side, until golden and firm. Drain them on paper towels."
+ },
+ {
+  "codigo": "G-R45-P06",
+  "ronda": "5",
+  "texto": "Top each chalupa with salsa, then shredded meat and onion. Make half with green salsa and half with red. Eat right away while they are crunchy."
+ },
+ {
+  "codigo": "G-R46-T",
+  "ronda": "5",
+  "texto": "Tortitas de Santa Clara (Puebla shortbread cookies). Butter and vanilla cookies topped with pumpkin seed candy. A Puebla sweet from the convent kitchens."
+ },
+ {
+  "codigo": "G-R46-P01",
+  "ronda": "5",
+  "texto": "Heat the oven to 180 °C. Beat the butter with the powdered sugar until creamy. Add the egg and the vanilla."
+ },
+ {
+  "codigo": "G-R46-P02",
+  "ronda": "5",
+  "texto": "Mix in the flour and knead only until you have a soft dough. If it sticks, leave it 10 minutes in the refrigerator."
+ },
+ {
+  "codigo": "G-R46-P03",
+  "ronda": "5",
+  "texto": "Roll the dough out 1 centimeter thick, cut circles about 5 cm wide and put them on an ungreased tray."
+ },
+ {
+  "codigo": "G-R46-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, bake them until lightly golden at the edges. Let them cool."
+ },
+ {
+  "codigo": "G-R46-P05",
+  "ronda": "5",
+  "texto": "Toast the pumpkin seeds on a griddle over low heat, stirring, until they pop and puff up. Grind them in the blender into a coarse powder."
+ },
+ {
+  "codigo": "G-R46-P06",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the piloncillo with the water and cinnamon over low heat until it makes a thick syrup. Remove the cinnamon, add the ground seeds and mix until it comes together like a paste."
+ },
+ {
+  "codigo": "G-R46-P07",
+  "ronda": "5",
+  "texto": "Let the paste cool a few minutes and spread it on each cookie with a small spoon. Let them rest so the candy sets."
+ },
+ {
+  "codigo": "G-R47-T",
+  "ronda": "5",
+  "texto": "Oaxacan tlayudas (giant tortilla pizzas). A big crunchy tortilla with asiento, beans, quesillo, dried beef, avocado and salsa."
+ },
+ {
+  "codigo": "G-R47-P01",
+  "ronda": "5",
+  "texto": "Soak the pasilla chilies in hot water until soft. Cook the tomatillos in water. Blend everything with the garlic, the salt and a little of the soaking water. That is your salsa."
+ },
+ {
+  "codigo": "G-R47-P02",
+  "ronda": "5",
+  "texto": "With an adult's help, cook the meat on a very hot griddle, 3 minutes per side, until cooked through and lightly browned. Cut it into strips."
+ },
+ {
+  "codigo": "G-R47-P03",
+  "ronda": "5",
+  "texto": "Mix the asiento with the mashed beans and warm them in a pot over low heat, stirring, until easy to spread."
+ },
+ {
+  "codigo": "G-R47-P04",
+  "ronda": "5",
+  "texto": "Toast each tlayuda on the hot griddle, 1 minute per side, until firm with golden spots."
+ },
+ {
+  "codigo": "G-R47-P05",
+  "ronda": "5",
+  "texto": "Spread the beans on the tlayuda, cover with the quesillo and put it back on the griddle until the cheese melts."
+ },
+ {
+  "codigo": "G-R47-P06",
+  "ronda": "5",
+  "texto": "Add the meat, avocado, cabbage and salsa. Fold it in half or leave it open, and share. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R48-T",
+  "ronda": "5",
+  "texto": "Oaxacan black mole. The dark mole of Oaxaca: chilies, chocolate, nuts and spices over chicken. A party dish."
+ },
+ {
+  "codigo": "G-R48-P01",
+  "ronda": "5",
+  "texto": "Put the chicken in a pot with 3 liters of water, the half onion, 2 garlic cloves and 1 teaspoon of salt. With an adult's help, cook it over medium heat until tender."
+ },
+ {
+  "codigo": "G-R48-P02",
+  "ronda": "5",
+  "texto": "Open the chilies and remove the seeds and veins. Toast them 10 seconds per side on a griddle, without burning, and soak them in hot water."
+ },
+ {
+  "codigo": "G-R48-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, brown separately in 1 tablespoon of lard: the sesame, almonds, peanuts, raisins, plantain and roll, until golden."
+ },
+ {
+  "codigo": "G-R48-P04",
+  "ronda": "5",
+  "texto": "Roast the tomatoes, tomatillos, half onion and 3 garlic cloves until soft with dark spots."
+ },
+ {
+  "codigo": "G-R48-P05",
+  "ronda": "5",
+  "texto": "Blend in batches the drained chilies, nuts, plantain, bread, roasted items, cinnamon, cloves, pepper and oregano with 3 cups of broth, until very smooth."
+ },
+ {
+  "codigo": "G-R48-P06",
+  "ronda": "5",
+  "texto": "Heat 3 tablespoons of lard in a large casserole and pour in the paste carefully, because it splashes. Fry it, stirring constantly, until it darkens."
+ },
+ {
+  "codigo": "G-R48-P07",
+  "ronda": "5",
+  "texto": "Add the chocolate, sugar and the rest of the broth. Simmer on low heat, stirring now and then, until thick and shiny."
+ },
+ {
+  "codigo": "G-R48-P08",
+  "ronda": "5",
+  "texto": "Taste and adjust the salt. Add the chicken to the mole and let it simmer gently to soak up the flavor. Serve hot with rice and tortillas."
+ },
+ {
+  "codigo": "G-R49-T",
+  "ronda": "5",
+  "texto": "Oaxacan tejate. A cold drink of corn and cacao with a flower foam. No alcohol, sweet and a little thick."
+ },
+ {
+  "codigo": "G-R49-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, toast the corn flour on a griddle over low heat, stirring, until it smells toasted and turns golden. Move it to a plate."
+ },
+ {
+  "codigo": "G-R49-P02",
+  "ronda": "5",
+  "texto": "Toast the cacao, the pixtle and the rosita on the griddle, each one separately, until they smell strong, without burning."
+ },
+ {
+  "codigo": "G-R49-P03",
+  "ronda": "5",
+  "texto": "Grind the corn, cacao, pixtle and rosita in the blender with a little water, in batches, until a very fine paste forms."
+ },
+ {
+  "codigo": "G-R49-P04",
+  "ronda": "5",
+  "texto": "In a big bowl with 2 liters of water, dissolve the paste with clean hands, squeezing and moving it, until a thick foam rises to the top."
+ },
+ {
+  "codigo": "G-R49-P05",
+  "ronda": "5",
+  "texto": "Add the sugar little by little and mix until it dissolves. Taste and adjust the sweetness."
+ },
+ {
+  "codigo": "G-R49-P06",
+  "ronda": "5",
+  "texto": "Serve in gourd bowls or glasses with ice, without stirring the foam on top. Drink it right away."
+ },
+ {
+  "codigo": "G-R50-T",
+  "ronda": "5",
+  "texto": "Oaxacan memelas. Thick corn tortillas with asiento, beans, quesillo and salsa. An Oaxacan breakfast."
+ },
+ {
+  "codigo": "G-R50-P01",
+  "ronda": "5",
+  "texto": "Cook the tomatillos and serranos in water until soft. Blend them with the garlic and the salt to make the salsa."
+ },
+ {
+  "codigo": "G-R50-P02",
+  "ronda": "5",
+  "texto": "Divide the masa into 8 balls. Flatten each one with your hands or in a press until it is 1 centimeter thick and about 10 cm wide."
+ },
+ {
+  "codigo": "G-R50-P03",
+  "ronda": "5",
+  "texto": "With an adult's help, cook each memela on a hot griddle, 3 minutes per side, until firm with golden spots."
+ },
+ {
+  "codigo": "G-R50-P04",
+  "ronda": "5",
+  "texto": "While they cook, mix the asiento with the beans and warm them over low heat, stirring, until they spread easily."
+ },
+ {
+  "codigo": "G-R50-P05",
+  "ronda": "5",
+  "texto": "While still hot, pinch the edges of each memela a little to make a rim. Spread the beans, add the quesillo, the onion and the salsa. Warm them one more minute so the cheese melts."
+ },
+ {
+  "codigo": "G-R51-T",
+  "ronda": "5",
+  "texto": "Tacos al pastor in a skillet. Pork in red adobo with pineapple, browned in a skillet and served in tortillas with onion and cilantro."
+ },
+ {
+  "codigo": "G-R51-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, put the guajillo and ancho chiles in the hot water and let them soak until soft."
+ },
+ {
+  "codigo": "G-R51-P02",
+  "ronda": "5",
+  "texto": "Blend the chiles with 100 ml of the soaking water, the achiote, the vinegar, the garlic, the cumin, the oregano and the salt until smooth. This is the adobo."
+ },
+ {
+  "codigo": "G-R51-P03",
+  "ronda": "5",
+  "texto": "Coat the slices well with the adobo, cover the container and keep it in the refrigerator so the meat soaks up the flavor."
+ },
+ {
+  "codigo": "G-R51-P04",
+  "ronda": "5",
+  "texto": "Heat one tablespoon of oil in a wide skillet over medium-high heat. With an adult's help, brown the meat in batches, without crowding it, until fully cooked and crisp at the edges. Ask an adult to help with the hot oil."
+ },
+ {
+  "codigo": "G-R51-P05",
+  "ronda": "5",
+  "texto": "In the same skillet, with the rest of the oil, brown the pineapple for a few minutes until it releases its juice and looks golden."
+ },
+ {
+  "codigo": "G-R51-P06",
+  "ronda": "5",
+  "texto": "Chop the meat into small pieces and mix it with the pineapple. Warm the tortillas on a griddle."
+ },
+ {
+  "codigo": "G-R51-P07",
+  "ronda": "5",
+  "texto": "Build the tacos with meat, pineapple, onion and cilantro, and squeeze lime on top. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R52-T",
+  "ronda": "5",
+  "texto": "Red chilaquiles. Tortilla chips in red guajillo sauce, with cream, cheese, onion and a fried egg."
+ },
+ {
+  "codigo": "G-R52-P01",
+  "ronda": "5",
+  "texto": "Boil the chiles and tomatoes in water until soft. Ask an adult to help with the hot pot."
+ },
+ {
+  "codigo": "G-R52-P02",
+  "ronda": "5",
+  "texto": "Let cool a little and blend the chiles, tomatoes, garlic, the quarter onion, the water or broth and the salt. Strain the sauce."
+ },
+ {
+  "codigo": "G-R52-P03",
+  "ronda": "5",
+  "texto": "Heat the oil in a deep skillet over medium heat. With an adult's help, fry the triangles in batches until golden and crisp. Drain them on paper towels."
+ },
+ {
+  "codigo": "G-R52-P04",
+  "ronda": "5",
+  "texto": "In a wide skillet, cook the sauce over medium heat until it gently bubbles and thickens a little."
+ },
+ {
+  "codigo": "G-R52-P05",
+  "ronda": "5",
+  "texto": "Add the chips to the sauce, toss them gently for a few seconds to coat them, without letting them get too soft, and put them on plates."
+ },
+ {
+  "codigo": "G-R52-P06",
+  "ronda": "5",
+  "texto": "With an adult's help, fry the eggs in a skillet with a little oil until the whites are set completely."
+ },
+ {
+  "codigo": "G-R52-P07",
+  "ronda": "5",
+  "texto": "Serve the chilaquiles with cream, cheese, onion, cilantro and an egg on top. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R53-T",
+  "ronda": "5",
+  "texto": "Esquites. Corn kernels cooked with epazote and chile, served in a cup with mayonnaise, cheese and lime."
+ },
+ {
+  "codigo": "G-R53-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, cut the kernels off the cobs with a knife, slicing from top to bottom, over a large bowl."
+ },
+ {
+  "codigo": "G-R53-P02",
+  "ronda": "5",
+  "texto": "In a pot, put the water, the kernels, the epazote, the whole serrano chile, the butter and the salt."
+ },
+ {
+  "codigo": "G-R53-P03",
+  "ronda": "5",
+  "texto": "Cook over medium heat, with the pot half covered, until the kernels are soft. Ask an adult to help with the hot pot."
+ },
+ {
+  "codigo": "G-R53-P04",
+  "ronda": "5",
+  "texto": "Remove the epazote and the chile. Serve the kernels with a little of their broth in cups."
+ },
+ {
+  "codigo": "G-R53-P05",
+  "ronda": "5",
+  "texto": "Add mayonnaise, cheese, a little piquín chile and lime juice to each cup. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R54-T",
+  "ronda": "5",
+  "texto": "Churros with hot chocolate. Fried dough sticks coated in sugar and cinnamon, with a cup of hot chocolate."
+ },
+ {
+  "codigo": "G-R54-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the water with the butter, the tablespoon of sugar and the salt until it boils and the butter melts. Lower the heat."
+ },
+ {
+  "codigo": "G-R54-P02",
+  "ronda": "5",
+  "texto": "Add all the flour at once and stir hard with a wooden spoon until a smooth dough forms that pulls away from the pot. Let it cool."
+ },
+ {
+  "codigo": "G-R54-P03",
+  "ronda": "5",
+  "texto": "Put the dough into a piping bag with a star tip."
+ },
+ {
+  "codigo": "G-R54-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the oil over medium heat. Squeeze strips of dough about 10 cm long straight into the oil, cutting them with scissors, and fry until golden all over. Drain them on paper towels."
+ },
+ {
+  "codigo": "G-R54-P05",
+  "ronda": "5",
+  "texto": "Mix the sugar with the cinnamon on a plate and roll the warm churros in the mixture."
+ },
+ {
+  "codigo": "G-R54-P06",
+  "ronda": "5",
+  "texto": "With an adult's help, heat the milk, add the chocolate in pieces and stir until it dissolves and is hot, without boiling."
+ },
+ {
+  "codigo": "G-R54-P07",
+  "ronda": "5",
+  "texto": "Serve the churros with the chocolate in cups. Let it cool a little before drinking. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R55-T",
+  "ronda": "5",
+  "texto": "Hidalgo-style lamb barbacoa, with consommé. Lamb steamed over chickpeas and rice, which become a consommé with the meat's juices."
+ },
+ {
+  "codigo": "G-R55-P01",
+  "ronda": "5",
+  "texto": "Soak the chickpeas in cold water that covers them, overnight."
+ },
+ {
+  "codigo": "G-R55-P02",
+  "ronda": "5",
+  "texto": "Rub the lamb pieces with the salt. With an adult's help, pass the banana leaves over a flame or a hot griddle for a few seconds to soften them, and wrap each piece."
+ },
+ {
+  "codigo": "G-R55-P03",
+  "ronda": "5",
+  "texto": "In a large pot, put the drained chickpeas, the water, the onion, the garlic and the chiles. Set a rack over it that does not touch the liquid and place the wrapped meat on it."
+ },
+ {
+  "codigo": "G-R55-P04",
+  "ronda": "5",
+  "texto": "Cover and cook over low heat, with an adult's help, until the meat comes easily off the bone. Check the water every hour and add boiling water if needed; the juices drip into the broth."
+ },
+ {
+  "codigo": "G-R55-P05",
+  "ronda": "5",
+  "texto": "Take the meat out carefully, with an adult's help, and let it rest, still wrapped."
+ },
+ {
+  "codigo": "G-R55-P06",
+  "ronda": "5",
+  "texto": "Add the rice and the consommé salt to the broth and cook over medium heat until the rice and chickpeas are soft."
+ },
+ {
+  "codigo": "G-R55-P07",
+  "ronda": "5",
+  "texto": "Shred the meat with clean hands, removing the bone, and warm the tortillas."
+ },
+ {
+  "codigo": "G-R55-P08",
+  "ronda": "5",
+  "texto": "Serve the meat in tacos with onion, cilantro and lime, and the consommé on the side in bowls. Let it cool a little before eating. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R56-T",
+  "ronda": "5",
+  "texto": "Northern-style beef barbacoa. Beef cooked in a pot with dried chiles and spices, shredded for Sunday tacos."
+ },
+ {
+  "codigo": "G-R56-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, soak the guajillo and ancho chiles in the hot water until soft."
+ },
+ {
+  "codigo": "G-R56-P02",
+  "ronda": "5",
+  "texto": "Blend the chiles with 100 ml of the soaking water, the garlic, the vinegar, the cumin, the oregano, the clove and the salt until smooth."
+ },
+ {
+  "codigo": "G-R56-P03",
+  "ronda": "5",
+  "texto": "Spread the adobo all over the meat, cover and keep it in the refrigerator so it soaks up the flavor."
+ },
+ {
+  "codigo": "G-R56-P04",
+  "ronda": "5",
+  "texto": "In a large pot, put the onion and bay leaves on the bottom, set the meat with its adobo on top and add the pot water. Cover tightly."
+ },
+ {
+  "codigo": "G-R56-P05",
+  "ronda": "5",
+  "texto": "Cook over low heat, with an adult's help, until the meat falls apart easily with a fork. Check the water every hour and add boiling water if needed."
+ },
+ {
+  "codigo": "G-R56-P06",
+  "ronda": "5",
+  "texto": "Take the meat out carefully, with an adult's help, and shred it with two forks. Mix with a little of the pot broth to keep it juicy."
+ },
+ {
+  "codigo": "G-R56-P07",
+  "ronda": "5",
+  "texto": "Warm the tortillas and serve the meat in tacos with cilantro and lime. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R57-T",
+  "ronda": "5",
+  "texto": "Oaxaca-style goat barbacoa. Goat marinated with guajillo and cooked in a pot with avocado leaves, for tacos or a plate with tortillas."
+ },
+ {
+  "codigo": "G-R57-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, soak the guajillo chiles in the hot water until soft."
+ },
+ {
+  "codigo": "G-R57-P02",
+  "ronda": "5",
+  "texto": "Blend the chiles with 100 ml of the soaking water, the garlic, the thyme, the pepper and the salt until smooth."
+ },
+ {
+  "codigo": "G-R57-P03",
+  "ronda": "5",
+  "texto": "Spread the adobo on the goat pieces, cover and keep them in the refrigerator so they soak up the flavor."
+ },
+ {
+  "codigo": "G-R57-P04",
+  "ronda": "5",
+  "texto": "With an adult's help, pass the avocado leaves over a flame or a griddle for a few seconds so they release their aroma."
+ },
+ {
+  "codigo": "G-R57-P05",
+  "ronda": "5",
+  "texto": "In a large pot, put the onion, bay leaves and half the avocado leaves on the bottom, then the meat with its adobo and the remaining leaves on top. Add the water and cover tightly."
+ },
+ {
+  "codigo": "G-R57-P06",
+  "ronda": "5",
+  "texto": "Cook over low heat, with an adult's help, until the meat comes easily off the bone. Check the water every hour and add boiling water if needed."
+ },
+ {
+  "codigo": "G-R57-P07",
+  "ronda": "5",
+  "texto": "Take the meat out carefully, with an adult's help, and remove the avocado leaves. Shred the meat and mix it with a little of the broth."
+ },
+ {
+  "codigo": "G-R57-P08",
+  "ronda": "5",
+  "texto": "Warm the tortillas and serve the meat with onion and lime. Enjoy, mijo!"
+ },
+ {
+  "codigo": "G-R58-T",
+  "ronda": "5",
+  "texto": "Coconut aguachile. Boiled, chilled shrimp bathed in a green sauce of coconut water, lime and chile, with cucumber and thin strips of coconut."
+ },
+ {
+  "codigo": "G-R58-P01",
+  "ronda": "5",
+  "texto": "With an adult's help, boil the water with the salt. Add the shrimp and cook until pink and firm."
+ },
+ {
+  "codigo": "G-R58-P02",
+  "ronda": "5",
+  "texto": "Drain them and move them to a bowl with ice to cool quickly. Drain again and pat dry."
+ },
+ {
+  "codigo": "G-R58-P03",
+  "ronda": "5",
+  "texto": "An adult carefully opens the coconut. Pour 150 ml of its water into a measuring cup and scoop out the meat with a spoon."
+ },
+ {
+  "codigo": "G-R58-P04",
+  "ronda": "5",
+  "texto": "Blend the coconut water with the lime juice, chiles, cilantro and salt into a green sauce. Wash your hands after touching the chiles."
+ },
+ {
+  "codigo": "G-R58-P05",
+  "ronda": "5",
+  "texto": "With an adult's help, slice the cucumber, onion and coconut meat thinly, keeping your fingers curled like a little claw."
+ },
+ {
+  "codigo": "G-R58-P06",
+  "ronda": "5",
+  "texto": "Arrange the cucumber and onion on a plate, put the cold shrimp on top, pour the sauce over everything and finish with the coconut meat."
+ },
+ {
+  "codigo": "G-R58-P07",
+  "ronda": "5",
+  "texto": "Let it rest 10 minutes in the fridge and serve it cold with avocado and tostadas."
+ }
+]

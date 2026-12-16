@@ -34,6 +34,7 @@ Además:
 El dueño lo pidió (dic 2026) y lo repitió: **todo lo visual que se cree o se agregue, en todas las secciones de la app** (pantallas, componentes, movimiento, personajes, escenarios, ilustraciones y cualquier cosa en 3D), se hace con las skills de diseño y animación, sin que lo recuerde.
 
 - **Siempre:** `animate` (para construir el movimiento) y `emil-design-eng` (para el pulido y los detalles). Se cargan al empezar la tarea, antes de escribir código.
+- **Siempre quiere decir siempre** (lo repitió en dic 2026: «Utiliza siempre las Skills»): se vuelven a cargar en **cada** petición y en **cada tanda** de un trabajo largo, también después de que la conversación se resume, y en la respuesta se dice qué skills se usaron y qué cambió por ellas (la revisión de diseño va en tabla Antes/Después/Por qué). Lo mismo para `contenido-granma` en todo texto de la app.
 - **Al revisar movimiento ya hecho:** `review-animations`.
 - **Si la tarea es 3D:** `sitios-3d-vivos` y `videos-3d-realistas`. Antes de empezar se dice con claridad qué se puede: el 3D de Blender es un video fijo (no cambia con lo que elige cada persona) y la app no usa librerías, así que lo personalizable se hace como ilustración con volumen.
 - `animate-expo` no aplica: la app es web, no Expo.

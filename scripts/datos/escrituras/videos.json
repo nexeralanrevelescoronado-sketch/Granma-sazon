@@ -162,65 +162,102 @@
     {
       "libro": "exo",
       "titulo": { "es": "Éxodo: Dios libera para que su pueblo lo sirva", "en": "Exodus: God sets free so his people can serve him" },
+      "platica": true,
+      "pregunta": { "es": "¿De qué libera Dios a su pueblo, y para qué?", "en": "What does God free his people from, and what for?" },
+      "partes": [{ "caps": [1, 18], "es": "Dios libera a su pueblo", "en": "God sets his people free" }, { "caps": [19, 40], "es": "Dios vive con su pueblo", "en": "God lives with his people" }],
+      "bisagra": 19,
+      "platicar": [{ "es": "¿De qué cosas los ha librado Dios a ti o a tu familia?", "en": "What has God set you or your family free from?", "base": [{ "libro": "exo", "cap": 20, "desde": 2, "hasta": 2 }] }, { "es": "Dios los guió con nube y fuego. ¿Cómo has visto que Dios te guía hoy?", "en": "God led them with cloud and fire. How have you seen God lead you today?", "base": [{ "libro": "exo", "cap": 13, "desde": 21, "hasta": 22 }] }, { "es": "Jesús es nuestra Pascua. ¿Qué significa para ti que Él abra el camino a la libertad?", "en": "Jesus is our Passover. What does it mean to you that He opens the way to freedom?", "base": [{ "libro": "1co", "cap": 5, "desde": 7, "hasta": 7 }, { "libro": "jua", "cap": 8, "desde": 36, "hasta": 36 }] }],
       "escenas": [
         {
-          "id": "exo-01", "arte": "ladrillos-egipto",
+          "id": "exo-01", "arte": "ladrillos-egipto", "voz": "pregunta",
+          "es": "Quiero leer Éxodo. ¿De qué trata y cómo está armado?",
+          "en": "I want to read Exodus. What is it about, and how is it built?",
+          "clave": { "es": ["Éxodo"], "en": ["Exodus"] },
+          "base": [{ "libro": "exo", "cap": 1, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "exo-02", "arte": "pergamino", "voz": "guia",
+          "es": "Dos partes. Del 1 al 18: Dios libera a su pueblo. Del 19 al 40: Dios vive con su pueblo.",
+          "en": "Two parts. 1 to 18: God frees his people. 19 to 40: God lives with them.",
+          "clave": { "es": ["Dos partes"], "en": ["Two parts"] },
+          "mapa": true,
+          "base": [{ "libro": "exo", "cap": 3, "desde": 8, "hasta": 8 }, { "libro": "exo", "cap": 19, "desde": 5, "hasta": 5 }, { "libro": "exo", "cap": 40, "desde": 34, "hasta": 34 }]
+        },
+        {
+          "id": "exo-03", "arte": "pergamino", "voz": "guia",
+          "es": "El capítulo 19 las une: en el Sinaí, el pueblo libre se vuelve pueblo de Dios.",
+          "en": "Chapter 19 joins them: at Sinai, the freed people become God's people.",
+          "clave": { "es": ["capítulo 19"], "en": ["Chapter 19"] },
+          "mapa": "bisagra",
+          "base": [{ "libro": "exo", "cap": 19, "desde": 4, "hasta": 6 }]
+        },
+        {
+          "id": "exo-04", "arte": "ladrillos-egipto", "voz": "guia",
           "es": "Éxodo empieza en Egipto. La familia de Jacob creció tanto que el faraón la hizo esclava, a fuerza de barro y ladrillo.",
           "en": "Exodus begins in Egypt. Jacob's family grew so large that Pharaoh made them slaves, worn down by mud and brick.",
           "clave": { "es": ["esclava"], "en": ["slaves"] },
           "base": [{ "libro": "exo", "cap": 1, "desde": 7, "hasta": 14 }]
         },
         {
-          "id": "exo-02", "arte": "cesta-nilo",
+          "id": "exo-05", "arte": "cesta-nilo", "voz": "guia",
           "es": "El pueblo clamó, y Dios oyó. Se acordó de su promesa a Abraham, y desde el río preparó a un libertador: Moisés.",
           "en": "The people cried out, and God heard. He remembered his promise to Abraham, and from the river he prepared a deliverer: Moses.",
           "clave": { "es": ["Dios oyó"], "en": ["God heard"] },
+          "piensa": { "es": "El pueblo clamó y Dios oyó. ¿Qué te dice eso cuando sientes que nadie te escucha?", "en": "The people cried out and God heard. What does that tell you when you feel no one is listening?", "base": [{ "libro": "exo", "cap": 2, "desde": 23, "hasta": 25 }] },
           "base": [{ "libro": "exo", "cap": 2, "desde": 1, "hasta": 10 }, { "libro": "exo", "cap": 2, "desde": 23, "hasta": 25 }]
         },
         {
-          "id": "exo-03", "arte": "zarza-ardiente",
+          "id": "exo-06", "arte": "zarza-ardiente", "voz": "guia",
           "es": "En el desierto, una zarza ardía sin consumirse. Desde el fuego, Dios llamó a Moisés y le dijo su nombre: Yo soy.",
           "en": "In the desert, a bush burned but did not burn up. From the fire, God called Moses and told him his name: I AM.",
           "clave": { "es": ["Yo soy"], "en": ["I AM"] },
           "base": [{ "libro": "exo", "cap": 3, "desde": 1, "hasta": 6 }, { "libro": "exo", "cap": 3, "desde": 13, "hasta": 15 }]
         },
         {
-          "id": "exo-04", "arte": "faraon-plagas",
+          "id": "exo-07", "arte": "faraon-plagas", "voz": "pregunta",
+          "es": "¿Y si el faraón no los quiere dejar ir?",
+          "en": "And what if Pharaoh won't let them go?",
+          "clave": { "es": ["faraón"], "en": ["Pharaoh"] },
+          "base": [{ "libro": "exo", "cap": 5, "desde": 1, "hasta": 2 }]
+        },
+        {
+          "id": "exo-08", "arte": "faraon-plagas", "voz": "guia",
           "es": "El faraón no quiso dejarlos ir. Con señales, Dios mostró que solo Él es el Señor, para que su nombre se conociera en toda la tierra.",
           "en": "Pharaoh refused to let them go. With signs, God showed that he alone is the Lord, so his name would be known in all the earth.",
           "clave": { "es": ["toda la tierra"], "en": ["all the earth"] },
           "base": [{ "libro": "exo", "cap": 7, "desde": 5, "hasta": 5 }, { "libro": "exo", "cap": 9, "desde": 16, "hasta": 16 }]
         },
         {
-          "id": "exo-05", "arte": "puerta-cordero",
-          "es": "La noche de la Pascua, cada familia comió un cordero y marcó su puerta. Al ver la señal, el juicio pasó de largo.",
-          "en": "On the night of Passover, each family ate a lamb and marked its door. Seeing the sign, judgment passed over them.",
-          "clave": { "es": ["Pascua"], "en": ["Passover"] },
-          "base": [{ "libro": "exo", "cap": 12, "desde": 3, "hasta": 13 }]
+          "id": "exo-09", "arte": "puerta-cordero", "voz": "guia",
+          "es": "En hebreo, Pascua se dice pésaj: pasar de largo. Dios pasó de largo y protegió cada casa marcada.",
+          "en": "In Hebrew, Passover is pésaj: to pass over. God passed over and protected each marked house.",
+          "clave": { "es": ["pésaj"], "en": ["pésaj"] },
+          "palabra": { "ficha": "Pascua", "pron": { "es": "PÉ-saj", "en": "PEH-sakh" } },
+          "base": [{ "libro": "exo", "cap": 12, "desde": 11, "hasta": 11 }, { "libro": "exo", "cap": 12, "desde": 13, "hasta": 13 }]
         },
         {
-          "id": "exo-06", "arte": "mar-abierto",
+          "id": "exo-10", "arte": "mar-abierto", "voz": "guia",
           "es": "Frente al mar, el pueblo no tuvo que pelear. Dios abrió las aguas, y su pueblo cruzó en seco.",
           "en": "At the sea, the people did not have to fight. God opened the waters, and they crossed on dry ground.",
           "clave": { "es": ["en seco"], "en": ["dry ground"] },
           "base": [{ "libro": "exo", "cap": 14, "desde": 13, "hasta": 14 }, { "libro": "exo", "cap": 14, "desde": 21, "hasta": 22 }]
         },
         {
-          "id": "exo-07", "arte": "nube-fuego",
+          "id": "exo-11", "arte": "nube-fuego", "voz": "guia",
           "es": "En el desierto, Dios los guió con una columna de nube y de fuego, y cada mañana les dio pan del cielo.",
           "en": "In the wilderness, God led them with a pillar of cloud and fire, and every morning he gave them bread from heaven.",
           "clave": { "es": ["guió"], "en": ["led"] },
           "base": [{ "libro": "exo", "cap": 13, "desde": 21, "hasta": 22 }, { "libro": "exo", "cap": 16, "desde": 4, "hasta": 4 }, { "libro": "exo", "cap": 16, "desde": 14, "hasta": 15 }]
         },
         {
-          "id": "exo-08", "arte": "monte-sinai",
-          "es": "En el monte Sinaí, Dios hizo un pacto y los llamó reino de sacerdotes: un pueblo para acercar a las naciones a Dios.",
-          "en": "At Mount Sinai, God made a covenant and called them a kingdom of priests: a people to bring the nations near to God.",
-          "clave": { "es": ["reino de sacerdotes"], "en": ["kingdom of priests"] },
-          "base": [{ "libro": "exo", "cap": 19, "desde": 3, "hasta": 6 }]
+          "id": "exo-12", "arte": "monte-sinai", "voz": "pregunta",
+          "es": "Ya son libres. ¿Y ahora qué quiere Dios de ellos?",
+          "en": "They are free now. So what does God want from them?",
+          "clave": { "es": ["libres"], "en": ["free"] },
+          "base": [{ "libro": "exo", "cap": 19, "desde": 4, "hasta": 4 }]
         },
         {
-          "id": "exo-09", "arte": "pergamino",
+          "id": "exo-13", "arte": "pergamino", "voz": "guia",
           "es": "Escucha el llamado que Dios le hizo a su pueblo.",
           "en": "Listen to the calling God gave his people.",
           "clave": { "es": ["llamado"], "en": ["calling"] },
@@ -228,37 +265,32 @@
           "base": [{ "libro": "exo", "cap": 19, "desde": 4, "hasta": 6 }]
         },
         {
-          "id": "exo-10", "arte": "monte-sinai", "variante": "alba",
+          "id": "exo-14", "arte": "monte-sinai", "variante": "alba", "voz": "guia",
           "es": "Los Diez Mandamientos empiezan recordando quién los liberó. Dios primero rescata, y después enseña a vivir en libertad.",
           "en": "The Ten Commandments begin by remembering who set them free. God rescues first, then teaches how to live in freedom.",
           "clave": { "es": ["primero rescata"], "en": ["rescues first"] },
+          "piensa": { "es": "Dios primero rescata y después enseña. ¿Por qué crees que lo hace en ese orden?", "en": "God rescues first, then teaches. Why do you think He does it in that order?", "base": [{ "libro": "exo", "cap": 20, "desde": 1, "hasta": 2 }] },
           "base": [{ "libro": "exo", "cap": 20, "desde": 1, "hasta": 17 }]
         },
         {
-          "id": "exo-11", "arte": "monte-sinai", "variante": "tarde",
-          "es": "Pronto el pueblo falló y se hizo un becerro de oro. Aun así, Dios se mostró misericordioso y lento para enojarse.",
-          "en": "Soon the people failed and made a golden calf. Even so, God showed himself merciful and slow to anger.",
-          "clave": { "es": ["misericordioso"], "en": ["merciful"] },
-          "base": [{ "libro": "exo", "cap": 32, "desde": 1, "hasta": 6 }, { "libro": "exo", "cap": 34, "desde": 6, "hasta": 7 }]
-        },
-        {
-          "id": "exo-12", "arte": "tabernaculo",
+          "id": "exo-15", "arte": "tabernaculo", "voz": "guia",
           "es": "Al final, la gloria de Dios llenó una tienda en medio del campamento: Él quería vivir con su pueblo.",
           "en": "At the end, God's glory filled a tent in the middle of the camp: he wanted to live with his people.",
           "clave": { "es": ["vivir con su pueblo"], "en": ["live with his people"] },
+          "piensa": { "es": "Dios quiso vivir en medio de su pueblo. ¿Cómo cambia tu día saber que Él quiere estar cerca?", "en": "God wanted to live among his people. How does it change your day to know He wants to be near?", "base": [{ "libro": "exo", "cap": 25, "desde": 8, "hasta": 8 }] },
           "base": [{ "libro": "exo", "cap": 25, "desde": 8, "hasta": 8 }, { "libro": "exo", "cap": 40, "desde": 34, "hasta": 38 }]
         },
         {
-          "id": "exo-13", "arte": "cruz-atardecer",
+          "id": "exo-16", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Siglos después, Jesús fue llamado el Cordero de Dios y nuestra Pascua. En Él, Dios abre el camino de la verdadera libertad.",
           "en": "Later, Jesus was called the Lamb of God and our Passover. In him, God opens the way to true freedom.",
           "clave": { "es": ["Cordero de Dios"], "en": ["Lamb of God"] },
           "base": [{ "libro": "jua", "cap": 1, "desde": 29, "hasta": 29 }, { "libro": "1co", "cap": 5, "desde": 7, "hasta": 7 }, { "libro": "jua", "cap": 8, "desde": 36, "hasta": 36 }]
         },
         {
-          "id": "exo-14", "arte": "naciones-luz", "variante": "alba",
-          "es": "Quien sigue a Jesús es liberado para servir y anunciar su luz. Lee Éxodo preguntando: ¿de qué me libra Dios, y para qué?",
-          "en": "Whoever follows Jesus is set free to serve and to share his light. Read Exodus asking: what does God free me from, and why?",
+          "id": "exo-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
+          "es": "Quien sigue a Jesús es liberado para servir y anunciar su luz.",
+          "en": "Whoever follows Jesus is set free to serve and to share his light.",
           "clave": { "es": ["liberado para servir"], "en": ["set free to serve"] },
           "base": [{ "libro": "1pe", "cap": 2, "desde": 9, "hasta": 9 }, { "libro": "exo", "cap": 19, "desde": 6, "hasta": 6 }, { "libro": "mat", "cap": 28, "desde": 19, "hasta": 20 }]
         }
@@ -267,30 +299,52 @@
     {
       "libro": "lev",
       "titulo": { "es": "Levítico: cómo vivir cerca de un Dios santo", "en": "Leviticus: how to live near a holy God" },
+      "platica": true,
+      "pregunta": { "es": "¿Cómo puede la gente vivir cerca de un Dios santo?", "en": "How can people live near a holy God?" },
+      "partes": [{ "caps": [1, 15], "es": "Cómo acercarse a Dios", "en": "How to come near to God" }, { "caps": [16, 16], "es": "El Día de la Expiación", "en": "The Day of Atonement" }, { "caps": [17, 27], "es": "Vivir como pueblo santo", "en": "Living as a holy people" }],
+      "bisagra": 16,
+      "platicar": [{ "es": "Ser santo llegaba a la mesa y al trabajo. ¿Cómo se vería eso en tu casa esta semana?", "en": "Being holy reached the table and work. What would that look like in your home this week?", "base": [{ "libro": "lev", "cap": 19, "desde": 2, "hasta": 2 }, { "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }] }, { "es": "Levítico llama a celebrar lo que Dios ha hecho. ¿Qué podrían celebrar juntos hoy?", "en": "Leviticus calls people to celebrate what God has done. What could you celebrate together today?", "base": [{ "libro": "lev", "cap": 23, "desde": 1, "hasta": 2 }] }, { "es": "Jesús es sacerdote y ofrenda, una sola vez y para siempre. ¿Qué cambia eso en cómo te acercas a Dios?", "en": "Jesus is priest and offering, once and for all. What does that change in how you come near to God?", "base": [{ "libro": "heb", "cap": 10, "desde": 10, "hasta": 10 }, { "libro": "heb", "cap": 4, "desde": 16, "hasta": 16 }] }],
       "escenas": [
         {
-          "id": "lev-01", "arte": "tabernaculo", "variante": "tarde",
+          "id": "lev-01", "arte": "tabernaculo", "variante": "tarde", "voz": "pregunta",
+          "es": "Levítico tiene muchas reglas. ¿Cómo lo leo sin perderme?",
+          "en": "Leviticus has so many rules. How do I read it without getting lost?",
+          "clave": { "es": ["Levítico"], "en": ["Leviticus"] },
+          "base": [{ "libro": "lev", "cap": 1, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "lev-02", "arte": "pergamino", "voz": "guia",
+          "es": "Tiene tres partes. Del 1 al 15: cómo acercarse a Dios. El 16: el Día de la Expiación. Del 17 al 27: vivir como pueblo santo.",
+          "en": "It has three parts. 1 to 15: how to come near to God. Chapter 16: the Day of Atonement. 17 to 27: living as a holy people.",
+          "clave": { "es": ["tres partes"], "en": ["three parts"] },
+          "mapa": true,
+          "base": [{ "libro": "lev", "cap": 1, "desde": 2, "hasta": 2 }, { "libro": "lev", "cap": 16, "desde": 30, "hasta": 30 }, { "libro": "lev", "cap": 19, "desde": 2, "hasta": 2 }]
+        },
+        {
+          "id": "lev-03", "arte": "pergamino", "voz": "guia",
+          "es": "El capítulo 16 está justo en medio: es el corazón del libro, el día en que Dios limpia a todo el pueblo.",
+          "en": "Chapter 16 sits right in the middle: it is the heart of the book, the day God cleanses all the people.",
+          "clave": { "es": ["en medio"], "en": ["middle"] },
+          "mapa": "bisagra",
+          "base": [{ "libro": "lev", "cap": 16, "desde": 30, "hasta": 30 }]
+        },
+        {
+          "id": "lev-04", "arte": "tabernaculo", "variante": "tarde", "voz": "guia",
           "es": "Levítico empieza donde termina Éxodo: Dios vive en medio de su pueblo. Y surge la pregunta: ¿cómo vivir cerca de un Dios santo?",
           "en": "Leviticus begins where Exodus ends: God lives among his people. And a question rises: how do you live near a holy God?",
           "clave": { "es": ["santo"], "en": ["holy"] },
           "base": [{ "libro": "exo", "cap": 40, "desde": 34, "hasta": 35 }, { "libro": "lev", "cap": 1, "desde": 1, "hasta": 1 }]
         },
         {
-          "id": "lev-02", "arte": "altar-ofrenda",
+          "id": "lev-05", "arte": "altar-ofrenda", "voz": "guia",
           "es": "Por eso habla de ofrendas. Quien había fallado ponía la mano sobre el animal, y este ocupaba su lugar. Dios mismo daba la manera de acercarse.",
           "en": "That is why it talks about offerings. Someone who had done wrong laid a hand on the animal, and it took their place. God himself gave the way to come near.",
           "clave": { "es": ["su lugar"], "en": ["their place"] },
+          "piensa": { "es": "Dios mismo dio la manera de acercarse a Él. ¿Qué te dice eso de lo que Dios quiere contigo?", "en": "God himself gave the way to come near to him. What does that say about what God wants with you?", "base": [{ "libro": "lev", "cap": 17, "desde": 11, "hasta": 11 }] },
           "base": [{ "libro": "lev", "cap": 1, "desde": 2, "hasta": 4 }, { "libro": "lev", "cap": 17, "desde": 11, "hasta": 11 }]
         },
         {
-          "id": "lev-03", "arte": "sumo-sacerdote",
-          "es": "Aarón y sus hijos servían como sacerdotes. Presentaban al pueblo ante Dios y salían a bendecirlo, y la gloria de Dios se apareció a todos.",
-          "en": "Aaron and his sons served as priests. They brought the people before God and came out to bless them, and God's glory appeared to everyone.",
-          "clave": { "es": ["bendecirlo"], "en": ["bless them"] },
-          "base": [{ "libro": "lev", "cap": 8, "desde": 1, "hasta": 13 }, { "libro": "lev", "cap": 9, "desde": 22, "hasta": 24 }]
-        },
-        {
-          "id": "lev-04", "arte": "pergamino",
+          "id": "lev-06", "arte": "pergamino", "voz": "guia",
           "es": "Escucha la frase que se repite en todo el libro.",
           "en": "Listen to the line repeated across the book.",
           "clave": { "es": ["repite"], "en": ["repeated"] },
@@ -298,52 +352,76 @@
           "base": [{ "libro": "lev", "cap": 11, "desde": 44, "hasta": 45 }, { "libro": "lev", "cap": 19, "desde": 2, "hasta": 2 }, { "libro": "lev", "cap": 20, "desde": 26, "hasta": 26 }]
         },
         {
-          "id": "lev-05", "arte": "campo-espigas",
+          "id": "lev-07", "arte": "campo-espigas", "voz": "pregunta",
+          "es": "¿Y ser santo es solo para el templo?",
+          "en": "So is being holy only for the temple?",
+          "clave": { "es": ["santo"], "en": ["holy"] },
+          "base": [{ "libro": "lev", "cap": 19, "desde": 2, "hasta": 2 }]
+        },
+        {
+          "id": "lev-08", "arte": "campo-espigas", "voz": "guia",
           "es": "Ser santo no era solo para el santuario. Llegaba a la mesa, al trabajo y al campo: dejar espigas en las orillas para el pobre y el extranjero.",
           "en": "Being holy was not only for the sanctuary. It reached the table, work and the field: leaving grain at the edges for the poor and the foreigner.",
           "clave": { "es": ["el pobre y el extranjero"], "en": ["the poor and the foreigner"] },
           "base": [{ "libro": "lev", "cap": 11, "desde": 44, "hasta": 47 }, { "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }]
         },
         {
-          "id": "lev-06", "arte": "amor-projimo",
+          "id": "lev-09", "arte": "amor-projimo", "voz": "guia",
           "es": "Aquí está el mandamiento que Jesús llamó el segundo: amarás a tu prójimo como a ti mismo. Y al extranjero también, porque ellos lo fueron en Egipto.",
           "en": "Here is the command Jesus called the second: love your neighbor as yourself. The foreigner too, because they had been foreigners in Egypt.",
           "clave": { "es": ["prójimo"], "en": ["neighbor"] },
+          "piensa": { "es": "Amar al extranjero era parte de ser santo. ¿Quién es hoy un extranjero cerca de ti, y cómo podrías mostrarle cariño?", "en": "Loving the foreigner was part of being holy. Who is a foreigner near you today, and how could you show them kindness?", "base": [{ "libro": "lev", "cap": 19, "desde": 33, "hasta": 34 }] },
           "base": [{ "libro": "lev", "cap": 19, "desde": 18, "hasta": 18 }, { "libro": "lev", "cap": 19, "desde": 33, "hasta": 34 }, { "libro": "mat", "cap": 22, "desde": 37, "hasta": 40 }]
         },
         {
-          "id": "lev-07", "arte": "chivo-desierto",
+          "id": "lev-10", "arte": "chivo-desierto", "voz": "guia",
           "es": "Una vez al año llegaba el Día de la Expiación. El sumo sacerdote confesaba las faltas del pueblo sobre un macho cabrío, y este las llevaba lejos, al desierto.",
           "en": "Once a year came the Day of Atonement. The high priest confessed the people's wrongs over a goat, and it carried them far away into the wilderness.",
           "clave": { "es": ["lejos"], "en": ["far away"] },
           "base": [{ "libro": "lev", "cap": 16, "desde": 20, "hasta": 22 }, { "libro": "lev", "cap": 16, "desde": 29, "hasta": 30 }]
         },
         {
-          "id": "lev-08", "arte": "cruz-atardecer",
+          "id": "lev-11", "arte": "pergamino", "voz": "guia",
+          "es": "En hebreo, expiar se dice lekapér: cubrir. Dios mismo da la manera de cubrir la falta y acercarnos a Él.",
+          "en": "In Hebrew, to atone is lekapér: to cover. God himself gives the way to cover wrongs and bring us near.",
+          "clave": { "es": ["lekapér"], "en": ["lekapér"] },
+          "palabra": { "ficha": "expiar", "pron": { "es": "le-ka-PÉR", "en": "leh-kah-PAIR" } },
+          "base": [{ "libro": "lev", "cap": 17, "desde": 11, "hasta": 11 }, { "libro": "lev", "cap": 16, "desde": 30, "hasta": 30 }]
+        },
+        {
+          "id": "lev-12", "arte": "cruz-atardecer", "voz": "pregunta",
+          "es": "¿Y todavía hoy se necesitan esas ofrendas?",
+          "en": "And are those offerings still needed today?",
+          "clave": { "es": ["ofrendas"], "en": ["offerings"] },
+          "base": [{ "libro": "heb", "cap": 10, "desde": 10, "hasta": 10 }]
+        },
+        {
+          "id": "lev-13", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Todo esto apuntaba a Jesús. Él entró una sola vez y para siempre, como sacerdote y como ofrenda, y quitó el pecado del mundo.",
           "en": "All of this pointed to Jesus. He entered once and for all, as both priest and offering, and took away the sin of the world.",
           "clave": { "es": ["una sola vez"], "en": ["once and for all"] },
           "base": [{ "libro": "heb", "cap": 9, "desde": 11, "hasta": 12 }, { "libro": "heb", "cap": 10, "desde": 10, "hasta": 10 }, { "libro": "jua", "cap": 1, "desde": 29, "hasta": 29 }]
         },
         {
-          "id": "lev-09", "arte": "fiesta-enramadas",
+          "id": "lev-14", "arte": "fiesta-enramadas", "voz": "guia",
           "es": "Levítico también llama a celebrar. En sus fiestas el pueblo recordaba lo que Dios había hecho, y en una vivían siete días en cabañas.",
           "en": "Leviticus also calls people to celebrate. In its feasts the people remembered what God had done, and in one they lived seven days in shelters.",
           "clave": { "es": ["celebrar"], "en": ["celebrate"] },
           "base": [{ "libro": "lev", "cap": 23, "desde": 1, "hasta": 2 }, { "libro": "lev", "cap": 23, "desde": 39, "hasta": 43 }]
         },
         {
-          "id": "lev-10", "arte": "trompeta-jubileo",
+          "id": "lev-15", "arte": "trompeta-jubileo", "voz": "guia",
           "es": "Cada cincuenta años sonaba la trompeta del jubileo: libertad en la tierra, y cada quien volvía a su familia. Jesús vino a anunciar esa libertad.",
           "en": "Every fifty years the jubilee trumpet sounded: liberty in the land, and everyone went home to their family. Jesus came to proclaim that liberty.",
           "clave": { "es": ["libertad"], "en": ["liberty"] },
+          "piensa": { "es": "En el jubileo, cada quien volvía libre a su familia. ¿Qué crees que sintieron ese día?", "en": "At the jubilee, everyone went home free to their family. What do you think they felt that day?", "base": [{ "libro": "lev", "cap": 25, "desde": 10, "hasta": 10 }] },
           "base": [{ "libro": "lev", "cap": 25, "desde": 8, "hasta": 10 }, { "libro": "luc", "cap": 4, "desde": 18, "hasta": 19 }]
         },
         {
-          "id": "lev-11", "arte": "naciones-luz", "variante": "alba",
-          "es": "Dios prometió andar en medio de su pueblo. Hoy llama a los suyos a ser santos y a mostrar su luz a las naciones. Lee Levítico preguntando: ¿cómo me acerca Dios a Él?",
-          "en": "God promised to walk among his people. Today he calls his own to be holy and to show his light to the nations. Read Leviticus asking: how does God bring me near?",
-          "clave": { "es": ["me acerca"], "en": ["bring me near"] },
+          "id": "lev-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
+          "es": "Dios prometió andar en medio de su pueblo. Hoy llama a los suyos a ser santos y a mostrar su luz.",
+          "en": "God promised to walk among his people. Today he calls his own to be holy and to show his light.",
+          "clave": { "es": ["ser santos"], "en": ["be holy"] },
           "base": [{ "libro": "lev", "cap": 26, "desde": 11, "hasta": 12 }, { "libro": "1pe", "cap": 1, "desde": 15, "hasta": 16 }, { "libro": "1pe", "cap": 2, "desde": 9, "hasta": 9 }]
         }
       ]
@@ -351,16 +429,44 @@
     {
       "libro": "num",
       "titulo": { "es": "Números: Dios guía a su pueblo por el desierto", "en": "Numbers: God guides his people through the wilderness" },
+      "platica": true,
+      "pregunta": { "es": "¿Cómo guía Dios a su pueblo por el desierto?", "en": "How does God guide his people through the wilderness?" },
+      "partes": [{ "caps": [1, 10], "es": "Listos en el Sinaí", "en": "Getting ready at Sinai" }, { "caps": [11, 25], "es": "Años en el desierto", "en": "Years in the wilderness" }, { "caps": [26, 36], "es": "Una nueva generación", "en": "A new generation" }],
+      "bisagra": 26,
+      "platicar": [{ "es": "¿Qué tiempo difícil han pasado, y cómo los cuidó Dios ahí?", "en": "What hard time have you gone through, and how did God care for you there?", "base": [{ "libro": "deu", "cap": 8, "desde": 2, "hasta": 4 }] }, { "es": "Josué y Caleb vieron lo mismo que los demás, pero confiaron. ¿Qué cambia cuando miramos primero a Dios?", "en": "Joshua and Caleb saw the same as the others, but they trusted. What changes when we look to God first?", "base": [{ "libro": "num", "cap": 14, "desde": 8, "hasta": 9 }] }, { "es": "Jesús fue levantado como la serpiente en el asta. ¿Qué significa para ti mirarlo con fe?", "en": "Jesus was lifted up like the serpent on the pole. What does it mean to you to look to him in faith?", "base": [{ "libro": "jua", "cap": 3, "desde": 14, "hasta": 15 }, { "libro": "heb", "cap": 12, "desde": 2, "hasta": 2 }] }],
       "escenas": [
         {
-          "id": "num-01", "arte": "campamento-tribus",
+          "id": "num-01", "arte": "campamento-tribus", "voz": "pregunta",
+          "es": "¿Por qué este libro se llama Números?",
+          "en": "Why is this book called Numbers?",
+          "clave": { "es": ["Números"], "en": ["Numbers"] },
+          "base": [{ "libro": "num", "cap": 1, "desde": 2, "hasta": 2 }]
+        },
+        {
+          "id": "num-02", "arte": "pergamino", "voz": "guia",
+          "es": "Por los dos censos del pueblo. Tiene tres partes: del 1 al 10, listos en el Sinaí; del 11 al 25, años en el desierto; del 26 al 36, una nueva generación.",
+          "en": "Because of the two counts of the people. It has three parts: 1 to 10, getting ready at Sinai; 11 to 25, years in the wilderness; 26 to 36, a new generation.",
+          "clave": { "es": ["censos"], "en": ["counts"] },
+          "mapa": true,
+          "base": [{ "libro": "num", "cap": 1, "desde": 2, "hasta": 2 }, { "libro": "num", "cap": 26, "desde": 2, "hasta": 2 }]
+        },
+        {
+          "id": "num-03", "arte": "pergamino", "voz": "guia",
+          "es": "El segundo censo, en el capítulo 26, marca el cambio: una generación nueva, lista para entrar.",
+          "en": "The second count, in chapter 26, marks the turn: a new generation, ready to go in.",
+          "clave": { "es": ["capítulo 26"], "en": ["chapter 26"] },
+          "mapa": "bisagra",
+          "base": [{ "libro": "num", "cap": 26, "desde": 2, "hasta": 2 }, { "libro": "num", "cap": 26, "desde": 64, "hasta": 65 }]
+        },
+        {
+          "id": "num-04", "arte": "campamento-tribus", "voz": "guia",
           "es": "Números empieza con un censo en el desierto. Cada familia acampa alrededor del tabernáculo, y Dios en medio.",
           "en": "Numbers opens with a count in the wilderness. Every family camps around the tabernacle, with God in the middle.",
           "clave": { "es": ["censo"], "en": ["count"] },
           "base": [{ "libro": "num", "cap": 1, "desde": 1, "hasta": 3 }, { "libro": "num", "cap": 2, "desde": 1, "hasta": 2 }]
         },
         {
-          "id": "num-02", "arte": "pergamino",
+          "id": "num-05", "arte": "pergamino", "voz": "guia",
           "es": "Escucha la bendición que Dios mandó decir sobre su pueblo.",
           "en": "Listen to the blessing God told the priests to speak over his people.",
           "clave": { "es": ["bendición"], "en": ["blessing"] },
@@ -368,63 +474,88 @@
           "base": [{ "libro": "num", "cap": 6, "desde": 22, "hasta": 27 }]
         },
         {
-          "id": "num-03", "arte": "nube-fuego",
+          "id": "num-06", "arte": "pergamino", "voz": "guia",
+          "es": "En hebreo, bendecir se dice baráj. Es Dios dando bien, paz y la luz de su rostro sobre su pueblo.",
+          "en": "In Hebrew, to bless is baráj. It is God giving good, peace, and the light of his face to his people.",
+          "clave": { "es": ["baráj"], "en": ["baráj"] },
+          "palabra": { "ficha": "bendiga", "pron": { "es": "ba-RÁJ", "en": "bah-RAKH" } },
+          "base": [{ "libro": "num", "cap": 6, "desde": 24, "hasta": 26 }]
+        },
+        {
+          "id": "num-07", "arte": "nube-fuego", "voz": "guia",
           "es": "La nube los guiaba. Cuando se alzaba, caminaban; cuando se quedaba, descansaban.",
           "en": "The cloud led them. When it lifted, they walked; when it stayed, they rested.",
           "clave": { "es": ["nube"], "en": ["cloud"] },
+          "piensa": { "es": "Cuando la nube se quedaba, ellos descansaban. ¿Qué te enseña eso de esperar el tiempo de Dios?", "en": "When the cloud stayed, they rested. What does that teach you about waiting for God's timing?", "base": [{ "libro": "num", "cap": 9, "desde": 18, "hasta": 18 }] },
           "base": [{ "libro": "num", "cap": 9, "desde": 15, "hasta": 18 }]
         },
         {
-          "id": "num-04", "arte": "chivo-desierto",
+          "id": "num-08", "arte": "chivo-desierto", "voz": "pregunta",
+          "es": "¿Y el pueblo siempre confió en el camino?",
+          "en": "And did the people always trust God on the way?",
+          "clave": { "es": ["confió"], "en": ["trust"] },
+          "base": [{ "libro": "num", "cap": 11, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "num-09", "arte": "chivo-desierto", "voz": "guia",
           "es": "Pero el pueblo se quejaba del camino y de la comida, y olvidaba todo lo que Dios ya había hecho.",
           "en": "But the people complained about the road and the food, and forgot all that God had already done.",
           "clave": { "es": ["se quejaba"], "en": ["complained"] },
           "base": [{ "libro": "num", "cap": 11, "desde": 1, "hasta": 1 }, { "libro": "num", "cap": 11, "desde": 4, "hasta": 6 }]
         },
         {
-          "id": "num-05", "arte": "espias-racimo",
+          "id": "num-10", "arte": "espias-racimo", "voz": "guia",
           "es": "Doce espías vieron una tierra buena y fértil. Diez tuvieron miedo; Josué y Caleb confiaron en Dios.",
           "en": "Twelve spies saw a good and fruitful land. Ten were afraid; Joshua and Caleb trusted God.",
           "clave": { "es": ["confiaron"], "en": ["trusted"] },
+          "piensa": { "es": "Diez tuvieron miedo y dos confiaron. ¿Qué te ayuda a confiar en Dios cuando algo te da miedo?", "en": "Ten were afraid and two trusted. What helps you trust God when something scares you?", "base": [{ "libro": "num", "cap": 14, "desde": 8, "hasta": 9 }] },
           "base": [{ "libro": "num", "cap": 13, "desde": 23, "hasta": 23 }, { "libro": "num", "cap": 13, "desde": 27, "hasta": 28 }, { "libro": "num", "cap": 14, "desde": 6, "hasta": 9 }]
         },
         {
-          "id": "num-06", "arte": "monte-sinai",
+          "id": "num-11", "arte": "monte-sinai", "voz": "guia",
           "es": "Por no confiar, esa generación anduvo cuarenta años en el desierto. Aun así, Dios no los dejó.",
           "en": "For lack of trust, that generation wandered forty years in the wilderness. Even so, God did not leave them.",
           "clave": { "es": ["cuarenta años"], "en": ["forty years"] },
           "base": [{ "libro": "num", "cap": 14, "desde": 33, "hasta": 34 }, { "libro": "deu", "cap": 8, "desde": 2, "hasta": 4 }]
         },
         {
-          "id": "num-07", "arte": "serpiente-bronce",
+          "id": "num-12", "arte": "serpiente-bronce", "voz": "pregunta",
+          "es": "¿Y qué hizo Dios cuando el pueblo enfermó en el camino?",
+          "en": "And what did God do when the people got sick on the way?",
+          "clave": { "es": ["enfermó"], "en": ["got sick"] },
+          "base": [{ "libro": "num", "cap": 21, "desde": 8, "hasta": 9 }]
+        },
+        {
+          "id": "num-13", "arte": "serpiente-bronce", "voz": "guia",
           "es": "Un día Dios mandó alzar una serpiente de bronce en un asta. Quien la miraba con fe, quedaba sano.",
           "en": "One day God had a bronze serpent lifted up on a pole. Whoever looked at it in faith was made well.",
           "clave": { "es": ["miraba"], "en": ["looked"] },
           "base": [{ "libro": "num", "cap": 21, "desde": 8, "hasta": 9 }]
         },
         {
-          "id": "num-08", "arte": "cruz-atardecer",
+          "id": "num-14", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Jesús dijo que así sería levantado Él, para que todo el que crea en Él tenga vida eterna.",
           "en": "Jesus said he would be lifted up in the same way, so that everyone who believes in him has eternal life.",
           "clave": { "es": ["levantado"], "en": ["lifted up"] },
           "base": [{ "libro": "jua", "cap": 3, "desde": 14, "hasta": 15 }]
         },
         {
-          "id": "num-09", "arte": "burra-camino",
+          "id": "num-15", "arte": "burra-camino", "voz": "guia",
           "es": "Un rey pagó a Balaam para hablar en contra de Israel, pero Dios solo le dejó bendecir. Dios no es hombre para mentir.",
           "en": "A king paid Balaam to speak against Israel, but God let him only bless. God is not a man, that he should lie.",
           "clave": { "es": ["bendecir"], "en": ["bless"] },
+          "piensa": { "es": "Dios no es hombre para mentir. ¿Qué promesa de Dios te gustaría recordar hoy?", "en": "God is not a man, that he should lie. Which promise of God would you like to remember today?", "base": [{ "libro": "num", "cap": 23, "desde": 19, "hasta": 19 }] },
           "base": [{ "libro": "num", "cap": 22, "desde": 5, "hasta": 6 }, { "libro": "num", "cap": 23, "desde": 19, "hasta": 20 }]
         },
         {
-          "id": "num-10", "arte": "rio-jordan",
+          "id": "num-16", "arte": "rio-jordan", "voz": "guia",
           "es": "Al final, una nueva generación llega a orillas del Jordán, lista para entrar a la tierra prometida.",
           "en": "At the end, a new generation reaches the banks of the Jordan, ready to enter the promised land.",
           "clave": { "es": ["nueva generación"], "en": ["new generation"] },
           "base": [{ "libro": "num", "cap": 26, "desde": 63, "hasta": 65 }, { "libro": "num", "cap": 36, "desde": 13, "hasta": 13 }]
         },
         {
-          "id": "num-11", "arte": "naciones-luz", "variante": "alba",
+          "id": "num-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
           "es": "Dios prometió que su gloria llenaría toda la tierra. Lee Números preguntando: ¿confío en Dios en mi desierto?",
           "en": "God promised his glory would fill the whole earth. Read Numbers asking: do I trust God in my wilderness?",
           "clave": { "es": ["confío"], "en": ["trust"] },

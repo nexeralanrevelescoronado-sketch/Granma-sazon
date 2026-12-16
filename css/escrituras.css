@@ -291,8 +291,6 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-piz .ev-pal-p,.ev-piz .ev-pal-s,.ev-piz .ev-pal-g{color:#3a2c1f}
 .ev-piz .ev-pal-g{border-top-color:rgba(36,27,19,.25)}
 .ev-piz .ev-pal-r{color:rgba(36,27,19,.7)}
-.ev-chip-piz{gap:6px}
-.ev-chip-piz svg{flex:none}
 /* El mapa del libro (dic 2026): cómo está armado, en partes con sus capítulos, y la bisagra que las une. Papel y tinta en los dos modos. */
 .ev-mapa{position:absolute;z-index:3;left:5%;right:5%;top:calc(env(safe-area-inset-top,0px) + 74px);padding:12px 10px 14px;border-radius:4px;color:#241b13;background:#f3e9d3;box-shadow:0 0 0 2px #241b13,0 16px 36px rgba(0,0,0,.35);pointer-events:none}
 .ev-mapa[hidden]{display:none}
@@ -317,6 +315,12 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-mapa-b svg{width:24px;height:42px}
 .ev-mapa-b span{font-size:11px}
 /* mapa como libro abierto (dos partes): el lomo es la bisagra; las páginas giran por el lomo (solo transform) */
+/* Con 3 o 4 partes cada panel es angosto: números sin cortar, nombres más chicos (sin desbordar a 390 px) */
+.ev-mapa-muchas .ev-mapa-p{padding:8px 4px 10px}
+.ev-mapa-muchas .ev-mapa-c{padding:2px 6px;font-size:clamp(15px,4.8cqi,24px);white-space:nowrap}
+.ev-mapa-muchas .ev-mapa-n{font-size:clamp(12.5px,3.7cqi,17px);overflow-wrap:break-word}
+.ev-mapa-muchas .ev-mapa-b{width:36px}
+.ev-mapa-muchas .ev-mapa-b span{font-size:9px;letter-spacing:0}
 .ev-mapa-libro .ev-mapa-ps{perspective:900px;perspective-origin:50% 40%}
 .ev-mapa-libro .ev-mapa-p{backface-visibility:hidden;border-color:#241b13;box-shadow:0 6px 0 -2px #e3d3b1,0 7px 0 -1px #241b13}
 .ev-mapa-libro .ev-mapa-p:first-child{transform-origin:100% 50%;border-radius:4px 0 0 4px;border-right-width:1px;background:linear-gradient(to left,#e4d4b2,#fbf5e6 22%)}

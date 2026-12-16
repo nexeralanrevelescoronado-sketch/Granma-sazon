@@ -52,6 +52,28 @@ for (const [w, h, reducir] of [[390, 844, false], [1280, 800, false], [390, 844,
     await pg.screenshot({ path: join(CAPT, `voz-ia-granma-${w}${reducir ? '-reducir' : ''}.png`) });
     ok(await pg.waitForFunction(() => !document.querySelector('.voz-ia.ver'), null, { timeout: 15000 }).then(() => true, () => false), 'al terminar Granma el sello se quita');
   }
+  // Que NO se crucen: si Granma habla mientras suena el Abuelo (o al revés), la primera se calla, solo hay un audio sonando, cada frase usa SU carpeta y el sello cambia.
+  const cruce = await pg.evaluate(async () => {
+    const v = await import('./js/voz.js'); v.callar();
+    const bajadas = [], vivos = new Set(), esp = (ms) => new Promise((r) => setTimeout(r, ms));
+    const f0 = window.fetch; window.fetch = (u, ...a) => { if (/assets\/audio\//.test(String(u))) bajadas.push(String(u)); return f0(u, ...a); };
+    const play0 = HTMLMediaElement.prototype.play, pause0 = HTMLMediaElement.prototype.pause;
+    HTMLMediaElement.prototype.play = function () { vivos.add(this); this.addEventListener('ended', () => vivos.delete(this), { once: true }); return play0.call(this); };
+    HTMLMediaElement.prototype.pause = function () { vivos.delete(this); return pause0.call(this); };
+    const G = '¡Hola, mija! Hoy es un buen día para empezar tu racha.', A = Object.keys((await (await f0('data/audios.json')).json()).abuelo.es)[0];
+    const sello = () => document.querySelector('.voz-ia.ver')?.textContent || '', r = { max: 0 };
+    v.decir(A, 'es', 'abuelo'); await esp(900); r.selloA = sello(); r.vivosA = vivos.size;
+    v.decir(G, 'es', 'granma'); await esp(900); r.selloG = sello(); r.vivosG = vivos.size; r.max = Math.max(r.max, vivos.size);
+    v.decir(A, 'es', 'abuelo'); await esp(900); r.selloA2 = sello(); r.vivosA2 = vivos.size; r.max = Math.max(r.max, vivos.size);
+    v.callar(); await esp(200); r.alCallar = vivos.size; r.sello = sello(); r.bajadas = bajadas;
+    window.fetch = f0; HTMLMediaElement.prototype.play = play0; HTMLMediaElement.prototype.pause = pause0; return r;
+  });
+  ok(cruce.vivosA === 1 && cruce.vivosG === 1 && cruce.vivosA2 === 1 && cruce.max === 1, `nunca suenan dos voces a la vez (${cruce.vivosA}/${cruce.vivosG}/${cruce.vivosA2})`);
+  ok(/real del creador/.test(cruce.selloA) && !/mamá/.test(cruce.selloA), 'con el Abuelo el sello es el del Abuelo');
+  ok(/mamá del creador/.test(cruce.selloG), 'con Granma el sello es el de la mamá');
+  ok(/real del creador/.test(cruce.selloA2) && !/mamá/.test(cruce.selloA2), 'al volver el Abuelo el sello vuelve al suyo');
+  ok(cruce.alCallar === 0 && cruce.sello === '', 'al callar no queda nada sonando ni el sello');
+  ok(cruce.bajadas.length === 3 && /\/abuelo\//.test(cruce.bajadas[0]) && /\/granma\//.test(cruce.bajadas[1]) && /\/abuelo\//.test(cruce.bajadas[2]), `cada voz usa su carpeta: ${cruce.bajadas.map((x) => x.split('/').slice(-2).join('/')).join(' · ')}`);
   ok(!errores.length, `sin errores en la consola ${errores.join(' | ')}`);
   await ctx.close();
 }

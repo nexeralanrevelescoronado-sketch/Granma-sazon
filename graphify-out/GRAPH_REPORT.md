@@ -1,17 +1,17 @@
 # Graph Report - granma-sazon  (2026-12-16)
 
 ## Corpus Check
-- 485 files · ~1,285,507 words
+- 485 files · ~1,285,954 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 10 file(s) not represented in the graph (top: .css 5, (none) 3, .webmanifest 1)
 
 ## Summary
-- 6653 nodes · 18415 edges · 260 communities (240 shown, 20 thin omitted)
+- 6655 nodes · 18415 edges · 262 communities (240 shown, 22 thin omitted)
 - Extraction: 96% EXTRACTED · 4% INFERRED · 0% AMBIGUOUS · INFERRED: 753 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a3fbb4ec`
+- Built from commit: `0534ae3b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -285,21 +285,21 @@
 10. `Lt()` - 101 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
-- `Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)` --references--> `recetas()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/datos.js
-- `Montañas de verdad, sin pirámides (dic 2026)` --references--> `piramide()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/manejo/carretera.js
-- `Manejar, parte I: lugares nuevos — la carretera de montaña (dic 2026)` --references--> `crearCarretera()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/manejo/carretera.js
-- `Manejar, parte J: lugares nuevos — desierto y dunas (dic 2026)` --references--> `crearCarretera()`  [INFERRED]
-  docs/CAMBIOS-AL-SPEC.md → js/manejo/carretera.js
+- `4.13 `plano.js` (A4b) — respaldo sin 3D (mismo juego)` --references--> `svgPersonaje()`  [INFERRED]
+  docs/specs/SPEC-camino-mexico-3d.md → js/mipersonaje.js
+- `4.12 `ui.js` (A4b) — interfaz DOM sobre el mundo` --references--> `armarMision()`  [INFERRED]
+  docs/specs/SPEC-camino-mexico-3d.md → js/camino/preguntas.js
+- `2. Privacidad y seguridad` --references--> `limpiarSenal()`  [INFERRED]
+  docs/specs/SPEC-manejo-voz.md → servidor/salas/sala.js
+- `4. Personas caminando (`js/manejo/peatones.js`)` --references--> `plaza()`  [INFERRED]
+  docs/specs/SPEC-manejo-mar-en-vivo.md → js/manejo/ciudad.js
+- `2. Qué canciones (`js/manejo/radio.js`, lógica sin pantalla)` --references--> `lugaresGanados()`  [INFERRED]
+  docs/specs/SPEC-manejo-radio.md → js/escenarios.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (260 total, 20 thin omitted)
+## Communities (262 total, 22 thin omitted)
 
 ### Community 0 - "avisos.test.mjs"
 Cohesion: 0.14
@@ -1262,24 +1262,24 @@ Cohesion: 0.50
 Nodes (4): jugadorEn(), lug, mal, recorrer()
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `./js/voz.js`, `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `avisos` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2480 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **10 isolated node(s):** `./js/voz.js`, `./vistas/pelicula.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `bus` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2482 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `u()` connect `guardar` to `js/mipersonaje.js`, `manejo-mandados.js`, `glosario.js`, `montarBrincos`, `manejo-caravana.test.mjs`, `montarPesca`, `nat`, `montarPinata`, `vistas/juntos.js`, `montarCocina`, `montarUI`, `Ln`, `montarEscena`, `manejo-paradas.js`, `montarParadas`, `receta.js`, `manejo-pinata.js`, `contenido.test.mjs`, `montarPlano`, `montar`, `js/descargas.js`, `manejo-aventon.js`, `manejo-marchante.js`, `manejo-hora-clima.test.mjs`, `estado`, `montarIsla`, `manejo-taquero.js`, `manejo-memorama.js`, `maquinitas.js`, `montarCapaAmigos`, `vistas/pasaporte.js`, `manejo-traviesos.js`, `vistas/rondas.js`, `escrituras/escena.js`, `manejo-recorrido.js`, `camino/ui.js`, `manejo.js`, `index.js`, `porras.js`, `vistas/pelicula.js`, `montar`, `montarRadio`, `montarBuceo`, `nat`, `camino.js`, `vistas/loteria.js`, `manejo-recetario.js`, `montarVoz`?**
-  _High betweenness centrality (0.138) - this node is a cross-community bridge._
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **What connects `./js/voz.js`, `./vistas/pelicula.js`, `./js/cuenta.js` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.1396011396011396 - nodes in this community are weakly interconnected._
 - **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `decir`, `mirador-vista.js`, `index.js`, `contenido.test.mjs`, `Granma Sazón`, `gen-personajes.mjs`, `svgCocina`, `unir`, `crearCamara`, `Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026)`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `Ln`, `ref_node_fs`, `Voz de los abuelos`, `rondas.test.mjs`, `validar-camino.mjs`, `vistas/fiesta.js`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.042) - this node is a cross-community bridge._
 - **Should `js/mipersonaje.js` be split into smaller, more focused modules?**
   _Cohesion score 0.10638297872340426 - nodes in this community are weakly interconnected._
 - **Why does `Sala` connect `.hola` to `s`, `qa-manejo-voz.mjs`, `Salas de «Manejar» en línea: cómo están armadas`, `manejo-salas.test.mjs`, `manejo-caravana.test.mjs`, `qa-manejo-aventon.mjs`, `enviar`, `qa-manejo-mar.mjs`, `qa-manejo-carreras-vivo.mjs`, `qa-manejo-caravana.mjs`, `montarVoz`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.041) - this node is a cross-community bridge._
 - **Should `emblemas.js` be split into smaller, more focused modules?**
   _Cohesion score 0.09929078014184398 - nodes in this community are weakly interconnected._

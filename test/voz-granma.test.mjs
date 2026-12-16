@@ -88,3 +88,16 @@ test('modo perezoso con grabación: varias palabras van una por una con su pausa
   assert.match(v, /const ruta = !porPalabras && [^\n]*rutaGrabada\(texto, idioma, quien\)/, 'con varias palabras en modo lento no se busca la grabación');
   assert.match(v, /return cerrar\(await decirSintetica\(texto, idioma, quien, lenta\)\)/, 'sigue la voz del dispositivo, palabra por palabra');
 });
+
+test('las voces no se cruzan: ninguna frase está grabada con las dos voces y cada una apunta a su propia carpeta', () => {
+  const a = JSON.parse(leer('data/audios.json'));
+  const rutasG = Object.values(a.granma?.es || {}), rutasA = [...Object.values(a.abuelo?.es || {}), ...Object.values(a.abuelo?.en || {})];
+  assert.ok(rutasG.length > 500 && rutasA.length > 100, 'hay grabaciones de las dos voces');
+  assert.ok(rutasG.every((r) => r.startsWith('assets/audio/granma/')), 'toda ruta de Granma está en assets/audio/granma/');
+  assert.ok(rutasA.every((r) => r.startsWith('assets/audio/abuelo/')), 'toda ruta del Abuelo está en assets/audio/abuelo/');
+  const g = new Set(Object.keys(a.granma.es)), repetidas = Object.keys(a.abuelo.es).filter((t) => g.has(claveGranma(t)));
+  assert.deepEqual(repetidas, [], 'una frase del Abuelo no puede estar también con la voz de Granma');
+  // La búsqueda es por personaje: la frase de Granma pedida con la voz del Abuelo no encuentra grabación (cae a la voz del teléfono), y al revés.
+  const frase = Object.keys(a.granma.es)[0];
+  assert.equal(a.abuelo.es[frase], undefined); assert.equal(a.granma.es[claveGranma(Object.keys(a.abuelo.es)[0])], undefined);
+});

@@ -28,6 +28,14 @@ Solo `transform` y `opacity` con WAAPI y un reloj de `requestAnimationFrame`; si
 - 16 escenas nuevas y un acabado común para todas: bruma entre capas, lomas con filo de luz, nubes de cúmulo, llamas de varias lenguas, viñeta y grano de papel fijos encima de la cámara (no se mueven con ella).
 - Para niños: la señal de la Pascua se dibuja como una franja en el dintel, sin escenas de violencia.
 
+## Antiguo Testamento, tanda 1: Números a Rut (dic 2026)
+- Números (11): el campamento, la bendición de Nm 6:24-26, la nube, los espías, la serpiente de bronce que apunta a Jn 3:14-15 y Balaam.
+- Deuteronomio (11): el Shemá (Dt 6:4-5), enseñar en casa, el amor al extranjero, escoger la vida, el monte Nebo y el profeta como Moisés (Hch 3:22).
+- Josué (11): Jos 1:9, Rahab, el Jordán, Jericó, los tiempos duros contados con cuidado (Gn 15:16, Dt 9:4-5), ninguna promesa falló y Josué/Jesús, «Dios salva».
+- Jueces (9): el ciclo, Débora, Gedeón, Sansón que clama, Jue 21:25 y Jesús el Rey (Lc 1:32-33).
+- Rut (9): Rut 1:16, las espigas de Lv 19:9, Booz el redentor y Rut en la familia de Jesús (Mt 1:5, Gá 4:4-5).
+- 19 escenas nuevas; para niños, sin batallas: Jericó se dibuja con los muros que caen y Sansón clamando entre columnas.
+
 ## Siguiente
 1. Voz de narrador con IA (el dueño aprueba una muestra antes de generar).
-2. Los otros 61 libros, por tandas.
+2. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), y después el Nuevo Testamento.

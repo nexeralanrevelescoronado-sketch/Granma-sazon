@@ -13,7 +13,7 @@ const errores = (videos) => armarEscrituras({ estricto: false, videos }).errores
 
 test('videos: los videos (Génesis, Éxodo, Levítico, Salmos y Juan) pasan el validador y llega a data/escrituras.json', () => {
   assert.deepEqual(errores(FUENTE), []);
-  assert.deepEqual(Object.keys(DATOS.videos).sort(), ['exo', 'gen', 'jua', 'lev', 'sal']);
+  assert.deepEqual(Object.keys(DATOS.videos).sort(), ['deu', 'exo', 'gen', 'jos', 'jua', 'jue', 'lev', 'num', 'rut', 'sal']);
   for (const v of Object.values(DATOS.videos)) assert.ok(v.escenas.length >= 6 && v.escenas.length <= 16);
 });
 

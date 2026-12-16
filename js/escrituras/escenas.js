@@ -31,7 +31,7 @@ const ent = (d, contenido) => `<g class="ent" style="--d:${d}s">${contenido}</g>
 
 function cielo(p) {
   const id = uid('c');
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.cielo[0]}"/><stop offset="1" stop-color="${p.cielo[1]}"/></linearGradient></defs><rect x="-60" y="-60" width="480" height="760" fill="url(#${id})"/>`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.cielo[0]}"/><stop offset="1" stop-color="${p.cielo[1]}"/></linearGradient></defs><rect class="ev-cielo" x="-60" y="-60" width="480" height="760" fill="url(#${id})"/>`;
 }
 function halo(x, y, r, color, fuerza = 0.55) {
   const id = uid('h');
@@ -51,9 +51,9 @@ function rayo(x1, y1, x2, y2, a1, a2, color = '#fff5d6', fuerza = 0.5) {
 function loma(y, amp, frec, fase, color, paso = 16) {
   let d = `M-60,${f1(y - amp * (0.5 + 0.5 * Math.sin(-60 * frec + fase)))}`;
   for (let x = -60 + paso; x <= 420; x += paso) d += ` L${x},${f1(y - amp * (0.5 + 0.5 * Math.sin(x * frec + fase)))}`;
-  return `<path d="${d} L420,720 L-60,720 Z" fill="${color}"/>`;
+  return `<path class="ev-fondo" d="${d} L420,720 L-60,720 Z" fill="${color}"/>`;
 }
-const suelo = (y, color) => `<rect x="-60" y="${y}" width="480" height="${720 - y}" fill="${color}"/>`;
+const suelo = (y, color) => `<rect class="ev-fondo" x="-60" y="${y}" width="480" height="${720 - y}" fill="${color}"/>`;
 
 function estrellas(cant, semilla, yMax = 380) {
   const r = azar(semilla);
@@ -204,7 +204,7 @@ function agua(y, color = '#6f9db3', alto = 40) {
   let d = 'M-60,' + y, d2 = '';
   for (let x = -60; x <= 420; x += 30) d += ` Q${x + 15},${y - 5} ${x + 30},${y}`;
   for (let i = 0; i < 6; i++) d2 += `<path d="M${20 + i * 62},${y + 12 + (i % 3) * 8} l26,0" stroke="${tono(color, 1.35)}" stroke-width="2" stroke-linecap="round" opacity=".7"/>`;
-  return `<path d="${d} L420,${y + alto} L-60,${y + alto} Z" fill="${color}"/>${d2}`;
+  return `<path class="ev-fondo" d="${d} L420,${y + alto} L-60,${y + alto} Z" fill="${color}"/>${d2}`;
 }
 
 // ------------------------------------------------------------------ las artes
@@ -374,7 +374,7 @@ function lomaLuz(y, amp, frec, fase, color, borde = 1.25, paso = 12) {
   for (let x = -60; x <= 420; x += paso) pts.push([x, f1(y - amp * (0.5 + 0.5 * Math.sin(x * frec + fase)))]);
   const d = `M${pts.map((p) => p.join(',')).join(' L')}`;
   const id = uid('l');
-  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${tono(color, 0.72)}"/></linearGradient></defs><path d="${d} L420,720 L-60,720 Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${tono(color, borde)}" stroke-width="2.2" stroke-linejoin="round" opacity=".85"/>`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="${tono(color, 0.72)}"/></linearGradient></defs><path class="ev-fondo" d="${d} L420,720 L-60,720 Z" fill="url(#${id})"/><path d="${d}" fill="none" stroke="${tono(color, borde)}" stroke-width="2.2" stroke-linejoin="round" opacity=".85"/>`;
 }
 /** Llama de varias lenguas (fuera, medio, corazón), con su resplandor; respira con `.luz`. */
 function llama(x, y, h, w = h * 0.5) {
@@ -742,13 +742,64 @@ const GRANO = (() => { const r = azar(97); let s = ''; for (let i = 0; i < 46; i
 const ACABADO = `<defs><radialGradient id="ev-vineta" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/></radialGradient><pattern id="ev-grano" width="48" height="48" patternUnits="userSpaceOnUse">${GRANO}</pattern></defs><rect class="ev-acabado" x="-60" y="-60" width="480" height="760" fill="url(#ev-grano)"/><rect class="ev-acabado" x="-60" y="-60" width="480" height="760" fill="url(#ev-vineta)"/>`;
 
 /** El SVG completo de una escena (la cámara es el grupo `.cam`). */
-export function dibujar(arte, variante = '') {
+// niebla baja que pasa despacio frente al horizonte (solo en los videos de plática): da aire y profundidad entre las capas
+const NIEBLA = `<defs><radialGradient id="ev-nb"><stop offset="0" stop-color="#fff6e6" stop-opacity=".34"/><stop offset="1" stop-color="#fff6e6" stop-opacity="0"/></radialGradient></defs><g class="ev-niebla">${[[40, 450, 150, 34], [230, 470, 170, 40], [420, 440, 150, 30], [-120, 466, 140, 34]].map(([x, y, rx, ry]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#ev-nb)"/>`).join('')}</g>`;
+// ------------------------------------------------------------------ modo pizarrón (dic 2026)
+// El mismo dibujo, en tinta sobre papel: para quien aprende mejor con una explicación «en el pizarrón». No es otro juego de dibujos:
+// cada color se vuelve tinta, gris o papel según su luz, y el CSS (.ev-piz) le pone el contorno de tinta. El cielo se vuelve papel.
+export const TINTA = '#241b13', GRIS_TINTA = '#9a876a', PAPEL = '#efe4cc';
+/** Un color del dibujo en el pizarrón: lo oscuro es tinta, lo medio es gris y lo claro es papel. Pura. */
+export function aTinta(hex) {
+  let h = String(hex).replace('#', '');
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+  const n = parseInt(h, 16);
+  if (!/^[0-9a-f]{6}$/i.test(h) || Number.isNaN(n)) return hex;
+  const luz = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return luz < 0.4 ? TINTA : luz < 0.62 ? GRIS_TINTA : PAPEL;
+}
+/** Pasa un dibujo (SVG en texto) a tinta y papel. Pura: se prueba sin navegador. */
+// Lo que es fondo (cielo, lomas, suelo, agua, muros que cubren todo el ancho) se queda en papel con su contorno: así las personas,
+// en tinta, se leen siempre; el tono del fondo cambia por capa en el CSS para que se sienta la profundidad.
+export const pizarron = (svg) => String(svg)
+  .replace(/<rect (?![^>]*class=)([^>]*(?:width="480"|height="[3-9][0-9][0-9]"))/g, '<rect class="ev-fondo" $1')
+  .replace(/(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,6})"/g, (m, a, h) => `${a}="${aTinta(h)}"`);
+const ACABADO_PAPEL = `<defs><radialGradient id="ev-vp" cx=".5" cy=".5" r=".8"><stop offset=".6" stop-color="#6b4a26" stop-opacity="0"/><stop offset="1" stop-color="#6b4a26" stop-opacity=".26"/></radialGradient><pattern id="ev-grano-p" width="48" height="48" patternUnits="userSpaceOnUse">${GRANO}</pattern></defs><rect class="ev-acabado" x="-60" y="-60" width="480" height="760" fill="url(#ev-grano-p)" opacity=".55"/><rect class="ev-acabado" x="-60" y="-60" width="480" height="760" fill="url(#ev-vp)"/>`;
+
+export function dibujar(arte, variante = '', { niebla = false, pizarron: piz = false } = {}) {
   const f = ARTES[arte] || pergamino;
-  return `<svg class="ev-svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="cam">${f(variante)}</g>${ACABADO}</svg>`;
+  if (piz) return `<svg class="ev-svg ev-svg-piz" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect x="-60" y="-60" width="480" height="760" fill="${PAPEL}"/><g class="cam">${pizarron(f(variante))}</g>${ACABADO_PAPEL}</svg>`;
+  return `<svg class="ev-svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="cam">${f(variante)}</g>${niebla ? NIEBLA : ''}${ACABADO}</svg>`;
 }
 
 /** Segundos que dura una frase sin grabación: unas 2,4 palabras por segundo (ritmo pausado de narración) y un respiro al final. */
 export const PALABRAS_POR_SEG = 2.4;
+/** Estilo «plática» (dic 2026): las dos voces del video. «pregunta» es quien aprende y pregunta; «guia», quien explica. */
+export const VOCES_VIDEO = new Set(['pregunta', 'guia']);
+/** Segundos de la tarjeta de título al empezar un video de plática (el libro y su pregunta, antes de la primera voz). */
+export const PORTADA_S = 2.6;
+/**
+ * Parte una frase en trozos cortos de subtítulo (1 o 2 renglones), como se leen en un video: corta en la puntuación cuando ya hay
+ * suficiente texto y nunca pasa de «max» letras (salvo una palabra sola más larga). Pura: recibe las palabras y devuelve rangos [desde, hasta).
+ */
+const SUELTAS = /^(el|la|los|las|un|una|unos|unas|de|del|a|al|y|e|o|u|en|con|por|para|que|como|su|sus|mi|tu|lo|se|the|a|an|of|to|and|in|on|for|like|with|his|her|my|your|that)$/i;
+export function trozos(palabras, max = 40) {
+  const r = []; let ini = 0, L = 0;
+  palabras.forEach((w, k) => {
+    const n = String(w).length;
+    if (L > 0 && L + 1 + n > max) {
+      // un trozo no termina en «una», «de», «the»…: esa palabrita se va con la que la completa
+      let c = k; while (c - 1 > ini && SUELTAS.test(String(palabras[c - 1]))) c--;
+      r.push([ini, c]); L = palabras.slice(c, k).join(' ').length; ini = c;
+    }
+    L += (L ? 1 : 0) + n;
+    if ((/[.?!:;]$/.test(w) && L >= 14) || (/,$/.test(w) && L >= 24)) { r.push([ini, k + 1]); ini = k + 1; L = 0; }
+  });
+  if (ini < palabras.length) r.push([ini, palabras.length]);
+  // un pedacito suelto al final (una o dos palabras) se junta con el anterior si cabe
+  const largo = ([a, b]) => palabras.slice(a, b).join(' ').length;
+  if (r.length > 1 && largo(r[r.length - 1]) < 12 && largo([r[r.length - 2][0], r[r.length - 1][1]]) <= max + 8) { const u = r.pop(); r[r.length - 1][1] = u[1]; }
+  return r;
+}
 export function estimarSegundos(texto, minimo = 4.5) {
   const n = String(texto || '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   return Math.max(minimo, Math.round((n / PALABRAS_POR_SEG + 1.1) * 10) / 10);

@@ -228,3 +228,91 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ec-video small{display:block;font-size:13px;opacity:.85}
 .ec-video i{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f2c46b;color:#2a1d14;font-style:normal}
 @media (prefers-reduced-motion:no-preference){ .ec-video{transition:transform 160ms cubic-bezier(.23,1,.32,1)} .ec-video:active{transform:scale(.98)} }
+
+/* ------------------------------------------------------------------ Video «Antes de leer», estilo plática (dic 2026)
+ * Dos voces: la que pregunta (cursiva, tono cálido) y la que guía. Subtítulos cortos a media pantalla, sobre una franja oscura para
+ * leerse en cualquier dibujo. Tarjeta de título al empezar y la palabra original (hebreo/griego) en su propia tarjeta. */
+.ev-platica .ev-sub{top:54%;text-shadow:none}
+.ev-platica .ev-l1{display:inline;font:700 clamp(18px,5.6cqi,25px)/1.45 var(--sans);padding:.1em .38em;border-radius:5px;background:rgba(12,9,7,.62);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ev-platica .ev-l2{margin-top:.5em;font-size:clamp(13px,3.8cqi,16px);text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.ev-platica .ev-k{background:none;box-shadow:inset 0 -2px 0 #f2c46b;border-radius:0;padding:0 .05em}
+.ev-preg .ev-l1{font-style:italic;color:#ffe2ae}
+.ev-con-carta .ev-sub{opacity:0}
+.ev-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.ev-portada{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0 9%;text-align:center;pointer-events:none;background:radial-gradient(90% 60% at 50% 48%,rgba(14,10,8,.55),rgba(8,6,4,.88))}
+.ev-portada[hidden]{display:none}
+.ev-portada h2{margin:0;font:700 clamp(44px,15cqi,76px)/1 var(--serif);letter-spacing:-.01em;color:#fff3dc;text-wrap:balance}
+.ev-portada-a{margin:0;font:600 12px/1.3 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#f2c46b}
+.ev-portada-p{margin:6px 0 0;font:italic 500 clamp(17px,5cqi,22px)/1.35 var(--serif);color:#f3e6cc;text-wrap:balance}
+.ev-palabra{position:absolute;z-index:3;left:9%;right:9%;top:calc(env(safe-area-inset-top,0px) + 84px);padding:14px 16px 12px;border-radius:10px;text-align:center;background:rgba(14,10,8,.74);box-shadow:inset 0 0 0 1px rgba(242,196,107,.42),0 14px 36px rgba(0,0,0,.4);pointer-events:none}
+.ev-palabra[hidden]{display:none}
+.ev-palabra p{margin:0}
+.ev-pal-i{font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#f2c46b}
+.ev-pal-o{margin:4px 0 0!important;font:700 clamp(46px,15cqi,68px)/1.1 var(--serif);color:#fff3dc}
+.ev-pal-t{font:italic 600 clamp(20px,6cqi,26px)/1.2 var(--serif);color:#ffe2ae}
+.ev-pal-p{margin-top:6px!important;font:500 14px/1.4 var(--sans);color:#f3e6cc}
+.ev-pal-p b{letter-spacing:.04em;color:#fff8ea}
+.ev-pal-s{margin-top:4px!important;font:500 14px/1.4 var(--sans);color:#f3e6cc}
+.ev-pal-g{margin-top:8px!important;padding-top:8px;border-top:1px solid rgba(242,196,107,.25);font:500 12.5px/1.4 var(--sans);color:#e9dcc2}
+.ev-pal-g span{font-weight:700;color:#f2c46b}
+.ev-pal-r{margin-top:8px!important;font:600 11px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:rgba(243,230,204,.7)}
+/* Modo pizarrón (dic 2026): el mismo video en tinta sobre papel, para quien aprende mejor con una explicación «en el pizarrón».
+   Lo elige cada persona con el botón «Pizarrón»; el dibujo lo convierte escenas.js (pizarron) y aquí va el contorno de tinta. */
+.ev-piz .ev-marco{background:#efe4cc}
+.ev-svg-piz .cam :is(path,rect,circle,ellipse,polygon):not([stroke]):not(.luz):not(.ev-cielo){stroke:#241b13;stroke-width:1.15px;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ev-svg-piz .ev-fondo{fill:#e9dcc0}
+.ev-svg-piz .c2 .ev-fondo{fill:#e2d2b1}
+.ev-svg-piz .c3 .ev-fondo{fill:#d9c7a3}
+.ev-svg-piz .luz,.ev-svg-piz .ev-cielo,.ev-svg-piz .polvo{opacity:0}
+.ev-tinta{position:absolute;inset:0 auto 0 0;width:130%;pointer-events:none;background:linear-gradient(90deg,rgba(239,228,204,0),#efe4cc 12%);transform:translateX(80%)}
+.ev-piz .ev-velo{background:linear-gradient(rgba(239,228,204,.92),rgba(239,228,204,.5) 55%,rgba(239,228,204,0))}
+.ev-piz .ev-marco::after{background:linear-gradient(rgba(239,228,204,0),rgba(239,228,204,.75))}
+.ev-piz .ev-titulo{color:#241b13;text-shadow:none}
+.ev-piz .ev-barras i{background:rgba(36,27,19,.2)}
+.ev-piz .ev-barras b{background:#241b13}
+.ev-piz .ev-cab .ev-btn,.ev-piz .ev-ctl .ev-btn:not(.ev-grande){background:rgba(36,27,19,.82)}
+.ev-piz .ev-grande{background:#241b13;color:#efe4cc}
+.ev-piz .ev-sub{text-shadow:none}
+.ev-piz .ev-l1{color:#241b13}
+.ev-piz.ev-platica .ev-l1{color:#fff8ea;background:rgba(36,27,19,.86)}
+.ev-piz .ev-l2{color:#3a2c1f;text-shadow:none;font-weight:600}
+.ev-piz .ev-k{background:rgba(239,228,204,.9);box-shadow:inset 0 0 0 1.5px #241b13}
+.ev-piz.ev-platica .ev-k{background:none;box-shadow:inset 0 -2px 0 #f2c46b}
+.ev-piz .ev-preg .ev-l1,.ev-piz.ev-preg .ev-l1{color:#ffe2ae}
+.ev-piz .ev-portada{background:#efe4cc}
+.ev-piz .ev-portada h2{color:#241b13}
+.ev-piz .ev-portada-a{color:#8a5a2b}
+.ev-piz .ev-portada-p{color:#3a2c1f}
+/* la palabra original, como letrero escrito en el pizarrón */
+.ev-piz .ev-palabra{background:#f6eedb;border-radius:3px;transform:rotate(-1.2deg);box-shadow:0 0 0 2px #241b13,6px 6px 0 rgba(36,27,19,.18)}
+.ev-piz .ev-pal-i,.ev-piz .ev-pal-g span{color:#8a5a2b}
+.ev-piz .ev-pal-o,.ev-piz .ev-pal-p b{color:#241b13}
+.ev-piz .ev-pal-t{color:#7a3e1d}
+.ev-piz .ev-pal-p,.ev-piz .ev-pal-s,.ev-piz .ev-pal-g{color:#3a2c1f}
+.ev-piz .ev-pal-g{border-top-color:rgba(36,27,19,.25)}
+.ev-piz .ev-pal-r{color:rgba(36,27,19,.7)}
+.ev-chip-piz{gap:6px}
+.ev-chip-piz svg{flex:none}
+/* El mapa del libro (dic 2026): cómo está armado, en partes con sus capítulos, y la bisagra que las une. Papel y tinta en los dos modos. */
+.ev-mapa{position:absolute;z-index:3;left:5%;right:5%;top:calc(env(safe-area-inset-top,0px) + 74px);padding:12px 10px 14px;border-radius:4px;color:#241b13;background:#f3e9d3;box-shadow:0 0 0 2px #241b13,0 16px 36px rgba(0,0,0,.35);pointer-events:none}
+.ev-mapa[hidden]{display:none}
+.ev-piz .ev-mapa{box-shadow:0 0 0 2px #241b13,6px 6px 0 rgba(36,27,19,.16)}
+.ev-mapa-cab{margin:0 auto 10px;width:max-content;max-width:100%;padding:3px 18px;border:2px solid #241b13;border-radius:3px;background:#fbf5e6;font:800 clamp(18px,6cqi,24px)/1.1 var(--serif);letter-spacing:.08em;text-transform:uppercase}
+.ev-mapa-ps{display:flex;align-items:stretch;justify-content:center;gap:0}
+.ev-mapa-p{flex:1 1 0;min-width:0;padding:8px 8px 10px;border:2px solid #241b13;border-radius:3px;background:#fbf5e6;text-align:center}
+.ev-mapa-c{margin:0;display:inline-block;padding:1px 8px;border-radius:2px;background:#241b13;color:#fbf5e6;font:800 clamp(15px,4.6cqi,19px)/1.25 var(--sans);letter-spacing:.02em}
+.ev-mapa-n{margin:6px 0 0;font:700 clamp(13px,3.9cqi,16px)/1.25 var(--sans);text-wrap:balance}
+.ev-mapa-cap{margin:4px 0 0;font:500 11px/1.3 var(--sans);opacity:.75}
+.ev-mapa-b{flex:0 0 auto;width:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#241b13}
+.ev-mapa-b svg{display:block}
+.ev-mapa-b span{font:800 10px/1 var(--sans);letter-spacing:.04em;white-space:nowrap}
+.ev-mapa-sep{flex:0 0 10px}
+.ev-mapa-bis .ev-mapa-b{color:#b2401f}
+@media (max-width:340px){.ev-mapa-b{width:28px}}
+.ev-cab-d{display:flex;align-items:center;gap:6px}
+.ev-mapa-p{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:clamp(120px,40cqi,190px)}
+.ev-mapa-c{font-size:clamp(18px,6.4cqi,28px);padding:2px 10px}
+.ev-mapa-n{font-size:clamp(14px,4.8cqi,20px);margin-top:10px}
+.ev-mapa-b{width:40px}
+.ev-mapa-b svg{width:24px;height:42px}
+.ev-mapa-b span{font-size:11px}

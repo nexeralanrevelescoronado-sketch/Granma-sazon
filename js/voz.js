@@ -9,6 +9,7 @@ export const PERFIL = {
   granma: { pitch: 1.12, rate: 0.84 },
   marchante: { pitch: 0.9, rate: 0.96 }, // el marchante del mercado (lotería de Manejar): voz de hombre, viva y clara
   narrador: { pitch: 0.95, rate: 0.9 },  // el narrador de los videos «Antes de leer» (Escrituras): pausado y claro
+  curioso: { pitch: 1.06, rate: 0.98 }, // en los videos de plática, la voz que pregunta: un hombre joven, curioso y un poco más ágil
 };
 // Botón del perezoso («escuchar despacio»): la misma frase, PALABRA POR PALABRA, más lenta y con una pausa entre palabras
 // para que dé tiempo de repetir cada una (lo pidió el dueño, nov 2026).
@@ -39,7 +40,7 @@ export function elegirVoz(voces, idioma, quien) {
   const delIdioma = voces.filter((v) => normal(v.lang).startsWith(idioma));
   if (!delIdioma.length) return null;
   const rango = (v) => { const i = orden.findIndex((o) => normal(v.lang) === o.toLowerCase() || (o.length === 2 && normal(v.lang).startsWith(o))); return i < 0 ? orden.length : i; };
-  const varon = quien === 'abuelo' || quien === 'marchante', genero = varon ? HOMBRE : MUJER, contrario = varon ? MUJER : HOMBRE;
+  const varon = quien === 'abuelo' || quien === 'marchante' || quien === 'curioso', genero = varon ? HOMBRE : MUJER, contrario = varon ? MUJER : HOMBRE;
   const puntos = (v) => (genero.test(v.name) ? 0 : contrario.test(v.name) ? 2 : 1) * 10 + rango(v);
   return [...delIdioma].sort((a, b) => puntos(a) - puntos(b))[0];
 }

@@ -49,14 +49,19 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   ok(await btn.count() === 1, '1. la ficha de estudio de Génesis trae «Antes de leer: mira el contexto»');
   const rb = await btn.boundingBox();
   ok(rb && rb.height >= 44, `   el botón mide ${rb && Math.round(rb.height)} px de alto (≥ 44)`);
-  await btn.click(); await pg.waitForSelector('.ev .ev-l1 .ev-w', { timeout: 8000 });
+  await btn.click();
+  // Génesis es plática (dic 2026): primero la tarjeta con el libro y su pregunta, luego la voz y los subtítulos por trozos
+  await pg.waitForSelector('.ev-portada:not([hidden])', { timeout: 8000 });
+  const port = await pg.evaluate(() => document.querySelector('.ev-portada').textContent);
+  ok(V.platica && port.includes(V.pregunta[yo]), `2a. abre con la tarjeta del libro y su pregunta: «${V.pregunta[yo]}»`);
+  await pg.waitForSelector('.ev .ev-l1 .ev-w', { timeout: 8000 });
   await dormir(op.reducir ? 400 : 1600);
-  const t1 = await pg.evaluate(() => ({ txt: document.querySelector('.ev-l1').textContent.replace(/\s+/g, ' ').trim(), k: [...document.querySelectorAll('.ev-l1 .ev-k')].map((x) => x.textContent), barras: document.querySelectorAll('.ev-barras i').length, dlg: document.querySelector('.ev').getAttribute('role'), modal: document.querySelector('.ev').getAttribute('aria-modal'), l2: document.querySelector('.ev-l2').textContent, l2Ver: getComputedStyle(document.querySelector('.ev-l2')).display !== 'none' }));
-  ok(t1.txt === V.escenas[0][yo], `2. el subtítulo es la frase del guion (${yo})`);
+  const t1 = await pg.evaluate(() => ({ sr: document.querySelector('.ev-sr')?.textContent || '', txt: document.querySelector('.ev-l1').textContent.replace(/\s+/g, ' ').trim(), k: [...document.querySelectorAll('.ev-l1 .ev-k')].map((x) => x.textContent), barras: document.querySelectorAll('.ev-barras i').length, dlg: document.querySelector('.ev').getAttribute('role'), modal: document.querySelector('.ev').getAttribute('aria-modal'), l2: document.querySelector('.ev-l2').textContent, l2Ver: getComputedStyle(document.querySelector('.ev-l2')).display !== 'none' }));
+  ok(t1.txt.length > 0 && V.escenas[0][yo].startsWith(t1.txt) && t1.sr === V.escenas[0][yo], `2. el subtítulo va por trozos de la frase del guion (${yo}) y el lector de pantalla oye la frase completa`);
   ok(t1.k.join(' ') === V.escenas[0].clave[yo].join(' '), `   la palabra clave va resaltada: «${t1.k.join(' ')}»`);
   ok(t1.barras === V.escenas.length, `   ${t1.barras} barras, una por escena`);
   ok(t1.dlg === 'dialog' && t1.modal === 'true', '   es un diálogo modal (lectores de pantalla)');
-  ok(t1.l2Ver && t1.l2 === V.escenas[0][yo === 'es' ? 'en' : 'es'], '   abajo va la misma frase en el otro idioma (para aprender)');
+  ok(t1.l2Ver && t1.l2.length > 0 && V.escenas[0][yo === 'es' ? 'en' : 'es'].startsWith(t1.l2), '   abajo va la misma frase en el otro idioma (para aprender)');
   const m1 = await medir(pg);
   ok(!m1.mal.length, `3. zonas táctiles ≥ 44 px${m1.mal.length ? ': ' + m1.mal.join(', ') : ''}`);
   ok(!m1.desborde && m1.dentro, `   sin desborde; subtítulos y controles dentro del marco ${m1.marco.join('×')}`);
@@ -71,6 +76,28 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
     ok(an === 1, '4. la cámara se acerca despacio (una animación de transform)');
   }
   await captura(pg, `1-${op.nombre}`);
+  // 4b. El mapa del libro: sus partes y la bisagra; la palabra original; y el modo pizarrón que elige cada persona
+  await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 900);
+  const mp = await pg.evaluate(() => { const m = document.querySelector('.ev-mapa'); return m && !m.hidden ? { p: [...m.querySelectorAll('.ev-mapa-c')].map((x) => x.textContent), b: m.querySelector('.ev-mapa-b')?.textContent || '', bis: m.classList.contains('ev-mapa-bis'), r: m.getBoundingClientRect(), sub: document.querySelector('.ev-sub').getBoundingClientRect().top } : null; });
+  ok(!!mp && mp.p.join(' ') === V.partes.map((x) => `${x.caps[0]}–${x.caps[1]}`).join(' ') && mp.b.includes(String(V.bisagra)), `4b. el mapa del libro muestra sus partes (${mp && mp.p.join(', ')}) y la bisagra del capítulo ${V.bisagra}`);
+  ok(!!mp && mp.r.bottom <= mp.sub && mp.r.left >= 0 && mp.r.right <= ancho, '   el mapa cabe y no tapa los subtítulos');
+  await captura(pg, `1b-mapa-${op.nombre}`);
+  await pg.click('.ev [data-a="siguiente"]'); await dormir(op.reducir ? 300 : 700);
+  ok(await pg.evaluate(() => document.querySelector('.ev-mapa').classList.contains('ev-mapa-bis') && !document.querySelector('.ev-mapa').hidden), '   en la escena siguiente se resalta la bisagra, sin volver a armar el mapa');
+  const kPal = V.escenas.findIndex((e) => e.palabra);
+  while (await escena(pg) < kPal) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
+  await dormir(op.reducir ? 300 : 900);
+  const pal = await pg.evaluate(() => { const x = document.querySelector('.ev-palabra'); return x && !x.hidden ? { o: x.querySelector('.ev-pal-o').textContent, dir: x.querySelector('.ev-pal-o').getAttribute('dir'), p: x.querySelector('.ev-pal-p').textContent } : null; });
+  ok(!!pal && pal.o === V.escenas[kPal].palabra.cadena[0].palabra && pal.dir === 'rtl' && pal.p.includes(V.escenas[kPal].palabra.pron[yo]), `4c. la palabra original (${pal && pal.o}) se ve con cómo se dice: ${V.escenas[kPal].palabra.pron[yo]}`);
+  await pg.click('.ev [data-a="piz"]'); await dormir(op.reducir ? 300 : 500);
+  const pz = await pg.evaluate(() => ({ cls: document.querySelector('.ev').classList.contains('ev-piz'), svg: !!document.querySelector('.ev-esc:last-child svg.ev-svg-piz'), pref: JSON.parse(localStorage.getItem('granma:escrituras:video') || '{}').piz, tinta: document.querySelector('.ev-esc:last-child .ev-tinta')?.getAnimations().length || 0, btn: document.querySelector('.ev [data-a="piz"]').getAttribute('aria-pressed') }));
+  ok(pz.cls && pz.svg && pz.pref === true && pz.btn === 'true', '4d. «Pizarrón» pasa la escena a tinta sobre papel y se recuerda en este teléfono');
+  ok(op.reducir ? pz.tinta === 0 : pz.tinta === 1, op.reducir ? '   con reducir movimiento la tinta no se desliza: solo se funde' : '   la tinta se dibuja de izquierda a derecha (una animación de transform)');
+  const m2 = await medir(pg);
+  ok(!m2.mal.length && !m2.desborde, `   en el pizarrón los botones siguen ≥ 44 px y sin desborde${m2.mal.length ? ': ' + m2.mal.join(', ') : ''}`);
+  await dormir(op.reducir ? 200 : 1300); await captura(pg, `1c-pizarron-${op.nombre}`);
+  await pg.click('.ev [data-a="piz"]'); await dormir(400);
+  ok(await pg.evaluate(() => !document.querySelector('.ev').classList.contains('ev-piz') && !!document.querySelector('.ev-esc:last-child svg:not(.ev-svg-piz)')), '   y se puede volver al ilustrado');
   // 5. Pausa con el botón y con la pestaña oculta
   await pg.click('.ev [data-a="pausa"]'); await dormir(250);
   const p1 = await pg.evaluate(() => document.querySelector('.ev-barras b').style.transform); await dormir(700);
@@ -87,7 +114,7 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   await pg.click('.ev [data-a="pausa"]');
   // 6. Saltar a la ficha de cita (escena 4) y ver el pasaje tal cual
   const kCita = V.escenas.findIndex((e) => e.cita);
-  for (let k = 0; k < kCita; k++) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
+  while (await escena(pg) < kCita) { await pg.click('.ev [data-a="siguiente"]'); await dormir(120); }
   ok(await escena(pg) === kCita, `6. «Siguiente» salta de escena (va en la ${kCita + 1})`);
   await pg.waitForSelector('.ev-carta:not([hidden])', { timeout: 12000 }).catch(() => {});
   await dormir(op.reducir ? 200 : 500);

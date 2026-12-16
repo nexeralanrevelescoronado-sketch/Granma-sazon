@@ -140,6 +140,43 @@
      "es": "El verbo hebreo es «ver». La Reina-Valera lo traduce «proveerá»; la King James deja el nombre casi como suena en hebreo.",
      "en": "The Hebrew verb is “to see.” The Reina-Valera translates it “will provide”; the King James leaves the name almost as it sounds in Hebrew."
     }
+   },
+   {
+    "es": "bendición",
+    "en": "blessing",
+    "ref": {
+     "libro": "gen",
+     "cap": 12,
+     "v": 2
+    },
+    "cadena": [
+     {
+      "idioma": "he",
+      "palabra": "ברכה",
+      "trans": "berajá",
+      "sentido": {
+       "es": "bendición: el bien, la vida y el favor que Dios da",
+       "en": "blessing: the good, the life and the favor God gives"
+      }
+     },
+     {
+      "idioma": "gr",
+      "palabra": "εὐλογία",
+      "trans": "eulogía",
+      "sentido": {
+       "es": "bendición; literalmente, una buena palabra",
+       "en": "blessing; literally, a good word"
+      },
+      "nota": {
+       "es": "Es la palabra que usa Pablo en Gálatas 3:14 para la bendición de Abraham.",
+       "en": "It is the word Paul uses in Galatians 3:14 for the blessing of Abraham."
+      }
+     }
+    ],
+    "nota": {
+     "es": "Dios bendijo a Abraham para que él fuera bendición. Pablo dice que esa bendición de Abraham llega a todas las naciones en Cristo Jesús (Gálatas 3:14).",
+     "en": "God blessed Abraham so that he would be a blessing. Paul says that blessing of Abraham reaches all the nations in Christ Jesus (Galatians 3:14)."
+    }
    }
   ],
   "cristo": {

@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { armarEscrituras } from '../scripts/validar-escrituras.mjs';
-import { ARTES, VARIANTES, dibujar, estimarSegundos } from '../js/escrituras/escenas.js';
+import { ARTES, VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
 import { palabrasConClave, SELLO_NARRADOR } from '../js/escrituras/video.js';
 
 const FUENTE = JSON.parse(readFileSync(new URL('../scripts/datos/escrituras/videos.json', import.meta.url), 'utf8')).videos;
@@ -14,7 +14,7 @@ const errores = (videos) => armarEscrituras({ estricto: false, videos }).errores
 test('videos: los videos (Génesis, Éxodo, Levítico, Salmos y Juan) pasan el validador y llega a data/escrituras.json', () => {
   assert.deepEqual(errores(FUENTE), []);
   assert.deepEqual(Object.keys(DATOS.videos).sort(), ['deu', 'exo', 'gen', 'jos', 'jua', 'jue', 'lev', 'num', 'rut', 'sal']);
-  for (const v of Object.values(DATOS.videos)) assert.ok(v.escenas.length >= 6 && v.escenas.length <= 16);
+  for (const v of Object.values(DATOS.videos)) assert.ok(v.escenas.length >= 6 && v.escenas.length <= (v.platica ? 20 : 16));
 });
 
 test('videos: el validador rechaza comillas, claves que no están, artes desconocidos y videos sin pasaje del NT', () => {
@@ -28,7 +28,7 @@ test('videos: el validador rechaza comillas, claves que no están, artes descono
   assert.ok(errores(v).some((e) => e.includes('«base» pide')));
   v = copia(); for (const e of v[0].escenas) e.base = [{ libro: 'gen', cap: 1, desde: 1, hasta: 1 }];
   assert.ok(errores(v).some((e) => e.includes('apuntar a Jesús')));
-  v = copia(); v[0].escenas.push({ ...v[0].escenas[3], id: 'gen-99' });
+  v = copia(); v[0].escenas.push({ ...v[0].escenas.find((e) => e.cita), id: 'gen-99' });
   assert.ok(errores(v).some((e) => e.includes('no termina con una cita')));
   v = copia(); v[0].escenas[3].cita = { libro: 'gen', cap: 1, desde: 1, hasta: 6 };
   assert.ok(errores(v).some((e) => e.includes('pasa de 4 versículos')));
@@ -57,4 +57,69 @@ test('duración: estimada por palabras, con mínimo, y el sello de voz de IA es 
   assert.equal(estimarSegundos('uno dos'), 4.5);
   assert.ok(estimarSegundos(Array(24).fill('palabra').join(' ')) > 10);
   assert.equal(SELLO_NARRADOR.length, 2);
+});
+
+test('plática: Génesis es el piloto, con dos voces, una palabra original y el mapa del libro', () => {
+  const g = DATOS.videos.gen;
+  assert.equal(g.platica, true);
+  assert.ok(g.pregunta.es && g.pregunta.en);
+  assert.ok(g.escenas.filter((e) => e.voz === 'pregunta').length >= 3);
+  const w = g.escenas.filter((e) => e.palabra);
+  assert.equal(w.length, 1);
+  assert.equal(w[0].palabra.cadena[0].palabra, 'ברכה', 'la palabra sale de la ficha, no escrita a mano');
+  assert.ok(w[0].palabra.pron.es && w[0].palabra.pron.en);
+  assert.deepEqual(g.partes.map((p) => p.caps), [[1, 11], [12, 50]]);
+  assert.equal(g.bisagra, 12);
+  assert.deepEqual(g.escenas.filter((e) => e.mapa).map((e) => e.mapa), [true, 'bisagra']);
+});
+
+test('plática: el validador pide pregunta, voces conocidas, palabra de la ficha y un mapa del libro bien armado', () => {
+  const g = (v) => v.find((x) => x.libro === 'gen');
+  let v = copia(); delete g(v).pregunta;
+  assert.ok(errores(v).some((e) => e.includes('«pregunta» central')));
+  v = copia(); g(v).escenas[0].voz = 'narrador';
+  assert.ok(errores(v).some((e) => e.includes('voz «narrador» desconocida')));
+  v = copia(); g(v).escenas.find((e) => e.palabra).palabra.ficha = 'inventada';
+  assert.ok(errores(v).some((e) => e.includes('nunca escrita a mano')));
+  v = copia(); g(v).partes[1].caps = [13, 50];
+  assert.ok(errores(v).some((e) => e.includes('van seguidas')));
+  v = copia(); g(v).partes[1].caps = [12, 40];
+  assert.ok(errores(v).some((e) => e.includes('último capítulo (50)')));
+  v = copia(); g(v).bisagra = 20;
+  assert.ok(errores(v).some((e) => e.includes('la bisagra es el capítulo')));
+  v = copia(); delete g(v).partes;
+  assert.ok(errores(v).some((e) => e.includes('cómo está armado el libro')));
+  v = copia(); for (const e of g(v).escenas) delete e.mapa;
+  assert.ok(errores(v).some((e) => e.includes('ninguna escena las muestra')));
+  v = copia(); v.find((x) => x.libro === 'exo').escenas[0].voz = 'pregunta';
+  assert.ok(errores(v).some((e) => e.includes('solo va en los videos de plática')));
+});
+
+test('subtítulos por trozos: cortos, en la puntuación y sin dejar una palabrita colgando', () => {
+  const w = 'El capítulo 12 las une, como una bisagra: ahí Dios llama a Abraham para bendecir a todas las familias.'.split(' ');
+  const t = trozos(w);
+  assert.equal(t[0][0], 0); assert.equal(t[t.length - 1][1], w.length);
+  for (let k = 1; k < t.length; k++) assert.equal(t[k][0], t[k - 1][1], 'trozos seguidos, sin huecos');
+  for (const [a, b] of t) {
+    assert.ok(w.slice(a, b).join(' ').length <= 48);
+    assert.doesNotMatch(w[b - 1], /^(una|como|a|de|el|la)$/i, `no termina en «${w[b - 1]}»`);
+  }
+  assert.deepEqual(trozos(['Hola.']), [[0, 1]]);
+});
+
+test('pizarrón: el dibujo pasa a tinta y papel, con el fondo claro para que las personas se lean', () => {
+  assert.equal(aTinta('#0c1124'), TINTA);
+  assert.equal(aTinta('#9c6f4c'), GRIS_TINTA);
+  assert.equal(aTinta('#fff'), PAPEL);
+  assert.equal(aTinta('url(#x)'), 'url(#x)');
+  const s = pizarron('<rect x="-60" y="0" width="480" height="20" fill="#000"/><circle fill="#fffbea"/>');
+  assert.match(s, /class="ev-fondo"/);
+  assert.doesNotMatch(s, /#000"|#fffbea/);
+  for (const a of Object.keys(ARTES)) {
+    const svg = dibujar(a, '', { pizarron: true });
+    assert.match(svg, /class="ev-svg ev-svg-piz"/);
+    assert.doesNotMatch(svg, /ev-niebla|undefined|NaN/);
+    const colores = new Set([...svg.matchAll(/(?:fill|stroke|stop-color)="(#[0-9a-f]{3,6})"/gi)].map((m) => m[1].toLowerCase()));
+    for (const c of colores) assert.ok(['#241b13', '#9a876a', '#efe4cc', '#6b4a26', '#fff', '#000'].includes(c), `${a}: color ${c} fuera de la tinta`);
+  }
 });

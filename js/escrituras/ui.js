@@ -8,6 +8,8 @@ import { esc, resaltar } from '../util.js';
 import { MESES, PLANES } from './plan.js';
 import { versionPorId, versionesDe } from '../biblia/config.js';
 import { KM_POR_UNIDAD } from './geografia.js';
+import { abrirVideo, yaVisto } from './video.js';
+import { estimarSegundos } from './escenas.js';
 
 const ICONO = {
   atras: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -148,8 +150,9 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
     const v = vista();
     lecturaActual = { grupos, delPlan };
     const t = titulo || grupos.map((g) => `${nombre(g.libro)} ${g.desde === g.hasta ? g.desde : `${g.desde}–${g.hasta}`}${g.vDesde ? `:${g.vDesde}${g.vHasta && g.vHasta !== g.vDesde ? '–' + g.vHasta : ''}` : ''}`).join(' · ');
+    const empieza = [...new Set(grupos.filter((g) => g.desde === 1 && !g.vDesde && videos[g.libro]).map((g) => g.libro))];
     abrir('lectura', esc(delPlan ? `${u('Día', 'Day')} ${v.dia + 1} · ${t}` : t), `
-      <div class="ec-seg" role="group" aria-label="${u('Cómo leer', 'How to read')}"><button type="button" data-modo="es" aria-pressed="${pref.modo === 'es'}">Español</button><button type="button" data-modo="en" aria-pressed="${pref.modo === 'en'}">English</button><button type="button" data-modo="lado" aria-pressed="${pref.modo === 'lado'}">${u('Lado a lado', 'Side by side')}</button></div>
+      ${empieza.map(botonVideo).join('')}<div class="ec-seg" role="group" aria-label="${u('Cómo leer', 'How to read')}"><button type="button" data-modo="es" aria-pressed="${pref.modo === 'es'}">Español</button><button type="button" data-modo="en" aria-pressed="${pref.modo === 'en'}">English</button><button type="button" data-modo="lado" aria-pressed="${pref.modo === 'lado'}">${u('Lado a lado', 'Side by side')}</button></div>
       <div class="ec-versiones"><label>Español<select data-ver="es">${opcionesVersion('es')}</select></label><label>English<select data-ver="en">${opcionesVersion('en')}</select></label></div>
       <div class="ec-texto" aria-live="polite" aria-busy="true"></div>`,
     { pie: delPlan && !v.terminado ? `<button type="button" class="ec-btn ec-principal ec-ancho" data-a="marcar">${u('Ya lo leí: caminar con el pastor', 'I read it: walk with the shepherd')}</button>` : '' });
@@ -180,6 +183,28 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
     const atrib = idiomas.map((i) => { const x = versionPorId(pref[i]); return `<p class="atrib"><strong>${esc(x.corto)}</strong> — ${esc(x.attribution[nat()])}</p>`; }).join('');
     caja.innerHTML = `${fallo}${html}${html ? atrib : ''}`;
     caja.setAttribute('aria-busy', 'false');
+  }
+
+  // -------------------------------- video «Antes de leer»
+  const videos = datos.videos || {};
+  function botonVideo(libro) {
+    const v = videos[libro];
+    if (!v) return '';
+    const seg = v.escenas.reduce((s, e) => s + estimarSegundos(e[nat()]) + (e.cita ? 14 : 0), 0);
+    const visto = yaVisto(libro);
+    return `<button type="button" class="ec-video" data-video="${libro}"><i aria-hidden="true">▶</i><span><b>${visto ? u('Ver otra vez el contexto', 'Watch the context again') : u('Antes de leer: mira el contexto', 'Before you read: watch the context')}</b><small>${esc(Ln(v.titulo))} · ${u(`unos ${Math.max(1, Math.round(seg / 60))} min`, `about ${Math.max(1, Math.round(seg / 60))} min`)}</small></span></button>`;
+  }
+  function verVideo(libro) {
+    const v = videos[libro];
+    if (!v) return;
+    abrirVideo(v, {
+      nombre: (id, idioma) => nombreEn(id, idioma), leerPasaje, aviso: datos.aviso,
+      // desde la lectura del plan el video se abre encima: al terminar se vuelve a esa lectura (con su «Ya lo leí»)
+      alLeer: (l) => { if (!(hoja && hoja.dataset.tipo === 'lectura')) abrirLectura([{ libro: l, desde: 1, hasta: 1 }]); },
+      alLeerRef: (r) => abrirLectura([{ libro: r.libro, desde: r.cap, hasta: r.cap, vDesde: r.desde, vHasta: r.hasta }]),
+      // el botón se queda (con el foco) y solo cambia su texto a «Ver otra vez»
+      alCerrar: () => { const b = hoja && hoja.querySelector(`[data-video="${libro}"] b`); if (b && yaVisto(libro)) b.textContent = u('Ver otra vez el contexto', 'Watch the context again'); },
+    });
   }
 
   // -------------------------------- lugar
@@ -216,11 +241,11 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
     const ruta = c.ruta.length > 1 ? `<p class="ec-nota">${u('El pastor camina', 'The shepherd walks')}: ${c.ruta.map((id) => esc(Ln(lugarDe.get(id).antiguo))).join(' → ')} · ${u(`unos ${km} km en línea recta`, `about ${km} km in a straight line`)}</p>` : '';
     let cuerpo;
     if (!f) {
-      cuerpo = `${donde}${ruta}<p class="tarjeta crema2">${u('La ficha de estudio de este libro no está disponible. Puedes leerlo completo aquí mismo, en español y en inglés.', 'The study notes for this book are not available. You can read all of it right here, in Spanish and in English.')}</p>
+      cuerpo = `${botonVideo(libro)}${donde}${ruta}<p class="tarjeta crema2">${u('La ficha de estudio de este libro no está disponible. Puedes leerlo completo aquí mismo, en español y en inglés.', 'The study notes for this book are not available. You can read all of it right here, in Spanish and in English.')}</p>
         <button type="button" class="ec-btn ec-ancho" data-leer="${libro}|1|1">${u('Leer el capítulo 1', 'Read chapter 1')}</button>${avisoIA()}`;
     } else {
       const p = f.pasaje;
-      cuerpo = `<p class="ec-sub">${esc(Ln(f.titulo))}</p>${donde}${ruta}
+      cuerpo = `${botonVideo(libro)}<p class="ec-sub">${esc(Ln(f.titulo))}</p>${donde}${ruta}
         <h3>${u('Contexto', 'Context')}</h3><p>${esc(Ln(f.contexto))}</p>
         <h3>${u('Tradición y cultura', 'Tradition and culture')}</h3><ul class="ec-lista">${f.cultura.map((x) => `<li>${esc(Ln(x))}</li>`).join('')}</ul>
         <h3>${u('Palabras: del idioma original al español y al inglés', 'Words: from the original language to Spanish and English')}</h3>
@@ -290,6 +315,7 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
     else if (a === 'deshacer') { acciones.alDeshacer(); cerrar(); }
     else if (b.dataset.meses) { acciones.alElegirPlan(+b.dataset.meses); cerrar(); }
     else if (b.dataset.modo) { pref.modo = b.dataset.modo; guardarPref(); for (const x of hoja.querySelectorAll('[data-modo]')) x.setAttribute('aria-pressed', String(x === b)); pintarLectura(); }
+    else if (b.dataset.video) verVideo(b.dataset.video);
     else if (b.dataset.estudio) abrirEstudio(b.dataset.estudio);
     else if (b.dataset.lugar) abrirLugar(b.dataset.lugar);
     else if (b.dataset.leer) { const [libro, desde, hasta, vDesde, vHasta] = b.dataset.leer.split('|'); abrirLectura([{ libro, desde: +desde, hasta: +hasta, ...(vDesde ? { vDesde: +vDesde, vHasta: +vHasta } : {}) }]); }

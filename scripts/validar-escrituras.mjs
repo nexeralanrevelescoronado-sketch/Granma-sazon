@@ -6,10 +6,14 @@
 //   · cada lugar con coordenadas dentro del mapa, su nombre antiguo y su nombre de hoy, en español e inglés;
 //   · cada ficha de estudio completa en los dos idiomas, con sus referencias existentes en la Biblia;
 //   · cada «palabra» de la cadena lingüística aparece LITERAL en el versículo que cita: la española en la Reina-Valera 1909 y la
-//     inglesa en la King James (las dos de dominio público, en data/biblia/). El texto del versículo nunca se escribe a mano.
+//     inglesa en la King James (las dos de dominio público, en data/biblia/). El texto del versículo nunca se escribe a mano;
+//   · cada video «Antes de leer» (videos.json): frases en es/en sin comillas (lo literal solo va en las fichas de cita, que se leen de la
+//     Biblia), su palabra clave literal en la frase, cada frase respaldada por pasajes que existen, un arte conocido, a lo más 4 versículos
+//     por cita, y al menos una escena que apunte a Jesús con un pasaje del Nuevo Testamento.
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ARTES, VARIANTES, estimarSegundos } from '../js/escrituras/escenas.js';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = (...p) => JSON.parse(readFileSync(join(RAIZ, ...p), 'utf8'));
@@ -27,7 +31,7 @@ const norm = (s) => String(s).toLowerCase().replace(/[¡!¿?.,;:«»"“”'’(
 const contiene = (texto, frase) => (` ${norm(texto)} `).includes(` ${norm(frase)} `);
 
 /** `fichas` permite probar el validador con fichas que no están en el repositorio. */
-export function armarEscrituras({ estricto = true, fichas: fichasDadas } = {}) {
+export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: videosDados } = {}) {
   const errores = [];
   const mal = (m) => errores.push(m);
   const dir = ['scripts', 'datos', 'escrituras'];
@@ -116,6 +120,54 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas } = {}) {
     fichaDe[f.libro] = { titulo: f.titulo, pasaje: f.pasaje, contexto: f.contexto, cultura: f.cultura, palabras: f.palabras, cristo: f.cristo };
   }
 
+  // ---------------------------------------------------------------- videos «Antes de leer»
+  const videosFuente = videosDados || (existsSync(join(RAIZ, ...dir, 'videos.json')) ? (J(...dir, 'videos.json').videos || []) : []);
+  const NT = new Set(biblia.slice(39).map((l) => l.id));
+  const videoDe = {};
+  const ids = new Set();
+  for (const v of videosFuente) {
+    const d = `video «${v && v.libro}»`;
+    if (!v || !capsDe.has(v.libro)) { mal(`${d}: libro desconocido`); continue; }
+    if (videoDe[v.libro]) mal(`${d}: repetido`);
+    if (!bil(v.titulo)) mal(`${d}: falta el título en es/en`);
+    const esc = Array.isArray(v.escenas) ? v.escenas : [];
+    if (esc.length < 6 || esc.length > 16) mal(`${d}: pide de 6 a 16 escenas (trae ${esc.length})`);
+    let segundos = { es: 0, en: 0 }, haciaJesus = false;
+    esc.forEach((e, k) => {
+      const de = `${d} escena «${e && e.id}»`;
+      if (!e || typeof e.id !== 'string' || !/^[a-z0-9]+-[0-9]{2}$/.test(e.id)) { mal(`${de}: id inválido`); return; }
+      if (ids.has(e.id)) mal(`${de}: id repetido`);
+      ids.add(e.id);
+      if (!ARTES[e.arte]) mal(`${de}: arte «${e.arte}» desconocido`);
+      if (e.variante !== undefined && !VARIANTES.has(e.variante)) mal(`${de}: variante «${e.variante}» desconocida`);
+      if (!bil(e)) { mal(`${de}: falta la frase en es/en`); return; }
+      for (const i of ['es', 'en']) {
+        if (e[i].length > 190) mal(`${de}: la frase en ${i} pasa de 190 caracteres`);
+        if (/[«»“”"]/.test(e[i])) mal(`${de}: sin comillas en la narración (${i}); lo literal va en una ficha de cita`);
+        const cl = e.clave && e.clave[i];
+        if (!Array.isArray(cl) || cl.length < 1 || cl.length > 2) mal(`${de}: la palabra clave en ${i} pide 1 o 2`);
+        else for (const c of cl) if (!contiene(e[i], c)) mal(`${de}: la clave «${c}» no está literal en la frase (${i})`);
+        segundos[i] += estimarSegundos(e[i]);
+      }
+      if (!Array.isArray(e.base) || !e.base.length) mal(`${de}: «base» pide al menos un pasaje que respalde la frase`);
+      for (const r of e.base || []) { if (refOk(r, `${de} base`) && NT.has(r.libro)) haciaJesus = true; }
+      if (e.cita !== undefined) {
+        if (refOk(e.cita, `${de} cita`)) {
+          const n = e.cita.hasta - e.cita.desde + 1;
+          if (n > 4) mal(`${de}: la cita pasa de 4 versículos`);
+          for (let vv = e.cita.desde; vv <= e.cita.hasta; vv++) {
+            const es = verso('rv1909', e.cita.libro, e.cita.cap, vv), en = verso('kjv', e.cita.libro, e.cita.cap, vv);
+            segundos.es += es ? estimarSegundos(es, 0) : 0; segundos.en += en ? estimarSegundos(en, 0) : 0;
+          }
+        }
+        if (k === esc.length - 1) mal(`${de}: el video no termina con una cita (cierra con una frase)`);
+      }
+    });
+    if (!haciaJesus) mal(`${d}: al menos una escena debe apuntar a Jesús con un pasaje del Nuevo Testamento`);
+    for (const i of ['es', 'en']) if (segundos[i] > 170) mal(`${d}: dura unos ${Math.round(segundos[i])} s en ${i}; el máximo son 170`);
+    videoDe[v.libro] = { libro: v.libro, titulo: v.titulo, escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}) })) };
+  }
+
   if (errores.length && estricto) throw new Error(`Escrituras: ${errores.length} problema(s)\n  - ${errores.join('\n  - ')}`);
   return {
     datos: {
@@ -123,6 +175,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas } = {}) {
       lugares: lugares.map((l) => ({ id: l.id, tipo: l.tipo, n: l.n, lat: l.lat, lon: l.lon, antiguo: l.antiguo, hoy: l.hoy, ...(l.nota ? { nota: l.nota } : {}), ...(l.extra ? { extra: true } : {}) })),
       libros: libros.map((l) => ({ libro: l.libro, lugar: l.lugar, ruta: l.ruta, ...(l.nota ? { nota: l.nota } : {}) })),
       fichas: fichaDe,
+      videos: videoDe,
     },
     errores,
   };
@@ -131,6 +184,6 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas } = {}) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { datos, errores } = armarEscrituras({ estricto: false });
   for (const e of errores) console.log('✗', e);
-  console.log(`${errores.length ? '✗' : '✔'} escrituras: ${datos.lugares.length} lugares, ${datos.libros.length} libros, ${Object.keys(datos.fichas).length} fichas, ${errores.length} problema(s)`);
+  console.log(`${errores.length ? '✗' : '✔'} escrituras: ${datos.lugares.length} lugares, ${datos.libros.length} libros, ${Object.keys(datos.fichas).length} fichas, ${Object.keys(datos.videos).length} videos, ${errores.length} problema(s)`);
   process.exit(errores.length ? 1 : 0);
 }

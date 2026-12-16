@@ -945,23 +945,42 @@
     {
       "libro": "rut",
       "titulo": { "es": "Rut: el amor fiel que redime", "en": "Ruth: the faithful love that redeems" },
+      "platica": true,
+      "pregunta": { "es": "¿Dios ve a la gente que nadie ve?", "en": "Does God see the people no one sees?" },
+      "partes": [{ "caps": [1, 1], "es": "Volver con las manos vacías", "en": "Coming home empty" }, { "caps": [2, 2], "es": "En el campo de Booz", "en": "In Boaz's field" }, { "caps": [3, 3], "es": "Una petición valiente", "en": "A brave request" }, { "caps": [4, 4], "es": "El redentor", "en": "The redeemer" }],
+      "platicar": [{ "es": "Rut le dijo a Noemí: tu pueblo será mi pueblo. ¿Quién ha sido así de fiel contigo?", "en": "Ruth told Naomi: your people shall be my people. Who has been that faithful to you?", "base": [{ "libro": "rut", "cap": 1, "desde": 16, "hasta": 16 }] }, { "es": "Noemí pensó que volvía con las manos vacías, y Dios le llenó la casa. ¿Cuándo has visto a Dios cambiar una tristeza?", "en": "Naomi thought she came home empty, and God filled her home. When have you seen God change a sadness?", "base": [{ "libro": "rut", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 15 }] }, { "es": "Jesús es el Redentor que nos da un lugar en su familia. ¿Qué sientes al saberlo?", "en": "Jesus is the Redeemer who gives us a place in his family. How does it feel to know that?", "base": [{ "libro": "gal", "cap": 4, "desde": 4, "hasta": 5 }, { "libro": "efe", "cap": 1, "desde": 7, "hasta": 7 }] }],
       "escenas": [
         {
-          "id": "rut-01", "arte": "camino-moab",
+          "id": "rut-01", "arte": "pergamino", "voz": "guia",
+          "es": "Rut es un libro corto de cuatro capítulos: volver con las manos vacías, el campo de Booz, una petición valiente y el redentor.",
+          "en": "Ruth is a short book of four chapters: coming home empty, Boaz's field, a brave request and the redeemer.",
+          "clave": { "es": ["cuatro capítulos"], "en": ["four chapters"] },
+          "mapa": true,
+          "base": [{ "libro": "rut", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "rut", "cap": 2, "desde": 3, "hasta": 3 }, { "libro": "rut", "cap": 3, "desde": 9, "hasta": 9 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
+        },
+        {
+          "id": "rut-02", "arte": "camino-moab", "voz": "guia",
           "es": "En tiempos de los jueces hubo hambre. Noemí y su familia se fueron de Belén a Moab.",
           "en": "In the days of the judges there was a famine. Naomi and her family left Bethlehem for Moab.",
           "clave": { "es": ["hambre"], "en": ["famine"] },
           "base": [{ "libro": "rut", "cap": 1, "desde": 1, "hasta": 2 }]
         },
         {
-          "id": "rut-02", "arte": "camino-moab",
+          "id": "rut-03", "arte": "camino-moab", "voz": "guia",
           "es": "Allá Noemí perdió a su esposo y a sus dos hijos. Se quedó sola con sus nueras.",
           "en": "There Naomi lost her husband and her two sons. She was left alone with her daughters-in-law.",
           "clave": { "es": ["sola"], "en": ["alone"] },
           "base": [{ "libro": "rut", "cap": 1, "desde": 3, "hasta": 5 }]
         },
         {
-          "id": "rut-03", "arte": "pergamino",
+          "id": "rut-04", "arte": "camino-moab", "voz": "pregunta",
+          "es": "¿Y por qué Rut no se regresó a su tierra?",
+          "en": "And why didn't Ruth go back to her own land?",
+          "clave": { "es": ["no se regresó"], "en": ["go back"] },
+          "base": [{ "libro": "rut", "cap": 1, "desde": 15, "hasta": 16 }]
+        },
+        {
+          "id": "rut-05", "arte": "pergamino", "voz": "guia",
           "es": "Rut, una moabita, no la dejó. Escucha lo que le prometió.",
           "en": "Ruth, a Moabite, did not leave her. Listen to what she promised.",
           "clave": { "es": ["prometió"], "en": ["promised"] },
@@ -969,42 +988,67 @@
           "base": [{ "libro": "rut", "cap": 1, "desde": 14, "hasta": 16 }]
         },
         {
-          "id": "rut-04", "arte": "campo-espigas",
+          "id": "rut-06", "arte": "campo-espigas", "voz": "guia",
           "es": "En Belén, Rut juntaba espigas que quedaban en el campo, como la ley de Dios mandaba dejar para el pobre.",
           "en": "In Bethlehem, Ruth gathered the grain left in the field, as God's law said to leave for the poor.",
           "clave": { "es": ["espigas"], "en": ["grain"] },
+          "piensa": { "es": "Dios mandó dejar espigas para el pobre y el extranjero. ¿Qué podrías dejar tú para alguien que lo necesita?", "en": "God said to leave grain for the poor and the stranger. What could you leave for someone in need?", "base": [{ "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }] },
           "base": [{ "libro": "rut", "cap": 2, "desde": 2, "hasta": 3 }, { "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }]
         },
         {
-          "id": "rut-05", "arte": "booz-rut",
+          "id": "rut-07", "arte": "booz-rut", "voz": "guia",
           "es": "El dueño del campo, Booz, la trató con bondad y la protegió, porque supo de su amor por Noemí.",
           "en": "The owner of the field, Boaz, treated her with kindness and protected her, because he heard of her love for Naomi.",
           "clave": { "es": ["bondad"], "en": ["kindness"] },
+          "piensa": { "es": "Booz mostró bondad sin que nadie se lo pidiera. ¿Con quién puedes mostrar bondad esta semana?", "en": "Boaz showed kindness without anyone asking. Who can you show kindness to this week?", "base": [{ "libro": "rut", "cap": 2, "desde": 8, "hasta": 12 }] },
           "base": [{ "libro": "rut", "cap": 2, "desde": 8, "hasta": 12 }]
         },
         {
-          "id": "rut-06", "arte": "puerta-ciudad",
+          "id": "rut-08", "arte": "puerta-ciudad", "voz": "pregunta",
+          "es": "¿Y qué quiere decir redimir?",
+          "en": "And what does redeem mean?",
+          "clave": { "es": ["redimir"], "en": ["redeem"] },
+          "base": [{ "libro": "rut", "cap": 4, "desde": 4, "hasta": 4 }]
+        },
+        {
+          "id": "rut-09", "arte": "pergamino", "voz": "guia",
+          "es": "En hebreo, el redentor es el goél: el pariente que tiene el deber de rescatar a su familia.",
+          "en": "In Hebrew, the redeemer is the goél: the relative whose duty is to rescue the family.",
+          "clave": { "es": ["goél"], "en": ["goél"] },
+          "palabra": { "ficha": "redentores", "pron": { "es": "go-ÉL", "en": "go-EL" } },
+          "base": [{ "libro": "rut", "cap": 2, "desde": 20, "hasta": 20 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
+        },
+        {
+          "id": "rut-10", "arte": "puerta-ciudad", "voz": "guia",
           "es": "Booz era pariente y podía redimir: recuperar la tierra de la familia. En la puerta de la ciudad lo hizo y se casó con Rut.",
           "en": "Boaz was a relative who could redeem: buy back the family land. At the city gate he did it and married Ruth.",
           "clave": { "es": ["redimir"], "en": ["redeem"] },
           "base": [{ "libro": "rut", "cap": 4, "desde": 9, "hasta": 10 }, { "libro": "rut", "cap": 4, "desde": 13, "hasta": 13 }]
         },
         {
-          "id": "rut-07", "arte": "abuela-bebe",
+          "id": "rut-11", "arte": "abuela-bebe", "voz": "guia",
           "es": "Nació Obed, y Noemí lo cargó en sus brazos. Obed fue abuelo del rey David.",
           "en": "Obed was born, and Naomi held him in her arms. Obed was the grandfather of King David.",
           "clave": { "es": ["abuelo"], "en": ["grandfather"] },
           "base": [{ "libro": "rut", "cap": 4, "desde": 16, "hasta": 17 }]
         },
         {
-          "id": "rut-08", "arte": "cruz-atardecer",
+          "id": "rut-12", "arte": "cruz-atardecer", "voz": "pregunta",
+          "es": "¿Y qué tiene que ver Rut con Jesús?",
+          "en": "And what does Ruth have to do with Jesus?",
+          "clave": { "es": ["Jesús"], "en": ["Jesus"] },
+          "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 5 }]
+        },
+        {
+          "id": "rut-13", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Rut, una extranjera, está en la familia de Jesús. Él es nuestro Redentor, que pagó para darnos un lugar en su familia.",
           "en": "Ruth, a foreigner, is in Jesus' family line. He is our Redeemer, who paid to give us a place in his family.",
           "clave": { "es": ["Redentor"], "en": ["Redeemer"] },
+          "piensa": { "es": "Rut era extranjera y Dios le dio un lugar en su familia. ¿A quién puedes hacer sentir en casa?", "en": "Ruth was a foreigner, and God gave her a place in his family. Who can you help feel at home?", "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 5 }, { "libro": "rut", "cap": 2, "desde": 12, "hasta": 12 }] },
           "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 6 }, { "libro": "gal", "cap": 4, "desde": 4, "hasta": 5 }]
         },
         {
-          "id": "rut-09", "arte": "naciones-luz", "variante": "alba",
+          "id": "rut-14", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
           "es": "Dios ve a los que nadie ve. Lee Rut preguntando: ¿dónde está Dios obrando en lo pequeño de mi vida?",
           "en": "God sees those no one else sees. Read Ruth asking: where is God at work in the small things of my life?",
           "clave": { "es": ["en lo pequeño"], "en": ["small things"] },
@@ -1015,58 +1059,87 @@
     {
       "libro": "sal",
       "titulo": { "es": "Salmos: el libro para hablar con Dios", "en": "Psalms: the book for talking with God" },
+      "platica": true,
+      "pregunta": { "es": "¿Se puede hablar con Dios de todo lo que siento?", "en": "Can I talk with God about everything I feel?" },
+      "partes": [{ "caps": [1, 72], "es": "Oraciones de David", "en": "David's prayers" }, { "caps": [73, 89], "es": "Tiempos duros", "en": "Hard times" }, { "caps": [90, 106], "es": "Dios es Rey", "en": "God is King" }, { "caps": [107, 150], "es": "Alabanza", "en": "Praise" }],
+      "platicar": [{ "es": "Hay salmos alegres y salmos tristes. ¿Cuál se parece a tu día de hoy?", "en": "There are happy psalms and sad psalms. Which one looks like your day today?", "base": [{ "libro": "sal", "cap": 13, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 100, "desde": 1, "hasta": 1 }] }, { "es": "Todo lo que respira alabe al Señor. ¿Por qué cosa le darías gracias hoy?", "en": "Let everything that has breath praise the Lord. What would you thank him for today?", "base": [{ "libro": "sal", "cap": 150, "desde": 6, "hasta": 6 }] }, { "es": "Jesús dijo que los salmos hablaban de Él. ¿Qué te gustaría decirle a Jesús en oración?", "en": "Jesus said the psalms spoke of him. What would you like to tell Jesus in prayer?", "base": [{ "libro": "luc", "cap": 24, "desde": 44, "hasta": 44 }] }],
       "escenas": [
         {
-          "id": "sal-01", "arte": "arpa-noche",
+          "id": "sal-01", "arte": "arpa-noche", "voz": "guia",
           "es": "Salmos es el libro de oración y de canto del pueblo de Dios: ciento cincuenta poemas para hablar con Él.",
           "en": "Psalms is the prayer book and songbook of God's people: one hundred fifty poems for talking with him.",
           "clave": { "es": ["ciento cincuenta"], "en": ["one hundred fifty"] },
           "base": [{ "libro": "sal", "cap": 150, "desde": 1, "hasta": 6 }]
         },
         {
-          "id": "sal-02", "arte": "cinco-rollos",
-          "es": "Se reunieron en cinco partes. Muchos llevan el nombre de David, el pastor que llegó a ser rey, y otros son de otros autores.",
-          "en": "They were gathered into five parts. Many carry the name of David, the shepherd who became king, and others come from other writers.",
-          "clave": { "es": ["David"], "en": ["David"] },
-          "base": [{ "libro": "sal", "cap": 41, "desde": 13, "hasta": 13 }, { "libro": "sal", "cap": 72, "desde": 20, "hasta": 20 }, { "libro": "sal", "cap": 90, "desde": 1, "hasta": 1 }]
+          "id": "sal-02", "arte": "cinco-rollos", "voz": "guia",
+          "es": "Son cinco libros en uno. Los dos primeros son oraciones de David; luego vienen tiempos difíciles, Dios como Rey y un final lleno de alabanza.",
+          "en": "It is five books in one. The first two are David's prayers; then come hard times, God as King and an ending full of praise.",
+          "clave": { "es": ["cinco libros"], "en": ["five books"] },
+          "mapa": true,
+          "base": [{ "libro": "sal", "cap": 72, "desde": 20, "hasta": 20 }, { "libro": "sal", "cap": 73, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 90, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 150, "desde": 6, "hasta": 6 }]
         },
         {
-          "id": "sal-03", "arte": "valle-sombra",
+          "id": "sal-03", "arte": "valle-sombra", "voz": "pregunta",
+          "es": "¿Se vale decirle a Dios que estoy triste?",
+          "en": "Is it okay to tell God I'm sad?",
+          "clave": { "es": ["triste"], "en": ["sad"] },
+          "base": [{ "libro": "sal", "cap": 42, "desde": 11, "hasta": 11 }, { "libro": "sal", "cap": 62, "desde": 8, "hasta": 8 }]
+        },
+        {
+          "id": "sal-04", "arte": "valle-sombra", "voz": "guia",
           "es": "Aquí nada se esconde: hay alegría y gratitud, pero también miedo, tristeza y enojo, dichos en voz alta a Dios.",
           "en": "Nothing is hidden here: there is joy and thanks, but also fear, sadness and anger, said out loud to God.",
           "clave": { "es": ["voz alta"], "en": ["out loud"] },
           "base": [{ "libro": "sal", "cap": 13, "desde": 1, "hasta": 2 }, { "libro": "sal", "cap": 100, "desde": 1, "hasta": 5 }]
         },
         {
-          "id": "sal-04", "arte": "valle-sombra", "variante": "alba",
+          "id": "sal-05", "arte": "valle-sombra", "variante": "alba", "voz": "guia",
           "es": "Y muchas veces la oración termina recordando quién es Dios, aunque la situación todavía no haya cambiado.",
           "en": "And many times the prayer ends by remembering who God is, even though the situation has not changed yet.",
           "clave": { "es": ["recordando"], "en": ["remembering"] },
+          "piensa": { "es": "La situación no cambió, pero el corazón sí. ¿Qué le quieres decir hoy a Dios, con sinceridad?", "en": "The situation did not change, but the heart did. What do you want to tell God today, honestly?", "base": [{ "libro": "sal", "cap": 13, "desde": 5, "hasta": 6 }] },
           "base": [{ "libro": "sal", "cap": 13, "desde": 5, "hasta": 6 }, { "libro": "sal", "cap": 42, "desde": 11, "hasta": 11 }]
         },
         {
-          "id": "sal-05", "arte": "pastor-agua",
+          "id": "sal-06", "arte": "pastor-agua", "voz": "guia",
+          "es": "En hebreo, mi pastor se dice roí: alguien que cuida, guía y conoce a cada oveja.",
+          "en": "In Hebrew, my shepherd is roí: someone who cares for, guides and knows each sheep.",
+          "clave": { "es": ["roí"], "en": ["roí"] },
+          "palabra": { "ficha": "pastor", "pron": { "es": "ro-Í", "en": "roh-EE" } },
+          "base": [{ "libro": "sal", "cap": 23, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "sal-07", "arte": "pastor-agua", "voz": "guia",
           "es": "Dios es pastor, refugio, roca y rey. Cercano, y a la vez inmenso.",
           "en": "God is shepherd, refuge, rock and king. Close, and at the same time immense.",
           "clave": { "es": ["pastor"], "en": ["shepherd"] },
           "base": [{ "libro": "sal", "cap": 23, "desde": 1, "hasta": 2 }, { "libro": "sal", "cap": 18, "desde": 2, "hasta": 2 }, { "libro": "sal", "cap": 47, "desde": 7, "hasta": 7 }]
         },
         {
-          "id": "sal-06", "arte": "camino-jerusalen",
+          "id": "sal-08", "arte": "camino-jerusalen", "voz": "pregunta",
+          "es": "¿Y los salmos son solo para orar a solas?",
+          "en": "And are the psalms only for praying alone?",
+          "clave": { "es": ["a solas"], "en": ["alone"] },
+          "base": [{ "libro": "sal", "cap": 122, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "sal-09", "arte": "camino-jerusalen", "voz": "guia",
           "es": "Muchos se cantaban en comunidad, subiendo juntos hacia Jerusalén. Orar también es cosa de familia.",
           "en": "Many were sung in community, climbing together toward Jerusalem. Prayer is also a family matter.",
           "clave": { "es": ["comunidad"], "en": ["community"] },
+          "piensa": { "es": "Orar juntos también es de familia. ¿Con quién podrías orar o cantar esta semana?", "en": "Praying together is a family thing too. Who could you pray or sing with this week?", "base": [{ "libro": "sal", "cap": 133, "desde": 1, "hasta": 1 }] },
           "base": [{ "libro": "sal", "cap": 122, "desde": 1, "hasta": 2 }, { "libro": "sal", "cap": 133, "desde": 1, "hasta": 1 }]
         },
         {
-          "id": "sal-07", "arte": "naciones-luz",
+          "id": "sal-10", "arte": "naciones-luz", "voz": "guia",
           "es": "Y los salmos sueñan en grande: que todos los pueblos conozcan a Dios y lo alaben.",
           "en": "And the psalms dream big: that all peoples would know God and praise him.",
           "clave": { "es": ["todos los pueblos"], "en": ["all peoples"] },
           "base": [{ "libro": "sal", "cap": 67, "desde": 2, "hasta": 3 }, { "libro": "sal", "cap": 96, "desde": 3, "hasta": 3 }]
         },
         {
-          "id": "sal-08", "arte": "pergamino",
+          "id": "sal-11", "arte": "pergamino", "voz": "guia",
           "es": "Este es un salmo completo. Tiene solo dos versículos.",
           "en": "This is a whole psalm. It has only two verses.",
           "clave": { "es": ["completo"], "en": ["whole"] },
@@ -1074,14 +1147,21 @@
           "base": [{ "libro": "sal", "cap": 117, "desde": 1, "hasta": 2 }]
         },
         {
-          "id": "sal-09", "arte": "cruz-atardecer",
+          "id": "sal-12", "arte": "cruz-atardecer", "voz": "pregunta",
+          "es": "¿Y Jesús también oraba los salmos?",
+          "en": "And did Jesus pray the psalms too?",
+          "clave": { "es": ["Jesús"], "en": ["Jesus"] },
+          "base": [{ "libro": "luc", "cap": 24, "desde": 44, "hasta": 44 }]
+        },
+        {
+          "id": "sal-13", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Jesús oró los salmos y los cumplió. En la cruz repitió el salmo veintidós, y ya resucitado dijo que los salmos hablaban de Él.",
           "en": "Jesus prayed the psalms and fulfilled them. On the cross he repeated Psalm twenty-two, and once risen he said the psalms spoke of him.",
           "clave": { "es": ["Jesús"], "en": ["Jesus"] },
           "base": [{ "libro": "mat", "cap": 27, "desde": 46, "hasta": 46 }, { "libro": "sal", "cap": 22, "desde": 1, "hasta": 1 }, { "libro": "luc", "cap": 24, "desde": 44, "hasta": 44 }]
         },
         {
-          "id": "sal-10", "arte": "arpa-noche", "variante": "alba",
+          "id": "sal-14", "arte": "arpa-noche", "variante": "alba", "voz": "guia",
           "es": "Los salmos nos enseñan a orar con sinceridad y a mirar más allá de nosotros, hacia un mundo que Dios ama. Abre uno hoy y háblale.",
           "en": "The psalms teach us to pray honestly and to look beyond ourselves, toward a world God loves. Open one today and talk to him.",
           "clave": { "es": ["háblale"], "en": ["talk to him"] },
@@ -1092,65 +1172,111 @@
     {
       "libro": "jua",
       "titulo": { "es": "Juan: para que creas y tengas vida", "en": "John: so that you may believe and have life" },
+      "platica": true,
+      "pregunta": { "es": "¿Quién es Jesús de verdad?", "en": "Who is Jesus, really?" },
+      "partes": [{ "caps": [1, 12], "es": "Señales: quién es Jesús", "en": "Signs: who Jesus is" }, { "caps": [13, 21], "es": "Su hora: amor hasta el fin", "en": "His hour: love to the end" }],
+      "bisagra": 13,
+      "platicar": [{ "es": "Jesús dijo: yo soy el pan de vida y la luz del mundo. ¿Cuál de sus yo soy te gusta más, y por qué?", "en": "Jesus said: I am the bread of life and the light of the world. Which of his I am sayings do you like most, and why?", "base": [{ "libro": "jua", "cap": 6, "desde": 35, "hasta": 35 }, { "libro": "jua", "cap": 8, "desde": 12, "hasta": 12 }] }, { "es": "Jesús lavó los pies de sus amigos. ¿Cómo se ve en tu casa el amor que sirve?", "en": "Jesus washed his friends' feet. What does serving love look like in your home?", "base": [{ "libro": "jua", "cap": 13, "desde": 14, "hasta": 15 }, { "libro": "jua", "cap": 13, "desde": 34, "hasta": 35 }] }, { "es": "Juan escribió para que creamos y tengamos vida. ¿Qué te gustaría preguntarle a Jesús?", "en": "John wrote so that we may believe and have life. What would you like to ask Jesus?", "base": [{ "libro": "jua", "cap": 20, "desde": 31, "hasta": 31 }] }],
       "escenas": [
         {
-          "id": "jua-01", "arte": "luz-tinieblas",
+          "id": "jua-01", "arte": "luz-tinieblas", "voz": "guia",
           "es": "Juan empieza antes del tiempo: la Palabra ya estaba con Dios, y esa Palabra se hizo humana y vivió entre nosotros.",
           "en": "John begins before time: the Word was already with God, and that Word became human and lived among us.",
           "clave": { "es": ["Palabra"], "en": ["Word"] },
           "base": [{ "libro": "jua", "cap": 1, "desde": 1, "hasta": 5 }, { "libro": "jua", "cap": 1, "desde": 14, "hasta": 14 }]
         },
         {
-          "id": "jua-02", "arte": "escriba-lampara",
-          "es": "Lo escribió un testigo, el discípulo a quien Jesús amaba. La tradición antigua lo identifica con Juan, uno de los doce.",
-          "en": "It was written by a witness, the disciple whom Jesus loved. Ancient tradition identifies him as John, one of the twelve.",
-          "clave": { "es": ["testigo"], "en": ["witness"] },
-          "base": [{ "libro": "jua", "cap": 21, "desde": 20, "hasta": 24 }]
+          "id": "jua-02", "arte": "luz-tinieblas", "voz": "guia",
+          "es": "En griego, el Verbo es lógos: la palabra. Dios no se quedó callado: se dio a conocer en Jesús.",
+          "en": "In Greek, the Word is lógos. God did not stay silent: he made himself known in Jesus.",
+          "clave": { "es": ["lógos"], "en": ["lógos"] },
+          "palabra": { "ficha": "Verbo", "pron": { "es": "LÓ-gos", "en": "LOH-gos" } },
+          "base": [{ "libro": "jua", "cap": 1, "desde": 1, "hasta": 1 }, { "libro": "jua", "cap": 1, "desde": 14, "hasta": 14 }]
         },
         {
-          "id": "jua-03", "arte": "jarras-pan",
-          "es": "Cuenta señales: agua que se vuelve vino, panes que alcanzan para miles, un ciego que ve y un muerto que vuelve a la vida.",
-          "en": "It tells of signs: water that becomes wine, bread enough for thousands, a blind man who sees and a dead man who comes back to life.",
+          "id": "jua-03", "arte": "pergamino", "voz": "guia",
+          "es": "Juan tiene dos partes: del 1 al 12, señales que muestran quién es Jesús; del 13 al 21, su hora: amor hasta el fin.",
+          "en": "John has two parts: 1 to 12, signs that show who Jesus is; 13 to 21, his hour: love to the end.",
+          "clave": { "es": ["dos partes"], "en": ["two parts"] },
+          "mapa": true,
+          "base": [{ "libro": "jua", "cap": 2, "desde": 11, "hasta": 11 }, { "libro": "jua", "cap": 13, "desde": 1, "hasta": 1 }, { "libro": "jua", "cap": 20, "desde": 31, "hasta": 31 }]
+        },
+        {
+          "id": "jua-04", "arte": "pergamino", "voz": "guia",
+          "es": "En el capítulo 13 llega la hora de Jesús, y se ve cuánto ama a los suyos.",
+          "en": "In chapter 13 Jesus' hour arrives, and we see how much he loves his own.",
+          "clave": { "es": ["capítulo 13"], "en": ["chapter 13"] },
+          "mapa": "bisagra",
+          "base": [{ "libro": "jua", "cap": 13, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "jua-05", "arte": "jarras-pan", "voz": "guia",
+          "es": "Cuenta señales: agua que se vuelve vino, panes para miles, un ciego que ve y Lázaro, que vuelve a la vida.",
+          "en": "It tells of signs: water that becomes wine, bread for thousands, a blind man who sees and Lazarus, who comes back to life.",
           "clave": { "es": ["señales"], "en": ["signs"] },
           "base": [{ "libro": "jua", "cap": 2, "desde": 7, "hasta": 11 }, { "libro": "jua", "cap": 6, "desde": 10, "hasta": 13 }, { "libro": "jua", "cap": 9, "desde": 6, "hasta": 7 }, { "libro": "jua", "cap": 11, "desde": 43, "hasta": 44 }]
         },
         {
-          "id": "jua-04", "arte": "puerta-luz",
+          "id": "jua-06", "arte": "puerta-luz", "voz": "pregunta",
+          "es": "¿Y quién dice Jesús que es?",
+          "en": "And who does Jesus say he is?",
+          "clave": { "es": ["quién"], "en": ["who"] },
+          "base": [{ "libro": "jua", "cap": 6, "desde": 35, "hasta": 35 }, { "libro": "jua", "cap": 8, "desde": 12, "hasta": 12 }]
+        },
+        {
+          "id": "jua-07", "arte": "puerta-luz", "voz": "guia",
           "es": "Y Jesús dice de sí mismo: yo soy el pan de vida, la luz del mundo, la puerta, el buen pastor, el camino.",
           "en": "And Jesus says of himself: I am the bread of life, the light of the world, the door, the good shepherd, the way.",
           "clave": { "es": ["yo soy"], "en": ["I am"] },
           "base": [{ "libro": "jua", "cap": 6, "desde": 35, "hasta": 35 }, { "libro": "jua", "cap": 8, "desde": 12, "hasta": 12 }, { "libro": "jua", "cap": 10, "desde": 9, "hasta": 11 }, { "libro": "jua", "cap": 14, "desde": 6, "hasta": 6 }]
         },
         {
-          "id": "jua-05", "arte": "pozo-samaria",
+          "id": "jua-08", "arte": "pozo-samaria", "voz": "guia",
           "es": "Habla con una mujer samaritana, a quien otros evitaban, y le ofrece agua viva. El amor de Jesús cruza fronteras.",
           "en": "He speaks with a Samaritan woman, whom others avoided, and offers her living water. The love of Jesus crosses borders.",
           "clave": { "es": ["agua viva"], "en": ["living water"] },
+          "piensa": { "es": "Jesús habló con quien otros evitaban. ¿A quién podrías acercarte tú?", "en": "Jesus talked with someone others avoided. Who could you reach out to?", "base": [{ "libro": "jua", "cap": 4, "desde": 9, "hasta": 9 }, { "libro": "jua", "cap": 4, "desde": 13, "hasta": 14 }] },
           "base": [{ "libro": "jua", "cap": 4, "desde": 7, "hasta": 14 }, { "libro": "jua", "cap": 4, "desde": 39, "hasta": 42 }]
         },
         {
-          "id": "jua-06", "arte": "lavar-pies",
-          "es": "La noche antes de morir, se arrodilla a lavar los pies de sus discípulos y les enseña a amarse así.",
-          "en": "The night before he died, he knelt to wash his disciples' feet and taught them to love one another like that.",
-          "clave": { "es": ["lavar los pies"], "en": ["wash"] },
+          "id": "jua-09", "arte": "lavar-pies", "voz": "pregunta",
+          "es": "¿Y qué hace Jesús cuando llega su hora?",
+          "en": "And what does Jesus do when his hour comes?",
+          "clave": { "es": ["su hora"], "en": ["his hour"] },
+          "base": [{ "libro": "jua", "cap": 13, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "jua-10", "arte": "lavar-pies", "voz": "guia",
+          "es": "En su última cena con los discípulos, se arrodilla a lavarles los pies y les enseña a amarse así.",
+          "en": "At his last supper with his disciples, he kneels to wash their feet and teaches them to love one another like that.",
+          "clave": { "es": ["lavarles los pies"], "en": ["wash"] },
+          "piensa": { "es": "El Maestro sirvió primero. ¿A quién podrías servir esta semana?", "en": "The Teacher served first. Who could you serve this week?", "base": [{ "libro": "jua", "cap": 13, "desde": 14, "hasta": 15 }] },
           "base": [{ "libro": "jua", "cap": 13, "desde": 4, "hasta": 5 }, { "libro": "jua", "cap": 13, "desde": 34, "hasta": 35 }]
         },
         {
-          "id": "jua-07", "arte": "cruz-atardecer",
-          "es": "Después entrega su vida en la cruz, por amor al mundo. Antes de morir, dice que todo está cumplido.",
-          "en": "Then he gives his life on the cross, out of love for the world. Before he dies, he says that it is finished.",
+          "id": "jua-11", "arte": "cruz-atardecer", "voz": "guia",
+          "es": "Después entrega su vida en la cruz, por amor al mundo, y dice: Consumado es. Todo está cumplido.",
+          "en": "Then he gives his life on the cross, out of love for the world, and says: It is finished.",
           "clave": { "es": ["cruz"], "en": ["cross"] },
           "base": [{ "libro": "jua", "cap": 3, "desde": 16, "hasta": 17 }, { "libro": "jua", "cap": 19, "desde": 28, "hasta": 30 }]
         },
         {
-          "id": "jua-08", "arte": "tumba-vacia",
+          "id": "jua-12", "arte": "tumba-vacia", "voz": "pregunta",
+          "es": "¿Y ahí se termina todo?",
+          "en": "And is that the end of it all?",
+          "clave": { "es": ["se termina"], "en": ["end"] },
+          "base": [{ "libro": "jua", "cap": 20, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "jua-13", "arte": "tumba-vacia", "voz": "guia",
           "es": "El primer día de la semana, de madrugada, la tumba está vacía. María Magdalena llora, y Jesús se le aparece a ella primero.",
           "en": "On the first day of the week, before dawn, the tomb is empty. Mary Magdalene weeps, and Jesus appears to her first.",
           "clave": { "es": ["vacía"], "en": ["empty"] },
+          "piensa": { "es": "La tumba está vacía: Jesús vive. ¿Qué cambia eso para ti hoy?", "en": "The tomb is empty: Jesus is alive. What does that change for you today?", "base": [{ "libro": "jua", "cap": 20, "desde": 1, "hasta": 1 }] },
           "base": [{ "libro": "jua", "cap": 20, "desde": 1, "hasta": 2 }, { "libro": "jua", "cap": 20, "desde": 11, "hasta": 18 }, { "libro": "mar", "cap": 16, "desde": 9, "hasta": 9 }]
         },
         {
-          "id": "jua-09", "arte": "pergamino",
+          "id": "jua-14", "arte": "pergamino", "voz": "guia",
           "es": "Juan mismo dice para qué lo escribió.",
           "en": "John himself says why he wrote it.",
           "clave": { "es": ["para qué"], "en": ["why"] },
@@ -1158,14 +1284,14 @@
           "base": [{ "libro": "jua", "cap": 20, "desde": 30, "hasta": 31 }]
         },
         {
-          "id": "jua-10", "arte": "envio-camino",
+          "id": "jua-15", "arte": "envio-camino", "voz": "guia",
           "es": "Y el Resucitado envía a los suyos como el Padre lo envió a Él. Quien sigue a Jesús es enviado: a su casa, a su ciudad y hasta los pueblos más lejanos.",
           "en": "And the risen Jesus sends his own as the Father sent him. Whoever follows Jesus is sent: to their home, their city and even the farthest peoples.",
           "clave": { "es": ["enviado"], "en": ["sent"] },
           "base": [{ "libro": "jua", "cap": 20, "desde": 21, "hasta": 21 }, { "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }]
         },
         {
-          "id": "jua-11", "arte": "luz-tinieblas", "variante": "alba",
+          "id": "jua-16", "arte": "luz-tinieblas", "variante": "alba", "voz": "guia",
           "es": "Lee Juan despacio, con una pregunta en el corazón: ¿quién es Jesús? Y pídele a Dios que te lo muestre.",
           "en": "Read John slowly, with one question in your heart: who is Jesus? And ask God to show you.",
           "clave": { "es": ["despacio"], "en": ["slowly"] },

@@ -319,7 +319,7 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 /* mapa como libro abierto (dos partes): el lomo es la bisagra; las páginas giran por el lomo (solo transform) */
 /* Con 3 o 4 partes cada panel es angosto: números sin cortar, nombres más chicos (sin desbordar a 390 px) */
 .ev-mapa-muchas .ev-mapa-p{padding:8px 4px 10px}
-.ev-mapa-muchas .ev-mapa-c{padding:2px 6px;font-size:clamp(15px,4.8cqi,24px);white-space:nowrap}
+.ev-mapa-muchas .ev-mapa-c{padding:2px 5px;font-size:clamp(13px,3.9cqi,22px);white-space:nowrap}
 .ev-mapa-muchas .ev-mapa-n{font-size:clamp(12.5px,3.7cqi,17px);overflow-wrap:break-word}
 .ev-mapa-muchas .ev-mapa-b{width:36px}
 .ev-mapa-muchas .ev-mapa-b span{font-size:9px;letter-spacing:0}

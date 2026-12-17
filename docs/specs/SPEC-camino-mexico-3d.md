@@ -453,3 +453,16 @@ las cifras medidas están en `docs/CAMBIOS-AL-SPEC.md` («Camino: fase 2…»).
 - `peso.js` y `juego.js` no usan DOM ni librerías; `juego.fijarPeso(true)` es opcional y apagado de fábrica (las pruebas que miden el tiempo exacto a `VEL_PRISA` siguen valiendo).
 - Al llegar a un lugar la posición se **guarda en el momento** (`llegarAMeta`), además del guardado periódico.
 - La cámara se adelanta por la **velocidad real** del personaje, no por la tecla apretada: contra una orilla, o parado, no se adelanta.
+
+## 13. Polvo en los pasos y hojas con el viento (dic 2026)
+
+**Qué es.** Partículas propias en WebGL: polvo pequeño que se levanta al caminar y unas pocas hojas secas que el viento lleva cerca de los
+árboles con copa. El detalle, el presupuesto y lo medido están en `docs/CAMBIOS-AL-SPEC.md` («Camino: fase 3…»).
+
+**Reglas que no se mueven:**
+- El polvo es **retroalimentación**: nace de la velocidad real del monito sobre tierra, vive menos de un segundo y se desvanece sin saltos. Las hojas son
+  **ambiente**: muy pocas, lentas, con el viento de las nubes, solo en calidad alta y nunca encima del monito.
+- Con «reducir movimiento» **no hay partículas**. Con la pestaña oculta no se dibuja nada. Sin WebGL, el mapa plano no las tiene.
+- Presupuesto por calidad: 0, nada; 1, solo polvo; 2, polvo y hojas (`PRESUPUESTO` en `particulas.js`). Con el modo de ahorro, sin hojas.
+- `particulas.js` no usa DOM, reloj ni azar del navegador (azar repetible con semilla); el renderer reescribe una malla fija (sin buffers nuevos por cuadro).
+

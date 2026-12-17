@@ -805,6 +805,7 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   }
 
   // decoración: árboles, cactus, agaves, cerros y volcanes según el bioma; lejos de las paradas y de la ruta
+  const arbolesHoja = [];   // [x, z, y, alto] de cada árbol con copa (frondoso y palma): ahí nacen las hojas de la fase 3
   {
     const P = piezas(), rnd = azar(20261203), lista = [];
     const bloqueo = new Uint8Array(N);
@@ -822,6 +823,7 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
       for (let k = 0; k <= n; k++) marcar(a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n, 0.45);
     }
     const poner = (nombre, x, z, esc, y) => {
+      if (nombre === 'copa' || nombre === 'palma') arbolesHoja.push(x, z, y, (nombre === 'copa' ? 0.44 : 0.46) * esc);   // de aquí salen las hojas que lleva el viento
       const v = P[nombre], q = v[Math.floor(rnd() * v.length) % v.length], t = 0.88 + rnd() * 0.24;
       lista.push({ p: q, x, y, z, s: esc, ry: rnd() * Math.PI * 2, tinte: [t * (0.96 + rnd() * 0.08), t, t * (0.96 + rnd() * 0.08)] });
     };
@@ -868,6 +870,8 @@ export function crearMundo({ mapa, camino: datosCamino, hora = 12 } = {}) {
   return {
     ancho: ANCHO, fondo: FONDO, escala: ESCALA, hora: ambiente.hora,
     capas, paradas, pueblos, mallaPueblos, terreno, ruta, tramos, cintaNavegar, emblemasFijos, nubes, spawn,
+    /** Árboles con copa, para las hojas: Float32Array [x, z, y, alto] × n (no se modifica). */
+    arboles: Float32Array.from(arbolesHoja),
     cielo: ambiente.cielo, luz: ambiente.luz, niebla: ambiente.niebla, ambiente: ambienteDe,
     /** Lo que se movió de su coordenada original para caer sobre tierra firme (id y distancia en unidades de mundo). */
     anclajes,

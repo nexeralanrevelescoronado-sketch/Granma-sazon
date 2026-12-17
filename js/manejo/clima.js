@@ -63,6 +63,7 @@ export function ambienteManejo(hora, clima) {
     cielo: { arriba, horizonte },
     luz: { dir: a.luz.dir, color: luz, ambiente, suelo, sombra: lluvia ? 0.35 : 1 }, // nublado: las sombras del sol casi no se marcan
     mojado: lluvia ? 0.85 : 0,                                                       // con lluvia el piso se oscurece y refleja el cielo
+    nubes: lluvia ? 1 : 0.36,                                                        // cielo tapado con lluvia; despejado, unas cuantas nubes
     niebla: { color: niebla },
     nieblaK: lluvia ? 0.6 : 1, // con lluvia la niebla empieza y acaba más cerca (en la sierra, un poco más: ver la escena)
   };

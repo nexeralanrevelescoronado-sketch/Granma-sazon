@@ -32,7 +32,7 @@
 //   quien recibió un golpe; con «reducir movimiento» las piñatitas no giran y el tambaleo no se dibuja. `objeto()` = lo que trae la persona y `usarObjeto()` lo usa.
 //   `mundo.datos.rampas` (cajas) son las rampas: van al entorno de la física.
 import { m4 } from '../camino/mates.js';
-import { crearRenderer, mallaSombra } from '../camino/render.js';
+import { crearRenderer, mallaSombra, mallaHalos } from '../camino/render.js';
 import { crearGobernador } from '../camino/ritmo.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteManejo, climaOk, crearGotas, moverGotas } from './clima.js';
@@ -175,7 +175,7 @@ export function montarManejo(contenedor, op = {}) {
     const dia = 1 - 0.8 * noche, col = amb.niebla.color;
     const hacia = (meta, f) => col.map((v, i) => v + (meta[i] * dia - v) * f);
     const colorNiebla = sierra ? hacia(NEBLINA, amb.lluvia ? 0.3 : 0.5) : desierto ? hacia(ARENA, amb.lluvia ? 0.12 : 0.3) : malecon ? hacia(BRISA, amb.lluvia ? 0.1 : 0.25) : ruinas ? hacia(POLVO, amb.lluvia ? 0.08 : 0.2) : col;
-    r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla }, mojado: amb.mojado });
+    r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla }, mojado: amb.mojado, nubes: amb.nubes });
   }
   aplicarTiempo();
 
@@ -213,10 +213,14 @@ export function montarManejo(contenedor, op = {}) {
   // ---------------------------------------------------------------- de noche (SPEC-manejo-hora-clima): faroles, faros y lluvia
   // Todos los focos de los faroles van en UNA malla (una sola llamada de dibujo) que brilla sola; debajo de los más cercanos, un círculo de
   // luz cálida en el piso. Cada vehículo prende sus faros y sus calaveras, y alumbra el piso enfrente.
+  const BRILLO_PINTURA = 0.8; // la carrocería refleja el sol y, de canto, el cielo
   const LUZ_FOCO = [1, 0.86, 0.56], LUZ_POZA = [1, 0.8, 0.46], LUZ_FAROS = [1, 0.93, 0.74], FARO = [1, 0.96, 0.84], CALAVERA = [0.95, 0.12, 0.08];
   const MAX_POZAS = ligero ? 8 : 14, R_POZAS = 110, R_FAROS = 130;
   const lamparas = (Array.isArray(ciudad.lamparas) ? ciudad.lamparas : []).filter((l) => Array.isArray(l) && Number.isFinite(l[0] + l[1] + l[2]));
   const idFocosLuz = lamparas.length ? r.subir(unir(lamparas.map((l) => transformar(esfera(0.3, 3, 6, LUZ_FOCO, { suave: true }), m4.componer({ t: [l[0], l[1], l[2]] }))))) : -1;
+  // el resplandor de cada farol: un cuadrito que mira a la cámara y se suma (todos en una sola llamada de dibujo)
+  const mallaResp = mallaHalos(lamparas.map((l) => [l[0], l[1], l[2], 1.9, LUZ_FOCO[0], LUZ_FOCO[1], LUZ_FOCO[2]]));
+  const idHalosLuz = mallaResp ? r.subir(mallaResp) : -1;
   const mPozas = Array.from({ length: MAX_POZAS }, () => new Float32Array(16)), cercanas = [], distCercanas = [];
   const idLucesVeh = new Map();
   function idLucesDe(v) {
@@ -231,6 +235,21 @@ export function montarManejo(contenedor, op = {}) {
     id = r.subir(unir(piezas)); idLucesVeh.set(v, id);
     return id;
   }
+  // el resplandor de los faros y las calaveras de cada tipo de vehículo (mismos lugares que sus focos)
+  const idHalosVeh = new Map();
+  function idHalosDe(v) {
+    if (!v) return -1;
+    let id = idHalosVeh.get(v);
+    if (id !== undefined) return id;
+    const L = fin(v.largo, 4), A = fin(v.ancho, 1.8), y = fin(v.alto, 1.3) * 0.42, angosto = A < 1.3, luces = [];
+    for (const x of angosto ? [0] : [-A * 0.32, A * 0.32]) {
+      luces.push([x, y, -L / 2 - 0.03, 0.62, FARO[0], FARO[1], FARO[2]]);
+      luces.push([x * 1.1, y + 0.06, L / 2 + 0.03, 0.4, CALAVERA[0], CALAVERA[1], CALAVERA[2]]);
+    }
+    const m = mallaHalos(luces);
+    id = m ? r.subir(m) : -1; idHalosVeh.set(v, id);
+    return id;
+  }
   // el círculo de luz que los faros dejan en el piso, enfrente del vehículo (en el agua no: el mar no se alumbra así)
   function pozaFaros(x, z, rumbo, v, m) {
     if (!v || v.agua) return;
@@ -241,6 +260,7 @@ export function montarManejo(contenedor, op = {}) {
   function armarNoche() {
     if (noche < 0.04 || idFocosLuz < 0) return;
     objetos.push({ id: idFocosLuz, programa: 'solido', modelo: null, emite: Math.min(1, noche * 1.4) });
+    if (idHalosLuz >= 0) objetos.push({ id: idHalosLuz, programa: 'halo', modelo: null, alfa: 0.5 * noche });
     // las lámparas más cercanas (a lo más MAX_POZAS, a menos de R_POZAS m) dejan su círculo de luz en el piso
     cercanas.length = 0; distCercanas.length = 0;
     for (const l of lamparas) {
@@ -492,7 +512,7 @@ export function montarManejo(contenedor, op = {}) {
     }
     const enPrimera = cam.modo === 'primera';
     // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
-    objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh });
+    objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh, brillo: BRILLO_PINTURA });
     if (ids.piloto >= 0 && !enPrimera) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh });
     const giroRueda = Number.isFinite(e.rodar) ? e.rodar : (e.odometro || 0) / veh.radioRueda;
     if (ids.rueda >= 0) veh.ruedas.forEach((rw, i) => {
@@ -503,7 +523,7 @@ export function montarManejo(contenedor, op = {}) {
     });
     m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
-    if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
+    if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); objetos.push({ id: idHalosDe(veh), programa: 'halo', modelo: mVeh, alfa: 0.6 * noche }); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
     ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
     if (e.nitroActivo) { // la flama sale de la cola (atrás = +z del vehículo) y, si se permite el movimiento, titila
       const k = reducir ? 1 : 0.85 + 0.3 * Math.abs(Math.sin(t * 37)) + 0.15 * Math.sin(t * 23);
@@ -521,7 +541,7 @@ export function montarManejo(contenedor, op = {}) {
         if (g.cuerpo < 0) return;
         // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
         m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo) + (reducir ? 0 : fin(a.mareoGiro)), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mt.m);
-        objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m });
+        objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m, brillo: BRILLO_PINTURA });
         if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m });
         const giro = fin(a.rodar, 0);
         for (let k = 0; g.rueda >= 0 && k < 4 && k < g.v.ruedas.length; k++) {
@@ -534,6 +554,7 @@ export function montarManejo(contenedor, op = {}) {
         objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.sombra });
         if (noche >= 0.04 && Math.hypot(a.x - focoX, a.z - focoZ) < R_FAROS) {
           objetos.push({ id: idLucesDe(g.v), programa: 'solido', modelo: mt.m, emite: 1 });
+          objetos.push({ id: idHalosDe(g.v), programa: 'halo', modelo: mt.m, alfa: 0.6 * noche });
           pozaFaros(a.x, a.z, fin(a.rumbo), g.v, mt.poza || (mt.poza = new Float32Array(16)));
         }
         if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);

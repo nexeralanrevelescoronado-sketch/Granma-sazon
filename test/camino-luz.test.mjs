@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { solLineal, crearRenderer } from '../js/camino/render.js';
+import { solLineal, crearRenderer, mallaHalos, empaquetarMalla } from '../js/camino/render.js';
 import { ambienteDe } from '../js/camino/mundo.js';
 import { ambienteManejo } from '../js/manejo/clima.js';
 
@@ -54,4 +54,39 @@ test('Vista 360: baja el resplandor del cielo porque trae su propio resplandor d
   assert.match(vista, /resplandor: 0\.\d+/);
   assert.match(vista, /cm-mira-sol/);
   assert.match(leer('js/camino/render.js'), /e\.luz\.resplandor/);
+});
+
+test('Halos: un cuadrito por luz, con la esquina y el radio en la «normal»; sin luces válidas, null', () => {
+  assert.equal(mallaHalos([]), null);
+  assert.equal(mallaHalos([[NaN, 1, 2]]), null);
+  const m = mallaHalos([[1, 2, 3, 2, 1, 0.5, 0.25], [4, 5, 6]]);
+  assert.equal(m.pos.length, 24); assert.equal(m.idx.length, 12);
+  assert.deepEqual([...m.pos.slice(0, 3)], [1, 2, 3]); assert.deepEqual([...m.pos.slice(9, 12)], [1, 2, 3]);   // los cuatro vértices van en el centro
+  assert.deepEqual([...m.nor.slice(0, 3)], [-1, -1, 0.25]);                                                     // esquina y radio / 8
+  assert.ok(Math.abs(m.col[1] - 0.5) < 1e-6);
+  assert.ok(empaquetarMalla(m), 'la malla de halos se puede subir como cualquier otra');
+  for (let i = 0; i < m.idx.length; i++) assert.ok(m.idx[i] < 8);
+});
+
+test('Tanda 2: nubes quietas y solo desde calidad 1, halos que se suman y no dan sombra, brillo solo donde se pide', () => {
+  const src = leer('js/camino/render.js');
+  const cielo = src.slice(src.indexOf('const FS_CIELO'), src.indexOf('const UNIFORMS_MUNDO'));
+  assert.match(cielo, /uAjuste\.w > 0\.0/);
+  assert.ok(!/uTiempo/.test(cielo), 'las nubes no se mueven: no hay nada que apagar con «reducir movimiento»');
+  assert.match(src, /ajusteCielo\[3\] = nivel > 0 \? esc\.nubes : 0/);
+  assert.match(src, /nubes: 0, mojado: 0/, 'sin pedirlas no hay nubes (la vista 360 trae las suyas)');
+  assert.match(src, /if \(halo\) gl\.blendFuncSeparate\(gl\.SRC_ALPHA, gl\.ONE, gl\.ZERO, gl\.ONE\)/);
+  assert.match(src, /if \(sm\.lista\) pasadaSombra\(cubos\[P_SOLIDO\]/, 'al mapa de sombras solo entra lo sólido: los halos no');
+  assert.match(src, /if \(uBrillo > 0\.0\)/);
+  assert.ok(!/texImage2D\([^)]*(Image|canvas|video)/i.test(src) && !/import .* from ['"](?!\.\/)/.test(src), 'sigue sin imágenes ni librerías');
+});
+
+test('Manejar: nubes según el clima, resplandor en faroles y faros, y brillo en la carrocería', () => {
+  assert.equal(ambienteManejo(12, 'lluvia').nubes, 1);
+  const n = ambienteManejo(12, 'despejado').nubes; assert.ok(n > 0.1 && n < 0.6);
+  const escena = leer('js/manejo/escena.js');
+  assert.match(escena, /nubes: amb\.nubes/);
+  assert.match(escena, /programa: 'halo', modelo: null, alfa: 0\.5 \* noche/);
+  assert.match(escena, /idHalosDe\(veh\), programa: 'halo'/);
+  assert.match(escena, /modelo: mVeh, brillo: BRILLO_PINTURA/);
 });

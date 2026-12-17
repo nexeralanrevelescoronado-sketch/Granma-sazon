@@ -1561,3 +1561,15 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Dicho con claridad:** es dibujo con código de pocas caras y color por vértice; con sombras y luz se ve con más volumen y más natural, pero no es fotografía ni el nivel de un juego de consola. El rendimiento real en teléfonos se midió solo en navegador de pruebas (sin tarjeta de video): falta que el dueño lo pruebe en su teléfono.
 - **Lo que sigue (no está en este cambio):** brillo alrededor de faroles de noche, peso e inercia al caminar y cámara con anticipación, y partículas (polvo, hojas).
 - Lo vigila `test/camino-luz.test.mjs`.
+
+## Camino y Manejar: motor de gráficos, segunda tanda de realismo (dic 2026)
+- **Qué pidió el dueño:** otra vez «sube el motor de gráficos a todo lo que puedas, que se vea más realista».
+- **Qué cambió (en `render.js`, sin librerías ni imágenes):**
+  - Nubes hechas con ruido en el cielo (`nubes`, 0 a 1), quietas y solo desde calidad 1. En Manejar: pocas con cielo despejado y cielo tapado con lluvia. En el Camino, pocas. La vista 360 sigue con las suyas.
+  - Brillo de pintura (`brillo`) en las carrocerías de Manejar: reflejan el sol y, de canto, el cielo.
+  - Resplandor de luces de noche (programa «halo», `mallaHalos`): faroles, faros y calaveras. Se suma a lo dibujado y de lejos se apaga.
+  - El mar conserva su color al atardecer (en la primera tanda la bruma y el reflejo del cielo lo tapaban) y el cielo de la tarde queda un poco más dorado.
+- **Lo que no cambió:** nada se mueve de más (las nubes están quietas), nada se reserva por cuadro, y calidad 0 y WebGL1 siguen funcionando (sin nubes; los halos sí van, son baratos).
+- **Dicho con claridad:** el rendimiento en teléfonos reales sigue sin medirse aquí (el contenedor no tiene tarjeta de video). Las nubes cuestan un poco por cada punto de cielo que se ve; por eso se apagan en calidad 0.
+- Lo vigila `test/camino-luz.test.mjs`.
+

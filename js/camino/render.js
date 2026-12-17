@@ -19,6 +19,8 @@
 //   cielo   degradado por dirección real de la mirada (no pegado a la pantalla), bruma en el horizonte, disco y halo del sol (o de la
 //           luna) y estrellas de noche; se pinta antes que todo.
 //   mapa    solo profundidad, visto desde el sol: el mapa de sombras (WebGL2).
+//   halo    resplandor de luces (faroles y faros de noche): cuadritos que siempre miran a la cámara y se SUMAN a lo dibujado, con el
+//           centro vivo y la orilla suave. La malla sale de `mallaHalos` (una llamada de dibujo para todos los faroles de un lugar).
 //
 // LUZ (dic 2026, «que se vea más realista»)
 //   - Todo se suma en espacio lineal y sale por una curva de tono con hombro suave + raíz (ver `FS_COMUN`). Las paletas de siempre
@@ -29,6 +31,9 @@
 //     solo en lo fijo del mundo y desde calidad 1), agua que refleja el cielo, piso mojado con lluvia (`mojado`) y una viñeta leve.
 //   - `fijarEscena` admite además `luz.sombra` (0..1), `luz.resplandor` (0..1), `mojado` (0..1), `vineta` (0..1) y `exposicion`. `dibujar` admite
 //     `sombras: { radio }` y por objeto `sinSombra: true` y `detalle: true | false`.
+//   - Segunda tanda: `fijarEscena({ nubes })` (0..1, cuánto cielo tapan; 0 = sin nubes, que es lo de fábrica) pinta nubes hechas con
+//     ruido, QUIETAS (no se mueven: nada que apagar con «reducir movimiento») y solo desde calidad 1. Por objeto, `brillo` (0..1): pintura
+//     y vidrio que reflejan el sol y, de canto, el cielo (los vehículos). Y el programa «halo» de arriba.
 //
 // DESVIACIONES / EXTENSIONES respecto al SPEC (todas opcionales, nada que otro módulo deba cambiar):
 //   - `dibujar({ …, foco })`: distancia del ojo al punto que se mira. La niebla empieza `niebla.inicio` DESPUÉS del foco, así el
@@ -151,6 +156,29 @@ export function mallaSombra() {
   };
 }
 
+/**
+ * Malla de resplandores para el programa «halo»: un cuadrito por luz. `luces` = [[x, y, z, radio, r, g, b], …] (radio en metros, hasta 8).
+ * La posición de los cuatro vértices es el centro de la luz; la «normal» lleva la esquina (x, y = ±1) y el radio (z = radio / 8), y el
+ * programa abre el cuadrito hacia la cámara. Devuelve null si no hay ninguna luz válida.
+ */
+export function mallaHalos(luces) {
+  const ok = (Array.isArray(luces) ? luces : []).filter((l) => l && Number.isFinite(l[0] + l[1] + l[2]));
+  if (!ok.length) return null;
+  const n = ok.length, pos = new Float32Array(n * 12), nor = new Float32Array(n * 12), col = new Float32Array(n * 12);
+  const idx = n * 4 <= MAX_U16 ? new Uint16Array(n * 6) : new Uint32Array(n * 6), ESQ = [-1, -1, 1, -1, 1, 1, -1, 1];
+  for (let i = 0; i < n; i++) {
+    const l = ok[i], radio = lim(fin(l[3], 1.5), 0.05, 8) / 8;
+    for (let k = 0; k < 4; k++) {
+      const o = (i * 4 + k) * 3;
+      pos[o] = l[0]; pos[o + 1] = l[1]; pos[o + 2] = l[2];
+      nor[o] = ESQ[2 * k]; nor[o + 1] = ESQ[2 * k + 1]; nor[o + 2] = radio;
+      col[o] = lim(fin(l[4], 1), 0, 1); col[o + 1] = lim(fin(l[5], 0.9), 0, 1); col[o + 2] = lim(fin(l[6], 0.7), 0, 1);
+    }
+    idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+  }
+  return { pos, nor, col, idx };
+}
+
 // ------------------------------------------------------------------------------------------ shaders
 // El mismo código sirve para GLSL ES 3.00 (WebGL2) y 1.00 (WebGL1): lo que cambia va en un prefijo con #define.
 // `defs` trae la variante según la calidad: SOMBRAS (0 sin, 1 una muestra, 2 cuatro muestras; solo WebGL2) y DETALLE (0 | 1).
@@ -245,7 +273,7 @@ const FS_SOLIDO = (`
 ` + GLSL_RUIDO + `
 #endif
 `) + FS_COMUN + `
-uniform float uEmite; uniform float uDetalle;
+uniform float uEmite; uniform float uDetalle; uniform float uBrillo; uniform vec3 uCieloArr; uniform vec3 uCieloHor;
 void main() {
   vec3 n = normalize(vNor); if (!gl_FrontFacing) n = -n;
   vec3 v = uOjo - vMundo; float dist = length(v); v /= max(dist, 1e-4);
@@ -269,6 +297,12 @@ void main() {
     float plano = smoothstep(0.6, 0.95, n.y) * uAjuste.y;
     vec3 hv = normalize(uLuzDir + v);
     c = c * (1.0 - 0.32 * plano) + plano * (uCieloL * (0.04 + 0.55 * pow(1.0 - nv, 4.0)) + uSol * (pow(max(dot(n, hv), 0.0), 90.0) * som));
+  }
+  if (uBrillo > 0.0) {                                            // pintura y vidrio: de canto reflejan el cielo (o el piso) y el sol les saca un destello
+    vec3 rf = reflect(-v, n), hb = normalize(uLuzDir + v);
+    vec3 entorno = rf.y > 0.0 ? mix(uCieloHor, uCieloArr, clamp(rf.y * 1.4, 0.0, 1.0)) : mix(uCieloHor, uSueloL, clamp(-rf.y * 2.5, 0.0, 1.0));
+    float fres = 0.05 + 0.95 * pow(1.0 - nv, 5.0);
+    c = mix(c, entorno, fres * 0.6 * uBrillo) + uSol * (pow(max(dot(n, hb), 0.0), 42.0) * 0.8 * som * uBrillo);
   }
   c = mix(c, alb * 1.3, uEmite);                                  // lo que brilla solo (faroles y faros de noche) no depende de la luz
   gl_FragColor = vec4(salida(c, dist * (1.0 - 0.45 * uEmite), v), uAlfa);
@@ -294,11 +328,35 @@ void main() {
   vec3 c = alb * (mix(uSueloL, uCieloL, n.y * 0.5 + 0.5) + uSol * (dif * som)) * (1.0 + 0.10 * h * aten);
   float nv = max(dot(n, v), 0.0), fres = pow(1.0 - nv, 5.0);
   vec3 r = reflect(-v, n);
-  c = mix(c, mix(uCieloHor, uCieloArr, clamp(r.y * 1.5, 0.0, 1.0)), fres * 0.7);   // de canto el agua refleja el cielo
+  c = mix(c, mix(uCieloHor, uCieloArr, clamp(r.y * 2.2 + 0.15, 0.0, 1.0)), fres * 0.36);   // de canto el agua refleja el cielo (más el de arriba que el del horizonte: así el mar conserva su color al atardecer)
   vec3 hv = normalize(uLuzDir + v);
   c += uSol * (pow(max(dot(n, hv), 0.0), 110.0) * 1.4 * aten * som);              // brillo del sol sobre las olas
   c += uRim * pow(1.0 - max(dot(n0, v), 0.0), 3.0) * 0.6;
-  gl_FragColor = vec4(salida(c, dist, v), uAlfa);
+  gl_FragColor = vec4(salida(c, dist * 0.8, v), uAlfa);            // el mar aguanta un poco más la bruma: se alcanza a ver hasta el horizonte
+}`;
+
+// Resplandor de luces: cada vértice trae el centro de la luz; la «normal» trae la esquina (xy) y el radio (z). Se abre hacia la cámara,
+// se adelanta un poco para que el poste no lo corte y se suma a lo ya dibujado.
+const VS_HALO = `
+ATTR vec3 aPos; ATTR vec3 aNor; ATTR vec3 aCol;
+uniform mat4 uVP; uniform mat4 uModelo; uniform vec3 uOjo; uniform vec3 uDer; uniform vec3 uArr;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+void main() {
+  vec3 c = (uModelo * vec4(aPos, 1.0)).xyz;
+  vec3 alOjo = uOjo - c; float d = length(alOjo);
+  float radio = aNor.z * 8.0 * (1.0 + d * 0.004);                 // de lejos crece apenas: el farol lejano sigue siendo un punto de luz
+  vec3 p = c + alOjo / max(d, 1e-4) * min(0.7, d * 0.5) + (uDer * aNor.x + uArr * aNor.y) * radio;
+  vCol = aCol; vUv = aNor.xy; vDist = d;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+const FS_HALO = `
+uniform vec2 uNieblaRango; uniform vec3 uTinte; uniform float uAlfa;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+void main() {
+  float r2 = dot(vUv, vUv), a = max(1.0 - r2, 0.0);
+  a = a * a * a * 0.55 + 0.75 * exp(-r2 * 26.0);                  // una falda ancha y suave y un centro vivo
+  float f = (1.0 - 0.8 * smoothstep(uNieblaRango.x, uNieblaRango.y, vDist)) * (1.0 - 0.6 * smoothstep(35.0, 150.0, vDist));   // lejos se apagan: muchos faroles en fila no se amontonan en una mancha blanca
+  gl_FragColor = vec4(vCol * uTinte, a * uAlfa * f);
 }`;
 
 const FS_SOMBRA = `
@@ -319,13 +377,14 @@ void main() { vDir = uCz + aP.x * uCx + aP.y * uCy; gl_Position = vec4(aP, 0.999
 
 const FS_CIELO = GLSL_RUIDO + `
 uniform vec3 uArriba; uniform vec3 uHorizonte; uniform vec3 uNieblaColor; uniform vec3 uNieblaSol; uniform vec3 uLuzDir; uniform vec3 uDisco;
-uniform vec4 uVista; uniform vec4 uAjuste;      // uAjuste: x viñeta, y qué tan de noche es (estrellas), z resplandor del sol
+uniform vec4 uVista; uniform vec4 uAjuste;      // uAjuste: x viñeta, y qué tan de noche es (estrellas), z resplandor del sol, w nubes (cuánto cielo tapan)
+uniform vec3 uNubeLuz; uniform vec3 uNubeSombra;
 VARY vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
-  float e = d.y, t = clamp(e / 0.85, 0.0, 1.0); t = 1.0 - (1.0 - t) * (1.0 - t);     // el azul se hace profundo al subir la vista
+  float e = d.y, t = clamp(e / 0.85, 0.0, 1.0); t = 1.0 - (1.0 - t) * sqrt(1.0 - t);     // el azul se hace profundo al subir la vista (el color del horizonte aguanta un poco: atardeceres más dorados)
   vec3 c = mix(uHorizonte, uArriba, t);
-  c = mix(uNieblaColor, c, smoothstep(-0.02, 0.14, e));           // bruma pegada al horizonte: ahí se funde con la niebla del mundo
+  c = mix(uNieblaColor, c, smoothstep(-0.02, 0.11, e));           // bruma pegada al horizonte: ahí se funde con la niebla del mundo
   float mu = max(dot(d, uLuzDir), 0.0), m2 = mu * mu, m4 = m2 * m2;
   float alto = smoothstep(-0.04, 0.03, e);
   // uAjuste.z gradúa el resplandor y el halo (el disco va siempre completo): la vista 360 trae su propio resplandor y lo baja.
@@ -336,6 +395,19 @@ void main() {
     float az = azar3(celda);
     c += vec3(0.85, 0.9, 1.0) * (step(0.992, az) * (1.0 - smoothstep(0.02, 0.16, dot(dentro, dentro))) * uAjuste.y * smoothstep(0.02, 0.35, e) * (0.35 + 0.65 * fract(az * 57.3)));
   }
+  if (uAjuste.w > 0.0 && e > 0.012) {                             // nubes: un techo de ruido, quietas; tapan estrellas y sol, y el lado del sol se aclara
+    vec2 p = d.xz / (e + 0.24) * 1.35;
+    float f = ruido3(vec3(p, 0.37)) * 0.55 + ruido3(vec3(p * 2.3, 3.1)) * 0.30 + ruido3(vec3(p * 5.3, 7.7)) * 0.15;
+    float u0 = mix(0.74, 0.20, uAjuste.w), dens = smoothstep(u0, u0 + 0.20, f);
+    if (dens > 0.0) {
+      vec2 hs = normalize(uLuzDir.xz + vec2(1e-4)) * 0.22;
+      float f2 = ruido3(vec3(p + hs, 0.37)) * 0.65 + ruido3(vec3((p + hs) * 2.3, 3.1)) * 0.35;
+      float haciaSol = clamp(0.5 + (f - f2) * 2.2, 0.0, 1.0), grueso = smoothstep(u0 + 0.08, u0 + 0.42, f);
+      vec3 nube = mix(uNubeLuz, uNubeSombra, clamp(grueso * 0.75 + (1.0 - haciaSol) * 0.35, 0.0, 1.0));
+      nube += uDisco * (pow(mu, 10.0) * 0.16 * (1.0 - grueso) * uAjuste.z);        // la orilla de la nube que queda cerca del sol se enciende
+      c = mix(c, nube, dens * smoothstep(0.012, 0.17, e) * 0.94);
+    }
+  }
   vec2 q2 = (gl_FragCoord.xy - uVista.xy) / uVista.zw - 0.5;
   c = sqrt(max(c, 0.0)) * (1.0 - uAjuste.x * smoothstep(0.12, 0.62, dot(q2, q2)));
   c += (azar3(vec3(gl_FragCoord.xy, 1.7)) - 0.5) / 255.0;         // un grano mínimo evita las franjas del degradado
@@ -343,13 +415,14 @@ void main() {
 }`;
 
 const UNIFORMS_MUNDO = ['uVP', 'uModelo', 'uNormal', 'uTinte', 'uAlfa', 'uOjo', 'uLuzDir', 'uSol', 'uCieloL', 'uSueloL', 'uRebote', 'uNieblaColor', 'uNieblaSol', 'uNieblaRango', 'uRim',
-  'uTiempo', 'uEmite', 'uDetalle', 'uVista', 'uAjuste', 'uSombraVP', 'uSombraSesgo', 'uSombraTex', 'uSombraPar', 'uCieloArr', 'uCieloHor'];
-const UNIFORMS_CIELO = ['uArriba', 'uHorizonte', 'uNieblaColor', 'uNieblaSol', 'uLuzDir', 'uDisco', 'uCx', 'uCy', 'uCz', 'uVista', 'uAjuste'];
+  'uTiempo', 'uEmite', 'uDetalle', 'uBrillo', 'uVista', 'uAjuste', 'uSombraVP', 'uSombraSesgo', 'uSombraTex', 'uSombraPar', 'uCieloArr', 'uCieloHor'];
+const UNIFORMS_CIELO = ['uArriba', 'uHorizonte', 'uNieblaColor', 'uNieblaSol', 'uLuzDir', 'uDisco', 'uCx', 'uCy', 'uCz', 'uVista', 'uAjuste', 'uNubeLuz', 'uNubeSombra'];
+const UNIFORMS_HALO = ['uVP', 'uModelo', 'uNormal', 'uOjo', 'uNieblaRango', 'uTinte', 'uAlfa', 'uDer', 'uArr'];
 // Mapa de sombras: lado en puntos según la calidad (0 = sin sombras del sol; quedan las de contacto).
 const LADO_SOMBRA = [0, 1024, 2048];
 
 // Pasadas de dibujo (en este orden): sólidos opacos, agua opaca, agua translúcida, sombras, sólidos translúcidos.
-const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, N_PASADAS = 5;
+const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, P_HALO = 5, N_PASADAS = 6;
 
 // ------------------------------------------------------------------------------------------ el renderer
 /**
@@ -398,11 +471,11 @@ export function crearRenderer(canvas, opciones = {}) {
     arriba: [0.40, 0.62, 0.90], horizonte: [0.80, 0.90, 0.98],
     luzDir: new Float32Array([0.45, 0.8, 0.35]), luzColor: new Float32Array([0.62, 0.58, 0.5]), ambiente: new Float32Array([0.58, 0.64, 0.74]), suelo: new Float32Array([0.45, 0.4, 0.36]),
     nieblaColor: new Float32Array([0.80, 0.90, 0.98]), nieblaInicio: 40, nieblaFin: 220,
-    sombra: 1, resplandor: 1, mojado: 0, vineta: VINETA, exposicion: 1, saturacion: SATURACION,
+    sombra: 1, resplandor: 1, nubes: 0, mojado: 0, vineta: VINETA, exposicion: 1, saturacion: SATURACION,
   };
   // Lo que se deriva de la escena para los shaders, ya en espacio lineal (se recalcula solo en `fijarEscena`, no por cuadro).
   const f3 = () => new Float32Array(3);
-  const der = { sol: f3(), cieloL: f3(), sueloL: f3(), rebote: f3(), nieblaL: f3(), nieblaSol: f3(), rim: f3(), arribaL: f3(), horizonteL: f3(), disco: f3(), noche: 0 };
+  const der = { sol: f3(), cieloL: f3(), sueloL: f3(), rebote: f3(), nieblaL: f3(), nieblaSol: f3(), rim: f3(), arribaL: f3(), horizonteL: f3(), disco: f3(), nubeLuz: f3(), nubeSombra: f3(), noche: 0 };
   normalizarLuz(esc.luzDir);
   derivar();
 
@@ -410,6 +483,7 @@ export function crearRenderer(canvas, opciones = {}) {
   const vp = new Float32Array(16), mN = new Float32Array(9), mNId = Float32Array.of(1, 0, 0, 0, 1, 0, 0, 0, 1), mId = m4.identidad();
   const rangoNiebla = new Float32Array(2), ojoTmp = new Float32Array(3), tinteTmp = new Float32Array(3);
   const mSombra = new Float32Array(16), parSombra = new Float32Array(4), vistaTmp = new Float32Array(4), ajusteTmp = new Float32Array(4), ajusteCielo = new Float32Array(4);
+  const derTmp = new Float32Array(3), arrTmp = new Float32Array(3);
   const cxTmp = new Float32Array(3), cyTmp = new Float32Array(3), czTmp = new Float32Array(3), SIN_COLOR_GL = [0]; // gl.NONE = 0
   let sesgoSombra = 0;
   const cubos = Array.from({ length: N_PASADAS }, () => []);
@@ -448,6 +522,7 @@ export function crearRenderer(canvas, opciones = {}) {
     progs = {
       sombra: programa(VS_MUNDO, FS_SOMBRA, ATR, UNIFORMS_MUNDO, sinVariante),
       cielo: programa(VS_CIELO, FS_CIELO, ['aP'], UNIFORMS_CIELO),
+      halo: programa(VS_HALO, FS_HALO, ATR, UNIFORMS_HALO),
       mapa: v2 ? programa(VS_MAPA, FS_MAPA, ATR, ['uSombraVP', 'uModelo']) : null,
     };
     variantes.clear(); pv = null; sm.fbo = sm.tex = null; sm.lado = 0; sm.lista = false;
@@ -705,6 +780,7 @@ export function crearRenderer(canvas, opciones = {}) {
     if (e.luz && Number.isFinite(e.luz.sombra)) esc.sombra = lim(e.luz.sombra, 0, 1);
     if (e.luz && Number.isFinite(e.luz.resplandor)) esc.resplandor = lim(e.luz.resplandor, 0, 1);
     if (Number.isFinite(e.mojado)) esc.mojado = lim(e.mojado, 0, 1);
+    if (Number.isFinite(e.nubes)) esc.nubes = lim(e.nubes, 0, 1);
     if (Number.isFinite(e.vineta)) esc.vineta = lim(e.vineta, 0, 1);
     if (Number.isFinite(e.exposicion)) esc.exposicion = lim(e.exposicion, 0.25, 4);
     derivar();
@@ -727,12 +803,14 @@ export function crearRenderer(canvas, opciones = {}) {
       der.nieblaSol[i] = l * l * (0.2 + 0.62 * (1 - alto));                  // con el sol bajo (tarde) el aire se tiñe mucho más
       der.arribaL[i] = esc.arriba[i] * esc.arriba[i]; der.horizonteL[i] = esc.horizonte[i] * esc.horizonte[i];
       der.rim[i] = der.horizonteL[i] * 0.1;
+      der.nubeLuz[i] = Math.min(1.15, der.sol[i] * 0.5 + der.cieloL[i] * 0.95 + 0.015);          // la nube de frente al sol: casi blanca de día, del color del sol en la tarde
+      der.nubeSombra[i] = der.cieloL[i] * 0.6 + der.horizonteL[i] * 0.2;                          // su panza: gris del color del cielo
       if (l > mx) mx = l;
     }
     const lum = esc.arriba[0] * 0.3 + esc.arriba[1] * 0.59 + esc.arriba[2] * 0.11, t = lim((lum - 0.07) / 0.14, 0, 1);
     const noche = 1 - t * t * (3 - 2 * t);
     der.noche = noche;
-    for (let i = 0; i < 3; i++) { const c = esc.luzColor[i] / mx; der.disco[i] = (c * c * (1 - 0.55 * noche) + 0.55 * noche) * (1.9 - 1.0 * noche); } // de noche es la luna: más blanca y tenue
+    for (let i = 0; i < 3; i++) { const c = esc.luzColor[i] / mx; der.disco[i] = (c * c * (1 - 0.55 * noche) + 0.55 * noche) * (1.9 - 1.0 * noche); der.nubeLuz[i] *= 1 - 0.4 * noche; } // de noche es la luna: más blanca y tenue
   }
 
   // ---------------------------------------------------------------- dibujo
@@ -759,6 +837,7 @@ export function crearRenderer(canvas, opciones = {}) {
     if (u.uSombraTex) { gl.uniform1i(u.uSombraTex, 0); gl.uniform4fv(u.uSombraPar, parSombra); }
     if (u.uSombraVP) { gl.uniformMatrix4fv(u.uSombraVP, false, mSombra); gl.uniform1f(u.uSombraSesgo, sesgoSombra); }
     if (u.uTiempo) gl.uniform1f(u.uTiempo, tiempo);
+    if (u.uDer) { gl.uniform3fv(u.uDer, derTmp); gl.uniform3fv(u.uArr, arrTmp); }
     p.modeloId = false;
   }
 
@@ -773,6 +852,7 @@ export function crearRenderer(canvas, opciones = {}) {
     usar(c);
     gl.uniform3fv(u.uArriba, der.arribaL); gl.uniform3fv(u.uHorizonte, der.horizonteL); gl.uniform3fv(u.uNieblaColor, der.nieblaL); gl.uniform3fv(u.uNieblaSol, der.nieblaSol);
     gl.uniform3fv(u.uLuzDir, esc.luzDir); gl.uniform3fv(u.uDisco, der.disco);
+    gl.uniform3fv(u.uNubeLuz, der.nubeLuz); gl.uniform3fv(u.uNubeSombra, der.nubeSombra);
     gl.uniform3fv(u.uCx, cxTmp); gl.uniform3fv(u.uCy, cyTmp); gl.uniform3fv(u.uCz, czTmp);
     gl.uniform4fv(u.uVista, vistaTmp); gl.uniform4fv(u.uAjuste, ajusteCielo);
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.disable(gl.CULL_FACE);
@@ -794,9 +874,10 @@ export function crearRenderer(canvas, opciones = {}) {
 
   function dibujarPasada(lista, pasada, tiempo) {
     if (!lista.length) return;
-    const tr = pasada === P_AGUA_T || pasada === P_SOMBRA || pasada === P_SOLIDO_T;
+    const halo = pasada === P_HALO, tr = halo || pasada === P_AGUA_T || pasada === P_SOMBRA || pasada === P_SOLIDO_T;
     mezcla(tr); mascara(!tr);
-    const p = pasada === P_AGUA || pasada === P_AGUA_T ? pv.agua : pasada === P_SOMBRA ? progs.sombra : pv.solido;
+    if (halo) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);   // los resplandores se suman
+    const p = halo ? progs.halo : pasada === P_AGUA || pasada === P_AGUA_T ? pv.agua : pasada === P_SOMBRA ? progs.sombra : pv.solido;
     usar(p); subirCuadro(p, tiempo);
     const u = p.u;
     for (let i = 0; i < lista.length; i++) {
@@ -813,9 +894,10 @@ export function crearRenderer(canvas, opciones = {}) {
       gl.uniform1f(u.uAlfa, Number.isFinite(o.alfa) ? o.alfa : pasada === P_SOMBRA ? SOMBRA_ALFA : 1);
       if (u.uEmite) gl.uniform1f(u.uEmite, Number.isFinite(o.emite) ? Math.max(0, Math.min(1, o.emite)) : 0);
       // detalle del material: lo fijo del mundo (sin matriz) lo lleva; lo que se mueve no, porque el grano se le «resbalaría» encima
+      if (u.uBrillo) gl.uniform1f(u.uBrillo, Number.isFinite(o.brillo) ? Math.max(0, Math.min(1, o.brillo)) : 0);
       if (u.uDetalle) gl.uniform1f(u.uDetalle, o.detalle === false ? 0 : o.detalle === true || !(mo && mo.length === 16) ? 1 : 0);
       offset(pasada === P_SOMBRA || o.decal === true);
-      cull(o.doble !== true);
+      cull(!halo && o.doble !== true);
       const partes = rec.gl;
       for (let k = 0; k < partes.length; k++) {
         const pt = partes[k];
@@ -825,6 +907,7 @@ export function crearRenderer(canvas, opciones = {}) {
       }
     }
     offset(false); cull(true);
+    if (halo) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE);
   }
 
   function dibujar(d) {
@@ -859,7 +942,7 @@ export function crearRenderer(canvas, opciones = {}) {
         const ob = objetos[i];
         if (!ob || !mallas.has(ob.id)) continue;
         const tr = Number.isFinite(ob.alfa) && ob.alfa < 0.999;
-        const pr = ob.programa === 'agua' ? (tr ? P_AGUA_T : P_AGUA) : ob.programa === 'sombra' ? P_SOMBRA : (tr ? P_SOLIDO_T : P_SOLIDO);
+        const pr = ob.programa === 'halo' ? P_HALO : ob.programa === 'agua' ? (tr ? P_AGUA_T : P_AGUA) : ob.programa === 'sombra' ? P_SOMBRA : (tr ? P_SOLIDO_T : P_SOLIDO);
         cubos[pr].push(ob);
       }
       for (let i = 0; i < N_PASADAS; i++) ordenarPorId(cubos[i]);
@@ -877,7 +960,8 @@ export function crearRenderer(canvas, opciones = {}) {
     if (sm.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm.tex); }
     vistaTmp[0] = rx; vistaTmp[1] = ry; vistaTmp[2] = rw; vistaTmp[3] = rh;
     ajusteTmp[0] = esc.vineta; ajusteTmp[1] = esc.mojado; ajusteTmp[2] = esc.saturacion; ajusteTmp[3] = esc.exposicion;
-    ajusteCielo[0] = esc.vineta; ajusteCielo[1] = der.noche; ajusteCielo[2] = esc.resplandor;
+    ajusteCielo[0] = esc.vineta; ajusteCielo[1] = der.noche; ajusteCielo[2] = esc.resplandor; ajusteCielo[3] = nivel > 0 ? esc.nubes : 0;
+    derTmp[0] = V[0]; derTmp[1] = V[4]; derTmp[2] = V[8]; arrTmp[0] = V[1]; arrTmp[1] = V[5]; arrTmp[2] = V[9];
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, muestras > 0 ? fbo : null);
     gl.viewport(rx, ry, rw, rh);

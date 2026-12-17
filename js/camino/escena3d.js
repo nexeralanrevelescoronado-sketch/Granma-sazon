@@ -195,7 +195,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   camara.reducirMovimiento(reducir);
 
   // ---------------------------------------------------------------- escena (cielo, luz, niebla)
-  const fijarAmbiente = (a) => r.fijarEscena({ cielo: a.cielo, luz: a.luz, niebla: a.niebla });
+  const fijarAmbiente = (a) => r.fijarEscena({ cielo: a.cielo, luz: a.luz, niebla: a.niebla, nubes: 0.3 });
   fijarAmbiente({ cielo: mundo.cielo, luz: mundo.luz, niebla: mundo.niebla });
 
   // ---------------------------------------------------------------- datos de las paradas

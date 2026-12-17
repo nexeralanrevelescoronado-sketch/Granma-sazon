@@ -1,17 +1,17 @@
 # Graph Report - wc  (2026-12-17)
 
 ## Corpus Check
-- 562 files · ~1,541,102 words
+- 562 files · ~1,541,111 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: .css 5, (none) 4, .webmanifest 1)
 
 ## Summary
-- 7671 nodes · 25369 edges · 250 communities (227 shown, 23 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1254 edges (avg confidence: 0.87)
+- 7671 nodes · 25368 edges · 251 communities (228 shown, 23 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1253 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `7ff4d21d`
+- Built from commit: `3df845d4`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -145,7 +145,7 @@
 - manejo-recetario.test.mjs
 - manejo-trafico.test.mjs
 - Derechos y licencias de Granma Sazón
-- vistas/rondas.js
+- svgRemendin
 - manejo-cocina.js
 - manejo-caravana.test.mjs
 - manejo-trafico.test.mjs
@@ -257,6 +257,7 @@
 - EN_FEMENINO
 - ctxFalso
 - MISIONES
+- musica.js
 - Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)
 - manejo-paradas.js
 
@@ -273,21 +274,21 @@
 10. `halo()` - 258 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
+- `Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)` --references--> `recetas()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/datos.js
+- `Estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto: Génesis)` --references--> `trozos()`  [INFERRED]
+  docs/specs/SPEC-video-contexto-libros.md → js/escrituras/escenas.js
+- `Carga por libro (dic 2026)` --references--> `partirEscrituras()`  [INFERRED]
+  docs/specs/SPEC-video-contexto-libros.md → scripts/validar-escrituras.mjs
 - `4.12 `ui.js` (A4b) — interfaz DOM sobre el mundo` --references--> `armarMision()`  [INFERRED]
   docs/specs/SPEC-camino-mexico-3d.md → js/camino/preguntas.js
-- `2. Privacidad y seguridad` --references--> `limpiarSenal()`  [INFERRED]
-  docs/specs/SPEC-manejo-voz.md → servidor/salas/sala.js
-- `3. En la pantalla (`js/vistas/manejo-mandados.js`)` --references--> `domingoPor()`  [INFERRED]
-  docs/specs/SPEC-manejo-mandados.md → js/manejo/mandados.js
-- `12. Peso e inercia al caminar y cámara que se anticipa (dic 2026)` --references--> `llegarAMeta()`  [INFERRED]
-  docs/specs/SPEC-camino-mexico-3d.md → js/camino/juego.js
-- `4.13 `plano.js` (A4b) — respaldo sin 3D (mismo juego)` --references--> `svgPersonaje()`  [INFERRED]
-  docs/specs/SPEC-camino-mexico-3d.md → js/mipersonaje.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (250 total, 23 thin omitted)
+## Communities (251 total, 23 thin omitted)
 
 ### Community 0 - "avisos.test.mjs"
 Cohesion: 0.06
@@ -355,7 +356,7 @@ Nodes (13): abrir(), CAPT, { chromium }, ejs, errores, estado(), fallas, glos (+
 
 ### Community 17 - "Cambios frente al SPEC original"
 Cohesion: 0.02
-Nodes (118): 20 fotos más de recetas (dic 2026), Abuelo en inglés (dic 2026), Aprender hablando y escuchando, modo perezoso, porras y turnos de voz (26 nov), Arranque a prueba de fallas (iPhone nuevo que se quedaba «cargando»), Aviso de privacidad y términos al empezar; avisos desde el inicio (27 nov), Banco de rendimiento de la vista 360 y del mapa (dic 2026), Biblia: texto intacto y glosario formal, Cambios frente al SPEC original (+110 more)
+Nodes (119): 20 fotos más de recetas (dic 2026), Abuelo en inglés (dic 2026), Aprender hablando y escuchando, modo perezoso, porras y turnos de voz (26 nov), Arranque a prueba de fallas (iPhone nuevo que se quedaba «cargando»), Aviso de privacidad y términos al empezar; avisos desde el inicio (27 nov), Banco de rendimiento de la vista 360 y del mapa (dic 2026), Biblia: texto intacto y glosario formal, Cambios frente al SPEC original (+111 more)
 
 ### Community 18 - "qa-pruebas.mjs"
 Cohesion: 0.14
@@ -502,8 +503,8 @@ Cohesion: 0.14
 Nodes (8): CAPT, { chromium }, errores, fallas, R, srv, TIPOS, U
 
 ### Community 57 - "rondas.test.mjs"
-Cohesion: 0.13
-Nodes (27): Etapa 4 descartada y melodías de las rondas afinadas (dic 2026), hz(), notasDelAcorde(), choques(), clase(), clasesDelAcorde(), compasesDe(), DUROS (+19 more)
+Cohesion: 0.09
+Nodes (42): Jarabe Tapatío y motor por secciones, Etapa 3: rondas (`#/rondas`), Probar en local, rondas(), hz(), MAESTRO, notasDelAcorde(), unidadesPorCompas() (+34 more)
 
 ### Community 58 - "pista.js"
 Cohesion: 0.05
@@ -654,8 +655,8 @@ Cohesion: 0.06
 Nodes (40): atender(), codigoValido(), ESPERA_INICIO, hex(), json(), jugadorDe(), leer(), limpiarViejas() (+32 more)
 
 ### Community 96 - "creditos.js"
-Cohesion: 0.10
-Nodes (18): CON_CODIGO, dibujos, GRUPOS, GS, musica, NOTAS, PROPIO, terceros (+10 more)
+Cohesion: 0.15
+Nodes (10): CON_CODIGO, dibujos, GRUPOS, GS, musica, NOTAS, PROPIO, terceros (+2 more)
 
 ### Community 97 - "crearRivales"
 Cohesion: 0.21
@@ -718,8 +719,8 @@ Cohesion: 0.15
 Nodes (9): CAPT, { chromium }, fallas, GL, mundo, R, say, srv (+1 more)
 
 ### Community 112 - "montarRadio"
-Cohesion: 0.21
-Nodes (24): fundido(), soltar(), k(), on(), AVISOS, canciones(), COSITAS, duracion() (+16 more)
+Cohesion: 0.25
+Nodes (20): k(), on(), AVISOS, canciones(), COSITAS, duracion(), poner(), PRESENTA (+12 more)
 
 ### Community 113 - "montarBuceo"
 Cohesion: 0.06
@@ -797,9 +798,9 @@ Nodes (17): azar(), clamp(), COLORES, crearTrafico(), colocar(), leerJugador(), 
 Cohesion: 0.13
 Nodes (14): 1. Lo que es propio (creación original del proyecto), 2. Lo que es de dominio público, 3. Lo que es de terceros (con licencia abierta), 4. Servicios que usa el teléfono (no son de la app), 5. Privacidad y voz, 6. Lo que le toca al dueño (no se puede resolver desde el código), 7. Regla para lo que venga, Derechos y licencias de Granma Sazón (+6 more)
 
-### Community 134 - "vistas/rondas.js"
-Cohesion: 0.18
-Nodes (20): Jarabe Tapatío y motor por secciones, Etapa 3: rondas (`#/rondas`), Probar en local, rondas(), unidadesPorCompas(), boton(), pivote(), puntada() (+12 more)
+### Community 134 - "svgRemendin"
+Cohesion: 0.60
+Nodes (5): boton(), pivote(), puntada(), rizo(), svgRemendin()
 
 ### Community 135 - "manejo-cocina.js"
 Cohesion: 0.13
@@ -1189,6 +1190,10 @@ Nodes (57): atender(), codigoValido(), CUPO_PASEO, cupoDe(), INTENTOS, json(), l
 Cohesion: 0.26
 Nodes (18): ACCIONES, anterior(), cuadrosDe(), DESPEDIDA, duracionDe(), duracionTotal(), lugar(), lugarDe() (+10 more)
 
+### Community 246 - "musica.js"
+Cohesion: 0.27
+Nodes (11): fundido(), soltar(), ACORDES, armar(), leer(), parar(), pico(), seccionesDe() (+3 more)
+
 ### Community 251 - "Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)"
 Cohesion: 0.67
 Nodes (3): Estilo combinado en los otros 9 videos, tanda 1: Éxodo, Levítico y Números (dic 2026), Más creativo y didáctico: pausas para pensar, preguntas para platicar y el libro en 3D (dic 2026), Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)
@@ -1198,24 +1203,24 @@ Cohesion: 0.10
 Nodes (55): 1. Dónde, bolsita(), comprar(), dicho(), dulceDe(), DULCES, PARA_COMPRAR, guardado() (+47 more)
 
 ## Knowledge Gaps
-- **10 isolated node(s):** `avisos`, `bus`, `EN_FEMENINO`, `MISIONES`, `./js/voz.js` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2649 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **10 isolated node(s):** `./js/voz.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `avisos`, `./vistas/pelicula.js` (+5 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2650 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **23 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `u()` connect `u` to `escrituras/escena.js`, `fechaLocal`, `vistas/rondas.js`, `montarBrincos`, `manejo-caravana.test.mjs`, `manejo-cocina.js`, `manejo-paradas.js`, `juntos.test.mjs`, `montarEscena`, `permisos.js`, `pj`, `montarTraviesos`, `camino/ui.js`, `estado`, `manejo-isla.js`, `callar`, `manejo.js`, `manejo-recorrido.js`, `receta.js`, `montarUI`, `habla.js`, `lista`, `montarPinata`, `montarPlano`, `camino-ui.test.mjs`, `montar`, `js/descargas.js`, `manejo-aventon.js`, `montarCaravana`, `montarMandados`, `video.js`, `Ln`, `manejo-marchante.js`, `vistas/fiesta.js`, `anotarPuntos`, `callar`, `abrirVideo`, `maquinitas.js`, `contenido.test.mjs`, `montarIsla`, `manejo.js`, `manejo-recetario.js`, `manejo-pasaporte.test.mjs`, `personaje.js`, `escrituras.js`, `montarUI`, `manejo-mandados.js`, `montarRadio`, `montarBuceo`, `vistas/pelicula.js`, `manejo.js`, `app.js`, `manejo-voz.test.mjs`?**
-  _High betweenness centrality (0.123) - this node is a cross-community bridge._
-- **What connects `avisos`, `bus`, `EN_FEMENINO` to the rest of the system?**
+- **Why does `u()` connect `u` to `escrituras/escena.js`, `fechaLocal`, `montarBrincos`, `manejo-caravana.test.mjs`, `manejo-cocina.js`, `manejo-paradas.js`, `juntos.test.mjs`, `montarEscena`, `permisos.js`, `pj`, `montarTraviesos`, `camino/ui.js`, `estado`, `manejo-isla.js`, `callar`, `manejo.js`, `manejo-recorrido.js`, `receta.js`, `montarUI`, `habla.js`, `lista`, `montarPinata`, `montarPlano`, `camino-ui.test.mjs`, `montar`, `js/descargas.js`, `manejo-aventon.js`, `montarCaravana`, `montarMandados`, `rondas.test.mjs`, `video.js`, `Ln`, `manejo-marchante.js`, `vistas/fiesta.js`, `anotarPuntos`, `callar`, `abrirVideo`, `maquinitas.js`, `contenido.test.mjs`, `montarIsla`, `manejo.js`, `manejo-recetario.js`, `manejo-pasaporte.test.mjs`, `personaje.js`, `escrituras.js`, `montarUI`, `manejo-mandados.js`, `montarRadio`, `montarBuceo`, `vistas/pelicula.js`, `manejo.js`, `app.js`, `manejo-voz.test.mjs`?**
+  _High betweenness centrality (0.151) - this node is a cross-community bridge._
+- **What connects `./js/voz.js`, `./js/cuenta.js`, `./js/oido-propio.js` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `avisos.test.mjs` be split into smaller, more focused modules?**
   _Cohesion score 0.06464646464646465 - nodes in this community are weakly interconnected._
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `fechaLocal`, `vistas/rondas.js`, `js/cocina.js`, `habla.js`, `clamp`, `js/descargas.js`, `rondas.test.mjs`, `crearCarretera`, `Ln`, `svgCocina`, `Granma Sazón`, `vistas/fiesta.js`, `crearRenderer`, `ref_node_fs`, `contenido.test.mjs`, `validar-camino.mjs`, `Recordatorio diario con servidor propio (26 nov)`, `Cuentos de Granma (27 nov)`, `unir`, `Voz de los abuelos`, `crearJuego`, `montarManejo`, `Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Why does `crearJuego()` connect `crearJuego` to `Ln`, `preguntas.js`, `4. Contratos de los módulos`, `crearJuego`, `qa-historia2.mjs`, `camino-peso.test.mjs`, `camino-persistencia.test.mjs`?**
+  _High betweenness centrality (0.032) - this node is a cross-community bridge._
 - **Should `fechaLocal` be split into smaller, more focused modules?**
   _Cohesion score 0.10452961672473868 - nodes in this community are weakly interconnected._
-- **Why does `$$` connect `manejo.js` to `escrituras/escena.js`, `fechaLocal`, `vistas/rondas.js`, `montarBrincos`, `manejo-cocina.js`, `juntos.test.mjs`, `u`, `permisos.js`, `pj`, `montarTraviesos`, `camino/ui.js`, `estado`, `callar`, `manejo-recorrido.js`, `manejo.js`, `receta.js`, `habla.js`, `montarPinata`, `montar`, `camino-ui.test.mjs`, `js/descargas.js`, `video.js`, `Ln`, `manejo-marchante.js`, `vistas/fiesta.js`, `anotarPuntos`, `callar`, `abrirVideo`, `maquinitas.js`, `contenido.test.mjs`, `manejo-recetario.js`, `manejo-pasaporte.test.mjs`, `personaje.js`, `escrituras.js`, `montarUI`, `vistas/pelicula.js`, `manejo.js`, `app.js`?**
-  _High betweenness centrality (0.028) - this node is a cross-community bridge._
+- **Why does `$$` connect `manejo.js` to `escrituras/escena.js`, `fechaLocal`, `montarBrincos`, `manejo-cocina.js`, `juntos.test.mjs`, `u`, `permisos.js`, `pj`, `montarTraviesos`, `camino/ui.js`, `estado`, `callar`, `manejo-recorrido.js`, `manejo.js`, `receta.js`, `habla.js`, `montarPinata`, `montar`, `camino-ui.test.mjs`, `js/descargas.js`, `rondas.test.mjs`, `video.js`, `Ln`, `manejo-marchante.js`, `vistas/fiesta.js`, `anotarPuntos`, `callar`, `abrirVideo`, `maquinitas.js`, `contenido.test.mjs`, `manejo-recetario.js`, `manejo-pasaporte.test.mjs`, `personaje.js`, `escrituras.js`, `montarUI`, `vistas/pelicula.js`, `manejo.js`, `app.js`?**
+  _High betweenness centrality (0.030) - this node is a cross-community bridge._
 - **Should `lomaLuz` be split into smaller, more focused modules?**
   _Cohesion score 0.08127721335268505 - nodes in this community are weakly interconnected._

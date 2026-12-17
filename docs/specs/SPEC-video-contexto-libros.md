@@ -60,6 +60,12 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - La palabra original abre con el idioma en que se escribió el libro: en el Nuevo Testamento la escena lleva `palabra.idioma: "gr"`.
 - Todo video abre con un dibujo (pregunta o narración), nunca con el papel vacío salvo el piloto de Génesis.
 
+## Cada dibujo se refiere a su pasaje (dic 2026)
+- Catálogo: `scripts/datos/escrituras/artes/*.json`. Cada arte dice `que` muestra y sus `pasajes` (`sal`, `gen1`, `gen12-36`, `exo2:1-10`; `NT` es cualquier libro del Nuevo Testamento). Cada grupo de libros trae su archivo; `amplia` agrega pasajes a un dibujo que ya existe.
+- El validador exige que el dibujo de cada escena corresponda a uno de sus pasajes (`base`). `pergamino` es la única lámina `libre` (solo con mapa, cita, palabra o pregunta); `naciones-luz` es de `cierre` y puede terminar cualquier video.
+- Código: los trazos compartidos están en `js/escrituras/trazos.js`; los dibujos de Génesis a Rut, Salmos y Juan en `js/escrituras/escenas.js`; los demás, por grupo de libros, en `js/escrituras/artes/` (cada archivo exporta sus artes y `escenas.js` las suma a `ARTES`).
+- Revisar un dibujo: `node scripts/ver-artes.mjs <arte> [...]` (hoja en `.qa/artes/`, en color y en pizarrón).
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.

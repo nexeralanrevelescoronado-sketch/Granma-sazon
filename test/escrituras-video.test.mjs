@@ -2,7 +2,7 @@
 // El reproductor en navegador real se prueba en scripts/qa-escrituras-video.mjs.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { armarEscrituras } from '../scripts/validar-escrituras.mjs';
+import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes } from '../scripts/validar-escrituras.mjs';
 import { ARTES, VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
 import { palabrasConClave, SELLO_NARRADOR } from '../js/escrituras/video.js';
 
@@ -13,7 +13,8 @@ const errores = (videos) => armarEscrituras({ estricto: false, videos }).errores
 
 test('videos: los videos (Génesis, Éxodo, Levítico, Salmos y Juan) pasan el validador y llega a data/escrituras.json', () => {
   assert.deepEqual(errores(FUENTE), []);
-  assert.deepEqual(Object.keys(DATOS.videos).sort(), ['deu', 'exo', 'gen', 'jos', 'jua', 'jue', 'lev', 'num', 'rut', 'sal']);
+  assert.deepEqual(Object.keys(DATOS.videos).sort(), FUENTE.map((v) => v.libro).sort(), 'cada video de la fuente llega a data/escrituras.json (corre npm run build)');
+  for (const l of ['deu', 'exo', 'gen', 'jos', 'jua', 'jue', 'lev', 'num', 'rut', 'sal']) assert.ok(DATOS.videos[l], `sigue el video de ${l}`);
   for (const v of Object.values(DATOS.videos)) assert.ok(v.escenas.length >= 6 && v.escenas.length <= (v.platica ? 20 : 16));
 });
 
@@ -160,4 +161,42 @@ test('plática: el mapa del libro va pegado al inicio (en papel), no a media his
     const ms = v.escenas.map((e, k) => (e.mapa ? k : -1)).filter((k) => k >= 0);
     assert.ok(ms.length && ms[0] <= 1 && ms.every((k, j) => k === ms[0] + j), `${v.libro}: el mapa va en las primeras escenas, seguido`);
   }
+});
+
+// ------------------------------------------------------------------ cada dibujo se refiere a la palabra de su escena (dic 2026)
+test('dibujos: el catálogo dice qué muestra cada arte y a qué pasajes corresponde, sin faltar ni sobrar ninguno', () => {
+  const { artes, repetidos } = leerCatalogoArtes();
+  assert.deepEqual(repetidos, []);
+  assert.deepEqual(Object.keys(artes).sort(), Object.keys(ARTES).sort());
+  for (const [n, a] of Object.entries(artes)) {
+    assert.ok(typeof a.que === 'string' && a.que.length >= 12, `${n}: dice qué muestra`);
+    assert.ok(a.libre || a.pasajes.length, `${n}: tiene pasajes o es una lámina`);
+    for (const t of a.pasajes) assert.ok(leerPasaje(t), `${n}: pasaje bien escrito «${t}»`);
+  }
+  assert.deepEqual(Object.keys(artes).filter((n) => artes[n].libre), ['pergamino'], 'la única lámina libre es el pergamino');
+  assert.deepEqual(armarEscrituras({ estricto: false }).errores.filter((e) => e.startsWith('dibujo')), []);
+});
+
+test('dibujos: los pasajes del catálogo se leen por libro, capítulo, capítulos seguidos, versículos y «NT»', () => {
+  const NT = new Set(['mat', 'jua', 'rom']);
+  assert.deepEqual(leerPasaje('sal'), { libro: 'sal', c0: 0, c1: 0, v0: 0, v1: 0 });
+  assert.deepEqual(leerPasaje('1sa16:14-23'), { libro: '1sa', c0: 16, c1: 16, v0: 14, v1: 23 });
+  assert.deepEqual(leerPasaje('gen12-36'), { libro: 'gen', c0: 12, c1: 36, v0: 0, v1: 0 });
+  for (const malo of ['', 'Gen1', 'gen 1', 'gen1-2:3', 'gen5-2', 'gen1:9-3']) assert.equal(leerPasaje(malo), null, malo);
+  const toca = (t, libro, cap, desde, hasta = desde) => pasajeToca(leerPasaje(t), { libro, cap, desde, hasta }, NT);
+  assert.ok(toca('sal', 'sal', 23, 1) && toca('gen12-36', 'gen', 36, 1) && !toca('gen12-36', 'gen', 37, 1) && !toca('sal', 'pro', 1, 1));
+  assert.ok(toca('exo2:1-10', 'exo', 2, 10, 12) && !toca('exo2:1-10', 'exo', 2, 11, 12) && !toca('exo2:1-10', 'exo', 3, 1));
+  assert.ok(toca('NT', 'rom', 8, 1) && !toca('NT', 'gen', 1, 1));
+});
+
+test('dibujos: una escena solo usa un dibujo que corresponde a sus pasajes; el pergamino es solo para láminas', () => {
+  const pone = (id, cambio) => { const c = copia(); Object.assign(c.flatMap((v) => v.escenas).find((e) => e.id === id), cambio); return errores(c); };
+  assert.ok(pone('exo-05', { arte: 'jerico-muros' }).some((e) => /exo-05.*no corresponde a los pasajes/.test(e)), 'los muros de Jericó no ilustran a Moisés en el río');
+  assert.ok(pone('num-09', { arte: 'chivo-desierto' }).some((e) => /num-09.*no corresponde/.test(e)), 'el chivo de Levítico 16 no ilustra las quejas por la comida');
+  assert.ok(pone('exo-05', { arte: 'pergamino' }).some((e) => /exo-05.*lámina/.test(e)), 'el pergamino no cuenta una historia');
+  assert.ok(pone('exo-05', { arte: 'naciones-luz' }).some((e) => /exo-05.*no corresponde/.test(e)), 'el dibujo de cierre no va a media historia sin su pasaje');
+  assert.deepEqual(pone('exo-05', { arte: 'pueblo-clama' }), [], 'el pueblo que clama sí corresponde a Éxodo 2:23-25');
+  // el último cuadro puede cerrar con «todos los pueblos» aunque su pasaje sea del libro
+  const rut = FUENTE.find((v) => v.libro === 'rut').escenas.at(-1);
+  assert.ok(rut.arte === 'naciones-luz' && rut.base.every((r) => r.libro === 'rut'), 'Rut cierra con «todos los pueblos» y su pasaje es de Rut');
 });

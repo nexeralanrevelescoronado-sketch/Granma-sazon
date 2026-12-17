@@ -1,0 +1,91 @@
+{
+  "nota": "Dibujos de Miqueas y Nahúm.",
+  "artes": {
+    "miqueas-moreset": {
+      "que": "Miqueas, con su rollo, entre las casitas y los olivos de Moreset, un pueblo chico del campo de Judá, con dos vecinos.",
+      "pasajes": [
+        "miq1:1"
+      ]
+    },
+    "campo-quitado": {
+      "que": "Una familia junto a su casa mira su campo, y un hombre poderoso señala ese campo que quiere para él.",
+      "pasajes": [
+        "miq2:1-2"
+      ]
+    },
+    "monte-casa-senor": {
+      "que": "Un monte alto con la casa del Señor en la cima, por encima de los collados, y gente de muchos pueblos que sube por el camino.",
+      "pasajes": [
+        "miq4:1-2"
+      ]
+    },
+    "vid-higuera": {
+      "que": "Un arado y una hoz descansan en el suelo; dos personas se sientan tranquilas, una bajo su vid con racimos y otra bajo su higuera con higos.",
+      "pasajes": [
+        "miq4:3-4"
+      ]
+    },
+    "belen-pequena": {
+      "que": "Belén, un pueblo pequeño sobre una lomita entre las lomas grandes de Judá, y un pastor con su bastón junto a sus ovejas.",
+      "pasajes": [
+        "miq5:2-4",
+        "mat2:5-6"
+      ]
+    },
+    "justicia-humilde": {
+      "que": "Una balanza justa en su base de piedra (Miqueas 6:10-11 habla de las pesas y la medida justas), una persona que ofrece pan a otra sentada y alguien que camina con la frente baja bajo un rayo de luz.",
+      "pasajes": [
+        "miq6:8",
+        "miq6:10-11"
+      ]
+    },
+    "pecados-mar": {
+      "que": "Un hombre en la orilla suelta piedritas que caen al agua y se hunden en el mar hondo; un niño lo acompaña.",
+      "pasajes": [
+        "miq7:18-19"
+      ]
+    },
+    "nahum-vision": {
+      "que": "Nahúm, con su rollo, mira desde las casitas de su pueblo la ciudad grande y amurallada que se ve a lo lejos.",
+      "pasajes": [
+        "nah1:1"
+      ]
+    },
+    "ninive-estanque": {
+      "que": "La ciudad grande con su muralla y su puerta, y delante un estanque lleno de agua con juncos.",
+      "pasajes": [
+        "nah2:8-9"
+      ]
+    },
+    "estanque-vacio": {
+      "que": "La misma ciudad con su muralla, en silencio y sin gente, y delante el estanque seco, con el barro agrietado.",
+      "pasajes": [
+        "nah2:8",
+        "nah2:10",
+        "nah3:12"
+      ]
+    },
+    "refugio-fuerte": {
+      "que": "Nubes grandes arriba y, abajo, una fortaleza de piedra con su puerta encendida, y una familia a salvo junto a ella.",
+      "pasajes": [
+        "nah1:3",
+        "nah1:7"
+      ]
+    },
+    "mensajero-montes": {
+      "que": "Un mensajero de pie sobre la cima de un monte con los brazos en alto, y abajo, en el pueblo, la gente que levanta las manos.",
+      "pasajes": [
+        "nah1:15",
+        "rom10:15"
+      ]
+    },
+    "yugo-roto-fiesta": {
+      "que": "Un yugo partido en dos en el suelo, y una familia que levanta las manos de alegría junto al pan, la jarra y las uvas.",
+      "pasajes": [
+        "nah1:13",
+        "nah1:15"
+      ]
+    }
+  },
+  "amplia": {}
+}

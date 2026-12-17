@@ -21,6 +21,12 @@ import { ARTES_CRONICAS } from './artes/cronicas.js';
 import { ARTES_RETORNO } from './artes/retorno.js';
 import { ARTES_ESTER_JOB } from './artes/ester-job.js';
 import { ARTES_SABIDURIA } from './artes/sabiduria.js';
+import { ARTES_CANTOS } from './artes/cantos.js';
+import { ARTES_PROFETAS_MAYORES } from './artes/profetas-mayores.js';
+import { ARTES_EXILIO } from './artes/exilio.js';
+import { ARTES_OSEAS_JOEL } from './artes/oseas-joel.js';
+import { ARTES_AMOS_JONAS } from './artes/amos-jonas.js';
+import { ARTES_MIQUEAS_NAHUM } from './artes/miqueas-nahum.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -419,7 +425,8 @@ export const ARTES = {
   'rahab-cordon': rahabCordon, 'jerico-muros': jericoMuros, 'aldea-idolo': aldeaIdolo, 'debora-palmera': deboraPalmera,
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
-  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA,
+  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA, ...ARTES_CANTOS, ...ARTES_PROFETAS_MAYORES, ...ARTES_EXILIO,
+  ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

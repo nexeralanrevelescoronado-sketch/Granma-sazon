@@ -1,0 +1,21 @@
+{
+  "nota": "Dibujos de Isaías y Jeremías.",
+  "artes": {
+    "isaias-brasa": { "que": "Isaías, con las manos en la cara, en el templo lleno de humo y de luz; en el altar brilla un carbón encendido con sus tenazas. No se dibuja a Dios.", "pasajes": ["isa6:1-8"] },
+    "vina-cerca": { "que": "Una viña en un collado fértil, con su muro de piedras, la torre, el lagar tallado en la roca y las piedras quitadas; quien la cuida está junto al muro.", "pasajes": ["isa5:1-7"] },
+    "nino-promesa": { "que": "Una madre sentada con su bebé en brazos bajo una gran luz, y gente que andaba en la oscuridad la mira con los brazos en alto.", "pasajes": ["isa7:14", "isa9:2-7"] },
+    "retono-tronco": { "que": "Un tronco cortado con un retoño verde que le brota; junto a él descansan un cordero y un cabrito, y un niño los acompaña.", "pasajes": ["isa11:1-9"] },
+    "consuelo-camino": { "que": "Un camino derecho que cruza el desierto hacia la luz del amanecer; un mensajero con los brazos en alto sobre una loma y gente que camina por él.", "pasajes": ["isa40:1-5", "isa40:9-10"] },
+    "siervo-carga": { "que": "El siervo camina en silencio con un gran bulto a cuestas y un cordero a su lado; atrás, gente con los brazos en alto, aliviada.", "pasajes": ["isa53:4-7"] },
+    "sedientos-aguas": { "que": "Un manantial que brota de la roca hacia un estanque; una mujer invita con la mano abierta y un pan, alguien bebe de una vasija y otra persona se acerca.", "pasajes": ["isa55:1-3"] },
+    "etiope-isaias": { "que": "Un funcionario de Etiopía lee un rollo sentado en su carro, tirado por un caballo, por el camino del desierto; Felipe se le acerca.", "pasajes": ["hch8:26-35"] },
+    "jeremias-almendro": { "que": "Un joven, Jeremías, bajo la luz, junto a una rama de almendro florecida, cerca de su pueblo.", "pasajes": ["jer1:4-12"] },
+    "alfarero-rueda": { "que": "Un alfarero trabaja una vasija de barro en su rueda; a un lado hay una vasija estropeada, atrás sus vasijas en repisas, y Jeremías mira.", "pasajes": ["jer18:1-6"] },
+    "baruc-rollo": { "que": "Baruc, sentado, escribe en un rollo sobre una mesa a la luz de una lámpara, mientras Jeremías, de pie, le dicta.", "pasajes": ["jer36:1-4", "jer36:32"] },
+    "carta-cautivos": { "que": "Un hombre lee una carta en voz alta a un grupo que vive lejos de su tierra; se ven una casa, un muro que se construye y un huerto sembrado.", "pasajes": ["jer29:1-7"] },
+    "pacto-corazon": { "que": "Un gran corazón luminoso con renglones adentro sobre un anciano, una mujer, una niña y un joven con las manos en el pecho: el pacto escrito en el corazón de todos.", "pasajes": ["jer31:31-34"] },
+    "campo-compra": { "que": "Jeremías le entrega la plata a su primo junto a una balanza; a un lado, una vasija de barro con la escritura, y atrás el campo con sus surcos.", "pasajes": ["jer32:6-15"] },
+    "cena-copa-pacto": { "que": "Jesús en la mesa con sus discípulos, con el pan y una copa dorada al frente: la copa del nuevo pacto.", "pasajes": ["luc22:14-20", "1co11:23-26"] }
+  },
+  "amplia": {}
+}

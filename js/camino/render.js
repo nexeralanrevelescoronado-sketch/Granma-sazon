@@ -34,6 +34,7 @@
 //   - Segunda tanda: `fijarEscena({ nubes })` (0..1, cuánto cielo tapan; 0 = sin nubes, que es lo de fábrica) pinta nubes hechas con
 //     ruido, QUIETAS (no se mueven: nada que apagar con «reducir movimiento») y solo desde calidad 1. Por objeto, `brillo` (0..1): pintura
 //     y vidrio que reflejan el sol y, de canto, el cielo (los vehículos). Y el programa «halo» de arriba.
+//     En un halo, `haz: [x, y, z]` (opcional, en las medidas del objeto) dice hacia dónde alumbra: se ve de frente y casi nada por detrás.
 //
 // DESVIACIONES / EXTENSIONES respecto al SPEC (todas opcionales, nada que otro módulo deba cambiar):
 //   - `dibujar({ …, foco })`: distancia del ojo al punto que se mira. La niebla empieza `niebla.inicio` DESPUÉS del foco, así el
@@ -339,11 +340,13 @@ void main() {
 // se adelanta un poco para que el poste no lo corte y se suma a lo ya dibujado.
 const VS_HALO = `
 ATTR vec3 aPos; ATTR vec3 aNor; ATTR vec3 aCol;
-uniform mat4 uVP; uniform mat4 uModelo; uniform vec3 uOjo; uniform vec3 uDer; uniform vec3 uArr;
-VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+uniform mat4 uVP; uniform mat4 uModelo; uniform vec3 uOjo; uniform vec3 uDer; uniform vec3 uArr; uniform vec3 uHaz;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist; VARY float vCara;
 void main() {
   vec3 c = (uModelo * vec4(aPos, 1.0)).xyz;
   vec3 alOjo = uOjo - c; float d = length(alOjo);
+  vec3 hz = mat3(uModelo) * uHaz;                                  // luces con rumbo (faros): deslumbran de frente y casi no se ven por detrás
+  vCara = dot(hz, hz) > 1e-6 ? mix(0.06, 1.0, smoothstep(-0.2, 0.45, dot(alOjo / max(d, 1e-4), normalize(hz)))) : 1.0;
   float radio = aNor.z * 8.0 * (1.0 + d * 0.004);                 // de lejos crece apenas: el farol lejano sigue siendo un punto de luz
   vec3 p = c + alOjo / max(d, 1e-4) * min(0.7, d * 0.5) + (uDer * aNor.x + uArr * aNor.y) * radio;
   vCol = aCol; vUv = aNor.xy; vDist = d;
@@ -351,12 +354,12 @@ void main() {
 }`;
 const FS_HALO = `
 uniform vec2 uNieblaRango; uniform vec3 uTinte; uniform float uAlfa;
-VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist; VARY float vCara;
 void main() {
   float r2 = dot(vUv, vUv), a = max(1.0 - r2, 0.0);
   a = a * a * a * 0.55 + 0.75 * exp(-r2 * 26.0);                  // una falda ancha y suave y un centro vivo
   float f = (1.0 - 0.8 * smoothstep(uNieblaRango.x, uNieblaRango.y, vDist)) * (1.0 - 0.6 * smoothstep(35.0, 150.0, vDist));   // lejos se apagan: muchos faroles en fila no se amontonan en una mancha blanca
-  gl_FragColor = vec4(vCol * uTinte, a * uAlfa * f);
+  gl_FragColor = vec4(vCol * uTinte, a * uAlfa * f * vCara);
 }`;
 
 const FS_SOMBRA = `
@@ -417,7 +420,7 @@ void main() {
 const UNIFORMS_MUNDO = ['uVP', 'uModelo', 'uNormal', 'uTinte', 'uAlfa', 'uOjo', 'uLuzDir', 'uSol', 'uCieloL', 'uSueloL', 'uRebote', 'uNieblaColor', 'uNieblaSol', 'uNieblaRango', 'uRim',
   'uTiempo', 'uEmite', 'uDetalle', 'uBrillo', 'uVista', 'uAjuste', 'uSombraVP', 'uSombraSesgo', 'uSombraTex', 'uSombraPar', 'uCieloArr', 'uCieloHor'];
 const UNIFORMS_CIELO = ['uArriba', 'uHorizonte', 'uNieblaColor', 'uNieblaSol', 'uLuzDir', 'uDisco', 'uCx', 'uCy', 'uCz', 'uVista', 'uAjuste', 'uNubeLuz', 'uNubeSombra'];
-const UNIFORMS_HALO = ['uVP', 'uModelo', 'uNormal', 'uOjo', 'uNieblaRango', 'uTinte', 'uAlfa', 'uDer', 'uArr'];
+const UNIFORMS_HALO = ['uVP', 'uModelo', 'uNormal', 'uOjo', 'uNieblaRango', 'uTinte', 'uAlfa', 'uDer', 'uArr', 'uHaz'];
 // Mapa de sombras: lado en puntos según la calidad (0 = sin sombras del sol; quedan las de contacto).
 const LADO_SOMBRA = [0, 1024, 2048];
 
@@ -894,6 +897,7 @@ export function crearRenderer(canvas, opciones = {}) {
       gl.uniform1f(u.uAlfa, Number.isFinite(o.alfa) ? o.alfa : pasada === P_SOMBRA ? SOMBRA_ALFA : 1);
       if (u.uEmite) gl.uniform1f(u.uEmite, Number.isFinite(o.emite) ? Math.max(0, Math.min(1, o.emite)) : 0);
       // detalle del material: lo fijo del mundo (sin matriz) lo lleva; lo que se mueve no, porque el grano se le «resbalaría» encima
+      if (u.uHaz) { const h = o.haz; if (h && h.length >= 3 && Number.isFinite(h[0] + h[1] + h[2])) gl.uniform3f(u.uHaz, h[0], h[1], h[2]); else gl.uniform3f(u.uHaz, 0, 0, 0); }
       if (u.uBrillo) gl.uniform1f(u.uBrillo, Number.isFinite(o.brillo) ? Math.max(0, Math.min(1, o.brillo)) : 0);
       if (u.uDetalle) gl.uniform1f(u.uDetalle, o.detalle === false ? 0 : o.detalle === true || !(mo && mo.length === 16) ? 1 : 0);
       offset(pasada === P_SOMBRA || o.decal === true);

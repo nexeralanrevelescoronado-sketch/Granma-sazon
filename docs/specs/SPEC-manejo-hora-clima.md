@@ -52,7 +52,8 @@ De día y despejado no dice nada. «Mijo» cambia a «mija» según lo que eligi
 - 70 gotas en teléfonos modestos y 130 en los demás; el lienzo de la lluvia va a 1,5× como máximo.
 - Las luces de noche suman pocas llamadas de dibujo: 1 malla para todos los faroles, hasta 14 círculos y 2 por vehículo cercano.
 - **Resplandor de noche (dic 2026)**: cada farol y los faros y calaveras de los vehículos cercanos llevan un resplandor (programa «halo» del
-  renderer): 1 llamada de dibujo para todos los faroles del lugar y 1 por vehículo cercano. Va con `noche`, igual que los focos.
+  renderer): 1 llamada de dibujo para todos los faroles del lugar y 2 por vehículo cercano (faros y calaveras, cada grupo con su rumbo: se
+  ven de frente y casi nada por detrás). Va con `noche`, igual que los focos.
 - **Nubes y brillo (dic 2026)**: `ambienteManejo` devuelve `nubes` (0,36 despejado; 1 con lluvia: cielo tapado) y las carrocerías llevan
   `brillo` (reflejan el sol y el cielo). Las nubes no se mueven.
 - **Calidad adaptable (dic 2026)**: Manejar usa el mismo `crearGobernador` del Camino (`js/camino/ritmo.js`). Empieza en calidad 2 (1 en

@@ -236,19 +236,26 @@ export function montarManejo(contenedor, op = {}) {
     return id;
   }
   // el resplandor de los faros y las calaveras de cada tipo de vehículo (mismos lugares que sus focos)
-  const idHalosVeh = new Map();
+  const idHalosVeh = new Map(), HAZ_FRENTE = [0, 0, -1], HAZ_ATRAS = [0, 0, 1];
   function idHalosDe(v) {
-    if (!v) return -1;
-    let id = idHalosVeh.get(v);
-    if (id !== undefined) return id;
-    const L = fin(v.largo, 4), A = fin(v.ancho, 1.8), y = fin(v.alto, 1.3) * 0.42, angosto = A < 1.3, luces = [];
+    if (!v) return null;
+    let ids = idHalosVeh.get(v);
+    if (ids !== undefined) return ids;
+    const L = fin(v.largo, 4), A = fin(v.ancho, 1.8), y = fin(v.alto, 1.3) * 0.42, angosto = A < 1.3, frente = [], atras = [];
     for (const x of angosto ? [0] : [-A * 0.32, A * 0.32]) {
-      luces.push([x, y, -L / 2 - 0.03, 0.62, FARO[0], FARO[1], FARO[2]]);
-      luces.push([x * 1.1, y + 0.06, L / 2 + 0.03, 0.4, CALAVERA[0], CALAVERA[1], CALAVERA[2]]);
+      frente.push([x, y, -L / 2 - 0.03, 0.62, FARO[0], FARO[1], FARO[2]]);
+      atras.push([x * 1.1, y + 0.06, L / 2 + 0.03, 0.4, CALAVERA[0], CALAVERA[1], CALAVERA[2]]);
     }
-    const m = mallaHalos(luces);
-    id = m ? r.subir(m) : -1; idHalosVeh.set(v, id);
-    return id;
+    const mf = mallaHalos(frente), ma = mallaHalos(atras);
+    ids = { frente: mf ? r.subir(mf) : -1, atras: ma ? r.subir(ma) : -1 }; idHalosVeh.set(v, ids);
+    return ids;
+  }
+  // los faros deslumbran solo de frente y las calaveras solo por detrás (`haz` es hacia dónde alumbran, en las medidas del vehículo)
+  function ponerHalos(v, m) {
+    const ids = idHalosDe(v);
+    if (!ids) return;
+    if (ids.frente >= 0) objetos.push({ id: ids.frente, programa: 'halo', modelo: m, alfa: 0.6 * noche, haz: HAZ_FRENTE });
+    if (ids.atras >= 0) objetos.push({ id: ids.atras, programa: 'halo', modelo: m, alfa: 0.6 * noche, haz: HAZ_ATRAS });
   }
   // el círculo de luz que los faros dejan en el piso, enfrente del vehículo (en el agua no: el mar no se alumbra así)
   function pozaFaros(x, z, rumbo, v, m) {
@@ -523,7 +530,7 @@ export function montarManejo(contenedor, op = {}) {
     });
     m4.componer({ t: [e.x, 0.03, e.z], ry: e.rumbo, e: [veh.ancho * 0.62, 1, veh.largo * 0.58] }, mSombra);
     objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombra });
-    if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); objetos.push({ id: idHalosDe(veh), programa: 'halo', modelo: mVeh, alfa: 0.6 * noche }); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
+    if (noche >= 0.04) { objetos.push({ id: idLucesDe(veh), programa: 'solido', modelo: mVeh, emite: 1 }); ponerHalos(veh, mVeh); pozaFaros(e.x, e.z, e.rumbo, veh, mPozaPropia); }
     ponerEstela(ids.estela, veh, e.x, e.z, e.rumbo, fin(e.estela), mEstela);
     if (e.nitroActivo) { // la flama sale de la cola (atrás = +z del vehículo) y, si se permite el movimiento, titila
       const k = reducir ? 1 : 0.85 + 0.3 * Math.abs(Math.sin(t * 37)) + 0.15 * Math.sin(t * 23);
@@ -554,7 +561,7 @@ export function montarManejo(contenedor, op = {}) {
         objetos.push({ id: idSombra, programa: 'sombra', modelo: mt.sombra });
         if (noche >= 0.04 && Math.hypot(a.x - focoX, a.z - focoZ) < R_FAROS) {
           objetos.push({ id: idLucesDe(g.v), programa: 'solido', modelo: mt.m, emite: 1 });
-          objetos.push({ id: idHalosDe(g.v), programa: 'halo', modelo: mt.m, alfa: 0.6 * noche });
+          ponerHalos(g.v, mt.m);
           pozaFaros(a.x, a.z, fin(a.rumbo), g.v, mt.poza || (mt.poza = new Float32Array(16)));
         }
         if (g.estela >= 0) ponerEstela(g.estela, g.v, a.x, a.z, fin(a.rumbo), Math.min(1, Math.abs(fin(a.v)) / (VEHICULOS[a.tipo] ? VEHICULOS[a.tipo].vMax : 25)), mt.estela);

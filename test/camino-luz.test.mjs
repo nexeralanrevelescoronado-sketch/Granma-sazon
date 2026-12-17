@@ -87,6 +87,12 @@ test('Manejar: nubes según el clima, resplandor en faroles y faros, y brillo en
   const escena = leer('js/manejo/escena.js');
   assert.match(escena, /nubes: amb\.nubes/);
   assert.match(escena, /programa: 'halo', modelo: null, alfa: 0\.5 \* noche/);
-  assert.match(escena, /idHalosDe\(veh\), programa: 'halo'/);
+  assert.match(escena, /ponerHalos\(veh, mVeh\)/);
+  // los faros deslumbran de frente y las calaveras por detrás: vistos desde atrás, los faros no dejan una mancha sobre el techo
+  assert.match(escena, /haz: HAZ_FRENTE/); assert.match(escena, /haz: HAZ_ATRAS/);
+  const src = leer('js/camino/render.js');
+  assert.match(src, /uniform vec3 uHaz;/);
+  assert.match(src, /vCara = dot\(hz, hz\) > 1e-6 \?/, 'sin rumbo (faroles) el resplandor se ve desde cualquier lado');
+  assert.match(src, /else gl\.uniform3f\(u\.uHaz, 0, 0, 0\)/, 'el rumbo no se le queda pegado al siguiente objeto');
   assert.match(escena, /modelo: mVeh, brillo: BRILLO_PINTURA/);
 });

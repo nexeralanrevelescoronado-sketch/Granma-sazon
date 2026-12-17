@@ -9,8 +9,10 @@
 //     inglesa en la King James (las dos de dominio público, en data/biblia/). El texto del versículo nunca se escribe a mano;
 //   · cada video «Antes de leer» (videos.json): frases en es/en sin comillas (lo literal solo va en las fichas de cita, que se leen de la
 //     Biblia), su palabra clave literal en la frase, cada frase respaldada por pasajes que existen, un arte conocido, a lo más 4 versículos
-//     por cita, y al menos una escena que apunte a Jesús con un pasaje del Nuevo Testamento.
-import { readFileSync, existsSync } from 'node:fs';
+//     por cita, y al menos una escena que apunte a Jesús con un pasaje del Nuevo Testamento;
+//   · cada dibujo corresponde a lo que dice su escena (dic 2026): el catálogo scripts/datos/escrituras/artes/*.json dice qué muestra
+//     cada arte y a qué pasajes corresponde, y una escena solo puede usar un dibujo que corresponda a uno de sus pasajes («base»).
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ARTES, VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
@@ -31,7 +33,37 @@ const norm = (s) => String(s).toLowerCase().replace(/[¡!¿?.,;:«»"“”'’(
 const contiene = (texto, frase) => (` ${norm(texto)} `).includes(` ${norm(frase)} `);
 
 /** `fichas` permite probar el validador con fichas que no están en el repositorio. */
-export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: videosDados } = {}) {
+/** Un pasaje del catálogo de dibujos: «sal», «gen1», «gen12-36», «exo2:1-10» o «NT» (cualquier libro del Nuevo Testamento). Pura. */
+export function leerPasaje(txt) {
+  if (txt === 'NT') return { nt: true };
+  const m = /^([1-3]?[a-z]{2,3})(?:(\d+)(?:-(\d+))?(?::(\d+)(?:-(\d+))?)?)?$/.exec(String(txt));
+  if (!m || (m[3] && m[4])) return null;
+  const c0 = m[2] ? +m[2] : 0, c1 = m[3] ? +m[3] : c0, v0 = m[4] ? +m[4] : 0, v1 = m[5] ? +m[5] : v0;
+  return c1 < c0 || v1 < v0 ? null : { libro: m[1], c0, c1, v0, v1 };
+}
+/** ¿El pasaje del catálogo toca esta referencia de una escena ({libro, cap, desde, hasta})? Pura. */
+export function pasajeToca(p, r, NT) {
+  if (!p || !r) return false;
+  if (p.nt) return NT.has(r.libro);
+  if (p.libro !== r.libro) return false;
+  if (!p.c0) return true;
+  if (r.cap < p.c0 || r.cap > p.c1) return false;
+  if (!p.v0) return true;
+  const d = r.desde ?? r.v, h = r.hasta ?? r.v ?? r.desde;
+  return d <= p.v1 && h >= p.v0;
+}
+/** El catálogo de dibujos, sumando todos los archivos de scripts/datos/escrituras/artes/ (cada grupo de libros trae el suyo). */
+export function leerCatalogoArtes() {
+  const carpeta = join(RAIZ, 'scripts', 'datos', 'escrituras', 'artes'), artes = {}, amplia = [], repetidos = [];
+  for (const f of existsSync(carpeta) ? readdirSync(carpeta).filter((x) => x.endsWith('.json')).sort() : []) {
+    const d = JSON.parse(readFileSync(join(carpeta, f), 'utf8'));
+    for (const [n, a] of Object.entries(d.artes || {})) { if (artes[n]) repetidos.push(n); artes[n] = { ...a, pasajes: [...(a.pasajes || [])] }; }
+    for (const [n, ps] of Object.entries(d.amplia || {})) amplia.push([n, ps, f]);
+  }
+  return { artes, amplia, repetidos };
+}
+
+export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: videosDados, artes: artesDados } = {}) {
   const errores = [];
   const mal = (m) => errores.push(m);
   const dir = ['scripts', 'datos', 'escrituras'];
@@ -125,6 +157,29 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
   const NT = new Set(biblia.slice(39).map((l) => l.id));
   const videoDe = {};
   const ids = new Set();
+  // catálogo de dibujos: qué muestra cada arte y a qué pasajes corresponde. Todo lo que se dibuja se refiere a la palabra de su escena.
+  const catFuente = artesDados || leerCatalogoArtes(), catalogo = {};
+  for (const n of catFuente.repetidos || []) mal(`dibujo «${n}»: está dos veces en el catálogo de artes`);
+  for (const [n, ps, f] of catFuente.amplia || []) { if (!catFuente.artes[n]) mal(`${f}: «amplia» nombra un dibujo que no existe (${n})`); else if (!Array.isArray(ps) || !ps.length) mal(`${f}: «amplia» de ${n} pide una lista de pasajes`); else catFuente.artes[n].pasajes.push(...ps); }
+  for (const n of Object.keys(ARTES)) if (!catFuente.artes[n]) mal(`dibujo «${n}»: falta en el catálogo (scripts/datos/escrituras/artes/): qué muestra y a qué pasajes corresponde`);
+  for (const [n, a] of Object.entries(catFuente.artes)) {
+    const d = `dibujo «${n}»`;
+    if (!ARTES[n]) mal(`${d}: está en el catálogo pero no existe el dibujo`);
+    if (!a || typeof a.que !== 'string' || a.que.trim().length < 12) mal(`${d}: «que» dice en una frase lo que muestra el dibujo`);
+    if (!a.libre && !(a.pasajes || []).length) mal(`${d}: pide los pasajes a los que corresponde (o «libre» si es una lámina)`);
+    const rangos = [];
+    for (const t of a.pasajes || []) {
+      const p = leerPasaje(t);
+      if (!p) { mal(`${d}: pasaje mal escrito «${t}»`); continue; }
+      if (!p.nt) {
+        const caps = capsDe.get(p.libro);
+        if (!caps) { mal(`${d}: libro desconocido en «${t}»`); continue; }
+        if (p.c1 > caps.length || (p.v0 && p.v1 > caps[p.c0 - 1])) { mal(`${d}: el pasaje «${t}» no existe`); continue; }
+      }
+      rangos.push(p);
+    }
+    catalogo[n] = { que: a.que, libre: a.libre === true, cierre: a.cierre === true, rangos };
+  }
   for (const v of videosFuente) {
     const d = `video «${v && v.libro}»`;
     if (!v || !capsDe.has(v.libro)) { mal(`${d}: libro desconocido`); continue; }
@@ -181,6 +236,10 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
       if (ids.has(e.id)) mal(`${de}: id repetido`);
       ids.add(e.id);
       if (!ARTES[e.arte]) mal(`${de}: arte «${e.arte}» desconocido`);
+      const cat = catalogo[e.arte];
+      if (cat && cat.libre) { if (!(e.mapa || e.cita || e.palabra || e.voz === 'pregunta')) mal(`${de}: el dibujo «${e.arte}» es una lámina: solo va con el mapa, una cita, la palabra o una pregunta`); }
+      else if (cat && !(cat.cierre && k === esc.length - 1) && !(Array.isArray(e.base) ? e.base : []).some((r) => cat.rangos.some((p) => pasajeToca(p, r, NT))))
+        mal(`${de}: el dibujo «${e.arte}» (${cat.que}) no corresponde a los pasajes de la escena; usa un dibujo que muestre lo que dice su «base»`);
       if (e.variante !== undefined && !VARIANTES.has(e.variante)) mal(`${de}: variante «${e.variante}» desconocida`);
       if (!bil(e)) { mal(`${de}: falta la frase en es/en`); return; }
       for (const i of ['es', 'en']) {

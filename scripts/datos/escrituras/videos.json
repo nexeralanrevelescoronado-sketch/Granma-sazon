@@ -490,14 +490,14 @@
           "base": [{ "libro": "num", "cap": 9, "desde": 15, "hasta": 18 }]
         },
         {
-          "id": "num-08", "arte": "chivo-desierto", "voz": "pregunta",
+          "id": "num-08", "arte": "mana-desierto", "voz": "pregunta",
           "es": "¿Y el pueblo siempre confió en el camino?",
           "en": "And did the people always trust God on the way?",
           "clave": { "es": ["confió"], "en": ["trust"] },
           "base": [{ "libro": "num", "cap": 11, "desde": 1, "hasta": 1 }]
         },
         {
-          "id": "num-09", "arte": "chivo-desierto", "voz": "guia",
+          "id": "num-09", "arte": "mana-desierto", "voz": "guia",
           "es": "Pero el pueblo se quejaba del camino y de la comida, y olvidaba todo lo que Dios ya había hecho.",
           "en": "But the people complained about the road and the food, and forgot all that God had already done.",
           "clave": { "es": ["se quejaba"], "en": ["complained"] },
@@ -512,7 +512,7 @@
           "base": [{ "libro": "num", "cap": 13, "desde": 23, "hasta": 23 }, { "libro": "num", "cap": 13, "desde": 27, "hasta": 28 }, { "libro": "num", "cap": 14, "desde": 6, "hasta": 9 }]
         },
         {
-          "id": "num-11", "arte": "monte-sinai", "voz": "guia",
+          "id": "num-11", "arte": "camino-desierto", "voz": "guia",
           "es": "Por no confiar, esa generación anduvo cuarenta años en el desierto. Aun así, Dios no los dejó.",
           "en": "For lack of trust, that generation wandered forty years in the wilderness. Even so, God did not leave them.",
           "clave": { "es": ["cuarenta años"], "en": ["forty years"] },
@@ -632,7 +632,7 @@
           "base": [{ "libro": "deu", "cap": 6, "desde": 6, "hasta": 7 }]
         },
         {
-          "id": "deu-09", "arte": "campamento-tribus", "voz": "guia",
+          "id": "deu-09", "arte": "moises-pueblo", "voz": "guia",
           "es": "Dios los eligió no por ser grandes ni muchos, sino porque los amó y cumple sus promesas.",
           "en": "God chose them not for being great or many, but because he loved them and keeps his promises.",
           "clave": { "es": ["los amó"], "en": ["loved them"] },
@@ -640,7 +640,7 @@
           "base": [{ "libro": "deu", "cap": 7, "desde": 7, "hasta": 8 }]
         },
         {
-          "id": "deu-10", "arte": "jarras-pan", "voz": "guia",
+          "id": "deu-10", "arte": "mana-desierto", "voz": "guia",
           "es": "Les dio maná para enseñarles que no solo de pan vive el hombre, sino de toda palabra de Dios.",
           "en": "He gave them manna to teach them that man does not live by bread alone, but by every word of God.",
           "clave": { "es": ["pan"], "en": ["bread"] },
@@ -676,7 +676,7 @@
           "base": [{ "libro": "deu", "cap": 34, "desde": 1, "hasta": 4 }, { "libro": "deu", "cap": 34, "desde": 9, "hasta": 9 }]
         },
         {
-          "id": "deu-15", "arte": "camino-jerusalen", "voz": "guia",
+          "id": "deu-15", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Moisés anunció a un profeta como él. Los apóstoles vieron en Jesús a ese profeta.",
           "en": "Moses announced a prophet like himself. The apostles saw that prophet in Jesus.",
           "clave": { "es": ["profeta"], "en": ["prophet"] },
@@ -791,7 +791,7 @@
           "base": [{ "libro": "jos", "cap": 6, "desde": 25, "hasta": 25 }]
         },
         {
-          "id": "jos-13", "arte": "campamento-tribus", "voz": "guia",
+          "id": "jos-13", "arte": "tierra-heredad", "voz": "guia",
           "es": "Al final, la tierra se repartió entre las familias. No faltó ni una palabra de todas las promesas de Dios.",
           "en": "In the end, the land was shared among the families. Not one word of all God's promises failed.",
           "clave": { "es": ["ni una palabra"], "en": ["not one word"] },
@@ -912,14 +912,14 @@
           "base": [{ "libro": "jue", "cap": 17, "desde": 6, "hasta": 6 }, { "libro": "jue", "cap": 21, "desde": 25, "hasta": 25 }]
         },
         {
-          "id": "jue-11", "arte": "puerta-ciudad", "voz": "pregunta",
+          "id": "jue-11", "arte": "pueblo-clama", "voz": "pregunta",
           "es": "¿Y Dios se cansó de ellos?",
           "en": "Did God get tired of them?",
           "clave": { "es": ["cansó"], "en": ["tired"] },
           "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }]
         },
         {
-          "id": "jue-12", "arte": "puerta-ciudad", "voz": "guia",
+          "id": "jue-12", "arte": "pueblo-clama", "voz": "guia",
           "es": "Aun así, Dios nunca dejó de escuchar ni de rescatar. Su paciencia es más grande que nuestras caídas.",
           "en": "Even so, God never stopped listening and rescuing. His patience is greater than our failures.",
           "clave": { "es": ["paciencia"], "en": ["patience"] },

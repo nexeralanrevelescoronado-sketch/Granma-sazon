@@ -8,7 +8,7 @@ Pedido del dueño (dic 2026): antes de leer un libro en el Camino de las Escritu
 - Fichas de cita: el versículo sale de `data/biblia/` (RV1909 en español, KJV en inglés), máximo 4 versículos.
 - Pantalla final: todos los pasajes que respaldan el video (cada uno abre el pasaje), el aviso de internet e IA, y «Leer {Libro} 1».
 - Controles: anterior, pausa, siguiente, idiomas, sonido (≥ 44 px). Teclado: Espacio, ← →, Escape. Pausa sola con la pestaña oculta.
-- Narración: la voz del teléfono por ahora (perfil `narrador`, más pausado). Cuando exista la voz de narrador hecha con IA, se reproduce la grabación con su sello «Voz de narrador generada con IA».
+- Narración: voces grabadas con IA cuando el libro las tiene todas (`voces: true` en su archivo; `js/escrituras/voces.js`), con su sello «Voz de narrador generada con IA». Si no, la voz del teléfono (perfiles `narrador`, `curioso` y `curiosa`).
 
 ## Contenido (`scripts/datos/escrituras/videos.json`)
 - Cada escena: `id`, `arte`, `variante` opcional, frase `es`/`en` (≤ 190 caracteres, sin comillas), `clave` (1-2 por idioma, literales en la frase), `base` (pasajes que la respaldan) y `cita` opcional.
@@ -114,8 +114,14 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Tono: Apocalipsis cuenta las cartas, el trono, el Cordero y la ciudad nueva, y de lo demás solo dice «tiempos difíciles»; 2 Pedro 2 va en una escena suave; Judas cuenta las nubes sin agua y los árboles sin fruto (1:12) y deja fuera los ejemplos duros; Abdías cuenta que Edom se quedó mirando y deja fuera los versículos de castigo.
 - Reglas nuevas de revisión: la misma persona se ve igual en todas las escenas de un video (se guarda como constante en el archivo de dibujos); quien escribe preso se dibuja en el mismo cuarto en todas sus escenas; a quien el texto describe se le dibuja como lo describe (cabellos blancos en Apocalipsis 1:14, el arco iris como esmeralda en 4:3); y en las cartas, «Para platicar» usa citas del propio libro.
 
+## Voces grabadas (dic 2026)
+- El dueño eligió la voz del hombre sereno para el narrador (muestra A) y pidió que **quien pregunta sea según la persona**: la joven con «mija», el joven con «mijo» o sin elegir (`vozDeEscena`).
+- Cada escena de guía tiene `narrador/<id>.<es|en>.m4a`; cada pregunta tiene las dos voces (`curioso/` y `curiosa/`). El build marca `voces: true` solo en los libros completos y falla si sobra una grabación sin escena.
+- Se generan con `Qwen3-TTS` clonando la muestra aprobada (misma voz en todas las frases), se revisan con Vosk (claridad ≥ 0,8, hasta 3 intentos) y se terminan a 48 kbps en mono.
+- Primera tanda: Génesis a 1 Samuel. Las fichas de cita siguen sin voz grabada (se leen en pantalla).
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
-2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
+2. Voz de narrador con IA: hecha en los 9 primeros libros (ver «Voces grabadas»); faltan los demás, por tandas.
 3. Los 66 libros ya tienen su video (las tandas 2 a 11, de Samuel a Apocalipsis, y los cinco libros de un solo capítulo, con el mapa por versículos).
 4. Lo que sigue en el código: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.

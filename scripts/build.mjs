@@ -18,7 +18,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { SITIO } from './sitio.mjs';
 import { escribirCreditos } from './creditos.mjs';
 import { armarCamino } from './validar-camino.mjs';
-import { armarEscrituras, partirEscrituras } from './validar-escrituras.mjs';
+import { armarEscrituras, partirEscrituras, librosConVoces, vocesSueltas } from './validar-escrituras.mjs';
 const j = (...p) => join(RAIZ, ...p);
 const escribir = (ruta, obj) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const url = (ruta) => relative(RAIZ, ruta).split(sep).join('/');
@@ -47,7 +47,12 @@ escribir(j('data', 'camino.json'), armarCamino());
 // El Camino de las Escrituras: lugares (nombre antiguo y de hoy), la ruta de los 66 libros y las fichas de estudio, validados (lanza si algo no cumple).
 // El mapa (data/mapa-escrituras.json) se genera aparte con scripts/mapa-escrituras.mjs: no cambia con el contenido.
 // Cada video «Antes de leer» va en su propio archivo (data/escrituras/videos/<libro>.json) y se baja solo al abrirlo.
-const escr = partirEscrituras(armarEscrituras().datos);
+// Voces grabadas (assets/audio/escrituras/<voz>/<escena>.<idioma>.m4a): un libro las usa solo si las tiene todas; ninguna puede quedar suelta.
+const datosEscr = armarEscrituras().datos;
+const vocesEscr = existsSync(j('assets', 'audio', 'escrituras')) ? listar(j('assets', 'audio', 'escrituras'), (f) => f.endsWith('.m4a')).map(url) : [];
+const sueltas = vocesSueltas(datosEscr, vocesEscr);
+if (sueltas.length) throw new Error(`Voces de los videos sin escena: ${sueltas.slice(0, 5).join(', ')}${sueltas.length > 5 ? '…' : ''}`);
+const escr = partirEscrituras(datosEscr, undefined, librosConVoces(datosEscr, (r) => existsSync(j(r))));
 escribir(j('data', 'escrituras.json'), escr.indice);
 rmSync(j('data', 'escrituras', 'videos'), { recursive: true, force: true });   // sin archivos viejos de un video que ya no existe
 for (const [libro, v] of Object.entries(escr.videos)) escribir(j('data', 'escrituras', 'videos', `${libro}.json`), v);

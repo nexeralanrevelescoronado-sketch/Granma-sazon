@@ -1,14 +1,14 @@
 // «El Camino de las Escrituras» (#/biblia/camino): plan de lectura, sendero, datos y mundo. Todo sin navegador;
 // lo que necesita WebGL de verdad se prueba en scripts/qa-escrituras.mjs.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { PLANES, MESES, capitulosDe, armarPlan, diaDe, lecturaDelDia, tituloLectura, leerAvance, guardarAvance } from '../js/escrituras/plan.js';
 import { armarSendero, tramosAndados } from '../js/escrituras/sendero.js';
 import { CAJA, ANCHO, FONDO, KM_POR_UNIDAD, aMundo, aGeo, kmEntre, REGIONES, RIOS, LAGOS } from '../js/escrituras/geografia.js';
 import { armarMundo } from '../js/escrituras/mundo.js';
 import { mallasPastor, mallaOveja, mallaBarca, mallaLugar, mallaBanderin } from '../js/escrituras/rebano.js';
 import { validar } from '../js/camino/mallas.js';
-import { armarEscrituras, partirEscrituras, AVISO, CAJA as CAJA_VALIDADOR } from '../scripts/validar-escrituras.mjs';
+import { armarEscrituras, partirEscrituras, librosConVoces, AVISO, CAJA as CAJA_VALIDADOR } from '../scripts/validar-escrituras.mjs';
 import { resaltar } from '../js/util.js';
 
 const J = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -78,7 +78,7 @@ test('avance: se guarda solo en el teléfono, con forma fija, y aguanta datos da
 test('datos: 66 libros en el orden de la Biblia, rutas continuas y cada lugar con su nombre antiguo y el de hoy', () => {
   const { datos, errores } = armarEscrituras({ estricto: false });
   assert.deepEqual(errores, []);
-  const partes = partirEscrituras(datos);
+  const partes = partirEscrituras(datos, undefined, librosConVoces(datos, (r) => existsSync(new URL(`../${r}`, import.meta.url))));
   assert.deepEqual(partes.indice, DATOS, 'data/escrituras.json está al día (npm run build)');
   for (const [l, v] of Object.entries(partes.videos)) assert.deepEqual(J(`data/escrituras/videos/${l}.json`), v, `data/escrituras/videos/${l}.json está al día (npm run build)`);
   assert.deepEqual(DATOS.libros.map((l) => l.libro), LIBROS.map((l) => l.id));

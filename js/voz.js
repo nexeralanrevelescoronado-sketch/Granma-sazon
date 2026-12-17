@@ -10,6 +10,7 @@ export const PERFIL = {
   marchante: { pitch: 0.9, rate: 0.96 }, // el marchante del mercado (lotería de Manejar): voz de hombre, viva y clara
   narrador: { pitch: 0.95, rate: 0.9 },  // el narrador de los videos «Antes de leer» (Escrituras): pausado y claro
   curioso: { pitch: 1.06, rate: 0.98 }, // en los videos de plática, la voz que pregunta: un hombre joven, curioso y un poco más ágil
+  curiosa: { pitch: 1.12, rate: 0.98 }, // la misma voz que pregunta cuando la persona eligió «mija»: una mujer joven
 };
 // Botón del perezoso («escuchar despacio»): la misma frase, PALABRA POR PALABRA, más lenta y con una pausa entre palabras
 // para que dé tiempo de repetir cada una (lo pidió el dueño, nov 2026).

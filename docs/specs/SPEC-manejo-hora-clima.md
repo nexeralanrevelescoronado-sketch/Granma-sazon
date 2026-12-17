@@ -28,6 +28,9 @@ carros, y lluvia ligera en la sierra. Granma comenta el cambio. Es solo visual, 
   neblina). Caen rayitas en un lienzo 2D encima del 3D, dibujadas en el mismo cuadro: con la pestaña oculta no se dibuja nada, con «reducir
   movimiento» las gotas se quedan quietas pero se ven, y el lienzo no estorba a los dedos (`pointer-events: none`).
 - La foto del recuerdo de las paradas sale sin las gotas (es solo el 3D).
+- **Piso mojado y sombras (dic 2026)**: con lluvia `ambienteManejo` devuelve `mojado: 0.85` (el piso se oscurece y refleja el cielo gris) y
+  `luz.sombra: 0.35` (con el cielo tapado las sombras del sol casi no se marcan). Sin lluvia, el sol y la luna dan sombra real a casas,
+  árboles, faroles y vehículos (ver «Luz más realista» en `SPEC-camino-mexico-3d.md` §4.4); de noche se ven estrellas y la luna.
 
 ## 3. Granma
 
@@ -48,6 +51,9 @@ De día y despejado no dice nada. «Mijo» cambia a «mija» según lo que eligi
   con «reducir movimiento» y en pausa con la pestaña oculta. Los botones del panel responden con el `scale(.97)` de siempre (120 ms).
 - 70 gotas en teléfonos modestos y 130 en los demás; el lienzo de la lluvia va a 1,5× como máximo.
 - Las luces de noche suman pocas llamadas de dibujo: 1 malla para todos los faroles, hasta 14 círculos y 2 por vehículo cercano.
+- **Calidad adaptable (dic 2026)**: Manejar usa el mismo `crearGobernador` del Camino (`js/camino/ritmo.js`). Empieza en calidad 2 (1 en
+  teléfonos modestos) y, si los cuadros tardan más de 24 ms seguidos durante 1,6 s, baja un escalón: primero sombras más sencillas y luego
+  sin sombras del sol ni detalle de material. `estadisticas()` dice el `nivel` y `calidad(n)` lo fija (para las pruebas).
 
 ## 5. Privacidad
 

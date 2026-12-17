@@ -132,6 +132,13 @@ export function crearRenderer(canvas, { dpiMax = 2, pixelesMax = 2.2e6, antialia
 ```
 Programas: `solido` (color por vértice × luz direccional + hemisférica + niebla + un toque de luz de borde), `agua` (animada con `tiempo`; con `tiempo` constante queda quieta para «reducir movimiento»), `sombra` (sombras de contacto falsas: discos oscuros semitransparentes), y un cielo de degradado a pantalla completa que se pinta antes. Debe sobrevivir a `webglcontextlost`/`restored` sin romper la vista, y exponer `dibujar` barato (sin reservar memoria por cuadro).
 
+**Luz más realista (dic 2026).** El dueño pidió subir el motor de gráficos «a todo lo que se pueda». El renderer sigue siendo propio, sin librerías y sin imágenes, y ahora:
+- suma la luz en espacio lineal y la saca por una curva de tono con hombro suave (lo muy asoleado ya no se quema); las paletas de `fijarEscena` no cambiaron: `solLineal` las convierte para que de frente al sol y en sombra den el mismo color que antes;
+- dibuja **sombras reales del sol** con un mapa de sombras alrededor de lo que mira la cámara (calidad 1: 1024 puntos y una muestra; calidad 2: 2048 y cuatro muestras; calidad 0 y WebGL1: sin ellas, quedan los discos de contacto). Se alargan solas al atardecer porque usan la dirección del sol de `ambienteDe(hora)`;
+- agrega rebote cálido del piso asoleado, niebla que se tiñe hacia el sol, cielo por dirección real de la mirada (azul más profundo arriba, bruma en el horizonte, disco y halo del sol o de la luna, estrellas de noche), detalle de material sin texturas (manchas y grano por posición, solo en lo fijo del mundo), agua que refleja el cielo, piso mojado con lluvia y una viñeta leve;
+- opciones nuevas, todas opcionales: `fijarEscena({ luz: { sombra, resplandor }, mojado, vineta, exposicion })` (`resplandor` gradúa el halo del sol en el cielo; la vista 360 lo baja porque trae el suyo), `dibujar({ sombras: { radio } })` y por objeto `sinSombra` y `detalle`; `estadisticas()` trae `sombras` (cuántas mallas entraron al mapa).
+- Rendimiento: nada se reserva por cuadro; las variantes de shader se compilan una vez por calidad; la calidad adaptable de siempre decide (Manejar ahora también la tiene). Con «reducir movimiento» no cambia nada: es luz, no movimiento.
+
 ### 4.5 `camara.js` (A2)
 ```js
 export function crearCamara({ canvas, mundo /* { ancho, fondo } */, reducir /* bool: sin movimiento automático */ })

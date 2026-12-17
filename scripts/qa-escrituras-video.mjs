@@ -173,13 +173,13 @@ for (const [ancho, op] of [[390, { aprende: 'en', nombre: 'es-390' }], [1280, { 
   await pg.keyboard.press('Escape'); await dormir(200);
   const tras = await pg.evaluate(() => ({ ev: !!document.querySelector('.ev'), foco: document.activeElement?.dataset?.video || '', lectura: !!document.querySelector('.ec-hoja-lectura') }));
   ok(!tras.ev && tras.lectura && tras.foco === 'gen', '   Escape cierra; se vuelve a la lectura con el foco en el botón');
-  // 10. los demás videos abren igual
+  // 10. los demás videos abren igual (la plática parte la frase en trozos: vale cualquier trozo de su primera frase, para no depender del reloj)
   if (ancho === 390 && !op.reducir) {
     for (const l of ['exo', 'lev', 'num', 'deu', 'jos', 'jue', 'rut', 'sal', 'jua']) {
       await abrirEstudioDe(pg, l); await pg.waitForSelector(`.ec-video[data-video="${l}"]`, { timeout: 8000 });
       await pg.click(`.ec-video[data-video="${l}"]`); await pg.waitForSelector('.ev .ev-l1 .ev-w', { timeout: 8000 }); await dormir(1200);
       const s = await pg.evaluate(() => ({ txt: document.querySelector('.ev-l1').textContent.replace(/\s+/g, ' ').trim(), n: document.querySelectorAll('.ev-barras i').length }));
-      ok((VIDEOS[l].platica ? s.txt.length > 0 && VIDEOS[l].escenas[0][yo].startsWith(s.txt) : s.txt === VIDEOS[l].escenas[0][yo]) && s.n === VIDEOS[l].escenas.length, `10. el video de ${{ exo: 'Éxodo', lev: 'Levítico', num: 'Números', deu: 'Deuteronomio', jos: 'Josué', jue: 'Jueces', rut: 'Rut', sal: 'Salmos', jua: 'Juan' }[l]} abre con su primera frase y ${s.n} escenas`);
+      ok((VIDEOS[l].platica ? s.txt.length > 0 && VIDEOS[l].escenas[0][yo].replace(/\s+/g, " ").includes(s.txt) : s.txt === VIDEOS[l].escenas[0][yo]) && s.n === VIDEOS[l].escenas.length, `10. el video de ${{ exo: 'Éxodo', lev: 'Levítico', num: 'Números', deu: 'Deuteronomio', jos: 'Josué', jue: 'Jueces', rut: 'Rut', sal: 'Salmos', jua: 'Juan' }[l]} abre con su primera frase y ${s.n} escenas`);
       await captura(pg, `4-${l}-${op.nombre}`);
       await pg.click('.ev [data-a="cerrar"]'); await dormir(250);
     }

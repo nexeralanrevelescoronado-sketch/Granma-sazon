@@ -951,7 +951,14 @@
       "platicar": [{ "es": "Rut le dijo a Noemí: tu pueblo será mi pueblo. ¿Quién ha sido así de fiel contigo?", "en": "Ruth told Naomi: your people shall be my people. Who has been that faithful to you?", "base": [{ "libro": "rut", "cap": 1, "desde": 16, "hasta": 16 }] }, { "es": "Noemí pensó que volvía con las manos vacías, y Dios le llenó la casa. ¿Cuándo has visto a Dios cambiar una tristeza?", "en": "Naomi thought she came home empty, and God filled her home. When have you seen God change a sadness?", "base": [{ "libro": "rut", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 15 }] }, { "es": "Jesús es el Redentor que nos da un lugar en su familia. ¿Qué sientes al saberlo?", "en": "Jesus is the Redeemer who gives us a place in his family. How does it feel to know that?", "base": [{ "libro": "gal", "cap": 4, "desde": 4, "hasta": 5 }, { "libro": "efe", "cap": 1, "desde": 7, "hasta": 7 }] }],
       "escenas": [
         {
-          "id": "rut-01", "arte": "pergamino", "voz": "guia",
+          "id": "rut-01", "arte": "camino-moab", "voz": "pregunta",
+          "es": "Rut es un libro muy corto. ¿De qué trata?",
+          "en": "Ruth is a very short book. What is it about?",
+          "clave": { "es": ["muy corto"], "en": ["very short"] },
+          "base": [{ "libro": "rut", "cap": 1, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "rut-02", "arte": "pergamino", "voz": "guia",
           "es": "Rut es un libro corto de cuatro capítulos: volver con las manos vacías, el campo de Booz, una petición valiente y el redentor.",
           "en": "Ruth is a short book of four chapters: coming home empty, Boaz's field, a brave request and the redeemer.",
           "clave": { "es": ["cuatro capítulos"], "en": ["four chapters"] },
@@ -959,28 +966,28 @@
           "base": [{ "libro": "rut", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "rut", "cap": 2, "desde": 3, "hasta": 3 }, { "libro": "rut", "cap": 3, "desde": 9, "hasta": 9 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
         },
         {
-          "id": "rut-02", "arte": "camino-moab", "voz": "guia",
+          "id": "rut-03", "arte": "camino-moab", "voz": "guia",
           "es": "En tiempos de los jueces hubo hambre. Noemí y su familia se fueron de Belén a Moab.",
           "en": "In the days of the judges there was a famine. Naomi and her family left Bethlehem for Moab.",
           "clave": { "es": ["hambre"], "en": ["famine"] },
           "base": [{ "libro": "rut", "cap": 1, "desde": 1, "hasta": 2 }]
         },
         {
-          "id": "rut-03", "arte": "camino-moab", "voz": "guia",
+          "id": "rut-04", "arte": "camino-moab", "voz": "guia",
           "es": "Allá Noemí perdió a su esposo y a sus dos hijos. Se quedó sola con sus nueras.",
           "en": "There Naomi lost her husband and her two sons. She was left alone with her daughters-in-law.",
           "clave": { "es": ["sola"], "en": ["alone"] },
           "base": [{ "libro": "rut", "cap": 1, "desde": 3, "hasta": 5 }]
         },
         {
-          "id": "rut-04", "arte": "camino-moab", "voz": "pregunta",
+          "id": "rut-05", "arte": "camino-moab", "voz": "pregunta",
           "es": "¿Y por qué Rut no se regresó a su tierra?",
           "en": "And why didn't Ruth go back to her own land?",
           "clave": { "es": ["no se regresó"], "en": ["go back"] },
           "base": [{ "libro": "rut", "cap": 1, "desde": 15, "hasta": 16 }]
         },
         {
-          "id": "rut-05", "arte": "pergamino", "voz": "guia",
+          "id": "rut-06", "arte": "pergamino", "voz": "guia",
           "es": "Rut, una moabita, no la dejó. Escucha lo que le prometió.",
           "en": "Ruth, a Moabite, did not leave her. Listen to what she promised.",
           "clave": { "es": ["prometió"], "en": ["promised"] },
@@ -988,7 +995,7 @@
           "base": [{ "libro": "rut", "cap": 1, "desde": 14, "hasta": 16 }]
         },
         {
-          "id": "rut-06", "arte": "campo-espigas", "voz": "guia",
+          "id": "rut-07", "arte": "campo-espigas", "voz": "guia",
           "es": "En Belén, Rut juntaba espigas que quedaban en el campo, como la ley de Dios mandaba dejar para el pobre.",
           "en": "In Bethlehem, Ruth gathered the grain left in the field, as God's law said to leave for the poor.",
           "clave": { "es": ["espigas"], "en": ["grain"] },
@@ -996,7 +1003,7 @@
           "base": [{ "libro": "rut", "cap": 2, "desde": 2, "hasta": 3 }, { "libro": "lev", "cap": 19, "desde": 9, "hasta": 10 }]
         },
         {
-          "id": "rut-07", "arte": "booz-rut", "voz": "guia",
+          "id": "rut-08", "arte": "booz-rut", "voz": "guia",
           "es": "El dueño del campo, Booz, la trató con bondad y la protegió, porque supo de su amor por Noemí.",
           "en": "The owner of the field, Boaz, treated her with kindness and protected her, because he heard of her love for Naomi.",
           "clave": { "es": ["bondad"], "en": ["kindness"] },
@@ -1004,14 +1011,14 @@
           "base": [{ "libro": "rut", "cap": 2, "desde": 8, "hasta": 12 }]
         },
         {
-          "id": "rut-08", "arte": "puerta-ciudad", "voz": "pregunta",
+          "id": "rut-09", "arte": "puerta-ciudad", "voz": "pregunta",
           "es": "¿Y qué quiere decir redimir?",
           "en": "And what does redeem mean?",
           "clave": { "es": ["redimir"], "en": ["redeem"] },
           "base": [{ "libro": "rut", "cap": 4, "desde": 4, "hasta": 4 }]
         },
         {
-          "id": "rut-09", "arte": "pergamino", "voz": "guia",
+          "id": "rut-10", "arte": "pergamino", "voz": "guia",
           "es": "En hebreo, el redentor es el goél: el pariente que tiene el deber de rescatar a su familia.",
           "en": "In Hebrew, the redeemer is the goél: the relative whose duty is to rescue the family.",
           "clave": { "es": ["goél"], "en": ["goél"] },
@@ -1019,28 +1026,28 @@
           "base": [{ "libro": "rut", "cap": 2, "desde": 20, "hasta": 20 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
         },
         {
-          "id": "rut-10", "arte": "puerta-ciudad", "voz": "guia",
+          "id": "rut-11", "arte": "puerta-ciudad", "voz": "guia",
           "es": "Booz era pariente y podía redimir: recuperar la tierra de la familia. En la puerta de la ciudad lo hizo y se casó con Rut.",
           "en": "Boaz was a relative who could redeem: buy back the family land. At the city gate he did it and married Ruth.",
           "clave": { "es": ["redimir"], "en": ["redeem"] },
           "base": [{ "libro": "rut", "cap": 4, "desde": 9, "hasta": 10 }, { "libro": "rut", "cap": 4, "desde": 13, "hasta": 13 }]
         },
         {
-          "id": "rut-11", "arte": "abuela-bebe", "voz": "guia",
+          "id": "rut-12", "arte": "abuela-bebe", "voz": "guia",
           "es": "Nació Obed, y Noemí lo cargó en sus brazos. Obed fue abuelo del rey David.",
           "en": "Obed was born, and Naomi held him in her arms. Obed was the grandfather of King David.",
           "clave": { "es": ["abuelo"], "en": ["grandfather"] },
           "base": [{ "libro": "rut", "cap": 4, "desde": 16, "hasta": 17 }]
         },
         {
-          "id": "rut-12", "arte": "cruz-atardecer", "voz": "pregunta",
+          "id": "rut-13", "arte": "cruz-atardecer", "voz": "pregunta",
           "es": "¿Y qué tiene que ver Rut con Jesús?",
           "en": "And what does Ruth have to do with Jesus?",
           "clave": { "es": ["Jesús"], "en": ["Jesus"] },
           "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 5 }]
         },
         {
-          "id": "rut-13", "arte": "cruz-atardecer", "voz": "guia",
+          "id": "rut-14", "arte": "cruz-atardecer", "voz": "guia",
           "es": "Rut, una extranjera, está en la familia de Jesús. Él es nuestro Redentor, que pagó para darnos un lugar en su familia.",
           "en": "Ruth, a foreigner, is in Jesus' family line. He is our Redeemer, who paid to give us a place in his family.",
           "clave": { "es": ["Redentor"], "en": ["Redeemer"] },
@@ -1048,7 +1055,7 @@
           "base": [{ "libro": "mat", "cap": 1, "desde": 5, "hasta": 6 }, { "libro": "gal", "cap": 4, "desde": 4, "hasta": 5 }]
         },
         {
-          "id": "rut-14", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
+          "id": "rut-15", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
           "es": "Dios ve a los que nadie ve. Lee Rut preguntando: ¿dónde está Dios obrando en lo pequeño de mi vida?",
           "en": "God sees those no one else sees. Read Ruth asking: where is God at work in the small things of my life?",
           "clave": { "es": ["en lo pequeño"], "en": ["small things"] },
@@ -1072,7 +1079,7 @@
           "base": [{ "libro": "sal", "cap": 150, "desde": 1, "hasta": 6 }]
         },
         {
-          "id": "sal-02", "arte": "cinco-rollos", "voz": "guia",
+          "id": "sal-02", "arte": "pergamino", "voz": "guia",
           "es": "Son cinco libros en uno. Los dos primeros son oraciones de David; luego vienen tiempos difíciles, Dios como Rey y un final lleno de alabanza.",
           "en": "It is five books in one. The first two are David's prayers; then come hard times, God as King and an ending full of praise.",
           "clave": { "es": ["cinco libros"], "en": ["five books"] },
@@ -1186,15 +1193,7 @@
           "base": [{ "libro": "jua", "cap": 1, "desde": 1, "hasta": 5 }, { "libro": "jua", "cap": 1, "desde": 14, "hasta": 14 }]
         },
         {
-          "id": "jua-02", "arte": "luz-tinieblas", "voz": "guia",
-          "es": "En griego, el Verbo es lógos: la palabra. Dios no se quedó callado: se dio a conocer en Jesús.",
-          "en": "In Greek, the Word is lógos. God did not stay silent: he made himself known in Jesus.",
-          "clave": { "es": ["lógos"], "en": ["lógos"] },
-          "palabra": { "ficha": "Verbo", "pron": { "es": "LÓ-gos", "en": "LOH-gos" } },
-          "base": [{ "libro": "jua", "cap": 1, "desde": 1, "hasta": 1 }, { "libro": "jua", "cap": 1, "desde": 14, "hasta": 14 }]
-        },
-        {
-          "id": "jua-03", "arte": "pergamino", "voz": "guia",
+          "id": "jua-02", "arte": "pergamino", "voz": "guia",
           "es": "Juan tiene dos partes: del 1 al 12, señales que muestran quién es Jesús; del 13 al 21, su hora: amor hasta el fin.",
           "en": "John has two parts: 1 to 12, signs that show who Jesus is; 13 to 21, his hour: love to the end.",
           "clave": { "es": ["dos partes"], "en": ["two parts"] },
@@ -1202,12 +1201,20 @@
           "base": [{ "libro": "jua", "cap": 2, "desde": 11, "hasta": 11 }, { "libro": "jua", "cap": 13, "desde": 1, "hasta": 1 }, { "libro": "jua", "cap": 20, "desde": 31, "hasta": 31 }]
         },
         {
-          "id": "jua-04", "arte": "pergamino", "voz": "guia",
+          "id": "jua-03", "arte": "pergamino", "voz": "guia",
           "es": "En el capítulo 13 llega la hora de Jesús, y se ve cuánto ama a los suyos.",
           "en": "In chapter 13 Jesus' hour arrives, and we see how much he loves his own.",
           "clave": { "es": ["capítulo 13"], "en": ["chapter 13"] },
           "mapa": "bisagra",
           "base": [{ "libro": "jua", "cap": 13, "desde": 1, "hasta": 1 }]
+        },
+        {
+          "id": "jua-04", "arte": "luz-tinieblas", "voz": "guia",
+          "es": "En griego, el Verbo es lógos: la palabra. Dios no se quedó callado: se dio a conocer en Jesús.",
+          "en": "In Greek, the Word is lógos. God did not stay silent: he made himself known in Jesus.",
+          "clave": { "es": ["lógos"], "en": ["lógos"] },
+          "palabra": { "ficha": "Verbo", "pron": { "es": "LÓ-gos", "en": "LOH-gos" }, "idioma": "gr" },
+          "base": [{ "libro": "jua", "cap": 1, "desde": 1, "hasta": 1 }, { "libro": "jua", "cap": 1, "desde": 14, "hasta": 14 }]
         },
         {
           "id": "jua-05", "arte": "jarras-pan", "voz": "guia",

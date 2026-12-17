@@ -146,3 +146,18 @@ test('pizarrón: el dibujo pasa a tinta y papel, con el fondo claro para que las
     for (const c of colores) assert.ok(['#241b13', '#9a876a', '#efe4cc', '#6b4a26', '#fff', '#000'].includes(c), `${a}: color ${c} fuera de la tinta`);
   }
 });
+
+test('plática: la palabra puede abrir con el idioma en que se escribió el libro (Juan: griego), y solo con uno de su ficha', () => {
+  const w = DATOS.videos.jua.escenas.find((e) => e.palabra).palabra;
+  assert.equal(w.idioma, 'gr', 'Juan se escribió en griego: la tarjeta abre con «lógos», no con el hebreo que está detrás');
+  assert.ok(w.cadena.some((x) => x.idioma === 'gr'));
+  const c = copia(); c.find((v) => v.libro === 'jua').escenas.find((e) => e.palabra).palabra.idioma = 'arc';
+  assert.ok(errores(c).some((e) => /idioma/.test(e)), 'un idioma que no está en la cadena de la ficha se rechaza');
+});
+
+test('plática: el mapa del libro va pegado al inicio (en papel), no a media historia', () => {
+  for (const v of FUENTE.filter((x) => x.platica)) {
+    const ms = v.escenas.map((e, k) => (e.mapa ? k : -1)).filter((k) => k >= 0);
+    assert.ok(ms.length && ms[0] <= 1 && ms.every((k, j) => k === ms[0] + j), `${v.libro}: el mapa va en las primeras escenas, seguido`);
+  }
+});

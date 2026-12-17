@@ -55,6 +55,11 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - **Libro 3D**: con dos partes, el mapa es un libro abierto cuyo lomo es la bisagra; la página derecha se abre por el lomo (820 ms,
   `rotateY`) y, en la escena de la bisagra, las páginas se doblan 14°.
 
+## Reglas que salieron de la revisión contra Génesis
+- El mapa del libro va en las primeras escenas, seguido, y siempre en papel (pizarrón).
+- La palabra original abre con el idioma en que se escribió el libro: en el Nuevo Testamento la escena lleva `palabra.idioma: "gr"`.
+- Todo video abre con un dibujo (pregunta o narración), nunca con el papel vacío salvo el piloto de Génesis.
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.

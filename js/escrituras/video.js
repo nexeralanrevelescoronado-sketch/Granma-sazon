@@ -66,7 +66,8 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   // de la historia, los dibujos animados de siempre, salvo que la persona elija «Pizarrón» para todo el video.
   let finInicio = -1;
   if (platica) { finInicio = 0; while (video.escenas[finInicio + 1]?.mapa) finInicio++; }
-  const pizEn = (k) => pref.piz || (platica && k <= finInicio);
+  // el mapa del libro es una lámina de papel: siempre va en pizarrón, esté donde esté, para que nunca quede flotando sobre un fondo oscuro
+  const pizEn = (k) => pref.piz || (platica && (k <= finInicio || !!video.escenas[k]?.mapa));
   let piz = pref.piz || platica;
   raiz.className = `ev${platica ? ' ev-platica' : ''}${piz ? ' ev-piz' : ''}`;
   raiz.setAttribute('role', 'dialog');
@@ -263,7 +264,8 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     const w = p.e.palabra;
     pal.hidden = !w;
     if (w) {
-      const [h, ...resto] = w.cadena || [];
+      // al frente va el idioma en que se escribió el libro, si la escena lo pide (Juan: el griego «lógos», no el hebreo que está detrás)
+      const cad = w.cadena || [], h = cad.find((x) => x.idioma === w.idioma) || cad[0], resto = cad.filter((x) => x !== h);
       const IDI = { he: u('Hebreo', 'Hebrew'), arc: u('Arameo', 'Aramaic'), gr: u('Griego', 'Greek') };
       pal.innerHTML = `${h ? `<p class="ev-pal-i">${IDI[h.idioma] || ''}</p><p class="ev-pal-o" lang="${h.idioma}"${h.idioma === 'he' || h.idioma === 'arc' ? ' dir="rtl"' : ''}>${esc(h.palabra)}</p><p class="ev-pal-t">${esc(h.trans)}</p><p class="ev-pal-p">${u('Se dice', 'Say it')}: <b>${esc(w.pron[yo])}</b></p><p class="ev-pal-s">${esc(h.sentido[yo])}</p>` : ''}${resto.map((x) => `<p class="ev-pal-g"><span>${IDI[x.idioma] || ''}</span> <b lang="${x.idioma}">${esc(x.palabra)}</b> <i>${esc(x.trans)}</i> · ${esc(x.sentido[yo])}</p>`).join('')}<p class="ev-pal-r">${esc(w[yo])} · ${esc(nombre(w.ref.libro, yo))} ${w.ref.cap}:${w.ref.v}</p>`;
       if (!quieto()) animar(pal, [{ opacity: 0, transform: 'translateY(12px) scale(0.98)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 300, delay: 350, easing: EASE });

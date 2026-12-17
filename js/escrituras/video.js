@@ -126,7 +126,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
         const [a, b] = await Promise.all([leer(yo), leer(otro)]);
         p.cita = { [yo]: a, [otro]: b };
         const t = a ? a.map((x) => x.t).join(' ') : '';
-        if (t) p.citaAudio = await cargarAudio(t, yo);
+        if (t) p.citaAudio = await cargarAudio(t, yo, 'narrador', `${p.e.id}-cita`);   // con las voces del libro, el narrador lee el pasaje grabado
         p.citaTexto = t;
       }
       p.audio = await cargarAudio(p.texto, yo, p.perfil, p.e.id);

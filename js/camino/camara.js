@@ -36,6 +36,9 @@ const UMBRAL_ARRASTRE = 6; // px antes de que un toque cuente como arrastre
 const K_YAW = 0.0058, K_PITCH = 0.0045; // rad por píxel
 const RUBBER_MAX = 0.12; // rad (~7°): lo máximo que el pitch cede más allá de su límite mientras el dedo empuja
 const MODOS = ['seguir', 'mapa', 'parada'];
+// Anticipación en «seguir»: la cámara mira un poco por delante, lo que el monito avanzaría en HORIZONTE_LEAD segundos a la velocidad que lleva
+// DE VERDAD (no hacia donde apunta: contra la orilla del mar no se asoma). Se suaviza con un resorte crítico, tope y escala con el zoom.
+const HORIZONTE_LEAD = 0.14, LEAD_MAX = 1.9, RESP_LEAD = 0.5, SALTO_VEL = 40; // s, unidades, s, u/s (más rápido que esto es un salto, no un paso)
 
 const fin = (x, d) => (Number.isFinite(x) ? x : d);
 const ahora = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
@@ -164,7 +167,8 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
   const meta = { x: 0, y: ALTURA_FOCO, z: 0, yaw: 0, pitch: PITCH_SEGUIR, lnd: Math.log(ZOOM0) };
   // Lo que pide la persona: zoom nominal (modo seguir), factor de zoom (mapa y parada) y lo de cada modo.
   const usuario = { zoomSeguir: ZOOM0, factor: 1, px: 0, pz: 0 }; // px, pz: cuánto se corrió el mapa (solo en modo mapa)
-  const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, seMueve: false, previo: null, lead: 0 };
+  const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, px: NaN, pz: NaN };
+  const leadX = { x: 0, v: 0 }, leadZ = { x: 0, v: 0 }; // cuánto se corre la mirada hacia adelante (resortes)
   const par = { x: 0, z: 0, y: 0, radio: 6 };   // y = altura del suelo en el lugar (los estados tienen relieve)
   let guardado = null;       // vista de «seguir» que se restaura al volver de «mapa» o «parada»
   let transicion = 0;        // segundos que quedan de la transición lenta entre modos
@@ -215,10 +219,21 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
   function calcularMetas(dt) {
     meta.yaw = fin(meta.yaw, 0); meta.pitch = clamp(fin(meta.pitch, PITCH_SEGUIR), PITCH_MIN, PITCH_MAX);
     if (modo === 'seguir') {
-      // Mira un poco hacia adelante mientras el monito camina (la persona ve a dónde va); con «reducir» no hay anticipación.
-      if (reducirMov) seg.lead = 0; else seg.lead += ((seg.seMueve ? 1 : 0) - seg.lead) * (1 - Math.exp(-dt * 5));
-      const ad = 0.9 * seg.lead;
-      meta.x = seg.x + Math.sin(seg.rumbo) * ad; meta.z = seg.z - Math.cos(seg.rumbo) * ad; meta.y = seg.y;
+      // Mira un poco hacia adelante según la velocidad real del monito; con «reducir» no hay anticipación.
+      if (reducirMov) { leadX.x = leadZ.x = leadX.v = leadZ.v = 0; seg.px = seg.pz = NaN; }
+      else {
+        let tx = 0, tz = 0;
+        if (dt > 1e-4 && Number.isFinite(seg.px)) {
+          const vx = (seg.x - seg.px) / dt, vz = (seg.z - seg.pz) / dt, v = Math.hypot(vx, vz);
+          if (v > 0.05 && v < SALTO_VEL) { // un salto (viajar en camión, volver del mapa) no es un paso: no se anticipa
+            const k = Math.min(LEAD_MAX, v * HORIZONTE_LEAD) * clamp(usuario.zoomSeguir / DIST_SEGUIR, 0.35, 1.5) / v;
+            tx = vx * k; tz = vz * k;
+          }
+        }
+        seg.px = seg.x; seg.pz = seg.z;
+        resorteCritico(leadX, tx, RESP_LEAD, dt); resorteCritico(leadZ, tz, RESP_LEAD, dt);
+      }
+      meta.x = seg.x + leadX.x; meta.z = seg.z + leadZ.x; meta.y = seg.y;
       meta.lnd = Math.log(clamp(usuario.zoomSeguir, DIST_MIN, DIST_MAX) * factorAspecto(aspectoUlt));
     } else if (modo === 'mapa') {
       const e = encuadreMapa(), f = clamp(usuario.factor, 0.4, 1.3);
@@ -264,8 +279,6 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
   }
   function seguir(x, z, rumbo, y) {
     x = fin(x, seg.x); z = fin(z, seg.z);
-    if (seg.previo) seg.seMueve = Math.hypot(x - seg.previo[0], z - seg.previo[1]) > 0.002; else seg.previo = [0, 0];
-    seg.previo[0] = x; seg.previo[1] = z;
     seg.x = x; seg.z = z; seg.rumbo = fin(rumbo, seg.rumbo); seg.y = fin(y, seg.y);
     if (modo === 'seguir' && reducirMov) { calcularMetas(0); saltar(); }
   }
@@ -516,7 +529,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
     /** Rumbo de la mirada (rad, (−π, π]); sirve para pasar el joystick a dirección de mundo. */
     yaw: () => envolver(syaw.x),
     /** Foto de la cámara (para pruebas e interfaz). `dist` es la distancia efectiva y `zoom` la nominal del modo seguir. */
-    estado: () => ({ modo, objetivo: [sx.x, sy.x, sz.x], yaw: syaw.x, pitch: spitch.x, dist: Math.exp(slnd.x), zoom: usuario.zoomSeguir, factor: usuario.factor, desplazamiento: [usuario.px, usuario.pz], metas: { yaw: meta.yaw, pitch: meta.pitch, dist: Math.exp(meta.lnd) } }),
+    estado: () => ({ modo, objetivo: [sx.x, sy.x, sz.x], yaw: syaw.x, pitch: spitch.x, dist: Math.exp(slnd.x), zoom: usuario.zoomSeguir, factor: usuario.factor, desplazamiento: [usuario.px, usuario.pz], metas: { yaw: meta.yaw, pitch: meta.pitch, dist: Math.exp(meta.lnd), x: meta.x, z: meta.z } }),
     reducirMovimiento(b) { reducirMov = !!b; if (reducirMov) { inercia = 0; calcularMetas(0); saltar(); } },
     /** Un toque corto en el canvas (sin arrastre): `fn({ x, y, modo })` con x, y en píxeles de pantalla (clientX/clientY). Devuelve cómo quitarlo. */
     alTocar(fn) { if (typeof fn !== 'function') return () => {}; oyentesToque.push(fn); return () => { const i = oyentesToque.indexOf(fn); if (i >= 0) oyentesToque.splice(i, 1); }; },

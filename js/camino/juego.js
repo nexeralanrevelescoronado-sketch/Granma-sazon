@@ -8,6 +8,7 @@
 //     { fecha, estrellas, misiones:{comer,palabras,visitar}, perfectas:{comer,palabras,visitar} }
 //   El SELLO de pasaporte existe cuando las tres misiones están completas (ahí `fecha` deja de ser null); juego.sellos() devuelve solo esos.
 import { armarViaje, distanciaKm } from './destinos.js';
+import { resorteCritico } from './camara.js';
 import { MISIONES, limpiarSello, limpiarViaje } from './mezcla.js'; // el guardado se limpia y se mezcla en mezcla.js (lo comparten state.js y cuenta.js)
 export { MISIONES };
 
@@ -22,6 +23,11 @@ export const ACCESORIOS_SELLOS = Object.freeze({ sombrero: 3, mochila: 7, baston
 export const INSIGNIAS_SELLOS = Object.freeze({ viajero: 5, explorador: 10 });
 export const XP_ACIERTO = 3, XP_SELLO = 15;
 
+// Peso al «caminar solo» (opcional, `fijarPeso(true)`): arranca con un resorte crítico y se frena al acercarse al emblema, en vez de ir a
+// VEL_PRISA parejo y parar en seco. Apagado por defecto: sin peso el caminar solo es el de siempre (lo que las pruebas miden).
+const RESP_AUTO = 0.22;       // s: tiempo aproximado en alcanzar la velocidad que toca
+const FRENADO_K = 5.5;       // 1/s: a esta distancia del alto, la velocidad tope es distancia × K (se frena en los últimos ~2,5 u)
+const VEL_MIN_AUTO = 1.8;    // u/s: nunca baja de aquí, así siempre llega
 const SUBPASO = 0.2;         // un paso largo se parte en pedazos de esto, así nunca atraviesa un angosto de mar
 const DT_MAX = 1;            // un cuadro más largo (pestaña dormida) se recorta
 const ZONA_MUERTA = 0.02;    // el joystick temblando no cuenta como entrada
@@ -121,6 +127,7 @@ export function crearJuego(parametros) {
   const jugador = { x: 0, z: 0, rumbo: 0, vel: 0, moviendo: false, enAgua: false, cruzando: false };
   let ultX = 0, ultZ = 0, ultR = 0;      // la última tierra pisada (a dónde vuelve el monito si se corta un cruce de mar)
   let auto = false, meta = null, trayecto = null;
+  let peso = false; const velAuto = { x: 0, v: 0 }; // el peso del caminar solo y su velocidad (resorte)
   let ultAgua = -Infinity, aguaPrevia = false, ultGuardado = -Infinity;
 
   /** Un lugar junto al emblema (al borde de su huella) que sea tierra: primero al sur (la cámara lo ve de frente), luego alrededor. */
@@ -185,9 +192,13 @@ export function crearJuego(parametros) {
   }
   function cancelar() { sinAuto(); meta = null; trayecto = null; jugador.vel = 0; jugador.moviendo = false; }
   const caminando = () => (auto ? meta : null);
+  /** Activa o apaga el peso del caminar solo (la vista lo apaga con «reducir movimiento»). */
+  function fijarPeso(b) { peso = !!b; }
 
   function autocaminar(id) {
+    const venia = auto; // si ya iba caminando solo y cambia de destino, conserva la velocidad (no se frena para volver a arrancar)
     sinAuto(); meta = null; trayecto = null;
+    if (!venia) { velAuto.x = 0; velAuto.v = 0; }
     const dest = porId.get(id);
     if (!dest) { emitir({ tipo: 'sinCamino', id }); return false; }
     if (Math.hypot(dest.x - jugador.x, dest.z - jugador.z) <= radioDe(dest)) { emitir({ tipo: 'llegar', id }); return true; } // ya está ahí
@@ -212,13 +223,21 @@ export function crearJuego(parametros) {
     auto = false; meta = null; trayecto = null; jugador.cruzando = false;
     // nunca se queda en el mar (un emblema en un islote): si donde se frenó no es tierra, junto al emblema
     if (!tierra(jugador.x, jugador.z)) { const dest = porId.get(id), q = dest && lugarJunto(dest); if (q && tierra(q.x, q.z)) poner(q); else { jugador.x = ultX; jugador.z = ultZ; jugador.rumbo = ultR; } }
+    guardarPos(true); // al llegar se guarda ya (el guardado periódico puede ir hasta ~1,5 s atrás: cerrar la app justo al llegar dejaba un punto del camino, a veces en el mar)
     emitir({ tipo: 'llegar', id });
   }
 
   /** Avanza `dt` segundos por el trayecto. Se frena al entrar al círculo de llegada (junto al emblema). */
   function pasoAuto(dt) {
     const R = trayecto;
-    let resto = VEL_PRISA * dt, recorrido = 0;
+    let vel = VEL_PRISA;
+    if (peso) { // arranque y frenado suaves: la velocidad persigue un tope que baja al acercarse al alto
+      const a = Math.min(R.idx, R.n - 1), falta = R.acum[R.n - 1] - R.acum[a] + Math.hypot(R.ax[a] - jugador.x, R.az[a] - jugador.z) - R.alto;
+      const tope = Math.max(VEL_MIN_AUTO, Math.min(VEL_PRISA, falta * FRENADO_K));
+      resorteCritico(velAuto, tope, RESP_AUTO, Math.min(dt, 0.1));
+      vel = Math.min(VEL_PRISA, Math.max(VEL_MIN_AUTO * 0.5, velAuto.x));
+    }
+    let resto = vel * dt, recorrido = 0;
     while (resto > 1e-9 && auto) {
       const tx = R.ax[R.idx], tz = R.az[R.idx], dx = tx - jugador.x, dz = tz - jugador.z, d = Math.hypot(dx, dz);
       if (d < 1e-9) { if (++R.idx >= R.n) { llegarAMeta(); break; } continue; }
@@ -234,7 +253,7 @@ export function crearJuego(parametros) {
       if (llega) { llegarAMeta(); break; }
       if (avance >= d - 1e-9 && ++R.idx >= R.n) { llegarAMeta(); break; }
     }
-    jugador.moviendo = recorrido > 1e-9; jugador.vel = jugador.moviendo ? 1 : 0; jugador.enAgua = false;
+    jugador.moviendo = recorrido > 1e-9; jugador.vel = jugador.moviendo ? (peso ? Math.max(0.3, vel / VEL_PRISA) : 1) : 0; jugador.enAgua = false; // con peso el paso sigue a la velocidad
   }
 
   /* ---------- Caminar a mano ---------- */
@@ -471,7 +490,7 @@ export function crearJuego(parametros) {
   }
 
   return {
-    jugador, paso, autocaminar, cancelar, caminando, viajar, ruta, cerca, avisar, siguiente, progreso, viaje,
+    jugador, paso, autocaminar, cancelar, caminando, fijarPeso, viajar, ruta, cerca, avisar, siguiente, progreso, viaje,
     misionCompleta, sellos, misiones, tieneSello, guardarPos, alEvento, kmPorUnidad, reto, retoCompleto, progresoRetos,
   };
 }

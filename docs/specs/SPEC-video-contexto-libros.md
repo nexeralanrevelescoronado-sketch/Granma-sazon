@@ -119,7 +119,7 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Cada escena de guía tiene `narrador/<id>.<es|en>.m4a`; cada pregunta tiene las dos voces (`curioso/` y `curiosa/`). El build marca `voces: true` solo en los libros completos y falla si sobra una grabación sin escena.
 - Se generan con `Qwen3-TTS` clonando la muestra aprobada (misma voz en todas las frases), se revisan con Vosk (claridad ≥ 0,8, hasta 3 intentos) y se terminan a 48 kbps en mono.
 - Las dos voces que preguntan son la versión «con más emoción» que el dueño aprobó después de oír el primer video (la primera le pareció plana).
-- Primera tanda: Génesis ya está; Éxodo a 1 Samuel se suman conforme se terminan de grabar (un libro entra solo cuando tiene todas sus frases; mientras, usa la voz del teléfono). Las fichas de cita siguen sin voz grabada (se leen en pantalla).
+- Primera tanda: Génesis y Éxodo ya están; Levítico a 1 Samuel se suman conforme se terminan de grabar (un libro entra solo cuando tiene todas sus frases; mientras, usa la voz del teléfono). Las fichas de cita siguen sin voz grabada (se leen en pantalla).
 
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.

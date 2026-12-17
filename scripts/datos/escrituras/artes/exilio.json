@@ -1,0 +1,99 @@
+{
+  "nota": "Dibujos de Ezequiel y Daniel.",
+  "artes": {
+    "quebar-gloria": {
+      "que": "Junto al río Quebar, lejos de casa, una gran nube con resplandor y ruedas de luz; Ezequiel se inclina hasta el suelo y la gente desterrada está sentada cerca.",
+      "pasajes": [
+        "eze1",
+        "eze3:15"
+      ]
+    },
+    "atalaya-torre": {
+      "que": "Un atalaya sobre la torre de la ciudad toca el shofar para avisar a tiempo; abajo dos personas lo miran.",
+      "pasajes": [
+        "eze3:16-21",
+        "eze33:1-9"
+      ]
+    },
+    "gloria-sale": {
+      "que": "La nube de la gloria de Dios sube del templo y se detiene sobre el monte del oriente; Ezequiel la mira.",
+      "pasajes": [
+        "eze10:18-19",
+        "eze11:22-23"
+      ]
+    },
+    "pastor-busca": {
+      "que": "El pastor cuida a sus ovejas esparcidas y trae una de vuelta sobre sus hombros.",
+      "pasajes": [
+        "eze34:11-16"
+      ]
+    },
+    "corazon-nuevo": {
+      "que": "Un corazón de piedra queda en el suelo y una persona recibe un corazón vivo, con una luz que baja del cielo.",
+      "pasajes": [
+        "eze36:24-28"
+      ]
+    },
+    "valle-huesos": {
+      "que": "Un valle con huesos secos a un lado; Ezequiel les habla, el aliento pasa como viento y al otro lado un pueblo se pone de pie con las manos en alto.",
+      "pasajes": [
+        "eze37:1-14"
+      ]
+    },
+    "rio-templo": {
+      "que": "Un río sale del umbral del templo y crece; Ezequiel lo cruza hasta los tobillos, hay árboles con fruto en las dos orillas y peces.",
+      "pasajes": [
+        "eze47:1-12"
+      ]
+    },
+    "ciudad-puertas": {
+      "que": "Una ciudad con sus puertas y una luz en medio; gente de todas partes camina hacia ella.",
+      "pasajes": [
+        "eze48:30-35"
+      ]
+    },
+    "mesa-jovenes": {
+      "que": "Cuatro jóvenes sentados a una mesa del palacio con legumbres, fruta y agua.",
+      "pasajes": [
+        "dan1:3-16"
+      ]
+    },
+    "estatua-sueno": {
+      "que": "La gran estatua del sueño: cabeza de oro, pecho de plata, vientre de bronce, piernas de hierro y pies de hierro y barro, con una piedra que brilla; Daniel la señala y el rey la mira asombrado.",
+      "pasajes": [
+        "dan2:24-35"
+      ]
+    },
+    "piedra-monte": {
+      "que": "Una piedra brillante delante de un gran monte que llena el paisaje; gente con las manos en alto.",
+      "pasajes": [
+        "dan2:34-35",
+        "dan2:44-45"
+      ]
+    },
+    "tres-de-pie": {
+      "que": "Una gran imagen de oro; mucha gente se inclina y tres amigos se quedan de pie.",
+      "pasajes": [
+        "dan3:1-18"
+      ]
+    },
+    "horno-cuarto": {
+      "que": "La entrada de un horno con fuego: dentro caminan cuatro personas sueltas y sin daño, y la cuarta se ve distinta; el rey las mira desde afuera.",
+      "pasajes": [
+        "dan3:19-27"
+      ]
+    },
+    "daniel-leones": {
+      "que": "Daniel de rodillas entre leones tranquilos, con una luz que baja sobre él.",
+      "pasajes": [
+        "dan6:16-23"
+      ]
+    },
+    "hijo-hombre": {
+      "que": "Uno como hijo de hombre llega con las nubes hacia una gran luz, y gente de todos los pueblos levanta las manos.",
+      "pasajes": [
+        "dan7:9-14"
+      ]
+    }
+  }
+}

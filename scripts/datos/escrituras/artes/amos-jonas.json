@@ -1,0 +1,61 @@
+{
+ "nota": "Dibujos de Amós y Jonás.",
+ "artes": {
+  "amos-higos": {
+   "que": "Amós, pastor de Tecoa, junto a un sicómoro lleno de higos silvestres, con su canasto de higos, su bastón y su rebaño.",
+   "pasajes": ["amo1:1", "amo7:14-15"]
+  },
+  "fiesta-pobre": {
+   "que": "Una fiesta con arpa, pan, vasija y uvas sobre la mesa y gente cantando con los brazos en alto; a la puerta de la ciudad, un pobre sentado y solo.",
+   "pasajes": ["amo5:11-12", "amo5:21-23"]
+  },
+  "justicia-arroyo": {
+   "que": "Un arroyo ancho y claro que corre por la tierra con juncos en las orillas; Amós lo señala y una mujer llena su jarra.",
+   "pasajes": ["amo5:24"]
+  },
+  "plomada-muro": {
+   "que": "Un muro recto de piedra y, a su lado, una plomada de albañil colgada de un brazo de madera; Amós la mira y la señala.",
+   "pasajes": ["amo7:7-8"]
+  },
+  "canasto-fruta": {
+   "que": "Un canastillo grande lleno de fruta de verano (granadas, higos y frutas doradas); Amós lo señala.",
+   "pasajes": ["amo8:1-2"]
+  },
+  "cabana-levantada": {
+   "que": "Una cabaña de ramas y postes que se levanta de nuevo, junto a hileras de viñas con racimos; una persona planta y otra la acompaña.",
+   "pasajes": ["amo9:11-15", "hch15:16-17"]
+  },
+  "jonas-barco": {
+   "que": "El puerto de Jope: Jonás sobre el muelle señala el barco de vela que parte hacia Tarsis; un marinero espera a bordo.",
+   "pasajes": ["jon1:1-3"]
+  },
+  "tempestad-barco": {
+   "que": "El barco se sacude en un mar bravo y bajo un viento fuerte; los marineros tienen miedo y las vasijas de la carga caen al agua.",
+   "pasajes": ["jon1:4-5", "jon1:13"]
+  },
+  "mar-en-calma": {
+   "que": "El mar quieto y la luz que sale; tres marineros, de rodillas en el barco, honran al Señor.",
+   "pasajes": ["jon1:15-16"]
+  },
+  "jonas-en-pez": {
+   "que": "Un gran pez de ojo manso bajo el agua y, dentro de su vientre iluminado, Jonás de rodillas orando.",
+   "pasajes": ["jon1:17", "jon2:1", "jon2:2"]
+  },
+  "jonas-orilla": {
+   "que": "El gran pez junto a la orilla; Jonás, en tierra seca, señala hacia la gran ciudad que se ve a lo lejos.",
+   "pasajes": ["jon2:10", "jon3:1-3"]
+  },
+  "ninive-saco": {
+   "que": "Nínive cree a Dios: Jonás avisa, el rey, sentado en ceniza junto a su trono, y todos se visten de saco, también el buey y la oveja.",
+   "pasajes": ["jon3:3-9"]
+  },
+  "calabacera-sombra": {
+   "que": "Jonás, sentado bajo una choza al oriente de la ciudad, y una calabacera verde que crece sobre él y le da sombra.",
+   "pasajes": ["jon4:5-6"]
+  },
+  "calabacera-seca": {
+   "que": "La misma choza, con la calabacera seca y caída, y el sol fuerte sobre Jonás.",
+   "pasajes": ["jon4:7-8"]
+  }
+ }
+}

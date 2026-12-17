@@ -1,0 +1,21 @@
+{
+  "nota": "Dibujos de Cantares y Lamentaciones.",
+  "artes": {
+    "vina-cuidada": { "que": "Una mujer cuida las hileras de vides bajo el sol, con racimos maduros, una canasta y, a lo lejos, tiendas de pastores.", "pasajes": ["can1:5-6"] },
+    "lirio-manzano": { "que": "Un lirio blanco entre matas de espinas y un manzano con manzanas entre árboles del monte; una joven junto al lirio y un joven junto al manzano, a distancia.", "pasajes": ["can2:1-3"] },
+    "primavera-llega": { "que": "Pasó el invierno: la nube de lluvia se va, brotan las flores, la higuera tiene higos verdes, las vides están en cierne y vuela la tórtola; él la llama a lo lejos.", "pasajes": ["can2:10-13"] },
+    "zorras-vinas": { "que": "Zorras pequeñas olisquean entre las vides con uvas verdes, en cierne; quien cuida la viña las señala.", "pasajes": ["can2:15"] },
+    "busca-ciudad": { "que": "De noche, con luna y casas con luz, una mujer camina por la calle de la ciudad; al fondo, bajo el arco, está el que busca.", "pasajes": ["can3:1-2", "can3:4"] },
+    "huerto-cerrado": { "que": "Un huerto con muro y puerta cerrada, granados con frutos, plantas de especias y una fuente de aguas vivas; al fondo, montes del Líbano.", "pasajes": ["can4:12-15"] },
+    "sello-aguas": { "que": "Un sello dorado con un corazón sobre una pareja junto al agua; una llama arde sobre una roca en medio de las muchas aguas, que no la apagan.", "pasajes": ["can8:6-7"] },
+    "ciudad-sola": { "que": "Una mujer con velo, sentada sola y con las manos en el rostro, ante los muros callados de la ciudad, de noche, bajo la luna.", "pasajes": ["lam1:1-2"] },
+    "nadie-consuela": { "que": "En una calle vacía de casas cerradas, una mujer extiende las manos y le caen lágrimas; nadie la acompaña.", "pasajes": ["lam1:16-17"] },
+    "puertas-hundidas": { "que": "Las puertas de la ciudad hundidas en la tierra; ancianos sentados en el suelo, callados, con polvo en la cabeza y vestidos de saco, y una joven con la cabeza baja.", "pasajes": ["lam2:9-10"] },
+    "corazon-agua": { "que": "De noche, alguien alza las manos bajo una luz que viene de lo alto; su corazón se derrama como un arroyo de agua.", "pasajes": ["lam2:18-19"] },
+    "manana-nueva": { "que": "El sol sale sobre la ciudad y una persona lo recibe con las manos abiertas; brotes nuevos en el suelo.", "pasajes": ["lam3:21-24"] },
+    "espera-callado": { "que": "Alguien sentado a solas sobre una piedra, callado y con la cabeza baja, espera mirando la primera luz; la ciudad queda lejos.", "pasajes": ["lam3:25-28"] },
+    "haznos-volver": { "que": "Un trono de luz en lo alto y gente de todas las edades que camina por el camino hacia esa luz, de regreso.", "pasajes": ["lam5:19-21"] },
+    "jesus-mira-ciudad": { "que": "Jesús, con las manos en el rostro, mira Jerusalem desde la loma y llora por ella.", "pasajes": ["luc19:41-42"] }
+  },
+  "amplia": {}
+}

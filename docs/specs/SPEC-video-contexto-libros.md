@@ -78,8 +78,14 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Tono: Ester sin el final de Amán ni 9:1-16; Job «fue probado», sin nombrar al acusador; de Eclesiastés 3 solo se nombran plantar, llorar, reír y abrazar.
 - Reglas nuevas de revisión: la postura del dibujo sigue al versículo (sentado, de pie, de rodillas); una cita se revisa también en la King James antes de ponerla; una pausa «Piensa» no repite una pregunta «Para platicar».
 
+## Antiguo Testamento, tandas 4 y 5: de Cantares a Nahúm (dic 2026)
+- Doce videos (15 a 17 escenas, 134 a 157 s): Cantares, Lamentaciones, Isaías, Jeremías, Ezequiel, Daniel, Oseas, Joel, Amós, Jonás, Miqueas y Nahúm. Mapa de tres partes en nueve; Daniel, de dos (historias y visiones); Jonás, de dos con bisagra.
+- 87 dibujos nuevos en `js/escrituras/artes/cantos.js`, `profetas-mayores.js`, `exilio.js`, `oseas-joel.js`, `amos-jonas.js` y `miqueas-nahum.js`, con su catálogo. En los profetas el dibujo es la imagen que usa el propio pasaje (la brasa, el alfarero, el valle de huesos, la langosta, la plomada, la calabacera, las rejas de arado).
+- Tono: Daniel sin el capítulo 5; la esposa de Oseas «se fue lejos»; Nahúm, por el refugio (1:7) y las buenas nuevas (1:15), sin describir la caída de Nínive.
+- Reglas nuevas de revisión: cada imagen sale de su contexto y cada contexto tiene su imagen (lo que el dibujo muestra debe estar en el pasaje de su escena, y el catálogo anota de qué versículo sale cada objeto); las escenas siguen el orden de los capítulos; la narración de una visión va antes de su cita; ningún objeto moderno (ni rayas de carretera).
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
-3. Antiguo Testamento, tandas 4 a 6 (de Cantares a Malaquías; las tandas 2 y 3, de Samuel a Eclesiastés, ya están), y después el Nuevo Testamento. Faltan 44 de 66 libros.
+3. Antiguo Testamento, tanda 6 (de Habacuc a Malaquías, y Abdías, que por tener un solo capítulo necesita que el mapa vaya por versículos; las tandas 2 a 5, de Samuel a Nahúm, ya están), y después el Nuevo Testamento. Faltan 32 de 66 libros.
 4. Lo que sigue en el código: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.

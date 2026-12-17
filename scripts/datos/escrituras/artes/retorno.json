@@ -1,0 +1,24 @@
+{
+ "nota": "Dibujos de Esdras y Nehemías.",
+ "artes": {
+  "regreso-caravana": { "que": "Familias con bultos, una burra y un camello cargados, y vasos de plata y oro, caminan de día hacia la ciudad que se ve al fondo: el regreso de Babilonia.", "pasajes": ["esd1:5-11", "esd2:1-2", "esd2:64-70"] },
+  "altar-ruinas": { "que": "Entre piedras caídas, los sacerdotes y el pueblo levantan el altar de piedra y su llama arde; la gente se reúne como un solo hombre.", "pasajes": ["esd3:1-6"] },
+  "cimientos-templo": { "que": "Sobre los cimientos del templo, sacerdotes con trompetas y levitas con platillos alaban; unos mayores lloran y otros levantan las manos con alegría.", "pasajes": ["esd3:8-13"] },
+  "obra-quieta": { "que": "Los cimientos a medias, las herramientas en el suelo y gente sentada esperando; uno trae una carta: la obra se detiene.", "pasajes": ["esd4:1-5", "esd4:24"] },
+  "profetas-obra": { "que": "Hageo y Zacarías hablan y señalan la obra; Zorobabel y Jesuá cargan piedras para que los muros vuelvan a subir.", "pasajes": ["esd5:1-5", "esd6:14"] },
+  "casa-acabada": { "que": "La casa de Dios terminada, con sus columnas y su puerta de luz; el pueblo la dedica con gozo y las manos en alto.", "pasajes": ["esd6:14-22"] },
+  "esdras-estudia": { "que": "Esdras, sentado, estudia el rollo de la ley a la luz de una lámpara; una mujer y un niño aprenden a su lado, y atrás hay estantes de rollos.", "pasajes": ["esd7:6-10", "esd7:25"] },
+  "esdras-ora-pueblo": { "que": "Esdras, de rodillas ante la casa de Dios, ora; hombres, mujeres y niños se reúnen con él, humildes, y la luz de la casa los alumbra.", "pasajes": ["esd9:5-15", "esd10:1-4", "neh9:1-3"] },
+  "copero-ora": { "que": "Nehemías, el copero del rey, sentado en el suelo del palacio de Susa con la cabeza inclinada, ora por su ciudad; su copa está a un lado.", "pasajes": ["neh1:1-11"] },
+  "copero-rey": { "que": "Nehemías le ofrece la copa al rey Artajerjes, sentado en su trono con la reina a su lado, y le pide permiso para ir a reconstruir su ciudad.", "pasajes": ["neh2:1-8"] },
+  "muro-familias": { "que": "Cada familia levanta su tramo del muro frente a su casa: unos cargan piedras, otros las acomodan, y cada tramo va a su altura.", "pasajes": ["neh2:17-18", "neh3:1-32"] },
+  "muro-atentos": { "que": "El muro sube; uno ora con las manos en alto, uno vigila desde arriba, los demás cargan piedras y a lo lejos unas figuras se burlan.", "pasajes": ["neh4:1-17"] },
+  "muro-terminado": { "que": "El muro terminado, con su puerta y sus torres, sale del alba; la gente lo mira con alegría.", "pasajes": ["neh6:15-16", "neh7:1-3"] },
+  "esdras-pulpito": { "que": "Esdras, sobre un púlpito de madera con otros a su lado, abre el libro de la ley ante la plaza y la puerta; el pueblo, atento, levanta las manos.", "pasajes": ["neh8:1-8"] },
+  "porciones-gozo": { "que": "Una mesa con pan y jarras, gente que alza las manos de alegría y alguien que comparte pan con una madre y su niña: se mandan porciones.", "pasajes": ["neh8:9-12"] },
+  "dos-coros-muro": { "que": "Dos coros con trompetas y platillos caminan por lo alto del muro, uno hacia cada lado, y la gente de abajo se alegra.", "pasajes": ["neh12:27-43"] }
+ },
+ "amplia": {
+  "ciro-puerta-abierta": ["esd1:1-4"]
+ }
+}

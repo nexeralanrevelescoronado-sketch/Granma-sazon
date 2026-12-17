@@ -1,0 +1,20 @@
+{
+ "nota": "Dibujos de Proverbios y Eclesiastés: cada uno es la imagen que usa el propio pasaje.",
+ "artes": {
+  "padres-ensenan": { "que": "Un padre con un rollo y una madre sentados enseñan a su hijo, que está de pie y los escucha.", "pasajes": ["pro1:8-9", "pro4:1-4", "pro6:20"] },
+  "sabiduria-plaza": { "que": "La Sabiduría, de pie en un lugar alto junto a la puerta de la ciudad, llama con los brazos en alto; la gente la escucha.", "pasajes": ["pro1:20-21", "pro8:1-4", "pro9:3-6"] },
+  "sabiduria-creacion": { "que": "Un compás de oro sobre el mar, entre montes, nubes y tierra: la Sabiduría estaba con Dios cuando afirmó los cielos y puso límite al mar.", "pasajes": ["pro3:19-20", "pro8:22-31"] },
+  "senda-aurora": { "que": "Un camino derecho que sube hacia la luz de la aurora, con un caminante de bastón que avanza por él.", "pasajes": ["pro3:5-6", "pro4:18"] },
+  "hormiga-verano": { "que": "Hormigas que llevan granos al hormiguero entre las espigas del verano, y un niño que las mira de cerca.", "pasajes": ["pro6:6-8", "pro30:24-25"] },
+  "respuesta-blanda": { "que": "Una persona alterada con los brazos en alto y otra que le responde con calma y voz suave.", "pasajes": ["pro15:1", "pro16:24"] },
+  "amigo-todo-tiempo": { "que": "Dos amigos caminan juntos por el camino, uno con el brazo sobre el otro: el amigo ama en todo tiempo y es como un hermano.", "pasajes": ["pro17:17", "pro18:24"] },
+  "mujer-fuerte": { "que": "La mujer fuerte ofrece pan al pobre; a su lado, su lámpara encendida y la rueca, y detrás, su viña.", "pasajes": ["pro31:10-31"] },
+  "predicador-sol": { "que": "El Predicador, rey en Jerusalén, señala el sol sobre la ciudad mientras un trabajador carga un ladrillo.", "pasajes": ["ecl1:1-3", "ecl1:12-14"] },
+  "ciclos-naturaleza": { "que": "El sol que sale y se pone, el viento que gira y los ríos que corren al mar sin llenarlo.", "pasajes": ["ecl1:4-7"] },
+  "huerto-estanques": { "que": "El rey Predicador ante su casa, sus árboles, sus viñas y su estanque de agua.", "pasajes": ["ecl2:4-11"] },
+  "tiempo-de-todo": { "que": "Un campo con brotes y espigas maduras: alguien siembra, dos personas se abrazan y hay gavillas de cosecha.", "pasajes": ["ecl3:1-8"] },
+  "pan-trabajo": { "que": "Dos personas comen pan juntas en una mesa, con una jarra de agua, junto al campo de su trabajo.", "pasajes": ["ecl3:12-13", "ecl5:18-19", "ecl9:7-10"] },
+  "cordon-tres": { "que": "Un cordón de tres hebras trenzadas sobre dos personas: una ayuda a levantarse a la otra.", "pasajes": ["ecl4:9-12"] },
+  "joven-amanecer": { "que": "Un joven en un prado, con las manos juntas, bajo un cielo donde brillan a la vez el sol, la luna y las estrellas.", "pasajes": ["ecl12:1-2"] }
+ }
+}

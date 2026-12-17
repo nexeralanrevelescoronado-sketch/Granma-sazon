@@ -18,6 +18,9 @@ import { ARTES_COMUNES } from './artes/comunes.js';
 import { ARTES_SAMUEL } from './artes/samuel.js';
 import { ARTES_REYES } from './artes/reyes.js';
 import { ARTES_CRONICAS } from './artes/cronicas.js';
+import { ARTES_RETORNO } from './artes/retorno.js';
+import { ARTES_ESTER_JOB } from './artes/ester-job.js';
+import { ARTES_SABIDURIA } from './artes/sabiduria.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -416,7 +419,7 @@ export const ARTES = {
   'rahab-cordon': rahabCordon, 'jerico-muros': jericoMuros, 'aldea-idolo': aldeaIdolo, 'debora-palmera': deboraPalmera,
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
-  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS,
+  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

@@ -84,8 +84,14 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Tono: Daniel sin el capítulo 5; la esposa de Oseas «se fue lejos»; Nahúm, por el refugio (1:7) y las buenas nuevas (1:15), sin describir la caída de Nínive.
 - Reglas nuevas de revisión: cada imagen sale de su contexto y cada contexto tiene su imagen (lo que el dibujo muestra debe estar en el pasaje de su escena, y el catálogo anota de qué versículo sale cada objeto); las escenas siguen el orden de los capítulos; la narración de una visión va antes de su cita; ningún objeto moderno (ni rayas de carretera).
 
+## Tanda 6: de Habacuc a Malaquías, y Mateo (dic 2026)
+- Seis videos (16 a 18 escenas, 135 a 152 s): Habacuc, Sofonías, Hageo, Zacarías, Malaquías y Mateo. Mapa de tres partes en Habacuc, Sofonías y Zacarías; de dos con bisagra en Hageo; de cuatro en Malaquías y Mateo.
+- 48 dibujos nuevos en `js/escrituras/artes/habacuc-sofonias.js`, `hageo-zacarias.js` y `malaquias-mateo.js`, con su catálogo. Mateo es el primer libro del Nuevo Testamento hecho con este procedimiento: su palabra original lleva `idioma: "gr"` y reúsa los dibujos que ya existían de la cena, el bautismo, la entrada en el asno, la cruz y la tumba vacía.
+- Tono: Mateo cuenta el capítulo 27 en una sola frase suave; Zacarías 3 sin el acusador; Habacuc 1:6 como «un pueblo fuerte vendría».
+- Reglas nuevas de revisión: ninguna tarjeta de cita lleva palabras duras en RV1909 ni en KJV (se revisan las dos); el dibujo no adelanta lo que el versículo dice que todavía no pasa (Hageo 2:19, plantas sin fruto); lo que el dibujo muestra se nombra en la narración (la paloma del bautismo).
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
-3. Antiguo Testamento, tanda 6 (de Habacuc a Malaquías, y Abdías, que por tener un solo capítulo necesita que el mapa vaya por versículos; las tandas 2 a 5, de Samuel a Nahúm, ya están), y después el Nuevo Testamento. Faltan 32 de 66 libros.
+3. El Nuevo Testamento, de Marcos a Apocalipsis, en tandas de seis libros (las tandas 2 a 6, de Samuel a Malaquías, y Mateo y Juan ya están), y Abdías, que por tener un solo capítulo necesita que el mapa vaya por versículos, igual que Filemón, 2 y 3 Juan y Judas. Faltan 26 de 66 libros.
 4. Lo que sigue en el código: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.

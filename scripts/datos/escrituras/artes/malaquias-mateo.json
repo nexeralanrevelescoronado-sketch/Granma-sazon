@@ -1,0 +1,21 @@
+{
+ "nota": "Dibujos de Malaquías y Mateo.",
+ "artes": {
+  "pueblo-pregunta": { "que": "El pueblo, de todas las edades, con las manos abiertas y la mirada arriba, pregunta a Dios; a lo lejos, el templo.", "pasajes": ["mal1:2", "mal2:10", "mal3:7"] },
+  "mensajero-camino": { "que": "Un mensajero camina por un camino limpio hacia el templo mientras otros quitan las piedras: prepara el camino.", "pasajes": ["mal3:1", "mat11:10", "luc1:16-17"] },
+  "afinador-plata": { "que": "Un afinador sentado junto al fuego con la plata en el crisol, y un lavador con su jabón y la tela blanca.", "pasajes": ["mal3:2-3"] },
+  "alfoli-ventanas": { "que": "El pueblo trae sus ofrendas al almacén, y las ventanas del cielo se abren con luz y granos que caen.", "pasajes": ["mal3:10"] },
+  "libro-memoria": { "que": "Dos parejas de amigos platican junto a un libro abierto que brilla: el libro de memoria.", "pasajes": ["mal3:16"] },
+  "sol-justicia": { "que": "El sol sale con alas de luz sobre un prado, y unos becerros saltan alegres.", "pasajes": ["mal4:2"] },
+  "jose-sueno-angel": { "que": "José duerme en su estera y un ángel con luz le habla en el sueño.", "pasajes": ["mat1:18-25"] },
+  "sabios-estrella": { "que": "Tres sabios de oriente con sus cofres de regalos (Mateo 2:11) llegan de noche a la casa donde la estrella se detuvo.", "pasajes": ["mat2:1-11"] },
+  "bautismo-paloma": { "que": "Jesús en el río, el cielo abierto y una paloma de luz que baja sobre él; Juan a su lado.", "pasajes": ["mat3:13-17"] },
+  "monte-bienaventurados": { "que": "Jesús sentado en el monte enseña a sus discípulos, que lo escuchan sentados en la ladera.", "pasajes": ["mat5:1-12", "mat6:9-13"] },
+  "casa-roca": { "que": "Una casa firme sobre la roca, con la lluvia cayendo y el agua corriendo alrededor.", "pasajes": ["mat7:24-27"] },
+  "descanso-yugo": { "que": "Jesús abre los brazos a unos cansados que llevan cargas; a un lado, un yugo de madera.", "pasajes": ["mat11:28-30"] },
+  "pedro-confiesa": { "que": "Pedro responde a Jesús frente a los demás discípulos en el campo, junto a unos árboles.", "pasajes": ["mat16:13-20"] },
+  "entrada-asno": { "que": "Jesús sobre un asno entra a la ciudad; la gente alza los brazos y tiende mantos y ramas en el camino.", "pasajes": ["mat21:1-11"] },
+  "mesa-pan-copa": { "que": "Jesús parte el pan en una mesa con la copa, rodeado de sus amigos.", "pasajes": ["mat26:26-29"] }
+ },
+ "amplia": {}
+}

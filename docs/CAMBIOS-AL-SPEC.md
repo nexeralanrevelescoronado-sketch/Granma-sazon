@@ -1431,6 +1431,20 @@ ya sabía encontrar (`assets/audio/granma/<código>.m4a`, paquete opcional «La 
 
 Las 103 frases del Abuelo ahora también suenan en inglés, con la misma voz (molde del timbre del creador, medida con Vosk en inglés y por tono). Viajan en el paquete «Consejos del Abuelo». Granma sigue solo en español; en inglés usa la voz del teléfono (queda en fila).
 
+## Granma en inglés (dic 2026)
+
+Las 603 frases de Granma ahora también suenan en inglés, con la misma voz «F» (el timbre de la mamá del dueño mezclado con el de la abuelita
+de unos 80 años) y la misma cadena de «abuela» que en español.
+- La lista sale de `scripts/frases-granma.mjs` con `frasesGranma('en')`: mismos códigos y mismo orden que en español, con el texto en inglés
+  de cada cosa (frases de la app, cartas de la lotería, recetas, cotorreos y capítulos). Se guarda en `data/frases-granma-en.json`.
+- Archivos: `assets/audio/granma/<código>.en.m4a`. El build los pone en `data/audios.json` bajo `granma.en` y en un paquete opcional
+  aparte, «La voz de Granma en inglés» (`voz-granma-en`), para que nadie tenga que bajar los dos idiomas; el de español ahora se llama
+  «La voz de Granma en español». La app ya buscaba la voz por idioma, así que no cambió nada más.
+- Revisión: cada frase se oyó con Vosk en inglés y se midió su tono. Las que el reconocedor no entiende son palabras sueltas o nombres en
+  español (pozole, guajillo, tlayudas), que dice como abuelita mexicana; no se «corrigieron» al inglés.
+- En el saludo con el nombre de quien juega sigue la voz del teléfono, igual que en español.
+- Lo vigila `test/voz-granma.test.mjs` (las 603, mismos códigos, cada archivo existe y va en el paquete, y las voces no se cruzan en inglés).
+
 ## Videos «Antes de leer» en el Camino de las Escrituras (dic 2026)
 
 Antes de empezar un libro, un video corto (2 a 3 min) cuenta su contexto con escenas ilustradas, subtítulos con la palabra clave resaltada y fichas con el versículo en RV1909 y KJV. Cosmovisión cristiana con enfoque misionero: cada video apunta a Jesús y al envío a las naciones, sin tomar partido entre iglesias. Piloto de 3 libros (Génesis, Salmos y Juan); detalle en `docs/specs/SPEC-video-contexto-libros.md`.

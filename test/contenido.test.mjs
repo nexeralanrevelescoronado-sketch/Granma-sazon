@@ -140,8 +140,9 @@ test('PWA: manifest con íconos 192/512/maskable y peso total < 50 MB', () => {
   assert.ok(tam('192x192', 'any') && tam('512x512', 'any') && tam('512x512', 'maskable'));
   for (const i of m.icons) assert.ok(existsSync(join(RAIZ, i.src)), i.src);
   const png = readFileSync(join(RAIZ, 'assets/iconos/icon-512.png')); assert.equal(png.readUInt32BE(16), 512);
-  const p = json('data/paquetes.json').paquetes; assert.deepEqual(p.map((x) => x.id), ['historia', 'recetas', 'cotorreo', 'voz-granma', 'consejos', 'italianas', 'biblia', 'oido-en', 'oido-es']);
+  const p = json('data/paquetes.json').paquetes; assert.deepEqual(p.map((x) => x.id), ['historia', 'recetas', 'cotorreo', 'voz-granma', 'voz-granma-en', 'consejos', 'italianas', 'biblia', 'oido-en', 'oido-es']);
   assert.equal(p.find((x) => x.id === 'voz-granma').opcional, true, 'la voz de Granma es opcional: no cuenta en la meta de 50 MB');
+  assert.equal(p.find((x) => x.id === 'voz-granma-en').opcional, true, 'la voz de Granma en inglés también es opcional, en su propio paquete');
   const total = p.filter((x) => !x.opcional).reduce((s, x) => s + x.bytes, 0); assert.ok(total < 50 * 1048576, `total ${total}`);
   assert.equal(p.find((x) => x.id === 'italianas').proximamente, true);
   const sw = leer('sw.js'); assert.ok(!sw.includes("VERSION = 'dev'"), 'corre «node scripts/build.mjs» antes de subir'); assert.ok(sw.includes('"index.html"'));

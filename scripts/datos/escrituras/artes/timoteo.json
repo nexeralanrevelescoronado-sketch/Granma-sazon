@@ -1,0 +1,66 @@
+{
+  "nota": "Dibujos de 1 y 2 Timoteo.",
+  "artes": {
+    "timoteo-efeso": {
+      "que": "Por un camino que sale de la ciudad, Pablo se va, con un bastón, hacia la izquierda; Timoteo, un joven, se queda de pie junto a las casas de Éfeso: Pablo le rogó que se quedara en Éfeso cuando él partió para Macedonia (1 Ti 1:3).",
+      "pasajes": ["1ti1:2-3"]
+    },
+    "pablo-misericordia": {
+      "que": "Pablo, de pie, recibe la luz que baja de lo alto; detrás de él, por un camino, vienen tres personas caminando hacia esa luz: Cristo Jesús vino al mundo para salvar a los pecadores, y a Pablo se le tuvo misericordia como ejemplo de los que habían de creer (1 Ti 1:15-16).",
+      "pasajes": ["1ti1:15-16"]
+    },
+    "ora-por-todos": {
+      "que": "Una persona ora de rodillas; delante, en el pueblo, hay vecinos de pie y, sobre unos escalones, un rey con corona: se hacen oraciones por todos los hombres, por los reyes y por todos los que están en autoridad, para vivir quieta y reposadamente (1 Ti 2:1-2).",
+      "pasajes": ["1ti2:1-2"]
+    },
+    "casa-columna": {
+      "que": "Una casa grande con dos columnas firmes y la puerta abierta con luz; en los escalones esperan un anciano con bastón, una mujer con velo y un joven: la casa de Dios, que es la iglesia del Dios vivo, columna y apoyo de la verdad (1 Ti 3:15).",
+      "pasajes": ["1ti3:14-15", "1ti3:1"]
+    },
+    "joven-ejemplo": {
+      "que": "Un joven con un rollo en la mano, al centro y con luz, entre un anciano con bastón y una mujer con velo que lo miran: ninguno tenga en poco tu juventud; sé ejemplo, y ocúpate en leer (1 Ti 4:12-13).",
+      "pasajes": ["1ti4:12-13"]
+    },
+    "como-familia": {
+      "que": "Frente a una casa con la puerta iluminada, de pie, un anciano con bastón, una anciana con velo, un joven y una joven: al anciano como a padre, a las ancianas como a madres, a los más jóvenes como a hermanos (1 Ti 5:1-2).",
+      "pasajes": ["1ti5:1-2"]
+    },
+    "sustento-abrigo": {
+      "que": "Una persona sentada junto a una mesa baja con panes y una jarra, y a un lado un manto doblado con flecos: teniendo sustento y con qué cubrirnos, estemos contentos (1 Ti 6:6-8).",
+      "pasajes": ["1ti6:6-8"]
+    },
+    "pablo-cadena": {
+      "que": "Pablo, anciano y de barba, sentado solo en un cuarto de piedra con una cadena que va de su pie a una argolla del muro: preso por el evangelio, con su cadena, y sin nadie que lo ayudara en su primera defensa, pero el Señor estuvo a su lado (2 Ti 1:8, 16; 4:16-17).",
+      "pasajes": ["2ti1:8", "2ti1:16", "2ti4:16-17"]
+    },
+    "loida-eunice": {
+      "que": "Frente a la casa, de pie, una abuela con velo y bastón, una madre con velo y su hijo Timoteo, ya joven, con una luz suave sobre él: la fe habitó primero en su abuela Loida y en su madre Eunice (2 Ti 1:5).",
+      "pasajes": ["2ti1:5"]
+    },
+    "onesiforo-halla": {
+      "que": "Onesíforo llega a la entrada arqueada de una casa de Roma, con la mano extendida, y dentro encuentra sentado a Pablo, con una cadena a una argolla del muro: lo buscó solícitamente en Roma y lo halló, sin avergonzarse de su cadena (2 Ti 1:16-17).",
+      "pasajes": ["2ti1:16-17"]
+    },
+    "estafeta-fieles": {
+      "que": "Cuatro personas de pie en fila, las tres primeras con un rollo en la mano, y delante tres personas sentadas que escuchan: lo que oíste de mí, encárgalo a hombres fieles que enseñen también a otros (2 Ti 2:2).",
+      "pasajes": ["2ti2:2"]
+    },
+    "atleta-labrador": {
+      "que": "A la izquierda, un atleta de pie junto a un poste con una corona de hojas; a la derecha, un labrador con una azada entre surcos con brotes y una gavilla: el que lidia no es coronado si no lidia legítimamente, y el labrador trabaja primero para recibir los frutos (2 Ti 2:5-6).",
+      "pasajes": ["2ti2:5-6"]
+    },
+    "escrituras-ninez": {
+      "que": "Un niño sentado con un rollo en las manos, otro rollo a su lado y dos estantes llenos de rollos detrás: desde la niñez has sabido las Sagradas Escrituras; toda Escritura es inspirada y útil (2 Ti 3:14-17).",
+      "pasajes": ["2ti3:14-17"]
+    },
+    "corona-justicia": {
+      "que": "Pablo, anciano, de pie al final de un camino, señala una corona dorada que brilla en lo alto; abajo, tres personas más miran hacia ella: la corona de justicia guardada para Pablo y para todos los que aman su venida (2 Ti 4:6-8).",
+      "pasajes": ["2ti4:6-8"]
+    },
+    "lucas-pergaminos": {
+      "que": "Pablo sentado y Lucas de pie a su lado; sobre un banco, un manto doblado y un montón de rollos: solo Lucas está conmigo; trae el capote que dejé en Troas, y los libros, mayormente los pergaminos (2 Ti 4:11, 13).",
+      "pasajes": ["2ti4:9-13"]
+    }
+  },
+  "amplia": {}
+}

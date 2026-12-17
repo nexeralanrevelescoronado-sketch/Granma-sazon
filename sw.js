@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = 'c6c2fcbe16';
+const VERSION = '5b9203a092';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -158,13 +158,19 @@ const NUCLEO = [
  "js/descargas.js",
  "js/ejercicios.js",
  "js/escenarios.js",
+ "js/escrituras/artes/abdias.js",
  "js/escrituras/artes/amos-jonas.js",
+ "js/escrituras/artes/apocalipsis.js",
  "js/escrituras/artes/cantos.js",
+ "js/escrituras/artes/cartas-juan.js",
  "js/escrituras/artes/comunes.js",
  "js/escrituras/artes/corintios.js",
  "js/escrituras/artes/cronicas.js",
  "js/escrituras/artes/ester-job.js",
  "js/escrituras/artes/exilio.js",
+ "js/escrituras/artes/filemon-judas.js",
+ "js/escrituras/artes/filipenses-colosenses.js",
+ "js/escrituras/artes/galatas-efesios.js",
  "js/escrituras/artes/habacuc-sofonias.js",
  "js/escrituras/artes/hageo-zacarias.js",
  "js/escrituras/artes/hechos-romanos.js",
@@ -172,11 +178,16 @@ const NUCLEO = [
  "js/escrituras/artes/marcos-lucas.js",
  "js/escrituras/artes/miqueas-nahum.js",
  "js/escrituras/artes/oseas-joel.js",
+ "js/escrituras/artes/pedro-juan.js",
  "js/escrituras/artes/profetas-mayores.js",
  "js/escrituras/artes/retorno.js",
  "js/escrituras/artes/reyes.js",
  "js/escrituras/artes/sabiduria.js",
  "js/escrituras/artes/samuel.js",
+ "js/escrituras/artes/santiago-pedro.js",
+ "js/escrituras/artes/tesalonicenses.js",
+ "js/escrituras/artes/timoteo.js",
+ "js/escrituras/artes/tito-hebreos.js",
  "js/escrituras/escena.js",
  "js/escrituras/escenas.js",
  "js/escrituras/geografia.js",

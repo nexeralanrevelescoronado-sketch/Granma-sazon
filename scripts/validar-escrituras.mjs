@@ -192,7 +192,9 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     if (platica && !bil(v.pregunta)) mal(`${d}: la plática pide su «pregunta» central en es/en`);
     const maxEsc = platica ? 20 : 16;
     // mapa del libro (dic 2026): cómo está armado el libro, en partes seguidas que cubren todos sus capítulos, y la bisagra que las une
-    const nCaps = (capsDe.get(v.libro) || []).length;
+    // Los libros de un solo capítulo (Abdías, Filemón, 2 y 3 Juan, Judas) se parten por versículos: sin eso el mapa no tendría partes.
+    const versos = capsDe.get(v.libro) || [], nCaps = versos.length, porVersos = nCaps === 1;
+    const tope = porVersos ? versos[0] : nCaps, unidad = porVersos ? 'versículo' : 'capítulo';
     if (v.partes !== undefined) {
       const ps = Array.isArray(v.partes) ? v.partes : [];
       if (ps.length < 2 || ps.length > 4) mal(`${d}: el mapa del libro pide de 2 a 4 partes`);
@@ -201,11 +203,11 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
         const c = pt && pt.caps;
         if (!bil(pt)) mal(`${d}: cada parte del mapa pide su nombre en es/en`);
         else if (pt.es.length > 34 || pt.en.length > 34) mal(`${d}: el nombre de una parte pasa de 34 caracteres`);
-        if (!Array.isArray(c) || c.length !== 2 || c[0] !== sig || !(c[1] >= c[0])) mal(`${d}: las partes del mapa van seguidas desde el capítulo ${sig}`);
+        if (!Array.isArray(c) || c.length !== 2 || c[0] !== sig || !(c[1] >= c[0])) mal(`${d}: las partes del mapa van seguidas desde el ${unidad} ${sig}`);
         else sig = c[1] + 1;
       }
-      if (sig !== nCaps + 1) mal(`${d}: las partes del mapa deben llegar al último capítulo (${nCaps})`);
-      if (v.bisagra !== undefined && !(Number.isInteger(v.bisagra) && ps.some((pt) => pt && Array.isArray(pt.caps) && pt.caps[0] === v.bisagra && v.bisagra > 1))) mal(`${d}: la bisagra es el capítulo donde empieza una parte`);
+      if (sig !== tope + 1) mal(`${d}: las partes del mapa deben llegar al último ${unidad} (${tope})`);
+      if (v.bisagra !== undefined && !(Number.isInteger(v.bisagra) && ps.some((pt) => pt && Array.isArray(pt.caps) && pt.caps[0] === v.bisagra && v.bisagra > 1))) mal(`${d}: la bisagra es el ${unidad} donde empieza una parte`);
     } else if (v.bisagra !== undefined) mal(`${d}: la bisagra va con las partes del mapa`);
     if (platica && v.partes === undefined) mal(`${d}: la plática explica cómo está armado el libro (pide «partes»)`);
     if (esc.length < 6 || esc.length > maxEsc) mal(`${d}: pide de 6 a ${maxEsc} escenas (trae ${esc.length})`);
@@ -300,7 +302,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     for (const i of ['es', 'en']) if (segundos[i] > 170) mal(`${d}: dura unos ${Math.round(segundos[i])} s en ${i}; el máximo son 170`);
     const palabraDe = (w) => { const f = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === w.ficha); return f ? { es: f.es, en: f.en, ref: f.ref, cadena: f.cadena, pron: w.pron, ...(w.idioma ? { idioma: w.idioma } : {}) } : null; };
     videoDe[v.libro] = {
-      libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}), ...(v.platicar ? { platicar: v.platicar } : {}),
+      libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.partes && porVersos ? { porVersos: true } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}), ...(v.platicar ? { platicar: v.platicar } : {}),
       escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), ...(e.voz ? { voz: e.voz } : {}), ...(e.mapa ? { mapa: e.mapa } : {}), ...(e.piensa ? { piensa: e.piensa } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}), ...(e.palabra && palabraDe(e.palabra) ? { palabra: palabraDe(e.palabra) } : {}) })),
     };
   }

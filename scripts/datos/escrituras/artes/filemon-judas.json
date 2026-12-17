@@ -1,0 +1,58 @@
+{
+ "nota": "Dibujos de Filemón y Judas.",
+ "artes": {
+  "casa-iglesia-filemon": {
+   "que": "Una casa con la puerta abierta y encendida, y Filemón con otras tres personas, sentados delante: la iglesia que se reúne en la casa de Filemón (Flm 1:2), a quien Pablo da gracias por su amor y su fe (Flm 1:4-7).",
+   "pasajes": ["flm1:1-7"]
+  },
+  "pablo-onesimo-hijo": {
+   "que": "Pablo, mayor, de barba blanca y sentado en un cuarto de ladrillo con una cadena del puño a la pared, y a su lado Onésimo, joven y de pie: Pablo, viejo y prisionero, ruega por su hijo Onésimo (Flm 1:9-10).",
+   "pasajes": ["flm1:8-10"]
+  },
+  "onesimo-camino": {
+   "que": "Onésimo camina solo por un camino hacia una aldea en la distancia: Pablo se lo vuelve a enviar a Filemón (Flm 1:12) para que lo reciba para siempre (Flm 1:15).",
+   "pasajes": ["flm1:12", "flm1:15"]
+  },
+  "filemon-recibe": {
+   "que": "Filemón, junto a la puerta de su casa, extiende el brazo hacia Onésimo, que llega: recíbele ya no como siervo sino como hermano amado, recíbele como a mí (Flm 1:16-17).",
+   "pasajes": ["flm1:16-17"]
+  },
+  "pablo-pone-cuenta": {
+   "que": "Pablo, preso en el mismo cuarto de ladrillo, sentado ante una mesa baja, escribe de su mano renglones cortos en un rollo: ponlo a mi cuenta, yo Pablo lo escribí de mi mano, yo lo pagaré (Flm 1:18-19).",
+   "pasajes": ["flm1:18-19"]
+  },
+  "cuarto-huespedes": {
+   "que": "Filemón prepara un cuarto: una cama con manta y almohada, y la puerta abierta; Pablo le pide que le prepare alojamiento (Flm 1:22).",
+   "pasajes": ["flm1:22"]
+  },
+  "judas-escribe": {
+   "que": "Judas, sentado ante una mesa baja, escribe su carta en un rollo, con otro rollo cerrado a su lado: siervo de Jesucristo y hermano de Jacobo escribe a los llamados (Jud 1:1-3).",
+   "pasajes": ["jud1:1-3"]
+  },
+  "amados-leen": {
+   "que": "Cuatro personas de pie, una con un rollo abierto en la mano y las demás atentas (una mujer, un hombre y un niño, los mismos de las otras escenas): los amados a quienes llega la carta (Jud 1:3).",
+   "pasajes": ["jud1:3"]
+  },
+  "nubes-sin-agua": {
+   "que": "Nubes blancas que el viento lleva sobre un campo seco con grietas, y un árbol de otoño sin fruto, con pocas hojas y otras caídas: nubes sin agua llevadas de acá para allá por los vientos, árboles de otoño sin fruto (Jud 1:12).",
+   "pasajes": ["jud1:12"]
+  },
+  "casa-cimiento": {
+   "que": "Una pared de piedras que sube hilera sobre hilera, y el hombre del grupo, que lleva una piedra más: edificándoos sobre vuestra santísima fe (Jud 1:20).",
+   "pasajes": ["jud1:20"]
+  },
+  "judas-ora": {
+   "que": "Tres personas de rodillas, con las manos juntas, bajo una luz suave que baja del cielo: orando (Jud 1:20) y conservándose en el amor de Dios, esperando la misericordia de nuestro Señor Jesucristo (Jud 1:21).",
+   "pasajes": ["jud1:20-21"]
+  },
+  "piedad-recibe": {
+   "que": "La mujer del grupo, de pie, tiende la mano a un hombre sentado en una piedra: tened compasión de unos, recibidlos en piedad (Jud 1:22).",
+   "pasajes": ["jud1:22"]
+  },
+  "presentados-alegria": {
+   "que": "Tres personas con los brazos en alto, por un camino que va hacia una gran luz en el horizonte: Dios puede guardaros sin caída y presentaros delante de su gloria con grande alegría (Jud 1:24).",
+   "pasajes": ["jud1:24"]
+  }
+ },
+ "amplia": {}
+}

@@ -33,6 +33,17 @@ import { ARTES_MALAQUIAS_MATEO } from './artes/malaquias-mateo.js';
 import { ARTES_MARCOS_LUCAS } from './artes/marcos-lucas.js';
 import { ARTES_HECHOS_ROMANOS } from './artes/hechos-romanos.js';
 import { ARTES_CORINTIOS } from './artes/corintios.js';
+import { ARTES_GALATAS_EFESIOS } from './artes/galatas-efesios.js';
+import { ARTES_FILIPENSES_COLOSENSES } from './artes/filipenses-colosenses.js';
+import { ARTES_TESALONICENSES } from './artes/tesalonicenses.js';
+import { ARTES_TIMOTEO } from './artes/timoteo.js';
+import { ARTES_TITO_HEBREOS } from './artes/tito-hebreos.js';
+import { ARTES_SANTIAGO_PEDRO } from './artes/santiago-pedro.js';
+import { ARTES_PEDRO_JUAN } from './artes/pedro-juan.js';
+import { ARTES_APOCALIPSIS } from './artes/apocalipsis.js';
+import { ARTES_ABDIAS } from './artes/abdias.js';
+import { ARTES_FILEMON_JUDAS } from './artes/filemon-judas.js';
+import { ARTES_CARTAS_JUAN } from './artes/cartas-juan.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -434,6 +445,9 @@ export const ARTES = {
   ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA, ...ARTES_CANTOS, ...ARTES_PROFETAS_MAYORES, ...ARTES_EXILIO,
   ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM, ...ARTES_HABACUC_SOFONIAS, ...ARTES_HAGEO_ZACARIAS, ...ARTES_MALAQUIAS_MATEO,
   ...ARTES_MARCOS_LUCAS, ...ARTES_HECHOS_ROMANOS, ...ARTES_CORINTIOS,
+  ...ARTES_GALATAS_EFESIOS, ...ARTES_FILIPENSES_COLOSENSES, ...ARTES_TESALONICENSES, ...ARTES_TIMOTEO,
+  ...ARTES_TITO_HEBREOS, ...ARTES_SANTIAGO_PEDRO, ...ARTES_PEDRO_JUAN, ...ARTES_APOCALIPSIS,
+  ...ARTES_ABDIAS, ...ARTES_FILEMON_JUDAS, ...ARTES_CARTAS_JUAN,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

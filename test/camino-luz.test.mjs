@@ -48,3 +48,10 @@ test('Manejar: con lluvia el piso se moja y las sombras casi no se marcan; despe
   assert.match(escena, /mojado: amb\.mojado/);
   assert.match(escena, /crearGobernador\(\{ techo: ligero \? 1 : 2/, 'Manejar baja la calidad sola si el teléfono va lento (y empieza abajo en aparatos modestos)');
 });
+
+test('Vista 360: baja el resplandor del cielo porque trae su propio resplandor del sol (si no, el cielo queda en blanco)', () => {
+  const vista = leer('js/camino/mirador-vista.js');
+  assert.match(vista, /resplandor: 0\.\d+/);
+  assert.match(vista, /cm-mira-sol/);
+  assert.match(leer('js/camino/render.js'), /e\.luz\.resplandor/);
+});

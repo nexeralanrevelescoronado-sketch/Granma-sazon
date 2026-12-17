@@ -27,7 +27,7 @@
 //     cuatro muestras; calidad 0 y WebGL1: sin ellas). Las sombras de contacto (discos) siguen igual.
 //   - Rebote cálido del piso asoleado, niebla que se tiñe hacia el sol, detalle de material sin texturas (manchas y grano por posición,
 //     solo en lo fijo del mundo y desde calidad 1), agua que refleja el cielo, piso mojado con lluvia (`mojado`) y una viñeta leve.
-//   - `fijarEscena` admite además `luz.sombra` (0..1), `mojado` (0..1), `vineta` (0..1) y `exposicion`. `dibujar` admite
+//   - `fijarEscena` admite además `luz.sombra` (0..1), `luz.resplandor` (0..1), `mojado` (0..1), `vineta` (0..1) y `exposicion`. `dibujar` admite
 //     `sombras: { radio }` y por objeto `sinSombra: true` y `detalle: true | false`.
 //
 // DESVIACIONES / EXTENSIONES respecto al SPEC (todas opcionales, nada que otro módulo deba cambiar):
@@ -319,7 +319,7 @@ void main() { vDir = uCz + aP.x * uCx + aP.y * uCy; gl_Position = vec4(aP, 0.999
 
 const FS_CIELO = GLSL_RUIDO + `
 uniform vec3 uArriba; uniform vec3 uHorizonte; uniform vec3 uNieblaColor; uniform vec3 uNieblaSol; uniform vec3 uLuzDir; uniform vec3 uDisco;
-uniform vec4 uVista; uniform vec4 uAjuste;      // uAjuste: x viñeta, y qué tan de noche es (estrellas)
+uniform vec4 uVista; uniform vec4 uAjuste;      // uAjuste: x viñeta, y qué tan de noche es (estrellas), z resplandor del sol
 VARY vec3 vDir;
 void main() {
   vec3 d = normalize(vDir);
@@ -327,9 +327,10 @@ void main() {
   vec3 c = mix(uHorizonte, uArriba, t);
   c = mix(uNieblaColor, c, smoothstep(-0.02, 0.14, e));           // bruma pegada al horizonte: ahí se funde con la niebla del mundo
   float mu = max(dot(d, uLuzDir), 0.0), m2 = mu * mu, m4 = m2 * m2;
-  c += uNieblaSol * m4;                                           // el mismo resplandor que tiñe la niebla
   float alto = smoothstep(-0.04, 0.03, e);
-  c += uDisco * ((smoothstep(0.99905, 0.99955, mu) + 0.30 * pow(mu, 180.0) + 0.10 * m4 * m4 * m4 * m4) * alto);   // disco y halo
+  // uAjuste.z gradúa el resplandor y el halo (el disco va siempre completo): la vista 360 trae su propio resplandor y lo baja.
+  c += (uNieblaSol * m4 + uDisco * ((0.30 * pow(mu, 180.0) + 0.10 * m4 * m4 * m4 * m4) * alto)) * uAjuste.z;
+  c += uDisco * (smoothstep(0.9994, 0.9998, mu) * alto);
   if (uAjuste.y > 0.01 && e > 0.0) {                              // estrellas: quietas, pegadas al cielo
     vec3 q = d * 150.0, celda = floor(q), dentro = fract(q) - 0.5;
     float az = azar3(celda);
@@ -397,7 +398,7 @@ export function crearRenderer(canvas, opciones = {}) {
     arriba: [0.40, 0.62, 0.90], horizonte: [0.80, 0.90, 0.98],
     luzDir: new Float32Array([0.45, 0.8, 0.35]), luzColor: new Float32Array([0.62, 0.58, 0.5]), ambiente: new Float32Array([0.58, 0.64, 0.74]), suelo: new Float32Array([0.45, 0.4, 0.36]),
     nieblaColor: new Float32Array([0.80, 0.90, 0.98]), nieblaInicio: 40, nieblaFin: 220,
-    sombra: 1, mojado: 0, vineta: VINETA, exposicion: 1, saturacion: SATURACION,
+    sombra: 1, resplandor: 1, mojado: 0, vineta: VINETA, exposicion: 1, saturacion: SATURACION,
   };
   // Lo que se deriva de la escena para los shaders, ya en espacio lineal (se recalcula solo en `fijarEscena`, no por cuadro).
   const f3 = () => new Float32Array(3);
@@ -702,6 +703,7 @@ export function crearRenderer(canvas, opciones = {}) {
       esc.nieblaInicio = Math.max(0, fin(e.niebla.inicio, esc.nieblaInicio)); esc.nieblaFin = Math.max(esc.nieblaInicio + 1, fin(e.niebla.fin, esc.nieblaFin));
     }
     if (e.luz && Number.isFinite(e.luz.sombra)) esc.sombra = lim(e.luz.sombra, 0, 1);
+    if (e.luz && Number.isFinite(e.luz.resplandor)) esc.resplandor = lim(e.luz.resplandor, 0, 1);
     if (Number.isFinite(e.mojado)) esc.mojado = lim(e.mojado, 0, 1);
     if (Number.isFinite(e.vineta)) esc.vineta = lim(e.vineta, 0, 1);
     if (Number.isFinite(e.exposicion)) esc.exposicion = lim(e.exposicion, 0.25, 4);
@@ -875,7 +877,7 @@ export function crearRenderer(canvas, opciones = {}) {
     if (sm.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm.tex); }
     vistaTmp[0] = rx; vistaTmp[1] = ry; vistaTmp[2] = rw; vistaTmp[3] = rh;
     ajusteTmp[0] = esc.vineta; ajusteTmp[1] = esc.mojado; ajusteTmp[2] = esc.saturacion; ajusteTmp[3] = esc.exposicion;
-    ajusteCielo[0] = esc.vineta; ajusteCielo[1] = der.noche;
+    ajusteCielo[0] = esc.vineta; ajusteCielo[1] = der.noche; ajusteCielo[2] = esc.resplandor;
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, muestras > 0 ? fbo : null);
     gl.viewport(rx, ry, rw, rh);

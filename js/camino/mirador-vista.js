@@ -82,7 +82,8 @@ export function abrirVisor(raiz, o) {
   const amb = o.ambiente || {};
   // Con sol propio (la Minerva) la luz viene de detrás del monumento: el agua brilla a contraluz y la estatua se recorta.
   const sol = esc.sol ? direccionSol(esc.sol) : null;
-  const luz = sol ? { ...(amb.luz || {}), dir: sol, color: [1, 0.9, 0.74] } : amb.luz;
+  // `resplandor` bajo: el halo del cielo lo pone ya la capa `.cm-mira-sol` de abajo; con los dos el cielo quedaba en blanco.
+  const luz = sol ? { ...(amb.luz || {}), dir: sol, color: [1, 0.9, 0.74], resplandor: 0.22 } : amb.luz;
   r.fijarEscena({ cielo: amb.cielo, luz, niebla: { color: amb.niebla && amb.niebla.color, inicio: esc.niebla.inicio, fin: esc.niebla.fin } });
   // el resplandor del sol: una capa HTML encima del lienzo (decorativa), proyectada hacia donde está el sol
   const brillo = sol ? doc.createElement('span') : null;

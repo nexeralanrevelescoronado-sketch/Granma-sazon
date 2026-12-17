@@ -200,6 +200,8 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
         if (!platica) mal(`${de}: «palabra» solo va en los videos de plática`);
         if (!de2) mal(`${de}: la palabra «${w && w.ficha}» no está en la ficha de ${v.libro} (se toma de ahí, nunca escrita a mano)`);
         if (!w || !bil(w.pron)) mal(`${de}: la palabra pide «pron» (cómo se pronuncia) en es/en`);
+        // «idioma» (opcional): cuál eslabón de la cadena va al frente en la tarjeta (en el Nuevo Testamento, el griego en que se escribió)
+        if (w && w.idioma !== undefined && !(de2 && (de2.cadena || []).some((x) => x.idioma === w.idioma))) mal(`${de}: la palabra pide un «idioma» que esté en su cadena de la ficha`);
         if (e.cita) mal(`${de}: una escena lleva cita o palabra, no las dos`);
       }
       if (e.mapa !== undefined) {
@@ -237,7 +239,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     if (platica && palabras !== 1) mal(`${d}: la plática lleva una palabra original (trae ${palabras})`);
     if (platica) { segundos.es += PORTADA_S; segundos.en += PORTADA_S; }
     for (const i of ['es', 'en']) if (segundos[i] > 170) mal(`${d}: dura unos ${Math.round(segundos[i])} s en ${i}; el máximo son 170`);
-    const palabraDe = (w) => { const f = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === w.ficha); return f ? { es: f.es, en: f.en, ref: f.ref, cadena: f.cadena, pron: w.pron } : null; };
+    const palabraDe = (w) => { const f = fichaDe[v.libro] && (fichaDe[v.libro].palabras || []).find((x) => x.es === w.ficha); return f ? { es: f.es, en: f.en, ref: f.ref, cadena: f.cadena, pron: w.pron, ...(w.idioma ? { idioma: w.idioma } : {}) } : null; };
     videoDe[v.libro] = {
       libro: v.libro, titulo: v.titulo, ...(platica ? { platica: true, pregunta: v.pregunta } : {}), ...(v.partes ? { partes: v.partes } : {}), ...(v.bisagra ? { bisagra: v.bisagra } : {}), ...(v.platicar ? { platicar: v.platicar } : {}),
       escenas: esc.map((e) => ({ id: e.id, arte: e.arte, ...(e.variante ? { variante: e.variante } : {}), ...(e.voz ? { voz: e.voz } : {}), ...(e.mapa ? { mapa: e.mapa } : {}), ...(e.piensa ? { piensa: e.piensa } : {}), es: e.es, en: e.en, clave: e.clave, base: e.base, ...(e.cita ? { cita: e.cita } : {}), ...(e.palabra && palabraDe(e.palabra) ? { palabra: palabraDe(e.palabra) } : {}) })),

@@ -11,6 +11,7 @@ import { estado, guardar, ganarXP, darInsignia, u } from '../state.js';
 import { mapaMexico, camino as cargarCamino, SinDescargar } from '../datos.js';
 import { mundoEnMemoria, soltarMundo } from '../camino/mundo.js';
 import { crearJuego } from '../camino/juego.js';
+import { crearPeso } from '../camino/peso.js';
 import { crearMonito } from '../camino/monito.js';
 import { montarEscena } from '../camino/escena3d.js';
 import { montarPlano, crearMiniMapa } from '../camino/plano.js';
@@ -119,12 +120,17 @@ export async function montar(main, { args }) {
     // 4) La escena: 3D si se puede y no hay «modo ligero»; si no, el mapa plano
     let escena = null, quitarCuadro = () => {}, quitarFallo = () => {}, montandoEscena = false, ui = null;
     const ent = { x: 0, z: 0 };
+    const peso = crearPeso();                  // el monito arranca y se frena con cuerpo (con «reducir movimiento» no)
+    const mqReducir = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null; // una sola vez: alCuadro corre en cada cuadro
     let tGuardar = 0, destruida = false;
 
     function alCuadro(dt) {
       if (destruida || !ui) return;
       const v = ui.entradaPantalla();
       entradaAMundo(v, escena ? escena.yaw() : 0, ent);
+      const conPeso = !(mqReducir && mqReducir.matches);
+      juego.fijarPeso(conPeso);
+      peso.suavizar(dt, ent, ent, { activo: conPeso && !juego.caminando() }); // caminando solo, la entrada pasa tal cual (juego.js lleva su propio peso)
       juego.paso(dt, ent);
       ui.actualizar();
       tGuardar += dt;

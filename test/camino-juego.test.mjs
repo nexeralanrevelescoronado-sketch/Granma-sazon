@@ -275,7 +275,49 @@ test('autocaminar: sigue el camino a VEL_PRISA, se frena junto al emblema, avisa
   const esperado = (largo0 - 0.92) / VEL_PRISA; assert.ok(Math.abs(cuadros * dt - esperado) <= dt + 1e-9, `tardó ${(cuadros * dt).toFixed(3)} s y debía ser ${esperado.toFixed(3)} s`);
   assert.ok(Math.hypot(p.x - x0, p.z - z0) > 3, 'avanzó de verdad');
   j.paso(dt, quieto); assert.equal(p.vel, 0); assert.equal(p.moviendo, false, 'después de llegar se queda quieto');
-  assert.equal(t.reg.guardados, 1, 'caminar solo tampoco guarda por cuadro');
+  assert.equal(t.reg.guardados, 2, 'caminar solo tampoco guarda por cuadro: el guardado inicial y uno solo al llegar');
+});
+
+test('autocaminar con peso (fijarPeso): arranca y se frena con suavidad, nunca pasa de VEL_PRISA, siempre llega y avisa una sola vez', () => {
+  const f0 = armarMundo(), t = nuevo({ pos: enCentro(f0, 'guadalajara') }), j = t.juego, p = j.jugador;
+  j.fijarPeso(true);
+  assert.equal(j.autocaminar('cdmx'), true);
+  const dt = 1 / 60, largo0 = dist(j, t, 'cdmx'); let prev = { x: p.x, z: p.z }, cuadros = 0; const v = [];
+  while (j.caminando() && cuadros < 4000) { j.paso(dt, quieto); cuadros++; v.push(Math.hypot(p.x - prev.x, p.z - prev.z) / dt); prev = { x: p.x, z: p.z }; assert.ok(p.vel >= 0.3 && p.vel <= 1, 'el paso sigue a la velocidad'); }
+  assert.equal(j.caminando(), null); assert.equal(j.cerca(), 'cdmx'); assert.deepEqual(t.reg.eventos.filter((e) => e.tipo === 'llegar'), [{ tipo: 'llegar', id: 'cdmx' }]);
+  assert.ok(casiIgual(dist(j, t, 'cdmx'), 0.92, 1e-6), 'frena en el borde del emblema, como siempre');
+  assert.ok(v[0] > 0.5 && v[0] < VEL_PRISA * 0.5, `el primer cuadro ya se mueve (${v[0].toFixed(2)} u/s) pero sin saltar a ${VEL_PRISA}`);
+  assert.ok(Math.max(...v) <= VEL_PRISA + 1e-9, 'nunca más rápido que VEL_PRISA');
+  assert.ok(Math.max(...v) > VEL_PRISA * 0.95, 'llega a su velocidad de crucero');
+  const ult = v.slice(-3); assert.ok(ult.every((x) => x >= 1.8 * 0.5 - 1e-9 && x < 5), `llega despacio (${ult.map((x) => x.toFixed(2)).join(', ')} u/s), no a ${VEL_PRISA}`);
+  assert.ok(cuadros * dt > (largo0 - 0.92) / VEL_PRISA, 'tarda un poco más que a velocidad pareja (arranca y frena)'); assert.ok(cuadros * dt < (largo0 - 0.92) / VEL_PRISA + 1.2, 'pero no se arrastra');
+  const mx = v.indexOf(Math.max(...v)); assert.ok(v.slice(mx).every((x, i, a) => i === 0 || x <= a[i - 1] + 0.5), 'después de la cima solo baja');
+  // apagado (por defecto) es el de siempre
+  const k = nuevo({ pos: enCentro(armarMundo(), 'guadalajara') }); k.juego.autocaminar('cdmx'); k.juego.paso(0.1, quieto);
+  assert.ok(casiIgual(Math.hypot(k.juego.jugador.x - enCentro(k, 'guadalajara').x, k.juego.jugador.z - enCentro(k, 'guadalajara').z), VEL_PRISA * 0.1, 1e-6), 'sin fijarPeso: a VEL_PRISA desde el primer cuadro');
+  k.juego.fijarPeso(true); k.juego.fijarPeso(false); assert.equal(k.juego.jugador.vel, 1);
+});
+
+test('autocaminar: al llegar guarda de inmediato el punto de llegada (no el último guardado periódico), con y sin peso', () => {
+  for (const conPeso of [false, true]) {
+    const t = nuevo({ pos: enCentro(armarMundo(), 'guadalajara') }), j = t.juego, p = j.jugador; j.fijarPeso(conPeso);
+    j.autocaminar('cdmx'); let n = 0;
+    // el guardado periódico acaba de ocurrir: dentro de su límite (1,5 s) el juego no guardaría por su cuenta
+    while (j.caminando() && n < 4000) { j.paso(1 / 60, quieto); n++; if (n === 30) j.guardarPos(true); }
+    assert.equal(j.caminando(), null, `llegó (peso ${conPeso})`);
+    const g = t.S.camino.pos; assert.ok(g, 'hay posición guardada');
+    assert.ok(Math.hypot(g.x - p.x, g.z - p.z) < 0.01, `lo guardado es el punto de llegada y no uno de camino (peso ${conPeso}): dif ${Math.hypot(g.x - p.x, g.z - p.z).toFixed(3)} u`);
+  }
+});
+
+test('autocaminar con peso: cambiar de destino en marcha conserva la velocidad; la entrada a mano lo corta y se puede volver a empezar', () => {
+  const f0 = armarMundo(), t = nuevo({ pos: enCentro(f0, 'guadalajara') }), j = t.juego, p = j.jugador; j.fijarPeso(true);
+  j.autocaminar('cdmx'); for (let i = 0; i < 40; i++) j.paso(1 / 60, quieto);
+  const a = { x: p.x, z: p.z }; j.paso(1 / 60, quieto); const vAntes = Math.hypot(p.x - a.x, p.z - a.z) * 60;
+  j.autocaminar('puerto-escondido'); const b = { x: p.x, z: p.z }; j.paso(1 / 60, quieto); const vDespues = Math.hypot(p.x - b.x, p.z - b.z) * 60;
+  assert.ok(vAntes > 3 && vDespues > vAntes * 0.8, `no se frena para volver a arrancar (${vAntes.toFixed(1)} → ${vDespues.toFixed(1)} u/s)`);
+  j.paso(1 / 60, { x: 0.5, z: 0 }); assert.equal(j.caminando(), null, 'la entrada a mano corta el caminar solo');
+  j.autocaminar('cdmx'); const c = { x: p.x, z: p.z }; j.paso(1 / 60, quieto); assert.ok(Math.hypot(p.x - c.x, p.z - c.z) * 60 < vAntes, 'tras cortarlo, vuelve a arrancar desde reposo');
 });
 
 test('autocaminar: ya está ahí, destino que no existe, destino sin camino y cambiar de destino', () => {

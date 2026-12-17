@@ -440,3 +440,16 @@ más ligera, que no toca sellos, misiones ni los validadores de destinos.
 **Pruebas.** `test/camino-pueblos.test.mjs` (validador, fuentes, colocación sobre tierra, una sola malla, mundo sin pueblos) y
 `scripts/qa-camino-pueblos.mjs` (`npm run qa:camino-pueblos`, navegador real a 390 y 1280 px: etiquetas visibles, máximo 8, cada una se puede
 tocar, el aviso dice el pueblo y su estado, no saca del Camino, sin desborde ni errores).
+
+
+## 12. Peso e inercia al caminar y cámara que se anticipa (dic 2026)
+
+**Qué es.** El personaje deja de arrancar a 8 u/s de golpe y de parar en seco, y la cámara se adelanta a donde va. El detalle, las constantes y
+las cifras medidas están en `docs/CAMBIOS-AL-SPEC.md` («Camino: fase 2…»).
+
+**Reglas que no se mueven:**
+- Todo es **manipulación directa**: la persona manda, el peso solo suaviza (resorte crítico, sin rebote, ≤ 0,22 s de respuesta). Nada se mueve solo.
+- Con «reducir movimiento» (`prefers-reduced-motion: reduce`) el personaje responde de inmediato y la cámara no se adelanta, como siempre.
+- `peso.js` y `juego.js` no usan DOM ni librerías; `juego.fijarPeso(true)` es opcional y apagado de fábrica (las pruebas que miden el tiempo exacto a `VEL_PRISA` siguen valiendo).
+- Al llegar a un lugar la posición se **guarda en el momento** (`llegarAMeta`), además del guardado periódico.
+- La cámara se adelanta por la **velocidad real** del personaje, no por la tecla apretada: contra una orilla, o parado, no se adelanta.

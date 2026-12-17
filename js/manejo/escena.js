@@ -33,6 +33,7 @@
 //   `mundo.datos.rampas` (cajas) son las rampas: van al entorno de la física.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra } from '../camino/render.js';
+import { crearGobernador } from '../camino/ritmo.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteManejo, climaOk, crearGotas, moverGotas } from './clima.js';
 import { crearCiudad } from './ciudad.js';
@@ -132,6 +133,11 @@ export function montarManejo(contenedor, op = {}) {
   const ligero = typeof navigator !== 'undefined' && ((navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3);
   const r = crearRenderer(lienzo, { dpiMax: ligero ? 1.25 : 2, pixelesMax: ligero ? 1.1e6 : 2.2e6, antialias: !ligero });
   if (!r) { lienzo.remove(); return null; }
+  // Calidad adaptable (la misma del Camino): si los cuadros salen lentos de forma sostenida se baja un escalón (primero sombras del sol más
+  // ligeras y menos resolución; al final, sin sombras del sol ni detalle de materiales). En aparatos modestos se empieza un escalón abajo.
+  const gob = crearGobernador({ techo: ligero ? 1 : 2, piso: 0, msLento: 24, segLento: 1.6 });
+  let nivelCal = gob.nivel;
+  if (nivelCal !== 2) r.calidad(nivelCal);
 
   let reducir = !!op.reducir;
   const ciudad = op.mundo && op.mundo.datos ? op.mundo.datos : crearCiudad({ semilla: fin(op.semilla, 7) });
@@ -169,7 +175,7 @@ export function montarManejo(contenedor, op = {}) {
     const dia = 1 - 0.8 * noche, col = amb.niebla.color;
     const hacia = (meta, f) => col.map((v, i) => v + (meta[i] * dia - v) * f);
     const colorNiebla = sierra ? hacia(NEBLINA, amb.lluvia ? 0.3 : 0.5) : desierto ? hacia(ARENA, amb.lluvia ? 0.12 : 0.3) : malecon ? hacia(BRISA, amb.lluvia ? 0.1 : 0.25) : ruinas ? hacia(POLVO, amb.lluvia ? 0.08 : 0.2) : col;
-    r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla } });
+    r.fijarEscena({ cielo: amb.cielo, luz: amb.luz, niebla: { color: colorNiebla, ...niebla }, mojado: amb.mojado });
   }
   aplicarTiempo();
 
@@ -640,6 +646,7 @@ export function montarManejo(contenedor, op = {}) {
     if (destruido || pausado || doc.hidden) return;
     raf = requestAnimationFrame(cuadro);
     const dt = ultTs ? Math.min(0.1, Math.max(0, (ts - ultTs) / 1000)) : 1 / 60;
+    if (ultTs && op.calidadAuto !== false && gob.medir((ts - ultTs) / 1000, (ts - ultTs) / 1000) && gob.nivel !== nivelCal) { nivelCal = gob.nivel; r.calidad(nivelCal); }
     ultTs = ts; t += dt;
     const ent = entradaFn(dt);
     previo.x = e.x; previo.z = e.z; previo.v = e.v; previo.rumbo = e.rumbo;
@@ -807,7 +814,9 @@ export function montarManejo(contenedor, op = {}) {
     },
     ambiente: () => ({ hora, clima, noche, lluvia: !!lluviaCv }),
     pausar(v) { pausado = !!v; evaluar(); },
-    estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length }),
+    estadisticas: () => ({ ...r.estadisticas(), objetos: objetos.length, nivel: nivelCal }),
+    /** Fija la calidad del dibujo (0..2); deja de probar niveles más altos. */
+    calidad(n) { gob.fijar(n); nivelCal = gob.nivel; r.calidad(nivelCal); },
     destruir() {
       if (destruido) return;
       destruido = true;

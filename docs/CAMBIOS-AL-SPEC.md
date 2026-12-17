@@ -1543,3 +1543,16 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Botón ▶ en escritorio:** al pasar el mouse se volvía oscuro y casi no se veía; ahora solo se aclara un poco.
 - Lo vigilan `test/escrituras-video.test.mjs` (índice sin guiones, cada video pide justo los dibujos que usa, todo en el núcleo) y las QA de
   navegador de los videos.
+
+## Camino y Manejar: motor de gráficos más realista (dic 2026)
+- **Qué pidió el dueño:** que el juego del Camino por México se vea más realista (luz cálida de México, sombras, atmósfera, materiales con detalle), con el código ligero. Primero preguntó qué motor de Python usa: **ninguno**; es un renderer WebGL propio en JavaScript (`js/camino/render.js`), sin librerías ni imágenes. Luego: «sube el motor de gráficos a todo lo que puedas».
+- **Qué cambió (en `render.js`, que comparten el Camino, Manejar, la vista 360 y el camino de las Escrituras):**
+  - Luz en espacio lineal con curva de tono (hombro suave) y salida con raíz; las paletas por hora no se tocaron (`solLineal`).
+  - Sombras reales del sol (mapa de sombras, solo WebGL2, calidad 1 y 2); al atardecer salen largas. Los discos de contacto siguen.
+  - Rebote cálido del piso, niebla teñida hacia el sol, cielo con azul profundo, bruma, disco y halo del sol o la luna, y estrellas de noche.
+  - Detalle de material sin texturas (manchas y grano) en lo fijo del mundo; agua que refleja el cielo; viñeta leve.
+  - Manejar: con lluvia el piso se moja (más oscuro, refleja el cielo) y las sombras casi no se marcan (`ambienteManejo` → `mojado`, `luz.sombra`). Manejar ahora tiene la calidad adaptable del Camino (`crearGobernador`): si el teléfono va lento baja sola, y en aparatos modestos empieza un escalón abajo.
+- **Lo que no cambió:** sin librerías, sin texturas, las mallas se suben una vez, nada se reserva por cuadro, WebGL1 y calidad 0 siguen funcionando (sin sombras del sol ni detalle), y «reducir movimiento» se respeta igual (esto es luz, no movimiento).
+- **Dicho con claridad:** es dibujo con código de pocas caras y color por vértice; con sombras y luz se ve con más volumen y más natural, pero no es fotografía ni el nivel de un juego de consola. El rendimiento real en teléfonos se midió solo en navegador de pruebas (sin tarjeta de video): falta que el dueño lo pruebe en su teléfono.
+- **Lo que sigue (no está en este cambio):** brillo alrededor de faroles de noche, peso e inercia al caminar y cámara con anticipación, y partículas (polvo, hojas).
+- Lo vigila `test/camino-luz.test.mjs`.

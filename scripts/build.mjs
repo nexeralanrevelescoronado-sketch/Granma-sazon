@@ -106,7 +106,7 @@ ${r.cuento ? `<h2>Cuento de Granma <small>(inventado para ti)</small></h2><h3>${
 }
 
 // ---- grabaciones del Abuelo: assets/audio/abuelo/<archivo del guion>.<es|en>.m4a (consejo-<id>, cap-<n>, convivir-…, cotorreo-<id>, ui-…; ver scripts/guion-abuelo.mjs)
-const audios = { abuelo: { es: {}, en: {} }, granma: { es: {} } }, audioFiles = [], vozGranma = [];
+const audios = { abuelo: { es: {}, en: {} }, granma: { es: {}, en: {} } }, audioFiles = [], vozGranma = [], vozGranmaEn = [];
 const claveAudio = (t) => String(t).toLowerCase().replace(/\s+/g, ' ').trim();
 if (existsSync(j('assets', 'audio', 'abuelo'))) {
   const porArchivo = new Map(guionAbuelo().map((x) => [x.archivo, x]));
@@ -117,14 +117,16 @@ if (existsSync(j('assets', 'audio', 'abuelo'))) {
     audios.abuelo[m[2]][claveAudio(de[m[2]])] = `assets/audio/abuelo/${f}`; audioFiles.push(`assets/audio/abuelo/${f}`);
   }
 }
-// Granma (voz hecha con IA a partir de la voz real de la mamá del creador, solo en español): assets/audio/granma/<código>.m4a; cada código sale de data/frases-granma.json (scripts/frases-granma.mjs)
+// Granma (voz hecha con IA a partir de la voz real de la mamá del creador): assets/audio/granma/<código>.m4a en español y <código>.en.m4a en inglés;
+// cada código sale de data/frases-granma.json y data/frases-granma-en.json (scripts/frases-granma.mjs: mismos códigos, textos de cada idioma)
 if (existsSync(j('assets', 'audio', 'granma'))) {
-  const frases = new Map(JSON.parse(readFileSync(j('data', 'frases-granma.json'), 'utf8')).map((x) => [x.codigo, x]));
+  const lista = (n) => new Map(JSON.parse(readFileSync(j('data', n), 'utf8')).map((x) => [x.codigo, x]));
+  const frases = { es: lista('frases-granma.json'), en: lista('frases-granma-en.json') };
   for (const f of readdirSync(j('assets', 'audio', 'granma')).sort()) {
-    const m = /^(G-[A-Z0-9-]+)\.m4a$/.exec(f); if (!m) continue;
-    const fr = frases.get(m[1]); if (!fr) throw new Error(`Grabación de Granma sin frase: ${f}`);
-    for (const t of [fr.texto, ...(fr.alias || [])]) audios.granma.es[claveGranma(t)] = `assets/audio/granma/${f}`;
-    vozGranma.push(`assets/audio/granma/${f}`);
+    const m = /^(G-[A-Z0-9-]+)(\.en)?\.m4a$/.exec(f); if (!m) continue;
+    const l = m[2] ? 'en' : 'es', fr = frases[l].get(m[1]); if (!fr) throw new Error(`Grabación de Granma sin frase: ${f}`);
+    for (const t of [fr.texto, ...(fr.alias || [])]) audios.granma[l][claveGranma(t)] = `assets/audio/granma/${f}`;
+    (l === 'en' ? vozGranmaEn : vozGranma).push(`assets/audio/granma/${f}`);
   }
 }
 escribir(j('data', 'audios.json'), audios);
@@ -146,7 +148,9 @@ const paquetes = [
   { id: 'historia', nombre: { es: 'Historia de Granma', en: 'Granma\'s story' }, icono: '📖', archivos: ['data/historia.json', 'data/historia3.json', 'data/historia4.json'] },
   { id: 'recetas', nombre: { es: 'Recetas mexicanas', en: 'Mexican recipes' }, icono: '🍲', archivos: ['data/recetas.json', ...recetas.map((r) => `recetas/${r.id}.html`)] },
   { id: 'cotorreo', nombre: { es: 'Cotorreo con Granma', en: 'Chat with Granma' }, icono: '😄', archivos: ['data/cotorreo.json'] },
-  ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma', en: 'Granma\'s voice' }, icono: '🎙️', nota: { es: 'Opcional · la voz de Granma (hecha con IA) se oye sin internet', en: 'Optional · Granma\'s voice (made with AI) plays offline' }, archivos: vozGranma }] : []),
+  ...(vozGranma.length ? [{ id: 'voz-granma', opcional: true, nombre: { es: 'La voz de Granma en español', en: 'Granma\'s voice in Spanish' }, icono: '🎙️', nota: { es: 'Opcional · la voz de Granma (hecha con IA) se oye sin internet', en: 'Optional · Granma\'s voice (made with AI) plays offline' }, archivos: vozGranma }] : []),
+  // En inglés va aparte: cada quien baja solo el idioma que quiere oír (cada uno pesa decenas de MB)
+  ...(vozGranmaEn.length ? [{ id: 'voz-granma-en', opcional: true, nombre: { es: 'La voz de Granma en inglés', en: 'Granma\'s voice in English' }, icono: '🎙️', nota: { es: 'Opcional · Granma te habla en inglés con su voz (hecha con IA), sin internet', en: 'Optional · Granma speaks English in her own voice (made with AI), offline' }, archivos: vozGranmaEn }] : []),
   { id: 'consejos', nombre: { es: 'Consejos del Abuelo', en: 'Grandpa\'s advice' }, icono: '🎩', archivos: ['data/consejos.json', ...audioFiles] },
   { id: 'italianas', nombre: { es: 'Recetas italianas', en: 'Italian recipes' }, icono: '🍝', archivos: [], proximamente: true },
   { id: 'biblia', nombre: { es: 'Biblia (RV1909, KJV y WEB)', en: 'Bible (RV1909, KJV and WEB)' }, icono: '✝️', archivos: bibliaFiles },

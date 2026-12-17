@@ -31,12 +31,13 @@ test('llave de las grabaciones de Granma: sin signos ni mayúsculas, «mijo» y 
 });
 
 test('rutaGrabada: Granma busca con su llave, el Abuelo con la suya, y sin grabación devuelve null (habla la voz del teléfono)', async () => {
-  const mapa = { abuelo: { es: { 'lo que hagas, hazlo bien.': 'assets/audio/abuelo/consejo-1.es.m4a' } }, granma: { es: { [claveGranma('¡Lotería!')]: 'assets/audio/granma/G-A11.m4a' } } };
+  const mapa = { abuelo: { es: { 'lo que hagas, hazlo bien.': 'assets/audio/abuelo/consejo-1.es.m4a' } }, granma: { es: { [claveGranma('¡Lotería!')]: 'assets/audio/granma/G-A11.m4a' }, en: { [claveGranma('Enjoy your meal!')]: 'assets/audio/granma/G-A12.en.m4a' } } };
   const antes = globalThis.fetch; globalThis.fetch = async () => ({ ok: true, json: async () => mapa });
   try {
     assert.equal(await rutaGrabada('¡LOTERÍA!', 'es', 'granma'), 'assets/audio/granma/G-A11.m4a'); assert.equal(await rutaGrabada('lotería', 'es', 'granma'), 'assets/audio/granma/G-A11.m4a');
     assert.equal(await rutaGrabada('Lo que hagas, hazlo bien.', 'es', 'abuelo'), 'assets/audio/abuelo/consejo-1.es.m4a'); assert.equal(await rutaGrabada('¡Lotería!', 'es', 'abuelo'), null);
-    assert.equal(await rutaGrabada('otra frase', 'es', 'granma'), null); assert.equal(await rutaGrabada('¡Lotería!', 'en', 'granma'), null, 'solo en español: en inglés sigue la voz del teléfono');
+    assert.equal(await rutaGrabada('otra frase', 'es', 'granma'), null); assert.equal(await rutaGrabada('¡Lotería!', 'en', 'granma'), null, 'cada idioma con su propia grabación');
+    assert.equal(await rutaGrabada('ENJOY your meal!!', 'en', 'granma'), 'assets/audio/granma/G-A12.en.m4a', 'en inglés Granma también tiene su voz'); assert.equal(await rutaGrabada('Enjoy your meal!', 'es', 'granma'), null);
   } finally { globalThis.fetch = antes; }
 });
 
@@ -91,13 +92,28 @@ test('modo perezoso con grabación: varias palabras van una por una con su pausa
 
 test('las voces no se cruzan: ninguna frase está grabada con las dos voces y cada una apunta a su propia carpeta', () => {
   const a = JSON.parse(leer('data/audios.json'));
-  const rutasG = Object.values(a.granma?.es || {}), rutasA = [...Object.values(a.abuelo?.es || {}), ...Object.values(a.abuelo?.en || {})];
+  const rutasG = [...Object.values(a.granma?.es || {}), ...Object.values(a.granma?.en || {})], rutasA = [...Object.values(a.abuelo?.es || {}), ...Object.values(a.abuelo?.en || {})];
   assert.ok(rutasG.length > 500 && rutasA.length > 100, 'hay grabaciones de las dos voces');
   assert.ok(rutasG.every((r) => r.startsWith('assets/audio/granma/')), 'toda ruta de Granma está en assets/audio/granma/');
   assert.ok(rutasA.every((r) => r.startsWith('assets/audio/abuelo/')), 'toda ruta del Abuelo está en assets/audio/abuelo/');
   const g = new Set(Object.keys(a.granma.es)), repetidas = Object.keys(a.abuelo.es).filter((t) => g.has(claveGranma(t)));
   assert.deepEqual(repetidas, [], 'una frase del Abuelo no puede estar también con la voz de Granma');
+  const gEn = new Set(Object.keys(a.granma.en || {})), repetidasEn = Object.keys(a.abuelo.en || {}).filter((t) => gEn.has(claveGranma(t)));
+  assert.deepEqual(repetidasEn, [], 'en inglés tampoco se cruzan');
   // La búsqueda es por personaje: la frase de Granma pedida con la voz del Abuelo no encuentra grabación (cae a la voz del teléfono), y al revés.
   const frase = Object.keys(a.granma.es)[0];
   assert.equal(a.abuelo.es[frase], undefined); assert.equal(a.granma.es[claveGranma(Object.keys(a.abuelo.es)[0])], undefined);
+});
+
+test('Granma en inglés: las 603 frases con su voz, con los mismos códigos, cada archivo existe y viaja en su propio paquete', () => {
+  const en = frasesGranma('en'), guardadas = JSON.parse(leer('data/frases-granma-en.json'));
+  assert.deepEqual(guardadas, en, 'data/frases-granma-en.json está al día (corre: node scripts/frases-granma.mjs)');
+  assert.deepEqual(en.map((x) => x.codigo), frasesGranma().map((x) => x.codigo), 'mismos códigos y mismo orden que en español');
+  const a = JSON.parse(leer('data/audios.json')), todos = JSON.parse(leer('data/paquetes.json')).paquetes, paq = todos.find((p) => p.id === 'voz-granma-en');
+  for (const x of en) {
+    const r = a.granma.en?.[claveGranma(x.texto)]; assert.ok(r, `${x.codigo} tiene voz en inglés`);
+    assert.match(r, /^assets\/audio\/granma\/G-[A-Z0-9-]+\.en\.m4a$/); assert.ok(existsSync(join(RAIZ, r)), r); assert.ok(paq.archivos.includes(r), `${r} va en el paquete`);
+  }
+  assert.ok(readdirSync(join(RAIZ, 'assets/audio/granma')).filter((f) => f.endsWith('.en.m4a')).length === 603, '603 archivos .en.m4a');
+  assert.ok(!todos.find((p) => p.id === 'voz-granma').archivos.some((r) => r.endsWith('.en.m4a')), 'el paquete en español no carga los audios en inglés');
 });

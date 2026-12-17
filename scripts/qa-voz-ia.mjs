@@ -79,6 +79,16 @@ for (const [w, h, reducir] of [[390, 844, false], [1280, 800, false], [390, 844,
   ok(/consejo-1\.en\.m4a$/.test(enRuta || ''), `el consejo en inglés tiene grabación (${enRuta})`);
   await pg.evaluate(async () => { const v = await import('./js/voz.js'); v.decir('Whatever you do, do it well: good work speaks for itself.', 'en', 'abuelo'); });
   ok(await pg.waitForSelector('.voz-ia.ver', { timeout: 6000 }).then(() => true, () => false), 'el Abuelo en inglés muestra su sello');
+  // Granma también habla en inglés con su grabación (G-A01.en.m4a) y el sello de su voz, sin cruzarse con el Abuelo.
+  const GEN = 'Hi, mija! Today is a good day to start your streak.';
+  const enG = await pg.evaluate(async (t) => { const v = await import('./js/voz.js'); v.callar(); return v.rutaGrabada(t, 'en', 'granma'); }, GEN);
+  ok(/assets\/audio\/granma\/G-A01\.en\.m4a$/.test(enG || ''), `la frase de Granma en inglés tiene su grabación (${enG})`);
+  const bajadaG = pg.waitForRequest((q) => /\/granma\/G-A01\.en\.m4a$/.test(q.url()), { timeout: 6000 }).then(() => true, () => false);
+  await pg.evaluate(async (t) => { const v = await import('./js/voz.js'); v.decir(t, 'en', 'granma'); }, GEN);
+  ok(await bajadaG, 'al hablar en inglés, Granma pide su propio audio en inglés');
+  ok(await pg.waitForSelector('.voz-ia.ver', { timeout: 6000 }).then(() => true, () => false), 'Granma en inglés muestra su sello');
+  ok(/la mamá del creador/.test(await pg.evaluate(() => document.querySelector('.voz-ia.ver')?.textContent || '')), 'el sello en inglés es el de la voz de Granma (no el del Abuelo)');
+  await pg.screenshot({ path: join(CAPT, `voz-ia-granma-en-${w}${reducir ? '-reducir' : ''}.png`) });
   await pg.evaluate(async () => (await import('./js/voz.js')).callar());
   ok(!errores.length, `sin errores en la consola ${errores.join(' | ')}`);
   await ctx.close();

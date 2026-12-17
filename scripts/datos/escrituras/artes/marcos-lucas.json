@@ -1,0 +1,100 @@
+{
+  "nota": "Dibujos de Marcos y Lucas.",
+  "artes": {
+    "pescadores-red": {
+      "que": "Jesús, de pie en la orilla del mar de Galilea, señala a dos pescadores que echan la red desde su barca; una red tendida en la arena (Marcos 1:16-18).",
+      "pasajes": [
+        "mar1:16-20"
+      ]
+    },
+    "techo-camilla": {
+      "que": "Cuatro amigos, en el techo abierto de una casa, bajan con cuerdas a su amigo en una camilla hasta donde está Jesús con la gente (Marcos 2:3-5).",
+      "pasajes": [
+        "mar2:1-12"
+      ]
+    },
+    "tempestad-calma": {
+      "que": "Jesús de pie en la barca señala al viento y al mar, que quedan en gran calma; dos amigos sentados a su lado, la vela recogida y la luz entre las nubes (Marcos 4:37-41).",
+      "pasajes": [
+        "mar4:35-41"
+      ]
+    },
+    "panes-peces": {
+      "que": "La gente sentada en grupos sobre la hierba verde; Jesús parte el pan; delante, cinco panes y dos peces sobre un paño, y canastas con panes (Marcos 6:38-43).",
+      "pasajes": [
+        "mar6:34-44"
+      ]
+    },
+    "ninos-abrazo": {
+      "que": "Jesús de rodillas toma en brazos a un niño; otros niños y sus madres esperan alrededor, junto a una casa y un árbol (Marcos 10:13-16).",
+      "pasajes": [
+        "mar10:13-16"
+      ]
+    },
+    "bartimeo-camino": {
+      "que": "Bartimeo, junto al camino a las afueras de Jericó, tira su manto en el suelo y se levanta con los brazos en alto; Jesús le tiende la mano y la gente mira (Marcos 10:46-52).",
+      "pasajes": [
+        "mar10:46-52"
+      ]
+    },
+    "pastores-campo": {
+      "que": "De noche, en el campo, tres pastores con su rebaño miran hacia arriba al ángel del Señor, rodeado de luz (Lucas 2:8-11).",
+      "pasajes": [
+        "luc2:8-20"
+      ]
+    },
+    "pesebre-nino": {
+      "que": "Un establo con el niño envuelto en pañales acostado en un pesebre con paja y luz; María sentada, José de pie y dos pastores de rodillas (Lucas 2:12,16).",
+      "pasajes": [
+        "luc2:1-20"
+      ]
+    },
+    "rollo-nazaret": {
+      "que": "Jesús, de pie junto a un atril con el rollo abierto en la sinagoga de Nazaret; la gente sentada lo mira, con luz de una ventana (Lucas 4:16-20).",
+      "pasajes": [
+        "luc4:14-30"
+      ]
+    },
+    "samaritano-posada": {
+      "que": "Un samaritano de rodillas, con una jarra de aceite y vino, cura al hombre lastimado que está sentado en el camino; su burro espera y a lo lejos se ve la posada (Lucas 10:33-35).",
+      "pasajes": [
+        "luc10:25-37"
+      ]
+    },
+    "oveja-hombros": {
+      "que": "El pastor, con su bastón, carga contento la oveja hallada sobre sus hombros; a lo lejos, las demás ovejas; dos vecinos alzan los brazos de alegría (Lucas 15:4-6).",
+      "pasajes": [
+        "luc15:1-7"
+      ]
+    },
+    "moneda-lampara": {
+      "que": "Una mujer de rodillas con su lámpara y su escoba halla la moneda de plata que brilla en el suelo; una vecina se alegra con ella (Lucas 15:8-9).",
+      "pasajes": [
+        "luc15:8-10"
+      ]
+    },
+    "padre-corre": {
+      "que": "Un padre corre con los brazos abiertos hacia su hijo, que vuelve a casa por el camino; a lo lejos, la casa y unos olivos (Lucas 15:20).",
+      "pasajes": [
+        "luc15:11-32"
+      ]
+    },
+    "zaqueo-sicomoro": {
+      "que": "Zaqueo, un hombre pequeño, sentado en las ramas de un sicómoro; Jesús, abajo, lo señala; unas personas miran y a lo lejos se ve la ciudad (Lucas 19:2-6).",
+      "pasajes": [
+        "luc19:1-10"
+      ]
+    },
+    "emaus-pan": {
+      "que": "Tres personas junto a una mesa de noche, con panes y una lámpara; Jesús toma el pan y los dos amigos alzan los brazos al reconocerlo; por la ventana se ve el pueblo (Lucas 24:28-31).",
+      "pasajes": [
+        "luc24:13-35"
+      ]
+    }
+  },
+  "amplia": {
+    "pedro-confiesa": [
+      "mar8:27-29"
+    ]
+  }
+}

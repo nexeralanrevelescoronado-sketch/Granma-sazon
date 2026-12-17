@@ -30,6 +30,9 @@ import { ARTES_MIQUEAS_NAHUM } from './artes/miqueas-nahum.js';
 import { ARTES_HABACUC_SOFONIAS } from './artes/habacuc-sofonias.js';
 import { ARTES_HAGEO_ZACARIAS } from './artes/hageo-zacarias.js';
 import { ARTES_MALAQUIAS_MATEO } from './artes/malaquias-mateo.js';
+import { ARTES_MARCOS_LUCAS } from './artes/marcos-lucas.js';
+import { ARTES_HECHOS_ROMANOS } from './artes/hechos-romanos.js';
+import { ARTES_CORINTIOS } from './artes/corintios.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -430,6 +433,7 @@ export const ARTES = {
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
   ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA, ...ARTES_CANTOS, ...ARTES_PROFETAS_MAYORES, ...ARTES_EXILIO,
   ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM, ...ARTES_HABACUC_SOFONIAS, ...ARTES_HAGEO_ZACARIAS, ...ARTES_MALAQUIAS_MATEO,
+  ...ARTES_MARCOS_LUCAS, ...ARTES_HECHOS_ROMANOS, ...ARTES_CORINTIOS,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '001af1450d';
+const VERSION = 'c6c2fcbe16';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -161,12 +161,15 @@ const NUCLEO = [
  "js/escrituras/artes/amos-jonas.js",
  "js/escrituras/artes/cantos.js",
  "js/escrituras/artes/comunes.js",
+ "js/escrituras/artes/corintios.js",
  "js/escrituras/artes/cronicas.js",
  "js/escrituras/artes/ester-job.js",
  "js/escrituras/artes/exilio.js",
  "js/escrituras/artes/habacuc-sofonias.js",
  "js/escrituras/artes/hageo-zacarias.js",
+ "js/escrituras/artes/hechos-romanos.js",
  "js/escrituras/artes/malaquias-mateo.js",
+ "js/escrituras/artes/marcos-lucas.js",
  "js/escrituras/artes/miqueas-nahum.js",
  "js/escrituras/artes/oseas-joel.js",
  "js/escrituras/artes/profetas-mayores.js",

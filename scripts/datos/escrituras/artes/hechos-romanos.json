@@ -1,0 +1,94 @@
+{
+  "nota": "Dibujos de Hechos y Romanos.",
+  "artes": {
+    "jesus-asciende": {
+      "que": "Jesús se eleva sobre una nube de luz con los brazos en alto, y cinco de sus amigos, abajo, lo miran con los brazos arriba (Hch 1:9).",
+      "pasajes": [
+        "hch1:1-11"
+      ]
+    },
+    "cojo-salta": {
+      "que": "Ante la puerta Hermosa del templo, un hombre que estaba sentado en una manta se pone de pie con los brazos en alto mientras Pedro le tiende la mano y Juan está al lado (Hch 3:2-8).",
+      "pasajes": [
+        "hch3:1-10"
+      ]
+    },
+    "luz-saulo": {
+      "que": "Una luz del cielo baja sobre Saulo, que ha caído al suelo en el camino y se cubre el rostro con las manos; dos hombres que iban con él se quedan quietos y, al fondo, la ciudad de Damasco (Hch 9:3-7).",
+      "pasajes": [
+        "hch9:1-9",
+        "hch22:6-11",
+        "hch26:12-15"
+      ]
+    },
+    "pedro-cornelio": {
+      "que": "En la puerta de una casa iluminada, Pedro extiende la mano a Cornelio, que está de rodillas; dos de sus amigos esperan dentro (Hch 10:24-26).",
+      "pasajes": [
+        "hch10:24-35"
+      ]
+    },
+    "lidia-rio": {
+      "que": "A orillas de un río, fuera de la ciudad, Pablo habla sentado a tres mujeres reunidas; Lidia, vestida de púrpura, escucha con las manos juntas, y hay telas de púrpura en el suelo (Hch 16:13-15).",
+      "pasajes": [
+        "hch16:11-15"
+      ]
+    },
+    "barco-pablo": {
+      "que": "Un barco de vela en el mar; Pablo, de pie en la cubierta, señala y habla a dos de los que navegan con él (Hch 27:21-26).",
+      "pasajes": [
+        "hch27:9-44"
+      ]
+    },
+    "roma-casa": {
+      "que": "Pablo, junto a la puerta de su casa en Roma, con un rollo en la mano, recibe a tres personas que llegan a escucharlo (Hch 28:30-31).",
+      "pasajes": [
+        "hch28:16-31"
+      ]
+    },
+    "carta-tercio": {
+      "que": "Un escribiente, sentado ante una mesa baja, escribe en un rollo mientras Pablo, de pie, le dicta (Ro 16:22).",
+      "pasajes": [
+        "rom1:1-17",
+        "rom15:22-24",
+        "rom16:22"
+      ]
+    },
+    "hijos-abba": {
+      "que": "Cinco hijos, grandes y chicos, con los brazos en alto bajo una luz que baja del cielo: el Espíritu da testimonio de que son hijos de Dios (Ro 8:14-17).",
+      "pasajes": [
+        "rom8:14-17"
+      ]
+    },
+    "amor-sin-limite": {
+      "que": "Una persona con los brazos en alto dentro de un gran corazón de luz; a un lado, una cumbre muy alta y, al otro, un barranco hondo: ni lo alto ni lo bajo la separan del amor de Dios (Ro 8:38-39).",
+      "pasajes": [
+        "rom8:31-39"
+      ]
+    },
+    "olivo-injerto": {
+      "que": "Un buen olivo con aceitunas y una rama de olivo silvestre, distinta, atada a su tronco; un hortelano la señala (Ro 11:17-24).",
+      "pasajes": [
+        "rom11:16-24"
+      ]
+    },
+    "muchos-miembros": {
+      "que": "Cinco personas distintas, juntas en una fila: una lleva un rollo, otra un pan y otra una vasija, y las demás se toman de los brazos; un cuerpo con muchos miembros (Ro 12:4-8).",
+      "pasajes": [
+        "rom12:3-8"
+      ]
+    },
+    "pan-agua": {
+      "que": "Una persona le ofrece pan a otra, y entre las dos hay panes y una jarra de agua sobre una mesa baja (Ro 12:20-21).",
+      "pasajes": [
+        "rom12:17-21"
+      ]
+    },
+    "febe-recibida": {
+      "que": "Febe, de Cencreas, llega por el camino y tres personas de la iglesia salen a recibirla con los brazos abiertos (Romanos 16:1-2: «que la recibáis en el Señor»).",
+      "pasajes": [
+        "rom16:1-2"
+      ]
+    }
+  },
+  "amplia": {}
+}

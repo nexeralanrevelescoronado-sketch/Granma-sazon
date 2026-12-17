@@ -1,0 +1,23 @@
+{
+ "nota": "Dibujos de 1 y 2 Corintios.",
+ "artes": {
+  "corrillos-bandos": { "que": "En una plaza con columnas, cuatro grupos de gente separados entre sí, cada uno alrededor de su guía, que se señala a sí mismo: los que dicen soy de Pablo, de Apolos, de Cefas, de Cristo.", "pasajes": ["1co1:10-13"] },
+  "planta-riega": { "que": "Un hombre de rodillas planta una mata joven, una mujer le echa agua con su jarra, y la luz baja sobre la planta: uno planta, otro riega, Dios da el crecimiento.", "pasajes": ["1co3:6-9"] },
+  "fundamento-obra": { "que": "Grandes piedras de cimiento, un muro de ladrillo que se levanta encima, un hombre que señala el cimiento y otro que carga un ladrillo; la luz baja sobre el cimiento.", "pasajes": ["1co3:10-11"] },
+  "estadio-corredores": { "que": "Cuatro corredores en el estadio, con las gradas a los lados, corren hacia una corona de hojas puesta en un poste.", "pasajes": ["1co9:24-25"] },
+  "cuerpo-miembros": { "que": "Una persona de pie, y alrededor, en medallones unidos a ella con puntitos de luz, un ojo, un oído, una mano y un pie: un solo cuerpo con muchos miembros.", "pasajes": ["1co12:12-27"] },
+  "espejo-cara": { "que": "Una mujer sostiene un espejo de bronce de mano, borroso; al otro lado, dos personas se miran de frente, con la luz entre ellas.", "pasajes": ["1co13:12"] },
+  "semilla-brota": { "que": "Un hombre de rodillas siembra un grano en la tierra; al lado, un brote pequeño y una espiga alta, y la luz de arriba.", "pasajes": ["1co15:35-38"] },
+  "ofrenda-apartada": { "que": "Frente a una casa, una familia aparta monedas en una vasija sobre una mesa: cada uno guarda en su casa lo que puede.", "pasajes": ["1co16:1-2"] },
+  "consuelo-cercano": { "que": "Pablo sentado, con las manos en la cara, y un amigo que lo abraza bajo la luz que baja del cielo; al lado, otra pareja que se consuela igual.", "pasajes": ["2co1:3-7", "2co7:5-7"] },
+  "carta-viva": { "que": "Dos personas sostienen abierta una carta con corazones en lugar de letras, y entre ellas, de pie, los corintios que son la carta.", "pasajes": ["2co3:1-3"] },
+  "tesoro-vasos-barro": { "que": "Una vasija de barro sencilla con monedas de oro y una joya, de la que sale luz; a los lados, otras vasijas y un hombre que la señala.", "pasajes": ["2co4:7-9"] },
+  "embajador-ruega": { "que": "Un enviado con su rollo y las manos abiertas, bajo la luz, le ofrece la reconciliación a una mujer; al fondo, el camino y la ciudad.", "pasajes": ["2co5:18-20"] },
+  "dador-alegre": { "que": "Un sembrador esparce semilla con la mano abierta; al lado, un hombre le ofrece algo a una mujer con las manos abiertas, en un campo de espigas.", "pasajes": ["2co9:6-7"] },
+  "pablo-descolgado": { "que": "Un hombre dentro de un canasto de mimbre baja por una cuerda atada a una viga, desde una ventana del muro.", "pasajes": ["2co11:32-33"] },
+  "espina-gracia": { "que": "Pablo de rodillas, con las manos juntas y la luz de arriba sobre él, y a su lado una rama con espinas.", "pasajes": ["2co12:7-10"] }
+ },
+ "amplia": {
+  "tumba-vacia": ["1co15:3-4", "1co15:20"]
+ }
+}

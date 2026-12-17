@@ -84,7 +84,14 @@ for (const ancho of [390, 1280]) {
     await pg.click('[data-a="marcar"]'); await dormir(1500); await captura(pg, `caminando-${ancho}`); await dormir(5000);
     const g = await guardado(pg), xp = await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).xp);
     ok(g.hechos >= 2 && g.hechos <= 5 && g.premiados === g.hechos, `2. marcar el día guarda el avance (${g.hechos} capítulos)`);
-    ok(xp === 10, '2. da 10 de experiencia, una sola vez');
+    // Marcar el día da 10; si hoy toca la misión «Lee un pasaje de la Biblia» (m6), también se cobra esa misión (+15).
+    // Las misiones del día cambian con la fecha, así que se calcula aquí en vez de fijar el número.
+    const xpEsperada = await pg.evaluate(async () => {
+      const st = await import('/js/state.js');
+      const m6 = st.misionesDeHoy().find((m) => m.id === 'm6');
+      return 10 + (m6 ? m6.xp : 0);
+    });
+    ok(xp === xpEsperada, `2. da 10 de experiencia, una sola vez (${xp} de ${xpEsperada} esperados, contando la misión del día)`);
     ok(/2 (de|of) 365/.test(await pg.locator('.ec-estado').innerText()), '2. pasa al día 2');
     ok(new RegExp(`Génesis ${g.hechos + 1}`).test(await pg.locator('.ec-hoy').innerText()), '2. la lectura de hoy sigue donde se quedó');
     await captura(pg, `llego-${ancho}`);
@@ -95,7 +102,7 @@ for (const ancho of [390, 1280]) {
     ok((await guardado(pg)).hechos === 0, '2. «Regresar un día» devuelve el avance');
     await pg.evaluate(() => {}); await cerrar(pg);
     await pg.click('[data-a="leer"]'); await pg.waitForSelector('.ec-hoja-lectura .verso-fila'); await pg.click('[data-a="marcar"]'); await dormir(800);
-    ok((await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).xp)) === 10, '2. volver a marcar el mismo día no regala más experiencia');
+    ok((await pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1')).xp)) === xpEsperada, '2. volver a marcar el mismo día no regala más experiencia');
     ok(Object.keys(await guardado(pg)).sort().join() === 'hechos,inicio,meses,premiados,v,visto', '2. lo guardado no lleva ningún dato de la persona');
     await ctx.close();
   }

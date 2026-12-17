@@ -27,6 +27,9 @@ import { ARTES_EXILIO } from './artes/exilio.js';
 import { ARTES_OSEAS_JOEL } from './artes/oseas-joel.js';
 import { ARTES_AMOS_JONAS } from './artes/amos-jonas.js';
 import { ARTES_MIQUEAS_NAHUM } from './artes/miqueas-nahum.js';
+import { ARTES_HABACUC_SOFONIAS } from './artes/habacuc-sofonias.js';
+import { ARTES_HAGEO_ZACARIAS } from './artes/hageo-zacarias.js';
+import { ARTES_MALAQUIAS_MATEO } from './artes/malaquias-mateo.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -426,7 +429,7 @@ export const ARTES = {
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
   ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA, ...ARTES_CANTOS, ...ARTES_PROFETAS_MAYORES, ...ARTES_EXILIO,
-  ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM,
+  ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM, ...ARTES_HABACUC_SOFONIAS, ...ARTES_HAGEO_ZACARIAS, ...ARTES_MALAQUIAS_MATEO,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

@@ -1,0 +1,21 @@
+{
+ "nota": "Dibujos de Habacuc y Sofonías.",
+ "artes": {
+  "habacuc-clama": { "que": "Habacuc de pie en el camino, con las manos en alto, mira la ciudad y le pregunta a Dios hasta cuándo.", "pasajes": ["hab1:2-4"] },
+  "naciones-asombro": { "que": "Gente de varios pueblos mira hacia arriba, asombrada, hacia una luz grande: Dios obra algo que cuesta creer.", "pasajes": ["hab1:5"] },
+  "habacuc-vigia": { "que": "Habacuc de pie sobre su torre de vigía mira el horizonte y espera la respuesta de Dios.", "pasajes": ["hab2:1"] },
+  "tablas-corredor": { "que": "Habacuc, sentado, escribe la visión en una tabla grande y clara, apoyada en el suelo; alguien pasa corriendo y la lee.", "pasajes": ["hab2:2-3"] },
+  "mar-gloria": { "que": "Las aguas cubren el mar de lado a lado, bajo una nube de luz: la gloria del Señor.", "pasajes": ["hab2:14"] },
+  "higuera-vacia": { "que": "Una higuera sin flor, una vid sin uvas y un corral sin ovejas; Habacuc, con los brazos en alto, se alegra en el Señor.", "pasajes": ["hab3:17-18"] },
+  "ciervas-alturas": { "que": "Una cierva salta por las rocas altas, y Habacuc de pie en las alturas con los brazos arriba.", "pasajes": ["hab3:19"] },
+  "sofonias-josias": { "que": "La luz baja sobre Sofonías, que escucha la palabra del Señor; cerca está el rey Josías junto a las columnas de su palacio.", "pasajes": ["sof1:1"] },
+  "dia-cercano": { "que": "Sofonías señala el amanecer en el horizonte: el día del Señor está cerca; la gente escucha en silencio.", "pasajes": ["sof1:7", "sof1:14"] },
+  "humildes-buscan": { "que": "Gente sencilla sube por el camino hacia la luz: busquen al Señor, la justicia y la humildad.", "pasajes": ["sof2:3"] },
+  "hombro-hombro": { "que": "Gente de pueblos distintos, hombro con hombro, alza las manos para invocar el nombre del Señor.", "pasajes": ["sof3:9"] },
+  "rebano-descansa": { "que": "Un pueblo humilde come pan y descansa en el pasto con las ovejas, sin nadie que lo asuste.", "pasajes": ["sof3:12-13"] },
+  "hija-sion-canta": { "que": "La hija de Sión canta con los brazos en alto delante de la muralla de su ciudad, con los niños.", "pasajes": ["sof3:14"] },
+  "luz-en-medio": { "que": "Una luz brillante en medio del pueblo, rodeada de gente, con ondas de canto: el Señor en medio de ti.", "pasajes": ["sof3:17"] },
+  "trae-a-casa": { "que": "Una mujer con bastón y quienes la ayudan vuelven a casa; en la puerta encendida alguien los recibe.", "pasajes": ["sof3:19-20"] }
+ },
+ "amplia": {}
+}

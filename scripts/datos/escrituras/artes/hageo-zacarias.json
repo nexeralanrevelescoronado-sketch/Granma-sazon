@@ -1,0 +1,24 @@
+{
+ "nota": "Dibujos de Hageo y Zacarías.",
+ "artes": {
+  "casa-techada": { "que": "Casas con techo y paredes de madera cuidada y, al lado, la casa de Dios sin techo, en ruinas, con un hombre que la señala.", "pasajes": ["hag1:1-4"] },
+  "bolsa-rota": { "que": "Un jornalero mira su bolsa con agujeros de la que se caen las monedas, ante un campo sembrado donde brota muy poco.", "pasajes": ["hag1:5-7", "hag1:9"] },
+  "monte-madera": { "que": "Hombres bajan del monte cargando troncos de madera, con un montón de leña al lado, para reedificar la casa.", "pasajes": ["hag1:8"] },
+  "obra-despierta": { "que": "Zorobabel, el sacerdote Josué y el pueblo trabajan juntos en la casa en ruinas con troncos y piedras, bajo una luz suave.", "pasajes": ["hag1:12-14"] },
+  "casa-poca-cosa": { "que": "Un anciano con bastón mira los cimientos nuevos y bajos de la casa; a su lado un joven carga madera.", "pasajes": ["hag2:3"] },
+  "animo-obra-luz": { "que": "La casa con luz en la puerta; Zorobabel, Josué y el pueblo de pie, juntos, con los brazos en alto.", "pasajes": ["hag2:4-5", "hag2:9"] },
+  "bendicion-huerto": { "que": "La vid, la higuera, el granado y el olivo, verdes pero todavía sin fruto, y un hombre con las manos abiertas bajo la luz: desde ese día Dios bendice (Hageo 2:19).", "pasajes": ["hag2:19"] },
+  "anillo-zorobabel": { "que": "Zorobabel señala un gran anillo de sellar con luz; atrás se ve la casa en obra.", "pasajes": ["hag2:23"] },
+  "pueblo-vuelve": { "que": "El profeta con su rollo señala la casa de Dios que se levanta, de mañana, y el pueblo se vuelve hacia ella.", "pasajes": ["zac1:1-3"] },
+  "cordel-jerusalen": { "que": "De noche, un joven con un cordel de medir ante Jerusalén sin muros, llena de casas, con llamas alrededor.", "pasajes": ["zac2:1-5"] },
+  "josue-ropa-limpia": { "que": "Josué, el sumo sacerdote, con ropa limpia de fiesta y turbante limpio; su ropa sucia queda en el suelo.", "pasajes": ["zac3:1-5"] },
+  "candelero-olivos": { "que": "Un candelero todo de oro con su vaso y siete lámparas, con un olivo a cada lado; el profeta lo mira.", "pasajes": ["zac4:1-3"] },
+  "plomada-zorobabel": { "que": "Zorobabel con la plomada junto a los cimientos pequeños de la casa; la gente alza los brazos con alegría.", "pasajes": ["zac4:9-10"] },
+  "calles-jugando": { "que": "Ancianos sentados con su bastón en la calle y niñas y niños que juegan.", "pasajes": ["zac8:4-5"] },
+  "vecinos-puerta": { "que": "Dos vecinos frente a la puerta de la ciudad se tienden la mano.", "pasajes": ["zac8:16"] },
+  "rey-humilde-asno": { "que": "Un rey sencillo llega sobre un asno, con un pollino al lado; la gente se alegra a la entrada de la ciudad.", "pasajes": ["zac9:9"] },
+  "manantial-abierto": { "que": "Un manantial sale de la roca a una pila; una madre y su niña se lavan las manos.", "pasajes": ["zac13:1"] },
+  "aguas-vivas": { "que": "De la ciudad salen dos arroyos de agua, uno hacia cada lado.", "pasajes": ["zac14:8-9"] }
+ },
+ "amplia": {}
+}

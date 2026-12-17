@@ -29,6 +29,7 @@ import { crearRitmo, crearGobernador } from './ritmo.js';
 import { unir, transformar, teñir, toro, cilindro } from './mallas.js';
 import { u } from '../state.js';
 import { ajustarZonasTactiles } from './plano.js';
+import { crearParticulas, PRESUPUESTO, TOPE, DIST_MAX_CAMARA_HOJAS } from './particulas.js';
 
 // ------------------------------------------------------------------ constantes de ajuste
 const COLOR_NAVEGAR = '#ff6f59', COLOR_VIAJE = '#7a5cd6';   // cinta de «navegar» (coral) y de «Mi viaje» (violeta); la ruta es dorada
@@ -232,6 +233,13 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   // Sombras de contacto y marca del monito.
   const idSombra = r.subir(mallaSombra());
   const idAnillo = r.subir(toro(0.52, 0.05, 5, 28, '#fff8e7'));
+  // partículas (fase 3): polvo en los pasos y hojas con el viento. Dos mallas fijas que se reescriben cada cuadro; si el aparato no las
+  // puede dibujar, la escena sigue igual sin ellas. Con «reducir movimiento» no existen (ni se simulan ni se dibujan).
+  const sisPart = crearParticulas();
+  const hPolvo = typeof r.subirParticulas === 'function' ? r.subirParticulas(TOPE.polvo) : null;
+  const hHojas = hPolvo ? r.subirParticulas(TOPE.hojas) : null;
+  const obPolvo = { tinte: [0.96, 0.89, 0.76], haz: [0.25, 0, 0] }, obHojas = { tinte: [0.88, 0.62, 0.24], haz: [0.07, 0, 0] };   // haz[0] = tamaño máximo de un cuadrito
+  const cupoPart = { polvo: 0, hojas: 0 }, ctxPart = { x: 0, z: 0, suelo: alturaEn, enAgua: false, escala: 1, t: 0, cupo: cupoPart, polvoOk: false, hojasOk: false, arboles: mundo.arboles || null };
   const mMono = new Float32Array(16), mAnillo = new Float32Array(16), mSombraMono = new Float32Array(16);
   const mSombraE = Array.from({ length: MAX_SOMBRAS }, () => new Float32Array(16));
 
@@ -496,10 +504,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   // ---------------------------------------------------------------- piezas del cuadro (memoria de trabajo: nada se reserva por cuadro)
   const pool = [], objetos = [];
   let nPool = 0;
-  function ob(id, programa, modelo, tinte, alfa, decal) {
+  function ob(id, programa, modelo, tinte, alfa, decal, haz) {
     let o = pool[nPool];
-    if (!o) o = pool[nPool] = { id: 0, modelo: null, tinte: null, programa: 'solido', alfa: NaN, decal: false };
-    nPool++; o.id = id; o.programa = programa; o.modelo = modelo; o.tinte = tinte || null; o.alfa = alfa === undefined ? NaN : alfa; o.decal = !!decal;
+    if (!o) o = pool[nPool] = { id: 0, modelo: null, tinte: null, programa: 'solido', alfa: NaN, decal: false, haz: null };
+    nPool++; o.id = id; o.programa = programa; o.modelo = modelo; o.tinte = tinte || null; o.alfa = alfa === undefined ? NaN : alfa; o.decal = !!decal; o.haz = haz || null;
     objetos.push(o);
   }
   const Ps = new Float32Array(16), vpE = new Float32Array(16);
@@ -685,6 +693,22 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
     ob(idAnillo, 'solido', matEsc(mAnillo, jx, yS + 0.03, jz, kM, 1, kM), null, 0.92, true);
     ob(idSombra, 'sombra', matEsc(mSombraMono, jx, yS + 0.025, jz, 0.46 * kM, 1, 0.46 * kM), null);
+
+    // partículas: solo con movimiento permitido y calidad ≥ 1; el polvo en la cámara que sigue al monito, las hojas solo de cerca
+    if (hPolvo && !reducir && nivelCal > 0) {
+      const cupo = PRESUPUESTO[Math.min(nivelCal, PRESUPUESTO.length - 1)], sigue = camara.modo === 'seguir';
+      cupoPart.polvo = cupo.polvo; cupoPart.hojas = ahorro ? 0 : cupo.hojas;
+      ctxPart.x = jx; ctxPart.z = jz; ctxPart.enAgua = !!J.enAgua || !!J.cruzando; ctxPart.escala = kM; ctxPart.t = tTotal;
+      ctxPart.polvoOk = sigue; ctxPart.hojasOk = sigue && foco < DIST_MAX_CAMARA_HOJAS;
+      sisPart.paso(dt, ctxPart);
+      const pp = sisPart.polvo, ph = sisPart.hojas;
+      obPolvo.haz[0] = 0.25 * kM;   // el polvo más grande mide ~0,24 × la escala del monito; el tamaño de cada uno se manda como fracción de este
+      for (let i = 0; i < pp.n; i++) hPolvo.escribir(i, pp.x[i], pp.y[i], pp.z[i], pp.tam[i] / obPolvo.haz[0], pp.alfa[i], pp.ang[i] / 6.2831853, false);
+      for (let i = 0; i < ph.n; i++) hHojas.escribir(i, ph.x[i], ph.y[i], ph.z[i], ph.tam[i] / obHojas.haz[0], ph.alfa[i], ph.ang[i] / 6.2831853, true);
+      hPolvo.enviar(pp.n); hHojas.enviar(ph.n);
+      if (pp.n && foco < 90) ob(hPolvo.id, 'particulas', null, obPolvo.tinte, 1, false, obPolvo.haz);
+      if (ph.n && foco < DIST_MAX_CAMARA_HOJAS * 1.4) ob(hHojas.id, 'particulas', null, obHojas.tinte, 1, false, obHojas.haz);
+    } else if (sisPart.polvo.n || sisPart.hojas.n) sisPart.limpiar();
 
     r.dibujar({ vista: V, proyeccion: Ps, ojo: M.ojo, tiempo: reducir ? 2.4 : tTotal, objetos, foco });
     est.objetos = objetos.length;
@@ -921,7 +945,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     modo: () => camara.modo,
     hora(h) { const a = mundo.ambiente ? mundo.ambiente(h) : null; if (a) { fijarAmbiente(a); forzar = true; } },
     calidad(n) { gob.fijar(clamp(Math.round(fin(n, 2)), 0, techoCal)); nivelCal = gob.nivel; ahorro = gob.ahorro; r.calidad(nivelCal); forzar = true; },
-    estadisticas: () => ({ ...r.estadisticas(), foco: est.foco, modo: camara.modo, fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope, grupos: est.grupos, gruposAbiertos: est.gruposAbiertos }),
+    estadisticas: () => ({ ...r.estadisticas(), foco: est.foco, modo: camara.modo, fps: est.fps, objetos: est.objetos, nivel: nivelCal, cuadros: est.cuadros, omitidos: est.omitidos, saltados: est.saltados, cpu: est.cpu || 0, polvo: sisPart.polvo.n, hojas: sisPart.hojas.n, ahorro, activo: ritmo.activo(ahora()), tope: gob.tope, grupos: est.grupos, gruposAbiertos: est.gruposAbiertos }),
     renderer: r,
     destruir,
   };

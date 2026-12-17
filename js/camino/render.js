@@ -21,6 +21,8 @@
 //   mapa    solo profundidad, visto desde el sol: el mapa de sombras (WebGL2).
 //   halo    resplandor de luces (faroles y faros de noche): cuadritos que siempre miran a la cámara y se SUMAN a lo dibujado, con el
 //           centro vivo y la orilla suave. La malla sale de `mallaHalos` (una llamada de dibujo para todos los faroles de un lugar).
+//   particulas  polvo y hojas (fase 3 del Camino): cuadritos que miran a la cámara con mezcla normal; la malla sale de `subirParticulas(max)`
+//           y se reescribe cada cuadro sin crear buffers. Por objeto: `tinte` (color) y `haz: [tamañoMáximo, 0, 0]`.
 //
 // LUZ (dic 2026, «que se vea más realista»)
 //   - Todo se suma en espacio lineal y sale por una curva de tono con hombro suave + raíz (ver `FS_COMUN`). Las paletas de siempre
@@ -362,6 +364,36 @@ void main() {
   gl_FragColor = vec4(vCol * uTinte, a * uAlfa * f * vCara);
 }`;
 
+// Partículas (polvo, hojas): cada vértice trae el centro en el MUNDO (sin matriz), la esquina (xy) y el tamaño (z, de 0 a 1 del máximo que dice
+// `haz[0]`), y en el color: r = opacidad de esa partícula, g = giro (vuelta = 1) y b = forma (0 = nube suave, 1 = hoja). Se abre hacia la cámara
+// y se adelanta lo justo para no cortarse con el piso. Mezcla normal (no suma): el polvo tapa un poco, no brilla.
+const VS_PART = `
+ATTR vec3 aPos; ATTR vec3 aNor; ATTR vec3 aCol;
+uniform mat4 uVP; uniform mat4 uModelo; uniform vec3 uOjo; uniform vec3 uDer; uniform vec3 uArr; uniform vec3 uHaz;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+void main() {
+  vec3 c = (uModelo * vec4(aPos, 1.0)).xyz;
+  vec3 alOjo = uOjo - c; float d = length(alOjo);
+  float radio = max(aNor.z, 0.0) * uHaz.x;
+  vec3 p = c + alOjo / max(d, 1e-4) * min(radio * 0.9, d * 0.5) + (uDer * aNor.x + uArr * aNor.y) * radio;
+  vCol = aCol; vUv = aNor.xy; vDist = d;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+const FS_PART = `
+uniform vec2 uNieblaRango; uniform vec3 uTinte; uniform float uAlfa; uniform float uLuzP;
+VARY vec3 vCol; VARY vec2 vUv; VARY float vDist;
+void main() {
+  float r2 = dot(vUv, vUv);
+  float nube = pow(max(1.0 - r2, 0.0), 2.0);                       // polvo: centro suave que se funde con el aire
+  float ang = vCol.g * 6.2831853, cs = cos(ang), sn = sin(ang);
+  vec2 q = vec2(cs * vUv.x + sn * vUv.y, -sn * vUv.x + cs * vUv.y);
+  float hoja = 1.0 - smoothstep(0.62, 1.0, dot(vec2(q.x, q.y * 2.0), vec2(q.x, q.y * 2.0)));   // hoja: elipse de 2 a 1 con orilla suave
+  float lado = 0.78 + 0.22 * cs;                                    // al girar, la hoja se «voltea» y cambia de luz
+  float forma = vCol.b > 0.5 ? hoja : nube;
+  float f = (1.0 - 0.8 * smoothstep(uNieblaRango.x, uNieblaRango.y, vDist)) * (1.0 - 0.7 * smoothstep(30.0, 90.0, vDist));
+  gl_FragColor = vec4(uTinte * uLuzP * (vCol.b > 0.5 ? lado : 1.0), forma * vCol.r * uAlfa * f);
+}`;
+
 const FS_SOMBRA = `
 uniform vec3 uOjo; uniform vec2 uNieblaRango; uniform vec3 uTinte; uniform float uAlfa;
 VARY vec3 vMundo; VARY vec3 vLocal;
@@ -421,11 +453,12 @@ const UNIFORMS_MUNDO = ['uVP', 'uModelo', 'uNormal', 'uTinte', 'uAlfa', 'uOjo', 
   'uTiempo', 'uEmite', 'uDetalle', 'uBrillo', 'uVista', 'uAjuste', 'uSombraVP', 'uSombraSesgo', 'uSombraTex', 'uSombraPar', 'uCieloArr', 'uCieloHor'];
 const UNIFORMS_CIELO = ['uArriba', 'uHorizonte', 'uNieblaColor', 'uNieblaSol', 'uLuzDir', 'uDisco', 'uCx', 'uCy', 'uCz', 'uVista', 'uAjuste', 'uNubeLuz', 'uNubeSombra'];
 const UNIFORMS_HALO = ['uVP', 'uModelo', 'uNormal', 'uOjo', 'uNieblaRango', 'uTinte', 'uAlfa', 'uDer', 'uArr', 'uHaz'];
+const UNIFORMS_PART = ['uVP', 'uModelo', 'uNormal', 'uOjo', 'uNieblaRango', 'uTinte', 'uAlfa', 'uDer', 'uArr', 'uHaz', 'uLuzP'];
 // Mapa de sombras: lado en puntos según la calidad (0 = sin sombras del sol; quedan las de contacto).
 const LADO_SOMBRA = [0, 1024, 2048];
 
 // Pasadas de dibujo (en este orden): sólidos opacos, agua opaca, agua translúcida, sombras, sólidos translúcidos.
-const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, P_HALO = 5, N_PASADAS = 6;
+const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, P_HALO = 5, P_PART = 6, N_PASADAS = 7;
 
 // ------------------------------------------------------------------------------------------ el renderer
 /**
@@ -526,6 +559,7 @@ export function crearRenderer(canvas, opciones = {}) {
       sombra: programa(VS_MUNDO, FS_SOMBRA, ATR, UNIFORMS_MUNDO, sinVariante),
       cielo: programa(VS_CIELO, FS_CIELO, ['aP'], UNIFORMS_CIELO),
       halo: programa(VS_HALO, FS_HALO, ATR, UNIFORMS_HALO),
+      part: programa(VS_PART, FS_PART, ATR, UNIFORMS_PART),
       mapa: v2 ? programa(VS_MAPA, FS_MAPA, ATR, ['uSombraVP', 'uModelo']) : null,
     };
     variantes.clear(); pv = null; sm.fbo = sm.tex = null; sm.lado = 0; sm.lista = false;
@@ -840,6 +874,7 @@ export function crearRenderer(canvas, opciones = {}) {
     if (u.uSombraTex) { gl.uniform1i(u.uSombraTex, 0); gl.uniform4fv(u.uSombraPar, parSombra); }
     if (u.uSombraVP) { gl.uniformMatrix4fv(u.uSombraVP, false, mSombra); gl.uniform1f(u.uSombraSesgo, sesgoSombra); }
     if (u.uTiempo) gl.uniform1f(u.uTiempo, tiempo);
+    if (u.uLuzP) gl.uniform1f(u.uLuzP, 1 - 0.62 * lim(fin(der.noche, 0), 0, 1));   // de noche el polvo y las hojas no brillan
     if (u.uDer) { gl.uniform3fv(u.uDer, derTmp); gl.uniform3fv(u.uArr, arrTmp); }
     p.modeloId = false;
   }
@@ -877,10 +912,10 @@ export function crearRenderer(canvas, opciones = {}) {
 
   function dibujarPasada(lista, pasada, tiempo) {
     if (!lista.length) return;
-    const halo = pasada === P_HALO, tr = halo || pasada === P_AGUA_T || pasada === P_SOMBRA || pasada === P_SOLIDO_T;
+    const halo = pasada === P_HALO, part = pasada === P_PART, tr = halo || part || pasada === P_AGUA_T || pasada === P_SOMBRA || pasada === P_SOLIDO_T;
     mezcla(tr); mascara(!tr);
     if (halo) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ZERO, gl.ONE);   // los resplandores se suman
-    const p = halo ? progs.halo : pasada === P_AGUA || pasada === P_AGUA_T ? pv.agua : pasada === P_SOMBRA ? progs.sombra : pv.solido;
+    const p = halo ? progs.halo : part ? progs.part : pasada === P_AGUA || pasada === P_AGUA_T ? pv.agua : pasada === P_SOMBRA ? progs.sombra : pv.solido;
     usar(p); subirCuadro(p, tiempo);
     const u = p.u;
     for (let i = 0; i < lista.length; i++) {
@@ -901,10 +936,11 @@ export function crearRenderer(canvas, opciones = {}) {
       if (u.uBrillo) gl.uniform1f(u.uBrillo, Number.isFinite(o.brillo) ? Math.max(0, Math.min(1, o.brillo)) : 0);
       if (u.uDetalle) gl.uniform1f(u.uDetalle, o.detalle === false ? 0 : o.detalle === true || !(mo && mo.length === 16) ? 1 : 0);
       offset(pasada === P_SOMBRA || o.decal === true);
-      cull(!halo && o.doble !== true);
+      cull(!halo && !part && o.doble !== true);
       const partes = rec.gl;
       for (let k = 0; k < partes.length; k++) {
         const pt = partes[k];
+        if (!pt.nIdx) continue;   // malla de partículas sin ninguna viva
         enlazarParte(pt);
         gl.drawElements(gl.TRIANGLES, pt.nIdx, pt.tipo, 0);
         stats.llamadas++; stats.vertices += pt.nVert; stats.triangulos += pt.nIdx / 3;
@@ -946,7 +982,7 @@ export function crearRenderer(canvas, opciones = {}) {
         const ob = objetos[i];
         if (!ob || !mallas.has(ob.id)) continue;
         const tr = Number.isFinite(ob.alfa) && ob.alfa < 0.999;
-        const pr = ob.programa === 'halo' ? P_HALO : ob.programa === 'agua' ? (tr ? P_AGUA_T : P_AGUA) : ob.programa === 'sombra' ? P_SOMBRA : (tr ? P_SOLIDO_T : P_SOLIDO);
+        const pr = ob.programa === 'halo' ? P_HALO : ob.programa === 'particulas' ? P_PART : ob.programa === 'agua' ? (tr ? P_AGUA_T : P_AGUA) : ob.programa === 'sombra' ? P_SOMBRA : (tr ? P_SOLIDO_T : P_SOLIDO);
         cubos[pr].push(ob);
       }
       for (let i = 0; i < N_PASADAS; i++) ordenarPorId(cubos[i]);
@@ -1007,6 +1043,47 @@ export function crearRenderer(canvas, opciones = {}) {
     const rec = mallas.get(id);
     if (!rec) return;
     liberarRecursos(rec); mallas.delete(id);
+  }
+  /**
+   * Malla de partículas: `max` cuadritos que se reescriben cada cuadro SIN crear buffers nuevos (un solo `bufferSubData`). Devuelve
+   * { id, max, escribir(i, x, y, z, tam, alfa, giro, hoja), enviar(n) } o null si no se pudo. Se dibuja con un objeto `programa: 'particulas'`
+   * (`tinte` = color, `haz: [tamañoMáximo, 0, 0]`). Los cuadritos 0..n-1 son los vivos: `enviar(n)` sube esos y dibuja solo esos.
+   * Si el contexto se pierde y vuelve, los datos están en la memoria de la CPU y se suben solos.
+   */
+  function subirParticulas(max) {
+    if (destruido || !(max >= 1)) return null;
+    const n = Math.min(Math.floor(max), 4000), nv = n * 4, buf = new ArrayBuffer(nv * BYTES_VERTICE);
+    const f = new Float32Array(buf), b = new Int8Array(buf), u = new Uint8Array(buf), idx = new Uint16Array(n * 6);
+    const ESQ = [-1, -1, 1, -1, 1, 1, -1, 1];
+    for (let i = 0; i < n; i++) {
+      idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+      for (let k = 0; k < 4; k++) { const o = (i * 4 + k) * 20; b[o + 12] = ESQ[2 * k] * 127; b[o + 13] = ESQ[2 * k + 1] * 127; }
+    }
+    const rec = { id: siguienteId++, datos: [{ buf, n: nv, idx }], dinamica: true, gl: null };
+    mallas.set(rec.id, rec);
+    crearRecursos(rec);
+    if (rec.gl && rec.gl[0]) rec.gl[0].nIdx = 0;
+    const byte = (v) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255));
+    function escribir(i, x, y, z, tam, alfa, giro, hoja) {
+      if (!(i >= 0 && i < n)) return;
+      const a = byte(alfa), g = byte(giro - Math.floor(giro)), h = hoja ? 255 : 0, t = tam <= 0 ? 0 : tam >= 1 ? 127 : Math.round(tam * 127);
+      for (let k = 0; k < 4; k++) {
+        const v = i * 4 + k, o = v * 20;
+        f[5 * v] = x; f[5 * v + 1] = y; f[5 * v + 2] = z;
+        b[o + 14] = t; u[o + 16] = a; u[o + 17] = g; u[o + 18] = h;
+      }
+    }
+    function enviar(vivas) {
+      const r = mallas.get(rec.id);
+      if (!r || !r.gl || !r.gl[0] || perdido) return;
+      const pt = r.gl[0], c = Math.max(0, Math.min(n, vivas | 0));
+      pt.nIdx = c * 6;
+      if (!c) return;
+      gl.bindBuffer(gl.ARRAY_BUFFER, pt.vbo);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, u.subarray(0, c * 4 * 20));
+      estadoGL.parte = null;                      // el enlace de atributos se vuelve a hacer en el próximo dibujo
+    }
+    return { id: rec.id, max: n, escribir, enviar };
   }
   /** Cambia la geometría de una malla ya subida (misma id). Pensada para las cintas que se rehacen al cambiar de destino. */
   function reemplazar(id, malla) {
@@ -1075,7 +1152,7 @@ export function crearRenderer(canvas, opciones = {}) {
   return {
     api: v2 ? 'webgl2' : 'webgl',
     gl, canvas,
-    subir, quitar, reemplazar, fijarEscena, dibujar, redimensionar, calidad,
+    subir, quitar, reemplazar, subirParticulas, fijarEscena, dibujar, redimensionar, calidad,
     alPerder: (fn) => suscribir(enPerder, fn),
     alRecuperar: (fn) => suscribir(enRecuperar, fn),
     perdido: () => perdido,

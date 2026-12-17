@@ -14,7 +14,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--autoplay-policy=no-user-gesture-required'];
 const estado = (aprende) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null } });
 const AVANCE = JSON.stringify({ v: 1, meses: 12, hechos: 0, inicio: '2026-12-04', premiados: 0, visto: true });
-const VIDEOS = JSON.parse(readFileSync(join(R, 'data/escrituras.json'), 'utf8')).videos;
+const VIDEOS = Object.fromEntries(Object.keys(JSON.parse(readFileSync(join(R, 'data/escrituras.json'), 'utf8')).videos).map((l) => [l, JSON.parse(readFileSync(join(R, `data/escrituras/videos/${l}.json`), 'utf8'))]));
 const verso = (v, l, c, n) => JSON.parse(readFileSync(join(R, 'data/biblia', v, `${l}.json`), 'utf8')).c[c - 1][n - 1];
 
 const b = await chromium.launch({ args: GL }), errores = [], fuera = [];

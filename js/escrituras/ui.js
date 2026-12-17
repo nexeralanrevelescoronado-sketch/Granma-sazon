@@ -9,7 +9,8 @@ import { MESES, PLANES } from './plan.js';
 import { versionPorId, versionesDe } from '../biblia/config.js';
 import { KM_POR_UNIDAD } from './geografia.js';
 import { abrirVideo, yaVisto } from './video.js';
-import { estimarSegundos } from './escenas.js';
+import { cargarArtes } from './escenas.js';
+import { cargarJSON } from '../datos.js';
 
 const ICONO = {
   atras: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -190,12 +191,28 @@ export function montarUI(raiz, { datos, libros, vista, acciones, leerPasaje, hay
   function botonVideo(libro) {
     const v = videos[libro];
     if (!v) return '';
-    const seg = v.escenas.reduce((s, e) => s + estimarSegundos(e[nat()]) + (e.cita ? 14 : 0), 0);
+    const seg = (v.seg && v.seg[nat()]) || 60;
     const visto = yaVisto(libro);
     return `<button type="button" class="ec-video" data-video="${libro}"><i aria-hidden="true">▶</i><span><b>${visto ? u('Ver otra vez el contexto', 'Watch the context again') : u('Antes de leer: mira el contexto', 'Before you read: watch the context')}</b><small>${esc(Ln(v.titulo))} · ${u(`unos ${Math.max(1, Math.round(seg / 60))} min`, `about ${Math.max(1, Math.round(seg / 60))} min`)}</small></span></button>`;
   }
-  function verVideo(libro) {
-    const v = videos[libro];
+  // El guion y los dibujos de cada video se bajan al abrirlo (data/escrituras/videos/<libro>.json + sus archivos de dibujos).
+  let abriendoVideo = null;
+  async function verVideo(libro) {
+    if (!videos[libro] || abriendoVideo) return;
+    abriendoVideo = libro;
+    const boton = hoja && hoja.querySelector(`[data-video="${libro}"]`);
+    if (boton) boton.setAttribute('aria-busy', 'true');
+    let v = null;
+    try {
+      v = await cargarJSON(`data/escrituras/videos/${libro}.json`);
+      await cargarArtes(v.modulos || []);
+    } catch {
+      v = null;
+      if (boton) { const s = boton.querySelector('small'); if (s) s.textContent = u('No se pudo abrir el video. Revisa tu internet y vuelve a tocar.', 'The video could not open. Check your internet and tap again.'); }
+    } finally {
+      abriendoVideo = null;
+      if (boton) boton.removeAttribute('aria-busy');
+    }
     if (!v) return;
     abrirVideo(v, {
       nombre: (id, idioma) => nombreEn(id, idioma), leerPasaje, aviso: datos.aviso,

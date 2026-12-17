@@ -3,14 +3,10 @@
 // Uso: node scripts/ver-artes.mjs <arte> [arte ...] [--todas] [--salida .qa/artes] [--hoja hoja.png] [--sin-tinta]
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { readFileSync, mkdirSync, readdirSync } from 'node:fs'; import { join, dirname, resolve } from 'node:path'; import { fileURLToPath } from 'node:url';
-import { ARTES, dibujar } from '../js/escrituras/escenas.js';
+import { dibujar } from '../js/escrituras/escenas.js';
+import { ARTES } from './artes-todas.mjs';   // todos los archivos de js/escrituras/artes/, también los nuevos
 
 const R = join(dirname(fileURLToPath(import.meta.url)), '..'), arg = process.argv.slice(2);
-// los dibujos que todavía no están sumados al catálogo de escenas.js (un archivo nuevo en js/escrituras/artes/) también se pueden ver
-for (const f of readdirSync(join(R, 'js', 'escrituras', 'artes')).filter((x) => x.endsWith('.js'))) {
-  try { const m = await import(join(R, 'js', 'escrituras', 'artes', f)); for (const v of Object.values(m)) if (v && typeof v === 'object') for (const [n, fn] of Object.entries(v)) if (typeof fn === 'function' && !ARTES[n]) ARTES[n] = fn; }
-  catch (e) { console.error(`(aviso) no se pudo cargar artes/${f}: ${e.message}`); }
-}
 const opcion = (n, d) => { const i = arg.indexOf(n); return i < 0 ? d : arg.splice(i, 2)[1]; };
 const salida = resolve(opcion('--salida', join(R, '.qa', 'artes'))), hoja = opcion('--hoja', 'hoja.png');
 const sinTinta = arg.includes('--sin-tinta'), todas = arg.includes('--todas');

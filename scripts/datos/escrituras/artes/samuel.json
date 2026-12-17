@@ -1,0 +1,21 @@
+{
+ "nota": "Dibujos de 1 y 2 Samuel.",
+ "artes": {
+  "ana-ora": { "que": "Ana ora con lágrimas en el santuario de Silo y pide un hijo; Eli la mira desde su asiento.", "pasajes": ["1sa1:9-18", "1sa1:10-20", "1sa2:1-2"] },
+  "samuel-escucha": { "que": "Samuel niño, despierto de noche junto al arca, escucha la voz de Dios que lo llama.", "pasajes": ["1sa3"] },
+  "pueblo-pide-rey": { "que": "Los ancianos de Israel piden un rey a Samuel; sobre ellos flota una corona.", "pasajes": ["1sa8"] },
+  "saul-ungido": { "que": "Samuel derrama aceite sobre la cabeza de Saúl, el más alto del pueblo.", "pasajes": ["1sa9:1-2", "1sa10:1", "1sa10:1-8", "1sa15:22-23"] },
+  "david-ungido-aceite": { "que": "Samuel unge con el cuerno de aceite a David, el menor, delante de sus hermanos.", "pasajes": ["1sa16:1-13"] },
+  "david-honda": { "que": "David, con su honda y piedras del arroyo, mira al gigante que está lejos, de pie.", "pasajes": ["1sa17"] },
+  "jonatan-abrazo": { "que": "Jonatán y David se abrazan: una amistad leal.", "pasajes": ["1sa18:1-4", "1sa19:1-7", "1sa20", "2sa1:25-26"] },
+  "david-cueva-manto": { "que": "David, en la cueva, sostiene la orilla del manto de Saúl y no le hace daño.", "pasajes": ["1sa24", "1sa26"] },
+  "david-rey-hebron": { "que": "Los ancianos de las tribus rodean a David y lo coronan rey en Hebrón.", "pasajes": ["2sa2:1-4", "2sa5:1-5"] },
+  "arca-baile-david": { "que": "David salta de alegría delante del arca que llevan a Jerusalén entre trompetas.", "pasajes": ["2sa6"] },
+  "promesa-casa-david": { "que": "David, junto a Natán, mira la tienda del arca; sobre ellos brilla la corona de la promesa.", "pasajes": ["2sa7"] },
+  "david-terrado-tarde": { "que": "David, solo en el terrado de su casa al caer la tarde, mira las casas de la ciudad.", "pasajes": ["2sa11:1-4"] },
+  "natan-corderita": { "que": "Natán cuenta a David, sentado en su trono, la historia de la corderita.", "pasajes": ["2sa12:1-7"] },
+  "david-perdon-alba": { "que": "David de rodillas al amanecer, con la corona en el suelo, reconoce su falta.", "pasajes": ["2sa12:13", "sal51"] },
+  "david-sube-olivos": { "que": "David sube llorando el monte de los Olivos, con la cabeza cubierta, y su gente tras él.", "pasajes": ["2sa15:13-30"] }
+ },
+ "amplia": {}
+}

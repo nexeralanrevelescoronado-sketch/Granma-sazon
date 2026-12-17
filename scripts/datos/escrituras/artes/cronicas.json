@@ -1,0 +1,21 @@
+{
+ "nota": "Dibujos de 1 y 2 Crónicas: la adoración, el templo y la esperanza.",
+ "artes": {
+  "genealogia-rollo": { "que": "Un rollo largo con el árbol de una familia y renglones de nombres; una abuela y un niño lo leen a la luz de una lámpara.", "pasajes": ["1cr1-9"] },
+  "david-hebron": { "que": "Los ancianos de Israel ungen a David como rey en Hebrón, con el pueblo alegre alrededor.", "pasajes": ["1cr11:1-3", "2sa5:1-5"] },
+  "arca-levitas": { "que": "Los levitas llevan el arca sobre los hombros, con barras, y David va delante con alegría y música.", "pasajes": ["1cr15:1-28", "1cr16:1"] },
+  "levitas-cantan": { "que": "Levitas cantores con arpas, platillos y trompetas alaban delante de la tienda del arca.", "pasajes": ["1cr15:16-24", "1cr16:4-6", "1cr16:7-36", "1cr25:1-8"] },
+  "david-natan-noche": { "que": "De noche, David sentado y el profeta Natán hablan; atrás, su casa de cedro, y al lado el arca bajo cortinas.", "pasajes": ["1cr17:1-15", "2sa7:1-17"] },
+  "david-materiales": { "que": "David señala el monte donde se edificará la casa de Dios; junto a él, piedra labrada, troncos de cedro, oro y plata.", "pasajes": ["1cr22:1-5", "1cr28:11-19", "1cr29:1-5"] },
+  "david-ora-tuyo": { "que": "David de rodillas, con las manos en alto, bendice a Dios; el pueblo ofrenda con alegría oro, piedras y vasijas.", "pasajes": ["1cr29:6-20"] },
+  "destierro-camino": { "que": "De noche, un grupo de familias deja atrás Jerusalén y su muralla camino de Babilonia.", "pasajes": ["2cr36:18-21", "2re25:8-12", "1cr9:1"] },
+  "templo-nube-gloria": { "que": "El templo de Salomón envuelto en la nube de la gloria de Dios; sacerdotes y pueblo se inclinan.", "pasajes": ["2cr5:11-14", "2cr7:1-3", "1re8:10-11"] },
+  "salomon-noche-promesa": { "que": "De noche, Salomón de rodillas frente al templo recibe la voz de Dios: una luz baja del cielo.", "pasajes": ["2cr1:7-12", "2cr7:12-22"] },
+  "josafat-cantores": { "que": "El rey Josafat con los levitas cantores al frente y el pueblo detrás, saliendo al desierto alabando.", "pasajes": ["2cr20:18-30"] },
+  "ezequias-puertas": { "que": "El rey Ezequías, junto a los levitas, abre de par en par las puertas del templo y sale la luz.", "pasajes": ["2cr29:1-19"] },
+  "pascua-ezequias": { "que": "Gente de todas partes celebra la Pascua en Jerusalén: panes en una mesa, manos en alto y música.", "pasajes": ["2cr30:1-27"] },
+  "josias-libro": { "que": "El joven rey Josías oye al escriba leer el libro de la ley hallado en el templo, a la luz de una lámpara.", "pasajes": ["2cr34:14-33", "2re22:8-13"] },
+  "ciro-puerta-abierta": { "que": "El rey Ciro con su pregón en la mano; una gran puerta de ciudad abierta y llena de luz, y gente que vuelve a casa.", "pasajes": ["2cr36:22-23", "esd1:1-4"] }
+ },
+ "amplia": {}
+}

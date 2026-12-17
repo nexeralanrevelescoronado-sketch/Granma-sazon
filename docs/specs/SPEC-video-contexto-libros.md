@@ -66,7 +66,14 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Código: los trazos compartidos están en `js/escrituras/trazos.js`; los dibujos de Génesis a Rut, Salmos y Juan en `js/escrituras/escenas.js`; los demás, por grupo de libros, en `js/escrituras/artes/` (cada archivo exporta sus artes y `escenas.js` las suma a `ARTES`).
 - Revisar un dibujo: `node scripts/ver-artes.mjs <arte> [...]` (hoja en `.qa/artes/`, en color y en pizarrón).
 
+## Antiguo Testamento, tanda 2: 1 Samuel a 2 Crónicas (dic 2026)
+- Seis videos (16 o 17 escenas, 130 a 160 s): 1 Samuel, 2 Samuel, 1 Reyes, 2 Reyes, 1 Crónicas y 2 Crónicas. Mapa de tres partes en los seis.
+- 46 dibujos nuevos en `js/escrituras/artes/samuel.js`, `reyes.js` y `cronicas.js`, con su catálogo en `scripts/datos/escrituras/artes/`. Solo reúsan de los anteriores el pergamino, la cruz, «todos los pueblos», el pastor (1 Samuel 16), el arpa (2 Samuel 22) y la aldea con ídolo (1 Reyes 11 y 2 Reyes 17).
+- Cómo se hace cada tanda: un ayudante por grupo de libros escribe el guion y sus dibujos; se revisa texto, pasajes y cada dibujo en color y pizarrón; luego validador, pruebas y `scripts/qa-escrituras-platicas.mjs` en navegador real.
+- Reglas nuevas de revisión: cada video usa al menos 7 dibujos de historia distintos, ninguno más de 3 veces y nunca dos narraciones seguidas con el mismo; nada en el dibujo que no esté en el pasaje (ni adornos de fiesta).
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
-3. Antiguo Testamento, tandas 2 a 5 (de Samuel a Malaquías), ya en estilo plática, y después el Nuevo Testamento.
+3. Antiguo Testamento, tandas 3 a 5 (de Esdras a Malaquías; la tanda 2, de Samuel a Crónicas, ya está), y después el Nuevo Testamento. Faltan 50 de 66 libros.
+4. Antes de la tanda 3: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.

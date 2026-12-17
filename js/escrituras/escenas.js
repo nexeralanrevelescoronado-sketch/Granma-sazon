@@ -15,6 +15,9 @@ import {
 export { PALETAS, persona } from './trazos.js';
 // Dibujos por grupo de libros: cada archivo de js/escrituras/artes/ exporta sus artes y aquí se suman al catálogo.
 import { ARTES_COMUNES } from './artes/comunes.js';
+import { ARTES_SAMUEL } from './artes/samuel.js';
+import { ARTES_REYES } from './artes/reyes.js';
+import { ARTES_CRONICAS } from './artes/cronicas.js';
 
 
 // ------------------------------------------------------------------ las artes
@@ -413,7 +416,7 @@ export const ARTES = {
   'rahab-cordon': rahabCordon, 'jerico-muros': jericoMuros, 'aldea-idolo': aldeaIdolo, 'debora-palmera': deboraPalmera,
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
-  ...ARTES_COMUNES,
+  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
 

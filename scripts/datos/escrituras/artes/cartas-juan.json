@@ -1,0 +1,16 @@
+{
+ "nota": "Dibujos de 2 Juan y 3 Juan: el anciano que escribe, quienes reciben la carta y lo que el texto cuenta de ellos.",
+ "artes": {
+  "anciano-escribe": { "que": "Un anciano de pelo y barba claros, sentado ante una mesa baja, escribe con un rollo abierto (papel) y un tintero: no quiso comunicar sus muchas cosas por medio de papel y tinta, y espera hablar cara a cara (2 Juan 1:1; 1:12).", "pasajes": ["2jn1:1", "2jn1:12"] },
+  "madre-hijos-luz": { "que": "Una mujer con velo y tres hijos de distintas edades caminan juntos por un camino de luz hacia el sol: el anciano escribe a la señora elegida y a sus hijos, y se alegró de hallarlos andando en la verdad (2 Juan 1:1; 1:4).", "pasajes": ["2jn1:1", "2jn1:4"] },
+  "andar-juntos": { "que": "La señora y sus tres hijos caminan juntos por el mismo sendero: nos amemos unos a otros y andemos según sus mandamientos (2 Juan 1:5-6).", "pasajes": ["2jn1:5-6"] },
+  "visita-cara-a-cara": { "que": "El anciano, de pelo y barba claros, de frente a la señora y dos de sus hijos; entre ellos una luz cálida: espera ir a ellos y hablar boca a boca, para que el gozo sea cumplido (2 Juan 1:12).", "pasajes": ["2jn1:12"] },
+  "anciano-pluma": { "que": "El anciano, de pelo y barba claros, sentado junto a una mesa baja con un tintero y una pluma sobre ella: tenía muchas cosas que escribir, pero no quiso escribirlas con tinta y pluma (3 Juan 1:1; 1:13).", "pasajes": ["3jn1:1", "3jn1:13"] },
+  "gayo-hospeda": { "que": "Gayo, de pie ante la puerta abierta y encendida de su casa, recibe con la mano a dos hermanos que llegan con bastón: fielmente hace todo lo que hace para con los hermanos y los extranjeros (3 Juan 1:5-6).", "pasajes": ["3jn1:5-6"] },
+  "viajeros-parten": { "que": "Los dos hermanos, con bastón, se alejan por el camino hacia el horizonte, y atrás queda una casa con la puerta encendida: ayudarlos en su viaje como conviene según Dios, pues salieron por amor de su nombre (3 Juan 1:6-7).", "pasajes": ["3jn1:6-7"] },
+  "diotrefes-puerta": { "que": "Diótrefes, con la mano en alto ante su puerta cerrada, no recibe a un hermano que llega de viaje con bastón: ama tener el primado y no recibe a los hermanos (3 Juan 1:9-10).", "pasajes": ["3jn1:9-10"] },
+  "demetrio-testigos": { "que": "Demetrio, en el centro y con luz, rodeado de cuatro personas de pie que lo miran con las manos hacia él: todos dan testimonio de Demetrio (3 Juan 1:12).", "pasajes": ["3jn1:12"] },
+  "gayo-cara-a-cara": { "que": "El anciano, de pelo y barba claros, de frente a Gayo con una luz cálida entre los dos: espera verlo en breve y hablar boca a boca (3 Juan 1:14).", "pasajes": ["3jn1:13-14"] }
+ },
+ "amplia": { "monte-bienaventurados": ["2jn1:7-9"] }
+}

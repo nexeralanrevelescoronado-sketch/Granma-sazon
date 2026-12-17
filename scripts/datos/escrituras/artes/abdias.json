@@ -1,0 +1,29 @@
+{
+ "nota": "Dibujos de Abdías.",
+ "artes": {
+  "edom-penas": {
+   "que": "Casitas de piedra en las repisas de dos grandes peñas altas y, arriba, un hombre de pie en lo alto: Edom, que mora en las hendiduras de las peñas, en su altísima morada (Abdías 1:3).",
+   "pasajes": ["abd1:3"]
+  },
+  "nido-estrellas": {
+   "que": "Un nido sobre una punta de roca, con un águila posada y estrellas grandes alrededor: aunque te encarames como águila y pongas tu nido entre las estrellas (Abdías 1:4).",
+   "pasajes": ["abd1:4"]
+  },
+  "puerta-extranos": {
+   "que": "La puerta de una ciudad con su muro, y gente de otras tierras, con ropas distintas, que camina hacia ella para entrar: los extraños entraban por sus puertas (Abdías 1:11).",
+   "pasajes": ["abd1:11"]
+  },
+  "edom-mira": {
+   "que": "Un hombre se queda solo, lejos, de pie en una loma, mirando hacia una ciudad con su muro donde se ve a unas personas: no debiste estar mirando en el día de tu hermano (Abdías 1:12).",
+   "pasajes": ["abd1:11-12"]
+  },
+  "sion-luz": {
+   "que": "El monte con unas casitas y una familia al pie con los brazos en alto: en el monte de Sión habrá salvamento (Abdías 1:17).",
+   "pasajes": ["abd1:17"]
+  },
+  "reino-trono": {
+   "que": "Un trono dorado, vacío y lleno de luz, en lo alto de un monte, y gente que sube por el camino hacia él: vendrán salvadores al monte de Sión y el reino será del Señor (Abdías 1:21; Lucas 1:32-33).",
+   "pasajes": ["abd1:21", "luc1:32-33"]
+  }
+ }
+}

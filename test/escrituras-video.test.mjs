@@ -96,6 +96,24 @@ test('plática: el validador pide pregunta, voces conocidas, palabra de la ficha
   assert.ok(errores(v).some((e) => e.includes('solo va en los videos de plática')));
 });
 
+test('mapa del libro: los libros de un solo capítulo (Abdías, Filemón, 2 y 3 Juan, Judas) se parten por versículos', () => {
+  // Filemón tiene un capítulo de 25 versículos: sin partir por versículos, su mapa no podría tener las 2 partes que pide.
+  const flm = () => { const v = copia(); const x = v.find((y) => y.libro === 'gen'); x.libro = 'flm'; delete x.bisagra; for (const e of x.escenas) if (e.mapa) e.mapa = true; return [v, x]; };
+  const delMapa = (v) => errores(v).filter((e) => e.startsWith('video «flm»') && /mapa|bisagra/.test(e));
+  let [v, x] = flm(); x.partes[0].caps = [1, 7]; x.partes[1].caps = [8, 25];
+  assert.deepEqual(delMapa(v), [], 'versículos 1–7 y 8–25 cubren Filemón');
+  assert.equal(armarEscrituras({ estricto: false, videos: v }).datos.videos.flm.porVersos, true, 'el reproductor sabe que son versículos');
+  [v, x] = flm(); x.partes[0].caps = [1, 7]; x.partes[1].caps = [8, 20];
+  assert.ok(delMapa(v).some((e) => e.includes('último versículo (25)')));
+  [v, x] = flm(); x.partes[0].caps = [1, 7]; x.partes[1].caps = [9, 25];
+  assert.ok(delMapa(v).some((e) => e.includes('desde el versículo 8')));
+  [v, x] = flm(); x.partes[0].caps = [1, 7]; x.partes[1].caps = [8, 25]; x.bisagra = 8; x.escenas.find((e) => e.mapa).mapa = 'bisagra';
+  assert.deepEqual(delMapa(v), [], 'la bisagra es el versículo donde empieza una parte');
+  // los libros de varios capítulos siguen por capítulos y no llevan la marca
+  assert.equal(DATOS.videos.gen.porVersos, undefined);
+  for (const l of ['abd', 'flm', '2jn', '3jn', 'jud']) if (DATOS.videos[l]) assert.equal(DATOS.videos[l].porVersos, true, `${l} va por versículos`);
+});
+
 test('preguntas para pensar: pausas dentro del video y 3 para platicar al final, abiertas y con su pasaje', () => {
   const g = DATOS.videos.gen;
   const ps = g.escenas.filter((e) => e.piensa);

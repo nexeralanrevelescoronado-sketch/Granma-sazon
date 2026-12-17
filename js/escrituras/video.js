@@ -271,7 +271,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       if (!quieto()) animar(pal, [{ opacity: 0, transform: 'translateY(12px) scale(0.98)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 300, delay: 350, easing: EASE });
     }
   }
-  /** El mapa del libro: sus partes con los capítulos y la bisagra que las une. Si la escena sigue con el mapa, no se vuelve a armar. */
+  /** El mapa del libro: sus partes con los capítulos y la bisagra que las une (en los libros de un solo capítulo, `porVersos`, van por versículos). Si la escena sigue con el mapa, no se vuelve a armar. */
   function ponerMapa(p, encadena) {
     const m = $('.ev-mapa'), modo = p.e.mapa, ya = m.dataset.vis === '1';
     m.hidden = !modo;
@@ -286,10 +286,10 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       if (libro) [...m.querySelectorAll('.ev-mapa-p')].forEach((x, k) => { const de = x.style.transform || 'rotateY(0deg)'; x.style.transform = pose(k); if (!quieto() && de !== pose(k)) animar(x, [{ transform: de }, { transform: pose(k) }], { duration: 600, delay: 150, easing: EASE_IO }); });
       return;
     }
-    const cap = (c) => (c[0] === c[1] ? `${c[0]}` : `${c[0]}–${c[1]}`);
+    const cap = (c) => `${video.porVersos ? 'v. ' : ''}${c[0] === c[1] ? `${c[0]}` : `${c[0]}–${c[1]}`}`;
     const ps = video.partes.map((pt, k) => {
       const entre = k === 0 ? '' : pt.caps[0] === video.bisagra
-        ? `<div class="ev-mapa-b">${ICONO.bisagra}<span>${u('cap.', 'ch.')} ${video.bisagra}</span></div>`
+        ? `<div class="ev-mapa-b">${ICONO.bisagra}<span>${video.porVersos ? 'v.' : u('cap.', 'ch.')} ${video.bisagra}</span></div>`
         : '<div class="ev-mapa-sep"></div>';
       return `${entre}<div class="ev-mapa-p"><p class="ev-mapa-c">${cap(pt.caps)}</p><p class="ev-mapa-n" lang="${yo}">${esc(pt[yo])}</p></div>`;
     }).join('');

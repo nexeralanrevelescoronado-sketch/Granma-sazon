@@ -1545,7 +1545,7 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   navegador de los videos.
 
 ## Videos «Antes de leer»: voces grabadas con IA y quien pregunta según la persona (dic 2026)
-- **Qué cambió:** el video de Génesis ya no usa la voz del teléfono: narra una voz grabada con IA (hombre sereno) y pregunta una joven o un joven, según si la persona eligió «mija» o «mijo». Éxodo a 1 Samuel se suman conforme se terminan de grabar; los demás libros siguen con la voz del teléfono. **Éxodo ya tiene sus voces** (40 grabaciones, dic 2026); Levítico a 1 Samuel siguen grabándose.
+- **Qué cambió:** el video de Génesis ya no usa la voz del teléfono: narra una voz grabada con IA (hombre sereno) y pregunta una joven o un joven, según si la persona eligió «mija» o «mijo». Éxodo a 1 Samuel se suman conforme se terminan de grabar; los demás libros siguen con la voz del teléfono. **Éxodo ya tiene sus voces** (40 grabaciones, dic 2026), **y también Levítico (38) y Números (40)**; Deuteronomio a 1 Samuel siguen grabándose.
 - **Por qué:** el dueño escuchó las muestras, eligió la voz del narrador y pidió que la voz que pregunta vaya con el trato de cada quien.
 - **Cómo:** `js/escrituras/voces.js` (rutas y elección), `video.voces` en el archivo de cada libro (solo si tiene todas sus grabaciones), perfil `curiosa` en `js/voz.js` como respaldo. Sello de IA visible; no se guarda ningún dato nuevo de la persona.
 

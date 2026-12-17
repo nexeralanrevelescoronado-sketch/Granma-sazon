@@ -166,13 +166,16 @@ html.ec-activo,html.ec-activo body{overflow:hidden;overscroll-behavior:none}
  * transform y opacity); los controles responden en 160 ms. Texto real (HTML) encima del dibujo, nunca dentro del SVG. */
 html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:#0b0907;color:#fff8ea;font-family:var(--sans)}
-.ev-marco{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:100dvh;overflow:hidden;background:#140f0b;container-type:inline-size}
-.ev-escenario{position:absolute;inset:0;cursor:pointer}
+.ev-marco{position:relative;width:min(100vw,calc(100dvh * 9 / 16));height:100dvh;overflow:hidden;background:#140f0b;container-type:inline-size;
+  /* franja de abajo con los controles y la cita: el dibujo termina arriba de ella (dic 2026), así los botones no tapan a los personajes */
+  --ev-banda:calc(env(safe-area-inset-bottom,0px) + 118px)}
+/* el dibujo se apoya en su piso (xMidYMax en el SVG): si sobra alto se recorta el cielo, nunca los pies */
+.ev-escenario{position:absolute;inset:0 0 var(--ev-banda) 0;cursor:pointer}
 .ev-esc{position:absolute;inset:0}
 .ev-svg{display:block;width:100%;height:100%}
 .ev-svg .cam,.ev-svg .c1,.ev-svg .c2,.ev-svg .c3{transform-origin:180px 320px}
 .ev-velo{position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;background:linear-gradient(rgba(8,6,4,.62),rgba(8,6,4,.28) 60%,rgba(8,6,4,0))}
-.ev-marco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;pointer-events:none;background:linear-gradient(rgba(8,6,4,0),rgba(8,6,4,.55))}
+.ev-marco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ev-banda) + 72px);pointer-events:none;background:linear-gradient(rgba(20,15,11,0),rgba(20,15,11,.86) 72px,#140f0b)}
 .ev-barras{position:absolute;z-index:2;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:4px;pointer-events:none}
 .ev-barras i{flex:1;height:3px;border-radius:2px;background:rgba(255,248,234,.28);overflow:hidden}
 .ev-barras b{display:block;height:100%;background:#fff8ea;transform-origin:left center;transform:scaleX(0)}
@@ -220,7 +223,7 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
   .ev-btn,.ev-ref-b{transition:transform 160ms cubic-bezier(.23,1,.32,1),opacity 160ms ease}
   .ev-btn:active,.ev-ref-b:active{transform:scale(.96)}
 }
-@media (hover:hover) and (pointer:fine){ .ev-btn:hover{background:rgba(40,28,20,.75)} .ev-grande:hover,.ev-principal:hover{filter:brightness(1.05)} }
+@media (hover:hover) and (pointer:fine){ .ev-btn:not(.ev-grande):not(.ev-principal):hover{background:rgba(40,28,20,.75)} .ev-grande:hover,.ev-principal:hover{filter:brightness(1.05)} }
 @media (min-width:700px){ .ev{background:radial-gradient(80% 80% at 50% 50%,#2a1f17,#0b0907)} .ev-marco{box-shadow:0 0 60px rgba(0,0,0,.6)} }
 /* El botón que abre el video desde la ficha de estudio y la lectura */
 .ec-video{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;margin:4px 0 14px;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#3b2a1e,#6b4630);color:#fff8ea;text-align:left;cursor:pointer;font:inherit}
@@ -232,7 +235,7 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 /* ------------------------------------------------------------------ Video «Antes de leer», estilo plática (dic 2026)
  * Dos voces: la que pregunta (cursiva, tono cálido) y la que guía. Subtítulos cortos a media pantalla, sobre una franja oscura para
  * leerse en cualquier dibujo. Tarjeta de título al empezar y la palabra original (hebreo/griego) en su propia tarjeta. */
-.ev-platica .ev-sub{top:54%;text-shadow:none}
+.ev-platica .ev-sub{top:50%;text-shadow:none}
 .ev-platica .ev-l1{display:inline;font:700 clamp(18px,5.6cqi,25px)/1.45 var(--sans);padding:.1em .38em;border-radius:5px;background:rgba(12,9,7,.62);-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .ev-platica .ev-l2{margin-top:.5em;font-size:clamp(13px,3.8cqi,16px);text-shadow:0 1px 8px rgba(0,0,0,.7)}
 .ev-platica .ev-k{background:none;box-shadow:inset 0 -2px 0 #f2c46b;border-radius:0;padding:0 .05em}
@@ -266,7 +269,7 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-svg-piz .luz,.ev-svg-piz .ev-cielo,.ev-svg-piz .polvo{opacity:0}
 .ev-tinta{position:absolute;inset:0 auto 0 0;width:130%;pointer-events:none;background:linear-gradient(90deg,rgba(239,228,204,0),#efe4cc 12%);transform:translateX(80%)}
 .ev-piz .ev-velo{background:linear-gradient(rgba(239,228,204,.92),rgba(239,228,204,.5) 55%,rgba(239,228,204,0))}
-.ev-piz .ev-marco::after{background:linear-gradient(rgba(239,228,204,0),rgba(239,228,204,.75))}
+.ev-piz .ev-marco::after{background:linear-gradient(rgba(239,228,204,0),rgba(239,228,204,.88) 72px,#efe4cc)}
 .ev-piz .ev-titulo{color:#241b13;text-shadow:none}
 .ev-piz .ev-barras i{background:rgba(36,27,19,.2)}
 .ev-piz .ev-barras b{background:#241b13}

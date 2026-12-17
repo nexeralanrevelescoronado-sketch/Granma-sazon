@@ -13,37 +13,8 @@ import {
   uid, f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, loma, suelo, estrellas, polvo, tono, persona, oveja, camello, tienda, palma, arbol, piramide, columna, muralla, casitas, pozo, cruz, jarra, lampara, rollo, ladrillos, agua, bruma, lomaLuz, llama, cabra, canasta, juncos, paredAgua, tablas, becerro, tabernaculoDibujo, sukka, espigas, gavilla, casaPascua, pectoral, ondas, nubeGloria, estandarte, racimo, serpienteAsta, burra, arca, rio, cordon, senal, idolo, antorcha, bebe,
 } from './trazos.js';
 export { PALETAS, persona } from './trazos.js';
-// Dibujos por grupo de libros: cada archivo de js/escrituras/artes/ exporta sus artes y aquí se suman al catálogo.
-import { ARTES_COMUNES } from './artes/comunes.js';
-import { ARTES_SAMUEL } from './artes/samuel.js';
-import { ARTES_REYES } from './artes/reyes.js';
-import { ARTES_CRONICAS } from './artes/cronicas.js';
-import { ARTES_RETORNO } from './artes/retorno.js';
-import { ARTES_ESTER_JOB } from './artes/ester-job.js';
-import { ARTES_SABIDURIA } from './artes/sabiduria.js';
-import { ARTES_CANTOS } from './artes/cantos.js';
-import { ARTES_PROFETAS_MAYORES } from './artes/profetas-mayores.js';
-import { ARTES_EXILIO } from './artes/exilio.js';
-import { ARTES_OSEAS_JOEL } from './artes/oseas-joel.js';
-import { ARTES_AMOS_JONAS } from './artes/amos-jonas.js';
-import { ARTES_MIQUEAS_NAHUM } from './artes/miqueas-nahum.js';
-import { ARTES_HABACUC_SOFONIAS } from './artes/habacuc-sofonias.js';
-import { ARTES_HAGEO_ZACARIAS } from './artes/hageo-zacarias.js';
-import { ARTES_MALAQUIAS_MATEO } from './artes/malaquias-mateo.js';
-import { ARTES_MARCOS_LUCAS } from './artes/marcos-lucas.js';
-import { ARTES_HECHOS_ROMANOS } from './artes/hechos-romanos.js';
-import { ARTES_CORINTIOS } from './artes/corintios.js';
-import { ARTES_GALATAS_EFESIOS } from './artes/galatas-efesios.js';
-import { ARTES_FILIPENSES_COLOSENSES } from './artes/filipenses-colosenses.js';
-import { ARTES_TESALONICENSES } from './artes/tesalonicenses.js';
-import { ARTES_TIMOTEO } from './artes/timoteo.js';
-import { ARTES_TITO_HEBREOS } from './artes/tito-hebreos.js';
-import { ARTES_SANTIAGO_PEDRO } from './artes/santiago-pedro.js';
-import { ARTES_PEDRO_JUAN } from './artes/pedro-juan.js';
-import { ARTES_APOCALIPSIS } from './artes/apocalipsis.js';
-import { ARTES_ABDIAS } from './artes/abdias.js';
-import { ARTES_FILEMON_JUDAS } from './artes/filemon-judas.js';
-import { ARTES_CARTAS_JUAN } from './artes/cartas-juan.js';
+// Dibujos por grupo de libros: cada archivo de js/escrituras/artes/ exporta sus artes. No se cargan al abrir el Camino: el reproductor
+// pide con `cargarArtes(video.modulos)` solo los del libro que se abre (la lista la arma build.mjs, ver partirEscrituras).
 
 
 // ------------------------------------------------------------------ las artes
@@ -442,14 +413,29 @@ export const ARTES = {
   'rahab-cordon': rahabCordon, 'jerico-muros': jericoMuros, 'aldea-idolo': aldeaIdolo, 'debora-palmera': deboraPalmera,
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
-  ...ARTES_COMUNES, ...ARTES_SAMUEL, ...ARTES_REYES, ...ARTES_CRONICAS, ...ARTES_RETORNO, ...ARTES_ESTER_JOB, ...ARTES_SABIDURIA, ...ARTES_CANTOS, ...ARTES_PROFETAS_MAYORES, ...ARTES_EXILIO,
-  ...ARTES_OSEAS_JOEL, ...ARTES_AMOS_JONAS, ...ARTES_MIQUEAS_NAHUM, ...ARTES_HABACUC_SOFONIAS, ...ARTES_HAGEO_ZACARIAS, ...ARTES_MALAQUIAS_MATEO,
-  ...ARTES_MARCOS_LUCAS, ...ARTES_HECHOS_ROMANOS, ...ARTES_CORINTIOS,
-  ...ARTES_GALATAS_EFESIOS, ...ARTES_FILIPENSES_COLOSENSES, ...ARTES_TESALONICENSES, ...ARTES_TIMOTEO,
-  ...ARTES_TITO_HEBREOS, ...ARTES_SANTIAGO_PEDRO, ...ARTES_PEDRO_JUAN, ...ARTES_APOCALIPSIS,
-  ...ARTES_ABDIAS, ...ARTES_FILEMON_JUDAS, ...ARTES_CARTAS_JUAN,
 };
 export const VARIANTES = new Set(['alba', 'tarde']);
+
+/** Nombre válido de un archivo de dibujos (js/escrituras/artes/<nombre>.js). */
+export const MODULO_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const cargados = new Map();   // módulo → promesa (dos videos que piden el mismo archivo esperan la misma carga)
+/**
+ * Suma al catálogo los dibujos de esos archivos de js/escrituras/artes/ (import dinámico: el navegador baja solo esos). Lo que ya se
+ * cargó no se vuelve a pedir. Si un archivo falla, la promesa falla y se puede volver a intentar.
+ */
+export function cargarArtes(modulos = []) {
+  return Promise.all([...new Set(modulos)].map((m) => {
+    if (!MODULO_VALIDO.test(String(m))) return Promise.reject(new Error(`archivo de dibujos no válido: ${m}`));
+    if (!cargados.has(m)) {
+      const p = import(`./artes/${m}.js`).then((mod) => {
+        for (const grupo of Object.values(mod)) if (grupo && typeof grupo === 'object') for (const [n, f] of Object.entries(grupo)) if (typeof f === 'function') ARTES[n] = f;
+      });
+      p.catch(() => cargados.delete(m));
+      cargados.set(m, p);
+    }
+    return cargados.get(m);
+  }));
+}
 
 // Acabado fijo encima de la cámara (no se mueve con ella): viñeta que asienta la mirada al centro y un grano de papel muy leve,
 // para que lo plano se sienta ilustrado y no de computadora. Es un patrón pequeño: no pesa al animar.
@@ -482,8 +468,8 @@ const ACABADO_PAPEL = `<defs><radialGradient id="ev-vp" cx=".5" cy=".5" r=".8"><
 
 export function dibujar(arte, variante = '', { niebla = false, pizarron: piz = false } = {}) {
   const f = ARTES[arte] || pergamino;
-  if (piz) return `<svg class="ev-svg ev-svg-piz" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect x="-60" y="-60" width="480" height="760" fill="${PAPEL}"/><g class="cam">${pizarron(f(variante))}</g>${ACABADO_PAPEL}</svg>`;
-  return `<svg class="ev-svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="cam">${f(variante)}</g>${niebla ? NIEBLA : ''}${ACABADO}</svg>`;
+  if (piz) return `<svg class="ev-svg ev-svg-piz" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><rect x="-60" y="-60" width="480" height="760" fill="${PAPEL}"/><g class="cam">${pizarron(f(variante))}</g>${ACABADO_PAPEL}</svg>`;
+  return `<svg class="ev-svg" viewBox="0 0 360 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g class="cam">${f(variante)}</g>${niebla ? NIEBLA : ''}${ACABADO}</svg>`;
 }
 
 /** Segundos que dura una frase sin grabación: unas 2,4 palabras por segundo (ritmo pausado de narración) y un respiro al final. */

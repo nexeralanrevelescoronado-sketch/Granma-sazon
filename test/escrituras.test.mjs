@@ -8,7 +8,7 @@ import { CAJA, ANCHO, FONDO, KM_POR_UNIDAD, aMundo, aGeo, kmEntre, REGIONES, RIO
 import { armarMundo } from '../js/escrituras/mundo.js';
 import { mallasPastor, mallaOveja, mallaBarca, mallaLugar, mallaBanderin } from '../js/escrituras/rebano.js';
 import { validar } from '../js/camino/mallas.js';
-import { armarEscrituras, AVISO, CAJA as CAJA_VALIDADOR } from '../scripts/validar-escrituras.mjs';
+import { armarEscrituras, partirEscrituras, AVISO, CAJA as CAJA_VALIDADOR } from '../scripts/validar-escrituras.mjs';
 import { resaltar } from '../js/util.js';
 
 const J = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
@@ -78,7 +78,9 @@ test('avance: se guarda solo en el teléfono, con forma fija, y aguanta datos da
 test('datos: 66 libros en el orden de la Biblia, rutas continuas y cada lugar con su nombre antiguo y el de hoy', () => {
   const { datos, errores } = armarEscrituras({ estricto: false });
   assert.deepEqual(errores, []);
-  assert.deepEqual(datos, DATOS, 'data/escrituras.json está al día (npm run build)');
+  const partes = partirEscrituras(datos);
+  assert.deepEqual(partes.indice, DATOS, 'data/escrituras.json está al día (npm run build)');
+  for (const [l, v] of Object.entries(partes.videos)) assert.deepEqual(J(`data/escrituras/videos/${l}.json`), v, `data/escrituras/videos/${l}.json está al día (npm run build)`);
   assert.deepEqual(DATOS.libros.map((l) => l.libro), LIBROS.map((l) => l.id));
   assert.equal(DATOS.libros[0].libro, 'gen'); assert.equal(DATOS.libros[65].libro, 'apo');
   const ids = new Set(DATOS.lugares.map((l) => l.id));

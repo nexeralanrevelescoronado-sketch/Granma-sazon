@@ -3,11 +3,14 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes } from '../scripts/validar-escrituras.mjs';
-import { ARTES, VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
+import { VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
 import { palabrasConClave, SELLO_NARRADOR } from '../js/escrituras/video.js';
+import { ARTES } from '../scripts/artes-todas.mjs';
 
 const FUENTE = JSON.parse(readFileSync(new URL('../scripts/datos/escrituras/videos.json', import.meta.url), 'utf8')).videos;
-const DATOS = JSON.parse(readFileSync(new URL('../data/escrituras.json', import.meta.url), 'utf8'));
+// el índice (data/escrituras.json) solo trae título y duración; el guion de cada video está en data/escrituras/videos/<libro>.json
+const INDICE = JSON.parse(readFileSync(new URL('../data/escrituras.json', import.meta.url), 'utf8'));
+const DATOS = { ...INDICE, videos: Object.fromEntries(Object.keys(INDICE.videos).map((l) => [l, JSON.parse(readFileSync(new URL(`../data/escrituras/videos/${l}.json`, import.meta.url), 'utf8'))])) };
 const copia = () => JSON.parse(JSON.stringify(FUENTE));
 const errores = (videos) => armarEscrituras({ estricto: false, videos }).errores.filter((e) => e.startsWith('video'));
 
@@ -217,4 +220,31 @@ test('dibujos: una escena solo usa un dibujo que corresponde a sus pasajes; el p
   // el último cuadro puede cerrar con «todos los pueblos» aunque su pasaje sea del libro
   const rut = FUENTE.find((v) => v.libro === 'rut').escenas.at(-1);
   assert.ok(rut.arte === 'naciones-luz' && rut.base.every((r) => r.libro === 'rut'), 'Rut cierra con «todos los pueblos» y su pasaje es de Rut');
+});
+
+test('carga por libro: el Camino baja un índice chico y cada video baja solo su guion y sus dibujos', async () => {
+  const { BASE_ARTES, MODULO_DE, MODULOS_ARTES, REPETIDOS } = await import('../scripts/artes-todas.mjs');
+  const { cargarArtes } = await import('../js/escrituras/escenas.js');
+  assert.deepEqual(REPETIDOS, [], 'ningún dibujo se llama igual en dos archivos');
+  // escenas.js no importa de entrada ningún archivo de dibujos: se piden con cargarArtes al abrir un video
+  const fuenteEscenas = readFileSync(new URL('../js/escrituras/escenas.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(fuenteEscenas, /^import[^;]*'\.\/artes\//m);
+  // el índice solo lleva título y duración (antes: ~750 KB con todos los guiones)
+  for (const [l, v] of Object.entries(INDICE.videos)) {
+    assert.deepEqual(Object.keys(v).sort(), ['seg', 'titulo'], `${l}: el índice no lleva el guion`);
+    assert.ok(v.seg.es > 30 && v.seg.en > 30, `${l}: duración`);
+  }
+  assert.ok(JSON.stringify(INDICE).length < 400_000, 'data/escrituras.json se queda chico');
+  // cada video pide exactamente los archivos que dibujan sus escenas
+  for (const [l, v] of Object.entries(DATOS.videos)) {
+    const pide = new Set(v.modulos);
+    for (const m of v.modulos) assert.ok(MODULOS_ARTES.includes(m), `${l}: ${m}.js existe`);
+    for (const e of v.escenas) assert.ok(BASE_ARTES.has(e.arte) || pide.has(MODULO_DE[e.arte]), `${l}: «${e.arte}» se carga antes de dibujarse`);
+    assert.deepEqual([...pide].sort(), [...new Set(v.escenas.map((e) => MODULO_DE[e.arte]).filter(Boolean))].sort(), `${l}: no pide archivos de más`);
+  }
+  // sin internet: los archivos de cada video van en el núcleo que guarda el service worker
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  for (const l of Object.keys(INDICE.videos)) assert.ok(sw.includes(`"data/escrituras/videos/${l}.json"`), `${l} sirve sin internet`);
+  await assert.rejects(cargarArtes(['../trazos']), /no válido/, 'solo nombres de archivo de js/escrituras/artes/');
+  await cargarArtes(['corintios', 'corintios']);   // lo ya cargado no falla ni se repite
 });

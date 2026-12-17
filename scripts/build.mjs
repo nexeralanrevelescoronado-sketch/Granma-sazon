@@ -1,7 +1,7 @@
 // Arma todo lo derivado: data/*.json, data/paquetes.json, recetas/*.html (SEO + JSON-LD Recipe),
 // y la lista de archivos del nucleo dentro de sw.js (con version por contenido).
 // Uso: node scripts/build.mjs
-import { writeFileSync, readFileSync, readdirSync, statSync, mkdirSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, readdirSync, statSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
@@ -18,7 +18,7 @@ const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 import { SITIO } from './sitio.mjs';
 import { escribirCreditos } from './creditos.mjs';
 import { armarCamino } from './validar-camino.mjs';
-import { armarEscrituras } from './validar-escrituras.mjs';
+import { armarEscrituras, partirEscrituras } from './validar-escrituras.mjs';
 const j = (...p) => join(RAIZ, ...p);
 const escribir = (ruta, obj) => { mkdirSync(dirname(ruta), { recursive: true }); writeFileSync(ruta, typeof obj === 'string' ? obj : JSON.stringify(obj)); };
 const url = (ruta) => relative(RAIZ, ruta).split(sep).join('/');
@@ -46,7 +46,11 @@ escribir(j('data', 'regiones.json'), regiones);
 escribir(j('data', 'camino.json'), armarCamino());
 // El Camino de las Escrituras: lugares (nombre antiguo y de hoy), la ruta de los 66 libros y las fichas de estudio, validados (lanza si algo no cumple).
 // El mapa (data/mapa-escrituras.json) se genera aparte con scripts/mapa-escrituras.mjs: no cambia con el contenido.
-escribir(j('data', 'escrituras.json'), armarEscrituras().datos);
+// Cada video «Antes de leer» va en su propio archivo (data/escrituras/videos/<libro>.json) y se baja solo al abrirlo.
+const escr = partirEscrituras(armarEscrituras().datos);
+escribir(j('data', 'escrituras.json'), escr.indice);
+rmSync(j('data', 'escrituras', 'videos'), { recursive: true, force: true });   // sin archivos viejos de un video que ya no existe
+for (const [libro, v] of Object.entries(escr.videos)) escribir(j('data', 'escrituras', 'videos', `${libro}.json`), v);
 escribir(j('data', 'consejos.json'), consejos);
 escribir(j('data', 'cotorreo.json'), cotorreos);
 escribir(j('data', 'biblia', 'ruta.json'), rutaBiblia);
@@ -173,7 +177,7 @@ escribir(j('sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmln
 
 // ---- 3) nucleo (cache de la app) + version por contenido
 const nucleo = [
-  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/escrituras.json', 'data/mapa-escrituras.json', 'data/loteria.json', 'data/convivencia.json', 'data/convivir.json', 'data/juegos-calle.json', 'data/rondas.json',
+  'index.html', 'manifest.webmanifest', 'data/paquetes.json', 'data/audios.json', 'data/glosario.json', 'data/coloquial.json', 'data/reglas.json', 'data/platicas.json', 'data/regiones.json', 'data/camino.json', 'data/mapa-mexico.json', 'data/escrituras.json', 'data/mapa-escrituras.json', ...listar(j('data', 'escrituras', 'videos')).map(url), 'data/loteria.json', 'data/convivencia.json', 'data/convivir.json', 'data/juegos-calle.json', 'data/rondas.json',
   'demo-animaciones.html', ...listar(j('css')).map(url), ...listar(j('js')).map(url), ...listar(j('assets', 'animaciones')).map(url),
   ...listar(j('assets', 'personajes'), (f) => /\/(granma-(contenta|hablando|carinosa|pensando|aplaudiendo)|abuelo-(serio|hablando|sonrisa|asintiendo|aconsejando))\.svg$/.test(f.split(sep).join('/'))).map(url),
   ...listar(j('assets', 'logo')).map(url),

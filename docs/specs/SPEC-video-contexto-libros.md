@@ -63,8 +63,19 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 ## Cada dibujo se refiere a su pasaje (dic 2026)
 - Catálogo: `scripts/datos/escrituras/artes/*.json`. Cada arte dice `que` muestra y sus `pasajes` (`sal`, `gen1`, `gen12-36`, `exo2:1-10`; `NT` es cualquier libro del Nuevo Testamento). Cada grupo de libros trae su archivo; `amplia` agrega pasajes a un dibujo que ya existe.
 - El validador exige que el dibujo de cada escena corresponda a uno de sus pasajes (`base`). `pergamino` es la única lámina `libre` (solo con mapa, cita, palabra o pregunta); `naciones-luz` es de `cierre` y puede terminar cualquier video.
-- Código: los trazos compartidos están en `js/escrituras/trazos.js`; los dibujos de Génesis a Rut, Salmos y Juan en `js/escrituras/escenas.js`; los demás, por grupo de libros, en `js/escrituras/artes/` (cada archivo exporta sus artes y `escenas.js` las suma a `ARTES`).
+- Código: los trazos compartidos están en `js/escrituras/trazos.js`; los dibujos de Génesis a Rut, Salmos y Juan en `js/escrituras/escenas.js`; los demás, por grupo de libros, en `js/escrituras/artes/` (cada archivo exporta sus artes; el reproductor los suma a `ARTES` con `cargarArtes` solo al abrir un video que los usa, ver «Carga por libro»).
 - Revisar un dibujo: `node scripts/ver-artes.mjs <arte> [...]` (hoja en `.qa/artes/`, en color y en pizarrón).
+
+## Carga por libro (dic 2026)
+- `data/escrituras.json` es el índice: lugares, libros, fichas y, de cada video, solo `titulo` y `seg` (`es`/`en`, para «unos N min»).
+- `data/escrituras/videos/<libro>.json`: el guion completo y `modulos`, los archivos de `js/escrituras/artes/` que dibujan sus escenas.
+  Los arma `partirEscrituras` (en `scripts/validar-escrituras.mjs`) al correr `npm run build`.
+- Al tocar «Antes de leer» se baja ese archivo y `cargarArtes(modulos)` importa solo esos dibujos; lo ya cargado no se vuelve a pedir.
+  Si falla (sin internet y sin la app guardada), el botón lo dice y se puede volver a tocar.
+- Todos van en el núcleo del service worker: sin internet siguen sirviendo.
+- Las herramientas en Node cargan todos los dibujos con `scripts/artes-todas.mjs` (que también avisa si dos archivos usan el mismo nombre).
+- El dibujo termina arriba de la franja de controles (`--ev-banda`) y se apoya en su piso (`xMidYMax slice`): si sobra alto se recorta el
+  cielo, nunca los pies de los personajes.
 
 ## Antiguo Testamento, tanda 2: 1 Samuel a 2 Crónicas (dic 2026)
 - Seis videos (16 o 17 escenas, 130 a 160 s): 1 Samuel, 2 Samuel, 1 Reyes, 2 Reyes, 1 Crónicas y 2 Crónicas. Mapa de tres partes en los seis.

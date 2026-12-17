@@ -15,7 +15,8 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARTES, VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
+import { VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
+import { ARTES, MODULO_DE, REPETIDOS } from './artes-todas.mjs';   // todos los dibujos (la app los carga por libro)
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = (...p) => JSON.parse(readFileSync(join(RAIZ, ...p), 'utf8'));
@@ -160,6 +161,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
   // catálogo de dibujos: qué muestra cada arte y a qué pasajes corresponde. Todo lo que se dibuja se refiere a la palabra de su escena.
   const catFuente = artesDados || leerCatalogoArtes(), catalogo = {};
   for (const n of catFuente.repetidos || []) mal(`dibujo «${n}»: está dos veces en el catálogo de artes`);
+  for (const n of REPETIDOS) mal(`dibujo ${n}: el mismo nombre en dos archivos de js/escrituras/artes/ (la app carga por libro y uno taparía al otro)`);
   for (const [n, ps, f] of catFuente.amplia || []) { if (!catFuente.artes[n]) mal(`${f}: «amplia» nombra un dibujo que no existe (${n})`); else if (!Array.isArray(ps) || !ps.length) mal(`${f}: «amplia» de ${n} pide una lista de pasajes`); else catFuente.artes[n].pasajes.push(...ps); }
   for (const n of Object.keys(ARTES)) if (!catFuente.artes[n]) mal(`dibujo «${n}»: falta en el catálogo (scripts/datos/escrituras/artes/): qué muestra y a qué pasajes corresponde`);
   for (const [n, a] of Object.entries(catFuente.artes)) {
@@ -318,6 +320,24 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     },
     errores,
   };
+}
+
+/**
+ * Parte lo armado en lo que se baja al abrir el Camino y lo que se baja al abrir cada video (dic 2026: antes era un solo archivo de
+ * ~750 KB y se cargaban los 30 archivos de dibujos aunque nadie abriera un video).
+ *   · indice → data/escrituras.json: lugares, libros, fichas y, de cada video, solo su título y cuántos segundos dura en cada idioma;
+ *   · videos → data/escrituras/videos/<libro>.json: el guion completo y `modulos`, los archivos de js/escrituras/artes/ que dibujan sus
+ *     escenas (el reproductor los carga con cargarArtes antes de empezar).
+ */
+export function partirEscrituras(datos, moduloDe = MODULO_DE) {
+  const indice = {}, videos = {};
+  const dura = (v, i) => Math.round(v.escenas.reduce((s, e) => s + estimarSegundos(e[i]) + (e.cita ? 14 : 0), 0));
+  for (const [libro, v] of Object.entries(datos.videos || {})) {
+    const modulos = [...new Set(v.escenas.map((e) => moduloDe[e.arte]).filter(Boolean))].sort();
+    videos[libro] = { ...v, modulos };
+    indice[libro] = { titulo: v.titulo, seg: { es: dura(v, 'es'), en: dura(v, 'en') } };
+  }
+  return { indice: { ...datos, videos: indice }, videos };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

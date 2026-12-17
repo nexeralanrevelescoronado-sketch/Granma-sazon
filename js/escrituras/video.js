@@ -6,10 +6,11 @@
 // mismo: corre mientras se reproduce, se pausa con el botón, al tocar la escena o al ocultar la pestaña, y nada sigue cuando termina.
 // Los controles responden en ≤ 160 ms. Con «reducir movimiento» no hay cámara, paralaje ni caminatas: las escenas se funden en 120 ms
 // y cada frase se ve completa desde el inicio.
-import { u, nat } from '../state.js';
+import { u, nat, estado } from '../state.js';
 import { esc, reducirMovimiento } from '../util.js';
 import { decir, callar, rutaGrabada } from '../voz.js';
 import { dibujar, estimarSegundos, trozos, PORTADA_S } from './escenas.js';
+import { rutaVozVideo, vozDeEscena } from './voces.js';
 
 const LLAVE_PREF = 'granma:escrituras:video';
 const LLAVE_VISTOS = 'granma:escrituras:videos-vistos';
@@ -103,12 +104,13 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
 
   // ---------------------------------------------------------------- preparación: textos de las fichas y grabaciones
   // perfil: quién habla (la voz que pregunta o la que guía); c: cuántas escenas seguidas lleva el mismo dibujo (la cámara sigue sin corte)
-  const pasos = video.escenas.map((e, k) => ({ e, texto: e[yo], segundo: e[otro], perfil: e.voz === 'pregunta' ? 'curioso' : 'narrador', pre: platica && k === 0 ? PORTADA_S : 0, c: 0, dir: k % 2 ? 1 : -1, audio: null, citaAudio: null, cita: null, D: 0, tCarta: 0 }));
+  const pasos = video.escenas.map((e, k) => ({ e, texto: e[yo], segundo: e[otro], perfil: vozDeEscena(e, estado().perfil?.trato), pre: platica && k === 0 ? PORTADA_S : 0, c: 0, dir: k % 2 ? 1 : -1, audio: null, citaAudio: null, cita: null, D: 0, tCarta: 0 }));
   if (platica) pasos.forEach((p, k) => { const a = pasos[k - 1]; if (a && a.e.arte === p.e.arte && (a.e.variante || '') === (p.e.variante || '')) { p.c = a.c + 1; p.dir = a.dir; } });
-  async function cargarAudio(texto, idioma, perfil = 'narrador') {
+  // id: la escena, cuando el libro trae sus voces grabadas (video.voces); si no, se busca la frase en el mapa general de grabaciones
+  async function cargarAudio(texto, idioma, perfil = 'narrador', id = '') {
     if (!pref.sonido || typeof fetch !== 'function' || typeof Audio !== 'function') return null;
     try {
-      const ruta = await rutaGrabada(texto, idioma, perfil); if (!ruta) return null;
+      const ruta = id && video.voces ? rutaVozVideo(perfil, id, idioma) : await rutaGrabada(texto, idioma, perfil); if (!ruta) return null;
       const r = await fetch(ruta); if (!r.ok) return null;
       const url = URL.createObjectURL(await r.blob()), a = new Audio(url); a.preload = 'auto';
       const dur = await new Promise((ok) => { a.onloadedmetadata = () => ok(a.duration); a.onerror = () => ok(0); setTimeout(() => ok(a.duration || 0), 3000); });
@@ -127,8 +129,8 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
         if (t) p.citaAudio = await cargarAudio(t, yo);
         p.citaTexto = t;
       }
-      p.audio = await cargarAudio(p.texto, yo, p.perfil);
-      const narr = p.audio ? p.audio.dur + 0.6 : estimarSegundos(p.texto, c || p.perfil === 'curioso' ? 3 : 4.5);
+      p.audio = await cargarAudio(p.texto, yo, p.perfil, p.e.id);
+      const narr = p.audio ? p.audio.dur + 0.6 : estimarSegundos(p.texto, c || p.e.voz === 'pregunta' ? 3 : 4.5);
       p.tCarta = c ? p.pre + narr : 0;
       p.D = p.pre + (c ? narr + (p.citaAudio ? p.citaAudio.dur + 1.2 : Math.max(8, estimarSegundos(p.citaTexto || '', 8) * 1.15)) : narr);
     }));

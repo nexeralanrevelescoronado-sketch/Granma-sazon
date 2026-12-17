@@ -444,10 +444,11 @@ test('derechos: nada de terceros fuera del Oído, sin peticiones externas y con 
   const doc = leer('docs/DERECHOS-Y-LICENCIAS.md'); for (const t of ['Apache-2.0', 'Reina-Valera 1909', 'IMPI', 'No es asesoría legal']) assert.ok(doc.includes(t), t);
   const css = leer('css/app.css') + leer('assets/animaciones/animaciones.css'); assert.ok(!/@font-face|@import|url\(\s*["']?https?:/.test(css), 'sin tipografías ni hojas ajenas');
   const html = leer('index.html'); assert.ok(!/<script[^>]+src=["']https?:|<link[^>]+href=["']https?:\/\/(?!nexeralanrevelescoronado-sketch\.github\.io|granma-sazon\.pages\.dev|granmasazon\.app)/.test(html), 'index.html no carga nada de otros sitios');
-  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos|audio\/abuelo|audio\/granma)\//;
+  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos|audio\/abuelo|audio\/granma|audio\/escrituras)\//;
   assert.ok(doc.includes('`assets/platillos/`'), 'las fotos de los platillos están en el inventario');
   assert.ok(doc.includes('`assets/audio/abuelo/`'), 'la voz del Abuelo (IA a partir de la voz del creador) está en el inventario');
   assert.ok(doc.includes('`assets/audio/granma/`'), 'la voz de Granma (IA a partir de la voz de la mamá del creador) está en el inventario');
+  assert.ok(doc.includes('`assets/audio/escrituras/') && /Qwen3-TTS/.test(doc), 'las voces de los videos (IA, diseñadas desde una descripción, sin la voz de nadie) están en el inventario');
   for (const f of readdirSync(join(RAIZ, 'assets'), { recursive: true }).map((x) => 'assets/' + String(x).split('\\').join('/'))) assert.ok(permitidos.test(f) || !f.includes('.'), `archivo fuera de inventario: ${f}`);
   const lic = leer('assets/oido/LICENCIAS.md'); assert.ok(/vosk-model-small-es-0\.42/.test(lic) && !/modelo-es\.tar\.gz` \| `vosk-model-small-es-0\.3/.test(lic), 'el español que se distribuye es el 0.42, con licencia publicada');
   for (const f of readdirSync(join(RAIZ, 'js'), { recursive: true }).filter((x) => String(x).endsWith('.js'))) { const t = leer('js/' + f); assert.ok(!/google-analytics|googletagmanager|facebook\.net|doubleclick|hotjar/.test(t), `${f}: sin rastreadores`); }

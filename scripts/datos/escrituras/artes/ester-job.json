@@ -1,0 +1,123 @@
+{
+ "nota": "Dibujos de Ester y Job.",
+ "artes": {
+  "ester-reina": {
+   "que": "Ester, la joven judía, de pie con corona en el palacio de Susa; el rey la corona y una doncella la acompaña entre columnas y cortinas.",
+   "pasajes": [
+    "est2:5-7",
+    "est2:17-18"
+   ]
+  },
+  "mardoqueo-puerta": {
+   "que": "Ante la puerta del rey, los siervos se inclinan ante Amán y Mardoqueo, sentado y con la frente en alto, no se inclina.",
+   "pasajes": [
+    "est2:19-21",
+    "est3:1-5"
+   ]
+  },
+  "carta-anillo": {
+   "que": "Una carta grande con renglones y el sello rojo del anillo del rey; un escriba escribe y un mensajero lleva el rollo.",
+   "pasajes": [
+    "est3:6-12",
+    "est8:8-10"
+   ]
+  },
+  "ayuno-susa": {
+   "que": "Ester de rodillas, con las manos juntas, y su gente de luto en ayuno junto a la muralla; en el suelo, un plato vacío y una jarra.",
+   "pasajes": [
+    "est4:1-3",
+    "est4:8",
+    "est4:15-17"
+   ]
+  },
+  "ester-cetro": {
+   "que": "Ester entra ante el rey, que desde su trono le extiende el cetro de oro.",
+   "pasajes": [
+    "est5:1-3"
+   ]
+  },
+  "rey-desvelo": {
+   "que": "De noche, el rey despierto en su cama mientras un escriba le lee el libro de las memorias a la luz de una lámpara; afuera se asoma la luna.",
+   "pasajes": [
+    "est6:1-3"
+   ]
+  },
+  "mardoqueo-honra": {
+   "que": "Mardoqueo, con ropa y corona reales, montado a caballo por la plaza de la ciudad, con la gente alegre alrededor.",
+   "pasajes": [
+    "est6:6-11",
+    "est8:15"
+   ]
+  },
+  "banquete-ester": {
+   "que": "Un banquete con una mesa de pan y frutas: Ester habla con las manos abiertas y el rey la escucha sentado.",
+   "pasajes": [
+    "est5:4-8",
+    "est7:1-4"
+   ]
+  },
+  "purim-porciones": {
+   "que": "Gente alegre comparte pan y regalos alrededor de una mesa, y alguien con pocos recursos recibe comida: la fiesta de Purim.",
+   "pasajes": [
+    "est8:16-17",
+    "est9:20-22"
+   ]
+  },
+  "job-rebanos": {
+   "que": "Job, un hombre recto de barba blanca con su bastón, en la tierra de Hus con sus hijos, sus ovejas, un camello y sus tiendas.",
+   "pasajes": [
+    "job1:1-5"
+   ]
+  },
+  "job-ceniza": {
+   "que": "Job, sentado y solo sobre la ceniza, con la cabeza entre las manos y su manto rasgado a un lado, al caer la tarde.",
+   "pasajes": [
+    "job1:20-22",
+    "job2:7-10"
+   ]
+  },
+  "amigos-siete-dias": {
+   "que": "Tres amigos sentados en la tierra con Job, en silencio; arriba, siete soles y lunas marcan los siete días.",
+   "pasajes": [
+    "job2:11-13"
+   ]
+  },
+  "amigos-hablan": {
+   "que": "Tres amigos de pie hablan y señalan mientras Job, sentado aparte, se cubre la cara y pregunta.",
+   "pasajes": [
+    "job4:1-8",
+    "job8:1-7",
+    "job11:1-6",
+    "job13:1-5"
+   ]
+  },
+  "job-redentor": {
+   "que": "Job de rodillas con los brazos en alto mira el cielo mientras sale el sol; a su lado, un rollo con sus palabras.",
+   "pasajes": [
+    "job19:23-27"
+   ]
+  },
+  "torbellino-voz": {
+   "que": "Un torbellino de nube con luz en el centro; Job, de pie y con la cabeza inclinada, escucha la voz de Dios.",
+   "pasajes": [
+    "job38:1-3",
+    "job40:1-5",
+    "job42:1-6"
+   ]
+  },
+  "job-creacion": {
+   "que": "Cielo de noche con las Pléyades y Orión, el mar que se detiene en su orilla y cabras monteses sobre la roca; Job mira con los brazos en alto.",
+   "pasajes": [
+    "job38:4-11",
+    "job38:31-33",
+    "job39:1-4"
+   ]
+  },
+  "job-restaurado": {
+   "que": "Job con su familia alrededor de una mesa con pan, con ovejas y un camello otra vez, y los niños alegres.",
+   "pasajes": [
+    "job42:10-17"
+   ]
+  }
+ }
+}

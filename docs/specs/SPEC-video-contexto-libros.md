@@ -72,8 +72,14 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Cómo se hace cada tanda: un ayudante por grupo de libros escribe el guion y sus dibujos; se revisa texto, pasajes y cada dibujo en color y pizarrón; luego validador, pruebas y `scripts/qa-escrituras-platicas.mjs` en navegador real.
 - Reglas nuevas de revisión: cada video usa al menos 7 dibujos de historia distintos, ninguno más de 3 veces y nunca dos narraciones seguidas con el mismo; nada en el dibujo que no esté en el pasaje (ni adornos de fiesta).
 
+## Antiguo Testamento, tanda 3: Esdras a Eclesiastés (dic 2026)
+- Seis videos (16 a 18 escenas, 136 a 159 s): Esdras, Nehemías, Ester, Job, Proverbios y Eclesiastés. Mapa de tres partes en cinco; Nehemías, de dos con bisagra en el capítulo 8.
+- 48 dibujos nuevos en `js/escrituras/artes/retorno.js`, `ester-job.js` y `sabiduria.js`, con su catálogo. En los libros de sabiduría cada dibujo es la imagen que usa el propio pasaje (la hormiga, el compás sobre el abismo, el cordón de tres hebras). Reúsan a Ciro con la puerta abierta (Esdras 1:1-4) y a la reina de Sabá (Mateo 12:42).
+- Tono: Ester sin el final de Amán ni 9:1-16; Job «fue probado», sin nombrar al acusador; de Eclesiastés 3 solo se nombran plantar, llorar, reír y abrazar.
+- Reglas nuevas de revisión: la postura del dibujo sigue al versículo (sentado, de pie, de rodillas); una cita se revisa también en la King James antes de ponerla; una pausa «Piensa» no repite una pregunta «Para platicar».
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA, ahora con dos voces (guía y la que pregunta); el dueño aprueba una muestra antes de generar.
-3. Antiguo Testamento, tandas 3 a 5 (de Esdras a Malaquías; la tanda 2, de Samuel a Crónicas, ya está), y después el Nuevo Testamento. Faltan 50 de 66 libros.
-4. Antes de la tanda 3: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.
+3. Antiguo Testamento, tandas 4 a 6 (de Cantares a Malaquías; las tandas 2 y 3, de Samuel a Eclesiastés, ya están), y después el Nuevo Testamento. Faltan 44 de 66 libros.
+4. Lo que sigue en el código: sacar los videos y sus dibujos a archivos por libro que se cargan al abrir cada video, para que la app no cargue todo de golpe.

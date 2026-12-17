@@ -1544,6 +1544,11 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - Lo vigilan `test/escrituras-video.test.mjs` (índice sin guiones, cada video pide justo los dibujos que usa, todo en el núcleo) y las QA de
   navegador de los videos.
 
+## Videos «Antes de leer»: voces grabadas con IA y quien pregunta según la persona (dic 2026)
+- **Qué cambió:** el video de Génesis ya no usa la voz del teléfono: narra una voz grabada con IA (hombre sereno) y pregunta una joven o un joven, según si la persona eligió «mija» o «mijo». Éxodo a 1 Samuel se suman conforme se terminan de grabar; los demás libros siguen con la voz del teléfono.
+- **Por qué:** el dueño escuchó las muestras, eligió la voz del narrador y pidió que la voz que pregunta vaya con el trato de cada quien.
+- **Cómo:** `js/escrituras/voces.js` (rutas y elección), `video.voces` en el archivo de cada libro (solo si tiene todas sus grabaciones), perfil `curiosa` en `js/voz.js` como respaldo. Sello de IA visible; no se guarda ningún dato nuevo de la persona.
+
 ## Camino y Manejar: motor de gráficos más realista (dic 2026)
 - **Qué pidió el dueño:** que el juego del Camino por México se vea más realista (luz cálida de México, sombras, atmósfera, materiales con detalle), con el código ligero. Primero preguntó qué motor de Python usa: **ninguno**; es un renderer WebGL propio en JavaScript (`js/camino/render.js`), sin librerías ni imágenes. Luego: «sube el motor de gráficos a todo lo que puedas».
 - **Qué cambió (en `render.js`, que comparten el Camino, Manejar, la vista 360 y el camino de las Escrituras):**

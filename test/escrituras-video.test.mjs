@@ -1,8 +1,10 @@
 // Videos «Antes de leer» del Camino de las Escrituras: guiones validados, escenas que se dibujan y subtítulos con palabra clave.
 // El reproductor en navegador real se prueba en scripts/qa-escrituras-video.mjs.
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes } from '../scripts/validar-escrituras.mjs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes, librosConVoces, vocesSueltas, partirEscrituras } from '../scripts/validar-escrituras.mjs';
+import { vozDeEscena, vocesDeEscena, rutaVozVideo, GRABADAS } from '../js/escrituras/voces.js';
+import { PERFIL, elegirVoz } from '../js/voz.js';
 import { VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
 import { palabrasConClave, SELLO_NARRADOR } from '../js/escrituras/video.js';
 import { ARTES } from '../scripts/artes-todas.mjs';
@@ -247,4 +249,34 @@ test('carga por libro: el Camino baja un índice chico y cada video baja solo su
   for (const l of Object.keys(INDICE.videos)) assert.ok(sw.includes(`"data/escrituras/videos/${l}.json"`), `${l} sirve sin internet`);
   await assert.rejects(cargarArtes(['../trazos']), /no válido/, 'solo nombres de archivo de js/escrituras/artes/');
   await cargarArtes(['corintios', 'corintios']);   // lo ya cargado no falla ni se repite
+});
+
+test('voces grabadas: pregunta la joven con «mija» y el joven con «mijo»; un libro las usa solo si están todas', () => {
+  const preg = { id: 'x-01', voz: 'pregunta' }, guia = { id: 'x-02', voz: 'guia' };
+  assert.equal(vozDeEscena(preg, 'mija'), 'curiosa');
+  assert.equal(vozDeEscena(preg, 'mijo'), 'curioso');
+  assert.equal(vozDeEscena(preg, ''), 'curioso', 'sin elegir trato, pregunta el joven (como antes)');
+  assert.equal(vozDeEscena(guia, 'mija'), 'narrador', 'el narrador no cambia con el trato');
+  assert.deepEqual(vocesDeEscena(preg), ['curioso', 'curiosa'], 'cada pregunta se graba con las dos voces');
+  assert.equal(rutaVozVideo('curiosa', 'gen-01', 'en'), 'assets/audio/escrituras/curiosa/gen-01.en.m4a');
+  for (const v of GRABADAS) assert.ok(PERFIL[v], `la voz del teléfono tiene perfil para ${v} (respaldo sin grabación)`);
+  // con la voz del teléfono, la joven usa una voz de mujer y el joven una de hombre
+  const voces = [{ name: 'Paulina', lang: 'es-MX' }, { name: 'Juan', lang: 'es-MX' }];
+  assert.equal(elegirVoz(voces, 'es', 'curiosa').name, 'Paulina');
+  assert.equal(elegirVoz(voces, 'es', 'curioso').name, 'Juan');
+  // completo o nada: si falta una sola grabación, el libro sigue con la voz del teléfono
+  const datos = { videos: { x: { escenas: [preg, guia] } } };
+  const todas = new Set(['narrador/x-02', 'curioso/x-01', 'curiosa/x-01'].flatMap((b) => ['es', 'en'].map((l) => `assets/audio/escrituras/${b}.${l}.m4a`)));
+  assert.deepEqual([...librosConVoces(datos, (r) => todas.has(r))], ['x']);
+  const sinUna = new Set(todas); sinUna.delete('assets/audio/escrituras/curiosa/x-01.en.m4a');
+  assert.deepEqual([...librosConVoces(datos, (r) => sinUna.has(r))], []);
+  assert.deepEqual(vocesSueltas(datos, [...todas, 'assets/audio/escrituras/narrador/x-09.es.m4a']), ['assets/audio/escrituras/narrador/x-09.es.m4a']);
+  assert.equal(partirEscrituras(datos, {}, new Set(['x'])).videos.x.voces, true);
+  assert.equal(partirEscrituras(datos, {}).videos.x.voces, undefined);
+  // lo que hay en el repositorio: cada libro marcado con voces las trae todas, y las grabaciones llevan su sello de IA
+  const vids = readdirSync(new URL('../data/escrituras/videos/', import.meta.url)).map((f) => JSON.parse(readFileSync(new URL(`../data/escrituras/videos/${f}`, import.meta.url), 'utf8')));
+  for (const v of vids.filter((x) => x.voces)) for (const e of v.escenas) for (const voz of vocesDeEscena(e)) for (const l of ['es', 'en']) assert.ok(existsSync(new URL(`../${rutaVozVideo(voz, e.id, l)}`, import.meta.url)), `${e.id}: falta ${voz} ${l}`);
+  const fuente = readFileSync(new URL('../js/escrituras/video.js', import.meta.url), 'utf8');
+  assert.match(fuente, /vozDeEscena\(e, estado\(\)\.perfil\?\.trato\)/, 'el video elige la voz que pregunta según el trato de la persona');
+  assert.ok(SELLO_NARRADOR[0].includes('IA') && SELLO_NARRADOR[1].includes('AI'));
 });

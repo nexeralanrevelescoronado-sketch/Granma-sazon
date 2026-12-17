@@ -16,7 +16,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
-import { ARTES, MODULO_DE, REPETIDOS } from './artes-todas.mjs';   // todos los dibujos (la app los carga por libro)
+import { ARTES, MODULO_DE, REPETIDOS } from './artes-todas.mjs';
+import { GRABADAS, rutaVozVideo, vocesDeEscena } from '../js/escrituras/voces.js';   // todos los dibujos (la app los carga por libro)
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = (...p) => JSON.parse(readFileSync(join(RAIZ, ...p), 'utf8'));
@@ -329,12 +330,27 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
  *   · videos → data/escrituras/videos/<libro>.json: el guion completo y `modulos`, los archivos de js/escrituras/artes/ que dibujan sus
  *     escenas (el reproductor los carga con cargarArtes antes de empezar).
  */
-export function partirEscrituras(datos, moduloDe = MODULO_DE) {
+/** Los libros cuyas voces grabadas están completas: cada escena, en los dos idiomas, con cada voz que necesita (existe: ruta → sí/no). */
+export function librosConVoces(datos, existe) {
+  const listos = new Set();
+  for (const [libro, v] of Object.entries(datos.videos || {})) if (v.escenas.every((e) => vocesDeEscena(e).every((voz) => ['es', 'en'].every((l) => existe(rutaVozVideo(voz, e.id, l)))))) listos.add(libro);
+  return listos;
+}
+
+/** Grabaciones en assets/audio/escrituras/ que no corresponden a ninguna escena (texto borrado o id cambiado): se avisan para no subir de más. */
+export function vocesSueltas(datos, archivos) {
+  const validas = new Set();
+  for (const v of Object.values(datos.videos || {})) for (const e of v.escenas) for (const voz of vocesDeEscena(e)) for (const l of ['es', 'en']) validas.add(rutaVozVideo(voz, e.id, l));
+  return archivos.filter((r) => !validas.has(r));
+}
+
+// conVoces: los libros con todas sus voces grabadas (librosConVoces); su video lleva voces: true y la app usa esas grabaciones.
+export function partirEscrituras(datos, moduloDe = MODULO_DE, conVoces = new Set()) {
   const indice = {}, videos = {};
   const dura = (v, i) => Math.round(v.escenas.reduce((s, e) => s + estimarSegundos(e[i]) + (e.cita ? 14 : 0), 0));
   for (const [libro, v] of Object.entries(datos.videos || {})) {
     const modulos = [...new Set(v.escenas.map((e) => moduloDe[e.arte]).filter(Boolean))].sort();
-    videos[libro] = { ...v, modulos };
+    videos[libro] = { ...v, modulos, ...(conVoces.has(libro) ? { voces: true } : {}) };
     indice[libro] = { titulo: v.titulo, seg: { es: dura(v, 'es'), en: dura(v, 'en') } };
   }
   return { indice: { ...datos, videos: indice }, videos };

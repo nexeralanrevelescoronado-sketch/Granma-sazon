@@ -139,6 +139,12 @@ Programas: `solido` (color por vértice × luz direccional + hemisférica + nieb
 - opciones nuevas, todas opcionales: `fijarEscena({ luz: { sombra, resplandor }, mojado, vineta, exposicion })` (`resplandor` gradúa el halo del sol en el cielo; la vista 360 lo baja porque trae el suyo), `dibujar({ sombras: { radio } })` y por objeto `sinSombra` y `detalle`; `estadisticas()` trae `sombras` (cuántas mallas entraron al mapa).
 - Rendimiento: nada se reserva por cuadro; las variantes de shader se compilan una vez por calidad; la calidad adaptable de siempre decide (Manejar ahora también la tiene). Con «reducir movimiento» no cambia nada: es luz, no movimiento.
 
+**Segunda tanda de realismo (dic 2026).** El dueño pidió otra vez subir el motor «a todo lo que se pueda»:
+- **Nubes** hechas con ruido en el cielo (`fijarEscena({ nubes })`, de 0 a 1 según cuánto cielo tapan; de fábrica 0). El lado que da al sol se aclara, la panza es gris, tapan las estrellas y de tarde toman el color del sol. Están **quietas** (no hay nada que apagar con «reducir movimiento») y solo se pintan desde calidad 1. El Camino usa 0,3; la vista 360 no las pide porque trae sus propias nubes.
+- **Brillo** por objeto (`brillo`, 0 a 1): pintura y vidrio que reflejan el sol y, de canto, el cielo. Lo usan las carrocerías de Manejar.
+- **Programa «halo»**: resplandor de luces con cuadritos que miran a la cámara y se suman a lo dibujado (`mallaHalos([[x, y, z, radio, r, g, b], …])`, una llamada de dibujo para todas las luces de la malla). No entran al mapa de sombras y de lejos se apagan para que una fila de faroles no se junte en una mancha.
+- **Mar y cielo de la tarde**: el agua refleja más el cielo de arriba que el del horizonte y aguanta un poco más la bruma, así el mar conserva su color al atardecer; el color del horizonte sube un poco más en el cielo (atardeceres más dorados).
+
 ### 4.5 `camara.js` (A2)
 ```js
 export function crearCamara({ canvas, mundo /* { ancho, fondo } */, reducir /* bool: sin movimiento automático */ })

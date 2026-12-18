@@ -1,6 +1,6 @@
 // Dibujos de Hechos y Romanos (dic 2026): cada uno muestra la escena de su pasaje (la subida de Jesús, la puerta Hermosa, la luz de Damasco,
 // la carta que Tercio escribe, el olivo injertado...). Cada arte dice en scripts/datos/escrituras/artes/hechos-romanos.json qué muestra y a qué pasajes corresponde.
-import { f1, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, palma, arbol, columna, muralla, casitas, jarra, rollo, agua, bruma, lomaLuz, nubeGloria, rio, juncos } from '../trazos.js';
+import { f1, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, jesus, palma, arbol, columna, muralla, casitas, jarra, rollo, agua, bruma, lomaLuz, nubeGloria, rio, juncos } from '../trazos.js';
 
 /** Jesús se eleva y una nube lo recibe; once de sus amigos lo miran con los brazos en alto (Hch 1:8-9). */
 function jesusAsciende() {
@@ -8,7 +8,7 @@ function jesusAsciende() {
   const amigos = [[52, 600, 1.5, '#8a4a36', 'turbante', 0], [112, 608, 1.4, '#3f5e78', 'velo', 1], [176, 602, 1.6, '#6b6a3a', 'turbante', 2], [240, 610, 1.4, '#a5503a', 'pelo', 3], [300, 600, 1.55, '#7a5a8a', 'velo', 4]];
   return `${cielo(p)}${capa(1, `${astro(300, 250, 22, p.astro)}${lomaLuz(470, 30, 0.012, 2, '#c79373', 1.15)}${bruma(486, 70, '#f6d9b0', 0.5)}`)}
     ${capa(2, `${suelo(520, '#c69a70')}${arbol(330, 540, 30, '#6b7a45', '#4a3226')}${arbol(30, 548, 26, '#657641', '#4a3226')}`)}
-    ${capa(3, `${suelo(566, '#b5855a')}${rayo(180, 300, 180, 560, 90, 220, '#fff2cf', 0.35)}${ent(0.3, nubeGloria(180, 400, 190, '#fbf3e0'))}${ent(0.6, persona({ x: 180, y: 392, s: 1.55, ropa: '#f4efe0', manto: '#e2b33f', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'arriba', luz: true }))}${amigos.map(([x, y, s, ropa, tocado, k], i) => ent(0.9 + i * 0.1, persona({ x, y, s, ropa, piel: PIEL[(k + 2) % 6], tocado, tela: '#e2d2b4', barba: tocado === 'turbante' ? '#2a1c12' : null, brazos: k % 2 ? 'senala' : 'arriba', voltea: x > 180 }))).join('')}`)}`;
+    ${capa(3, `${suelo(566, '#b5855a')}${rayo(180, 300, 180, 560, 90, 220, '#fff2cf', 0.35)}${ent(0.3, nubeGloria(180, 400, 190, '#fbf3e0'))}${ent(0.6, jesus({ gloria: true, x: 180, y: 392, s: 1.55, brazos: 'arriba' }))}${amigos.map(([x, y, s, ropa, tocado, k], i) => ent(0.9 + i * 0.1, persona({ x, y, s, ropa, piel: PIEL[(k + 2) % 6], tocado, tela: '#e2d2b4', barba: tocado === 'turbante' ? '#2a1c12' : null, brazos: k % 2 ? 'senala' : 'arriba', voltea: x > 180 }))).join('')}`)}`;
 }
 
 /** Pedro, con Juan, levanta de la mano al hombre sentado a la puerta Hermosa; él salta y alaba a Dios (Hch 3:1-8). */

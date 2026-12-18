@@ -6,11 +6,12 @@
 //   · `.ent` con `--d`       entra una vez (aparece y sube un poco) a los `--d` segundos de empezar la escena;
 //   · `.luz`                 respira despacio mientras dura la escena (luz de sol, lámpara, rayo);
 //   · `.brillo` con `--d`    estrellas que titilan;
-//   · `.marcha` con `--dx`   camina de lado durante la escena (caravanas, peregrinos).
+//   · `.marcha` con `--dx`   camina de lado durante la escena (caravanas, peregrinos);
+//   · `.vivo`                respira muy leve (solo Jesús, trazos.js → jesus).
 // Con «reducir movimiento» el reproductor no mueve nada: solo funde de una escena a otra.
 
 import {
-  uid, f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, loma, suelo, estrellas, polvo, tono, persona, oveja, camello, tienda, palma, arbol, piramide, columna, muralla, casitas, pozo, cruz, jarra, lampara, rollo, ladrillos, agua, bruma, lomaLuz, llama, cabra, canasta, juncos, paredAgua, tablas, becerro, tabernaculoDibujo, sukka, espigas, gavilla, casaPascua, pectoral, ondas, nubeGloria, estandarte, racimo, serpienteAsta, burra, arca, rio, cordon, senal, idolo, antorcha, bebe,
+  uid, f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, loma, suelo, estrellas, polvo, tono, persona, jesus, oveja, camello, tienda, palma, arbol, piramide, columna, muralla, casitas, pozo, cruz, jarra, lampara, rollo, ladrillos, agua, bruma, lomaLuz, llama, cabra, canasta, juncos, paredAgua, tablas, becerro, tabernaculoDibujo, sukka, espigas, gavilla, casaPascua, pectoral, ondas, nubeGloria, estandarte, racimo, serpienteAsta, burra, arca, rio, cordon, senal, idolo, antorcha, bebe,
 } from './trazos.js';
 export { PALETAS, persona } from './trazos.js';
 // Dibujos por grupo de libros: cada archivo de js/escrituras/artes/ exporta sus artes. No se cargan al abrir el Camino: el reproductor
@@ -143,24 +144,25 @@ function jarrasPan() {
 function puertaLuz() {
   return `${cielo({ cielo: ['#120d0a', '#2b2018'] })}${capa(1, `${ladrillos(-60, -20, 480, 640, '#3d3128', '#2b221b')}`)}
     ${capa(2, `<rect x="120" y="200" width="130" height="400" fill="#1a120c"/><rect x="128" y="208" width="114" height="392" fill="#fff2cf" class="luz"/>${halo(185, 400, 220, '#ffe3a6', 0.5)}<path d="M128,208 L176,232 L176,580 L128,600 Z" fill="#6b4529"/><circle cx="166" cy="410" r="3" fill="#2a1a10"/>`)}
-    ${capa(3, `${rayo(185, 600, 185, 720, 114, 300, '#ffe9b6', 0.55)}${suelo(600, '#241a13')}${rayo(185, 600, 185, 720, 114, 300, '#ffe9b6', 0.4)}${ent(0.6, persona({ x: 200, y: 590, s: 1.9, ropa: '#f0e7d6', manto: '#9c3d34', piel: PIEL[1], tocado: 'pelo', pelo: '#2a1a10', barba: '#2a1a10', brazos: 'ofrece', luz: true }))}`)}`;
+    ${capa(3, `${rayo(185, 600, 185, 720, 114, 300, '#ffe9b6', 0.55)}${suelo(600, '#241a13')}${rayo(185, 600, 185, 720, 114, 300, '#ffe9b6', 0.4)}${ent(0.6, jesus({ x: 200, y: 590, s: 1.9, brazos: 'abiertos' }))}`)}`;
 }
 function pozoSamaria() {
   const p = PALETAS.dia;
   return `${cielo(p)}${capa(1, `${astro(180, 150, 22, p.astro)}${loma(430, 90, 0.008, 2.8, '#b9a27a')}${loma(450, 40, 0.012, 1, '#a89067')}`)}
     ${capa(2, `${suelo(480, '#c9a777')}${casitas(250, 486, 5, '#ddc59c', 5)}`)}
-    ${capa(3, `<rect x="104" y="560" width="120" height="36" fill="#a88c69"/><ellipse cx="164" cy="560" rx="60" ry="14" fill="#8e7456"/><ellipse cx="164" cy="560" rx="46" ry="9" fill="#1d140d"/>${ent(0.4, persona({ x: 106, y: 568, s: 1.9, ropa: '#f0e7d6', manto: '#3c5f86', piel: PIEL[1], tocado: 'pelo', pelo: '#2a1a10', barba: '#2a1a10', postura: 'sentado', brazos: 'ofrece' }))}${ent(0.8, persona({ x: 276, y: 612, s: 2.05, ropa: '#9a4a3a', manto: '#e0c27a', piel: PIEL[3], tocado: 'velo', tela: '#2f5d8a', brazos: 'carga', objeto: 'jarra', voltea: true }))}${suelo(612, '#b48f60')}`)}`;
+    ${capa(3, `<rect x="104" y="560" width="120" height="36" fill="#a88c69"/><ellipse cx="164" cy="560" rx="60" ry="14" fill="#8e7456"/><ellipse cx="164" cy="560" rx="46" ry="9" fill="#1d140d"/>${ent(0.4, jesus({ x: 106, y: 568, s: 1.9, postura: 'sentado', brazos: 'ofrece' }))}${ent(0.8, persona({ x: 276, y: 612, s: 2.05, ropa: '#9a4a3a', manto: '#e0c27a', piel: PIEL[3], tocado: 'velo', tela: '#2f5d8a', brazos: 'carga', objeto: 'jarra', voltea: true }))}${suelo(612, '#b48f60')}`)}`;
 }
 function lavarPies() {
   return `${cielo(PALETAS.adentro)}${capa(1, `<rect x="-60" y="-60" width="480" height="760" fill="#4a3a2e"/>${[0, 1, 2].map((i) => `<path d="M${30 + i * 120},420 L${30 + i * 120},250 Q${60 + i * 120},210 ${90 + i * 120},250 L${90 + i * 120},420 Z" fill="#3a2d23"/>`).join('')}`)}
     ${capa(2, `${halo(270, 460, 160, '#ffcf73', 0.5)}${lampara(290, 452, 0.9)}<rect x="200" y="456" width="160" height="12" fill="#6e4b2f"/>${persona({ x: 330, y: 520, s: 1.2, ropa: '#6b6a3a', tocado: 'pelo', pelo: '#1d120b', barba: '#1d120b', postura: 'sentado', voltea: true })}${persona({ x: 380, y: 524, s: 1.2, ropa: '#3f5e78', piel: PIEL[2], tocado: 'pelo', pelo: '#120b06', postura: 'sentado', voltea: true })}`)}
-    ${capa(3, `${suelo(600, '#2e241c')}${ent(0.3, persona({ x: 248, y: 606, s: 2.1, ropa: '#8b4f34', piel: PIEL[2], tocado: 'pelo', pelo: '#1d120b', barba: '#1d120b', postura: 'sentado', brazos: 'ora', voltea: true }))}${ent(0.7, `${persona({ x: 128, y: 612, s: 2.1, ropa: '#f0e7d6', piel: PIEL[1], tocado: 'pelo', pelo: '#2a1a10', barba: '#2a1a10', postura: 'rodillas', brazos: 'baja', inclina: 12 })}<ellipse cx="188" cy="606" rx="26" ry="8" fill="#8f6a46"/><ellipse cx="188" cy="603" rx="20" ry="4" fill="#b9d5e0"/>`)}`)}`;
+    ${capa(3, `${suelo(600, '#2e241c')}${ent(0.3, persona({ x: 248, y: 606, s: 2.1, ropa: '#8b4f34', piel: PIEL[2], tocado: 'pelo', pelo: '#1d120b', barba: '#1d120b', postura: 'sentado', brazos: 'ora', voltea: true }))}${ent(0.7, `${jesus({ x: 128, y: 612, s: 2.1, manto: null, postura: 'rodillas', brazos: 'baja', inclina: 12 })}<ellipse cx="188" cy="606" rx="26" ry="8" fill="#8f6a46"/><ellipse cx="188" cy="603" rx="20" ry="4" fill="#b9d5e0"/>`)}`)}`;
 }
-function tumbaVacia() {
+/** La tumba abierta al amanecer. Por omisión, Jesús resucitado frente a María (Jn 20:14-16); con `angel`, el ángel que da la noticia (Mt 28:5-6). */
+function tumbaVacia(v) {
   const p = { cielo: ['#2c3560', '#f0a874'] };
   return `${cielo(p)}${capa(1, `${halo(300, 470, 200, '#ffd9a6', 0.6)}${loma(480, 30, 0.012, 1, '#5c4a5b')}`)}
     ${capa(2, `<path d="M-60,560 L-60,330 Q40,300 120,330 Q200,350 230,420 Q250,480 240,560 Z" fill="#6a5a55"/><path d="M60,520 L60,450 Q90,415 120,450 L120,520 Z" fill="#0d0a09"/><circle cx="176" cy="492" r="36" fill="#8a7a72"/><circle cx="176" cy="492" r="27" fill="none" stroke="#6f625b" stroke-width="3"/>${arbol(320, 540, 34, '#4d5f3d')}`)}
-    ${capa(3, `${suelo(560, '#3d3a30')}${ent(0.4, persona({ x: 150, y: 606, s: 1.9, ropa: '#5a3f6b', piel: PIEL[3], tocado: 'velo', tela: '#3e3156', brazos: 'cara', voltea: true }))}${ent(1.1, persona({ x: 290, y: 610, s: 2, ropa: '#f3ede2', manto: '#c9b27a', piel: PIEL[1], tocado: 'pelo', pelo: '#2a1a10', barba: '#2a1a10', brazos: 'ofrece', voltea: true, luz: true }))}`)}`;
+    ${capa(3, `${suelo(560, '#3d3a30')}${ent(0.4, persona({ x: 150, y: 606, s: 1.9, ropa: '#5a3f6b', piel: PIEL[3], tocado: 'velo', tela: '#3e3156', brazos: 'cara', voltea: true }))}${ent(1.1, v === 'angel' ? persona({ x: 290, y: 610, s: 2, ropa: '#fbf6e6', manto: '#e8e0c8', piel: PIEL[5], tocado: 'pelo', pelo: '#c9b27a', brazos: 'senala', voltea: true, luz: true }) : jesus({ x: 290, y: 610, s: 2, gloria: true, brazos: 'ofrece', voltea: true }))}`)}`;
 }
 function envioCamino() {
   const p = PALETAS.alba;
@@ -414,7 +416,7 @@ export const ARTES = {
   'gedeon-cantaros': gedeonCantaros, 'sanson-columnas': sansonColumnas, 'camino-moab': caminoMoab, 'booz-rut': boozRut,
   'puerta-ciudad': puertaCiudad, 'abuela-bebe': abuelaBebe,
 };
-export const VARIANTES = new Set(['alba', 'tarde']);
+export const VARIANTES = new Set(['alba', 'tarde', 'angel']);
 
 /** Nombre válido de un archivo de dibujos (js/escrituras/artes/<nombre>.js). */
 export const MODULO_VALIDO = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;

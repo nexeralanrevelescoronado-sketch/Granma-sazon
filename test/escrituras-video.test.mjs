@@ -2,7 +2,7 @@
 // El reproductor en navegador real se prueba en scripts/qa-escrituras-video.mjs.
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
-import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes, librosConVoces, vocesSueltas, partirEscrituras } from '../scripts/validar-escrituras.mjs';
+import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes, librosConVoces, vocesSueltas, partirEscrituras, tonoDelVideo } from '../scripts/validar-escrituras.mjs';
 import { vozDeEscena, vocesDeEscena, rutaVozVideo, GRABADAS } from '../js/escrituras/voces.js';
 import { PERFIL, elegirVoz } from '../js/voz.js';
 import { VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
@@ -38,6 +38,25 @@ test('videos: el validador rechaza comillas, claves que no están, artes descono
   assert.ok(errores(v).some((e) => e.includes('no termina con una cita')));
   v = copia(); v[0].escenas[3].cita = { libro: 'gen', cap: 1, desde: 1, hasta: 6 };
   assert.ok(errores(v).some((e) => e.includes('pasa de 4 versículos')));
+});
+
+test('sana doctrina: la voz del video no le pone etiquetas a nadie, no señala a quien lo ve y no describe a Jesús con cabello blanco', () => {
+  // lo que hay hoy pasa: los 66 guiones cuentan lo que el pasaje cuenta, con gracia (Juan 8:10-11)
+  assert.deepEqual(errores(FUENTE).filter((e) => /sin etiquetas|sin cabello blanco/.test(e)), []);
+  const con = (cambio) => { const v = copia(); cambio(v[0]); return errores(v); };
+  // una etiqueta sobre una persona, en la narración
+  assert.ok(con((g) => { g.escenas[0].es = 'Los hermanos de José eran gente mala y lo vendieron.'; }).some((e) => e.includes('sin etiquetas que acusan') && e.includes('(es)')));
+  assert.ok(con((g) => { g.escenas[0].en = 'The traitor sold his brother.'; }).some((e) => e.includes('sin etiquetas que acusan') && e.includes('(en)')));
+  // lo mismo en una pregunta para pensar y en las de platicar, que no se narran pero se leen
+  assert.ok(con((g) => { g.escenas.find((e) => e.piensa).piensa.es = '¿Por qué crees que eres un pecador?'; }).some((e) => e.includes('sin etiquetas que acusan')));
+  assert.ok(con((g) => { g.platicar[0].en = 'Why do you think those hypocrites did it?'; }).some((e) => e.includes('sin etiquetas que acusan')));
+  assert.ok(con((g) => { g.pregunta.es = '¿Quién fue el traidor?'; }).some((e) => e.includes('la pregunta central')));
+  // cabello blanco
+  assert.ok(con((g) => { g.escenas[0].es = 'Juan vio a Jesús con cabellos blancos como la lana.'; }).some((e) => e.includes('sin cabello blanco')));
+  assert.ok(con((g) => { g.escenas[0].en = 'John saw Jesus, and his hair was white as wool.'; }).some((e) => e.includes('sin cabello blanco')));
+  // contar lo que pasó, sin etiqueta, sí pasa
+  assert.equal(tonoDelVideo('Pedro dijo tres veces que no lo conocía, y lloró. Jesús lo buscó y le volvió a confiar su rebaño.', 'es'), '');
+  assert.equal(tonoDelVideo('Jesus told her: neither do I condemn you. Go, and sin no more.', 'en'), '');
 });
 
 test('escenas: cada arte y cada variante se dibuja como SVG con su cámara', () => {
@@ -279,4 +298,60 @@ test('voces grabadas: pregunta la joven con «mija» y el joven con «mijo»; un
   const fuente = readFileSync(new URL('../js/escrituras/video.js', import.meta.url), 'utf8');
   assert.match(fuente, /vozDeEscena\(e, estado\(\)\.perfil\?\.trato\)/, 'el video elige la voz que pregunta según el trato de la persona');
   assert.ok(SELLO_NARRADOR[0].includes('IA') && SELLO_NARRADOR[1].includes('AI'));
+});
+
+test('Jesús: un solo dibujo con rostro, nimbo, respiración y parpadeo; nunca con cabello blanco; llora sin sonrisa y en la tumba habla el ángel cuando el pasaje lo dice', async () => {
+  const { jesus } = await import('../js/escrituras/trazos.js');
+  const j = jesus({ x: 100, y: 500, s: 2 });
+  assert.match(j, /class="vivo"/); assert.match(j, /class="luz"/); assert.match(j, /class="parpadea"/);
+  for (const postura of ['pie', 'sentado', 'rodillas']) for (const brazos of ['abajo', 'abiertos', 'bendice', 'ofrece', 'cara', 'senala', 'arriba']) for (const gloria of [false, true]) {
+    assert.doesNotMatch(jesus({ postura, brazos, gloria, inclina: 8, objeto: 'pan', voltea: true }), /undefined|NaN/, `${postura}/${brazos}`);
+  }
+  // sin manto no queda nada del color del manto (ni el nudo ni la punta que cuelga)
+  assert.match(j, /#b9503c/); assert.doesNotMatch(jesus({ manto: null }), /undefined|NaN|#b9503c/);
+  // regla del dueño: nunca con cabello blanco. El pelo y la barba no son opciones (pedirlos claros no cambia nada) y ningún dibujo los pide
+  const sinId = (svg) => svg.replace(/evh\w+/g, 'id');   // el resplandor lleva un id distinto en cada dibujo
+  assert.equal(sinId(jesus({ pelo: '#f6f2e8', barba: '#e6dfd0' })), sinId(jesus({})));
+  assert.match(j, /fill="#4f321f"/); assert.doesNotMatch(jesus({ gloria: true }), /#f6f2e8|#e6dfd0/);
+  const carpeta = new URL('../js/escrituras/', import.meta.url);
+  const fuentes = ['escenas.js', ...readdirSync(new URL('artes/', carpeta)).map((f) => `artes/${f}`)].map((f) => [f, readFileSync(new URL(f, carpeta), 'utf8')]);
+  let llamadas = 0;
+  for (const [f, txt] of fuentes) for (const m of txt.matchAll(/jesus\(\{([^}]*)\}\)/g)) { llamadas++; assert.doesNotMatch(m[1], /\b(pelo|barba)\s*:/, `${f}: Jesús no lleva pelo ni barba a pedido`); }
+  assert.ok(llamadas >= 26, `se esperaban al menos 26 dibujos de Jesús y hay ${llamadas}`);
+  // cuando llora: ojos cerrados (sin parpadeo) y una lágrima; si no, ojos abiertos con su brillo y sin lágrima
+  const llora = jesus({ gesto: 'llora' });
+  assert.match(llora, /#bfe3f2/); assert.doesNotMatch(llora, /class="parpadea"/);
+  assert.doesNotMatch(j, /#bfe3f2/); assert.match(j, /rx="1\.95" ry="2\.35" fill="#2a1a12" stroke="none"/);
+  // en el pizarrón el CSS le pone contorno a lo que no trae `stroke`: mejillas, ojos y brillos no lo llevan
+  assert.match(j, /fill-opacity="\.36" stroke="none"/); assert.match(j, /fill="#ffffff" stroke="none"/);
+  // la tumba vacía: Jesús resucitado, o el ángel donde el texto dice que habló el ángel
+  assert.ok(VARIANTES.has('angel'));
+  assert.match(dibujar('tumba-vacia', ''), /class="vivo"/);
+  assert.doesNotMatch(dibujar('tumba-vacia', 'angel'), /class="vivo"/);
+  const escenas = FUENTE.flatMap((v) => v.escenas);
+  for (const id of ['mat-17', 'mar-16']) assert.equal(escenas.find((e) => e.id === id).variante, 'angel', id);
+  assert.match(dibujar('jesus-mira-ciudad', ''), /#bfe3f2/);
+  // la respiración y el parpadeo solo se mueven con transform, y nunca con «reducir movimiento» (van dentro del bloque que lo revisa)
+  const js = readFileSync(new URL('../js/escrituras/video.js', import.meta.url), 'utf8');
+  const bloque = js.slice(js.indexOf("if (!quieto()) {\n      const dir"), js.indexOf("querySelectorAll('.brillo')"));
+  assert.match(bloque, /querySelectorAll\('\.vivo'\)[^\n]*transform: 'scale\(1,1\)'/);
+  const parpadeo = /querySelectorAll\('\.parpadea'\)[^\n]*/.exec(bloque)?.[0] || '';
+  assert.match(parpadeo, /transform: 'scale\(1,0\.1\)'/); assert.doesNotMatch(parpadeo, /opacity|width|height|top|left/);
+  const css = readFileSync(new URL('../css/escrituras.css', import.meta.url), 'utf8');
+  assert.match(css, /\.ev-svg \.vivo\{transform-box:fill-box;transform-origin:50% 100%\}/);
+  assert.match(css, /\.ev-svg \.parpadea\{transform-box:fill-box;transform-origin:50% 50%\}/);
+});
+
+test('Jesús: el subtítulo se acomoda arriba de su cabeza y nunca le tapa el rostro', () => {
+  // cada dibujo donde sale marca su rostro una sola vez, y los demás dibujos no traen la marca
+  let con = 0;
+  for (const n of Object.keys(ARTES)) { const k = (dibujar(n, '', {}).match(/data-rostro/g) || []).length; assert.ok(k <= 1, `${n}: un solo rostro marcado`); con += k; }
+  assert.ok(con >= 26, `Jesús sale en al menos 26 dibujos (${con})`);
+  assert.doesNotMatch(dibujar('tumba-vacia', 'angel', {}), /data-rostro/, 'con el ángel no hay rostro que cuidar');
+  // el reproductor lo mide al entrar el dibujo y al cambiar el tamaño; solo dice dónde se escribe (top/bottom), no anima nada
+  const js = readFileSync(new URL('../js/escrituras/video.js', import.meta.url), 'utf8');
+  const f = js.slice(js.indexOf('function acomodarSub('), js.indexOf('function mostrarPiensa('));
+  assert.match(f, /querySelector\('\[data-rostro\]'\)/); assert.match(f, /sub\.style\.top = sub\.style\.bottom = ''/, 'sin Jesús vuelve a su lugar de siempre');
+  assert.doesNotMatch(f, /animar\(|\.animate\(|transition/);
+  assert.match(js, /escenario\.append\(capa\);\s+acomodarSub\(capa\);/); assert.match(js, /addEventListener\('resize', alCambiarTamano\)/); assert.match(js, /removeEventListener\('resize', alCambiarTamano\)/);
 });

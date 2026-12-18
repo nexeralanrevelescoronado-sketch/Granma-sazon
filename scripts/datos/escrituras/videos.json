@@ -460,10 +460,10 @@
         },
         {
           "id": "num-04", "arte": "campamento-tribus", "voz": "guia",
-          "es": "Números empieza con un censo en el desierto. Cada familia acampa alrededor del tabernáculo, y Dios en medio.",
-          "en": "Numbers opens with a count in the wilderness. Every family camps around the tabernacle, with God in the middle.",
+          "es": "Tras casi un año en el Sinaí, Números empieza con un censo. Cada familia acampa alrededor del tabernáculo, y Dios en medio.",
+          "en": "After almost a year at Sinai, Numbers opens with a count. Every family camps around the tabernacle, with God in the middle.",
           "clave": { "es": ["censo"], "en": ["count"] },
-          "base": [{ "libro": "num", "cap": 1, "desde": 1, "hasta": 3 }, { "libro": "num", "cap": 2, "desde": 1, "hasta": 2 }]
+          "base": [{ "libro": "num", "cap": 1, "desde": 1, "hasta": 3 }, { "libro": "num", "cap": 2, "desde": 1, "hasta": 2 }, { "libro": "num", "cap": 10, "desde": 11, "hasta": 12 }]
         },
         {
           "id": "num-05", "arte": "pergamino", "voz": "guia",
@@ -549,10 +549,10 @@
         },
         {
           "id": "num-16", "arte": "rio-jordan", "voz": "guia",
-          "es": "Al final, una nueva generación llega a orillas del Jordán, lista para entrar a la tierra prometida.",
-          "en": "At the end, a new generation reaches the banks of the Jordan, ready to enter the promised land.",
+          "es": "Al final, una nueva generación llega a las llanuras de Moab, a orillas del Jordán, frente a la tierra prometida y lista para entrar.",
+          "en": "At the end, a new generation reaches the plains of Moab, beside the Jordan, facing the promised land and ready to enter.",
           "clave": { "es": ["nueva generación"], "en": ["new generation"] },
-          "base": [{ "libro": "num", "cap": 26, "desde": 63, "hasta": 65 }, { "libro": "num", "cap": 36, "desde": 13, "hasta": 13 }]
+          "base": [{ "libro": "num", "cap": 22, "desde": 1, "hasta": 1 }, { "libro": "num", "cap": 26, "desde": 63, "hasta": 65 }, { "libro": "num", "cap": 36, "desde": 13, "hasta": 13 }]
         },
         {
           "id": "num-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
@@ -580,18 +580,18 @@
         },
         {
           "id": "deu-02", "arte": "pergamino", "voz": "guia",
-          "es": "Es la ley explicada a una nueva generación. Tres partes: del 1 al 4, mirar atrás; del 5 al 26, cómo vivir en la tierra; del 27 al 34, escoger la vida.",
-          "en": "It is the law explained to a new generation. Three parts: 1 to 4, looking back; 5 to 26, how to live in the land; 27 to 34, choose life.",
+          "es": "Su nombre quiere decir segunda ley: la ley dicha otra vez a una nueva generación. Tres partes: del 1 al 4, mirar atrás; del 5 al 26, vivir en la tierra; del 27 al 34, escoger la vida.",
+          "en": "Its name means second law: the law told again to a new generation. Three parts: 1 to 4, looking back; 5 to 26, living in the land; 27 to 34, choose life.",
           "clave": { "es": ["nueva generación"], "en": ["new generation"] },
           "mapa": true,
-          "base": [{ "libro": "deu", "cap": 1, "desde": 3, "hasta": 3 }, { "libro": "deu", "cap": 5, "desde": 1, "hasta": 1 }, { "libro": "deu", "cap": 30, "desde": 19, "hasta": 19 }]
+          "base": [{ "libro": "deu", "cap": 1, "desde": 3, "hasta": 3 }, { "libro": "deu", "cap": 5, "desde": 1, "hasta": 1 }, { "libro": "deu", "cap": 17, "desde": 18, "hasta": 18 }, { "libro": "deu", "cap": 30, "desde": 19, "hasta": 19 }]
         },
         {
           "id": "deu-03", "arte": "moises-pueblo", "voz": "guia",
-          "es": "Deuteronomio son los últimos discursos de Moisés, frente al Jordán, a la nueva generación.",
-          "en": "Deuteronomy is Moses' last speeches, beside the Jordan, to the new generation.",
+          "es": "Sus padres, en su mayoría, no confiaron y no entraron. Ahora sus hijos oyen los últimos discursos de Moisés, frente al Jordán, en tierra de Moab.",
+          "en": "Most of their parents did not trust and did not enter. Now their children hear Moses' last speeches, beside the Jordan, in the land of Moab.",
           "clave": { "es": ["discursos"], "en": ["speeches"] },
-          "base": [{ "libro": "deu", "cap": 1, "desde": 1, "hasta": 5 }]
+          "base": [{ "libro": "deu", "cap": 1, "desde": 1, "hasta": 5 }, { "libro": "deu", "cap": 1, "desde": 35, "hasta": 39 }]
         },
         {
           "id": "deu-04", "arte": "nube-fuego", "voz": "guia",

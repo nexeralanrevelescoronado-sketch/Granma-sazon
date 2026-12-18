@@ -119,7 +119,7 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - Cada escena de guía tiene `narrador/<id>.<es|en>.m4a`; cada pregunta tiene las dos voces (`curioso/` y `curiosa/`). El build marca `voces: true` solo en los libros completos y falla si sobra una grabación sin escena.
 - Se generan con `Qwen3-TTS` clonando la muestra aprobada (misma voz en todas las frases), se revisan con Vosk (claridad ≥ 0,8, hasta 3 intentos) y se terminan a 48 kbps en mono.
 - Las dos voces que preguntan son la versión «con más emoción» que el dueño aprobó después de oír el primer video (la primera le pareció plana).
-- Primera tanda: Génesis, Éxodo, Levítico y Números ya están; Deuteronomio a 1 Samuel se suman conforme se terminan de grabar (un libro entra solo cuando tiene todas sus frases; mientras, usa la voz del teléfono). Las fichas de cita siguen sin voz grabada (se leen en pantalla).
+- Primera tanda (los 9 libros del piloto): Génesis, Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut y 1 Samuel ya tienen todas sus voces, también la lectura de su ficha de cita (un libro entra solo cuando tiene todas sus frases; mientras, usa la voz del teléfono). Los otros 57 se publican de 6 en 6 conforme se graban.
 
 ## Jesús, dibujado (dic 2026)
 - **Qué pidió el dueño:** que en los videos saliera Jesús, «muy bonito», solo donde le toca, y que se aprovechara lo útil de tres videos que mandó como referencia.

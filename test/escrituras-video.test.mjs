@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { armarEscrituras, leerPasaje, pasajeToca, leerCatalogoArtes, librosConVoces, vocesSueltas, partirEscrituras, tonoDelVideo } from '../scripts/validar-escrituras.mjs';
-import { vozDeEscena, vocesDeEscena, rutaVozVideo, GRABADAS } from '../js/escrituras/voces.js';
+import { vozDeEscena, vocesDeEscena, clipsDeEscena, rutaVozVideo, GRABADAS } from '../js/escrituras/voces.js';
 import { PERFIL, elegirVoz } from '../js/voz.js';
 import { VARIANTES, dibujar, estimarSegundos, trozos, aTinta, pizarron, TINTA, PAPEL, GRIS_TINTA } from '../js/escrituras/escenas.js';
 import { palabrasConClave, SELLO_NARRADOR } from '../js/escrituras/video.js';
@@ -283,6 +283,17 @@ test('voces grabadas: pregunta la joven con «mija» y el joven con «mijo»; un
   const voces = [{ name: 'Paulina', lang: 'es-MX' }, { name: 'Juan', lang: 'es-MX' }];
   assert.equal(elegirVoz(voces, 'es', 'curiosa').name, 'Paulina');
   assert.equal(elegirVoz(voces, 'es', 'curioso').name, 'Juan');
+  // la ficha de cita la lee el narrador, tal cual el pasaje, en `<id>-cita`; sin ella el libro no cuenta como completo
+  const conCita = { id: 'x-03', voz: 'guia', cita: { libro: 'gen', cap: 12, desde: 2, hasta: 3 } };
+  assert.deepEqual(clipsDeEscena(conCita), [['narrador', 'x-03'], ['narrador', 'x-03-cita']]);
+  assert.deepEqual(clipsDeEscena(preg), [['curioso', 'x-01'], ['curiosa', 'x-01']], 'una pregunta no lleva cita');
+  assert.equal(rutaVozVideo('narrador', 'x-03-cita', 'es'), 'assets/audio/escrituras/narrador/x-03-cita.es.m4a');
+  const datosCita = { videos: { x: { escenas: [conCita] } } };
+  const sinCita = new Set(['es', 'en'].map((l) => `assets/audio/escrituras/narrador/x-03.${l}.m4a`));
+  assert.deepEqual([...librosConVoces(datosCita, (r) => sinCita.has(r))], [], 'falta la lectura del pasaje: el libro sigue con la voz del teléfono');
+  const conTodo = new Set([...sinCita, ...['es', 'en'].map((l) => `assets/audio/escrituras/narrador/x-03-cita.${l}.m4a`)]);
+  assert.deepEqual([...librosConVoces(datosCita, (r) => conTodo.has(r))], ['x']);
+  assert.deepEqual(vocesSueltas(datosCita, [...conTodo]), [], 'la lectura del pasaje no cuenta como grabación suelta');
   // completo o nada: si falta una sola grabación, el libro sigue con la voz del teléfono
   const datos = { videos: { x: { escenas: [preg, guia] } } };
   const todas = new Set(['narrador/x-02', 'curioso/x-01', 'curiosa/x-01'].flatMap((b) => ['es', 'en'].map((l) => `assets/audio/escrituras/${b}.${l}.m4a`)));
@@ -294,7 +305,7 @@ test('voces grabadas: pregunta la joven con «mija» y el joven con «mijo»; un
   assert.equal(partirEscrituras(datos, {}).videos.x.voces, undefined);
   // lo que hay en el repositorio: cada libro marcado con voces las trae todas, y las grabaciones llevan su sello de IA
   const vids = readdirSync(new URL('../data/escrituras/videos/', import.meta.url)).map((f) => JSON.parse(readFileSync(new URL(`../data/escrituras/videos/${f}`, import.meta.url), 'utf8')));
-  for (const v of vids.filter((x) => x.voces)) for (const e of v.escenas) for (const voz of vocesDeEscena(e)) for (const l of ['es', 'en']) assert.ok(existsSync(new URL(`../${rutaVozVideo(voz, e.id, l)}`, import.meta.url)), `${e.id}: falta ${voz} ${l}`);
+  for (const v of vids.filter((x) => x.voces)) for (const e of v.escenas) for (const [voz, id] of clipsDeEscena(e)) for (const l of ['es', 'en']) assert.ok(existsSync(new URL(`../${rutaVozVideo(voz, id, l)}`, import.meta.url)), `${id}: falta ${voz} ${l}`);
   const fuente = readFileSync(new URL('../js/escrituras/video.js', import.meta.url), 'utf8');
   assert.match(fuente, /vozDeEscena\(e, estado\(\)\.perfil\?\.trato\)/, 'el video elige la voz que pregunta según el trato de la persona');
   assert.ok(SELLO_NARRADOR[0].includes('IA') && SELLO_NARRADOR[1].includes('AI'));

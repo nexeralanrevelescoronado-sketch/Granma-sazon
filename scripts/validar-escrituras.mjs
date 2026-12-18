@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VARIANTES, VOCES_VIDEO, PORTADA_S, estimarSegundos } from '../js/escrituras/escenas.js';
 import { ARTES, MODULO_DE, REPETIDOS } from './artes-todas.mjs';
-import { GRABADAS, rutaVozVideo, vocesDeEscena } from '../js/escrituras/voces.js';   // todos los dibujos (la app los carga por libro)
+import { GRABADAS, rutaVozVideo, clipsDeEscena } from '../js/escrituras/voces.js';   // todos los dibujos (la app los carga por libro)
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const J = (...p) => JSON.parse(readFileSync(join(RAIZ, ...p), 'utf8'));
@@ -350,14 +350,14 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
 /** Los libros cuyas voces grabadas están completas: cada escena, en los dos idiomas, con cada voz que necesita (existe: ruta → sí/no). */
 export function librosConVoces(datos, existe) {
   const listos = new Set();
-  for (const [libro, v] of Object.entries(datos.videos || {})) if (v.escenas.every((e) => vocesDeEscena(e).every((voz) => ['es', 'en'].every((l) => existe(rutaVozVideo(voz, e.id, l)))))) listos.add(libro);
+  for (const [libro, v] of Object.entries(datos.videos || {})) if (v.escenas.every((e) => clipsDeEscena(e).every(([voz, id]) => ['es', 'en'].every((l) => existe(rutaVozVideo(voz, id, l)))))) listos.add(libro);
   return listos;
 }
 
 /** Grabaciones en assets/audio/escrituras/ que no corresponden a ninguna escena (texto borrado o id cambiado): se avisan para no subir de más. */
 export function vocesSueltas(datos, archivos) {
   const validas = new Set();
-  for (const v of Object.values(datos.videos || {})) for (const e of v.escenas) for (const voz of vocesDeEscena(e)) for (const l of ['es', 'en']) validas.add(rutaVozVideo(voz, e.id, l));
+  for (const v of Object.values(datos.videos || {})) for (const e of v.escenas) for (const [voz, id] of clipsDeEscena(e)) for (const l of ['es', 'en']) validas.add(rutaVozVideo(voz, id, l));
   return archivos.filter((r) => !validas.has(r));
 }
 

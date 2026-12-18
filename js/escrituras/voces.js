@@ -8,3 +8,6 @@ export const rutaVozVideo = (voz, id, idioma) => `assets/audio/escrituras/${voz}
 export const vozDeEscena = (e, trato) => (e.voz === 'pregunta' ? (trato === 'mija' ? 'curiosa' : 'curioso') : 'narrador');
 /** Las voces que necesita una escena (las preguntas se graban con las dos voces jóvenes). */
 export const vocesDeEscena = (e) => (e.voz === 'pregunta' ? ['curioso', 'curiosa'] : ['narrador']);
+/** Todas las grabaciones de una escena como [voz, id del archivo]: lo que dice cada voz y, si la escena trae una ficha de cita, el narrador
+ *  leyendo el pasaje tal cual (RV1909 en español, KJV en inglés) en `<id>-cita`. */
+export const clipsDeEscena = (e) => [...vocesDeEscena(e).map((voz) => [voz, e.id]), ...(e.cita ? [['narrador', `${e.id}-cita`]] : [])];

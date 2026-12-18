@@ -1616,3 +1616,10 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Regla permanente** en `CLAUDE.md` y en la skill `contenido-granma`; el validador rechaza las etiquetas que acusan, las frases que señalan a quien ve el video y el cabello blanco, con su prueba.
 - **Segunda lectura (mismo mes):** el dueño repitió el pedido. Se publicaron con su voz nueva `gen-14`, `num-09` y `num-13`, y se leyó todo otra vez solo por el tono hacia las personas, ahora también las 66 fichas de estudio: sin etiquetas ni cabello blanco; 4 ajustes menores (`jos-11`, `2ti-07`, `jud-05` y la ficha de Hageo).
 - Detalle en `docs/specs/SPEC-video-contexto-libros.md` → «Sana doctrina y sin acusar».
+
+## Videos «Antes de leer»: el narrador lee las fichas de cita (dic 2026)
+- **Qué cambió:** la tarjeta con el versículo de cada video (una por libro) ya no se lee con la voz del teléfono: la lee el narrador grabado, en español (Reina-Valera 1909) y en inglés (KJV), tal cual el pasaje. 18 grabaciones para los 9 libros del piloto.
+- **Por qué:** el dueño pidió narrar las fichas de cita para que todo el video suene con la misma voz.
+- **Cómo:** el texto de cada grabación sale de `data/biblia/`, nunca de memoria. Cuenta para «completo o nada»: si falta la lectura de la cita, ese libro sigue con la voz del teléfono. Nada nuevo se guarda de las personas.
+- **Pruebas:** `test/escrituras-video.test.mjs` (la lectura es parte de las grabaciones que exige cada libro, y no sobra ninguna) y `scripts/qa-escrituras-voces.mjs`.
+- **Publicado (mismo mes):** con esto quedan completos los 9 libros del piloto: Deuteronomio, Josué, Jueces, Rut y 1 Samuel suman sus voces (212 grabaciones nuevas o rehechas, entre ellas `num-04`, `num-16`, `deu-02`, `deu-03` y `jos-11` con su texto nuevo). Cada grabación se comparó contra el texto actual del guion con el reconocedor de voz; las 4 que salieron dudosas (`rut-06`, `1sa-11`, `jos-10`, `jue-01`) se volvieron a grabar.

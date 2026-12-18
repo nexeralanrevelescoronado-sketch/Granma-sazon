@@ -1,6 +1,6 @@
 // Voz en vivo (SPEC-manejo-voz): el Durable Object de las salas con WebSockets de mentira y el relevo TURN simulado (sin red).
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { Sala, VOZ_ESPERA_MS, VOZ_NO_MS, VOZ_CADA_MS, VOZ_TTL_S, VOZ_LLAMADAS_HORA, limpiarSenal, limpiarIce } from '../servidor/salas/sala.js';
+import { Sala, VOZ_ESPERA_MS, VOZ_NO_MS, VOZ_CADA_MS, VOZ_TTL_S, VOZ_LLAMADAS_HORA, VOZ_CREDENCIALES_MES, VOZ_CREDENCIALES_DIA, TOPE_VOZ, limpiarSenal, limpiarIce } from '../servidor/salas/sala.js';
 
 function socket() {
   const s = { enviados: [], cerrado: null, adj: null };
@@ -14,21 +14,29 @@ function socket() {
 }
 function ctxFalso() {
   const datos = new Map(), c = { sockets: [], alarma: null };
-  c.storage = { get: async (k) => datos.get(k), put: async (k, v) => { datos.set(k, structuredClone(v)); }, deleteAll: async () => { datos.clear(); }, setAlarm: async (t) => { c.alarma = t; }, deleteAlarm: async () => { c.alarma = null; } };
+  c.storage = { get: async (k) => datos.get(k), put: async (k, v) => { if (typeof k === 'object') for (const [a, b] of Object.entries(k)) datos.set(a, structuredClone(b)); else datos.set(k, structuredClone(v)); }, deleteAll: async () => { datos.clear(); }, delete: async (k) => datos.delete(k), list: async ({ prefix = '' } = {}) => new Map([...datos].filter(([k]) => k.startsWith(prefix))), setAlarm: async (t) => { c.alarma = t; }, deleteAlarm: async () => { c.alarma = null; } };
   c.acceptWebSocket = (ws) => { c.sockets.push(ws); ws.alCerrar = () => { c.sockets = c.sockets.filter((w) => w !== ws); }; };
   c.getWebSockets = () => [...c.sockets];
   return c;
 }
 const ICE = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478'] }, { urls: ['turn:turn.cloudflare.com:3478?transport=udp', 'turn:turn.cloudflare.com:53?transport=udp', 'turns:turn.cloudflare.com:443?transport=tcp'], username: 'u', credential: 'c' }] };
 /** Una sala con relevo (o sin él) y un `red` que cuenta las llamadas al relevo. */
-async function salaVoz({ lugar = 'ciudad', publica = false, relevo = true, respuesta = () => new Response(JSON.stringify(ICE), { status: 201 }) } = {}) {
-  const ctx = ctxFalso(), env = relevo ? { TURN_KEY_ID: 'clave-id', TURN_KEY_TOKEN: 'secreto' } : {};
-  const sala = new Sala(ctx, env), T = { t: 1_000_000 }, pedidos = [];
+/** El contador del tope mensual: una instancia real de la sala, aparte, a la que se llega por un binding `SALAS` de mentira. */
+function topeFalso(T) {
+  const ctx = ctxFalso(), tope = new Sala(ctx, {}); tope.reloj = () => T.t;
+  const nombres = [];
+  const SALAS = { idFromName: (x) => { nombres.push(x); return x; }, get: (id) => ({ fetch: (url, init) => (id === TOPE_VOZ ? tope.fetch(new Request(url, init)) : Promise.reject(new Error('otra sala'))) }) };
+  return { SALAS, ctx, tope, nombres };
+}
+async function salaVoz({ lugar = 'ciudad', publica = false, relevo = true, conTope = true, respuesta = () => new Response(JSON.stringify(ICE), { status: 201 }) } = {}) {
+  const T = { t: 1_000_000 }, tope = topeFalso(T);
+  const ctx = ctxFalso(), env = relevo ? { TURN_KEY_ID: 'clave-id', TURN_KEY_TOKEN: 'secreto', ...(conTope ? { SALAS: tope.SALAS } : {}) } : {};
+  const sala = new Sala(ctx, env), pedidos = [];
   sala.reloj = () => T.t;
   sala.dormir = async () => {};
   sala.red = async (url, init) => { pedidos.push({ url, init }); return respuesta(pedidos.length); };
   sala.plataforma = { par: () => [{}, socket()], respuesta101: () => ({ status: 101 }) };
-  const S = { ctx, sala, T, pedidos };
+  const S = { ctx, sala, T, pedidos, tope };
   if (publica) S.entrarUrl = `https://sala/entrar?pub=1&lugar=${lugar}&cupo=8`;
   else assert.equal((await sala.fetch(new Request('https://sala/crear', { method: 'POST', body: JSON.stringify({ lugar, cupo: 8 }) }))).status, 200);
   return S;
@@ -420,4 +428,55 @@ test('micrófono, relevo y preferencias: lo que se guarda en el teléfono y lo q
   assert.deepEqual(cfgPara({ familia: true, abiertas: false, mayor: null }, false), { acepta: true, mayor: false });
   assert.equal(duracion(65_400), '1:05'); assert.equal(duracion(-5), '0:00');
   assert.match(textoNo('ocupada', 'Ana'), /Ana/);
+});
+
+test('tope mensual de la voz: cuenta las credenciales de todas las salas y al llegar al tope ya no pide al relevo (nunca cobra)', async () => {
+  const S = await salaVoz(), ana = await entrar(S, 'Ana'), beto = await entrar(S, 'Beto');
+  await enLlamada(S, ana, beto);
+  assert.equal(S.pedidos.length, 2);
+  const mes = `voz:${new Date(S.T.t).toISOString().slice(0, 7)}`;
+  assert.equal(await S.tope.ctx.storage.get(mes), 2, 'el contador lleva 2 credenciales (una por persona)');
+  assert.ok(S.tope.nombres.every((x) => x === TOPE_VOZ), 'solo se habla con la instancia interna del tope');
+  await decir(S, ana, { t: 'colgar' });
+  await S.tope.ctx.storage.put(mes, VOZ_CREDENCIALES_MES - 1);        // otras salas ya casi gastaron el mes: no caben 2 más
+  S.T.t += VOZ_NO_MS + VOZ_CADA_MS + 1;
+  await decir(S, ana, { t: 'voz', a: n(beto) });
+  await decir(S, beto, { t: 'voz-r', n: n(ana), si: true });
+  assert.equal(S.pedidos.length, 2, 'con el tope lleno ya no se piden credenciales al relevo');
+  assert.equal(ana.ultimo('voz-no').e, 'sin-servicio'); assert.equal(beto.ultimo('voz-no').e, 'sin-servicio');
+  assert.equal(await S.tope.ctx.storage.get(mes), VOZ_CREDENCIALES_MES - 1, 'una reserva que no cabe no se cuenta');
+  assert.ok(VOZ_CREDENCIALES_MES * 45 <= 1000 * 1000 / 2, 'peor caso (1 h a 100 kbit/s ≈ 45 MB por credencial) queda debajo de la mitad de los 1 000 GB gratis');
+});
+
+test('tope mensual de la voz: cada mes empieza en cero, se borran los meses pasados y solo se guarda un número', async () => {
+  const T = { t: Date.UTC(2026, 11, 31, 23, 59) }, { tope, ctx } = topeFalso(T);
+  const pedir = async (n) => (await tope.fetch(new Request('https://sala/tope-voz', { method: 'POST', body: JSON.stringify({ n }) }))).json();
+  assert.deepEqual(await pedir(2), { ok: true, usadas: 2, tope: VOZ_CREDENCIALES_MES });
+  T.t = Date.UTC(2027, 0, 1, 0, 1);
+  assert.deepEqual(await pedir(2), { ok: true, usadas: 2, tope: VOZ_CREDENCIALES_MES }, 'enero empieza de nuevo');
+  assert.deepEqual([...(await ctx.storage.list({ prefix: '' })).entries()], [['voz:2027-01', 2], ['vozd:2027-01-01', 2]], 'solo quedan los números del mes y del día actuales');
+  for (const malo of [0, 3, 1.5, 'x']) assert.equal((await tope.fetch(new Request('https://sala/tope-voz', { method: 'POST', body: JSON.stringify({ n: malo }) }))).status, 400);
+  assert.equal((await tope.fetch(new Request('https://sala/tope-voz'))).status, 404, 'solo por POST');
+});
+
+test('tope mensual de la voz: falla cerrado (sin contador o si no contesta, no hay llamada y no se pide nada al relevo)', async () => {
+  for (const S of [await salaVoz({ conTope: false }), await salaVoz()]) {
+    if (S.sala.env.SALAS) S.sala.env.SALAS.get = () => ({ fetch: () => Promise.reject(new Error('sin red')) });
+    const ana = await entrar(S, 'Ana'), beto = await entrar(S, 'Beto');
+    await decir(S, ana, { t: 'voz', a: n(beto) });
+    await decir(S, beto, { t: 'voz-r', n: n(ana), si: true });
+    assert.equal(S.pedidos.length, 0, 'sin contador no se piden credenciales');
+    assert.equal(ana.ultimo('voz-no').e, 'sin-servicio');
+  }
+});
+
+test('tope diario de la voz: una racha gasta a lo más un día, no el mes de todos; al otro día vuelve', async () => {
+  const T = { t: Date.UTC(2026, 11, 18, 10) }, { tope } = topeFalso(T);
+  const pedir = async () => (await (await tope.fetch(new Request('https://sala/tope-voz', { method: 'POST', body: JSON.stringify({ n: 2 }) }))).json()).ok;
+  let dadas = 0;
+  while (await pedir()) dadas += 2;
+  assert.ok(dadas <= VOZ_CREDENCIALES_DIA && dadas > VOZ_CREDENCIALES_DIA - 2, `se detiene en el tope del día (${dadas})`);
+  assert.ok(VOZ_CREDENCIALES_DIA * 31 >= VOZ_CREDENCIALES_MES * 0.9 && VOZ_CREDENCIALES_DIA < VOZ_CREDENCIALES_MES / 10, 'el tope del día es una parte pequeña del mes');
+  T.t += 24 * 3600 * 1000;
+  assert.equal(await pedir(), true, 'al otro día (UTC) vuelve a haber voz');
 });

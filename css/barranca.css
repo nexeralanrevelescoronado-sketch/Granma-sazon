@@ -1,0 +1,93 @@
+/* Barranca de Huentitán (#/barranca): recorrido en 3D con su tablero. La hoja se pide con un <link> dinámico al entrar y se quita al salir.
+   Movimiento: solo transform y opacity, todo ≤ 200 ms y dentro de prefers-reduced-motion:no-preference. Zonas táctiles de 44 px o más. */
+html.bh-activa,html.bh-activa body{overflow:hidden;overscroll-behavior:none}
+.bh{--bh-vidrio:rgba(16,20,24,.74);--bh-borde:rgba(255,255,255,.22);--bh-tx:#fff;--bh-tx2:#dfe5ea;--bh-baja:#8fdc8a;--bh-sube:#ffb45c;--bh-on:#2B8078;--bh-ease:cubic-bezier(.23,1,.32,1);
+  position:fixed;left:0;right:0;top:0;bottom:0;z-index:5;overflow:hidden;background:#a9b6c4;color:var(--bh-tx);font-size:14px;line-height:1.3;-webkit-user-select:none;user-select:none}
+.bh-lienzo{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.bh-lienzo:active{cursor:grabbing}
+.bh-oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.bh-espera{min-height:50vh;display:grid;place-content:center;text-align:center;padding:24px}
+.bh p{margin:0}
+.bh button{font:inherit;color:var(--bh-tx);background:rgba(255,255,255,.12);border:1px solid var(--bh-borde);border-radius:12px;min-height:44px;min-width:44px;padding:6px 10px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.bh button[aria-pressed="true"]{background:var(--bh-on);border-color:var(--bh-on)}
+.bh button:focus-visible{outline:3px solid #ffd76a;outline-offset:2px}
+.bh button.bh-on{background:rgba(255,255,255,.3)}
+.bh kbd{font:600 .72rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:3px 5px;border-radius:6px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35)}
+
+/* arriba a la izquierda: telemetría */
+.bh-tele{position:absolute;top:10px;left:10px;width:min(240px,calc(50% - 15px));padding:10px;border-radius:14px;background:var(--bh-vidrio);border:1px solid var(--bh-borde)}
+.bh-tit{font-weight:700;font-size:.92rem;letter-spacing:-.01em}
+.bh-sub{color:var(--bh-tx2);font-size:.78rem;margin-top:1px}
+.bh-graf{display:block;width:100%;height:auto;margin:6px 0 2px;overflow:visible}
+.bh-graf path{fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.bh-graf-baja{stroke:var(--bh-baja)}.bh-graf-sube{stroke:var(--bh-sube)}
+.bh-graf-pto{fill:#fff;stroke:var(--bh-baja);stroke-width:3}.bh-graf-pto.bh-sube{stroke:var(--bh-sube)}
+.bh-ley{font-size:.74rem;color:var(--bh-tx2)}.bh-ley-b{color:var(--bh-baja);font-weight:700}.bh-ley-s{color:var(--bh-sube);font-weight:700}
+.bh-energia{display:flex;align-items:center;gap:6px;margin-top:7px}
+.bh-ico{color:#ffe27a;font-size:.95rem;line-height:1}
+.bh-barra{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+.bh-barra i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,#6fcf6a,#e7e05a);transform-origin:left center}
+.bh-barra.bh-baja i{background:#ff7a59}
+.bh-dist{margin-top:6px;font-size:.8rem;color:var(--bh-tx2)}.bh-dist b{color:var(--bh-tx)}
+.bh-nota{margin-top:6px!important;font-size:.68rem;color:var(--bh-tx2)}
+
+/* arriba a la derecha: cámara y 360 */
+.bh-der{position:absolute;top:10px;right:10px;max-width:calc(50% - 15px);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.bh-cam{display:flex;padding:3px;gap:3px;border-radius:14px;background:var(--bh-vidrio);border:1px solid var(--bh-borde)}
+.bh-cam button{border-color:transparent;background:transparent;font-size:.8rem;padding:6px 8px;white-space:nowrap}
+.bh-360{padding:6px 9px;border-radius:12px;background:var(--bh-vidrio);border:1px solid var(--bh-borde);font-size:.72rem;color:var(--bh-tx2);text-align:right}
+.bh-360 b{color:#9fe3ff}
+.bh-sobre{background:var(--bh-vidrio)!important;font-size:.78rem}
+
+/* abajo a la izquierda: aviso, agarre y mandos */
+.bh-abajo{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 150px);display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.bh-aviso{padding:8px 10px;border-radius:12px;background:var(--bh-vidrio);border:1px solid var(--bh-borde);font-size:.8rem;max-width:280px}
+.bh-aviso:empty{display:none}
+.bh-agarre{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:var(--bh-vidrio);border:1px solid var(--bh-sube)}
+.bh-agarre[hidden]{display:none}
+.bh-manos{font-size:1rem;line-height:1}.bh-agarre-t{font-weight:700;font-size:.82rem}
+.bh-esf{width:10px;height:34px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden;display:flex;align-items:flex-end}
+.bh-esf i{display:block;width:100%;height:100%;background:var(--bh-sube);transform-origin:center bottom;transform:scaleY(0)}
+.bh-mandos{display:flex;align-items:flex-end;gap:8px}
+.bh-dpad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px}
+.bh-dpad .bh-d{padding:0;background:var(--bh-vidrio);font-size:1rem;border-radius:12px}
+.bh-d-arr{grid-area:1/2}.bh-d-izq{grid-area:2/1}.bh-d-der{grid-area:2/3}.bh-d-abj{grid-area:3/2}
+.bh-acc{display:flex;flex-direction:column;gap:6px;width:104px}
+.bh-acc button{background:var(--bh-vidrio);font-size:.74rem;text-align:left;display:flex;align-items:center;gap:6px;line-height:1.15}
+.bh-escalar.bh-resalta{border-color:#ffd76a;box-shadow:0 0 0 2px rgba(255,215,106,.45)}
+
+/* abajo a la derecha: rutas */
+.bh-rutas{position:absolute;right:10px;bottom:10px;width:128px;display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:14px;background:var(--bh-vidrio);border:1px solid var(--bh-borde)}
+.bh-rutas p{font-size:.72rem;color:var(--bh-tx2);font-weight:700}
+.bh-rutas button{text-align:left;font-size:.76rem;line-height:1.15;background:rgba(255,255,255,.08)}
+.bh-largo{display:none}.bh-corto{display:inline}
+
+.bh-capa{position:absolute;inset:0;display:grid;place-items:center;padding:24px;background:rgba(16,20,24,.55);text-align:center}
+.bh-capa[hidden]{display:none}
+.bh-capa p{max-width:320px;padding:12px 14px;border-radius:14px;background:var(--bh-vidrio)}
+.bh-sin3d .bh-lienzo{display:none}
+
+.bh-dlg{max-width:min(480px,calc(100% - 32px));border:0;border-radius:18px;padding:18px;color:#2a2018;background:#fffaf2;line-height:1.45}
+.bh-dlg::backdrop{background:rgba(0,0,0,.45)}
+.bh-dlg h2{font-size:1.15rem}
+.bh-dlg p{margin:0 0 10px}
+.bh-dlg .bh-ia{padding:8px 10px;border-radius:12px;background:#fff3d6;color:#5b3b10;font-size:.84rem}
+.bh-dlg .bh-fuente a{color:#1d6b64}
+.bh-dlg button{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:#2B8078;color:#fff;font:inherit;cursor:pointer}
+
+@media (min-width:760px){
+  .bh{font-size:15px}
+  .bh-tele{width:280px}
+  .bh-dpad{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,50px)}
+  .bh-acc{width:150px}.bh-acc button{font-size:.82rem}
+  .bh-rutas{width:220px}.bh-largo{display:inline}.bh-corto{display:none}
+  .bh-abajo{max-width:calc(100% - 260px)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bh button{transition:transform 120ms var(--bh-ease),background-color 160ms ease}
+  .bh button:active{transform:scale(.96)}
+  .bh-barra i,.bh-esf i{transition:transform 160ms var(--bh-ease)}
+  .bh-tele,.bh-der,.bh-abajo,.bh-rutas{animation:bh-entra 200ms var(--bh-ease) both}
+}
+@media (hover:hover) and (pointer:fine){.bh button:hover{background:rgba(255,255,255,.22)}.bh button[aria-pressed="true"]:hover{background:#33918a}}
+@keyframes bh-entra{from{opacity:0;transform:translateY(6px)}}

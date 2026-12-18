@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = '52803bc73c';
+const VERSION = '7ea3e92d91';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -94,6 +94,7 @@ const NUCLEO = [
  "assets/platillos/tortitas-santa-clara.webp",
  "assets/platillos/zarandeado.webp",
  "css/app.css",
+ "css/barranca.css",
  "css/camino.css",
  "css/escrituras.css",
  "css/manejo.css",
@@ -184,6 +185,9 @@ const NUCLEO = [
  "js/actualizar.js",
  "js/app.js",
  "js/audio.js",
+ "js/barranca/escena.js",
+ "js/barranca/mundo.js",
+ "js/barranca/ruta.js",
  "js/biblia/base.js",
  "js/biblia/config.js",
  "js/biblia/local.js",
@@ -346,6 +350,7 @@ const NUCLEO = [
  "js/util.js",
  "js/vistas-cuenta.js",
  "js/vistas/asi.js",
+ "js/vistas/barranca.js",
  "js/vistas/biblia.js",
  "js/vistas/camino.js",
  "js/vistas/consejos.js",

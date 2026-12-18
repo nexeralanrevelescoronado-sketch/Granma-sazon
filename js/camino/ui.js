@@ -898,6 +898,8 @@ export function montarUI(contenedor, o = {}) {
 
   /* --- la vista 360 «Mirar alrededor» (ilustración dibujada con código; solo con el mapa 3D) --- */
   const EMOJI_ESCENA = { barranca: '🏞️', cascada: '💧', playa: '🏖️', mirador: '🔭', lugar: '👀' };
+  // lugares de la vista 360 que además se pueden caminar en 3D (su propia vista): la Barranca de Huentitán → #/barranca
+  const RECORRIDOS_3D = { 'barranca-de-huentitan': '#/barranca' };
   let mira = null;
   const hay360 = () => { const e = escena(); return !!(e && e.tipo === '3d' && e.renderer && typeof e.pausar === 'function'); };
   const retoDe = (id) => { try { return typeof juego.reto === 'function' ? juego.reto(id) : { hay: false }; } catch { return { hay: false }; } };
@@ -976,6 +978,7 @@ export function montarUI(contenedor, o = {}) {
           <button type="button" class="cm-btn cm-sec" data-a="mira-giro" aria-pressed="false" aria-label="${esc(u('Mirar moviendo el teléfono', 'Look by moving your phone'))}" hidden><span aria-hidden="true">📱</span></button>
           <button type="button" class="cm-btn cm-sec" data-a="mira-centrar" aria-label="${esc(u('Centrar la vista donde tienes el teléfono', 'Center the view where your phone is'))}" hidden><span aria-hidden="true">🎯</span></button>
           ${hist ? `<button type="button" class="cm-btn cm-sec" data-a="mira-hist" aria-expanded="false" aria-controls="cm-mira-hist">${esc(u('Su historia', 'Its story'))}</button>` : ''}
+          ${punto && RECORRIDOS_3D[punto.id] ? `<a class="cm-btn cm-sec" href="${RECORRIDOS_3D[punto.id]}"><span aria-hidden="true">🥾</span> ${esc(u('Recorrer en 3D', 'Walk it in 3D'))}</a>` : ''}
           ${!punto ? botonReto(p) : ''}
           ${texto ? `<button type="button" class="cm-btn cm-sec cm-mira-ocultar" data-a="mira-texto" aria-expanded="true" aria-controls="cm-mira-que">${esc(u('Ocultar texto', 'Hide text'))}</button>` : ''}
         </div>

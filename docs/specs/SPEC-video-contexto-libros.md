@@ -144,6 +144,13 @@ Tomado de dos videos de referencia del dueño (solo la técnica; el guion y los 
 - **Lo que decidió el dueño:** cambiar `jua-15` (decía «a su casa, a su ciudad», que no está en Juan 20:21 ni en Hechos 1:8; ahora «enviado a ser su testigo hasta lo último de la tierra») y `flm-06` (ya no repite que Onésimo «fue inútil»; dice lo que Pablo afirma ahora de él: que es útil para Filemón y para él). Se quedan como están `ecl-14` («reina de Sabá», con 1 Reyes 10:1 de respaldo) y `1cr-03`.
 - **Regla que queda:** `CLAUDE.md` («sana doctrina, sin acusar a nadie, y Jesús nunca con cabello blanco») y la skill `contenido-granma`. El validador (`SIN_ACUSAR`, `CABELLO_BLANCO`, `tonoDelVideo` en `scripts/validar-escrituras.mjs`) rechaza en frases y preguntas las etiquetas que acusan a una persona o a un pueblo, las frases que señalan a quien ve el video y el cabello blanco. El script no entiende doctrina: los guiones nuevos se leen completos contra su pasaje antes de publicarse.
 
+## Fidelidad al texto (dic 2026)
+- **Pedido:** todo lo que el video dice **del pasaje** sale como sale en la Biblia; el contexto verdadero (cultura, costumbres, tiempos, geografía, historia, autoría, glosas de la lengua) se queda, con su fuente y el aviso de internet/IA.
+- **Método:** tres lectores (uno por parte: AT, NT, fichas) contra `data/biblia/{rv1909,kjv,web}`, solo reporte. Cuatro clases: A (contradice el texto), B (dice algo que el texto no dice), C (es contexto: se queda) y D (duda). 347 hallazgos: AT 115, NT 120, fichas 112.
+- **Aplicación:** cambios por reemplazo exacto de cadenas (el archivo `videos.json` está formateado a mano y nunca se reserializa) y validador en 0 problemas; las palabras clave se mantienen literales en el texto.
+- **Concesiones:** cuando la palabra clave obliga a una palabra que el texto no trae literal, se dejó la más cercana y se anotó (num-12, eze-07, ose-03, lev-05, hab-05, 3jn-06).
+- **Voces:** cualquier cambio de texto obliga a regrabar su clip; `scripts/qa-escrituras-voces.mjs` y la comparación del reconocedor contra el guion detectan clips viejos.
+
 ## Siguiente
 1. Los otros 9 videos pasan al estilo combinado (lo narrado + la plática), en tandas de 3: Éxodo, Levítico, Números, Deuteronomio, Josué, Jueces, Rut, Salmos y Juan ya están: los 9 quedaron en estilo combinado.
 2. Voz de narrador con IA: hecha en los 9 primeros libros (ver «Voces grabadas»); faltan los demás, por tandas.

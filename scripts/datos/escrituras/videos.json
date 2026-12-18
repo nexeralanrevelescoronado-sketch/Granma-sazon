@@ -68,7 +68,7 @@
           "es": "Pero las personas se alejan de Dios, y el mundo se llena de mal. Aun así, Dios sale a buscarlas.",
           "en": "But people turn away from God, and the world fills with evil. Even so, God comes looking for them.",
           "clave": { "es": ["buscarlas"], "en": ["looking for them"] },
-          "piensa": { "es": "Dios busca a quien se alejó y le pregunta dónde está. ¿Por qué crees que lo pregunta, si ya lo sabía?", "en": "God looks for those who walked away and asks where they are. Why do you think He asks, if He already knew?", "base": [{ "libro": "gen", "cap": 3, "desde": 9, "hasta": 9 }] },
+          "piensa": { "es": "Dios llamó al hombre y le dijo: ¿Dónde estás tú? ¿Por qué crees que Dios lo preguntó?", "en": "God called to the man and said: Where are you? Why do you think God asked?", "base": [{ "libro": "gen", "cap": 3, "desde": 9, "hasta": 9 }] },
           "base": [{ "libro": "gen", "cap": 3, "desde": 8, "hasta": 9 }, { "libro": "gen", "cap": 6, "desde": 5, "hasta": 5 }]
         },
         {
@@ -83,7 +83,7 @@
           "es": "Llama a Abraham, ya mayor y sin hijos, y le promete una familia tan grande como las estrellas.",
           "en": "He calls Abraham, already old and with no children, and promises him a family as countless as the stars.",
           "clave": { "es": ["estrellas"], "en": ["stars"] },
-          "base": [{ "libro": "gen", "cap": 12, "desde": 1, "hasta": 4 }, { "libro": "gen", "cap": 15, "desde": 5, "hasta": 6 }]
+          "base": [{ "libro": "gen", "cap": 12, "desde": 1, "hasta": 4 }, { "libro": "gen", "cap": 15, "desde": 5, "hasta": 6 }, { "libro": "gen", "cap": 15, "desde": 2, "hasta": 2 }]
         },
         {
           "id": "gen-11", "arte": "pergamino", "voz": "guia",
@@ -112,7 +112,7 @@
           "es": "Y esa familia también se equivoca. Los hermanos de José, llenos de envidia, lo venden como esclavo.",
           "en": "And that family stumbles too. Joseph's brothers, full of envy, sell him as a slave.",
           "clave": { "es": ["envidia"], "en": ["envy"] },
-          "base": [{ "libro": "gen", "cap": 37, "desde": 3, "hasta": 4 }, { "libro": "gen", "cap": 37, "desde": 23, "hasta": 28 }]
+          "base": [{ "libro": "gen", "cap": 37, "desde": 3, "hasta": 4 }, { "libro": "gen", "cap": 37, "desde": 23, "hasta": 28 }, { "libro": "gen", "cap": 37, "desde": 11, "hasta": 11 }, { "libro": "gen", "cap": 39, "desde": 1, "hasta": 1 }]
         },
         {
           "id": "gen-15", "arte": "carcel-luz", "voz": "guia",
@@ -133,8 +133,8 @@
           "es": "Y a sus hermanos los perdona. Dios convirtió en bien lo que ellos pensaron para mal.",
           "en": "And he forgives his brothers. God turned into good what they meant for evil.",
           "clave": { "es": ["perdona"], "en": ["forgives"] },
-          "piensa": { "es": "José pudo desquitarse y eligió perdonar. ¿Qué crees que le ayudó a hacerlo?", "en": "Joseph could have gotten even, and he chose to forgive. What do you think helped him do it?", "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 20 }] },
-          "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 21 }]
+          "piensa": { "es": "José les dijo a sus hermanos: No teman. ¿Qué crees que le ayudó a hablarles así?", "en": "Joseph told his brothers: Do not be afraid. What do you think helped him speak that way?", "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 20 }] },
+          "base": [{ "libro": "gen", "cap": 50, "desde": 19, "hasta": 21 }, { "libro": "gen", "cap": 50, "desde": 15, "hasta": 17 }]
         },
         {
           "id": "gen-18", "arte": "estrellas-cruz", "voz": "pregunta",
@@ -152,8 +152,8 @@
         },
         {
           "id": "gen-20", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Quien recibe la bendición es enviado a compartirla. Lee Génesis preguntando: ¿a quién bendice Dios aquí, y para qué?",
-          "en": "Whoever receives the blessing is sent to share it. Read Genesis asking: whom does God bless here, and why?",
+          "es": "Dios dijo a Abram: en ti serán benditas todas las familias. Lee Génesis preguntando: ¿cómo puedo compartirla?",
+          "en": "God told Abram: in you all families will be blessed. Read Genesis asking: how can I share it?",
           "clave": { "es": ["compartirla"], "en": ["share it"] },
           "base": [{ "libro": "gen", "cap": 12, "desde": 2, "hasta": 3 }, { "libro": "mat", "cap": 28, "desde": 19, "hasta": 20 }]
         }
@@ -200,8 +200,8 @@
         },
         {
           "id": "exo-05", "arte": "cesta-nilo", "voz": "guia",
-          "es": "El pueblo clamó, y Dios oyó. Se acordó de su promesa a Abraham, y desde el río preparó a un libertador: Moisés.",
-          "en": "The people cried out, and God heard. He remembered his promise to Abraham, and from the river he prepared a deliverer: Moses.",
+          "es": "El pueblo clamó, y Dios oyó. Se acordó de su pacto con Abraham, Isaac y Jacob.",
+          "en": "The people cried out, and God heard. He remembered his covenant with Abraham, Isaac and Jacob.",
           "clave": { "es": ["Dios oyó"], "en": ["God heard"] },
           "piensa": { "es": "El pueblo clamó y Dios oyó. ¿Qué te dice eso cuando sientes que nadie te escucha?", "en": "The people cried out and God heard. What does that tell you when you feel no one is listening?", "base": [{ "libro": "exo", "cap": 2, "desde": 23, "hasta": 25 }] },
           "base": [{ "libro": "exo", "cap": 2, "desde": 1, "hasta": 10 }, { "libro": "exo", "cap": 2, "desde": 23, "hasta": 25 }]
@@ -247,7 +247,7 @@
           "es": "En el desierto, Dios los guió con una columna de nube y de fuego, y cada mañana les dio pan del cielo.",
           "en": "In the wilderness, God led them with a pillar of cloud and fire, and every morning he gave them bread from heaven.",
           "clave": { "es": ["guió"], "en": ["led"] },
-          "base": [{ "libro": "exo", "cap": 13, "desde": 21, "hasta": 22 }, { "libro": "exo", "cap": 16, "desde": 4, "hasta": 4 }, { "libro": "exo", "cap": 16, "desde": 14, "hasta": 15 }]
+          "base": [{ "libro": "exo", "cap": 13, "desde": 21, "hasta": 22 }, { "libro": "exo", "cap": 16, "desde": 4, "hasta": 4 }, { "libro": "exo", "cap": 16, "desde": 14, "hasta": 15 }, { "libro": "exo", "cap": 16, "desde": 12, "hasta": 12 }, { "libro": "exo", "cap": 16, "desde": 21, "hasta": 21 }]
         },
         {
           "id": "exo-12", "arte": "monte-sinai", "voz": "pregunta",
@@ -266,8 +266,8 @@
         },
         {
           "id": "exo-14", "arte": "monte-sinai", "variante": "alba", "voz": "guia",
-          "es": "Los Diez Mandamientos empiezan recordando quién los liberó. Dios primero rescata, y después enseña a vivir en libertad.",
-          "en": "The Ten Commandments begin by remembering who set them free. God rescues first, then teaches how to live in freedom.",
+          "es": "Los Diez Mandamientos empiezan así: Yo soy Jehová tu Dios, que te saqué de Egipto. Dios primero rescata, y después habla.",
+          "en": "The Ten Commandments begin like this: I am the LORD your God, who brought you out of Egypt. God rescues first, then speaks.",
           "clave": { "es": ["primero rescata"], "en": ["rescues first"] },
           "piensa": { "es": "Dios primero rescata y después enseña. ¿Por qué crees que lo hace en ese orden?", "en": "God rescues first, then teaches. Why do you think He does it in that order?", "base": [{ "libro": "exo", "cap": 20, "desde": 1, "hasta": 2 }] },
           "base": [{ "libro": "exo", "cap": 20, "desde": 1, "hasta": 17 }]
@@ -292,7 +292,7 @@
           "es": "Quien sigue a Jesús es liberado para servir y anunciar su luz.",
           "en": "Whoever follows Jesus is set free to serve and to share his light.",
           "clave": { "es": ["liberado para servir"], "en": ["set free to serve"] },
-          "base": [{ "libro": "1pe", "cap": 2, "desde": 9, "hasta": 9 }, { "libro": "exo", "cap": 19, "desde": 6, "hasta": 6 }, { "libro": "mat", "cap": 28, "desde": 19, "hasta": 20 }]
+          "base": [{ "libro": "1pe", "cap": 2, "desde": 9, "hasta": 9 }, { "libro": "exo", "cap": 19, "desde": 6, "hasta": 6 }, { "libro": "mat", "cap": 28, "desde": 19, "hasta": 20 }, { "libro": "exo", "cap": 7, "desde": 16, "hasta": 16 }, { "libro": "gal", "cap": 5, "desde": 13, "hasta": 13 }]
         }
       ]
     },
@@ -337,8 +337,8 @@
         },
         {
           "id": "lev-05", "arte": "altar-ofrenda", "voz": "guia",
-          "es": "Por eso habla de ofrendas. Quien había fallado ponía la mano sobre el animal, y este ocupaba su lugar. Dios mismo daba la manera de acercarse.",
-          "en": "That is why it talks about offerings. Someone who had done wrong laid a hand on the animal, and it took their place. God himself gave the way to come near.",
+          "es": "Por eso habla de ofrendas. Quien ofrecía ponía la mano sobre el animal, y Dios lo aceptaba para expiarlo. ¿Qué quiere decir que el animal ocupe su lugar?",
+          "en": "So it talks about offerings. The one offering laid a hand on the animal, and God accepted it for atonement. What does it mean that it takes their place?",
           "clave": { "es": ["su lugar"], "en": ["their place"] },
           "piensa": { "es": "Dios mismo dio la manera de acercarse a Él. ¿Qué te dice eso de lo que Dios quiere contigo?", "en": "God himself gave the way to come near to him. What does that say about what God wants with you?", "base": [{ "libro": "lev", "cap": 17, "desde": 11, "hasta": 11 }] },
           "base": [{ "libro": "lev", "cap": 1, "desde": 2, "hasta": 4 }, { "libro": "lev", "cap": 17, "desde": 11, "hasta": 11 }]
@@ -400,22 +400,22 @@
           "es": "Todo esto apuntaba a Jesús. Él entró una sola vez y para siempre, como sacerdote y como ofrenda, y quitó el pecado del mundo.",
           "en": "All of this pointed to Jesus. He entered once and for all, as both priest and offering, and took away the sin of the world.",
           "clave": { "es": ["una sola vez"], "en": ["once and for all"] },
-          "base": [{ "libro": "heb", "cap": 9, "desde": 11, "hasta": 12 }, { "libro": "heb", "cap": 10, "desde": 10, "hasta": 10 }, { "libro": "jua", "cap": 1, "desde": 29, "hasta": 29 }]
+          "base": [{ "libro": "heb", "cap": 9, "desde": 11, "hasta": 12 }, { "libro": "heb", "cap": 10, "desde": 10, "hasta": 10 }, { "libro": "jua", "cap": 1, "desde": 29, "hasta": 29 }, { "libro": "heb", "cap": 10, "desde": 1, "hasta": 1 }]
         },
         {
           "id": "lev-14", "arte": "fiesta-enramadas", "voz": "guia",
           "es": "Levítico también llama a celebrar. En sus fiestas el pueblo recordaba lo que Dios había hecho, y en una vivían siete días en cabañas.",
           "en": "Leviticus also calls people to celebrate. In its feasts the people remembered what God had done, and in one they lived seven days in shelters.",
           "clave": { "es": ["celebrar"], "en": ["celebrate"] },
-          "base": [{ "libro": "lev", "cap": 23, "desde": 1, "hasta": 2 }, { "libro": "lev", "cap": 23, "desde": 39, "hasta": 43 }]
+          "base": [{ "libro": "lev", "cap": 23, "desde": 1, "hasta": 2 }, { "libro": "lev", "cap": 23, "desde": 39, "hasta": 43 }, { "libro": "exo", "cap": 12, "desde": 14, "hasta": 14 }]
         },
         {
           "id": "lev-15", "arte": "trompeta-jubileo", "voz": "guia",
-          "es": "Cada cincuenta años sonaba la trompeta del jubileo: libertad en la tierra, y cada quien volvía a su familia. Jesús vino a anunciar esa libertad.",
-          "en": "Every fifty years the jubilee trumpet sounded: liberty in the land, and everyone went home to their family. Jesus came to proclaim that liberty.",
+          "es": "En el año cincuenta sonaba el jubileo: libertad en la tierra, y cada quien volvía a su familia. Jesús leyó: me ha enviado a pregonar libertad a los cautivos.",
+          "en": "In the fiftieth year the jubilee sounded: liberty in the land, and everyone returned to their family. Jesus read: he sent me to proclaim deliverance to captives.",
           "clave": { "es": ["libertad"], "en": ["liberty"] },
           "piensa": { "es": "En el jubileo, cada quien volvía libre a su familia. ¿Qué crees que sintieron ese día?", "en": "At the jubilee, everyone went home free to their family. What do you think they felt that day?", "base": [{ "libro": "lev", "cap": 25, "desde": 10, "hasta": 10 }] },
-          "base": [{ "libro": "lev", "cap": 25, "desde": 8, "hasta": 10 }, { "libro": "luc", "cap": 4, "desde": 18, "hasta": 19 }]
+          "base": [{ "libro": "lev", "cap": 25, "desde": 8, "hasta": 10 }, { "libro": "luc", "cap": 4, "desde": 18, "hasta": 19 }, { "libro": "luc", "cap": 4, "desde": 16, "hasta": 17 }]
         },
         {
           "id": "lev-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
@@ -475,8 +475,8 @@
         },
         {
           "id": "num-06", "arte": "pergamino", "voz": "guia",
-          "es": "En hebreo, bendecir se dice baráj. Es Dios dando bien, paz y la luz de su rostro sobre su pueblo.",
-          "en": "In Hebrew, to bless is baráj. It is God giving good, peace, and the light of his face to his people.",
+          "es": "En hebreo, bendecir se dice baráj. Es Dios que guarda, que hace resplandecer su rostro con misericordia y que pone paz.",
+          "en": "In Hebrew, to bless is baráj. It is God who keeps, who makes his face shine with mercy, and who gives peace.",
           "clave": { "es": ["baráj"], "en": ["baráj"] },
           "palabra": { "ficha": "bendiga", "pron": { "es": "ba-RÁJ", "en": "bah-RAKH" } },
           "base": [{ "libro": "num", "cap": 6, "desde": 24, "hasta": 26 }]
@@ -520,8 +520,8 @@
         },
         {
           "id": "num-12", "arte": "serpiente-bronce", "voz": "pregunta",
-          "es": "¿Y qué hizo Dios cuando el pueblo enfermó en el camino?",
-          "en": "And what did God do when the people got sick on the way?",
+          "es": "¿Y qué hizo Dios cuando el pueblo fue mordido por serpientes en el camino y enfermó?",
+          "en": "And what did God do when the people were bitten by snakes on the way and got sick?",
           "clave": { "es": ["enfermó"], "en": ["got sick"] },
           "base": [{ "libro": "num", "cap": 21, "desde": 8, "hasta": 9 }]
         },
@@ -648,8 +648,8 @@
         },
         {
           "id": "deu-11", "arte": "amor-projimo", "voz": "guia",
-          "es": "Dios ama al extranjero, al huérfano y a la viuda, y pide a su pueblo amarlos también.",
-          "en": "God loves the foreigner, the orphan and the widow, and asks his people to love them too.",
+          "es": "Dios hace justicia al huérfano y a la viuda, y ama al extranjero. Y pide a su pueblo amar al extranjero.",
+          "en": "God upholds the cause of the orphan and the widow, and loves the foreigner. And he asks his people to love the foreigner.",
           "clave": { "es": ["extranjero"], "en": ["foreigner"] },
           "base": [{ "libro": "deu", "cap": 10, "desde": 18, "hasta": 19 }]
         },
@@ -677,10 +677,10 @@
         },
         {
           "id": "deu-15", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Moisés anunció a un profeta como él. Los apóstoles vieron en Jesús a ese profeta.",
-          "en": "Moses announced a prophet like himself. The apostles saw that prophet in Jesus.",
+          "es": "Moisés anunció a un profeta como él. Pedro citó esas palabras y habló de Jesucristo.",
+          "en": "Moses announced a prophet like himself. Peter quoted those words and spoke of Jesus Christ.",
           "clave": { "es": ["profeta"], "en": ["prophet"] },
-          "base": [{ "libro": "deu", "cap": 18, "desde": 15, "hasta": 15 }, { "libro": "hch", "cap": 3, "desde": 22, "hasta": 22 }]
+          "base": [{ "libro": "deu", "cap": 18, "desde": 15, "hasta": 15 }, { "libro": "hch", "cap": 3, "desde": 22, "hasta": 22 }, { "libro": "hch", "cap": 3, "desde": 20, "hasta": 20 }]
         },
         {
           "id": "deu-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
@@ -717,8 +717,8 @@
         },
         {
           "id": "jos-03", "arte": "pergamino", "voz": "guia",
-          "es": "En el capítulo 13 cambia todo: ya no se trata de entrar, sino de vivir en la promesa.",
-          "en": "In chapter 13 everything shifts: it is no longer about getting in, but living in the promise.",
+          "es": "En el capítulo 13, Dios le dice a Josué que ya es viejo y que queda aún mucha tierra por poseer.",
+          "en": "In chapter 13, God tells Joshua he is old and that very much land remains to be possessed.",
           "clave": { "es": ["capítulo 13"], "en": ["chapter 13"] },
           "mapa": "bisagra",
           "base": [{ "libro": "jos", "cap": 13, "desde": 1, "hasta": 1 }, { "libro": "jos", "cap": 13, "desde": 7, "hasta": 7 }]
@@ -781,7 +781,7 @@
           "es": "Hubo tiempos duros. La Biblia dice que Dios esperó siglos antes de actuar, y que Israel no era mejor.",
           "en": "There were hard times. The Bible says God waited centuries before acting, and that Israel was not better.",
           "clave": { "es": ["esperó"], "en": ["waited"] },
-          "base": [{ "libro": "gen", "cap": 15, "desde": 16, "hasta": 16 }, { "libro": "deu", "cap": 9, "desde": 4, "hasta": 5 }]
+          "base": [{ "libro": "gen", "cap": 15, "desde": 16, "hasta": 16 }, { "libro": "deu", "cap": 9, "desde": 4, "hasta": 5 }, { "libro": "gen", "cap": 15, "desde": 13, "hasta": 13 }]
         },
         {
           "id": "jos-12", "arte": "rahab-cordon", "voz": "guia",
@@ -817,7 +817,7 @@
           "es": "Josué y Jesús son el mismo nombre: Dios salva. Jesús nos da un descanso que Josué no pudo dar.",
           "en": "Joshua and Jesus are the same name: God saves. Jesus gives us a rest that Joshua could not give.",
           "clave": { "es": ["descanso"], "en": ["rest"] },
-          "base": [{ "libro": "mat", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "heb", "cap": 4, "desde": 8, "hasta": 9 }]
+          "base": [{ "libro": "mat", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "heb", "cap": 4, "desde": 8, "hasta": 9 }, { "libro": "mat", "cap": 11, "desde": 28, "hasta": 28 }]
         },
         {
           "id": "jos-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
@@ -876,8 +876,8 @@
         },
         {
           "id": "jue-06", "arte": "debora-palmera", "voz": "guia",
-          "es": "Débora, profeta y jueza, se sentaba bajo una palmera para ayudar al pueblo, y animó a Barac a confiar en Dios.",
-          "en": "Deborah, a prophet and judge, sat under a palm tree to help the people, and urged Barak to trust God.",
+          "es": "Débora, profeta y jueza, habitaba bajo una palmera, y el pueblo subía a ella a juicio. Mandó llamar a Barac y le dijo lo que Jehová le mandaba.",
+          "en": "Deborah, a prophet and judge, lived under a palm tree, and the people came up to her for judgment. She sent for Barak and told him what the LORD had commanded.",
           "clave": { "es": ["Débora"], "en": ["Deborah"] },
           "base": [{ "libro": "jue", "cap": 4, "desde": 4, "hasta": 9 }]
         },
@@ -920,18 +920,18 @@
         },
         {
           "id": "jue-12", "arte": "pueblo-clama", "voz": "guia",
-          "es": "Aun así, Dios nunca dejó de escuchar ni de rescatar. Su paciencia es más grande que nuestras caídas.",
-          "en": "Even so, God never stopped listening and rescuing. His patience is greater than our failures.",
+          "es": "Aun así, cuando clamaron, Dios los libró por medio de jueces. Una vez les dijo: yo no os libraré más; pero luego se angustió por su trabajo. ¿Ves ahí paciencia?",
+          "en": "Even so, when they cried out, God delivered them through judges. Once he told them: I will deliver you no more; but then he was grieved by their misery. Do you see patience there?",
           "clave": { "es": ["paciencia"], "en": ["patience"] },
-          "piensa": { "es": "Dios nunca dejó de rescatar. ¿Por qué crees que Dios tiene tanta paciencia?", "en": "God never stopped rescuing. Why do you think God is so patient?", "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }, { "libro": "jue", "cap": 10, "desde": 16, "hasta": 16 }] },
-          "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }, { "libro": "jue", "cap": 10, "desde": 16, "hasta": 16 }]
+          "piensa": { "es": "Dios les dijo una vez: yo no os libraré más. Aun así, envió jueces que los libraron. ¿Por qué crees que lo hizo?", "en": "God once told them: I will deliver you no more. Even so, he raised up judges who delivered them. Why do you think he did?", "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }, { "libro": "jue", "cap": 10, "desde": 16, "hasta": 16 }, { "libro": "jue", "cap": 10, "desde": 13, "hasta": 13 }] },
+          "base": [{ "libro": "jue", "cap": 2, "desde": 18, "hasta": 18 }, { "libro": "jue", "cap": 10, "desde": 16, "hasta": 16 }, { "libro": "jue", "cap": 10, "desde": 13, "hasta": 13 }]
         },
         {
           "id": "jue-13", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "El pueblo necesitaba un rey bueno. Jesús es ese Rey, y su reino no tendrá fin.",
-          "en": "The people needed a good king. Jesus is that King, and his kingdom will have no end.",
+          "es": "En aquellos días no había rey en Israel; cada uno hacía lo recto delante de sus ojos. Del reino de Jesús, el Rey, no habrá fin.",
+          "en": "In those days there was no king in Israel; everyone did what was right in his own eyes. Of the kingdom of Jesus, the King, there will be no end.",
           "clave": { "es": ["Rey"], "en": ["King"] },
-          "base": [{ "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }]
+          "base": [{ "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }, { "libro": "jue", "cap": 21, "desde": 25, "hasta": 25 }]
         },
         {
           "id": "jue-14", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
@@ -1056,8 +1056,8 @@
         },
         {
           "id": "rut-15", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios ve a los que nadie ve. Lee Rut preguntando: ¿dónde está Dios obrando en lo pequeño de mi vida?",
-          "en": "God sees those no one else sees. Read Ruth asking: where is God at work in the small things of my life?",
+          "es": "Las mujeres le dijeron a Noemí: loado sea Jehová, que no te dejó sin pariente. Lee Rut preguntando: ¿dónde está Dios obrando en lo pequeño de mi vida?",
+          "en": "The women told Naomi: blessed be the LORD, who has not left you without a kinsman. Read Ruth asking: where is God at work in the small things of my life?",
           "clave": { "es": ["en lo pequeño"], "en": ["small things"] },
           "base": [{ "libro": "rut", "cap": 2, "desde": 12, "hasta": 12 }, { "libro": "rut", "cap": 4, "desde": 14, "hasta": 14 }]
         }
@@ -1139,8 +1139,8 @@
         },
         {
           "id": "1sa-10", "arte": "david-ungido-aceite", "voz": "guia",
-          "es": "Samuel ungió con el cuerno de aceite a David. Parecía pequeño, pero Dios vio su corazón.",
-          "en": "Samuel anointed David with the horn of oil. He looked small, but God saw his heart.",
+          "es": "Samuel ungió con el cuerno de aceite a David, el menor. Dios mira el corazón.",
+          "en": "Samuel anointed David, the youngest, with the horn of oil. God looks on the heart.",
           "clave": { "es": ["cuerno de aceite"], "en": ["horn of oil"] },
           "base": [{ "libro": "1sa", "cap": 16, "desde": 7, "hasta": 7 }, { "libro": "1sa", "cap": 16, "desde": 12, "hasta": 13 }]
         },
@@ -1176,11 +1176,11 @@
         },
         {
           "id": "1sa-15", "arte": "david-cueva-manto", "voz": "guia",
-          "es": "Por celos, Saúl buscaba a David. En una cueva, David pudo hacerle daño, pero solo cortó su manto y lo respetó.",
-          "en": "Out of jealousy, Saul sought David. In a cave David could have hurt him, but he only cut his robe and respected him.",
+          "es": "Saúl se enojó con David. En una cueva, David pudo hacerle daño, pero solo cortó la orilla de su manto y lo respetó.",
+          "en": "Saul became angry. In a cave David could have hurt him, but he only cut the corner of his robe and respected him.",
           "clave": { "es": ["respetó"], "en": ["respected"] },
           "piensa": { "es": "David respetó hasta a quien lo perseguía. ¿Cuándo te cuesta tratar bien a alguien que te trata mal?", "en": "David respected even the one who chased him. When is it hard for you to treat well someone who treats you badly?", "base": [{ "libro": "1sa", "cap": 24, "desde": 6, "hasta": 7 }] },
-          "base": [{ "libro": "1sa", "cap": 24, "desde": 3, "hasta": 7 }]
+          "base": [{ "libro": "1sa", "cap": 24, "desde": 3, "hasta": 7 }, { "libro": "1sa", "cap": 18, "desde": 8, "hasta": 9 }]
         },
         {
           "id": "1sa-16", "arte": "cruz-atardecer", "voz": "guia",
@@ -1191,8 +1191,8 @@
         },
         {
           "id": "1sa-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Samuel y David apuntan a un Rey que escucha. Lee 1 Samuel preguntando: ¿qué ve Dios en mi corazón?",
-          "en": "Samuel and David point to a King who listens. Read 1 Samuel asking: what does God see in my heart?",
+          "es": "Jehová dijo: Jehová mira el corazón. Lee 1 Samuel preguntando: ¿qué ve Dios en mi corazón?",
+          "en": "The LORD said: the LORD looks on the heart. Read 1 Samuel asking: what does God see in my heart?",
           "clave": { "es": ["corazón"], "en": ["heart"] },
           "base": [{ "libro": "1sa", "cap": 16, "desde": 7, "hasta": 7 }, { "libro": "hch", "cap": 13, "desde": 22, "hasta": 22 }]
         }
@@ -1270,7 +1270,7 @@
           "es": "Un día David se quedó en casa y miró desde la azotea lo que no debía. Tomó lo que no era suyo y lastimó a una familia.",
           "en": "One day David stayed home and looked from the roof at what he should not. He took what was not his and hurt a family.",
           "clave": { "es": ["lo que no era suyo"], "en": ["what was not his"] },
-          "base": [{ "libro": "2sa", "cap": 11, "desde": 2, "hasta": 4 }]
+          "base": [{ "libro": "2sa", "cap": 11, "desde": 2, "hasta": 4 }, { "libro": "2sa", "cap": 12, "desde": 9, "hasta": 9 }]
         },
         {
           "id": "2sa-10", "arte": "natan-corderita", "voz": "pregunta",
@@ -1303,8 +1303,8 @@
         },
         {
           "id": "2sa-14", "arte": "arpa-noche", "voz": "guia",
-          "es": "Al final, David le cantó a Dios: el Señor es mi roca, mi fortaleza y mi libertador. Aun herido, su corazón volvió a cantar.",
-          "en": "At the end, David sang to God: the Lord is my rock, my fortress and my deliverer. Even wounded, his heart sang again.",
+          "es": "David le cantó a Jehová el día que lo libró de sus enemigos y de Saúl: Jehová es mi roca, mi fortaleza y mi libertador.",
+          "en": "David sang to the LORD the day he was delivered from his enemies and from Saul: the LORD is my rock, my fortress and my deliverer.",
           "clave": { "es": ["roca"], "en": ["rock"] },
           "piensa": { "es": "David cantó aun después de sus errores. ¿Qué canción o palabra de gracias le dirías hoy a Dios?", "en": "David sang even after his mistakes. What song or word of thanks would you tell God today?", "base": [{ "libro": "2sa", "cap": 22, "desde": 2, "hasta": 4 }] },
           "base": [{ "libro": "2sa", "cap": 22, "desde": 1, "hasta": 4 }, { "libro": "2sa", "cap": 23, "desde": 1, "hasta": 1 }]
@@ -1318,8 +1318,8 @@
         },
         {
           "id": "2sa-16", "arte": "naciones-luz", "voz": "guia",
-          "es": "El trono de David es para todos los pueblos. Lee 2 Samuel preguntando: ¿cómo cumple Dios sus promesas, aun cuando fallamos?",
-          "en": "David's throne is for all peoples. Read 2 Samuel asking: how does God keep his promises, even when we fail?",
+          "es": "Dios prometió a David que su trono sería estable para siempre. Lee 2 Samuel preguntando: ¿cómo cumple Dios sus promesas, aun cuando fallamos?",
+          "en": "God promised David that his throne would be established forever. Read 2 Samuel asking: how does God keep his promises, even when we fail?",
           "clave": { "es": ["promesas"], "en": ["promises"] },
           "base": [{ "libro": "2sa", "cap": 7, "desde": 16, "hasta": 16 }, { "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }, { "libro": "rom", "cap": 15, "desde": 12, "hasta": 12 }]
         }
@@ -1415,8 +1415,8 @@
         },
         {
           "id": "1re-12", "arte": "elias-carmelo", "voz": "guia",
-          "es": "En el monte Carmelo, Elías oró y cayó fuego del cielo sobre el altar. El pueblo se inclinó y dijo: el Señor es Dios.",
-          "en": "On Mount Carmel, Elijah prayed and fire fell from heaven on the altar. The people bowed and said: The LORD, he is the God.",
+          "es": "En el monte Carmelo, Elías oró y cayó fuego de Jehová sobre el altar. El pueblo se inclinó y dijo: el Señor es Dios.",
+          "en": "On Mount Carmel, Elijah prayed and the fire of the LORD fell on the altar. The people bowed and said: The LORD, he is the God.",
           "clave": { "es": ["fuego"], "en": ["fire"] },
           "base": [{ "libro": "1re", "cap": 18, "desde": 30, "hasta": 39 }]
         },
@@ -1453,8 +1453,8 @@
         },
         {
           "id": "1re-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios quiere que todos los pueblos lo conozcan. Lee 1 Reyes preguntando: ¿dónde puedo escuchar hoy la voz suave de Dios?",
-          "en": "God wants every people to know him. Read 1 Kings asking: where can I hear God's gentle voice today?",
+          "es": "Salomón pidió que todos los pueblos conocieran el nombre de Dios. Lee 1 Reyes preguntando: ¿dónde puedo escuchar hoy la voz suave de Dios?",
+          "en": "Solomon asked that all peoples would know God's name. Read 1 Kings asking: where can I hear God's gentle voice today?",
           "clave": { "es": ["voz suave"], "en": ["gentle voice"] },
           "base": [{ "libro": "1re", "cap": 8, "desde": 41, "hasta": 43 }, { "libro": "1re", "cap": 19, "desde": 12, "hasta": 12 }]
         }
@@ -1485,8 +1485,8 @@
         },
         {
           "id": "2re-03", "arte": "elias-sube", "voz": "guia",
-          "es": "Un carro de fuego se llevó a Elías al cielo. Eliseo, su ayudante, recogió su manto y cruzó el Jordán.",
-          "en": "A chariot of fire took Elijah up to heaven. Elisha, his helper, picked up his mantle and crossed the Jordan.",
+          "es": "Un carro y caballos de fuego los separaron, y Elías subió al cielo en un torbellino. Eliseo, su ayudante, recogió su manto y cruzó el Jordán.",
+          "en": "A chariot and horses of fire parted them, and Elijah went up to heaven in a whirlwind. Elisha, his helper, picked up his mantle and crossed the Jordan.",
           "clave": { "es": ["manto"], "en": ["mantle"] },
           "piensa": { "es": "Eliseo recogió el manto y siguió el trabajo de Elías. ¿A quién admiras tanto que quisieras seguir su ejemplo?", "en": "Elisha picked up the mantle and carried on Elijah's work. Whom do you admire so much that you would like to follow their example?", "base": [{ "libro": "2re", "cap": 2, "desde": 12, "hasta": 14 }] },
           "base": [{ "libro": "2re", "cap": 2, "desde": 11, "hasta": 14 }]
@@ -1552,11 +1552,11 @@
         },
         {
           "id": "2re-12", "arte": "josias-ley", "voz": "guia",
-          "es": "El rey Josías encontró el libro de la ley en el templo. Lo escuchó con el corazón conmovido y guió al pueblo a volver a Dios.",
-          "en": "King Josiah found the book of the law in the house of the LORD. He listened with a moved heart and led the people back to God.",
+          "es": "Hilcías, el sumo sacerdote, encontró el libro de la ley en el templo, y se lo leyeron al rey Josías. Él se conmovió y guió al pueblo a volver a Dios.",
+          "en": "The high priest Hilkiah found the book of the law in the house of the LORD, and it was read to King Josiah. He was moved and led the people back to God.",
           "clave": { "es": ["libro de la ley"], "en": ["book of the law"] },
           "piensa": { "es": "El pueblo había olvidado el libro de Dios. ¿Qué te ayuda a no olvidar lo que Dios dice?", "en": "The people had forgotten God's book. What helps you not to forget what God says?", "base": [{ "libro": "2re", "cap": 22, "desde": 8, "hasta": 11 }] },
-          "base": [{ "libro": "2re", "cap": 22, "desde": 8, "hasta": 13 }, { "libro": "2re", "cap": 23, "desde": 1, "hasta": 3 }]
+          "base": [{ "libro": "2re", "cap": 22, "desde": 8, "hasta": 13 }, { "libro": "2re", "cap": 23, "desde": 1, "hasta": 3 }, { "libro": "2re", "cap": 22, "desde": 19, "hasta": 19 }]
         },
         {
           "id": "2re-13", "arte": "exilio-babilonia", "voz": "guia",
@@ -1574,22 +1574,22 @@
         },
         {
           "id": "2re-15", "arte": "joaquin-mesa", "voz": "guia",
-          "es": "No. Al final, el rey Joaquín fue sacado de la cárcel. Recibió ropa nueva y comió a la mesa del rey de Babilonia: una luz de esperanza.",
-          "en": "No. In the end, King Jehoiachin was brought out of prison. He received new clothes and ate at the king of Babylon's table: a light of hope.",
+          "es": "No. Al final, el rey Joaquín fue sacado de la cárcel. Le cambiaron sus vestidos de prisión y comió delante del rey de Babilonia. ¿Una luz de esperanza?",
+          "en": "No. In the end, King Jehoiachin was brought out of prison. His prison clothes were changed and he ate before the king of Babylon. A light of hope?",
           "clave": { "es": ["una luz"], "en": ["a light"] },
           "base": [{ "libro": "2re", "cap": 25, "desde": 27, "hasta": 30 }]
         },
         {
           "id": "2re-16", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "De la familia de David vendría Jesús, el Rey que nunca falla. Él acoge a extranjeros como Naamán, y su reino no tendrá fin.",
-          "en": "From David's family would come Jesus, the King who never fails. He welcomes foreigners like Naaman, and his kingdom will have no end.",
+          "es": "De la familia de David vendría Jesús, y su reino no tendrá fin. Naamán, un extranjero, quedó limpio en el Jordán.",
+          "en": "From David's family would come Jesus, and his kingdom will have no end. Naaman, a foreigner, was made clean in the Jordan.",
           "clave": { "es": ["no tendrá fin"], "en": ["no end"] },
-          "base": [{ "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }, { "libro": "luc", "cap": 4, "desde": 27, "hasta": 27 }, { "libro": "mat", "cap": 1, "desde": 11, "hasta": 12 }]
+          "base": [{ "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }, { "libro": "luc", "cap": 4, "desde": 27, "hasta": 27 }, { "libro": "mat", "cap": 1, "desde": 11, "hasta": 12 }, { "libro": "2re", "cap": 5, "desde": 14, "hasta": 14 }]
         },
         {
           "id": "2re-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios sigue su plan aun cuando fallan los reyes. Lee 2 Reyes preguntando: ¿en quién confío cuando todo parece perdido?",
-          "en": "God keeps his plan even when kings fail. Read 2 Kings asking: whom do I trust when everything seems lost?",
+          "es": "Ezequías le pidió a Jehová que los salvara. Lee 2 Reyes preguntando: ¿en quién confío cuando todo parece perdido?",
+          "en": "Hezekiah asked the LORD to save them. Read 2 Kings asking: whom do I trust when everything seems lost?",
           "clave": { "es": ["en quién confío"], "en": ["whom do I trust"] },
           "base": [{ "libro": "2re", "cap": 25, "desde": 27, "hasta": 30 }, { "libro": "2re", "cap": 19, "desde": 19, "hasta": 19 }]
         }
@@ -1620,8 +1620,8 @@
         },
         {
           "id": "1cr-03", "arte": "genealogia-rollo", "voz": "guia",
-          "es": "Va de Adán en adelante, familia tras familia. A los que volvían de Babilonia, cada nombre les decía: Dios no los olvidó.",
-          "en": "It runs from Adam on, family after family. To those back from Babylon, each name said: God has not forgotten you.",
+          "es": "Va de Adán en adelante, familia tras familia, y cada nombre queda escrito.",
+          "en": "It runs from Adam on, family after family, and every name is written down.",
           "clave": { "es": ["familia tras familia"], "en": ["family after family"] },
           "piensa": { "es": "¿Quién de tu familia te gustaría que nadie olvidara, y por qué?", "en": "Who in your family would you like no one to forget, and why?", "base": [{ "libro": "1cr", "cap": 9, "desde": 1, "hasta": 1 }] },
           "base": [{ "libro": "1cr", "cap": 1, "desde": 1, "hasta": 4 }, { "libro": "1cr", "cap": 9, "desde": 1, "hasta": 1 }]
@@ -1724,8 +1724,8 @@
         },
         {
           "id": "1cr-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios cuenta a cada uno y cumple lo que promete. Lee 1 Crónicas preguntando: ¿qué puedo darle hoy a Dios con alegría?",
-          "en": "God counts each one and keeps his promises. Read 1 Chronicles asking: what can I give God gladly today?",
+          "es": "Todo Israel fue contado por sus linajes y escrito en el libro. Lee 1 Crónicas preguntando: ¿qué puedo darle hoy a Dios con alegría?",
+          "en": "All Israel was counted by genealogy and written in the book. Read 1 Chronicles asking: what can I give God gladly today?",
           "clave": { "es": ["con alegría"], "en": ["gladly"] },
           "base": [{ "libro": "1cr", "cap": 9, "desde": 1, "hasta": 1 }, { "libro": "1cr", "cap": 17, "desde": 14, "hasta": 14 }, { "libro": "1cr", "cap": 29, "desde": 14, "hasta": 14 }]
         }
@@ -1736,7 +1736,7 @@
       "titulo": { "es": "2 Crónicas: si mi pueblo me busca", "en": "2 Chronicles: if my people seek me" },
       "platica": true,
       "pregunta": { "es": "¿Sigue Dios con nosotros aunque lo hayamos perdido todo?", "en": "Is God still with us even if we lost everything?" },
-      "partes": [{ "caps": [1, 9], "es": "El templo y su gloria", "en": "The temple and its glory" }, { "caps": [10, 35], "es": "Reyes que buscan a Dios", "en": "Kings who seek God" }, { "caps": [36, 36], "es": "Destierro y puerta abierta", "en": "Exile and an open door" }],
+      "partes": [{ "caps": [1, 9], "es": "El templo y su gloria", "en": "The temple and its glory" }, { "caps": [10, 35], "es": "Los reyes de Judá", "en": "The kings of Judah" }, { "caps": [36, 36], "es": "Destierro y puerta abierta", "en": "Exile and an open door" }],
       "platicar": [{ "es": "Dios dijo que si su pueblo se humilla, ora y lo busca, él lo escuchará. ¿Qué le dirías hoy a Dios?", "en": "God said that if his people humble themselves, pray and seek him, he will hear. What would you tell God today?", "base": [{ "libro": "2cr", "cap": 7, "desde": 14, "hasta": 14 }] }, { "es": "Josafat puso cantores al frente cuando tuvo miedo. ¿Qué canción te da ánimo a ti?", "en": "Jehoshaphat put singers at the front when he was afraid. Which song gives you courage?", "base": [{ "libro": "2cr", "cap": 20, "desde": 21, "hasta": 21 }] }, { "es": "Jesús es el templo vivo: Dios con nosotros. ¿Cómo cambia tu día saber que Dios está cerca?", "en": "Jesus is the living temple: God with us. How does knowing God is near change your day?", "base": [{ "libro": "jua", "cap": 2, "desde": 19, "hasta": 21 }, { "libro": "mat", "cap": 12, "desde": 6, "hasta": 6 }] }],
       "escenas": [
         {
@@ -1859,8 +1859,8 @@
         },
         {
           "id": "2cr-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios no olvida a su pueblo y siempre deja una puerta abierta. Lee 2 Crónicas preguntando: ¿cómo busco yo su rostro hoy?",
-          "en": "God never forgets his people and always leaves a door open. Read 2 Chronicles asking: how do I seek his face today?",
+          "es": "El libro termina con Ciro, rey de Persia, que mandó edificar la casa de Jehová en Jerusalén. Lee 2 Crónicas preguntando: ¿cómo busco yo su rostro hoy?",
+          "en": "The book ends with Cyrus, king of Persia, who ordered the house of the LORD built in Jerusalem. Read 2 Chronicles asking: how do I seek his face today?",
           "clave": { "es": ["rostro"], "en": ["face"] },
           "base": [{ "libro": "2cr", "cap": 7, "desde": 14, "hasta": 14 }, { "libro": "2cr", "cap": 36, "desde": 23, "hasta": 23 }]
         }
@@ -1927,8 +1927,8 @@
         },
         {
           "id": "esd-08", "arte": "obra-quieta", "voz": "guia",
-          "es": "Algunos vecinos se opusieron a la obra, y se detuvo por un tiempo. Parecía el final, pero Dios todavía no había terminado.",
-          "en": "Some neighbors opposed the work, and it stopped for a while. It seemed like the end, but God was not finished yet.",
+          "es": "Los enemigos de Judá y de Benjamín se opusieron a la obra, y se detuvo hasta el año segundo de Darío.",
+          "en": "The adversaries of Judah and Benjamin opposed the work, and it stopped until the second year of Darius.",
           "clave": { "es": ["se detuvo"], "en": ["stopped"] },
           "base": [{ "libro": "esd", "cap": 4, "desde": 1, "hasta": 1 }, { "libro": "esd", "cap": 4, "desde": 4, "hasta": 4 }, { "libro": "esd", "cap": 4, "desde": 24, "hasta": 24 }]
         },
@@ -1978,8 +1978,8 @@
         },
         {
           "id": "esd-15", "arte": "esdras-ora-pueblo", "voz": "guia",
-          "es": "Después, el pueblo vio que se había alejado de Dios. Esdras oró con tristeza y mucha gente se le unió, porque aún había esperanza.",
-          "en": "Then the people saw they had drifted from God. Ezra prayed sadly and many joined him, because there was still hope.",
+          "es": "Después, el pueblo vio que se había alejado de Dios. Esdras oró llorando, y se juntó a él una gran multitud que lloraba. Secanías dijo: hay aún esperanza para Israel.",
+          "en": "Then the people saw they had drifted from God. Ezra prayed weeping, and a very large crowd gathered to him and wept. Shechaniah said: there is still hope for Israel.",
           "clave": { "es": ["esperanza"], "en": ["hope"] },
           "piensa": { "es": "Volver a Dios siempre es posible. ¿Cuándo has sentido que Él te recibe de vuelta?", "en": "Returning to God is always possible. When have you felt him welcome you back?", "base": [{ "libro": "esd", "cap": 10, "desde": 2, "hasta": 2 }] },
           "base": [{ "libro": "esd", "cap": 10, "desde": 1, "hasta": 2 }]
@@ -2026,8 +2026,8 @@
         },
         {
           "id": "neh-03", "arte": "pergamino", "voz": "guia",
-          "es": "En el capítulo 8 cambia todo: el muro ya está de pie, y ahora hay que levantar el corazón del pueblo.",
-          "en": "In chapter 8 everything shifts: the wall is standing now, and the people's hearts need lifting.",
+          "es": "En el capítulo 8 el muro ya está de pie, y Esdras lee la ley al pueblo.",
+          "en": "In chapter 8 the wall is standing, and Ezra reads the law to the people.",
           "clave": { "es": ["capítulo 8"], "en": ["chapter 8"] },
           "mapa": "bisagra",
           "base": [{ "libro": "neh", "cap": 6, "desde": 15, "hasta": 15 }, { "libro": "neh", "cap": 8, "desde": 1, "hasta": 1 }]
@@ -2041,10 +2041,10 @@
         },
         {
           "id": "neh-05", "arte": "copero-rey", "voz": "guia",
-          "es": "Un día el rey le preguntó por qué estaba triste. Nehemías oró en silencio y pidió ir a reconstruir su ciudad. El rey le dijo que sí.",
-          "en": "One day the king asked why he was sad. Nehemiah prayed silently and asked to go and rebuild his city. The king said yes.",
+          "es": "Un día el rey le preguntó por qué estaba triste. Nehemías oró al Dios de los cielos y pidió ir a reconstruir su ciudad. El rey le dijo que sí.",
+          "en": "One day the king asked why he was sad. Nehemiah prayed to the God of heaven and asked to go and rebuild his city. The king said yes.",
           "clave": { "es": ["oró"], "en": ["prayed"] },
-          "piensa": { "es": "Nehemías oró en silencio, en el momento. ¿Cuándo te ha servido orar así, sin que nadie lo note?", "en": "Nehemiah prayed silently, right then. When has praying like that, unseen, helped you?", "base": [{ "libro": "neh", "cap": 2, "desde": 4, "hasta": 4 }] },
+          "piensa": { "es": "Nehemías oró al Dios de los cielos cuando el rey le preguntó. ¿Cuándo te ha servido orar así, en el momento?", "en": "Nehemiah prayed to the God of heaven when the king asked him. When has praying like that, in the moment, helped you?", "base": [{ "libro": "neh", "cap": 2, "desde": 4, "hasta": 4 }] },
           "base": [{ "libro": "neh", "cap": 2, "desde": 1, "hasta": 6 }]
         },
         {
@@ -2056,10 +2056,10 @@
         },
         {
           "id": "neh-07", "arte": "muro-familias", "voz": "guia",
-          "es": "Nehemías los animó: levantémonos y edifiquemos. Cada familia construyó un tramo frente a su propia casa, y todos trabajaron juntos.",
-          "en": "Nehemiah encouraged them: let us rise up and build. Each family built a section in front of its own house, and everyone worked together.",
+          "es": "Nehemías les dijo: vengan, edifiquemos el muro. Algunos hogares lo repararon, cada uno frente a su propia casa.",
+          "en": "Nehemiah told them: come, let us build the wall. Some households repaired it, each in front of its own house.",
           "clave": { "es": ["frente a su propia casa"], "en": ["in front of its own house"] },
-          "piensa": { "es": "Cada familia levantó su tramo. ¿Qué tramo te toca levantar a ti, en tu casa o en tu comunidad?", "en": "Each family built its section. What section is yours to build, at home or in your community?", "base": [{ "libro": "neh", "cap": 3, "desde": 28, "hasta": 30 }] },
+          "piensa": { "es": "Algunos repararon el muro frente a su propia casa. ¿Qué tramo te toca levantar a ti, en tu casa o en tu comunidad?", "en": "Some repaired the wall in front of their own houses. What section is yours to build, at home or in your community?", "base": [{ "libro": "neh", "cap": 3, "desde": 28, "hasta": 30 }] },
           "base": [{ "libro": "neh", "cap": 2, "desde": 17, "hasta": 18 }, { "libro": "neh", "cap": 3, "desde": 28, "hasta": 28 }, { "libro": "neh", "cap": 3, "desde": 30, "hasta": 30 }]
         },
         {
@@ -2100,10 +2100,10 @@
         },
         {
           "id": "neh-13", "arte": "porciones-gozo", "voz": "guia",
-          "es": "Al oír la ley, el pueblo lloraba. Le dijeron: no se entristezcan; coman, beban y compartan con quien no tiene. Hoy es día de alegría.",
-          "en": "Hearing the law, the people wept. They were told: do not be sad; eat, drink and share with those who have nothing. This is a day of joy.",
+          "es": "Al oír la ley, el pueblo lloraba. Les dijeron: es día santo, no se entristezcan; coman, beban y compartan con quien no tiene.",
+          "en": "Hearing the law, the people wept. They were told: this day is holy, do not be sad; eat, drink and share with those who have nothing.",
           "clave": { "es": ["compartan"], "en": ["share"] },
-          "piensa": { "es": "Compartir hizo que la alegría llegara a todos. ¿Con quién podrías compartir algo hoy?", "en": "Sharing made the joy reach everyone. Who could you share something with today?", "base": [{ "libro": "neh", "cap": 8, "desde": 10, "hasta": 10 }, { "libro": "neh", "cap": 8, "desde": 12, "hasta": 12 }] },
+          "piensa": { "es": "El pueblo comió, bebió y envió porciones, y tuvo gran alegría porque entendió. ¿Con quién podrías compartir algo hoy?", "en": "The people ate, drank and sent portions, and had great joy because they understood. Who could you share something with today?", "base": [{ "libro": "neh", "cap": 8, "desde": 10, "hasta": 10 }, { "libro": "neh", "cap": 8, "desde": 12, "hasta": 12 }] },
           "base": [{ "libro": "neh", "cap": 8, "desde": 9, "hasta": 12 }]
         },
         {
@@ -2143,7 +2143,7 @@
       "platica": true,
       "pregunta": { "es": "¿Dónde está Dios cuando no se le nombra?", "en": "Where is God when he is not named?" },
       "partes": [{ "caps": [1, 2], "es": "Una joven llega a ser reina", "en": "A young woman becomes queen" }, { "caps": [3, 7], "es": "Un plan, un ayuno y una petición", "en": "A plan, a fast and a request" }, { "caps": [8, 10], "es": "La tristeza se vuelve fiesta", "en": "Sadness turns into a feast" }],
-      "platicar": [{ "es": "Mardoqueo le preguntó a Ester: ¿quién sabe si para esta hora has llegado al reino? ¿Para qué momento estás tú aquí?", "en": "Mordecai asked Esther: who knows if you came to the kingdom for such a time? For what moment are you here?", "base": [{ "libro": "est", "cap": 4, "desde": 14, "hasta": 14 }] }, { "es": "Ester nunca nombra a Dios, pero todo sucede a su tiempo. ¿Dónde has visto a Dios obrando sin que se notara?", "en": "Esther never names God, yet all happens in time. Where have you seen God at work without it being noticed?", "base": [{ "libro": "est", "cap": 4, "desde": 14, "hasta": 14 }, { "libro": "est", "cap": 6, "desde": 1, "hasta": 1 }] }, { "es": "Jesús vive siempre para interceder por nosotros. ¿Qué sientes al saber que alguien pide por ti ante Dios?", "en": "Jesus always lives to intercede for us. How does it feel to know that someone asks God on your behalf?", "base": [{ "libro": "heb", "cap": 7, "desde": 25, "hasta": 25 }] }],
+      "platicar": [{ "es": "Mardoqueo le preguntó a Ester: ¿quién sabe si para esta hora has llegado al reino? ¿Para qué momento estás tú aquí?", "en": "Mordecai asked Esther: who knows if you came to the kingdom for such a time? For what moment are you here?", "base": [{ "libro": "est", "cap": 4, "desde": 14, "hasta": 14 }] }, { "es": "Ester nunca nombra a Dios. ¿Dónde has visto a Dios obrando sin que se notara?", "en": "Esther never names God. Where have you seen God at work without it being noticed?", "base": [{ "libro": "est", "cap": 4, "desde": 14, "hasta": 14 }, { "libro": "est", "cap": 6, "desde": 1, "hasta": 1 }] }, { "es": "Jesús vive siempre para interceder por nosotros. ¿Qué sientes al saber que alguien pide por ti ante Dios?", "en": "Jesus always lives to intercede for us. How does it feel to know that someone asks God on your behalf?", "base": [{ "libro": "heb", "cap": 7, "desde": 25, "hasta": 25 }] }],
       "escenas": [
         {
           "id": "est-01", "arte": "ester-reina", "voz": "pregunta",
@@ -2235,8 +2235,8 @@
         },
         {
           "id": "est-13", "arte": "mardoqueo-honra", "voz": "guia",
-          "es": "Entonces el rey honró a Mardoqueo: lo vistió con ropa real y lo paseó a caballo por la ciudad.",
-          "en": "So the king honored Mordecai: he dressed him in royal clothes and rode him on a horse through the city.",
+          "es": "Entonces el rey honró a Mardoqueo: mandó a Amán vestirlo con la ropa real y pasearlo a caballo por la plaza de la ciudad.",
+          "en": "So the king honored Mordecai: he ordered Haman to dress him in the royal robe and lead him on the horse through the city square.",
           "clave": { "es": ["honró"], "en": ["honored"] },
           "piensa": { "es": "El rey honró a Mardoqueo por algo bueno que había hecho. ¿A quién podrías honrar tú hoy?", "en": "The king honored Mordecai for something good he had done. Who could you honor today?", "base": [{ "libro": "est", "cap": 6, "desde": 3, "hasta": 3 }, { "libro": "est", "cap": 6, "desde": 10, "hasta": 10 }] },
           "base": [{ "libro": "est", "cap": 6, "desde": 10, "hasta": 11 }]
@@ -2271,8 +2271,8 @@
         },
         {
           "id": "est-18", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios cuida a su pueblo aunque no se le nombre. Lee Ester preguntando: ¿dónde veo a Dios obrando en mi vida?",
-          "en": "God cares for his people even when he is not named. Read Esther asking: where do I see God at work in my life?",
+          "es": "Ester no nombra a Dios. Lee Ester preguntando: ¿dónde veo a Dios obrando en mi vida?",
+          "en": "Esther never names God. Read Esther asking: where do I see God at work in my life?",
           "clave": { "es": ["Lee Ester"], "en": ["Read Esther"] },
           "base": [{ "libro": "est", "cap": 4, "desde": 14, "hasta": 14 }, { "libro": "est", "cap": 8, "desde": 16, "hasta": 16 }]
         }
@@ -2303,8 +2303,8 @@
         },
         {
           "id": "job-03", "arte": "job-rebanos", "voz": "guia",
-          "es": "Job vivía en la tierra de Hus. Era un hombre recto que amaba a Dios, con una familia grande y muchos rebaños.",
-          "en": "Job lived in the land of Uz. He was an upright man who loved God, with a large family and many flocks.",
+          "es": "Job vivía en la tierra de Hus. Era un hombre perfecto y recto, temeroso de Dios y apartado del mal, con una familia grande y muchos rebaños.",
+          "en": "Job lived in the land of Uz. He was a blameless and upright man who feared God and turned away from evil, with a large family and many flocks.",
           "clave": { "es": ["recto"], "en": ["upright"] },
           "base": [{ "libro": "job", "cap": 1, "desde": 1, "hasta": 3 }]
         },
@@ -2331,8 +2331,8 @@
         },
         {
           "id": "job-07", "arte": "amigos-hablan", "voz": "guia",
-          "es": "Insistían en que Job había hecho algo mal. Pero el dolor no siempre es un castigo, y Job le preguntaba a Dios por qué.",
-          "en": "They insisted Job had done something wrong. But pain is not always a punishment, and Job asked God why.",
+          "es": "Insistían en que Job había hecho algo mal, y Job le preguntaba a Dios por qué. Luego Dios dijo que no habían hablado de él lo recto.",
+          "en": "They insisted Job had done something wrong, and Job asked God why. Later God said they had not spoken of him what is right.",
           "clave": { "es": ["por qué"], "en": ["why"] },
           "piensa": { "es": "Los amigos primero acompañaron en silencio. ¿Cuándo ayuda más estar cerca sin decir nada?", "en": "The friends first stayed with him in silence. When does quiet company help the most?", "base": [{ "libro": "job", "cap": 2, "desde": 13, "hasta": 13 }, { "libro": "job", "cap": 13, "desde": 5, "hasta": 5 }] },
           "base": [{ "libro": "job", "cap": 4, "desde": 7, "hasta": 7 }, { "libro": "job", "cap": 8, "desde": 5, "hasta": 6 }, { "libro": "job", "cap": 13, "desde": 3, "hasta": 3 }]
@@ -2384,8 +2384,8 @@
         },
         {
           "id": "job-14", "arte": "torbellino-voz", "voz": "guia",
-          "es": "Job respondió con humildad: ahora conocía a Dios mejor, como si lo viera con sus propios ojos.",
-          "en": "Job answered with humility: now he knew God better, as if seeing him with his own eyes.",
+          "es": "Job respondió: de oídas te había oído; mas ahora mis ojos te ven. Por eso me aborrezco y me arrepiento. ¿Qué te enseña esto de la humildad?",
+          "en": "Job answered: I had heard of you by the hearing of the ear, but now my eye sees you. Therefore I abhor myself and repent. What does this teach you about humility?",
           "clave": { "es": ["humildad"], "en": ["humility"] },
           "base": [{ "libro": "job", "cap": 42, "desde": 1, "hasta": 6 }]
         },
@@ -2405,8 +2405,8 @@
         },
         {
           "id": "job-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios no deja solo a quien sufre, y con él se puede hablar con preguntas. Lee Job preguntando: ¿qué me muestra Dios en mi dolor?",
-          "en": "God does not leave the one who suffers alone, and we can talk with him through questions. Read Job asking: what does God show me in my pain?",
+          "es": "Dios le respondió a Job desde el torbellino. Lee Job preguntando: ¿qué me muestra Dios en mi dolor?",
+          "en": "God answered Job out of the whirlwind. Read Job asking: what does God show me in my pain?",
           "clave": { "es": ["Lee Job"], "en": ["Read Job"] },
           "base": [{ "libro": "job", "cap": 38, "desde": 1, "hasta": 1 }, { "libro": "job", "cap": 42, "desde": 10, "hasta": 10 }]
         }
@@ -2417,7 +2417,7 @@
       "titulo": { "es": "Salmos: el libro para hablar con Dios", "en": "Psalms: the book for talking with God" },
       "platica": true,
       "pregunta": { "es": "¿Se puede hablar con Dios de todo lo que siento?", "en": "Can I talk with God about everything I feel?" },
-      "partes": [{ "caps": [1, 72], "es": "Oraciones de David", "en": "David's prayers" }, { "caps": [73, 89], "es": "Tiempos duros", "en": "Hard times" }, { "caps": [90, 106], "es": "Dios es Rey", "en": "God is King" }, { "caps": [107, 150], "es": "Alabanza", "en": "Praise" }],
+      "partes": [{ "caps": [1, 72], "es": "Salmos 1-72, muchos de David", "en": "Psalms 1-72, many by David" }, { "caps": [73, 89], "es": "Salmos 73-89", "en": "Psalms 73-89" }, { "caps": [90, 106], "es": "Dios es Rey", "en": "God is King" }, { "caps": [107, 150], "es": "Alabanza", "en": "Praise" }],
       "platicar": [{ "es": "Hay salmos alegres y salmos tristes. ¿Cuál se parece a tu día de hoy?", "en": "There are happy psalms and sad psalms. Which one looks like your day today?", "base": [{ "libro": "sal", "cap": 13, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 100, "desde": 1, "hasta": 1 }] }, { "es": "Todo lo que respira alabe al Señor. ¿Por qué cosa le darías gracias hoy?", "en": "Let everything that has breath praise the Lord. What would you thank him for today?", "base": [{ "libro": "sal", "cap": 150, "desde": 6, "hasta": 6 }] }, { "es": "Jesús dijo que los salmos hablaban de Él. ¿Qué te gustaría decirle a Jesús en oración?", "en": "Jesus said the psalms spoke of him. What would you like to tell Jesus in prayer?", "base": [{ "libro": "luc", "cap": 24, "desde": 44, "hasta": 44 }] }],
       "escenas": [
         {
@@ -2429,11 +2429,11 @@
         },
         {
           "id": "sal-02", "arte": "pergamino", "voz": "guia",
-          "es": "Son cinco libros en uno. Los dos primeros son oraciones de David; luego vienen tiempos difíciles, Dios como Rey y un final lleno de alabanza.",
-          "en": "It is five books in one. The first two are David's prayers; then come hard times, God as King and an ending full of praise.",
+          "es": "Son cinco libros en uno. Muchos salmos llevan el nombre de David; otros, el de Coré, Asaf, Salomón o Moisés. El último libro termina con alabanza.",
+          "en": "It is five books in one. Many psalms carry David's name; others carry the names of Korah, Asaph, Solomon or Moses. The last book ends in praise.",
           "clave": { "es": ["cinco libros"], "en": ["five books"] },
           "mapa": true,
-          "base": [{ "libro": "sal", "cap": 72, "desde": 20, "hasta": 20 }, { "libro": "sal", "cap": 73, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 90, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 150, "desde": 6, "hasta": 6 }]
+          "base": [{ "libro": "sal", "cap": 72, "desde": 20, "hasta": 20 }, { "libro": "sal", "cap": 73, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 90, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 150, "desde": 6, "hasta": 6 }, { "libro": "sal", "cap": 42, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 50, "desde": 1, "hasta": 1 }, { "libro": "sal", "cap": 72, "desde": 1, "hasta": 1 }]
         },
         {
           "id": "sal-03", "arte": "valle-sombra", "voz": "pregunta",
@@ -2451,10 +2451,10 @@
         },
         {
           "id": "sal-05", "arte": "valle-sombra", "variante": "alba", "voz": "guia",
-          "es": "Y muchas veces la oración termina recordando quién es Dios, aunque la situación todavía no haya cambiado.",
-          "en": "And many times the prayer ends by remembering who God is, even though the situation has not changed yet.",
+          "es": "Algunos salmos terminan recordando quién es Dios, como el salmo 13: Yo en tu misericordia he confiado.",
+          "en": "Some psalms end by remembering who God is, like Psalm 13: I have trusted in your mercy.",
           "clave": { "es": ["recordando"], "en": ["remembering"] },
-          "piensa": { "es": "La situación no cambió, pero el corazón sí. ¿Qué le quieres decir hoy a Dios, con sinceridad?", "en": "The situation did not change, but the heart did. What do you want to tell God today, honestly?", "base": [{ "libro": "sal", "cap": 13, "desde": 5, "hasta": 6 }] },
+          "piensa": { "es": "El salmo 13 termina diciendo: cantaré a Jehová, porque me ha hecho bien. ¿Qué le quieres decir hoy a Dios, con sinceridad?", "en": "Psalm 13 ends: I will sing to the LORD, because he has dealt bountifully with me. What do you want to tell God today, honestly?", "base": [{ "libro": "sal", "cap": 13, "desde": 5, "hasta": 6 }] },
           "base": [{ "libro": "sal", "cap": 13, "desde": 5, "hasta": 6 }, { "libro": "sal", "cap": 42, "desde": 11, "hasta": 11 }]
         },
         {
@@ -2481,10 +2481,10 @@
         },
         {
           "id": "sal-09", "arte": "camino-jerusalen", "voz": "guia",
-          "es": "Muchos se cantaban en comunidad, subiendo juntos hacia Jerusalén. Orar también es cosa de familia.",
-          "en": "Many were sung in community, climbing together toward Jerusalem. Prayer is also a family matter.",
+          "es": "Muchos se cantaban en comunidad. Hablan de las tribus que subían a Jerusalén y de los hermanos que habitan juntos en armonía.",
+          "en": "Many were sung in community. They speak of the tribes going up to Jerusalem and of brothers dwelling together in unity.",
           "clave": { "es": ["comunidad"], "en": ["community"] },
-          "piensa": { "es": "Orar juntos también es de familia. ¿Con quién podrías orar o cantar esta semana?", "en": "Praying together is a family thing too. Who could you pray or sing with this week?", "base": [{ "libro": "sal", "cap": 133, "desde": 1, "hasta": 1 }] },
+          "piensa": { "es": "Un salmo dice: ¡cuán bueno es habitar los hermanos juntos! ¿Con quién podrías orar o cantar esta semana?", "en": "A psalm says: how good it is for brothers to dwell together! Who could you pray or sing with this week?", "base": [{ "libro": "sal", "cap": 133, "desde": 1, "hasta": 1 }] },
           "base": [{ "libro": "sal", "cap": 122, "desde": 1, "hasta": 2 }, { "libro": "sal", "cap": 133, "desde": 1, "hasta": 1 }]
         },
         {
@@ -2624,8 +2624,8 @@
         },
         {
           "id": "pro-13", "arte": "amigo-todo-tiempo", "voz": "guia",
-          "es": "También hablan de la amistad: el amigo ama en todo tiempo, y es como un hermano en los días difíciles.",
-          "en": "They also speak of friendship: a friend loves at all times, and is like a brother on hard days.",
+          "es": "También hablan de la amistad: el amigo ama en todo tiempo, y el hermano nace para la angustia.",
+          "en": "They also speak of friendship: a friend loves at all times, and a brother is born for adversity.",
           "clave": { "es": ["amigo"], "en": ["friend"] },
           "base": [{ "libro": "pro", "cap": 17, "desde": 17, "hasta": 17 }]
         },
@@ -2766,8 +2766,8 @@
         },
         {
           "id": "ecl-15", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Jesús dijo: yo vine para que tengan vida, y vida en abundancia. Lo que llena el corazón es conocerlo a él.",
-          "en": "Jesus said: I came so that they may have life, and an abundant life. What fills the heart is knowing him.",
+          "es": "Jesús dijo: yo vine para que tengan vida, y vida en abundancia. ¿Qué crees que llena el corazón?",
+          "en": "Jesus said: I came so that they may have life, and an abundant life. What do you think fills the heart?",
           "clave": { "es": ["abundancia"], "en": ["abundant life"] },
           "base": [{ "libro": "jua", "cap": 10, "desde": 10, "hasta": 10 }, { "libro": "mat", "cap": 6, "desde": 33, "hasta": 33 }]
         },
@@ -2842,8 +2842,8 @@
         },
         {
           "id": "can-08", "arte": "zorras-vinas", "voz": "guia",
-          "es": "Cuidar el amor es cuidar lo pequeño: las zorras pequeñas echan a perder las viñas cuando las uvas apenas están en cierne.",
-          "en": "Caring for love means caring for small things: the little foxes spoil the vines while the grapes are still tender.",
+          "es": "Cantares dice: atrapen las zorras pequeñas que echan a perder las viñas, porque están en cierne. ¿Cómo cuidas el amor en lo pequeño?",
+          "en": "The Song says: catch us the little foxes that spoil the vines, for our vines have tender grapes. How do you care for love in small things?",
           "clave": { "es": ["lo pequeño"], "en": ["small things"] },
           "piensa": { "es": "Hasta una zorra pequeña daña una viña. ¿Qué cosas pequeñas pueden dañar una amistad, y cómo las cuidas?", "en": "Even a little fox can hurt a vineyard. What small things can hurt a friendship, and how do you care for it?", "base": [{ "libro": "can", "cap": 2, "desde": 15, "hasta": 15 }] },
           "base": [{ "libro": "can", "cap": 2, "desde": 15, "hasta": 15 }]
@@ -2878,8 +2878,8 @@
         },
         {
           "id": "can-13", "arte": "sello-aguas", "voz": "guia",
-          "es": "Nada. Las muchas aguas no pueden apagar el amor, ni los ríos cubrirlo. Así termina el canto: con un amor fiel, firme y fuerte.",
-          "en": "Nothing. Many waters cannot put out love, and rivers cannot cover it. So the song ends: with a love that is faithful, firm and strong.",
+          "es": "Nada. Las muchas aguas no pueden apagar el amor, ni lo ahogarán los ríos. El canto dice que el amor es fuerte como la muerte.",
+          "en": "Nothing. Many waters cannot quench love, and rivers cannot drown it. The song says love is strong as death.",
           "clave": { "es": ["muchas aguas"], "en": ["many waters"] },
           "base": [{ "libro": "can", "cap": 8, "desde": 6, "hasta": 7 }]
         },
@@ -2901,8 +2901,8 @@
         },
         {
           "id": "can-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "El amor fiel es un regalo de Dios para todos los pueblos. Lee Cantares preguntando: ¿cómo cuido el amor que Dios me dio?",
-          "en": "Faithful love is a gift from God to all peoples. Read the Song of Solomon asking: how do I care for the love God gave me?",
+          "es": "Cantares dice que las muchas aguas no pueden apagar el amor. Lee Cantares preguntando: ¿cómo cuido el amor fiel en mi vida?",
+          "en": "The Song says many waters cannot quench love. Read the Song of Solomon asking: how do I care for faithful love in my life?",
           "clave": { "es": ["amor fiel"], "en": ["faithful love"] },
           "base": [{ "libro": "can", "cap": 8, "desde": 7, "hasta": 7 }]
         }
@@ -3130,7 +3130,7 @@
           "es": "Dios mandó a Jeremías escribir sus palabras. Baruc las escribió en un rollo, pero el rey no quiso oír. Y Dios mandó escribirlas otra vez.",
           "en": "God told Jeremiah to write his words. Baruch wrote them on a scroll, but the king would not listen. And God told him to write them again.",
           "clave": { "es": ["Baruc"], "en": ["Baruch"] },
-          "base": [{ "libro": "jer", "cap": 36, "desde": 1, "hasta": 4 }, { "libro": "jer", "cap": 36, "desde": 32, "hasta": 32 }]
+          "base": [{ "libro": "jer", "cap": 36, "desde": 1, "hasta": 4 }, { "libro": "jer", "cap": 36, "desde": 32, "hasta": 32 }, { "libro": "jer", "cap": 36, "desde": 23, "hasta": 25 }]
         },
         {
           "id": "jer-13", "arte": "exilio-babilonia", "voz": "guia",
@@ -3168,7 +3168,7 @@
       "platica": true,
       "pregunta": { "es": "¿Se puede llorar delante de Dios?", "en": "Can we cry in front of God?" },
       "partes": [{ "caps": [1, 2], "es": "La ciudad queda sola", "en": "The city is left alone" }, { "caps": [3, 3], "es": "Dios sigue siendo fiel", "en": "God is still faithful" }, { "caps": [4, 5], "es": "Una oración para volver", "en": "A prayer to come back" }],
-      "platicar": [{ "es": "El poeta le contó a Dios toda su tristeza. ¿Qué te cuesta contarle a Dios, y qué pasaría si lo hicieras?", "en": "The poet told God all his sadness. What is hard for you to tell God, and what might happen if you did?", "base": [{ "libro": "lam", "cap": 2, "desde": 19, "hasta": 19 }] }, { "es": "Aun entre ruinas, el poeta recordó que la fidelidad de Dios es nueva cada mañana. ¿Qué cosa nueva te regaló Dios hoy?", "en": "Even among ruins, the poet remembered that God's faithfulness is new every morning. What new thing did God give you today?", "base": [{ "libro": "lam", "cap": 3, "desde": 23, "hasta": 23 }] }, { "es": "Jesús lloró por Jerusalén y dijo que serán consolados los que lloran. ¿A quién puedes consolar esta semana?", "en": "Jesus wept over Jerusalem and said that those who mourn will be comforted. Who can you comfort this week?", "base": [{ "libro": "luc", "cap": 19, "desde": 41, "hasta": 41 }, { "libro": "mat", "cap": 5, "desde": 4, "hasta": 4 }] }],
+      "platicar": [{ "es": "El poeta le contó a Dios toda su tristeza. ¿Qué te cuesta contarle a Dios, y qué pasaría si lo hicieras?", "en": "The poet told God all his sadness. What is hard for you to tell God, and what might happen if you did?", "base": [{ "libro": "lam", "cap": 2, "desde": 19, "hasta": 19 }] }, { "es": "Aun entre ruinas, el poeta recordó que las misericordias de Dios son nuevas cada mañana. ¿Qué cosa nueva te regaló Dios hoy?", "en": "Even among ruins, the poet remembered that God's mercies are new every morning. What new thing did God give you today?", "base": [{ "libro": "lam", "cap": 3, "desde": 23, "hasta": 23 }] }, { "es": "Jesús lloró por Jerusalén y dijo que serán consolados los que lloran. ¿A quién puedes consolar esta semana?", "en": "Jesus wept over Jerusalem and said that those who mourn will be comforted. Who can you comfort this week?", "base": [{ "libro": "luc", "cap": 19, "desde": 41, "hasta": 41 }, { "libro": "mat", "cap": 5, "desde": 4, "hasta": 4 }] }],
       "escenas": [
         {
           "id": "lam-01", "arte": "ciudad-sola", "voz": "pregunta",
@@ -3269,10 +3269,10 @@
         },
         {
           "id": "lam-14", "arte": "haznos-volver", "voz": "guia",
-          "es": "Con una oración. El pueblo dice a Dios: tú permaneces para siempre; haznos volver a ti y renueva nuestros días.",
-          "en": "With a prayer. The people say to God: you remain forever; turn us back to you and renew our days.",
+          "es": "Con una oración: tú, Jehová, permaneces para siempre; haznos volver a ti y renueva nuestros días. El último versículo dice: nos has desechado, y te has airado mucho contra nosotros.",
+          "en": "With a prayer: you, LORD, remain forever; turn us back to you and renew our days. The last verse says: you have utterly rejected us, and you are very angry with us.",
           "clave": { "es": ["haznos volver"], "en": ["turn us back"] },
-          "base": [{ "libro": "lam", "cap": 5, "desde": 19, "hasta": 19 }, { "libro": "lam", "cap": 5, "desde": 21, "hasta": 21 }]
+          "base": [{ "libro": "lam", "cap": 5, "desde": 19, "hasta": 19 }, { "libro": "lam", "cap": 5, "desde": 21, "hasta": 21 }, { "libro": "lam", "cap": 5, "desde": 22, "hasta": 22 }]
         },
         {
           "id": "lam-15", "arte": "jesus-mira-ciudad", "voz": "guia",
@@ -3283,8 +3283,8 @@
         },
         {
           "id": "lam-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "A Dios se le puede llorar, y su fidelidad es nueva cada mañana. Lee Lamentaciones preguntando: ¿qué le quiero contar hoy a Dios?",
-          "en": "We can weep before God, and his faithfulness is new every morning. Read Lamentations asking: what do I want to tell God today?",
+          "es": "A Dios se le puede llorar. Sus misericordias son nuevas cada mañana; grande es su fidelidad. Lee Lamentaciones preguntando: ¿qué le quiero contar hoy a Dios?",
+          "en": "We can weep before God. His mercies are new every morning; great is his faithfulness. Read Lamentations asking: what do I want to tell God today?",
           "clave": { "es": ["fidelidad"], "en": ["faithfulness"] },
           "base": [{ "libro": "lam", "cap": 3, "desde": 23, "hasta": 23 }, { "libro": "lam", "cap": 5, "desde": 21, "hasta": 21 }]
         }
@@ -3345,10 +3345,10 @@
         },
         {
           "id": "eze-07", "arte": "gloria-sale", "voz": "guia",
-          "es": "Jerusalén se había alejado de Dios. Ezequiel vio su gloria salir despacio de la ciudad y detenerse sobre el monte del oriente.",
-          "en": "Jerusalem had drifted from God. Ezekiel saw his glory leave the city slowly and stop over the mountain to the east.",
+          "es": "Jerusalén se había alejado de Dios. Ezequiel vio su gloria salir de la casa, y luego de la ciudad, despacio, y detenerse sobre el monte del oriente.",
+          "en": "Jerusalem had drifted from God. Ezekiel saw his glory leave the house, and then the city, slowly, and stop over the mountain to the east.",
           "clave": { "es": ["despacio"], "en": ["slowly"] },
-          "base": [{ "libro": "eze", "cap": 10, "desde": 18, "hasta": 19 }, { "libro": "eze", "cap": 11, "desde": 22, "hasta": 23 }]
+          "base": [{ "libro": "eze", "cap": 10, "desde": 18, "hasta": 19 }, { "libro": "eze", "cap": 11, "desde": 22, "hasta": 23 }, { "libro": "eze", "cap": 8, "desde": 6, "hasta": 6 }]
         },
         {
           "id": "eze-08", "arte": "pastor-busca", "voz": "pregunta",
@@ -3396,15 +3396,15 @@
         },
         {
           "id": "eze-14", "arte": "rio-templo", "voz": "guia",
-          "es": "Al final, Ezequiel vio un río que salía del templo. Crecía, y por donde pasaba había árboles con fruto y peces: todo vivía.",
-          "en": "At the end, Ezekiel saw a river flowing out of the temple. It grew, and wherever it went there were fruit trees and fish: everything lived.",
+          "es": "Al final, Ezequiel vio un río que salía del templo. Crecía; todo lo que entraba en él vivía, había muchos peces, y a sus orillas crecían árboles con fruto.",
+          "en": "At the end, Ezekiel saw a river flowing out of the temple. It grew; everything that entered it lived, there were many fish, and on its banks fruit trees grew.",
           "clave": { "es": ["río"], "en": ["river"] },
           "base": [{ "libro": "eze", "cap": 47, "desde": 1, "hasta": 12 }]
         },
         {
           "id": "eze-15", "arte": "ciudad-puertas", "voz": "guia",
-          "es": "El libro termina con una ciudad nueva y su nombre: el Señor está allí. Dios vuelve a vivir con su pueblo.",
-          "en": "The book ends with a new city named: The Lord is there. God lives with his people again.",
+          "es": "El libro termina con el nombre de la ciudad: Jehová-sama, que quiere decir: Jehová está allí.",
+          "en": "The book ends with the name of the city: Jehovah-shammah, which means: The LORD is there.",
           "clave": { "es": ["está allí"], "en": ["is there"] },
           "base": [{ "libro": "eze", "cap": 48, "desde": 30, "hasta": 35 }]
         },
@@ -3486,10 +3486,10 @@
         },
         {
           "id": "dan-08", "arte": "tres-de-pie", "voz": "guia",
-          "es": "El rey levantó una imagen de oro y mandó inclinarse. Sadrac, Mesac y Abed-nego se quedaron de pie: solo honrarían a Dios.",
-          "en": "The king set up a gold image and ordered everyone to bow. Shadrach, Meshach and Abednego stayed standing: they would honor only God.",
+          "es": "El rey levantó una imagen de oro y mandó inclinarse. Sadrac, Mesac y Abed-nego no adoraron la estatua: se quedaron de pie.",
+          "en": "The king set up a gold image and ordered everyone to bow. Shadrach, Meshach and Abednego did not worship the statue: they stayed standing.",
           "clave": { "es": ["de pie"], "en": ["standing"] },
-          "base": [{ "libro": "dan", "cap": 3, "desde": 1, "hasta": 1 }, { "libro": "dan", "cap": 3, "desde": 12, "hasta": 12 }, { "libro": "dan", "cap": 3, "desde": 18, "hasta": 18 }]
+          "base": [{ "libro": "dan", "cap": 3, "desde": 1, "hasta": 1 }, { "libro": "dan", "cap": 3, "desde": 12, "hasta": 12 }, { "libro": "dan", "cap": 3, "desde": 18, "hasta": 18 }, { "libro": "dan", "cap": 3, "desde": 5, "hasta": 5 }]
         },
         {
           "id": "dan-09", "arte": "horno-cuarto", "voz": "pregunta",
@@ -3515,8 +3515,8 @@
         },
         {
           "id": "dan-12", "arte": "hijo-hombre", "voz": "guia",
-          "es": "Daniel tuvo visiones de noche. Todas dicen: Dios tiene la última palabra. En una vio a uno como hijo de hombre, que recibía un reino que no pasa.",
-          "en": "Daniel had visions at night. They all say: God has the last word. In one he saw one like a son of man receiving a kingdom that does not pass.",
+          "es": "Daniel tuvo visiones de noche. En una vio a uno como hijo de hombre que recibía dominio, gloria y un reino que no pasa.",
+          "en": "Daniel had visions at night. In one he saw one like a son of man receiving dominion, glory and a kingdom that does not pass.",
           "clave": { "es": ["reino que no pasa"], "en": ["kingdom that does not pass"] },
           "base": [{ "libro": "dan", "cap": 7, "desde": 9, "hasta": 14 }]
         },
@@ -3569,8 +3569,8 @@
         },
         {
           "id": "ose-03", "arte": "oseas-casa", "voz": "guia",
-          "es": "Dios usó la familia de Oseas para enseñar. Su esposa se fue lejos, y Oseas la buscó y la trajo de vuelta a casa.",
-          "en": "God used Hosea's own family to teach. His wife went far away, and Hosea looked for her and brought her back home.",
+          "es": "Dios usó la familia de Oseas para enseñar. Dios le dijo: ama a una mujer amada por otro, como Jehová ama a Israel. Oseas la buscó y la compró.",
+          "en": "God used Hosea's own family to teach. God told him: love a woman loved by another, as the LORD loves Israel. Hosea looked for her and bought her.",
           "clave": { "es": ["la buscó"], "en": ["looked for her"] },
           "base": [{ "libro": "ose", "cap": 1, "desde": 2, "hasta": 3 }, { "libro": "ose", "cap": 3, "desde": 1, "hasta": 3 }]
         },
@@ -3635,8 +3635,8 @@
         },
         {
           "id": "ose-12", "arte": "pergamino", "voz": "guia",
-          "es": "En hebreo, volver se dice shuvá. Con ese llamado termina el libro: vuelve, Israel, al Señor tu Dios.",
-          "en": "In Hebrew, to return is shuvá. The book ends with that call: return, Israel, to the Lord your God.",
+          "es": "En hebreo, volver se dice shuvá. Oseas 14 empieza con ese llamado: vuelve, Israel, al Señor tu Dios.",
+          "en": "In Hebrew, to return is shuvá. Hosea 14 begins with that call: return, Israel, to the Lord your God.",
           "clave": { "es": ["shuvá"], "en": ["shuvá"] },
           "palabra": { "ficha": "Conviértete", "pron": { "es": "shu-VÁ", "en": "shoo-VAH" } },
           "base": [{ "libro": "ose", "cap": 14, "desde": 1, "hasta": 1 }]
@@ -3677,7 +3677,7 @@
       "platica": true,
       "pregunta": { "es": "¿Puede Dios devolver lo que se perdió?", "en": "Can God give back what was lost?" },
       "partes": [{ "caps": [1, 1], "es": "Los campos sin cosecha", "en": "The fields without harvest" }, { "caps": [2, 2], "es": "Volver y recibir el Espíritu", "en": "Return and receive the Spirit" }, { "caps": [3, 3], "es": "La fuente de la casa de Dios", "en": "The fountain from God's house" }],
-      "platicar": [{ "es": "El pueblo se reunió, de ancianos a niños, para volver a Dios. ¿Cuándo has orado en grupo, y qué sentiste?", "en": "The people gathered, from elders to children, to return to God. When have you prayed in a group, and how did it feel?", "base": [{ "libro": "joe", "cap": 2, "desde": 15, "hasta": 16 }] }, { "es": "Dios promete su Espíritu para hijos e hijas, jóvenes y ancianos. ¿Qué te sorprende de que sea para todos?", "en": "God promises his Spirit to sons and daughters, young and old. What surprises you about it being for everyone?", "base": [{ "libro": "joe", "cap": 2, "desde": 28, "hasta": 29 }] }, { "es": "Pablo dice que todo el que invoque el nombre del Señor será salvo. ¿A quién le contarías esa buena noticia?", "en": "Paul says that everyone who calls on the name of the Lord will be saved. Who would you tell this good news to?", "base": [{ "libro": "rom", "cap": 10, "desde": 13, "hasta": 13 }] }],
+      "platicar": [{ "es": "Joel mandó reunir al pueblo, de ancianos a niños, para volver a Dios. ¿Cuándo has orado en grupo, y qué sentiste?", "en": "Joel told them to gather everyone, elders to children, to return to God. When have you prayed in a group, and how did it feel?", "base": [{ "libro": "joe", "cap": 2, "desde": 15, "hasta": 16 }] }, { "es": "Dios promete su Espíritu para hijos e hijas, jóvenes y ancianos. ¿Qué te sorprende de que sea para todos?", "en": "God promises his Spirit to sons and daughters, young and old. What surprises you about it being for everyone?", "base": [{ "libro": "joe", "cap": 2, "desde": 28, "hasta": 29 }] }, { "es": "Pablo dice que todo el que invoque el nombre del Señor será salvo. ¿A quién le contarías esa buena noticia?", "en": "Paul says that everyone who calls on the name of the Lord will be saved. Who would you tell this good news to?", "base": [{ "libro": "rom", "cap": 10, "desde": 13, "hasta": 13 }] }],
       "escenas": [
         {
           "id": "joe-01", "arte": "langosta-campo", "voz": "pregunta",
@@ -3711,8 +3711,8 @@
         },
         {
           "id": "joe-05", "arte": "trompeta-reunion", "voz": "guia",
-          "es": "Sonó la trompeta en Sión y se reunieron ancianos, familias y niños a clamar a Dios. Joel habló del día del Señor, cuando Dios pone todo en su lugar.",
-          "en": "The trumpet sounded in Zion, and elders, families and children gathered to cry out to God. Joel spoke of the day of the Lord, when God puts all things right.",
+          "es": "Joel mandó: toquen la trompeta en Sión, reúnan al pueblo, a los ancianos y a los niños. Y habló del día del Señor.",
+          "en": "Joel commanded: blow the trumpet in Zion, gather the people, the elders and the children. And he spoke of the day of the LORD.",
           "clave": { "es": ["trompeta"], "en": ["trumpet"] },
           "base": [{ "libro": "joe", "cap": 1, "desde": 14, "hasta": 14 }, { "libro": "joe", "cap": 2, "desde": 1, "hasta": 1 }, { "libro": "joe", "cap": 2, "desde": 15, "hasta": 16 }]
         },
@@ -3837,8 +3837,8 @@
         },
         {
           "id": "amo-05", "arte": "fiesta-pobre", "voz": "guia",
-          "es": "Había fiestas, ofrendas y cantos con arpa. Pero al pobre lo trataban mal, y en la puerta de la ciudad nadie lo escuchaba.",
-          "en": "There were feasts, offerings and songs with the harp. But the poor were treated badly, and at the city gate no one listened to them.",
+          "es": "Había fiestas, ofrendas y cantares. Pero oprimían al pobre, y en la puerta le hacían perder su causa.",
+          "en": "There were feasts, offerings and songs. But they oppressed the poor, and at the gate they made them lose their case.",
           "clave": { "es": ["fiestas"], "en": ["feasts"] },
           "piensa": { "es": "Una fiesta puede ser muy bonita y aun así dejar a alguien afuera. ¿A quién podrías invitar a tu mesa?", "en": "A feast can be very beautiful and still leave someone out. Who could you invite to your table?", "base": [{ "libro": "amo", "cap": 5, "desde": 21, "hasta": 23 }] },
           "base": [{ "libro": "amo", "cap": 5, "desde": 11, "hasta": 12 }, { "libro": "amo", "cap": 5, "desde": 21, "hasta": 23 }]
@@ -3898,23 +3898,23 @@
         },
         {
           "id": "amo-13", "arte": "pergamino", "voz": "guia",
-          "es": "Años después, los apóstoles recordaron esta promesa. Escucha cómo la citaron.",
-          "en": "Years later, the apostles remembered this promise. Listen to how they quoted it.",
+          "es": "Años después, en Jerusalén, Santiago recordó esta promesa. Escucha cómo la citó.",
+          "en": "Years later, in Jerusalem, James remembered this promise. Listen to how he quoted it.",
           "clave": { "es": ["promesa"], "en": ["promise"] },
           "cita": { "libro": "hch", "cap": 15, "desde": 16, "hasta": 17 },
           "base": [{ "libro": "hch", "cap": 15, "desde": 16, "hasta": 17 }, { "libro": "amo", "cap": 9, "desde": 11, "hasta": 12 }]
         },
         {
           "id": "amo-14", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Con Jesús, el hijo de David, esa promesa se cumple: gente de todos los pueblos busca al Señor, y a los pobres les llegan buenas noticias.",
-          "en": "With Jesus, the son of David, that promise comes true: people of every nation seek the Lord, and good news comes to the poor.",
+          "es": "Hechos cita esta promesa para que el resto de los hombres y todos los gentiles busquen al Señor. Y el ángel dijo que Jesús recibiría el trono de David.",
+          "en": "Acts quotes this promise so that the rest of mankind, and all the Gentiles, may seek the Lord. And the angel said Jesus would receive the throne of David.",
           "clave": { "es": ["Jesús"], "en": ["Jesus"] },
           "base": [{ "libro": "hch", "cap": 15, "desde": 15, "hasta": 17 }, { "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }, { "libro": "luc", "cap": 4, "desde": 18, "hasta": 18 }]
         },
         {
           "id": "amo-15", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios dice a todos: búsquenme y vivirán. Lee Amós preguntando: ¿dónde puedo ayudar a que la justicia corra como un arroyo?",
-          "en": "God says to everyone: seek me and you will live. Read Amos asking: where can I help justice run like a stream?",
+          "es": "Dios dice a la casa de Israel: búsquenme y vivirán. Lee Amós preguntando: ¿dónde puedo ayudar a que la justicia corra como un arroyo?",
+          "en": "God says to the house of Israel: seek me and live. Read Amos asking: where can I help justice run like a stream?",
           "clave": { "es": ["justicia"], "en": ["justice"] },
           "base": [{ "libro": "amo", "cap": 5, "desde": 4, "hasta": 4 }, { "libro": "amo", "cap": 5, "desde": 24, "hasta": 24 }]
         }
@@ -4013,8 +4013,8 @@
         },
         {
           "id": "abd-12", "arte": "reino-trono", "voz": "guia",
-          "es": "El libro termina así: vendrán salvadores al monte de Sión, y el reino será del Señor. Jesús es ese Rey: Dios le da el trono, y su reino no tendrá fin.",
-          "en": "The book ends like this: saviours will come up to mount Zion, and the kingdom will be the Lord's. Jesus is that King: God gives him the throne, and his kingdom will have no end.",
+          "es": "El libro termina así: vendrán salvadores al monte de Sión, y el reino será de Jehová. Y el ángel dijo que Jesús recibiría el trono de David y que su reino no tendría fin.",
+          "en": "The book ends like this: saviours will come up to mount Zion, and the kingdom will be the LORD's. And the angel said Jesus would receive David's throne and his kingdom would have no end.",
           "clave": { "es": ["reino"], "en": ["kingdom"] },
           "base": [{ "libro": "abd", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "luc", "cap": 1, "desde": 32, "hasta": 33 }]
         },
@@ -4111,8 +4111,8 @@
         },
         {
           "id": "jon-11", "arte": "ninive-saco", "voz": "guia",
-          "es": "Jonás avisó por la ciudad de parte de Dios, y la gente le creyó. Hasta el rey se vistió de saco, y también los animales.",
-          "en": "Jonah called out through the city for God, and the people believed. Even the king put on sackcloth, and the animals too.",
+          "es": "Jonás avisó por la ciudad de parte de Dios, y la gente creyó a Dios. Hasta el rey se vistió de saco, y también los animales.",
+          "en": "Jonah called out through the city for God, and the people believed God. Even the king put on sackcloth, and the animals too.",
           "clave": { "es": ["saco"], "en": ["sackcloth"] },
           "base": [{ "libro": "jon", "cap": 3, "desde": 4, "hasta": 8 }]
         },
@@ -4156,8 +4156,8 @@
         },
         {
           "id": "jon-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios tiene compasión de todos los pueblos. Lee Jonás preguntando: ¿a quién me cuesta amar como Dios ama a Nínive?",
-          "en": "God has compassion on every people. Read Jonah asking: who is hard for me to love the way God loves Nineveh?",
+          "es": "Dios tuvo compasión de Nínive. Lee Jonás preguntando: ¿a quién me cuesta amar como Dios ama a Nínive?",
+          "en": "God had compassion on Nineveh. Read Jonah asking: who is hard for me to love the way God loves Nineveh?",
           "clave": { "es": ["compasión"], "en": ["compassion"] },
           "base": [{ "libro": "jon", "cap": 4, "desde": 2, "hasta": 2 }, { "libro": "jon", "cap": 4, "desde": 11, "hasta": 11 }]
         }
@@ -4280,12 +4280,12 @@
           "es": "Cuando preguntaron dónde nacería el Cristo, los maestros de la ley citaron a Miqueas: en Belén. Allí nació Jesús, el pastor que cuida a su pueblo.",
           "en": "When they asked where the Christ would be born, the teachers of the law quoted Micah: in Bethlehem. There Jesus was born, the shepherd who cares for his people.",
           "clave": { "es": ["Jesús"], "en": ["Jesus"] },
-          "base": [{ "libro": "mat", "cap": 2, "desde": 1, "hasta": 1 }, { "libro": "mat", "cap": 2, "desde": 4, "hasta": 6 }, { "libro": "jua", "cap": 10, "desde": 11, "hasta": 11 }]
+          "base": [{ "libro": "mat", "cap": 2, "desde": 1, "hasta": 1 }, { "libro": "mat", "cap": 2, "desde": 4, "hasta": 6 }, { "libro": "jua", "cap": 10, "desde": 11, "hasta": 11 }, { "libro": "miq", "cap": 5, "desde": 2, "hasta": 2 }]
         },
         {
           "id": "miq-16", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios perdona y quiere que su paz llegue a todos los pueblos. Lee Miqueas preguntando: ¿cómo puedo hacer justicia y caminar con humildad hoy?",
-          "en": "God forgives and wants his peace to reach all peoples. Read Micah asking: how can I do justice and walk humbly today?",
+          "es": "Miqueas vio muchos pueblos subir al monte del Señor. Lee Miqueas preguntando: ¿cómo puedo hacer justicia y caminar con humildad hoy?",
+          "en": "Micah saw many peoples go up to the mountain of the LORD. Read Micah asking: how can I do justice and walk humbly today?",
           "clave": { "es": ["hacer justicia"], "en": ["do justice"] },
           "base": [{ "libro": "miq", "cap": 4, "desde": 2, "hasta": 2 }, { "libro": "miq", "cap": 6, "desde": 8, "hasta": 8 }]
         }
@@ -4379,12 +4379,12 @@
           "es": "Nínive era como un estanque lleno de agua: tenía grandes muros y riquezas que parecían no acabarse.",
           "en": "Nineveh was like a pool full of water: it had great walls and riches that seemed never to end.",
           "clave": { "es": ["estanque"], "en": ["pool"] },
-          "base": [{ "libro": "nah", "cap": 2, "desde": 8, "hasta": 9 }, { "libro": "nah", "cap": 3, "desde": 12, "hasta": 12 }]
+          "base": [{ "libro": "nah", "cap": 2, "desde": 8, "hasta": 9 }, { "libro": "nah", "cap": 3, "desde": 12, "hasta": 12 }, { "libro": "nah", "cap": 3, "desde": 8, "hasta": 8 }]
         },
         {
           "id": "nah-12", "arte": "estanque-vacio", "voz": "guia",
-          "es": "Pero sus muros no la salvaron, y sus riquezas se fueron como agua de un estanque. Quedó vacía y en silencio.",
-          "en": "But her walls did not save her, and her riches drained away like water from a pool. She was left empty and silent.",
+          "es": "Pero sus muros no la salvaron: Nínive quedó vacía, agotada y despedazada, y sus riquezas se fueron saqueadas.",
+          "en": "But her walls did not save her: Nineveh was left empty, void and waste, and her riches drained away as they were plundered.",
           "clave": { "es": ["se fueron"], "en": ["drained away"] },
           "piensa": { "es": "Los muros y las riquezas no bastaron. ¿En qué cosas confiamos para sentirnos seguros?", "en": "Walls and riches were not enough. What do we trust in to feel safe?", "base": [{ "libro": "nah", "cap": 3, "desde": 12, "hasta": 12 }] },
           "base": [{ "libro": "nah", "cap": 2, "desde": 8, "hasta": 8 }, { "libro": "nah", "cap": 2, "desde": 10, "hasta": 10 }, { "libro": "nah", "cap": 3, "desde": 12, "hasta": 12 }]
@@ -4405,8 +4405,8 @@
         },
         {
           "id": "nah-15", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios es refugio y trae buenas nuevas para todos los pueblos. Lee Nahúm preguntando: ¿en quién confío cuando algo me preocupa?",
-          "en": "God is a refuge and brings good news for all peoples. Read Nahum asking: in whom do I trust when something worries me?",
+          "es": "Dios es bueno, fortaleza en el día de la angustia; y sobre los montes están los pies del que trae buenas nuevas a Judá. Lee Nahúm preguntando: ¿en quién confío cuando algo me preocupa?",
+          "en": "God is good, a stronghold in the day of trouble; and on the mountains are the feet of him who brings good news to Judah. Read Nahum asking: in whom do I trust when something worries me?",
           "clave": { "es": ["en quién confío"], "en": ["in whom do I trust"] },
           "base": [{ "libro": "nah", "cap": 1, "desde": 7, "hasta": 7 }, { "libro": "nah", "cap": 1, "desde": 15, "hasta": 15 }]
         }
@@ -4459,8 +4459,8 @@
         },
         {
           "id": "hab-06", "arte": "habacuc-vigia", "voz": "guia",
-          "es": "La respuesta asustó a Habacuc, porque un pueblo fuerte vendría. Aun así, subió a su torre de vigía a esperar lo que Dios dijera.",
-          "en": "The answer frightened Habakkuk, because a strong people would come. Still, he climbed his watchtower to wait for what God would say.",
+          "es": "Dios dijo que levantaría a los caldeos, gente amarga y presurosa. Habacuc dijo: estaré en mi guarda, en la torre de vigía, y atalayaré para ver qué hablará Dios.",
+          "en": "God said he would raise up the Chaldeans, a bitter and hasty nation. Habakkuk said: I will stand at my watch, on the watchtower, and see what God will say.",
           "clave": { "es": ["torre de vigía"], "en": ["watchtower"] },
           "base": [{ "libro": "hab", "cap": 1, "desde": 6, "hasta": 6 }, { "libro": "hab", "cap": 2, "desde": 1, "hasta": 1 }]
         },
@@ -4519,10 +4519,10 @@
         },
         {
           "id": "hab-14", "arte": "ciervas-alturas", "voz": "guia",
-          "es": "Dios le da fuerza para andar con pies firmes como de ciervas, hasta en las alturas.",
-          "en": "God gives him strength to walk with sure feet like a deer, even on the heights.",
+          "es": "Dios es su fortaleza: pone sus pies como de ciervas y lo hace andar sobre sus alturas.",
+          "en": "God is his strength: he makes his feet like deer's feet and makes him walk on his high places.",
           "clave": { "es": ["ciervas"], "en": ["deer"] },
-          "piensa": { "es": "Habacuc se sintió firme aunque faltaba mucho. ¿Quién o qué te da firmeza cuando algo sale distinto a lo que esperabas?", "en": "Habakkuk felt steady even though much was missing. Who or what steadies you when things turn out differently than you hoped?", "base": [{ "libro": "hab", "cap": 3, "desde": 19, "hasta": 19 }] },
+          "piensa": { "es": "Habacuc dijo: Jehová es mi fortaleza. ¿Quién o qué te da firmeza cuando algo sale distinto a lo que esperabas?", "en": "Habakkuk said: the LORD is my strength. Who or what steadies you when things turn out differently than you hoped?", "base": [{ "libro": "hab", "cap": 3, "desde": 19, "hasta": 19 }] },
           "base": [{ "libro": "hab", "cap": 3, "desde": 19, "hasta": 19 }]
         },
         {
@@ -4534,8 +4534,8 @@
         },
         {
           "id": "hab-16", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Pablo repite que el justo vivirá por la fe. Esa fe se pone en Jesús, que nos salva y que siempre cumple lo que promete.",
-          "en": "Paul repeats that the just shall live by faith. That faith rests in Jesus, who saves us and always keeps what he promises.",
+          "es": "Pablo cita que el justo vivirá por la fe.",
+          "en": "Paul quotes that the just shall live by faith.",
           "clave": { "es": ["fe"], "en": ["faith"] },
           "base": [{ "libro": "rom", "cap": 1, "desde": 17, "hasta": 17 }, { "libro": "gal", "cap": 3, "desde": 11, "hasta": 11 }]
         },
@@ -4580,8 +4580,8 @@
         },
         {
           "id": "sof-04", "arte": "dia-cercano", "voz": "guia",
-          "es": "El mensaje decía que el día del Señor está cerca. Dios va a poner en orden lo que está torcido.",
-          "en": "The message said the day of the Lord is near. God is going to set in order what is crooked.",
+          "es": "El mensaje decía que el día del Señor está cerca, cercano y muy presuroso.",
+          "en": "The message said the day of the LORD is near, near and hastening fast.",
           "clave": { "es": ["está cerca"], "en": ["is near"] },
           "piensa": { "es": "¿Qué te gustaría que Dios pusiera en orden en el mundo?", "en": "What would you like God to set right in the world?", "base": [{ "libro": "sof", "cap": 1, "desde": 7, "hasta": 7 }] },
           "base": [{ "libro": "sof", "cap": 1, "desde": 7, "hasta": 7 }, { "libro": "sof", "cap": 1, "desde": 14, "hasta": 14 }]
@@ -4669,8 +4669,8 @@
         },
         {
           "id": "sof-16", "arte": "cruz-atardecer", "voz": "pregunta",
-          "es": "¿Y cómo se cumple esto con Jesús?",
-          "en": "And how does Jesus fulfill this?",
+          "es": "¿Qué dijo Jesús sobre estar en medio de los que se reúnen?",
+          "en": "What did Jesus say about being in the midst of those who gather?",
           "clave": { "es": ["Jesús"], "en": ["Jesus"] },
           "base": [{ "libro": "mat", "cap": 18, "desde": 20, "hasta": 20 }]
         },
@@ -4716,8 +4716,8 @@
         },
         {
           "id": "hag-03", "arte": "pergamino", "voz": "guia",
-          "es": "En el capítulo 2 el pueblo ya trabaja, pero algunos se desaniman. Ahí Dios los anima.",
-          "en": "In chapter 2 the people are already working, but some lose heart. There God encourages them.",
+          "es": "En el capítulo 2 Dios pregunta quién vio la casa en su primera gloria, y les dice: esfuércense y trabajen, porque yo estoy con ustedes.",
+          "en": "In chapter 2 God asks who saw the house in its former glory, and tells them: be strong, and work, for I am with you.",
           "clave": { "es": ["capítulo 2"], "en": ["chapter 2"] },
           "mapa": "bisagra",
           "base": [{ "libro": "hag", "cap": 2, "desde": 3, "hasta": 5 }]
@@ -4760,11 +4760,11 @@
         },
         {
           "id": "hag-09", "arte": "pergamino", "voz": "guia",
-          "es": "Escucha la promesa que Dios les dio mientras trabajaban.",
-          "en": "Listen to the promise God gave them as they worked.",
+          "es": "Escucha la promesa que Dios les dio cuando oyeron su voz.",
+          "en": "Listen to the promise God gave them when they heard his voice.",
           "clave": { "es": ["promesa"], "en": ["promise"] },
           "cita": { "libro": "hag", "cap": 1, "desde": 13, "hasta": 13 },
-          "base": [{ "libro": "hag", "cap": 1, "desde": 13, "hasta": 13 }]
+          "base": [{ "libro": "hag", "cap": 1, "desde": 13, "hasta": 13 }, { "libro": "hag", "cap": 1, "desde": 12, "hasta": 12 }]
         },
         {
           "id": "hag-10", "arte": "pergamino", "voz": "guia",
@@ -4832,7 +4832,7 @@
       "platica": true,
       "pregunta": { "es": "¿Cómo es el Dios que vuelve a su pueblo?", "en": "What is the God who returns to his people like?" },
       "partes": [{ "caps": [1, 6], "es": "Vuélvanse a mí: visiones de luz", "en": "Return to me: visions of light" }, { "caps": [7, 8], "es": "Calles llenas de vida", "en": "Streets full of life" }, { "caps": [9, 14], "es": "El rey humilde y las aguas vivas", "en": "The humble king and living waters" }],
-      "platicar": [{ "es": "Dios dijo: vuélvanse a mí y yo me volveré a ustedes. ¿Qué crees que siente Dios cuando alguien regresa?", "en": "God said: return to me and I will return to you. What do you think God feels when someone comes back?", "base": [{ "libro": "zac", "cap": 1, "desde": 3, "hasta": 3 }] }, { "es": "Zacarías vio las calles de Jerusalén llenas de niñas y niños jugando. ¿Qué lugar de tu comunidad te gustaría ver más alegre?", "en": "Zechariah saw Jerusalem's streets full of boys and girls playing. What place in your community would you like to see happier?", "base": [{ "libro": "zac", "cap": 8, "desde": 5, "hasta": 5 }] }, { "es": "Jesús entró a Jerusalén como un rey humilde. ¿Qué te dice eso de cómo es Jesús?", "en": "Jesus entered Jerusalem as a humble king. What does that tell you about who Jesus is?", "base": [{ "libro": "mat", "cap": 21, "desde": 4, "hasta": 5 }] }],
+      "platicar": [{ "es": "Dios dijo: vuélvanse a mí y yo me volveré a ustedes. ¿Qué crees que siente Dios cuando alguien regresa?", "en": "God said: return to me and I will return to you. What do you think God feels when someone comes back?", "base": [{ "libro": "zac", "cap": 1, "desde": 3, "hasta": 3 }] }, { "es": "Dios prometió calles de Jerusalén llenas de niñas y niños jugando. ¿Qué lugar de tu comunidad quisieras ver más alegre?", "en": "God promised Jerusalem streets full of boys and girls playing. What place in your community would you like to see happier?", "base": [{ "libro": "zac", "cap": 8, "desde": 5, "hasta": 5 }] }, { "es": "Jesús entró a Jerusalén como un rey humilde. ¿Qué te dice eso de cómo es Jesús?", "en": "Jesus entered Jerusalem as a humble king. What does that tell you about who Jesus is?", "base": [{ "libro": "mat", "cap": 21, "desde": 4, "hasta": 5 }] }],
       "escenas": [
         {
           "id": "zac-01", "arte": "pueblo-vuelve", "voz": "pregunta",
@@ -4891,7 +4891,7 @@
           "en": "Zerubbabel laid the foundation of the house. Those who looked down on that small beginning would rejoice.",
           "clave": { "es": ["comienzo pequeño"], "en": ["small beginning"] },
           "piensa": { "es": "¿Qué comienzo pequeño de tu vida podría Dios usar para algo grande?", "en": "What small beginning in your life could God use for something great?", "base": [{ "libro": "zac", "cap": 4, "desde": 10, "hasta": 10 }] },
-          "base": [{ "libro": "zac", "cap": 4, "desde": 9, "hasta": 10 }]
+          "base": [{ "libro": "zac", "cap": 4, "desde": 9, "hasta": 10 }, { "libro": "esd", "cap": 3, "desde": 10, "hasta": 10 }]
         },
         {
           "id": "zac-09", "arte": "calles-jugando", "voz": "guia",
@@ -4985,15 +4985,15 @@
         },
         {
           "id": "mal-03", "arte": "pueblo-pregunta", "voz": "guia",
-          "es": "Con otra pregunta: ¿en qué nos amaste? Así es todo el libro: Dios habla y el pueblo pregunta.",
-          "en": "With another question: how have you loved us? That is the whole book: God speaks and the people ask.",
+          "es": "Con otra pregunta: ¿en qué nos amaste? Varias veces el pueblo pregunta en el libro.",
+          "en": "With another question: how have you loved us? Several times in the book the people ask.",
           "clave": { "es": ["pregunta"], "en": ["ask"] },
           "base": [{ "libro": "mal", "cap": 1, "desde": 2, "hasta": 2 }]
         },
         {
           "id": "mal-04", "arte": "altar-ofrenda", "voz": "guia",
-          "es": "Le daban a Dios lo que les sobraba: animales débiles, lo que no le darían ni a su gobernador.",
-          "en": "They gave God their leftovers: weak animals, what they would not give even to their governor.",
+          "es": "¿Era lo que les sobraba? Ofrecían animales ciegos, cojos o enfermos, y Dios preguntó: preséntalo a tu gobernador, ¿se agradará de ti?",
+          "en": "Was it their leftovers? They offered blind, lame or sick animals, and God asked: present it to your governor, will he be pleased with you?",
           "clave": { "es": ["lo que les sobraba"], "en": ["leftovers"] },
           "base": [{ "libro": "mal", "cap": 1, "desde": 8, "hasta": 8 }]
         },
@@ -5028,10 +5028,10 @@
         },
         {
           "id": "mal-09", "arte": "afinador-plata", "voz": "guia",
-          "es": "Dios limpia como el fuego del que afina la plata y como el jabón de los lavadores. No destruye: deja brillar.",
-          "en": "God cleans like the refiner's fire and like the launderers' soap. He does not destroy: he lets it shine.",
+          "es": "Dios es como el fuego del que afina la plata y como el jabón de los lavadores. Se sentará a afinar y limpiar la plata, y limpiará a los hijos de Leví.",
+          "en": "God is like the fire of a refiner and like the soap of launderers. He will sit as a refiner and purifier of silver, and will purify the sons of Levi.",
           "clave": { "es": ["afina"], "en": ["refiner"] },
-          "piensa": { "es": "Dios afina la plata hasta que brilla. ¿Qué le quieres pedir que limpie y renueve en ti?", "en": "God refines silver until it shines. What do you want to ask him to cleanse and renew in you?", "base": [{ "libro": "mal", "cap": 3, "desde": 3, "hasta": 3 }] },
+          "piensa": { "es": "Dios se sienta a afinar y limpiar la plata. ¿Qué le quieres pedir que limpie y renueve en ti?", "en": "God sits to refine and purify the silver. What do you want to ask him to cleanse and renew in you?", "base": [{ "libro": "mal", "cap": 3, "desde": 3, "hasta": 3 }] },
           "base": [{ "libro": "mal", "cap": 3, "desde": 2, "hasta": 3 }]
         },
         {
@@ -5126,8 +5126,8 @@
         },
         {
           "id": "mat-04", "arte": "pergamino", "voz": "guia",
-          "es": "Mateo escribe en griego Emmanuél, que quiere decir Dios con nosotros. Así empieza su libro.",
-          "en": "Matthew writes in Greek Emmanuél, which means God with us. So his book begins.",
+          "es": "Mateo escribe en griego Emmanuél, que quiere decir Dios con nosotros. Lo cuenta al inicio.",
+          "en": "Matthew writes in Greek Emmanuél, which means God with us. He tells it early on.",
           "clave": { "es": ["Emmanuél"], "en": ["Emmanuél"] },
           "palabra": { "ficha": "Emmanuel", "pron": { "es": "em-ma-nu-ÉL", "en": "eh-MAN-yoo-el" }, "idioma": "gr" },
           "base": [{ "libro": "mat", "cap": 1, "desde": 23, "hasta": 23 }]
@@ -5151,7 +5151,7 @@
           "es": "Jesús salió del agua, el Espíritu de Dios bajó como paloma y una voz dijo: este es mi Hijo amado.",
           "en": "Jesus came up from the water, the Spirit of God came down like a dove, and a voice said: this is my beloved Son.",
           "clave": { "es": ["Hijo amado"], "en": ["beloved Son"] },
-          "piensa": { "es": "Dios dijo con alegría que Jesús es su Hijo amado. ¿Qué te imaginas que sintió Jesús al oírlo?", "en": "God said with joy that Jesus is his beloved Son. What do you imagine Jesus felt hearing it?", "base": [{ "libro": "mat", "cap": 3, "desde": 17, "hasta": 17 }] },
+          "piensa": { "es": "Una voz del cielo dijo: este es mi Hijo amado, en quien tengo complacencia. ¿Qué te imaginas que sintió Jesús al oírlo?", "en": "A voice from heaven said: this is my beloved Son, in whom I am well pleased. What do you imagine Jesus felt hearing it?", "base": [{ "libro": "mat", "cap": 3, "desde": 17, "hasta": 17 }] },
           "base": [{ "libro": "mat", "cap": 3, "desde": 16, "hasta": 17 }]
         },
         {
@@ -5166,7 +5166,7 @@
           "es": "Jesús llamó a los cansados y les prometió descanso. Un yugo une a dos para jalar juntos.",
           "en": "Jesus called the weary and promised them rest. A yoke joins two to pull together.",
           "clave": { "es": ["descanso"], "en": ["rest"] },
-          "piensa": { "es": "Jesús no esperó a que la gente estuviera bien: llamó a los cansados. ¿Qué le contarías hoy de tu cansancio?", "en": "Jesus did not wait for people to be fine: he called the weary. What would you tell him today about your tiredness?", "base": [{ "libro": "mat", "cap": 11, "desde": 28, "hasta": 28 }] },
+          "piensa": { "es": "Jesús dijo: vengan a mí todos los cansados y cargados. ¿Qué le contarías hoy de tu cansancio?", "en": "Jesus said: come to me, all who labor and are heavily burdened. What would you tell him today about your tiredness?", "base": [{ "libro": "mat", "cap": 11, "desde": 28, "hasta": 28 }] },
           "base": [{ "libro": "mat", "cap": 11, "desde": 28, "hasta": 30 }]
         },
         {
@@ -5207,15 +5207,15 @@
         },
         {
           "id": "mat-15", "arte": "mesa-pan-copa", "voz": "guia",
-          "es": "En una cena con sus amigos, Jesús tomó el pan, lo partió y se lo dio, y luego pasó la copa.",
-          "en": "At supper with his friends, Jesus took the bread, broke it and gave it to them, then passed the cup.",
+          "es": "En una cena con sus discípulos, Jesús tomó el pan, lo partió y se lo dio, y luego pasó la copa.",
+          "en": "At supper with his disciples, Jesus took the bread, broke it and gave it to them, then passed the cup.",
           "clave": { "es": ["partió"], "en": ["broke"] },
           "base": [{ "libro": "mat", "cap": 26, "desde": 26, "hasta": 27 }]
         },
         {
           "id": "mat-16", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Jesús dio su vida en la cruz por nosotros, como él mismo había dicho.",
-          "en": "Jesus gave his life on the cross for us, as he himself had said.",
+          "es": "Jesús dio su vida en la cruz por muchos, como él mismo había dicho.",
+          "en": "Jesus gave his life on the cross for many, as he himself had said.",
           "clave": { "es": ["dio su vida"], "en": ["gave his life"] },
           "base": [{ "libro": "mat", "cap": 20, "desde": 28, "hasta": 28 }, { "libro": "mat", "cap": 27, "desde": 35, "hasta": 35 }]
         },
@@ -5241,12 +5241,12 @@
       "platica": true,
       "pregunta": { "es": "¿Quién es Jesús y para qué vino?", "en": "Who is Jesus, and why did he come?" },
       "partes": [{ "caps": [1, 8], "es": "¿Quién es este Jesús?", "en": "Who is this Jesus?" }, { "caps": [9, 10], "es": "Servir para ser grande", "en": "Serving to be great" }, { "caps": [11, 16], "es": "La cruz y la tumba vacía", "en": "The cross and the empty tomb" }],
-      "platicar": [{ "es": "Jesús dijo que el más grande es el que sirve. ¿A quién podrías servir hoy en tu casa?", "en": "Jesus said the greatest is the one who serves. Whom could you serve at home today?", "base": [{ "libro": "mar", "cap": 10, "desde": 43, "hasta": 45 }] }, { "es": "Bartimeo tiró su manto y corrió hacia Jesús. ¿Qué te gustaría dejar atrás para acercarte a él?", "en": "Bartimaeus threw off his cloak and ran to Jesus. What would you like to leave behind to come near him?", "base": [{ "libro": "mar", "cap": 10, "desde": 50, "hasta": 52 }] }, { "es": "Pedro dijo: tú eres el Cristo. Y tú, ¿quién dices que es Jesús?", "en": "Peter said: you are the Christ. And you, who do you say Jesus is?", "base": [{ "libro": "mar", "cap": 8, "desde": 29, "hasta": 29 }] }],
+      "platicar": [{ "es": "Jesús dijo que el más grande es el que sirve. ¿A quién podrías servir hoy en tu casa?", "en": "Jesus said the greatest is the one who serves. Whom could you serve at home today?", "base": [{ "libro": "mar", "cap": 10, "desde": 43, "hasta": 45 }] }, { "es": "Bartimeo echó su capa, se levantó y vino a Jesús. ¿Qué te gustaría dejar atrás para acercarte a él?", "en": "Bartimaeus cast away his cloak, got up and came to Jesus. What would you like to leave behind to come near him?", "base": [{ "libro": "mar", "cap": 10, "desde": 50, "hasta": 52 }] }, { "es": "Pedro dijo: tú eres el Cristo. Y tú, ¿quién dices que es Jesús?", "en": "Peter said: you are the Christ. And you, who do you say Jesus is?", "base": [{ "libro": "mar", "cap": 8, "desde": 29, "hasta": 29 }] }],
       "escenas": [
         {
           "id": "mar-01", "arte": "pescadores-red", "voz": "pregunta",
-          "es": "Marcos empieza junto al mar de Galilea. ¿A quiénes llamó Jesús primero?",
-          "en": "Mark begins by the sea of Galilee. Whom did Jesus call first?",
+          "es": "Al inicio de Marcos, junto al mar de Galilea: ¿a quiénes llamó Jesús primero?",
+          "en": "Early in Mark, by the sea of Galilee: whom did Jesus call first?",
           "clave": { "es": ["llamó"], "en": ["call"] },
           "base": [{ "libro": "mar", "cap": 1, "desde": 16, "hasta": 17 }]
         },
@@ -5267,10 +5267,10 @@
         },
         {
           "id": "mar-04", "arte": "techo-camilla", "voz": "guia",
-          "es": "En una casa llena de gente, cuatro amigos abrieron el techo y bajaron a su amigo en una camilla hasta Jesús. Jesús vio la fe de ellos.",
-          "en": "In a crowded house, four friends opened the roof and lowered their friend on a mat down to Jesus. Jesus saw their faith.",
+          "es": "Cuatro hombres traían a un paralítico. Como no podían acercarse por la multitud, abrieron el techo y bajaron la camilla hasta Jesús. Jesús vio la fe de ellos.",
+          "en": "Four people carried a paralytic. Because of the crowd, they opened the roof and lowered the mat to Jesus. Jesus saw their faith.",
           "clave": { "es": ["techo"], "en": ["roof"] },
-          "piensa": { "es": "Esos amigos no se rindieron hasta llegar a Jesús. ¿Qué cosa difícil harías tú por un amigo?", "en": "Those friends did not give up until they reached Jesus. What hard thing would you do for a friend?", "base": [{ "libro": "mar", "cap": 2, "desde": 3, "hasta": 5 }] },
+          "piensa": { "es": "Cuatro hombres abrieron el techo para bajar al paralítico hasta Jesús. ¿Qué cosa difícil harías tú por un amigo?", "en": "Four people opened the roof to lower the paralytic to Jesus. What hard thing would you do for a friend?", "base": [{ "libro": "mar", "cap": 2, "desde": 3, "hasta": 5 }] },
           "base": [{ "libro": "mar", "cap": 2, "desde": 3, "hasta": 5 }]
         },
         {
@@ -5282,8 +5282,8 @@
         },
         {
           "id": "mar-06", "arte": "tempestad-calma", "voz": "guia",
-          "es": "La barca se llenaba de agua y despertaron a Jesús. Él se levantó, dijo al mar: calla, enmudece, y hubo una gran calma. Sus amigos preguntaron: ¿quién es este?",
-          "en": "The boat was filling with water and they woke Jesus. He got up, told the sea: peace, be still, and there was a great calm. His friends asked: who is this?",
+          "es": "La barca se llenaba de agua y despertaron a Jesús. Él se levantó, dijo al mar: calla, enmudece, y hubo una gran calma. Se decían unos a otros: ¿quién es este?",
+          "en": "The boat was filling with water and they woke Jesus. He got up, told the sea: peace, be still, and there was a great calm. They said to one another: who is this?",
           "clave": { "es": ["gran calma"], "en": ["great calm"] },
           "base": [{ "libro": "mar", "cap": 4, "desde": 37, "hasta": 39 }, { "libro": "mar", "cap": 4, "desde": 41, "hasta": 41 }]
         },
@@ -5296,8 +5296,8 @@
         },
         {
           "id": "mar-08", "arte": "pedro-confiesa", "voz": "pregunta",
-          "es": "¿Y los amigos de Jesús? ¿Quién decían que era él?",
-          "en": "And Jesus friends? Who did they say he was?",
+          "es": "¿Y los discípulos de Jesús? ¿Quién decían que era él?",
+          "en": "And the disciples? Who did they say he was?",
           "clave": { "es": ["quién decían"], "en": ["who did they say"] },
           "base": [{ "libro": "mar", "cap": 8, "desde": 27, "hasta": 29 }]
         },
@@ -5349,8 +5349,8 @@
         },
         {
           "id": "mar-15", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Jesús dio su vida en la cruz por nosotros, como él mismo había dicho.",
-          "en": "Jesus gave his life on the cross for us, just as he himself had said.",
+          "es": "Jesús dio su vida en la cruz por muchos, como él mismo había dicho.",
+          "en": "Jesus gave his life on the cross for many, just as he himself had said.",
           "clave": { "es": ["dio su vida"], "en": ["gave his life"] },
           "base": [{ "libro": "mar", "cap": 15, "desde": 25, "hasta": 25 }, { "libro": "mar", "cap": 10, "desde": 45, "hasta": 45 }]
         },
@@ -5380,8 +5380,8 @@
       "escenas": [
         {
           "id": "luc-01", "arte": "pastores-campo", "voz": "pregunta",
-          "es": "¿A quién le dieron primero la noticia de que había nacido el Salvador?",
-          "en": "Who was first told the news that the Savior had been born?",
+          "es": "¿A quién le dieron la noticia de que había nacido el Salvador?",
+          "en": "Who was told the news that the Savior had been born?",
           "clave": { "es": ["noticia"], "en": ["news"] },
           "base": [{ "libro": "luc", "cap": 2, "desde": 8, "hasta": 11 }]
         },
@@ -5424,8 +5424,8 @@
         },
         {
           "id": "luc-07", "arte": "samaritano-posada", "voz": "guia",
-          "es": "Un maestro preguntó: ¿quién es mi prójimo? Jesús contó de un hombre lastimado en el camino. Un samaritano le curó las heridas con aceite y vino, y lo llevó a una posada.",
-          "en": "A teacher asked: who is my neighbor? Jesus told of a man hurt on the road. A Samaritan tended his wounds with oil and wine and took him to an inn.",
+          "es": "Un maestro de la ley preguntó: ¿quién es mi prójimo? Jesús contó de un hombre lastimado en el camino. Un samaritano vendó sus heridas con aceite y vino, y lo llevó a una posada.",
+          "en": "A lawyer asked: who is my neighbor? Jesus told of a man hurt on the road. A Samaritan bound his wounds with oil and wine and took him to an inn.",
           "clave": { "es": ["prójimo"], "en": ["neighbor"] },
           "piensa": { "es": "Jesús terminó diciendo: ve y haz tú lo mismo. ¿A quién podrías ayudar esta semana?", "en": "Jesus ended by saying: go and do likewise. Whom could you help this week?", "base": [{ "libro": "luc", "cap": 10, "desde": 37, "hasta": 37 }] },
           "base": [{ "libro": "luc", "cap": 10, "desde": 29, "hasta": 30 }, { "libro": "luc", "cap": 10, "desde": 33, "hasta": 34 }]
@@ -5468,10 +5468,10 @@
         },
         {
           "id": "luc-13", "arte": "zaqueo-sicomoro", "voz": "guia",
-          "es": "Zaqueo subió a un sicómoro para verlo. Jesús lo miró y le dijo: baja, hoy quiero quedarme en tu casa. Zaqueo bajó y lo recibió muy contento.",
-          "en": "Zacchaeus climbed a sycamore to see him. Jesus looked up and said: come down, today I stay at your house. He came down and welcomed him with joy.",
+          "es": "Zaqueo subió a un sicómoro para verlo. Jesús lo miró y le dijo: baja, hoy tengo que quedarme en tu casa. Zaqueo bajó y lo recibió muy contento.",
+          "en": "Zacchaeus climbed a sycamore to see him. Jesus looked up and said: come down, today I must stay at your house. He came down and welcomed him with joy.",
           "clave": { "es": ["sicómoro"], "en": ["sycamore"] },
-          "piensa": { "es": "Jesús quiso quedarse en casa de Zaqueo. ¿A quién le abrirías tú la puerta?", "en": "Jesus wanted to stay at Zacchaeus house. To whom would you open your door?", "base": [{ "libro": "luc", "cap": 19, "desde": 5, "hasta": 6 }] },
+          "piensa": { "es": "Jesús dijo que era necesario quedarse en casa de Zaqueo. ¿A quién le abrirías tú la puerta?", "en": "Jesus said he must stay at the house of Zacchaeus. To whom would you open your door?", "base": [{ "libro": "luc", "cap": 19, "desde": 5, "hasta": 6 }] },
           "base": [{ "libro": "luc", "cap": 19, "desde": 4, "hasta": 6 }]
         },
         {
@@ -5498,8 +5498,8 @@
         },
         {
           "id": "luc-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "Jesús mandó llevar su buena noticia a todas las naciones. Lee Lucas preguntando: ¿a quién busca Jesús hoy?",
-          "en": "Jesus sent his good news to all nations. Read Luke asking: whom is Jesus looking for today?",
+          "es": "Jesús dijo que en su nombre se predicaría el perdón a todas las naciones. Lee Lucas preguntando: ¿a quién busca Jesús hoy?",
+          "en": "Jesus said forgiveness would be preached in his name to all nations. Read Luke asking: whom is Jesus looking for today?",
           "clave": { "es": ["todas las naciones"], "en": ["all nations"] },
           "base": [{ "libro": "luc", "cap": 24, "desde": 46, "hasta": 47 }]
         }
@@ -5583,15 +5583,15 @@
         },
         {
           "id": "jua-10", "arte": "lavar-pies", "voz": "guia",
-          "es": "En su última cena con los discípulos, se arrodilla a lavarles los pies y les enseña a amarse así.",
-          "en": "At his last supper with his disciples, he kneels to wash their feet and teaches them to love one another like that.",
+          "es": "En su última cena con los discípulos, se levanta de la cena, se ciñe una toalla y comienza a lavarles los pies, y les enseña a amarse así.",
+          "en": "At his last supper with his disciples, he gets up from supper, wraps a towel around himself and begins to wash their feet, and teaches them to love one another like that.",
           "clave": { "es": ["lavarles los pies"], "en": ["wash"] },
           "piensa": { "es": "El Maestro sirvió primero. ¿A quién podrías servir esta semana?", "en": "The Teacher served first. Who could you serve this week?", "base": [{ "libro": "jua", "cap": 13, "desde": 14, "hasta": 15 }] },
           "base": [{ "libro": "jua", "cap": 13, "desde": 4, "hasta": 5 }, { "libro": "jua", "cap": 13, "desde": 34, "hasta": 35 }]
         },
         {
           "id": "jua-11", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Después entrega su vida en la cruz, por amor al mundo, y dice: Consumado es. Todo está cumplido.",
+          "es": "Después entrega su vida en la cruz, por amor al mundo, y dice: Consumado es.",
           "en": "Then he gives his life on the cross, out of love for the world, and says: It is finished.",
           "clave": { "es": ["cruz"], "en": ["cross"] },
           "base": [{ "libro": "jua", "cap": 3, "desde": 16, "hasta": 17 }, { "libro": "jua", "cap": 19, "desde": 28, "hasta": 30 }]
@@ -5621,8 +5621,8 @@
         },
         {
           "id": "jua-15", "arte": "envio-camino", "voz": "guia",
-          "es": "Y el Resucitado envía a los suyos como el Padre lo envió a Él. Quien sigue a Jesús es enviado a ser su testigo hasta lo último de la tierra.",
-          "en": "And the risen Jesus sends his own as the Father sent him. Whoever follows Jesus is sent to be his witness to the ends of the earth.",
+          "es": "Y el Resucitado, enviado por el Padre, envía a los suyos. Después les dijo: me serán testigos hasta lo último de la tierra.",
+          "en": "And the risen Jesus, sent by the Father, sends his own. Later he told them: you will be my witnesses to the uttermost parts of the earth.",
           "clave": { "es": ["enviado"], "en": ["sent"] },
           "base": [{ "libro": "jua", "cap": 20, "desde": 21, "hasta": 21 }, { "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }]
         },
@@ -5639,9 +5639,9 @@
       "libro": "hch",
       "titulo": { "es": "Hechos: la buena noticia llega lejos", "en": "Acts: the good news travels far" },
       "platica": true,
-      "pregunta": { "es": "¿Cómo llegó la buena noticia de Jesús hasta lo último de la tierra?", "en": "How did the good news of Jesus reach the ends of the earth?" },
+      "pregunta": { "es": "¿Cómo va llegando la buena noticia de Jesús hasta lo último de la tierra?", "en": "How does the good news of Jesus keep reaching toward the ends of the earth?" },
       "partes": [{ "caps": [1, 7], "es": "Jerusalén: todo empieza", "en": "Jerusalem: it all begins" }, { "caps": [8, 12], "es": "Judea, Samaria y más lejos", "en": "Judea, Samaria and beyond" }, { "caps": [13, 28], "es": "Hasta lo último de la tierra", "en": "To the ends of the earth" }],
-      "platicar": [{ "es": "Jesús prometió poder del Espíritu para ser testigos. ¿De qué cosas buenas puedes ser testigo esta semana?", "en": "Jesus promised the Spirit's power so we could be witnesses. What good things can you be a witness of this week?", "base": [{ "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }] }, { "es": "Pedro entendió que Dios recibe a gente de toda nación. ¿Con quién distinto a ti podrías hacer amistad?", "en": "Peter learned that God welcomes people of every nation. Who is different from you that you could befriend?", "base": [{ "libro": "hch", "cap": 10, "desde": 34, "hasta": 35 }] }, { "es": "Hechos termina con Pablo hablando de Jesús sin miedo. ¿Qué te daría valor para hablar de lo que crees?", "en": "Acts ends with Paul speaking about Jesus without fear. What would give you courage to speak about what you believe?", "base": [{ "libro": "hch", "cap": 28, "desde": 31, "hasta": 31 }] }],
+      "platicar": [{ "es": "Jesús prometió poder del Espíritu para ser testigos. ¿De qué cosas buenas puedes ser testigo esta semana?", "en": "Jesus promised the Spirit's power so we could be witnesses. What good things can you be a witness of this week?", "base": [{ "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }] }, { "es": "Pedro dijo que en toda nación le es acepto a Dios el que le teme y obra justicia. ¿Con quién distinto a ti podrías hacer amistad?", "en": "Peter said that in every nation whoever fears God and works righteousness is accepted. Who different from you could you befriend?", "base": [{ "libro": "hch", "cap": 10, "desde": 34, "hasta": 35 }] }, { "es": "Hechos termina con Pablo hablando de Jesús sin miedo. ¿Qué te daría valor para hablar de lo que crees?", "en": "Acts ends with Paul speaking about Jesus without fear. What would give you courage to speak about what you believe?", "base": [{ "libro": "hch", "cap": 28, "desde": 31, "hasta": 31 }] }],
       "escenas": [
         {
           "id": "hch-01", "arte": "jesus-asciende", "voz": "pregunta",
@@ -5675,8 +5675,8 @@
         },
         {
           "id": "hch-05", "arte": "pentecostes-lenguas", "voz": "guia",
-          "es": "Llegó Pentecostés y vino un viento recio del cielo. Sobre cada uno se posó una lengua como de fuego, y todos fueron llenos del Espíritu.",
-          "en": "Pentecost came, and a rushing wind came from heaven. A tongue like fire rested on each one, and all were filled with the Spirit.",
+          "es": "En Pentecostés vino del cielo un estruendo como de viento recio. Lenguas como de fuego se posaron sobre cada uno, y todos fueron llenos del Espíritu.",
+          "en": "At Pentecost a sound like a rushing wind came from heaven. Tongues like fire rested on each one, and all were filled with the Spirit.",
           "clave": { "es": ["viento"], "en": ["wind"] },
           "base": [{ "libro": "hch", "cap": 2, "desde": 1, "hasta": 4 }]
         },
@@ -5693,7 +5693,7 @@
           "es": "En la puerta Hermosa, Pedro tomó de la mano a un hombre que no podía caminar. En el nombre de Jesús, se levantó, saltó y alabó a Dios.",
           "en": "At the Beautiful Gate, Peter took the hand of a man who could not walk. In the name of Jesus he stood up, leaped and praised God.",
           "clave": { "es": ["nombre de Jesús"], "en": ["name of Jesus"] },
-          "piensa": { "es": "Pedro dio lo que tenía: el nombre de Jesús. ¿Qué tienes tú para dar hoy?", "en": "Peter gave what he had: the name of Jesus. What do you have to give today?", "base": [{ "libro": "hch", "cap": 3, "desde": 6, "hasta": 6 }] },
+          "piensa": { "es": "Pedro dijo: no tengo plata ni oro, pero lo que tengo te doy. ¿Qué tienes tú para dar hoy?", "en": "Peter said: I have no silver or gold, but what I have, I give you. What do you have to give today?", "base": [{ "libro": "hch", "cap": 3, "desde": 6, "hasta": 6 }] },
           "base": [{ "libro": "hch", "cap": 3, "desde": 1, "hasta": 8 }]
         },
         {
@@ -5719,15 +5719,15 @@
         },
         {
           "id": "hch-11", "arte": "luz-saulo", "voz": "guia",
-          "es": "Camino a Damasco, una luz del cielo rodeó a Saulo, y cayó al suelo. Oyó la voz de Jesús; los que iban con él se quedaron quietos.",
-          "en": "On the road to Damascus, a light from heaven shone around Saul, and he fell to the ground. He heard Jesus' voice; the men with him stood still.",
+          "es": "Camino a Damasco, una luz del cielo rodeó a Saulo, y cayó al suelo. Oyó la voz de Jesús; los que iban con él se pararon atónitos.",
+          "en": "On the road to Damascus, a light from heaven shone around Saul, and he fell to the ground. Jesus spoke to him; the men with him stood speechless.",
           "clave": { "es": ["una luz del cielo"], "en": ["a light from heaven"] },
           "base": [{ "libro": "hch", "cap": 9, "desde": 3, "hasta": 7 }]
         },
         {
           "id": "hch-12", "arte": "pedro-cornelio", "voz": "guia",
-          "es": "Cornelio se inclinó ante Pedro, pero Pedro lo levantó. Y entendió que Dios no hace diferencia: en toda nación recibe al que lo respeta.",
-          "en": "Cornelius bowed before Peter, but Peter lifted him up. And he understood that God shows no favorites: in every nation he welcomes the one who honors him.",
+          "es": "Cornelio adoró a Pedro, pero este lo levantó. Y entendió que Dios no hace diferencia: en toda nación le agrada quien le teme y obra justicia.",
+          "en": "Cornelius worshiped Peter, but Peter lifted him up. And he understood that God shows no favorites: in every nation he accepts whoever fears him and works righteousness.",
           "clave": { "es": ["toda nación"], "en": ["every nation"] },
           "base": [{ "libro": "hch", "cap": 10, "desde": 25, "hasta": 26 }, { "libro": "hch", "cap": 10, "desde": 34, "hasta": 35 }]
         },
@@ -5747,8 +5747,8 @@
         },
         {
           "id": "hch-15", "arte": "barco-pablo", "voz": "guia",
-          "es": "En barco. Pablo animó a los que navegaban con él: Dios le había dicho que no temiera.",
-          "en": "By ship. Paul encouraged those sailing with him: God had told him not to be afraid.",
+          "es": "En barco. Pablo animó a los navegantes: un ángel de Dios le había dicho que no temiera.",
+          "en": "By ship. Paul encouraged the sailors: an angel of God had told him not to be afraid.",
           "clave": { "es": ["no temiera"], "en": ["not to be afraid"] },
           "base": [{ "libro": "hch", "cap": 27, "desde": 21, "hasta": 26 }]
         },
@@ -5762,8 +5762,8 @@
         },
         {
           "id": "hch-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "La noticia llegó a todos los pueblos. Lee Hechos preguntando: ¿a quién le puedo contar la buena noticia de Jesús?",
-          "en": "The news reached every people. Read Acts asking: who can I tell the good news of Jesus?",
+          "es": "Jesús prometió testigos hasta lo último de la tierra. Lee Hechos preguntando: ¿a quién le puedo contar la buena noticia de Jesús?",
+          "en": "Jesus promised witnesses to the earth's end. Read Acts asking: who can I tell the good news of Jesus?",
           "clave": { "es": ["buena noticia"], "en": ["good news"] },
           "base": [{ "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }, { "libro": "hch", "cap": 10, "desde": 34, "hasta": 35 }]
         }
@@ -5775,7 +5775,7 @@
       "platica": true,
       "pregunta": { "es": "¿Cómo puede alguien estar a cuentas con Dios?", "en": "How can anyone be right with God?" },
       "partes": [{ "caps": [1, 4], "es": "Justos ante Dios por la fe", "en": "Made right with God by faith" }, { "caps": [5, 8], "es": "Vida nueva en el amor de Dios", "en": "New life in God's love" }, { "caps": [9, 11], "es": "Israel, las naciones y el olivo", "en": "Israel, the nations and the olive" }, { "caps": [12, 16], "es": "Vivir el amor cada día", "en": "Living out love every day" }],
-      "platicar": [{ "es": "Pablo escribió a gente que no conocía, para animarla. ¿A quién podrías escribirle o llamarle hoy para animarlo?", "en": "Paul wrote to people he had not met, to encourage them. Whom could you write to or call today to encourage them?", "base": [{ "libro": "rom", "cap": 1, "desde": 7, "hasta": 7 }, { "libro": "rom", "cap": 1, "desde": 11, "hasta": 12 }] }, { "es": "Pablo dice que nada nos puede apartar del amor de Dios. ¿Qué te hace dudar de ese amor, y qué le dirías a Dios?", "en": "Paul says nothing can separate us from God's love. What makes you doubt that love, and what would you tell God?", "base": [{ "libro": "rom", "cap": 8, "desde": 38, "hasta": 39 }] }, { "es": "Pablo dice que somos un cuerpo con muchos miembros. ¿Qué tarea tuya ayuda a tu familia o a tu grupo?", "en": "Paul says we are one body with many members. What task of yours helps your family or your group?", "base": [{ "libro": "rom", "cap": 12, "desde": 4, "hasta": 5 }] }],
+      "platicar": [{ "es": "Pablo deseaba ver a los de Roma para animarse juntos por la fe de unos y otros. ¿A quién podrías llamar hoy para animarlo?", "en": "Paul longed to see those in Rome so they could encourage each other by their faith. Whom could you call today to encourage them?", "base": [{ "libro": "rom", "cap": 1, "desde": 7, "hasta": 7 }, { "libro": "rom", "cap": 1, "desde": 11, "hasta": 12 }] }, { "es": "Pablo dice que nada nos puede apartar del amor de Dios. ¿Qué te hace dudar de ese amor, y qué le dirías a Dios?", "en": "Paul says nothing can separate us from God's love. What makes you doubt that love, and what would you tell God?", "base": [{ "libro": "rom", "cap": 8, "desde": 38, "hasta": 39 }] }, { "es": "Pablo dice que somos un cuerpo con muchos miembros. ¿Qué tarea tuya ayuda a tu familia o a tu grupo?", "en": "Paul says we are one body with many members. What task of yours helps your family or your group?", "base": [{ "libro": "rom", "cap": 12, "desde": 4, "hasta": 5 }] }],
       "escenas": [
         {
           "id": "rom-01", "arte": "carta-tercio", "voz": "pregunta",
@@ -5820,7 +5820,7 @@
           "es": "Pablo recuerda a Abraham: Dios le prometió una familia como las estrellas. Abraham creyó, y Dios lo tuvo por justo.",
           "en": "Paul remembers Abraham: God promised him a family like the stars. Abraham believed, and God counted him right.",
           "clave": { "es": ["creyó"], "en": ["believed"] },
-          "piensa": { "es": "Abraham confió en la promesa de Dios aunque aún no la veía. ¿Cuándo has confiado en algo que no veías?", "en": "Abraham trusted God's promise even though he could not yet see it. When have you trusted in something you could not see?", "base": [{ "libro": "rom", "cap": 4, "desde": 18, "hasta": 21 }] },
+          "piensa": { "es": "Abraham creyó en esperanza contra esperanza, convencido de que Dios podía cumplir. ¿Cuándo has confiado en algo que no veías?", "en": "Abraham believed in hope against hope, sure God could do what he promised. When have you trusted in what you could not see?", "base": [{ "libro": "rom", "cap": 4, "desde": 18, "hasta": 21 }] },
           "base": [{ "libro": "gen", "cap": 15, "desde": 5, "hasta": 5 }, { "libro": "rom", "cap": 4, "desde": 3, "hasta": 3 }, { "libro": "rom", "cap": 4, "desde": 18, "hasta": 22 }]
         },
         {
@@ -5897,10 +5897,10 @@
         },
         {
           "id": "rom-17", "arte": "naciones-luz", "voz": "guia",
-          "es": "La carta es para todos. Lee Romanos preguntando: ¿en qué le confío hoy a Dios, y cómo vivo su amor?",
-          "en": "The letter is for all. Read Romans asking: what do I trust God with today, and how do I live his love?",
+          "es": "La carta es para Roma. Lee Romanos preguntando: ¿en qué le confío hoy a Dios, y cómo vivo su amor?",
+          "en": "The letter is for Rome. Read Romans asking: what do I trust God with today, and how do I live his love?",
           "clave": { "es": ["carta"], "en": ["letter"] },
-          "base": [{ "libro": "rom", "cap": 10, "desde": 12, "hasta": 13 }]
+          "base": [{ "libro": "rom", "cap": 10, "desde": 12, "hasta": 13 }, { "libro": "rom", "cap": 1, "desde": 7, "hasta": 7 }]
         }
       ]
     },
@@ -5910,7 +5910,7 @@
       "platica": true,
       "pregunta": { "es": "¿Cómo vive unida una familia de la fe cuando todos piensan distinto?", "en": "How does a family of faith live united when everyone thinks differently?" },
       "partes": [{ "caps": [1, 4], "es": "Unidos en Cristo, no en grupos", "en": "United in Christ, not in groups" }, { "caps": [5, 10], "es": "Vivir para Dios en Corinto", "en": "Living for God in Corinth" }, { "caps": [11, 14], "es": "Un cuerpo y el camino del amor", "en": "One body and the way of love" }, { "caps": [15, 16], "es": "Cristo vive", "en": "Christ lives" }],
-      "platicar": [{ "es": "Pablo dice que el amor es sufrido y benigno. ¿A quién le puedes mostrar hoy un amor así, y cómo?", "en": "Paul says love is patient and kind. Whom can you show that kind of love to today, and how?", "base": [{ "libro": "1co", "cap": 13, "desde": 4, "hasta": 4 }] }, { "es": "Pablo habla de un corredor que se prepara para ganar una corona que dura. ¿Qué te gustaría practicar para vivir para Dios?", "en": "Paul speaks of a runner who trains to win a crown that lasts. What would you like to practice to live for God?", "base": [{ "libro": "1co", "cap": 9, "desde": 24, "hasta": 25 }] }, { "es": "Cristo resucitó, y Pablo lo llama las primicias. ¿Qué cambia en tu día saber que Jesús vive?", "en": "Christ is risen, and Paul calls him the firstfruits. What changes in your day knowing Jesus lives?", "base": [{ "libro": "1co", "cap": 15, "desde": 20, "hasta": 20 }] }],
+      "platicar": [{ "es": "Pablo dice que el amor es sufrido y benigno. ¿A quién le puedes mostrar hoy un amor así, y cómo?", "en": "Paul says love is patient and kind. Whom can you show that kind of love to today, and how?", "base": [{ "libro": "1co", "cap": 13, "desde": 4, "hasta": 4 }] }, { "es": "Pablo dice que todo el que lucha se abstiene de todo, nosotros por una corona incorruptible. ¿Qué te gustaría practicar?", "en": "Paul says whoever strives exercises self-control in all things; we, for an incorruptible crown. What would you practice?", "base": [{ "libro": "1co", "cap": 9, "desde": 24, "hasta": 25 }] }, { "es": "Cristo resucitó, y Pablo lo llama las primicias. ¿Qué cambia en tu día saber que Jesús vive?", "en": "Christ is risen, and Paul calls him the firstfruits. What changes in your day knowing Jesus lives?", "base": [{ "libro": "1co", "cap": 15, "desde": 20, "hasta": 20 }] }],
       "escenas": [
         {
           "id": "1co-01", "arte": "corrillos-bandos", "voz": "pregunta",
@@ -5958,15 +5958,15 @@
         },
         {
           "id": "1co-07", "arte": "estadio-corredores", "voz": "guia",
-          "es": "En el estadio todos corren, pero uno lleva el premio. Pablo dice: corran para alcanzarlo, pensando en una corona que dura.",
-          "en": "In the stadium everyone runs, but one gets the prize. Paul says: run to win it, thinking of a crown that lasts.",
+          "es": "En el estadio todos corren, pero uno lleva el premio. Pablo dice: corran así; nosotros, para una corona incorruptible.",
+          "en": "In the stadium everyone runs, but one gets the prize. Paul says: run like that; we, for an incorruptible crown.",
           "clave": { "es": ["corren"], "en": ["run"] },
           "base": [{ "libro": "1co", "cap": 9, "desde": 24, "hasta": 25 }]
         },
         {
           "id": "1co-08", "arte": "cuerpo-miembros", "voz": "guia",
-          "es": "La iglesia es como un cuerpo: ojo, oído, mano y pie son distintos, pero un solo cuerpo. El ojo no puede decirle a la mano: no te necesito.",
-          "en": "The church is like a body: eye, ear, hand and foot are different, yet one body. The eye cannot say to the hand: I do not need you.",
+          "es": "Ustedes son el cuerpo de Cristo. Ojo, oído, mano y pie son distintos, pero un solo cuerpo. El ojo no puede decirle a la mano: no te necesito.",
+          "en": "You are the body of Christ. Eye, ear, hand and foot are different, yet one body. The eye cannot say to the hand: I do not need you.",
           "clave": { "es": ["cuerpo"], "en": ["body"] },
           "piensa": { "es": "Cada miembro hace falta. ¿Qué sabes hacer tú que ayude a los tuyos?", "en": "Every part is needed. What can you do that helps your people?", "base": [{ "libro": "1co", "cap": 12, "desde": 21, "hasta": 21 }, { "libro": "1co", "cap": 12, "desde": 27, "hasta": 27 }] },
           "base": [{ "libro": "1co", "cap": 12, "desde": 12, "hasta": 12 }, { "libro": "1co", "cap": 12, "desde": 15, "hasta": 17 }, { "libro": "1co", "cap": 12, "desde": 21, "hasta": 21 }, { "libro": "1co", "cap": 12, "desde": 27, "hasta": 27 }]
@@ -6011,22 +6011,22 @@
         },
         {
           "id": "1co-14", "arte": "semilla-brota", "voz": "guia",
-          "es": "Pablo responde con una semilla: se siembra un grano, acaso de trigo, y Dios le da su cuerpo. De ese grano brota una espiga.",
-          "en": "Paul answers with a seed: you sow a grain, perhaps of wheat, and God gives it a body. From that grain an ear of wheat grows.",
+          "es": "Pablo responde con una semilla: se siembra un grano, acaso de trigo, y Dios le da su cuerpo. A cada semilla, su propio cuerpo.",
+          "en": "Paul answers with a seed: you sow a grain, perhaps of wheat, and God gives it a body. To each seed, a body of its own.",
           "clave": { "es": ["semilla"], "en": ["seed"] },
           "base": [{ "libro": "1co", "cap": 15, "desde": 37, "hasta": 38 }]
         },
         {
           "id": "1co-15", "arte": "ofrenda-apartada", "voz": "guia",
-          "es": "Al final, Pablo pide algo sencillo: cada primer día de la semana, cada uno aparte en su casa lo que pueda para ayudar a otros.",
-          "en": "At the end Paul asks something simple: on the first day of each week, each one sets aside at home what he can to help others.",
+          "es": "Sobre la colecta para los santos, Pablo pide: cada primer día de la semana, cada uno aparte en su casa lo que pueda.",
+          "en": "On the collection for the saints, Paul asks: on the first day of each week, each one sets aside at home what he can.",
           "clave": { "es": ["aparte"], "en": ["sets aside"] },
           "base": [{ "libro": "1co", "cap": 16, "desde": 1, "hasta": 2 }]
         },
         {
           "id": "1co-16", "arte": "naciones-luz", "voz": "guia",
-          "es": "Una iglesia unida en amor, donde vive Cristo, es luz para todos los pueblos. Lee 1 Corintios preguntando: ¿cómo puedo amar hoy a los míos?",
-          "en": "A church united in love, where Christ lives, is a light for all peoples. Read 1 Corinthians asking: how can I love my own people today?",
+          "es": "Pablo escribe a la iglesia en Corinto y a todos los que invocan al Señor. Lee 1 Corintios preguntando: ¿cómo puedo amar hoy a los míos?",
+          "en": "Paul writes to the church at Corinth and to all who call on the Lord. Read 1 Corinthians asking: how can I love my people today?",
           "clave": { "es": ["amar"], "en": ["love"] },
           "base": [{ "libro": "1co", "cap": 1, "desde": 2, "hasta": 2 }, { "libro": "1co", "cap": 13, "desde": 13, "hasta": 13 }, { "libro": "1co", "cap": 15, "desde": 20, "hasta": 20 }]
         }
@@ -6038,7 +6038,7 @@
       "platica": true,
       "pregunta": { "es": "¿Dónde se encuentra fuerza cuando uno se siente débil?", "en": "Where do you find strength when you feel weak?" },
       "partes": [{ "caps": [1, 7], "es": "Consuelo y un tesoro en barro", "en": "Comfort and a treasure in clay" }, { "caps": [8, 9], "es": "Dar con alegría", "en": "Giving with joy" }, { "caps": [10, 13], "es": "Fuerte en la debilidad", "en": "Strong in weakness" }],
-      "platicar": [{ "es": "Pablo dice que Dios nos consuela para que consolemos a otros. ¿A quién podrías consolar hoy, y cómo?", "en": "Paul says God comforts us so that we can comfort others. Whom could you comfort today, and how?", "base": [{ "libro": "2co", "cap": 1, "desde": 3, "hasta": 4 }] }, { "es": "Pablo habla de un tesoro en vasos de barro. ¿Qué tesoro de Dios tienes tú, aunque te sientas frágil?", "en": "Paul speaks of a treasure in jars of clay. What treasure from God do you have, even when you feel fragile?", "base": [{ "libro": "2co", "cap": 4, "desde": 7, "hasta": 7 }] }, { "es": "Pablo dice que somos embajadores de Cristo. ¿A quién te gustaría invitar a ser amigo de Dios, y cómo?", "en": "Paul says we are ambassadors for Christ. Whom would you like to invite to be a friend of God, and how?", "base": [{ "libro": "2co", "cap": 5, "desde": 20, "hasta": 20 }] }],
+      "platicar": [{ "es": "Pablo dice que Dios nos consuela para que consolemos a otros. ¿A quién podrías consolar hoy, y cómo?", "en": "Paul says God comforts us so that we can comfort others. Whom could you comfort today, and how?", "base": [{ "libro": "2co", "cap": 1, "desde": 3, "hasta": 4 }] }, { "es": "Pablo habla de un tesoro en vasos de barro. ¿Qué tesoro de Dios tienes tú, aunque te sientas frágil?", "en": "Paul speaks of a treasure in jars of clay. What treasure from God do you have, even when you feel fragile?", "base": [{ "libro": "2co", "cap": 4, "desde": 7, "hasta": 7 }] }, { "es": "Pablo dice que somos embajadores en nombre de Cristo, como si Dios rogase por medio nuestro. ¿Qué piensas al leerlo?", "en": "Paul says we are ambassadors on behalf of Christ, as though God were entreating by us. What do you think reading it?", "base": [{ "libro": "2co", "cap": 5, "desde": 20, "hasta": 20 }] }],
       "escenas": [
         {
           "id": "2co-01", "arte": "consuelo-cercano", "voz": "pregunta",
@@ -6057,8 +6057,8 @@
         },
         {
           "id": "2co-03", "arte": "consuelo-cercano", "voz": "guia",
-          "es": "Dios consoló a Pablo con la llegada de su amigo Tito. Y Pablo dice que Dios nos consuela para que nosotros podamos consolar a otros.",
-          "en": "God comforted Paul by the arrival of his friend Titus. And Paul says God comforts us so that we can comfort others.",
+          "es": "Dios consoló a Pablo con la llegada de Tito, su hermano. Y Pablo dice que Dios nos consuela para que nosotros podamos consolar a otros.",
+          "en": "God comforted Paul by the coming of Titus, his brother. And Paul says God comforts us so that we can comfort others.",
           "clave": { "es": ["consolar"], "en": ["comfort"] },
           "base": [{ "libro": "2co", "cap": 7, "desde": 6, "hasta": 6 }, { "libro": "2co", "cap": 1, "desde": 3, "hasta": 4 }]
         },
@@ -6079,8 +6079,8 @@
         },
         {
           "id": "2co-06", "arte": "tesoro-vasos-barro", "voz": "guia",
-          "es": "Pablo dice que llevamos un tesoro en vasos de barro, vasijas sencillas. Se sentían apretados, pero no se rendían: así se ve que el poder es de Dios.",
-          "en": "Paul says we carry a treasure in jars of clay, simple pots. They felt pressed, but did not give up: so it shows the power is God's.",
+          "es": "Pablo dice que tenemos este tesoro en vasos de barro, para que el poder sea de Dios y no de nosotros. Atribulados en todo, mas no angustiados; en apuros, mas no desesperados.",
+          "en": "Paul says we have this treasure in jars of clay, so the power may be God's and not ours. Pressed on every side, yet not crushed; perplexed, yet not despairing.",
           "clave": { "es": ["vasos de barro"], "en": ["jars of clay"] },
           "base": [{ "libro": "2co", "cap": 4, "desde": 7, "hasta": 9 }]
         },
@@ -6094,8 +6094,8 @@
         },
         {
           "id": "2co-08", "arte": "embajador-ruega", "voz": "guia",
-          "es": "En Cristo, Dios reconcilió al mundo consigo, y nos pidió ser sus embajadores. Es como si Dios invitara por medio nuestro: vuelvan a ser amigos de Dios.",
-          "en": "In Christ, God reconciled the world to himself and asked us to be his ambassadors. It is as if God invited through us: come back to friendship with God.",
+          "es": "Dios estaba en Cristo reconciliando al mundo consigo. Somos embajadores en nombre de Cristo, como si Dios rogase por medio nuestro: reconcíliense con Dios.",
+          "en": "God was in Christ reconciling the world to himself. We are ambassadors on behalf of Christ, as though God were entreating by us: be reconciled to God.",
           "clave": { "es": ["embajadores"], "en": ["ambassadors"] },
           "base": [{ "libro": "2co", "cap": 5, "desde": 18, "hasta": 20 }]
         },
@@ -6130,8 +6130,8 @@
         },
         {
           "id": "2co-13", "arte": "espina-gracia", "voz": "guia",
-          "es": "Pablo tenía una espina, algo que le dolía. Le rogó tres veces al Señor, y el Señor le dijo: bástate mi gracia, mi poder se muestra en la debilidad.",
-          "en": "Paul had a thorn, something that hurt him. He asked the Lord three times, and the Lord told him: my grace is enough, my power shows in weakness.",
+          "es": "A Pablo le fue dado un aguijón en la carne, un mensajero de Satanás. Rogó tres veces al Señor, y él le dijo: bástate mi gracia; mi poder se perfecciona en la debilidad.",
+          "en": "A thorn in the flesh was given to Paul, a messenger of Satan. He begged the Lord three times, and he said: my grace is enough for you; my power is made perfect in weakness.",
           "clave": { "es": ["bástate mi gracia"], "en": ["my grace is enough"] },
           "piensa": { "es": "Pablo oyó que la gracia del Señor le bastaba. ¿Qué te cuesta hoy, y cómo sería confiárselo?", "en": "Paul heard that the Lord's grace was enough. What is hard for you today, and what would it be like to trust it to him?", "base": [{ "libro": "2co", "cap": 12, "desde": 9, "hasta": 9 }] },
           "base": [{ "libro": "2co", "cap": 12, "desde": 7, "hasta": 9 }]
@@ -6146,8 +6146,8 @@
         },
         {
           "id": "2co-15", "arte": "naciones-luz", "voz": "guia",
-          "es": "Dios consuela y fortalece a su gente para que lleve su consuelo a todos los pueblos. Lee 2 Corintios preguntando: ¿a quién puedo consolar hoy?",
-          "en": "God comforts and strengthens his people so they carry his comfort to every nation. Read 2 Corinthians asking: whom can I comfort today?",
+          "es": "Dios es el Dios de todo consuelo: nos consuela en nuestras tribulaciones para que podamos consolar a otros. Lee 2 Corintios preguntando: ¿a quién puedo consolar hoy?",
+          "en": "God is the God of all comfort: he comforts us in our affliction so that we may comfort others. Read 2 Corinthians asking: whom can I comfort today?",
           "clave": { "es": ["consuelo"], "en": ["comfort"] },
           "base": [{ "libro": "2co", "cap": 1, "desde": 3, "hasta": 4 }, { "libro": "2co", "cap": 5, "desde": 20, "hasta": 20 }]
         }
@@ -6225,7 +6225,7 @@
           "es": "Dios envió a su Hijo para que seamos hijos. Ya no eres siervo, sino hijo y heredero, y el Espíritu clama: Abba, Padre.",
           "en": "God sent his Son so we could be children. You are no longer a servant but a child and an heir, and the Spirit cries: Abba, Father.",
           "clave": { "es": ["heredero"], "en": ["heir"] },
-          "piensa": { "es": "Dios te llama hijo y heredero. ¿Qué sientes al saber que tienes lugar en su familia?", "en": "God calls you his child and heir. How does it feel to have a place in his family?", "base": [{ "libro": "gal", "cap": 4, "desde": 6, "hasta": 7 }] },
+          "piensa": { "es": "Pablo escribe: ya no eres siervo, sino hijo y heredero de Dios por Cristo. ¿Qué sientes al leerlo?", "en": "Paul writes: you are no longer a servant, but a son and an heir of God through Christ. How do you feel reading it?", "base": [{ "libro": "gal", "cap": 4, "desde": 6, "hasta": 7 }] },
           "base": [{ "libro": "gal", "cap": 4, "desde": 4, "hasta": 7 }]
         },
         {
@@ -6266,8 +6266,8 @@
         },
         {
           "id": "gal-15", "arte": "campo-espigas", "voz": "guia",
-          "es": "Lo que se siembra, eso se cosecha. No nos cansemos de hacer el bien: a su tiempo cosecharemos.",
-          "en": "What is sown is what is reaped. Let us not tire of doing good: in due time we will reap.",
+          "es": "Lo que se siembra, eso se cosecha. No nos cansemos de hacer el bien: a su tiempo cosecharemos, si no desmayamos.",
+          "en": "What is sown is what is reaped. Let us not tire of doing good: in due time we will reap, if we do not give up.",
           "clave": { "es": ["cosecharemos"], "en": ["reap"] },
           "piensa": { "es": "¿Qué bien pequeño puedes sembrar hoy, sin cansarte?", "en": "What small good can you sow today, without growing tired?", "base": [{ "libro": "gal", "cap": 6, "desde": 9, "hasta": 10 }] },
           "base": [{ "libro": "gal", "cap": 6, "desde": 7, "hasta": 10 }]
@@ -6376,13 +6376,13 @@
           "es": "Ya no somos extranjeros, sino de la familia de Dios. Somos un edificio que crece, con Jesucristo como la piedra principal del ángulo.",
           "en": "We are no longer strangers, but God's family. We are a building that grows, with Jesus Christ as the chief cornerstone.",
           "clave": { "es": ["piedra principal"], "en": ["cornerstone"] },
-          "piensa": { "es": "Dios dice que ya no somos extranjeros. ¿Cómo puedes hacer que alguien nuevo se sienta en casa?", "en": "God says we are no longer strangers. How can you help someone new feel at home?", "base": [{ "libro": "efe", "cap": 2, "desde": 19, "hasta": 19 }] },
+          "piensa": { "es": "Pablo escribe que ya no somos extranjeros, sino de la familia de Dios. ¿Cómo puedes hacer que alguien nuevo se sienta en casa?", "en": "Paul writes that we are no longer strangers, but of God's household. How can you help someone new feel at home?", "base": [{ "libro": "efe", "cap": 2, "desde": 19, "hasta": 19 }] },
           "base": [{ "libro": "efe", "cap": 2, "desde": 19, "hasta": 22 }]
         },
         {
           "id": "efe-11", "arte": "pablo-ora-amor", "voz": "guia",
-          "es": "Pablo dobla sus rodillas y ora para que conozcan el amor de Cristo: su anchura, longitud, profundidad y altura.",
-          "en": "Paul bows his knees to pray that they know the love of Christ: its width, length, depth and height.",
+          "es": "Pablo dobla sus rodillas y ora para que comprendan la anchura, la longitud, la profundidad y la altura, y conocer el amor de Cristo.",
+          "en": "Paul bows his knees and prays that they may comprehend the width, length, depth and height, and know the love of Christ.",
           "clave": { "es": ["rodillas"], "en": ["knees"] },
           "base": [{ "libro": "efe", "cap": 3, "desde": 14, "hasta": 19 }]
         },
@@ -6501,8 +6501,8 @@
         },
         {
           "id": "fil-08", "arte": "toda-rodilla", "voz": "guia",
-          "es": "Por eso Dios lo ensalzó y le dio un nombre sobre todo nombre. Toda rodilla se dobla ante Jesús, y toda lengua confiesa que Jesucristo es el Señor.",
-          "en": "So God highly exalted him and gave him the name above every name. Every knee bows to Jesus, and every tongue says that Jesus Christ is Lord.",
+          "es": "Por eso Dios lo ensalzó y le dio un nombre sobre todo nombre, para que toda rodilla se doble y toda lengua confiese que Jesucristo es el Señor.",
+          "en": "So God highly exalted him and gave him the name above every name, that every knee should bow and every tongue confess that Jesus Christ is Lord.",
           "clave": { "es": ["toda rodilla"], "en": ["every knee"] },
           "base": [{ "libro": "fil", "cap": 2, "desde": 9, "hasta": 11 }]
         },
@@ -6593,8 +6593,8 @@
         },
         {
           "id": "col-04", "arte": "epafras-ensena", "voz": "guia",
-          "es": "Epafras, un siervo amado de Cristo, les enseñó. Y la buena noticia daba fruto y crecía entre ellos, como en todo el mundo.",
-          "en": "Epaphras, a beloved fellow servant, taught them. And the good news bore fruit and grew among them, as in all the world.",
+          "es": "Epafras, consiervo amado y fiel ministro de Cristo, les enseñó. Y la buena noticia daba fruto y crecía entre ellos, como en todo el mundo.",
+          "en": "Epaphras, a beloved fellow servant and faithful minister of Christ, taught them. And the good news bore fruit and grew among them, as in all the world.",
           "clave": { "es": ["Epafras"], "en": ["Epaphras"] },
           "piensa": { "es": "Epafras les enseñó de Jesús. ¿Quién te enseñó a ti de Dios, y qué le dirías hoy?", "en": "Epaphras taught them about Jesus. Who taught you about God, and what would you tell them today?", "base": [{ "libro": "col", "cap": 1, "desde": 7, "hasta": 7 }] },
           "base": [{ "libro": "col", "cap": 1, "desde": 6, "hasta": 7 }]
@@ -6775,8 +6775,8 @@
         },
         {
           "id": "1te-10", "arte": "timoteo-llega", "voz": "guia",
-          "es": "Timoteo volvió con buenas noticias: su fe y su amor seguían firmes, y tenían ganas de verse.",
-          "en": "Timothy came back with good news: their faith and love were strong, and they longed to see one another.",
+          "es": "Timoteo volvió con buenas noticias de su fe y su amor, y de que siempre tenían buena memoria de Pablo y deseaban verlo.",
+          "en": "Timothy came back with good news of their faith and love, and that they always had good memories of Paul and longed to see him.",
           "clave": { "es": ["buenas noticias"], "en": ["good news"] },
           "base": [{ "libro": "1te", "cap": 3, "desde": 6, "hasta": 6 }]
         },
@@ -6806,7 +6806,7 @@
           "es": "Mientras esperan, Pablo les recuerda: todos son hijos de la luz y del día.",
           "en": "While they wait, Paul reminds them: all of you are children of light and of the day.",
           "clave": { "es": ["hijos de la luz"], "en": ["children of light"] },
-          "piensa": { "es": "Dios nos llama hijos de la luz. ¿Dónde puedes ser luz esta semana?", "en": "God calls us children of light. Where can you be light this week?", "base": [{ "libro": "1te", "cap": 5, "desde": 5, "hasta": 5 }] },
+          "piensa": { "es": "Pablo escribe: todos son hijos de luz e hijos del día. ¿Dónde puedes ser luz esta semana?", "en": "Paul writes: you are all children of light and children of the day. Where can you be light this week?", "base": [{ "libro": "1te", "cap": 5, "desde": 5, "hasta": 5 }] },
           "base": [{ "libro": "1te", "cap": 5, "desde": 5, "hasta": 5 }]
         },
         {
@@ -6889,8 +6889,8 @@
         },
         {
           "id": "2te-08", "arte": "cruz-atardecer", "voz": "guia",
-          "es": "Todo viene de Jesucristo, que nos amó y dio su vida en la cruz por nosotros: él nos da consuelo eterno y buena esperanza.",
-          "en": "It all comes from Jesus Christ, who loved us and gave his life on the cross for us: he gives us everlasting comfort and good hope.",
+          "es": "Jesucristo mismo y Dios nuestro Padre nos amaron y nos dieron consuelo eterno y buena esperanza por gracia. Y Jesús murió en la cruz por nosotros.",
+          "en": "Jesus Christ himself and God our Father loved us and gave us everlasting comfort and good hope through grace. And Jesus died on the cross for us.",
           "clave": { "es": ["buena esperanza"], "en": ["good hope"] },
           "base": [{ "libro": "2te", "cap": 2, "desde": 16, "hasta": 16 }, { "libro": "1te", "cap": 5, "desde": 9, "hasta": 10 }]
         },
@@ -6918,15 +6918,15 @@
         },
         {
           "id": "2te-12", "arte": "pan-sosiego", "voz": "pregunta",
-          "es": "¿Y qué les pide Pablo con cariño a los que no estaban trabajando?",
-          "en": "And what does Paul lovingly ask of those who were not working?",
+          "es": "¿Y qué les pide Pablo a los que no estaban trabajando?",
+          "en": "And what does Paul ask of those who were not working?",
           "clave": { "es": ["pide"], "en": ["ask"] },
           "base": [{ "libro": "2te", "cap": 3, "desde": 11, "hasta": 12 }]
         },
         {
           "id": "2te-13", "arte": "pan-sosiego", "voz": "guia",
-          "es": "Les pide que cada quien trabaje con sosiego y coma su propio pan.",
-          "en": "He asks that each one work with calm and eat their own bread.",
+          "es": "A los que no trabajaban, Pablo los manda y exhorta a trabajar con sosiego y a comer su propio pan.",
+          "en": "He commands and urges those who were not working to work with calm and eat their own bread.",
           "clave": { "es": ["sosiego"], "en": ["calm"] },
           "piensa": { "es": "Pablo pide trabajar con sosiego. ¿Qué tarea podrías hacer hoy con calma?", "en": "Paul asks us to work with calm. What task could you do calmly today?", "base": [{ "libro": "2te", "cap": 3, "desde": 12, "hasta": 12 }] },
           "base": [{ "libro": "2te", "cap": 3, "desde": 12, "hasta": 12 }]
@@ -7145,8 +7145,8 @@
         },
         {
           "id": "2ti-09", "arte": "tumba-vacia", "voz": "guia",
-          "es": "Pablo le recuerda lo más importante: acuérdate de Jesucristo, de la familia de David, que resucitó.",
-          "en": "Paul reminds him of what matters most: remember Jesus Christ, of David's family, who was raised.",
+          "es": "Pablo le dice a Timoteo: acuérdate de Jesucristo, de la familia de David, que resucitó de los muertos.",
+          "en": "Paul tells Timothy: remember Jesus Christ, of David's family, who was raised from the dead.",
           "clave": { "es": ["resucitó"], "en": ["raised"] },
           "base": [{ "libro": "2ti", "cap": 2, "desde": 8, "hasta": 8 }]
         },
@@ -7175,8 +7175,8 @@
         },
         {
           "id": "2ti-13", "arte": "corona-justicia", "voz": "guia",
-          "es": "Pablo sabe que su carrera está por terminar: he acabado la carrera, he guardado la fe. Le espera la corona de justicia, y a todos los que aman al Señor.",
-          "en": "Paul knows his race is about to end: I have finished my course, I have kept the faith. The crown of righteousness awaits him, and all who love the Lord.",
+          "es": "Pablo sabe que su carrera está por terminar: he acabado la carrera, he guardado la fe. Le espera la corona de justicia, y a todos los que aman su venida.",
+          "en": "Paul knows his race is about to end: I have finished my course, I have kept the faith. The crown of righteousness awaits him, and all who love his appearing.",
           "clave": { "es": ["corona"], "en": ["crown"] },
           "base": [{ "libro": "2ti", "cap": 4, "desde": 6, "hasta": 8 }]
         },
@@ -7256,8 +7256,8 @@
         },
         {
           "id": "tit-07", "arte": "mayores-jovenes", "voz": "guia",
-          "es": "Los mayores enseñan a los jóvenes con su ejemplo, y Tito mismo debe ser ejemplo de buenas obras.",
-          "en": "The older teach the younger by their example, and Titus himself is to be an example of good works.",
+          "es": "Las ancianas, maestras de lo bueno, enseñan a las jóvenes. Tito debe exhortar a los jóvenes a ser prudentes, y ser él mismo ejemplo de buenas obras.",
+          "en": "The older women, teachers of what is good, train the younger women. Titus is to urge the younger men to be sober minded, and to be himself an example of good works.",
           "clave": { "es": ["ejemplo"], "en": ["example"] },
           "piensa": { "es": "Tito debía ser ejemplo de buenas obras. ¿Qué ejemplo quieres dar tú en tu casa?", "en": "Titus was to be an example of good works. What example do you want to give at home?", "base": [{ "libro": "tit", "cap": 2, "desde": 7, "hasta": 7 }] },
           "base": [{ "libro": "tit", "cap": 2, "desde": 2, "hasta": 7 }]
@@ -7309,16 +7309,16 @@
         },
         {
           "id": "tit-14", "arte": "amor-projimo", "voz": "guia",
-          "es": "Por eso los que creen procuran las buenas obras: no hablan mal de nadie, son mansos y ayudan cuando hay una necesidad.",
-          "en": "So those who believe are careful to do good works: they speak evil of no one, are gentle, and help when there is a need.",
+          "es": "Pablo quiere que los que creen a Dios procuren gobernarse en buenas obras: que no hablen mal de nadie, que sean mansos y que ayuden cuando hay una necesidad.",
+          "en": "Paul wants those who believe God to be careful to maintain good works: to speak evil of no one, to be gentle, and to help when there is a need.",
           "clave": { "es": ["buenas obras"], "en": ["good works"] },
           "piensa": { "es": "¿Qué buena obra podrías hacer esta semana por alguien que la necesite?", "en": "What good work could you do this week for someone who needs it?", "base": [{ "libro": "tit", "cap": 3, "desde": 14, "hasta": 14 }] },
           "base": [{ "libro": "tit", "cap": 3, "desde": 8, "hasta": 8 }, { "libro": "tit", "cap": 3, "desde": 14, "hasta": 14 }, { "libro": "tit", "cap": 3, "desde": 1, "hasta": 2 }]
         },
         {
           "id": "tit-15", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "La gracia de Dios llega a todos los pueblos. Lee Tito preguntando: ¿cómo puedo mostrar con mi vida la bondad de Dios?",
-          "en": "God's grace reaches all peoples. Read Titus asking: how can I show God's kindness with my life?",
+          "es": "La gracia de Dios se manifestó, trayendo salvación a todos los hombres. Lee Tito preguntando: ¿cómo puedo mostrar con mi vida la bondad de Dios?",
+          "en": "The grace of God has appeared, bringing salvation to all men. Read Titus asking: how can I show God's kindness with my life?",
           "clave": { "es": ["bondad"], "en": ["kindness"] },
           "base": [{ "libro": "tit", "cap": 2, "desde": 11, "hasta": 11 }, { "libro": "tit", "cap": 3, "desde": 4, "hasta": 4 }]
         }
@@ -7393,8 +7393,8 @@
         },
         {
           "id": "flm-09", "arte": "filemon-recibe", "voz": "guia",
-          "es": "Ya no como siervo, sino como hermano amado, en el Señor. Pablo le pide: si me tienes por compañero, recíbelo como a mí.",
-          "en": "No longer as a servant, but as a beloved brother, in the Lord. Paul asks: if you count me a partner, receive him as myself.",
+          "es": "No ya como siervo, sino más que siervo: como hermano amado, en el Señor. Pablo le pide: si me tienes por compañero, recíbelo como a mí.",
+          "en": "Not now as a servant, but more than a servant: a beloved brother, in the Lord. Paul asks: if you count me a partner, receive him as myself.",
           "clave": { "es": ["hermano amado"], "en": ["beloved brother"] },
           "piensa": { "es": "Pablo pide ver a Onésimo como hermano amado. ¿A quién podrías mirar hoy con ojos nuevos?", "en": "Paul asks Philemon to see Onesimus as a beloved brother. Who could you look at with new eyes today?", "base": [{ "libro": "flm", "cap": 1, "desde": 16, "hasta": 16 }] },
           "base": [{ "libro": "flm", "cap": 1, "desde": 16, "hasta": 17 }]
@@ -7417,8 +7417,8 @@
         },
         {
           "id": "flm-12", "arte": "cuarto-huespedes", "voz": "guia",
-          "es": "Pablo termina con una petición sencilla para Filemón: prepárame alojamiento. Espera visitarlos gracias a las oraciones de todos.",
-          "en": "Paul ends with a simple request for Philemon: prepare a lodging for me. He hopes to visit them thanks to their prayers.",
+          "es": "Pablo también le pide a Filemón: prepárame alojamiento. Espera visitarlos gracias a las oraciones de todos.",
+          "en": "Paul also asks Philemon: prepare a lodging for me. He hopes to visit them thanks to their prayers.",
           "clave": { "es": ["alojamiento"], "en": ["lodging"] },
           "base": [{ "libro": "flm", "cap": 1, "desde": 22, "hasta": 22 }]
         },
@@ -7444,7 +7444,7 @@
       "platica": true,
       "pregunta": { "es": "¿Por qué podemos poner los ojos en Jesús?", "en": "Why can we fix our eyes on Jesus?" },
       "partes": [{ "caps": [1, 4], "es": "Dios habló por su Hijo", "en": "God spoke by his Son" }, { "caps": [5, 10], "es": "Jesús abre el camino", "en": "Jesus opens the way" }, { "caps": [11, 11], "es": "Los que vivieron por fe", "en": "Those who lived by faith" }, { "caps": [12, 13], "es": "Corramos mirando a Jesús", "en": "Let us run looking to Jesus" }],
-      "platicar": [{ "es": "Hebreos dice que podemos acercarnos al trono de la gracia con confianza. ¿Qué te gustaría pedirle hoy a Dios?", "en": "Hebrews says we can come to the throne of grace with confidence. What would you like to ask God today?", "base": [{ "libro": "heb", "cap": 4, "desde": 16, "hasta": 16 }] }, { "es": "Hay una gran nube de testigos que nos anima a correr. ¿Quién te ha animado a seguir cuando fue difícil?", "en": "There is a great cloud of witnesses cheering us on. Who has encouraged you to keep going when it was hard?", "base": [{ "libro": "heb", "cap": 12, "desde": 1, "hasta": 1 }] }, { "es": "Jesucristo es el mismo ayer, y hoy, y por los siglos. ¿Qué te da seguridad saber que él no cambia?", "en": "Jesus Christ is the same yesterday, and today, and forever. What gives you security in knowing he does not change?", "base": [{ "libro": "heb", "cap": 13, "desde": 8, "hasta": 8 }] }],
+      "platicar": [{ "es": "Hebreos dice que podemos acercarnos al trono de la gracia con confianza. ¿Qué te gustaría pedirle hoy a Dios?", "en": "Hebrews says we can come to the throne of grace with confidence. What would you like to ask God today?", "base": [{ "libro": "heb", "cap": 4, "desde": 16, "hasta": 16 }] }, { "es": "Nos rodea una gran nube de testigos, y se nos dice que corramos con paciencia. ¿Quién te ha animado a seguir cuando fue difícil?", "en": "We are surrounded by a great cloud of witnesses, and told to run with perseverance. Who has encouraged you when it was hard?", "base": [{ "libro": "heb", "cap": 12, "desde": 1, "hasta": 1 }] }, { "es": "Jesucristo es el mismo ayer, y hoy, y por los siglos. ¿Qué te da seguridad saber que él no cambia?", "en": "Jesus Christ is the same yesterday, and today, and forever. What gives you security in knowing he does not change?", "base": [{ "libro": "heb", "cap": 13, "desde": 8, "hasta": 8 }] }],
       "escenas": [
         {
           "id": "heb-01", "arte": "hijo-resplandor", "voz": "pregunta",
@@ -7485,8 +7485,8 @@
         },
         {
           "id": "heb-06", "arte": "ancla-alma", "voz": "guia",
-          "es": "La esperanza que tenemos en Dios es como un ancla del alma, segura y firme.",
-          "en": "The hope we have in God is like an anchor of the soul, sure and steadfast.",
+          "es": "Esta esperanza la tenemos como un ancla del alma, segura y firme.",
+          "en": "This hope we have as an anchor of the soul, sure and steadfast.",
           "clave": { "es": ["ancla"], "en": ["anchor"] },
           "base": [{ "libro": "heb", "cap": 6, "desde": 19, "hasta": 19 }]
         },
@@ -7657,17 +7657,17 @@
         },
         {
           "id": "san-12", "arte": "fuente-higuera", "voz": "guia",
-          "es": "Jacobo pregunta si una fuente echa agua dulce y amarga por el mismo chorro, o si una higuera da aceitunas. De una misma boca no deben salir cosas contrarias.",
-          "en": "James asks if a fountain sends sweet and bitter water from the same place, or if a fig tree can bear olives. The same mouth should not say opposite things.",
+          "es": "Jacobo pregunta si una fuente echa agua dulce y amarga por una misma abertura, o si una higuera da aceitunas. Dice que de una misma boca no conviene que salgan bendición y maldición.",
+          "en": "James asks if a spring sends fresh and bitter water from the same opening, or if a fig tree can yield olives. He says it is not right that blessing and cursing come out of the same mouth.",
           "clave": { "es": ["higuera"], "en": ["fig tree"] },
           "base": [{ "libro": "san", "cap": 3, "desde": 10, "hasta": 12 }]
         },
         {
           "id": "san-13", "arte": "labrador-espera", "voz": "guia",
-          "es": "Jacobo cierra con paciencia: el labrador espera el precioso fruto de la tierra, con la lluvia temprana y la tardía. Tengan paciencia hasta la venida del Señor.",
-          "en": "James closes with patience: the farmer waits for the precious fruit of the earth, for the early and the latter rain. Be patient until the coming of the Lord.",
+          "es": "Jacobo escribe: tengan paciencia hasta la venida del Señor. El labrador espera el precioso fruto de la tierra, con la lluvia temprana y la tardía.",
+          "en": "James writes: be patient until the coming of the Lord. The farmer waits for the precious fruit of the earth, for the early and the late rain.",
           "clave": { "es": ["labrador"], "en": ["farmer"] },
-          "piensa": { "es": "El labrador espera con calma. ¿Qué es lo que más te cuesta esperar?", "en": "The farmer waits calmly. What is hardest for you to wait for?", "base": [{ "libro": "san", "cap": 5, "desde": 7, "hasta": 7 }] },
+          "piensa": { "es": "El labrador espera con paciencia. ¿Qué es lo que más te cuesta esperar?", "en": "The farmer waits with patience. What is hardest for you to wait for?", "base": [{ "libro": "san", "cap": 5, "desde": 7, "hasta": 7 }] },
           "base": [{ "libro": "san", "cap": 5, "desde": 7, "hasta": 8 }]
         },
         {
@@ -7700,7 +7700,7 @@
       "platica": true,
       "pregunta": { "es": "¿Cómo se vive con esperanza lejos de casa?", "en": "How do you live with hope far from home?" },
       "partes": [{ "caps": [1, 2], "es": "Esperanza viva y pueblo de Dios", "en": "A living hope and God's people" }, { "caps": [3, 4], "es": "Hacer el bien aunque cueste", "en": "Doing good even when it costs" }, { "caps": [5, 5], "es": "Pastores humildes y sin ansiedad", "en": "Humble shepherds, no worry" }],
-      "platicar": [{ "es": "Pedro dice que Dios nos dio una esperanza viva. ¿Qué es lo que más esperas con alegría?", "en": "Peter says God gave us a living hope. What do you look forward to the most?", "base": [{ "libro": "1pe", "cap": 1, "desde": 3, "hasta": 3 }] }, { "es": "Pedro pide estar listos para contar con calma por qué esperamos. ¿Cómo lo contarías con tus palabras?", "en": "Peter asks us to be ready to tell calmly why we hope. How would you say it in your own words?", "base": [{ "libro": "1pe", "cap": 3, "desde": 15, "hasta": 15 }] }, { "es": "Pedro dice que hemos vuelto al Pastor que cuida nuestras vidas. ¿Qué sientes al saber que él te cuida?", "en": "Peter says we have returned to the Shepherd who cares for our lives. How does it feel to know he cares for you?", "base": [{ "libro": "1pe", "cap": 2, "desde": 25, "hasta": 25 }] }],
+      "platicar": [{ "es": "Pedro dice que Dios nos dio una esperanza viva. ¿Qué es lo que más esperas con alegría?", "en": "Peter says God gave us a living hope. What do you look forward to the most?", "base": [{ "libro": "1pe", "cap": 1, "desde": 3, "hasta": 3 }] }, { "es": "Pedro pide responder con mansedumbre y reverencia a quien pregunte por la esperanza. ¿Cómo lo dirías con tus palabras?", "en": "Peter asks us to answer with humility and fear anyone who asks about our hope. How would you say it in your own words?", "base": [{ "libro": "1pe", "cap": 3, "desde": 15, "hasta": 15 }] }, { "es": "Pedro dice que hemos vuelto al Pastor que cuida nuestras almas. ¿Qué sientes al saber que él te cuida?", "en": "Peter says we have returned to the Shepherd who cares for our souls. How does it feel to know he cares for you?", "base": [{ "libro": "1pe", "cap": 2, "desde": 25, "hasta": 25 }] }],
       "escenas": [
         {
           "id": "1pe-01", "arte": "extranjeros-esparcidos", "voz": "pregunta",
@@ -7770,15 +7770,15 @@
         },
         {
           "id": "1pe-10", "arte": "pastor-agua", "voz": "guia",
-          "es": "Ustedes eran como ovejas descarriadas, pero ahora han vuelto al Pastor que cuida sus vidas.",
+          "es": "Ustedes eran como ovejas descarriadas, pero ahora han vuelto al Pastor que cuida sus almas.",
           "en": "You were like sheep going astray, but now you have returned to the Shepherd who cares for your souls.",
           "clave": { "es": ["ovejas"], "en": ["sheep"] },
           "base": [{ "libro": "1pe", "cap": 2, "desde": 25, "hasta": 25 }]
         },
         {
           "id": "1pe-11", "arte": "razon-esperanza", "voz": "pregunta",
-          "es": "¿Y qué hago si alguien me pregunta por qué espero con alegría?",
-          "en": "And what do I do if someone asks me why I hope with joy?",
+          "es": "¿Y qué hago si alguien me pregunta por mi esperanza?",
+          "en": "And what do I do if someone asks me about my hope?",
           "clave": { "es": ["me pregunta"], "en": ["asks me"] },
           "base": [{ "libro": "1pe", "cap": 3, "desde": 15, "hasta": 15 }]
         },
@@ -7905,8 +7905,8 @@
         },
         {
           "id": "2pe-09", "arte": "noe-arca", "voz": "guia",
-          "es": "Pedro avisa que habrá falsos maestros. Pero el Señor sabe cuidar a quienes le sirven, como guardó a Noé y a su familia.",
-          "en": "Peter warns that there will be false teachers. But the Lord knows how to care for those who serve him, as he kept Noah and his family.",
+          "es": "Pedro avisa que habrá falsos maestros. Pero el Señor sabe librar de tentación a los píos, como guardó a Noé y a su familia.",
+          "en": "Peter warns that there will be false teachers. But the Lord knows how to deliver the godly out of temptation, as he kept Noah and his family.",
           "clave": { "es": ["Noé"], "en": ["Noah"] },
           "base": [{ "libro": "2pe", "cap": 2, "desde": 1, "hasta": 1 }, { "libro": "2pe", "cap": 2, "desde": 5, "hasta": 5 }, { "libro": "2pe", "cap": 2, "desde": 9, "hasta": 9 }]
         },
@@ -8032,8 +8032,8 @@
         },
         {
           "id": "1jn-08", "arte": "hijos-abba", "voz": "guia",
-          "es": "Juan se asombra: mirad cuál amor nos ha dado el Padre, que seamos llamados hijos de Dios.",
-          "en": "John is amazed: behold what love the Father has given us, that we should be called children of God.",
+          "es": "Juan escribe: mirad cuál amor nos ha dado el Padre, que seamos llamados hijos de Dios.",
+          "en": "John writes: see how great a love the Father has given us, that we should be called children of God.",
           "clave": { "es": ["hijos de Dios"], "en": ["children of God"] },
           "base": [{ "libro": "1jn", "cap": 3, "desde": 1, "hasta": 1 }]
         },
@@ -8109,8 +8109,8 @@
       "escenas": [
         {
           "id": "2jn-01", "arte": "anciano-escribe", "voz": "pregunta",
-          "es": "Un anciano escribe con papel y tinta. ¿A quién le escribe?",
-          "en": "An elder writes with paper and ink. Who is he writing to?",
+          "es": "Un anciano tiene muchas cosas que escribir, pero no quiere usar papel y tinta. ¿A quién le escribe?",
+          "en": "An elder has many things to write, but does not want to use paper and ink. Who is he writing to?",
           "clave": { "es": ["papel y tinta"], "en": ["paper and ink"] },
           "base": [{ "libro": "2jn", "cap": 1, "desde": 1, "hasta": 1 }, { "libro": "2jn", "cap": 1, "desde": 12, "hasta": 12 }]
         },
@@ -8139,8 +8139,8 @@
         },
         {
           "id": "2jn-05", "arte": "andar-juntos", "voz": "guia",
-          "es": "Es el mandamiento de siempre: que nos amemos unos a otros. Y amar es andar, juntos, según lo que Dios manda.",
-          "en": "It is the commandment from the beginning: that we love one another. And love is to walk together by what God commands.",
+          "es": "Es el mandamiento de siempre: que nos amemos unos a otros. Y este es el amor: que andemos según sus mandamientos.",
+          "en": "It is the commandment from the beginning: that we love one another. And this is love: that we walk according to his commandments.",
           "clave": { "es": ["nos amemos"], "en": ["love one another"] },
           "piensa": { "es": "Amar es andar según lo que Dios manda. ¿Qué paso pequeño de amor puedes dar hoy?", "en": "Love is walking by what God commands. What small step of love can you take today?", "base": [{ "libro": "2jn", "cap": 1, "desde": 6, "hasta": 6 }] },
           "base": [{ "libro": "2jn", "cap": 1, "desde": 5, "hasta": 6 }]
@@ -8205,12 +8205,12 @@
       "platica": true,
       "pregunta": { "es": "¿Cómo puedo ayudar a los que salen a servir?", "en": "How can I help those who go out to serve?" },
       "partes": [{ "caps": [1, 8], "es": "Ayudar a otros", "en": "Helping others" }, { "caps": [9, 12], "es": "Lo malo y lo bueno", "en": "The bad and the good" }, { "caps": [13, 14], "es": "Cara a cara", "en": "Face to face" }],
-      "platicar": [{ "es": "Gayo recibía a los hermanos, aunque eran extranjeros. ¿A quién podrías recibir con alegría esta semana?", "en": "Gaius received the brothers, even though they were strangers. Who could you welcome with joy this week?", "base": [{ "libro": "3jn", "cap": 1, "desde": 5, "hasta": 6 }] }, { "es": "El anciano pide no seguir lo malo, sino lo bueno. ¿Qué cosa buena quieres seguir hoy?", "en": "The elder asks us not to follow what is bad, but what is good. What good thing do you want to follow today?", "base": [{ "libro": "3jn", "cap": 1, "desde": 11, "hasta": 11 }] }, { "es": "Quien recibe a esos hermanos trabaja con ellos por la verdad. ¿Con quién te gusta hacer equipo para algo bueno?", "en": "Whoever receives those brothers works with them for the truth. Who do you like to team up with to do something good?", "base": [{ "libro": "3jn", "cap": 1, "desde": 8, "hasta": 8 }] }],
+      "platicar": [{ "es": "Gayo recibía a los hermanos y a los extranjeros. ¿A quién podrías recibir con alegría esta semana?", "en": "Gaius welcomed the brothers and the strangers. Who could you welcome with joy this week?", "base": [{ "libro": "3jn", "cap": 1, "desde": 5, "hasta": 6 }] }, { "es": "El anciano pide no seguir lo malo, sino lo bueno. ¿Qué cosa buena quieres seguir hoy?", "en": "The elder asks us not to follow what is bad, but what is good. What good thing do you want to follow today?", "base": [{ "libro": "3jn", "cap": 1, "desde": 11, "hasta": 11 }] }, { "es": "Quien recibe a esos hermanos trabaja con ellos por la verdad. ¿Con quién te gusta hacer equipo para algo bueno?", "en": "Whoever receives those brothers works with them for the truth. Who do you like to team up with to do something good?", "base": [{ "libro": "3jn", "cap": 1, "desde": 8, "hasta": 8 }] }],
       "escenas": [
         {
           "id": "3jn-01", "arte": "anciano-pluma", "voz": "pregunta",
-          "es": "El anciano tiene tinta y pluma. ¿Para quién escribe?",
-          "en": "The elder has ink and pen. Who is he writing to?",
+          "es": "Un anciano tiene muchas cosas que escribir, pero no quiere usar tinta y pluma. ¿Para quién es la carta?",
+          "en": "An elder has many things to write, but does not want to use ink and pen. Who is the letter for?",
           "clave": { "es": ["tinta y pluma"], "en": ["ink and pen"] },
           "base": [{ "libro": "3jn", "cap": 1, "desde": 1, "hasta": 1 }, { "libro": "3jn", "cap": 1, "desde": 13, "hasta": 13 }]
         },
@@ -8247,8 +8247,8 @@
         },
         {
           "id": "3jn-06", "arte": "gayo-hospeda", "voz": "guia",
-          "es": "Gayo los recibía con fidelidad, aunque eran extranjeros. Ellos hablaron de su amor ante la iglesia.",
-          "en": "Gaius received them faithfully, even though they were strangers. They spoke of his love before the church.",
+          "es": "Gayo los recibía con fidelidad: hermanos y extranjeros. Ellos hablaron de su amor ante la iglesia.",
+          "en": "Gaius received them faithfully: brothers and strangers alike. They spoke of his love before the church.",
           "clave": { "es": ["los recibía"], "en": ["received them"] },
           "base": [{ "libro": "3jn", "cap": 1, "desde": 5, "hasta": 6 }]
         },
@@ -8257,7 +8257,7 @@
           "es": "El anciano le dice que hará bien si los ayuda a seguir su viaje de una manera que agrade a Dios.",
           "en": "The elder tells him he will do well to help them on their journey in a way that pleases God.",
           "clave": { "es": ["seguir su viaje"], "en": ["on their journey"] },
-          "piensa": { "es": "Gayo ayudó a unos viajeros a seguir su camino. ¿Cómo podrías ayudar tú a alguien que va de viaje?", "en": "Gaius helped some travelers on their way. How could you help someone who is on a journey?", "base": [{ "libro": "3jn", "cap": 1, "desde": 6, "hasta": 6 }] },
+          "piensa": { "es": "El anciano dice que Gayo hará bien si ayuda a unos hermanos a seguir su viaje. ¿Cómo podrías ayudar tú a alguien que va de viaje?", "en": "The elder says Gaius will do well to help some brothers on their journey. How could you help someone who is traveling?", "base": [{ "libro": "3jn", "cap": 1, "desde": 6, "hasta": 6 }] },
           "base": [{ "libro": "3jn", "cap": 1, "desde": 6, "hasta": 6 }]
         },
         {
@@ -8317,7 +8317,7 @@
       "libro": "jud",
       "titulo": { "es": "Judas: cuidar la fe con amor", "en": "Jude: caring for the faith with love" },
       "platica": true,
-      "pregunta": { "es": "¿Cómo se cuida lo más valioso que Dios nos dio?", "en": "How do we take care of the most precious thing God gave us?" },
+      "pregunta": { "es": "¿Cómo se cuida la fe que fue dada una vez a los santos?", "en": "How do we take care of the faith that was once delivered to the saints?" },
       "partes": [{ "caps": [1, 4], "es": "Un ruego", "en": "A request" }, { "caps": [5, 19], "es": "Alerta", "en": "Stay alert" }, { "caps": [20, 25], "es": "Edificar y alabar", "en": "Build and praise" }],
       "platicar": [{ "es": "Judas les deseó misericordia, paz y amor. ¿Cuál de las tres necesitas más hoy?", "en": "Jude wished them mercy, peace and love. Which of the three do you need most today?", "base": [{ "libro": "jud", "cap": 1, "desde": 2, "hasta": 2 }] }, { "es": "Judas pide orar y conservarse en el amor de Dios. ¿Qué haces tú para mantenerte cerca de ese amor?", "en": "Jude asks them to pray and keep themselves in the love of God. What do you do to stay close to that love?", "base": [{ "libro": "jud", "cap": 1, "desde": 20, "hasta": 21 }] }, { "es": "Dios puede guardarnos sin caída y esperamos la misericordia de nuestro Señor Jesucristo. ¿Qué te da paz de saber eso?", "en": "God is able to keep us from falling, and we look for the mercy of our Lord Jesus Christ. What gives you peace knowing that?", "base": [{ "libro": "jud", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "jud", "cap": 1, "desde": 24, "hasta": 24 }] }],
       "escenas": [
@@ -8360,8 +8360,8 @@
         },
         {
           "id": "jud-06", "arte": "nubes-sin-agua", "voz": "guia",
-          "es": "Judas usa dos imágenes para advertir: nubes sin agua que el viento lleva de un lado a otro, y árboles de otoño sin fruto.",
-          "en": "Jude uses two pictures as a warning: clouds without water carried along by the wind, and autumn trees without fruit.",
+          "es": "Judas usa imágenes para advertir: nubes sin agua que el viento lleva de un lado a otro, y árboles de otoño sin fruto.",
+          "en": "Jude uses pictures as a warning: clouds without water carried along by the wind, and autumn trees without fruit.",
           "clave": { "es": ["nubes sin agua"], "en": ["clouds without water"] },
           "base": [{ "libro": "jud", "cap": 1, "desde": 12, "hasta": 12 }]
         },
@@ -8420,8 +8420,8 @@
         },
         {
           "id": "jud-14", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "Dios guarda a su pueblo con amor. Lee Judas preguntando: ¿cómo cuido mi fe y a quién puedo animar a seguir en el amor de Dios?",
-          "en": "God keeps his people with love. Read Jude asking: how do I care for my faith, and who can I encourage to stay in the love of God?",
+          "es": "Dios es poderoso para guardarnos sin caída. Lee Judas preguntando: ¿cómo cuido mi fe y a quién puedo animar a seguir en el amor de Dios?",
+          "en": "God is able to keep us from falling. Read Jude asking: how do I care for my faith, and who can I encourage to stay in the love of God?",
           "clave": { "es": ["cuido"], "en": ["care"] },
           "base": [{ "libro": "jud", "cap": 1, "desde": 21, "hasta": 21 }, { "libro": "jud", "cap": 1, "desde": 24, "hasta": 24 }]
         }
@@ -8429,7 +8429,7 @@
     },
     {
       "libro": "apo",
-      "titulo": { "es": "Apocalipsis: Jesús hace todo nuevo", "en": "Revelation: Jesus makes all things new" },
+      "titulo": { "es": "Apocalipsis: el que está en el trono hace nuevas todas las cosas", "en": "Revelation: the one on the throne makes all things new" },
       "platica": true,
       "pregunta": { "es": "¿Quién está en el trono cuando todo parece difícil?", "en": "Who is on the throne when everything seems hard?" },
       "partes": [{ "caps": [1, 3], "es": "Siete cartas", "en": "Seven letters" }, { "caps": [4, 5], "es": "El trono", "en": "The throne" }, { "caps": [6, 20], "es": "El Cordero vence", "en": "The Lamb wins" }, { "caps": [21, 22], "es": "Todo nuevo", "en": "All things new" }],
@@ -8484,7 +8484,7 @@
           "es": "No. A Laodicea le dijo que está a la puerta y llama. Si alguien oye su voz y abre, entrará y cenará con él.",
           "en": "No. He told Laodicea he stands at the door and knocks. If anyone hears and opens, he will eat with him.",
           "clave": { "es": ["a la puerta"], "en": ["at the door"] },
-          "piensa": { "es": "Jesús llama y espera. ¿Qué le dirías si hoy tocara a tu puerta?", "en": "Jesus knocks and waits. What would you say to him if he knocked at your door today?", "base": [{ "libro": "apo", "cap": 3, "desde": 20, "hasta": 20 }] },
+          "piensa": { "es": "Jesús dice: yo estoy a la puerta y llamo. ¿Qué le dirías si hoy tocara a tu puerta?", "en": "Jesus says: behold, I stand at the door and knock. What would you say to him if he knocked at your door today?", "base": [{ "libro": "apo", "cap": 3, "desde": 20, "hasta": 20 }] },
           "base": [{ "libro": "apo", "cap": 3, "desde": 14, "hasta": 14 }, { "libro": "apo", "cap": 3, "desde": 20, "hasta": 20 }]
         },
         {
@@ -8555,8 +8555,8 @@
         },
         {
           "id": "apo-17", "arte": "naciones-luz", "variante": "alba", "voz": "guia",
-          "es": "El libro termina con una oración: ven, Señor Jesús. Lee Apocalipsis preguntando: ¿cómo cuida Jesús a su gente?",
-          "en": "It ends with a prayer: come, Lord Jesus. Read Revelation asking: how does Jesus care for his people?",
+          "es": "Casi al final dice: ven, Señor Jesús. Lee Apocalipsis preguntando: ¿cómo cuida Jesús a su gente?",
+          "en": "Near the end it says: come, Lord Jesus. Read Revelation asking: how does Jesus care for his people?",
           "clave": { "es": ["ven, Señor Jesús"], "en": ["come, Lord Jesus"] },
           "base": [{ "libro": "apo", "cap": 22, "desde": 20, "hasta": 20 }, { "libro": "apo", "cap": 7, "desde": 9, "hasta": 10 }]
         }

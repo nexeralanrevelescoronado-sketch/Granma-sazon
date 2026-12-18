@@ -74,7 +74,8 @@ Spec: `docs/specs/SPEC-manejo-voz.md`.
   (`VOZ_CREDENCIALES_MES`). El relevo regala 1 000 GB de salida al mes y luego cobra 0,05 USD por GB (docs de Cloudflare Realtime, dic 2026);
   el peor caso por credencial es 1 hora (`ttl`) a 100 kbit/s ≈ 45 MB, así que 10 000 ≈ 450 GB, menos de la mitad de lo gratis. Al llenarse,
   o si el contador no contesta, **falla cerrado**: `voz-no` con `sin-servicio`, sin pedir nada al relevo, y el juego sigue igual. Se reinicia
-  solo el día 1 (hora UTC).
+  solo el día 1 (hora UTC). Además hay un **sub-tope diario** (`VOZ_CREDENCIALES_DIA`, 1/30 del mes, guardado en `vozd:AAAA-MM-DD`): una
+  racha (alguien abriendo muchas salas) deja sin voz a lo más ese día, no el mes de todos. No se limita por IP para no guardar datos nuevos.
 - Todo vive en el adjunto de la conexión (`vacepta`, `vmayor`, `llama`, `llamada`, `vno`, `bloq`, `rep`, `vbloq`); al salir alguien se
   termina su llamada, se retiran sus solicitudes y nadie hereda sus bloqueos.
 

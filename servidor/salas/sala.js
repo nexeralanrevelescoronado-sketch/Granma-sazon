@@ -52,6 +52,8 @@ export const VOZ_LLAMADAS_HORA = 30;                // tope de llamadas por sala
 // El relevo TURN de Cloudflare regala 1 000 GB de salida al mes y después cobra (0,05 USD por GB; docs de Cloudflare Realtime, dic 2026).
 // Peor caso por credencial: 1 hora completa (VOZ_TTL_S) de audio a 100 kbit/s ≈ 45 MB. 10 000 credenciales ≈ 450 GB: menos de la mitad de lo gratis.
 export const VOZ_CREDENCIALES_MES = 10000;
+// Sub-tope por día (UTC): una racha de llamadas (por ejemplo, alguien abriendo muchas salas) gasta a lo más un día, no el mes de todos.
+export const VOZ_CREDENCIALES_DIA = Math.floor(VOZ_CREDENCIALES_MES / 30);
 export const TOPE_VOZ = 'interno:tope-voz';          // nombre de la instancia que cuenta (ningún código de sala puede llamarse así)
 // Caravana (SPEC-manejo-caravana)
 export const CARAVANA_CADA_MS = 30 * 1000;          // armar una caravana nueva: una cada 30 s por persona
@@ -683,15 +685,18 @@ export class Sala {
   }
   /** Solo en la instancia `TOPE_VOZ`: cuenta las credenciales del mes (UTC) y borra la cuenta de los meses pasados. Solo guarda un número. */
   async contarVoz(request) {
-    let n = 0; try { n = (await request.json()).n; } catch { /* nada */ }
+    let n = 0;
+    try { n = (await request.json()).n; } catch { /* cuerpo inválido */ }
     if (!Number.isInteger(n) || n < 1 || n > 2) return new Response('', { status: 400 });
-    const mes = `voz:${new Date(this.reloj()).toISOString().slice(0, 7)}`;
-    const usadas = (await this.ctx.storage.get(mes)) || 0;
-    const ok = usadas + n <= VOZ_CREDENCIALES_MES;
-    if (ok) await this.ctx.storage.put(mes, usadas + n);
-    for (const k of (await this.ctx.storage.list({ prefix: 'voz:' })).keys()) if (k !== mes) await this.ctx.storage.delete(k);
+    const hoy = new Date(this.reloj()).toISOString();
+    const mes = `voz:${hoy.slice(0, 7)}`, dia = `vozd:${hoy.slice(0, 10)}`;
+    const usadas = (await this.ctx.storage.get(mes)) || 0, delDia = (await this.ctx.storage.get(dia)) || 0;
+    const ok = usadas + n <= VOZ_CREDENCIALES_MES && delDia + n <= VOZ_CREDENCIALES_DIA;
+    if (ok) await this.ctx.storage.put({ [mes]: usadas + n, [dia]: delDia + n });
+    for (const k of (await this.ctx.storage.list({ prefix: 'voz' })).keys()) if (k !== mes && k !== dia) await this.ctx.storage.delete(k);
     return new Response(JSON.stringify({ ok, usadas: ok ? usadas + n : usadas, tope: VOZ_CREDENCIALES_MES }), { headers: { 'Content-Type': 'application/json' } });
   }
+
   /** Credenciales de un solo uso del relevo TURN de Cloudflare (con un reintento y espera creciente). Null si no hay servicio. */
   async credencialesVoz() {
     if (!this.hayRelevo()) return null;

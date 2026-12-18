@@ -5621,8 +5621,8 @@
         },
         {
           "id": "jua-15", "arte": "envio-camino", "voz": "guia",
-          "es": "Y el Resucitado envía a los suyos como el Padre lo envió a Él. Quien sigue a Jesús es enviado: a su casa, a su ciudad y hasta los pueblos más lejanos.",
-          "en": "And the risen Jesus sends his own as the Father sent him. Whoever follows Jesus is sent: to their home, their city and even the farthest peoples.",
+          "es": "Y el Resucitado envía a los suyos como el Padre lo envió a Él. Quien sigue a Jesús es enviado a ser su testigo hasta lo último de la tierra.",
+          "en": "And the risen Jesus sends his own as the Father sent him. Whoever follows Jesus is sent to be his witness to the ends of the earth.",
           "clave": { "es": ["enviado"], "en": ["sent"] },
           "base": [{ "libro": "jua", "cap": 20, "desde": 21, "hasta": 21 }, { "libro": "hch", "cap": 1, "desde": 8, "hasta": 8 }]
         },
@@ -7371,8 +7371,8 @@
         },
         {
           "id": "flm-06", "arte": "pergamino", "voz": "guia",
-          "es": "En griego, útil se dice éujrestos: de buen servicio. Antes Onésimo le fue inútil a Filemón; ahora es útil para los dos.",
-          "en": "In Greek, useful is éujrestos: of good service. Once Onesimus was unprofitable to Philemon; now he is useful to both.",
+          "es": "En griego, útil se dice éujrestos: de buen servicio. Pablo dice que Onésimo ahora es útil para Filemón y para él.",
+          "en": "In Greek, useful is éujrestos: of good service. Paul says Onesimus is now useful to both Philemon and himself.",
           "clave": { "es": ["éujrestos"], "en": ["éujrestos"] },
           "palabra": { "ficha": "útil", "pron": { "es": "ÉU-jres-tos", "en": "YOO-kres-tos" }, "idioma": "gr" },
           "base": [{ "libro": "flm", "cap": 1, "desde": 11, "hasta": 11 }]

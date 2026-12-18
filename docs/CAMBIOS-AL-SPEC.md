@@ -1612,7 +1612,7 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 
 ## Videos «Antes de leer»: sana doctrina y sin acusar (dic 2026)
 - **Qué pidió el dueño:** «Revisa el contexto de los videos para que utilices esa doctrina sana como Pablo hablaba en sus cartas. Y no utilices acusando personas; sigue el contexto bíblico, ya que Jesús le dijo a la mujer que ni él la juzga».
-- **Qué se hizo:** se leyeron los 66 guiones completos contra su pasaje y se cambiaron 9 frases narradas, 5 pasajes de respaldo y 5 preguntas; 3 frases más (`gen-14`, `num-09`, `num-13`) esperan su grabación nueva porque son de libros con voz. Cuatro puntos quedaron a decisión del dueño (`flm-06`, `jua-15`, `ecl-14`, `1cr-03`).
+- **Qué se hizo:** se leyeron los 66 guiones completos contra su pasaje y se cambiaron 9 frases narradas, 5 pasajes de respaldo y 5 preguntas; 3 frases más (`gen-14`, `num-09`, `num-13`) esperan su grabación nueva porque son de libros con voz. Cuatro puntos quedaron a decisión del dueño: pidió cambiar `jua-15` y `flm-06`, y dejar `ecl-14` y `1cr-03`.
 - **Regla permanente** en `CLAUDE.md` y en la skill `contenido-granma`; el validador rechaza las etiquetas que acusan, las frases que señalan a quien ve el video y el cabello blanco, con su prueba.
 - **Segunda lectura (mismo mes):** el dueño repitió el pedido. Se publicaron con su voz nueva `gen-14`, `num-09` y `num-13`, y se leyó todo otra vez solo por el tono hacia las personas, ahora también las 66 fichas de estudio: sin etiquetas ni cabello blanco; 4 ajustes menores (`jos-11`, `2ti-07`, `jud-05` y la ficha de Hageo).
 - Detalle en `docs/specs/SPEC-video-contexto-libros.md` → «Sana doctrina y sin acusar».

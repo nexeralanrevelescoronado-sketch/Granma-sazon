@@ -1643,3 +1643,26 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Por qué:** el dueño mandó el «SPEC FINAL» con una imagen de referencia hecha con IA. La imagen no se usa ni se sube.
 - **Cómo:** se usa el motor propio del Camino, sin librerías. La niebla exponencial y la geometría instanciada del pedido se resolvieron con niebla lineal azulada y mallas unidas. Es una ilustración: las distancias son del juego. El dato del lugar lleva su fuente y el aviso de internet e IA. Nada nuevo se guarda de las personas.
 - **Pruebas:** `test/barranca.test.mjs` y `scripts/qa-barranca.mjs` (390 y 1280 px, y con «reducir movimiento»). Detalle en `docs/specs/SPEC-barranca-huentitan.md`.
+
+## Barranca de Huentitán: versión realista con relieve del INEGI (dic 2026)
+- **Qué cambió:** la Barranca se dibuja con un motor realista propio (`js/barranca/render.js`, WebGL2, sin librerías):
+  - luz nublada difusa, sombras suaves, niebla #98a4b0, curva ACES y sRGB;
+  - en equipos fuertes, además, oclusión, bloom y profundidad de campo.
+
+  Las Vías tienen rieles oxidados, durmientes de concreto, grava, rodillos y cunetas. Hay vegetación y río. La excursionista es nueva: se inclina al subir, pone las manos en los durmientes al escalar y recupera el aliento al descansar. En primera persona se ven sus manos y la cabeza se balancea.
+- **Relieve real:** el cañón sale del INEGI (CEM 3.0, 15 m) a escala real: 1 491 msnm arriba y el río unos 500 m abajo. El tablero muestra la altitud en msnm.
+- **Rutas:** los caminos se trazaron sobre ese relieve y están simplificados para jugar.
+  - **Las Vías ahora se suben** (antes bajaban y volvían a subir), como lo hace la gente ahí.
+  - El Empedrado se desvió unos 100 m para no cruzarse con Las Vías.
+- **Por qué:** el dueño mandó el «SPEC FINAL: Módulo Fotorrealista» y eligió:
+  - motor propio;
+  - primero una muestra;
+  - los datos del INEGI.
+
+  Google Maps no se usa porque sus términos no lo permiten.
+- **Plan B:** sin WebGL2 se dibuja el mundo sencillo con el renderer del Camino.
+- **Arreglos:**
+  - el talud de las rutas tapaba el río y lo dejaba como un charco junto al puente; ahora el cauce siempre queda abajo (`bajoRio`);
+  - la etiqueta «Agarrar durmientes» se acortó a «Agarrar» porque a 390 px la tapaba el panel de rutas.
+- **Pruebas:** `test/barranca-render.test.mjs` y `test/barranca-personaje.test.mjs` (nuevas, en `npm test`), y la prueba del relieve en `test/barranca.test.mjs`. La QA en navegador ahora espera a que pase cada cosa en vez de usar tiempos fijos. Detalle en `docs/specs/SPEC-barranca-huentitan.md`.
+

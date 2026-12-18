@@ -279,3 +279,21 @@ Mapa en 3D de las tierras de la Biblia (de Italia a Mesopotamia) donde un pastor
 - **Pastor, ovejas, barca y caseríos:** dibujos propios hechos con formas básicas en código (`js/escrituras/rebano.js`); no copian personajes, juegos ni ilustraciones de nadie.
 - **Videos «Antes de leer» (los 66 libros de la Biblia, de Génesis a Apocalipsis):** guiones con **redacción propia**, escritos con ayuda de una IA y revisados contra la Biblia; no copian ni parafrasean videos, guiones ni dibujos de otros proyectos. Las escenas son **ilustraciones propias dibujadas con código** (SVG en `js/escrituras/escenas.js` y `js/escrituras/artes/`). Cada frase guarda los pasajes que la respaldan y la pantalla final los muestra; las fichas de cita traen el texto de la RV1909 y la KJV desde `data/biblia/`, nunca escrito a mano. Llevan el mismo aviso visible de internet e IA. **Voces del narrador y de quien pregunta (generadas con IA, dic 2026):** las voces se **diseñaron con IA desde una descripción** (un hombre mexicano sereno que explica; una joven y un joven curiosos que preguntan) con el modelo abierto **Qwen3-TTS** (licencia **Apache 2.0**), en un equipo propio y sin la voz de ninguna persona real. Quien pregunta es la joven si la persona eligió «mija» y el joven si eligió «mijo» (o no eligió); esa elección ya vivía solo en el teléfono, así que no se guarda ni se manda nada nuevo. Cada frase se revisó con el Oído de Granma (Vosk) y la que no se entendía se repitió. Los audios viven en `assets/audio/escrituras/<voz>/<escena>.<es|en>.m4a`; un libro los usa solo cuando los tiene todos, y si no, narra la voz del teléfono. **Aviso visible:** mientras suena se ve «Voz de narrador generada con IA / AI-generated narrator voice». Qué videos ya vio la persona y sus preferencias del reproductor se guardan **solo en el teléfono** (`granma:escrituras:videos-vistos` y `granma:escrituras:video`). El estilo plática, el mapa del libro y el modo pizarrón (dic 2026) aprenden la **técnica** de videos de referencia que pasó el dueño (preguntas, explicar cómo está armado el libro, una palabra original, tinta sobre papel), pero el guion, las palabras y los dibujos son propios: el pizarrón es el mismo dibujo de la app pasado a tinta por código (`pizarron` en `escenas.js`), sin trazos, letras ni personajes de otros proyectos.
 - **Datos de la persona:** el plan elegido y el avance (cuántos capítulos lleva) se guardan **solo en el teléfono** (`localStorage`, llave `granma:escrituras`). No se manda nada a ningún servidor y no cambia el aviso de privacidad.
+
+## Barranca de Huentitán: relieve del INEGI (dic 2026)
+- **Qué se usa:**
+  - el *Continuo de Elevaciones Mexicano 3.0* (CEM 3.0) del **INEGI**, resolución de 15 m;
+  - solo lo que sale de `scripts/barranca-relieve.mjs`: alturas re-muestreadas a 20 m en `js/barranca/relieve-datos.js`, el cauce del río y los tramos de las rutas.
+
+  El archivo original del INEGI no se sube al repositorio.
+- **Términos:** la información del INEGI es de libre uso si se cita la fuente, se dicen las transformaciones y no se da a entender que el INEGI avala el uso. Así se cumple en la ficha «Sobre el lugar», en español e inglés:
+  - «Fuente: INEGI, Continuo de Elevaciones Mexicano 3.0», con enlace a la página del CEM;
+  - «Recortado, girado y re-muestreado por Granma Sazón; el INEGI no participó en este juego ni lo avala».
+
+  El tablero también dice «relieve: INEGI». La QA en navegador comprueba el crédito.
+- **Lo que no se usa:**
+  - Google Maps, Google Earth ni imágenes de satélite: sus términos no permiten copiar su relieve ni sus imágenes a un juego;
+  - la imagen de referencia hecha con IA que mandó el dueño (no está en el repositorio).
+
+  Todo lo demás (motor, texturas, árboles, vías y la excursionista) es código propio.
+

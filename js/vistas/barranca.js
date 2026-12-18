@@ -12,6 +12,7 @@ import { reducirMovimiento } from '../util.js';
 import { SinDescargar } from '../datos.js';
 import { RUTAS, rutaPorId, crearMarcha, pasoMarcha, teletransportar, muestrasAltitud } from '../barranca/ruta.js';
 import { crearEscena, difRumbo, PITCH_MIN, PITCH_MAX, DIST_MIN, DIST_MAX } from '../barranca/escena.js';
+import { FUENTE, ALTURA_INICIO_REAL } from '../barranca/relieve-datos.js';
 import { perfiles as perfilesMundo } from '../barranca/mundo.js';
 
 const RUTA_CSS = 'css/barranca.css';
@@ -95,7 +96,7 @@ export async function montar(main, { args }) {
       <p class="bh-ley"><span class="bh-ley-b">${u('Descenso', 'Descent')}</span> / <span class="bh-ley-s">${u('Ascenso', 'Ascent')}</span> · <span class="bh-alt"></span></p>
       <div class="bh-energia"><span class="bh-ico" aria-hidden="true">⚡</span><div class="bh-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${esc(u('Resistencia', 'Stamina'))}"><i></i></div></div>
       <p class="bh-dist">${u('Distancia', 'Distance')}: <b class="bh-dist-v">0 m</b></p>
-      <p class="bh-nota">${u('Imagen ilustrativa, dibujada con código · distancias y alturas del juego', 'Illustration drawn with code · game distances and heights')}</p>
+      <p class="bh-nota">${u('Imagen ilustrativa, dibujada con código · relieve: INEGI', 'Illustration drawn with code · terrain: INEGI')}</p>
     </div>
     <div class="bh-der">
       <div class="bh-cam" role="group" aria-label="${esc(u('Cámara', 'Camera'))}">
@@ -135,7 +136,8 @@ export async function montar(main, { args }) {
       <p>${esc(u(SOBRE.es, SOBRE.en))}</p>
       <p class="bh-fuente">${u('Fuente', 'Source')}: <a href="${SOBRE.fuente}" target="_blank" rel="noopener">Wikipedia</a></p>
       <p class="bh-ia">${u('Estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'This information came from the internet and an AI. AI can make mistakes and the information may not be fully verified.')}</p>
-      <p>${u('Las rutas, distancias y alturas del juego son ilustrativas: no son las medidas reales del lugar. Si vas de verdad, ve acompañado, con agua, gorra y buen calzado.', 'The routes, distances and heights in the game are illustrative, not the real measurements. If you go for real, go with company, water, a cap and good shoes.')}</p>
+      <p>${u('La forma del cañón y las alturas salen de datos del INEGI, a escala real. Los caminos del juego están simplificados para jugar: no son el trazo exacto. Si vas de verdad, ve acompañado, con agua, gorra y buen calzado.', 'The canyon’s shape and heights come from INEGI data, at real scale. The game’s trails are simplified for play: they are not the exact routes. If you go for real, go with company, water, a cap and good shoes.')}</p>
+      <p class="bh-fuente">${esc(u(FUENTE.es, FUENTE.en))} (<a href="${FUENTE.url}" target="_blank" rel="noopener">inegi.org.mx</a>). ${u('Recortado, girado y re-muestreado por Granma Sazón; el INEGI no participó en este juego ni lo avala.', 'Cropped, rotated and resampled by Granma Sazón; INEGI did not take part in this game and does not endorse it.')}</p>
       <form method="dialog"><button type="submit">${u('Cerrar', 'Close')}</button></form>
     </dialog>`;
   espera.replaceWith(raiz);
@@ -259,20 +261,20 @@ export async function montar(main, { args }) {
   function pintarTablero(forzar = false) {
     if (!pf) return;
     pf.puntoEn(st.s, pos);
-    const en = Math.round(st.energia * 100), dTxt = textoDistancia(st.recorrido), alt = Math.round(-pos.y);
+    const en = Math.round(st.energia * 100), dTxt = textoDistancia(st.recorrido), alt = Math.round(ALTURA_INICIO_REAL + pos.y);
     if (forzar || en !== antes.en) {
       barra.setAttribute('aria-valuenow', String(en)); barraI.style.transform = `scaleX(${st.energia.toFixed(3)})`;
       barra.classList.toggle('bh-baja', st.energia < 0.25); antes.en = en;
     }
     if (forzar || dTxt !== antes.d) { $('.bh-dist-v').textContent = dTxt; antes.d = dTxt; }
-    if (forzar || alt !== antes.alt) { $('.bh-alt').textContent = u(`${Math.max(0, alt)} m bajo el borde`, `${Math.max(0, alt)} m below the rim`); antes.alt = alt; }
+    if (forzar || alt !== antes.alt) { $('.bh-alt').textContent = u(`${alt.toLocaleString('es-MX')} msnm`, `${alt.toLocaleString('en-US')} m elev.`); antes.alt = alt; }   // altura real sobre el nivel del mar
     const g = raiz._grafica;
     if (g) { const [x, y] = g.punto(st.s); const pto = $('.bh-graf-pto'); pto.setAttribute('cx', x.toFixed(1)); pto.setAttribute('cy', y.toFixed(1)); pto.classList.toggle('bh-sube', st.s > pf.sBajo); }
     const agarre = st.escalando || st.estado === 'colgado';
     if (forzar || agarre !== antes.ag) { $('.bh-agarre').hidden = !agarre; antes.ag = agarre; }
     if (agarre) { const e = Math.round(st.esfuerzo * 100); esf.setAttribute('aria-valuenow', String(e)); esfI.style.transform = `scaleY(${st.esfuerzo.toFixed(3)})`; }
     const cerca = !!st.borde || st.escalando;
-    if (forzar || cerca !== antes.cerca) { $('.bh-shift-t').textContent = cerca ? u('Agarrar durmientes', 'Grip sleepers') : u('Trotar', 'Jog'); antes.cerca = cerca; }
+    if (forzar || cerca !== antes.cerca) { $('.bh-shift-t').textContent = cerca ? u('Agarrar', 'Grip') : u('Trotar', 'Jog'); antes.cerca = cerca; }
     const esc2 = $('.bh-escalar');
     esc2.setAttribute('aria-pressed', String(!!st.modoEscalar));
     esc2.querySelector('span').textContent = st.modoEscalar ? u('Soltarse', 'Let go') : (st.borde && !st.borde.sube) ? u('Bajar escalando', 'Climb down') : u('Subir escalando', 'Climb up');
@@ -309,7 +311,10 @@ export async function montar(main, { args }) {
     if (camara === 'tercera' && arr && tocoCamara > SIGUE_TRAS && Math.abs(st.v) > 0.1) yaw = reducir ? mira : yaw + difRumbo(yaw, mira) * (1 - Math.exp(-dt / 0.6));
     pintarTablero();
     if (!escena) return;
-    const clave = `${st.s.toFixed(3)}|${yaw.toFixed(2)}|${pitch.toFixed(2)}|${dist.toFixed(2)}|${camara}|${mira.toFixed(1)}|${st.estado}|${fase.toFixed(2)}`;
+    // al recuperar el aliento la excursionista respira (reposo lento, actuación del personaje): se redibuja a 15 cuadros por segundo solo
+    // mientras descansa en tercera persona y nunca con «reducir movimiento»; con la resistencia llena vuelve a quedarse quieta
+    const respira = !reducir && camara === 'tercera' && st.estado === 'descansando' ? Math.floor(t * 15) : 0;
+    const clave = `${st.s.toFixed(3)}|${yaw.toFixed(2)}|${pitch.toFixed(2)}|${dist.toFixed(2)}|${camara}|${mira.toFixed(1)}|${st.estado}|${fase.toFixed(2)}|${respira}`;
     if (!sucio && clave === ultimaClave) return; // nada cambió: no se redibuja (ahorra batería)
     ultimaClave = clave; sucio = false;
     escena.dibujar({ pos, mira, estado: st.estado, fase, grados: pos.grados * (mira === pos.rumbo ? 1 : Math.cos(difRumbo(pos.rumbo, mira) * Math.PI / 180)), gradosSuelo: pos.grados * Math.cos(difRumbo(pos.rumbo, mira) * Math.PI / 180), camara, yaw, pitch, dist, t, dt, reducir });

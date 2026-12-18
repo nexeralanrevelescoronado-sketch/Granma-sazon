@@ -3,8 +3,8 @@
 //
 // CONVENCIONES (las del Camino): +y arriba, norte = −z, este = +x, metros. `s` es la distancia recorrida SOBRE la superficie
 // desde el inicio de la ruta. Cada ruta es una lista de tramos { largo (m sobre la superficie), grados (+ sube, − baja), giro
-// (grados que cambia el rumbo a lo largo del tramo) }. Es un JUEGO: las distancias y los desniveles son de ilustración, no los
-// del lugar real (la vista lo dice).
+// (grados que cambia el rumbo a lo largo del tramo) }. Es un JUEGO: el desnivel sale del relieve real del INEGI (relieve-datos.js),
+// pero los tramos están simplificados para jugar; no es el trazo exacto de cada camino (la vista lo dice).
 //
 // Tipos de pendiente:
 //   plano      |grados| ≤ 20   se camina y se descansa (la resistencia se recupera)
@@ -16,54 +16,25 @@ export const CUESTA_MAX = 35;
 export const PASO_MUESTRA = 1;          // m entre muestras del perfil
 export const ENERGIA_PARA_AGARRAR = 0.4;  // después de soltarse hay que descansar hasta aquí para volver a agarrarse
 
+import { RUTAS_RELIEVE } from './relieve-datos.js';
+
 const RAD = Math.PI / 180;
 const fin = (x, d) => (Number.isFinite(x) ? x : d);
 const lim = (x, a, b) => (x > a ? (x < b ? x : b) : a);
 
-/** Las tres rutas del juego. `inicio`: dónde arranca en el mundo { x, y, z, rumbo (grados, 0 = norte) }. */
+/**
+ * Las tres rutas del juego. `inicio`: dónde arranca en el mundo { x, y, z, rumbo (grados, 0 = norte) }. Se trazaron sobre el relieve real
+ * del INEGI (scripts/barranca-relieve.mjs): siguen el desnivel de verdad, pero los tramos están simplificados para jugar (descansos y
+ * tramos parados cortos), así que no son el trazo exacto de cada camino.
+ */
+const RUTA = (id, r) => Object.freeze({ id, ...r, inicio: RUTAS_RELIEVE[id].inicio, tramos: RUTAS_RELIEVE[id].tramos });
 export const RUTAS = Object.freeze([
-  {
-    id: 'empedrado',
-    nombre: { es: 'Camino Empedrado', en: 'Cobblestone Trail' },
-    corto: { es: 'Empedrado', en: 'Cobblestone' },
-    piso: 'empedrado',
-    inicio: { x: -170, y: 0, z: 300, rumbo: 340 },
-    // zigzag suave de bajada y una subida corta a un mirador: nunca hace falta escalar
-    tramos: [
-      { largo: 30, grados: -8, giro: 0 }, { largo: 36, grados: -15, giro: 70 }, { largo: 34, grados: -18, giro: 0 },
-      { largo: 30, grados: -14, giro: -140 }, { largo: 40, grados: -17, giro: 0 }, { largo: 28, grados: -10, giro: 130 },
-      { largo: 36, grados: -18, giro: 0 }, { largo: 26, grados: -6, giro: -60 }, { largo: 30, grados: 12, giro: 0 },
-      { largo: 34, grados: 18, giro: 40 }, { largo: 24, grados: 6, giro: 0 },
-    ],
-  },
-  {
-    id: 'vias',
-    nombre: { es: 'Las Vías (Funicular)', en: 'The Tracks (Funicular)' },
-    corto: { es: 'Las Vías', en: 'Tracks' },
-    piso: 'vias',
-    inicio: { x: 60, y: -18, z: 290, rumbo: 0 },
-    // la vía baja derecho por la ladera hasta un arroyo y vuelve a subir por la otra orilla; los tramos parados se escalan
-    tramos: [
-      { largo: 26, grados: -10, giro: 0 }, { largo: 34, grados: -18, giro: 0 }, { largo: 22, grados: -38, giro: 0 },
-      { largo: 24, grados: -16, giro: 0 }, { largo: 26, grados: -40, giro: 0 }, { largo: 30, grados: -14, giro: 0 },
-      { largo: 18, grados: -4, giro: 0 }, { largo: 24, grados: 12, giro: 0 }, { largo: 22, grados: 38, giro: 0 },
-      { largo: 22, grados: 17, giro: 0 }, { largo: 24, grados: 42, giro: 0 }, { largo: 26, grados: 15, giro: 0 },
-      { largo: 18, grados: 37, giro: 0 }, { largo: 26, grados: 8, giro: 0 },
-    ],
-  },
-  {
-    id: 'rio',
-    nombre: { es: 'Descenso al Río Santiago', en: 'Down to the Santiago River' },
-    corto: { es: 'Al río', en: 'To the river' },
-    piso: 'vereda',
-    inicio: { x: 300, y: -58, z: 10, rumbo: 0 },
-    // vereda de tierra con escalones de piedra que baja hasta la orilla del río; un paso de rocas se baja agarrado
-    tramos: [
-      { largo: 30, grados: -12, giro: 0 }, { largo: 34, grados: -20, giro: -50 }, { largo: 30, grados: -16, giro: 0 },
-      { largo: 20, grados: -39, giro: 0 }, { largo: 30, grados: -18, giro: 60 }, { largo: 36, grados: -20, giro: 0 },
-      { largo: 28, grados: -12, giro: -40 }, { largo: 30, grados: -6, giro: 0 }, { largo: 24, grados: -2, giro: 0 },
-    ],
-  },
+  // zigzag de bajada desde la capilla, por el empedrado: nunca hace falta escalar
+  RUTA('empedrado', { nombre: { es: 'Camino Empedrado', en: 'Cobblestone Trail' }, corto: { es: 'Empedrado', en: 'Cobblestone' }, piso: 'empedrado' }),
+  // la vía del antiguo funicular baja derecho por la pared del cañón; los tramos parados se bajan (o se suben) agarrado de los durmientes
+  RUTA('vias', { nombre: { es: 'Las Vías (Funicular)', en: 'The Tracks (Funicular)' }, corto: { es: 'Las Vías', en: 'Tracks' }, piso: 'vias' }),
+  // vereda de tierra con escalones de piedra que sigue bajando desde el empedrado hasta la orilla del río Santiago
+  RUTA('rio', { nombre: { es: 'Descenso al Río Santiago', en: 'Down to the Santiago River' }, corto: { es: 'Al río', en: 'To the river' }, piso: 'vereda' }),
 ]);
 
 export const rutaPorId = (id) => RUTAS.find((r) => r.id === id) || null;

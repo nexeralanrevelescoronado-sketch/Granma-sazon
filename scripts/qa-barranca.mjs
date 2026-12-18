@@ -17,6 +17,8 @@ const b = await chromium.launch({ args: GL });
 for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
   console.log(`\n— ${ancho} px${reducir ? ' (reducir movimiento)' : ''}`);
   const movil = ancho < 1000;
+  // el navegador de prueba dibuja sin tarjeta de video (unos pocos cuadros por segundo) y el juego no avanza más de 0.1 s por cuadro:
+  // en vez de tiempos fijos se espera a que pase lo que se busca, con un tope
   const ctx = await b.newContext({ viewport: { width: ancho, height: movil ? 844 : 800 }, serviceWorkers: 'block', hasTouch: movil, isMobile: movil, deviceScaleFactor: 1, reducedMotion: reducir ? 'reduce' : 'no-preference' });
   const pg = await ctx.newPage(), errores = [];
   pg.on('pageerror', (e) => errores.push(e.message));
@@ -36,15 +38,19 @@ for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
 
   // el tablero del spec
   ok(await pg.locator('.bh-tit').textContent().then((t) => /Granma/.test(t)), 'título «Granma: Recorrido de México»');
-  ok((await pg.locator('.bh-graf-baja').getAttribute('d')).length > 20 && (await pg.locator('.bh-graf-sube').getAttribute('d')).length > 20, 'gráfica de altura con descenso y ascenso');
+  // Las Vías se suben: su gráfica es toda de ascenso (las otras rutas bajan); se pide que dibuje la parte que toca
+  ok((await pg.locator('.bh-graf-sube').getAttribute('d')).length > 20 && (await pg.locator('.bh-graf-baja').count()) === 1, 'gráfica de altura (Las Vías: ascenso)');
   ok(await pg.locator('.bh-barra[role=progressbar]').getAttribute('aria-valuenow') === '100', 'resistencia llena al empezar');
   ok(await pg.locator('.bh-360').isVisible(), 'marca «Vista 360° activa · Cámara libre»');
   ok(await pg.locator('.bh-rutas button').count() === 3, 'selector con las tres rutas');
 
   // caminar (teclado en escritorio, cruceta en celular)
   const d0 = await pg.locator('.bh-dist-v').textContent();
-  if (movil) { const bt = pg.locator('.bh-d-arr'); const bb = await bt.boundingBox(); await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down(); await pg.waitForTimeout(2200); await pg.mouse.up(); }
-  else { await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(2200); await pg.keyboard.up('ArrowUp'); }
+  if (movil) { const bt = pg.locator('.bh-d-arr'); const bb = await bt.boundingBox(); await pg.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await pg.mouse.down(); }
+  else await pg.keyboard.down('ArrowUp');
+  await pg.waitForFunction((s0) => document.querySelector('.bh').__barranca.estado().s > s0 + 1.5, e0.s, { timeout: 30000 }).catch(() => {});
+  if (movil) await pg.mouse.up(); else await pg.keyboard.up('ArrowUp');
+  await pg.waitForTimeout(600);
   const e1 = await est();
   ok(e1.s > e0.s + 1.5, `▲ avanza por la ruta (${e0.s.toFixed(1)} → ${e1.s.toFixed(1)} m)`);
   ok(await pg.locator('.bh-dist-v').textContent() !== d0, 'la distancia del tablero se pone al día');
@@ -55,13 +61,16 @@ for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
   const tramos = await api((m) => m.tramos());
   const emp = tramos.find((t) => t.tipo === 'empinado' && t.grados > 0);
   await api((m, s) => m.ponerS(s), emp.s0 - 1.5);
-  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(900); await pg.keyboard.up('ArrowUp');
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForFunction(() => !!document.querySelector('.bh').__barranca.estado().borde, null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForTimeout(400); await pg.keyboard.up('ArrowUp');
   const e2 = await est();
   ok(e2.borde && e2.s <= emp.s0 + 0.05, 'sin agarrarse se detiene en la orilla del tramo parado');
   ok(/Subir escalando|Climb up/.test(await pg.locator('.bh-aviso').textContent()), 'el aviso dice «[E] Subir escalando»');
   await pg.screenshot({ path: join(CAPT, `barranca-borde-${ancho}${reducir ? '-quieto' : ''}.png`) });
-  if (movil) await pg.locator('.bh-escalar').tap(); else await pg.keyboard.press('e');
-  await pg.keyboard.down('ArrowUp'); await pg.waitForTimeout(2500);
+  if (movil) await pg.locator('.bh-escalar').tap(); else { await pg.keyboard.down('e'); await pg.waitForTimeout(400); await pg.keyboard.up('e'); }
+  await pg.keyboard.down('ArrowUp');
+  await pg.waitForFunction((s0) => { const e = document.querySelector('.bh').__barranca.estado(); return e.escalando && e.s > s0 + 0.5 && e.energia < 1; }, emp.s0, { timeout: 30000 }).catch(() => {});
   const e3 = await est();
   ok(e3.escalando && e3.s > emp.s0 + 0.5, `con «Subir escalando» trepa (${e3.estado}, s ${e3.s.toFixed(1)})`);
   ok(e3.energia < 1, `escalar gasta resistencia (${Math.round(e3.energia * 100)} %)`);
@@ -91,7 +100,8 @@ for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
   // «Sobre el lugar»: dato con fuente y aviso de internet / IA
   await pg.locator('.bh-sobre').click();
   ok(await pg.locator('.bh-dlg').isVisible(), '«Sobre el lugar» abre la ficha');
-  ok(/wikipedia\.org/.test(await pg.locator('.bh-dlg a').getAttribute('href')) && /IA|AI/.test(await pg.locator('.bh-ia').textContent()), 'la ficha trae su fuente y el aviso de internet e IA');
+  ok(/wikipedia\.org/.test(await pg.locator('.bh-dlg a').first().getAttribute('href')) && /IA|AI/.test(await pg.locator('.bh-ia').textContent()), 'la ficha trae su fuente y el aviso de internet e IA');
+  ok(await pg.locator('.bh-fuente a[href*="inegi.org.mx"]').count() === 1 && /no participó|avala/.test(await pg.locator('.bh-dlg').textContent()), 'la ficha da el crédito del INEGI y aclara que no avala el juego');
   await pg.locator('.bh-dlg button[type=submit]').click();
 
   // piso de diseño: zonas táctiles, sin desborde, sin errores

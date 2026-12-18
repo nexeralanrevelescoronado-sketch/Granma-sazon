@@ -1,22 +1,28 @@
-// Barranca de Huentitán, motor realista: renderer propio, SOLO WebGL2, sin librerías ni imágenes. Es una ilustración dibujada con
-// código (en pantalla dice «Imagen ilustrativa»): busca el aspecto de un videojuego moderno en un día nublado, no una fotografía.
+// Barranca de Huentitán, motor realista: renderer propio, SOLO WebGL2, sin librerías ni imágenes obligatorias. Es una ilustración dibujada
+// con código (en pantalla dice «Imagen ilustrativa»): busca el aspecto de un videojuego moderno en un día nublado, no una fotografía.
 // Si no hay WebGL2 `crearRendererReal` devuelve null y la escena usa el renderer del Camino (js/camino/render.js) como plan B.
+// Todo funciona SIN archivos: las piezas CC0 (js/barranca/recursos.js) solo mejoran lo que ya se ve; si no llegan, queda lo de código.
 //
 // CONVENCIONES
 //   - Mundo: +y arriba, norte = −z, este = +x. Matrices Float32Array(16) column-major (js/camino/mates.js). Caras frontales CCW.
 //   - Malla: { pos, nor, col, idx } + opcionales mat, ao y uv (ver js/barranca/material.js). `col` es el albedo en sRGB 0..1.
 //   - Vértice de 24 bytes (`empaquetar`): pos f32×3 | normal i8×3 + ao i8 (0..127) | color u8×3 + material u8 | uv u16×2 (0..1).
+//   - `uv` significa dos cosas según el material: en HOJA y PASTO, la tarjeta del atlas; en MALLA, la tarjeta de rombos (MALLA_ROMBOS por
+//     lado); en MODELO, la uv del propio modelo (textura del objeto). Los demás materiales la ignoran.
 //
 // PROGRAMAS (por objeto en `dibujar`)
 //   solido  luz física: albedo (color del vértice pasado a lineal) con difusa Lambert + especular GGX/Schlick, rugosidad y metal por
-//           material, cielo hemisférico (cielo/suelo) dominante y un sol suave con sombras. La oclusión horneada (`ao`) oscurece la luz
-//           ambiente y un poco la difusa. Cada material mezcla texturas generadas por código con mapeo triplanar (en calidad 0, solo el
-//           plano dominante) para variar color, rugosidad y relieve (normal perturbada con la derivada de la altura). HOJA y PASTO se
-//           recortan con `uv` (alfa a cobertura si hay multimuestra; si no, descarte) y dejan pasar la luz de espaldas al sol.
+//           material, luz ambiente (hemisférica, o armónicos esféricos si hay cielo CC0) y un sol suave con sombras. La oclusión horneada
+//           (`ao`) oscurece la luz ambiente y un poco la difusa. Cada material mezcla texturas generadas por código con mapeo triplanar
+//           (en calidad 0, solo el plano dominante) para variar color, rugosidad y relieve (normal perturbada con la derivada de la
+//           altura). HOJA, PASTO y MALLA se recortan con `uv` (alfa a cobertura si hay multimuestra; si no, descarte) y dejan pasar la
+//           luz de espaldas al sol (MALLA no). Materiales: ver js/barranca/material.js (LONA, LAMINA, MADERA, MALLA y MODELO son nuevos).
+//           Con `texturasMaterial` los materiales que tengan capa mezclan además albedo, normal y rugosidad de las imágenes CC0.
 //   agua    el río: cuerpo turbio del color del vértice, reflejo del cielo con Fresnel, brillo del sol y ondas de una textura que se
 //           corren con `tiempo` (con `tiempo` fijo el agua queda quieta: así se respeta «reducir movimiento»).
 //   sombra  sombra de contacto: la malla de `mallaSombra()` (js/camino/render.js), cuadrado de lado 2 en y = 0, recortada en un disco
 //           suave y semitransparente.
+//   mapa    (interno) profundidad desde el sol; respeta el recorte de HOJA, PASTO, MALLA y MODELO con textura, y las instancias.
 //
 // LUZ Y COLOR
 //   - Todo se suma en espacio lineal y sale por la curva de tono ACES (ajuste de Narkowicz), por la exposición y por la conversión
@@ -24,21 +30,38 @@
 //   - Niebla exponencial al cuadrado (exp2) que se tiñe hacia el sol. Los colores del cielo y de la niebla se dan como se deben VER en
 //     pantalla: el motor les aplica la curva inversa, así lo más lejano sale exactamente del color pedido (#98a4b0 por omisión).
 //   - Cielo nublado: degradado más nubes de ruido QUIETAS (nada que apagar con «reducir movimiento»), fundido con la niebla en el horizonte.
+//   - Cielo CC0 (`cielo({ imagen, escala, sh })`): el fondo muestrea la imagen equirectangular (u = atan(x, −z)/2π + 0,5; v = 0,5 − asin(y)/π,
+//     fila 0 = arriba; se decodifica lineal × escala), la luz ambiente difusa sale de los 9 armónicos esféricos de la irradiancia
+//     (E(n) = Σ sh_i·Y_i(n), orden Y00, y, z, x, xy, yz, 3z²−1, xz, x²−y²; la difusa es albedo·E/π) y el reflejo especular lee la misma
+//     imagen en un mip más alto cuanto más áspera es la superficie. Se funde con la niebla en el horizonte igual que el procedural.
+//
+// RECURSOS (API además de subir/dibujar)
+//   texturasMaterial({ [idMaterial]: { albedo, normal, rugosidad, metros } })  texturas PBR: un TEXTURE_2D_ARRAY por tipo (albedo en sRGB,
+//           normal OpenGL, rugosidad), una capa por imagen distinta (OXIDO y METAL pueden compartir), con mipmaps. Reemplaza lo anterior.
+//   cielo({ imagen, escala, sh, intensidad?, luz? }) | cielo(null)    cielo CC0 o vuelta al procedural.
+//   subirTextura(imagen) → id    textura 2D con mipmaps para los modelos; `dibujar` la usa con `objeto.textura`. quitarTextura(id).
+//   instancias(Float32Array(16·n)) → id    matrices por instancia (4 atributos vec4 con divisor 1); `objeto.instancias` dibuja todas con
+//           drawElementsInstanced, también en el mapa de sombras. La matriz por instancia multiplica a `modelo`; para las normales se
+//           supone escala uniforme. quitarInstancias(id).
+//   Las imágenes se guardan en memoria para volver a subirlas si el contexto se pierde y se recupera (`alRecuperar`).
 //
 // CALIDAD (`calidad(n)`)
 //   0  densidad de píxeles 1, sin multimuestra, sin sombras del sol, texturas en el plano dominante, nubes apagadas, sin post-proceso.
 //   1  densidad hasta 1,5, multimuestra ×4 si se pidió antialias, sombras de 1024 con 4 muestras, triplanar completo. Sin post-proceso.
 //   2  densidad hasta 2, sombras de 2048 con 8 muestras giradas, y post-proceso: oclusión en pantalla (8 muestras a media resolución),
-//      bloom suave de un nivel, profundidad de campo solo para lo muy lejano y una viñeta leve. Si algún framebuffer no queda completo,
-//      el post-proceso se apaga solo y se dibuja directo.
+//      bloom suave de un nivel (`fijarEscena({ post: { bloom: 0.12, umbral: 0.9 } })`), profundidad de campo solo para lo muy lejano y una
+//      viñeta leve. Si algún framebuffer no queda completo, el post-proceso se apaga solo y se dibuja directo.
 //
-// RENDIMIENTO: una llamada por parte de malla, programas por calidad compilados una sola vez (al primer uso), nada se reserva por cuadro,
-// mallas en VAO, texturas generadas una vez por página (se guardan en memoria para recuperar el contexto sin recalcular).
+// RENDIMIENTO: una llamada por parte de malla (por instancias, una por parte y conjunto), programas por calidad compilados una sola vez
+// (al primer uso), nada se reserva por cuadro, mallas en VAO, texturas generadas una vez por página (se guardan en memoria para
+// recuperar el contexto sin recalcular).
 import { m4 } from '../camino/mates.js';
 import { matrizNormal } from '../camino/render.js';
 import { MAT, N_MAT } from './material.js';
 
 export const BYTES_VERTICE = 24;
+/** Rombos por lado de la tarjeta de MALLA (uv 0..1): con tarjetas de ~1 m el rombo mide ~6 cm, como la malla ciclónica real. */
+export const MALLA_ROMBOS = 16;
 const MAX_U16 = 65535;
 const ahora = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 const fin = (x, d) => (Number.isFinite(x) ? x : d);
@@ -102,6 +125,7 @@ export const ESCENA_NUBLADA = Object.freeze({
   niebla: { color: [152 / 255, 164 / 255, 176 / 255], densidad: 0.0012 },
   nubes: 0.85,
   exposicion: 1.0,
+  post: { bloom: 0.12, umbral: 0.9 },       // valores del SPEC: fuerza y umbral del bloom (solo calidad 2)
 });
 // Cuánta luz da cada color de luz (en lineal): sol, cielo y piso.
 const K_SOL = 1.25, K_CIELO = 0.78, K_SUELO = 0.7;
@@ -255,7 +279,7 @@ let texturasHechas = null;
 const texturas = () => texturasHechas || (texturasHechas = generarTexturas(256));
 
 // ------------------------------------------------------------------------------------------ shaders (GLSL ES 3.00)
-const cabeza = (defs) => `#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DShadow;\n${defs}`;
+const cabeza = (defs) => `#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2DShadow;\nprecision highp sampler2DArray;\n${defs}`;
 // Tabla de materiales (índice = MAT): escala de la textura A y de la B (repeticiones por metro), rugosidad base y relieve (metros).
 const TABLA = [
   // [escA, escB, rugosidad, relieve]
@@ -277,19 +301,24 @@ const TABLA = [
   [0.5, 1.6, 0.95, 0.012],    // TIERRA
   [1.7, 2.0, 0.85, 0.006],    // HOJARASCA
   [0.3, 0.5, 0.10, 0.0],      // AGUA
+  [0.35, 4.0, 0.58, 0.004],   // LONA: A = pliegues grandes, B = tejido (~5 mm de hilo)
+  [0.6, 1.0, 0.50, 0.016],    // LAMINA: la onda mide ~1,6 cm de cresta a valle; A = manchas de óxido
+  [0.5, 1.6, 0.78, 0.0025],   // MADERA: B.g son las vetas (largas en v), ~1,5 cm entre una y otra
+  [1.0, 1.0, 0.45, 0.0],      // MALLA: alambre galvanizado, sin relieve
+  [1.0, 1.0, 0.75, 0.0],      // MODELO: el detalle viene de su propia textura
 ];
 const glslTabla = (col) => `float[${N_MAT}](${TABLA.map((f) => f[col].toFixed(4)).join(', ')})`;
 
 const VS_MUNDO = `
-in vec3 aPos; in vec4 aNor; in vec4 aCol; in vec2 aUv;
+in vec3 aPos; in vec4 aNor; in vec4 aCol; in vec2 aUv; in mat4 aInst;   // aInst: matriz por instancia (identidad si no hay instancias)
 uniform mat4 uVP; uniform mat4 uModelo; uniform mat3 uNormal;
 out vec3 vMundo; out vec3 vNor; out vec3 vCol; out vec3 vTex; out vec3 vNorT; out float vAo; flat out int vMat; out vec2 vUv;
 #if SOMBRAS > 0
 uniform mat4 uSombraVP; uniform float uSombraSesgo; out vec3 vSombra;
 #endif
 void main() {
-  vec4 w = uModelo * vec4(aPos, 1.0);
-  vMundo = w.xyz; vNor = uNormal * aNor.xyz; vNorT = aNor.xyz; vTex = aPos; vCol = aCol.rgb; vAo = aNor.w;
+  vec4 w = uModelo * (aInst * vec4(aPos, 1.0));
+  vMundo = w.xyz; vNor = uNormal * (mat3(aInst) * aNor.xyz); vNorT = aNor.xyz; vTex = aPos; vCol = aCol.rgb; vAo = aNor.w;
   vMat = int(aCol.a * 255.0 + 0.5); vUv = aUv;
 #if SOMBRAS > 0
   vec3 nw = vNor * inversesqrt(max(dot(vNor, vNor), 1e-8));
@@ -304,6 +333,7 @@ const FS_COMUN = `
 const float PI = 3.14159265;
 uniform vec3 uOjo; uniform vec3 uLuzDir; uniform vec3 uSol; uniform vec3 uCieloL; uniform vec3 uSueloL; uniform vec3 uArribaE; uniform vec3 uHorizE;
 uniform vec3 uNiebla; uniform vec3 uNieblaSol; uniform float uNieblaDens; uniform float uExpo; uniform float uAlfa;
+uniform float uUsaCielo; uniform float uUsaSH; uniform float uCieloK; uniform float uCieloShK; uniform float uCieloLod; uniform sampler2D uCieloTex; uniform vec3 uSH[9];
 out vec4 fragColor;
 vec3 lin(vec3 c) { return c * (c * (c * 0.305306011 + 0.682171111) + 0.012522878); }
 vec3 acesC(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
@@ -321,7 +351,15 @@ vec3 conNiebla(vec3 c, float dist, vec3 v) {                      // exp2, teñi
   float s = max(dot(-v, uLuzDir), 0.0); s *= s; s *= s; s *= s;
   return mix(c, uNiebla + uNieblaSol * s, f);
 }
+vec2 equirect(vec3 d) { return vec2(atan(d.x, -d.z) * 0.15915494 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) * 0.31830989); }
+vec3 shIrr(vec3 n) {                                               // irradiancia difusa de los 9 armónicos (ya con el coseno), entre π
+  vec3 e = uSH[0] * 0.282095 + uSH[1] * (0.488603 * n.y) + uSH[2] * (0.488603 * n.z) + uSH[3] * (0.488603 * n.x)
+         + uSH[4] * (1.092548 * n.x * n.y) + uSH[5] * (1.092548 * n.y * n.z) + uSH[6] * (0.315392 * (3.0 * n.z * n.z - 1.0))
+         + uSH[7] * (1.092548 * n.x * n.z) + uSH[8] * (0.546274 * (n.x * n.x - n.y * n.y));
+  return max(e, 0.0) * (uCieloShK / PI);
+}
 vec3 entorno(vec3 r, float rug) {                                  // cielo arriba, horizonte claro, piso abajo; lo áspero lo ve borroso
+  if (uUsaCielo > 0.5) return textureLod(uCieloTex, equirect(r), rug * uCieloLod).rgb * uCieloK;   // cielo CC0: mip más alto cuanto más áspero
   vec3 e = r.y > 0.0 ? mix(uHorizE, uArribaE, sqrt(min(r.y * 1.4, 1.0))) : mix(uHorizE, uSueloL, min(-r.y * 3.0, 1.0));
   return mix(e, 0.5 * (uCieloL + uSueloL), rug * rug * 0.7);
 }
@@ -360,16 +398,42 @@ float sombraSol(float nl) {
 #endif
 `;
 
+// Malla ciclónica: rombos de alambre con la uv de la tarjeta (0..1, MALLA_ROMBOS por lado). Devuelve la cobertura del alambre 0..1,
+// suavizada con la derivada en pantalla: de lejos el alambre se ensancha y se atenúa en vez de centellear. Más un travesaño arriba y abajo.
+const GLSL_MALLA = `
+float mallaCob(vec2 uv) {
+  vec2 q = uv * ${MALLA_ROMBOS}.0;
+  float a = q.x + q.y, b = q.x - q.y;
+  float da = abs(fract(a + 0.5) - 0.5), db = abs(fract(b + 0.5) - 0.5);
+  float fw = max(max(fwidth(a), fwidth(b)), 1e-4);
+  float w = max(0.07, min(0.55 * fw, 0.16)), aa = fw * 0.5;
+  float c = max(clamp((w - da) / aa + 0.5, 0.0, 1.0), clamp((w - db) / aa + 0.5, 0.0, 1.0));
+  float borde = min(uv.y, 1.0 - uv.y), fb = max(fwidth(uv.y), 1e-4);
+  c = max(c, clamp((0.012 - borde) / fb + 0.5, 0.0, 1.0));
+  return c;
+}`;
+
 // El programa físico. Las muestras de textura se toman en flujo parejo (antes de escoger el material) para que los mipmaps y las
 // derivadas sean válidos; luego cada material decide color, rugosidad, metal, relieve y recorte.
-const FS_SOLIDO = FS_COMUN + GLSL_SOMBRA + `
+const FS_SOLIDO = FS_COMUN + GLSL_SOMBRA + GLSL_MALLA + `
 in vec3 vMundo; in vec3 vNor; in vec3 vCol; in vec3 vTex; in vec3 vNorT; in float vAo; flat in int vMat; in vec2 vUv;
 uniform sampler2D uTexA; uniform sampler2D uTexB; uniform sampler2D uAtlas; uniform float uA2C;
+uniform highp sampler2DArray uTexAlb; uniform highp sampler2DArray uTexNor; uniform highp sampler2DArray uTexRug;   // texturas PBR CC0, una capa por imagen
+uniform int uCapa[${N_MAT}]; uniform float uMetros[${N_MAT}];                                                    // capa de cada material (−1: sin textura) y metros por repetición
+uniform sampler2D uTexModelo; uniform float uTieneModelo; uniform mat3 uNormal;
 const float ESC_A[${N_MAT}] = ${glslTabla(0)};
 const float ESC_B[${N_MAT}] = ${glslTabla(1)};
 const float RUG[${N_MAT}] = ${glslTabla(2)};
 const float RELIEVE[${N_MAT}] = ${glslTabla(3)};
 vec4 tri(sampler2D t, vec3 p, vec3 w) { return texture(t, p.zy) * w.x + texture(t, p.xz) * w.y + texture(t, p.xy) * w.z; }
+// Triplanar de una capa de un arreglo de texturas, con derivadas dadas (se puede llamar desde una rama sin romper los mipmaps).
+vec4 triCapa(highp sampler2DArray t, float c, vec3 p, vec3 gx, vec3 gy, vec3 w) {
+  return textureGrad(t, vec3(p.zy, c), gx.zy, gy.zy) * w.x + textureGrad(t, vec3(p.xz, c), gx.xz, gy.xz) * w.y + textureGrad(t, vec3(p.xy, c), gx.xy, gy.xy) * w.z;
+}
+// Normal de la textura (convención OpenGL: verde hacia arriba de la imagen = hacia −v) llevada al eje de cada plano del triplanar.
+vec3 dPlanoX(vec2 t) { return vec3(0.0, -t.y, t.x); }     // plano zy: u = z, v = y
+vec3 dPlanoY(vec2 t) { return vec3(t.x, 0.0, -t.y); }     // plano xz: u = x, v = z
+vec3 dPlanoZ(vec2 t) { return vec3(t.x, -t.y, 0.0); }     // plano xy: u = x, v = y
 vec2 plano(vec3 p, vec3 n) { vec3 a = abs(n); return a.y >= a.x && a.y >= a.z ? p.xz : (a.x >= a.z ? p.zy : p.xy); }
 float az1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
 void main() {
@@ -396,9 +460,13 @@ void main() {
   vec4 H = texture(uAtlas, uvH);
   vec2 dH = vec2(length(dFdx(vUv * 256.0)), length(dFdy(vUv * 256.0)));
   float lodH = max(0.0, log2(max(max(dH.x, dH.y), 1e-4))), fwA = fwidth(H.a);
+  int cap = uCapa[mat];
+  vec3 dPx = dFdx(vTex), dPy = dFdy(vTex); vec2 dUx = dFdx(vUv), dUy = dFdy(vUv);
+  float cobM = mat == ${MAT.MALLA} ? mallaCob(vUv) : 1.0;
 
   vec3 alb0 = lin(vCol) * (0.86 + 0.28 * mac);
-  vec3 alb = alb0; float rug = RUG[mat], met = 0.0, h = 0.0, cav = 1.0, alfa = 1.0, trans = 0.0, envuelve = 0.0;
+  vec3 alb = alb0; float rug = RUG[mat], met = 0.0, h = 0.0, cav = 1.0, alfa = 1.0, trans = 0.0, envuelve = 0.0, mAlfa = 1.0;
+  vec3 transC = vec3(1.05, 1.1, 0.55);
   if (mat == ${MAT.TERRENO}) {
     float lat = 1.0 - abs(nG.y);
     float emp = smoothstep(0.22, 0.42, lat + (A.r - 0.5) * 0.12);        // empinado: roca en capas; tendido: tierra seca y pasto ralo
@@ -479,8 +547,65 @@ void main() {
     alb = mix(alb0 * 0.45, mix(alb0, hc, 0.6) * (0.75 + 0.4 * B.r), hoja); h = hoja * 0.7 + B.r * 0.3; cav = mix(0.55, 1.0, hoja);
   } else if (mat == ${MAT.AGUA}) {
     rug = 0.12;
+  } else if (mat == ${MAT.LONA}) {
+    // lona plastificada: tejido fino, pliegues grandes y un poco de luz que la atraviesa (el color lo da el vértice)
+    float pliegue = A.r * 0.6 + A2.r * 0.4;
+    alb = alb0 * (0.84 + 0.2 * B.b) * (0.9 + 0.2 * pliegue) * (1.0 - 0.12 * smoothstep(0.7, 0.95, B.a));
+    h = B.b * 0.5 + pliegue * 0.5; rug = 0.5 + 0.2 * B.r; trans = 0.35; transC = vec3(1.0); envuelve = 0.25;
+  } else if (mat == ${MAT.LAMINA}) {
+    // lámina acanalada: las ondas corren a lo largo de la pendiente (en vertical, derechas); óxido donde hay rincones y manchas
+    vec2 hz = nt.xz; float lz = length(hz);
+    vec2 tg = lz > 0.05 ? vec2(-hz.y, hz.x) / lz : vec2(1.0, 0.0);
+    float ph = dot(vTex.xz, tg) / 0.076;
+    float amp = 1.0 - smoothstep(0.25, 0.6, fwidth(ph));                 // de lejos la onda se apaga: nada centellea
+    float ond = 0.5 + 0.5 * cos(6.2831853 * ph);
+    float ox = smoothstep(0.52, 0.78, A.r * 0.45 + A2.r * 0.25 + B.a * 0.3 + (1.0 - vAo) * 0.5 - 0.1);
+    vec3 zinc = alb0 * vec3(0.9, 0.95, 1.0) * (0.85 + 0.25 * B.r) * (0.9 + 0.15 * ond * amp);
+    alb = mix(zinc, vec3(0.26, 0.10, 0.04) * (0.6 + 0.7 * B.r), ox * 0.75);
+    h = ond * amp * (1.0 - 0.3 * ox) + B.r * 0.05; met = 0.55 * (1.0 - ox); rug = mix(0.42 + 0.2 * B.g, 0.85, ox); cav = 1.0 - 0.15 * (1.0 - ond) * amp;
+  } else if (mat == ${MAT.MADERA}) {
+    // madera: vetas largas, poros y la intemperie que la va emblanqueciendo
+    float veta = smoothstep(0.35, 0.8, B.g), poro = smoothstep(0.75, 0.95, B.r), desgaste = smoothstep(0.62, 0.9, B.a * 0.6 + mac * 0.4);
+    alb = alb0 * (0.6 + 0.55 * (1.0 - veta)) * (0.85 + 0.3 * A.r) * (1.0 - 0.22 * poro);
+    alb = mix(alb, vec3(dot(alb, vec3(0.33))) * vec3(1.1, 1.05, 1.0), desgaste * 0.35);
+    h = (1.0 - veta) * 0.7 + B.r * 0.3; cav = 1.0 - 0.3 * veta; rug = 0.76 + 0.15 * desgaste;
+  } else if (mat == ${MAT.MALLA}) {
+    alb = alb0 * (0.85 + 0.25 * B.r); met = 0.7; rug = 0.4 + 0.15 * B.g;
+  } else if (mat == ${MAT.MODELO}) {
+    // pieza CC0: el color sale de la textura del objeto (uv del modelo); sin ella, del color del vértice
+    if (uTieneModelo > 0.5) { vec4 Mo = textureGrad(uTexModelo, vUv, dUx, dUy); alb = Mo.rgb * (0.94 + 0.12 * mac); mAlfa = Mo.a; }
   } else {
     alb = alb0 * (0.9 + 0.2 * A.r); h = A.r * 0.6 + B.r * 0.4;
+  }
+
+  // texturas PBR de Poly Haven (si el material tiene capa): se mezclan con el detalle procedural para que no se note la repetición.
+  // El color del vértice sigue modulando el albedo (cada piedra conserva su variación) y la normal de la imagen se suma al relieve.
+  vec3 dNor = vec3(0.0);
+  if (cap >= 0) {
+    float ca = float(cap), inv = 1.0 / uMetros[mat];
+    vec3 pT = vTex * inv, gx = dPx * inv, gy = dPy * inv, cT; float rT;
+#if CALIDAD == 0
+    vec2 q = plano(pT, nt), qx = plano(gx, nt), qy = plano(gy, nt), tn;
+    cT = textureGrad(uTexAlb, vec3(q, ca), qx, qy).rgb;
+    tn = textureGrad(uTexNor, vec3(q, ca), qx, qy).xy * 2.0 - 1.0;
+    rT = textureGrad(uTexRug, vec3(q, ca), qx, qy).r;
+    vec3 an = abs(nt);
+    dNor = an.y >= an.x && an.y >= an.z ? dPlanoY(tn) : (an.x >= an.z ? dPlanoX(tn) : dPlanoZ(tn));
+#else
+    cT = triCapa(uTexAlb, ca, pT, gx, gy, w).rgb;
+    rT = triCapa(uTexRug, ca, pT, gx, gy, w).r;
+    vec2 tx = textureGrad(uTexNor, vec3(pT.zy, ca), gx.zy, gy.zy).xy * 2.0 - 1.0;
+    vec2 ty = textureGrad(uTexNor, vec3(pT.xz, ca), gx.xz, gy.xz).xy * 2.0 - 1.0;
+    vec2 tz = textureGrad(uTexNor, vec3(pT.xy, ca), gx.xy, gy.xy).xy * 2.0 - 1.0;
+    dNor = dPlanoX(tx) * w.x + dPlanoY(ty) * w.y + dPlanoZ(tz) * w.z;
+#endif
+    float lumV = dot(alb0, vec3(0.3333)) / 0.2;
+    vec3 tinte = clamp(mix(vec3(lumV), alb0 / 0.2, 0.5), 0.35, 1.8);
+    vec3 detalle = clamp(alb / max(alb0, vec3(1e-3)), 0.3, 1.6);
+    alb = cT * tinte * mix(vec3(1.0), detalle, 0.5);
+    rug = clamp(mix(rug, rT, 0.8), 0.15, 1.0);
+    dNor *= 1.0 - smoothstep(25.0, 80.0, dist);                            // de lejos la normal de la imagen se apaga: sin centelleo
+    h *= 0.5;
   }
 
   // relieve: la normal se tuerce con la derivada en pantalla de la altura (en metros); de lejos se apaga para que no centellee
@@ -495,6 +620,7 @@ void main() {
     float lg = length(sg); if (lg > 0.9) sg *= 0.9 / lg;
     n = normalize(nG - sg);
   }
+  if (cap >= 0) n = normalize(n + uNormal * dNor);
 
   if (mat == ${MAT.HOJA} || esPasto) {                                 // forma recortada; de lejos el mipmap adelgaza la forma: se compensa
     float a = clamp(H.a * (1.0 + 0.3 * lodH), 0.0, 1.0);
@@ -502,7 +628,12 @@ void main() {
     else { if (a < 0.5) discard; a = 1.0; }
     if (a < 0.02) discard;
     alfa = a;
-  }
+  } else if (mat == ${MAT.MALLA}) {                                      // alambre: cobertura suave; sin multimuestra, descarte al azar (sin parpadeos)
+    float a = cobM;
+    if (uA2C < 0.5) { if (a < azar(gl_FragCoord.xy) * 0.9 + 0.05) discard; a = 1.0; }
+    if (a < 0.02) discard;
+    alfa = a;
+  } else if (mat == ${MAT.MODELO} && mAlfa < 0.5) discard;
 
   float NL = dot(n, uLuzDir), dif = max(NL, 0.0), som = 1.0;
 #if SOMBRAS > 0
@@ -520,10 +651,10 @@ void main() {
   vec3 directa = uSol * som * (kd * (1.0 - F) * difE * mix(1.0, vAo, 0.3) + espec * dif);
   if (trans > 0.0) {                                                     // hojas y pasto: la luz pasa por detrás
     float atras = max(-NL, 0.0), mira = pow(max(dot(-v, uLuzDir), 0.0), 4.0);
-    directa += uSol * som * alb * vec3(1.05, 1.1, 0.55) * trans * (0.5 * atras + 0.6 * mira);
+    directa += uSol * som * alb * transC * trans * (0.5 * atras + 0.6 * mira);
   }
   float ao = vAo * cav;
-  vec3 irr = mix(uSueloL, uCieloL, n.y * 0.5 + 0.5);
+  vec3 irr = uUsaSH > 0.5 ? shIrr(n) : mix(uSueloL, uCieloL, n.y * 0.5 + 0.5);
   vec3 Fa = F0 + (max(vec3(1.0 - rug), F0) - F0) * pow(1.0 - NV, 5.0);
   vec3 en = entorno(reflect(-v, n), rug); en = mix(en, vec3(dot(en, vec3(0.3, 0.59, 0.11))), 0.45 * met);   // el metal refleja un gris más neutro
   vec3 c = directa + kd * irr * ao + Fa * en * ao * mix(0.5, 1.0, ao) * (1.0 - 0.5 * trans);
@@ -569,16 +700,21 @@ void main() {
 
 // Mapa de sombras: solo profundidad vista desde el sol; lo recortado (hojas, pasto) recorta también su sombra.
 const VS_MAPA = `
-in vec3 aPos; in vec4 aNor; in vec4 aCol; in vec2 aUv;
+in vec3 aPos; in vec4 aNor; in vec4 aCol; in vec2 aUv; in mat4 aInst;
 uniform mat4 uSombraVP; uniform mat4 uModelo;
 out vec2 vUv; flat out int vMat;
-void main() { vUv = aUv; vMat = int(aCol.a * 255.0 + 0.5); gl_Position = uSombraVP * (uModelo * vec4(aPos, 1.0)); }`;
+void main() { vUv = aUv; vMat = int(aCol.a * 255.0 + 0.5); gl_Position = uSombraVP * (uModelo * (aInst * vec4(aPos, 1.0))); }`;
 const FS_MAPA = `
-in vec2 vUv; flat in int vMat; uniform sampler2D uAtlas;
+in vec2 vUv; flat in int vMat; uniform sampler2D uAtlas; uniform sampler2D uTexModelo; uniform float uTieneModelo;
+${GLSL_MALLA}
 void main() {
   if (vMat == ${MAT.HOJA} || vMat == ${MAT.PASTO}) {
     float a = textureLod(uAtlas, vec2(vUv.x * 0.5 + (vMat == ${MAT.PASTO} ? 0.5 : 0.0), vUv.y), 1.0).a;
     if (a < 0.45) discard;
+  } else if (vMat == ${MAT.MALLA}) {
+    if (mallaCob(vUv) < 0.45) discard;
+  } else if (vMat == ${MAT.MODELO} && uTieneModelo > 0.5) {
+    if (textureLod(uTexModelo, vUv, 1.0).a < 0.5) discard;
   }
 }`;
 
@@ -594,7 +730,7 @@ void main() {
   vec3 c = mix(uHorizonte, uArriba, pow(clamp(e, 0.0, 1.0), 0.6));
   float mu = max(dot(d, uLuzDir), 0.0);
 #if CALIDAD > 0
-  if (uNubes > 0.0 && e > 0.0) {                                    // nubes quietas: ruido en un techo plano
+  if (uUsaCielo < 0.5 && uNubes > 0.0 && e > 0.0) {                 // nubes quietas: ruido en un techo plano
     vec2 p = d.xz / (e + 0.12) * 0.16;
     float f = texture(uTexA, p).r * 0.6 + texture(uTexA, p * 2.9 + 0.37).r * 0.28 + texture(uTexB, p * 7.0).a * 0.12;
     float u0 = mix(0.78, 0.08, uNubes), dens = smoothstep(u0, u0 + 0.38, f);
@@ -604,7 +740,8 @@ void main() {
     c = mix(c, nube, dens * smoothstep(0.0, 0.1, e));
   }
 #endif
-  c += uSol * pow(mu, 10.0) * mix(0.25, 0.08, uNubes);              // el sol detrás de las nubes: solo un brillo difuso
+  if (uUsaCielo > 0.5) c = textureLod(uCieloTex, equirect(d), 0.0).rgb * uCieloK;     // cielo CC0 (ya trae sus nubes y su sol)
+  else c += uSol * pow(mu, 10.0) * mix(0.25, 0.08, uNubes);         // el sol detrás de las nubes: solo un brillo difuso
   c = mix(uNiebla + uNieblaSol * pow(mu, 8.0), c, smoothstep(-0.03, 0.16, e));
   fragColor = vec4(salida(c), 1.0);
 }`;
@@ -667,9 +804,12 @@ void main() {
 const LADO_SOMBRA = [0, 1024, 2048];
 const CAP_DPI = [1, 1.5, 2];
 const P_SOLIDO = 0, P_AGUA = 1, P_AGUA_T = 2, P_SOMBRA = 3, P_SOLIDO_T = 4, N_PASADAS = 5;
-// Unidades de textura: 0 mapa de sombras, 1 A, 2 B, 3 hojas, 4 escena, 5 profundidad, 6 media resolución.
-const U_SOMBRA = 0, U_A = 1, U_B = 2, U_HOJAS = 3, U_ESCENA = 4, U_PROF = 5, U_MITAD = 6;
-const UNIDADES = { uSombraTex: U_SOMBRA, uTexA: U_A, uTexB: U_B, uAtlas: U_HOJAS, uEscena: U_ESCENA, uProf: U_PROF, uMitad: U_MITAD, uFuente: U_MITAD };
+// Unidades de textura: 0 mapa de sombras, 1 A, 2 B, 3 hojas, 4 escena, 5 profundidad, 6 media resolución, 7-9 arreglos PBR (albedo, normal,
+// rugosidad), 10 cielo CC0, 11 textura del modelo del objeto, 12 de trabajo (aquí se suben las imágenes sin tocar las demás).
+const U_SOMBRA = 0, U_A = 1, U_B = 2, U_HOJAS = 3, U_ESCENA = 4, U_PROF = 5, U_MITAD = 6, U_ALB = 7, U_NOR = 8, U_RUG = 9, U_CIELO = 10, U_MODELO = 11, U_TRABAJO = 12;
+const UNIDADES = { uSombraTex: U_SOMBRA, uTexA: U_A, uTexB: U_B, uAtlas: U_HOJAS, uEscena: U_ESCENA, uProf: U_PROF, uMitad: U_MITAD, uFuente: U_MITAD,
+  uTexAlb: U_ALB, uTexNor: U_NOR, uTexRug: U_RUG, uCieloTex: U_CIELO, uTexModelo: U_MODELO };
+const MAX_CAPAS = 12;                                  // imágenes PBR distintas que caben en los arreglos (pesan ~1,3 MB por capa y tipo)
 
 // ------------------------------------------------------------------------------------------ el renderer
 /**
@@ -693,6 +833,12 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
   const rt = { ms: null, msColor: null, msProf: null, res: null, resColor: null, resProf: null, mitad: [null, null], mitadTex: [null, null], w: 0, h: 0, mw: 0, mh: 0, post: false };
   const sm = { fbo: null, tex: null, lado: 0, falla: false, lista: false };
   const mallas = new Map(), enPerder = [], enRecuperar = [];
+  // recursos CC0: lo pedido se guarda en memoria para volver a subirlo si se pierde el contexto
+  const capaMat = new Int32Array(N_MAT).fill(-1), metrosMat = new Float32Array(N_MAT).fill(1);
+  const texArr = { alb: null, nor: null, rug: null, capas: 0 }, memTexMat = { mapa: null };
+  const cieloEst = { activo: false, tex: null, imagen: null, escala: 1, intensidad: 1, sh: new Float32Array(27), usaSh: false, lodMax: 0, luz: 1 };
+  const texturas2D = new Map(), instSets = new Map();
+  let siguienteTex = 1, siguienteInst = 1, dummyArr = null, dummy2D = null, modeloLigado = null;
   const stats = { llamadas: 0, triangulos: 0, vertices: 0, ms: 0, dpi: 1, pixeles: 0, sombras: 0, post: false, calidad: 2 };
   const estado = { blend: false, mascara: true, cull: true, offset: false, a2c: false, prog: null, parte: null };
 
@@ -701,6 +847,7 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     arriba: ESCENA_NUBLADA.cielo.arriba.slice(), horizonte: ESCENA_NUBLADA.cielo.horizonte.slice(),
     luzDir: Float32Array.from(ESCENA_NUBLADA.luz.dir), luzColor: ESCENA_NUBLADA.luz.color.slice(), ambiente: ESCENA_NUBLADA.luz.ambiente.slice(), suelo: ESCENA_NUBLADA.luz.suelo.slice(),
     niebla: ESCENA_NUBLADA.niebla.color.slice(), densidad: ESCENA_NUBLADA.niebla.densidad, nubes: ESCENA_NUBLADA.nubes, exposicion: ESCENA_NUBLADA.exposicion, sombra: 1,
+    bloom: ESCENA_NUBLADA.post.bloom, umbral: ESCENA_NUBLADA.post.umbral,
   };
   const f3 = () => new Float32Array(3);
   const der = { sol: f3(), cieloL: f3(), sueloL: f3(), arribaE: f3(), horizE: f3(), niebla: f3(), nieblaSol: f3() };
@@ -740,7 +887,7 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     estado.prog = null;
     return { p, u, marca: -1, modeloId: false };
   }
-  const ATR = ['aPos', 'aNor', 'aCol', 'aUv'];
+  const ATR = ['aPos', 'aNor', 'aCol', 'aUv', 'aInst'];       // aInst ocupa 4 ubicaciones (4..7)
   const defs = (q, s, pp) => `#define CALIDAD ${q}\n#define SOMBRAS ${s}\n#define POST ${pp}\n`;
   /** Programas de la calidad pedida; se compilan la primera vez y se guardan. Si las sombras no compilan, se sigue sin ellas. */
   function variante(q) {
@@ -761,9 +908,9 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
   }
 
   // ---------------------------------------------------------------- texturas generadas
-  function subirTextura(datos, w, h, repetir, aniso) {
+  function texturaDatos(datos, w, h, repetir, aniso) {
     const t = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.activeTexture(gl.TEXTURE0 + U_TRABAJO); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, datos);
     gl.generateMipmap(gl.TEXTURE_2D);
@@ -775,11 +922,245 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
   }
   function crearTexturas() {
     const t = texturas(), L = t.lado, aniso = gl.getExtension('EXT_texture_filter_anisotropic');
-    texA = subirTextura(t.a, L, L, true, aniso); texB = subirTextura(t.b, L, L, true, aniso); texH = subirTextura(t.hojas, 2 * L, L, false, null);
+    texA = texturaDatos(t.a, L, L, true, aniso); texB = texturaDatos(t.b, L, L, true, aniso); texH = texturaDatos(t.hojas, 2 * L, L, false, null);
     gl.activeTexture(gl.TEXTURE0 + U_A); gl.bindTexture(gl.TEXTURE_2D, texA);
     gl.activeTexture(gl.TEXTURE0 + U_B); gl.bindTexture(gl.TEXTURE_2D, texB);
     gl.activeTexture(gl.TEXTURE0 + U_HOJAS); gl.bindTexture(gl.TEXTURE_2D, texH);
     gl.activeTexture(gl.TEXTURE0);
+  }
+
+
+  // ---------------------------------------------------------------- recursos CC0: texturas PBR, cielo, texturas de modelos e instancias
+  const tamImg = (im) => im && typeof im === 'object' && Number.isFinite(im.width) && Number.isFinite(im.height) && im.width > 0 && im.height > 0;
+  const errGl = () => { let e = gl.getError(), uno = gl.NO_ERROR; while (e !== gl.NO_ERROR) { uno = e; e = gl.getError(); } return uno; };
+  const avisoRec = (m, err) => { try { console.warn(`render realista: ${m}`, err || ''); } catch (e) { /* sin consola */ } };
+  function ligar(unidad, objetivo, tex) { gl.activeTexture(gl.TEXTURE0 + unidad); gl.bindTexture(objetivo, tex); gl.activeTexture(gl.TEXTURE0); }
+  /** Texturas de 1×1 para que cada muestreador tenga siempre algo válido enlazado (nada se lee si no hay recursos: se sale por la rama). */
+  function crearDummies() {
+    dummyArr = gl.createTexture(); dummy2D = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + U_TRABAJO);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, dummyArr);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 1, 1, 1);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, Uint8Array.of(128, 128, 255, 255));
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.bindTexture(gl.TEXTURE_2D, dummy2D);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 1, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, Uint8Array.of(255, 255, 255, 255));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.activeTexture(gl.TEXTURE0);
+    for (const u of [U_ALB, U_NOR, U_RUG]) ligar(u, gl.TEXTURE_2D_ARRAY, dummyArr);
+    ligar(U_CIELO, gl.TEXTURE_2D, dummy2D); ligar(U_MODELO, gl.TEXTURE_2D, dummy2D);
+    modeloLigado = null;
+  }
+  /** Lleva una imagen cualquiera al tamaño del arreglo (si ya lo tiene, tal cual). */
+  function ajustarImagen(im, lado) {
+    if (im.width === lado && im.height === lado) return im;
+    const c = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(lado, lado) : globalThis.document.createElement('canvas');
+    c.width = lado; c.height = lado;
+    c.getContext('2d').drawImage(im, 0, 0, lado, lado);
+    return c;
+  }
+  function crearArreglo(imgs, lado, formato, relleno) {
+    const niveles = Math.floor(Math.log2(lado)) + 1, t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + U_TRABAJO); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, niveles, formato, lado, lado, imgs.length);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    let lleno = null;
+    for (let i = 0; i < imgs.length; i++) {
+      let src = imgs[i];
+      if (tamImg(src)) src = ajustarImagen(src, lado);
+      else {                                                          // falta esa imagen: valor neutro (normal plana, rugosidad media)
+        if (!lleno) { lleno = new Uint8Array(lado * lado * 4); for (let k = 0; k < lleno.length; k += 4) { lleno[k] = relleno[0]; lleno[k + 1] = relleno[1]; lleno[k + 2] = relleno[2]; lleno[k + 3] = 255; } }
+        src = lleno;
+      }
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, lado, lado, 1, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    }
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.REPEAT);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (an) gl.texParameterf(gl.TEXTURE_2D_ARRAY, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+    gl.activeTexture(gl.TEXTURE0);
+    return t;
+  }
+  function soltarTexMat() {
+    if (!gl.isContextLost()) for (const t of [texArr.alb, texArr.nor, texArr.rug]) if (t) gl.deleteTexture(t);
+    texArr.alb = texArr.nor = texArr.rug = null; texArr.capas = 0;
+    capaMat.fill(-1); metrosMat.fill(1);
+    if (!perdido && !destruido && dummyArr) for (const u of [U_ALB, U_NOR, U_RUG]) ligar(u, gl.TEXTURE_2D_ARRAY, dummyArr);
+  }
+  /** Sube lo guardado en memTexMat (una capa por albedo distinto) y llena capaMat / metrosMat. Devuelve cuántos materiales quedaron con textura. */
+  function subirTexMat() {
+    soltarTexMat();
+    const mapa = memTexMat.mapa;
+    if (!mapa || perdido || destruido) return 0;
+    const capas = [], porAlbedo = new Map(), nuevaCapa = new Int32Array(N_MAT).fill(-1), nuevosMetros = new Float32Array(N_MAT).fill(1);
+    let lado = 4;
+    for (const k of Object.keys(mapa)) {
+      const id = Number(k), t = mapa[k];
+      if (!Number.isInteger(id) || id < 0 || id >= N_MAT || !t || !tamImg(t.albedo)) continue;
+      let c = porAlbedo.get(t.albedo);
+      if (c === undefined) {
+        if (capas.length >= MAX_CAPAS) continue;
+        c = capas.length; capas.push(t); porAlbedo.set(t.albedo, c);
+        lado = Math.max(lado, Math.min(1024, Math.max(t.albedo.width, t.albedo.height)));
+      }
+      nuevaCapa[id] = c; nuevosMetros[id] = Number.isFinite(t.metros) && t.metros > 0 ? t.metros : 1;
+    }
+    if (!capas.length) return 0;
+    lado = Math.pow(2, Math.round(Math.log2(lado)));                       // potencia de 2 (los mipmaps quedan limpios)
+    errGl();
+    try {
+      texArr.alb = crearArreglo(capas.map((c) => c.albedo), lado, gl.SRGB8_ALPHA8, null);
+      texArr.nor = crearArreglo(capas.map((c) => c.normal), lado, gl.RGBA8, [128, 128, 255]);
+      texArr.rug = crearArreglo(capas.map((c) => c.rugosidad), lado, gl.RGBA8, [204, 204, 204]);
+      const e = errGl();
+      if (e !== gl.NO_ERROR) throw new Error(`error de GL ${e}`);
+    } catch (err) {
+      avisoRec('texturas PBR no se pudieron subir, queda el dibujo con código', err);
+      soltarTexMat(); return 0;
+    }
+    ligar(U_ALB, gl.TEXTURE_2D_ARRAY, texArr.alb); ligar(U_NOR, gl.TEXTURE_2D_ARRAY, texArr.nor); ligar(U_RUG, gl.TEXTURE_2D_ARRAY, texArr.rug);
+    capaMat.set(nuevaCapa); metrosMat.set(nuevosMetros); texArr.capas = capas.length;
+    let n = 0; for (let i = 0; i < N_MAT; i++) if (capaMat[i] >= 0) n++;
+    return n;
+  }
+  /** texturasMaterial({ [idMaterial]: { albedo, normal, rugosidad, metros } }): reemplaza las anteriores. Devuelve cuántos materiales quedaron con textura. */
+  function texturasMaterial(mapa) {
+    if (destruido) return 0;
+    memTexMat.mapa = mapa && typeof mapa === 'object' ? mapa : null;
+    return perdido ? 0 : subirTexMat();
+  }
+
+  // --- cielo CC0
+  function soltarCielo() {
+    if (!gl.isContextLost() && cieloEst.tex) gl.deleteTexture(cieloEst.tex);
+    cieloEst.tex = null; cieloEst.activo = false;
+    if (!perdido && !destruido && dummy2D) ligar(U_CIELO, gl.TEXTURE_2D, dummy2D);
+  }
+  function subirCielo() {
+    soltarCielo();
+    const im = cieloEst.imagen;
+    if (!im || perdido || destruido) return false;
+    errGl();
+    const t = gl.createTexture();
+    try {
+      gl.activeTexture(gl.TEXTURE0 + U_TRABAJO); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, im);   // sRGB: al muestrear sale lineal; × escala = radiancia
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.activeTexture(gl.TEXTURE0);
+      const e = errGl();
+      if (e !== gl.NO_ERROR) throw new Error(`error de GL ${e}`);
+    } catch (err) {
+      avisoRec('el cielo CC0 no se pudo subir, queda el cielo dibujado con código', err);
+      gl.deleteTexture(t); return false;
+    }
+    cieloEst.tex = t; cieloEst.lodMax = Math.floor(Math.log2(Math.max(im.width, im.height))); cieloEst.activo = true;
+    ligar(U_CIELO, gl.TEXTURE_2D, t);
+    return true;
+  }
+  /** cielo({ imagen, escala, sh, intensidad? }) usa el cielo CC0; cielo(null) vuelve al procedural. Devuelve si quedó el cielo CC0. */
+  function fijarCielo(c) {
+    if (destruido) return false;
+    if (!c || typeof c !== 'object' || !tamImg(c.imagen)) { cieloEst.imagen = null; soltarCielo(); return false; }
+    cieloEst.imagen = c.imagen;
+    cieloEst.escala = Number.isFinite(c.escala) && c.escala > 0 ? c.escala : 1;
+    cieloEst.luz = Number.isFinite(c.luz) && c.luz > 0 ? lim(c.luz, 0.05, 4) : 1;   // solo la luz ambiente de los SH (el fondo y el reflejo no cambian)
+    cieloEst.intensidad = Number.isFinite(c.intensidad) && c.intensidad > 0 ? lim(c.intensidad, 0.05, 8) : 1;
+    const sh = c.sh;
+    cieloEst.usaSh = !!(sh && sh.length >= 27 && Array.prototype.every.call(sh, (x, i) => i >= 27 || Number.isFinite(x)));
+    if (cieloEst.usaSh) for (let i = 0; i < 27; i++) cieloEst.sh[i] = sh[i]; else cieloEst.sh.fill(0);
+    return perdido ? false : subirCielo();
+  }
+
+  // --- texturas de los modelos
+  function subirTex2D(t) {
+    t.tex = null;
+    if (perdido || destruido) return;
+    errGl();
+    const tex = gl.createTexture();
+    try {
+      gl.activeTexture(gl.TEXTURE0 + U_TRABAJO); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, t.imagen);   // las uv de glTF ya son «fila 0 arriba»: sin voltear
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      const an = gl.getExtension('EXT_texture_filter_anisotropic');
+      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT) || 1));
+      gl.activeTexture(gl.TEXTURE0);
+      const e = errGl();
+      if (e !== gl.NO_ERROR) throw new Error(`error de GL ${e}`);
+      t.tex = tex;
+    } catch (err) { avisoRec('una textura de modelo no se pudo subir', err); gl.deleteTexture(tex); }
+  }
+  /** subirTextura(imagen) → id (o −1): textura 2D con mipmaps para un modelo; se usa con `objeto.textura` en `dibujar`. */
+  function subirTextura(imagen) {
+    if (destruido || !tamImg(imagen)) return -1;
+    const t = { id: siguienteTex++, imagen, tex: null };
+    texturas2D.set(t.id, t); subirTex2D(t);
+    return t.id;
+  }
+  function quitarTextura(id) {
+    const t = texturas2D.get(id);
+    if (!t) return;
+    if (t.tex && !gl.isContextLost()) { if (modeloLigado === t.tex) modeloLigado = null; gl.deleteTexture(t.tex); }
+    texturas2D.delete(id);
+  }
+
+  // --- instancias
+  function crearInst(inst) {
+    inst.buf = null;
+    if (perdido || gl.isContextLost()) return;
+    const b = gl.createBuffer();
+    if (!b) return;
+    gl.bindVertexArray(null); estado.parte = null;
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, inst.datos, gl.STATIC_DRAW);
+    inst.buf = b;
+  }
+  /** instancias(Float32Array(16·n)) → id (o −1): una matriz 4×4 por instancia; `objeto.instancias` las dibuja todas con una sola llamada. */
+  function instancias(m) {
+    if (destruido || !m || !(m.length >= 16)) return -1;
+    const n = Math.floor(m.length / 16), datos = new Float32Array(16 * n);
+    for (let i = 0; i < 16 * n; i++) { const x = m[i]; if (!Number.isFinite(x)) { avisoRec('instancias con números no finitos: no se suben'); return -1; } datos[i] = x; }
+    const inst = { id: siguienteInst++, datos, n, buf: null };
+    instSets.set(inst.id, inst); crearInst(inst);
+    return inst.id;
+  }
+  function quitarInstancias(id) {
+    const inst = instSets.get(id);
+    if (!inst) return;
+    if (!gl.isContextLost()) {
+      for (const rec of mallas.values()) if (rec.gl) for (const pt of rec.gl) { const v = pt.vaosInst.get(id); if (v) { gl.deleteVertexArray(v); pt.vaosInst.delete(id); } }
+      if (inst.buf) gl.deleteBuffer(inst.buf);
+    }
+    estado.parte = null; instSets.delete(id);
+  }
+  /** VAO de una parte con las matrices de un conjunto de instancias (se crea la primera vez y se guarda). */
+  function vaoInst(pt, inst) {
+    let v = pt.vaosInst.get(inst.id);
+    if (v) return v;
+    v = gl.createVertexArray();
+    if (!v) return null;
+    gl.bindVertexArray(v);
+    gl.bindBuffer(gl.ARRAY_BUFFER, pt.vbo); atributosMalla();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, pt.ibo);
+    gl.bindBuffer(gl.ARRAY_BUFFER, inst.buf);
+    for (let k = 0; k < 4; k++) { gl.enableVertexAttribArray(4 + k); gl.vertexAttribPointer(4 + k, 4, gl.FLOAT, false, 64, 16 * k); gl.vertexAttribDivisor(4 + k, 1); }
+    gl.bindVertexArray(null); estado.parte = null;
+    pt.vaosInst.set(inst.id, v);
+    return v;
+  }
+  /** Textura del modelo de un objeto (o ninguna): la deja en su unidad y avisa al programa. */
+  function texturaModelo(o, p) {
+    const u = p.u.uTieneModelo;
+    if (!u) return;
+    const t = o.textura !== undefined ? texturas2D.get(o.textura) : null, tiene = t && t.tex ? 1 : 0;
+    if (tiene && modeloLigado !== t.tex) { ligar(U_MODELO, gl.TEXTURE_2D, t.tex); modeloLigado = t.tex; }
+    if (p.tiene !== tiene) { gl.uniform1f(u, tiene); p.tiene = tiene; }
   }
 
   // ---------------------------------------------------------------- inicio (y recuperación del contexto)
@@ -793,6 +1174,12 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     };
     variante(0);
     crearTexturas();
+    crearDummies();
+    for (let k = 0; k < 4; k++) gl.vertexAttrib4f(4 + k, k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0, k === 3 ? 1 : 0);   // sin instancias: aInst = identidad
+    for (const inst of instSets.values()) crearInst(inst);
+    for (const t of texturas2D.values()) subirTex2D(t);
+    subirTexMat();
+    subirCielo();
     pantallaBuf = gl.createBuffer();
     pantallaVao = gl.createVertexArray();
     gl.bindVertexArray(pantallaVao);
@@ -976,7 +1363,7 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     mezcla(false); mascara(true); cobertura(false);
     gl.clear(gl.DEPTH_BUFFER_BIT);
     const p = progs.mapa, u = p.u;
-    usar(p); gl.uniformMatrix4fv(u.uSombraVP, false, m);
+    usar(p); gl.uniformMatrix4fv(u.uSombraVP, false, m); p.tiene = -1;
     gl.polygonOffset(2, 4); offset(true);
     let ident = false, n = 0;
     for (let i = 0; i < lista.length; i++) {
@@ -984,16 +1371,29 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
       if (o.sinSombra === true) continue;
       const rec = mallas.get(o.id);
       if (!rec || !rec.gl) continue;
+      let inst = null;
+      if (o.instancias !== undefined) { inst = instSets.get(o.instancias); if (!inst || !inst.buf || inst.n < 1) continue; }
       const mo = o.modelo;
       if (mo && mo.length === 16) { gl.uniformMatrix4fv(u.uModelo, false, mo); ident = false; } else if (!ident) { gl.uniformMatrix4fv(u.uModelo, false, mId); ident = true; }
+      texturaModelo(o, p);
       cull(o.doble !== true);
-      for (const pt of rec.gl) { enlazar(pt); gl.drawElements(gl.TRIANGLES, pt.nIdx, pt.tipo, 0); n++; }
+      for (const pt of rec.gl) {
+        if (inst) { const v = vaoInst(pt, inst); if (!v) continue; enlazarVao(v); gl.drawElementsInstanced(gl.TRIANGLES, pt.nIdx, pt.tipo, 0, inst.n); } else { enlazarVao(pt.vao); gl.drawElements(gl.TRIANGLES, pt.nIdx, pt.tipo, 0); }
+        n++;
+      }
     }
     gl.polygonOffset(-2, -2); offset(false); cull(true);
     stats.sombras = n;
   }
 
   // ---------------------------------------------------------------- mallas
+  /** Atributos del vértice de 24 bytes (el buffer ya está enlazado). */
+  function atributosMalla() {
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, BYTES_VERTICE, 0);
+    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, BYTES_VERTICE, 12);
+    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, BYTES_VERTICE, 16);
+    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_SHORT, true, BYTES_VERTICE, 20);
+  }
   function crearRecursos(rec) {
     rec.gl = null;
     if (perdido || gl.isContextLost()) return;
@@ -1001,22 +1401,19 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     if (!vbo || !ibo || !vao) return;
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, rec.datos.buf, gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, BYTES_VERTICE, 0);
-    gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, BYTES_VERTICE, 12);
-    gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, BYTES_VERTICE, 16);
-    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.UNSIGNED_SHORT, true, BYTES_VERTICE, 20);
+    atributosMalla();
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, rec.datos.idx, gl.STATIC_DRAW);
     gl.bindVertexArray(null);
     const d = rec.datos;
-    rec.gl = [{ vbo, ibo, vao, nIdx: d.idx.length, nVert: d.n, tipo: d.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT }];
+    rec.gl = [{ vbo, ibo, vao, nIdx: d.idx.length, nVert: d.n, tipo: d.idx instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, vaosInst: new Map() }];
     estado.parte = null;
   }
   function liberarRecursos(rec) {
     if (!rec.gl) return;
-    if (!gl.isContextLost()) for (const p of rec.gl) { gl.deleteBuffer(p.vbo); gl.deleteBuffer(p.ibo); gl.deleteVertexArray(p.vao); }
+    if (!gl.isContextLost()) for (const p of rec.gl) { gl.deleteBuffer(p.vbo); gl.deleteBuffer(p.ibo); gl.deleteVertexArray(p.vao); for (const v of p.vaosInst.values()) gl.deleteVertexArray(v); }
     rec.gl = null; estado.parte = null;
   }
-  function enlazar(p) { if (estado.parte !== p) { estado.parte = p; gl.bindVertexArray(p.vao); } }
+  function enlazarVao(v) { if (estado.parte !== v) { estado.parte = v; gl.bindVertexArray(v); } }
   function subir(malla) {
     if (destruido) return -1;
     const datos = empaquetar(malla);
@@ -1055,8 +1452,10 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     }
   }
   /**
-   * fijarEscena({ cielo: { arriba, horizonte }, luz: { dir, color, ambiente, suelo, sombra? }, niebla: { color, densidad }, nubes, exposicion })
-   * Todo opcional; lo que falta conserva su valor. Por omisión: ESCENA_NUBLADA (día nublado difuso, niebla #98a4b0, densidad 0,0012).
+   * fijarEscena({ cielo: { arriba, horizonte }, luz: { dir, color, ambiente, suelo, sombra? }, niebla: { color, densidad }, nubes, exposicion,
+   *               post: { bloom, umbral } })
+   * Todo opcional; lo que falta conserva su valor. Por omisión: ESCENA_NUBLADA (día nublado difuso, niebla #98a4b0, densidad 0,0012,
+   * bloom 0,12 con umbral 0,9 en calidad 2).
    */
   function fijarEscena(e) {
     if (!e || typeof e !== 'object') return;
@@ -1070,6 +1469,10 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     if (e.niebla) { esc.niebla = rgb(e.niebla.color, esc.niebla); if (Number.isFinite(e.niebla.densidad)) esc.densidad = lim(e.niebla.densidad, 0, 0.1); }
     if (Number.isFinite(e.nubes)) esc.nubes = lim(e.nubes, 0, 1);
     if (Number.isFinite(e.exposicion)) esc.exposicion = lim(e.exposicion, 0.2, 4);
+    if (e.post && typeof e.post === 'object') {
+      if (Number.isFinite(e.post.bloom)) esc.bloom = lim(e.post.bloom, 0, 2);
+      if (Number.isFinite(e.post.umbral)) esc.umbral = lim(e.post.umbral, 0, 2);
+    }
     derivar();
   }
 
@@ -1102,7 +1505,15 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     if (u.uSombraVP) gl.uniformMatrix4fv(u.uSombraVP, false, mSombra);
     if (u.uSombraSesgo) gl.uniform1f(u.uSombraSesgo, sesgo);
     if (u.uTiempo) gl.uniform1f(u.uTiempo, tiempo);
-    p.modeloId = false;
+    if (u.uCapa) gl.uniform1iv(u.uCapa, capaMat);
+    if (u.uMetros) gl.uniform1fv(u.uMetros, metrosMat);
+    if (u.uUsaCielo) gl.uniform1f(u.uUsaCielo, cieloEst.activo ? 1 : 0);
+    if (u.uUsaSH) gl.uniform1f(u.uUsaSH, cieloEst.activo && cieloEst.usaSh ? 1 : 0);
+    if (u.uCieloK) gl.uniform1f(u.uCieloK, cieloEst.escala * cieloEst.intensidad);
+    if (u.uCieloShK) gl.uniform1f(u.uCieloShK, cieloEst.intensidad * cieloEst.luz);
+    if (u.uCieloLod) gl.uniform1f(u.uCieloLod, cieloEst.lodMax * 0.85);
+    if (u.uSH) gl.uniform3fv(u.uSH, cieloEst.sh);
+    p.modeloId = false; p.tiene = -1;
   }
 
   function ordenarPorId(a) {
@@ -1119,6 +1530,8 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     for (let i = 0; i < lista.length; i++) {
       const o = lista[i], rec = mallas.get(o.id);
       if (!rec || !rec.gl) continue;
+      let inst = null;
+      if (o.instancias !== undefined) { inst = instSets.get(o.instancias); if (!inst || !inst.buf || inst.n < 1) continue; }   // instancias que no existen: nada que dibujar
       const mo = o.modelo;
       if (mo && mo.length === 16) {
         gl.uniformMatrix4fv(u.uModelo, false, mo);
@@ -1134,10 +1547,18 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
       if (u.uA2C) gl.uniform1f(u.uA2C, a2c ? 1 : 0);
       cobertura(a2c);
       offset(pasada === P_SOMBRA);
+      texturaModelo(o, p);
       cull(o.doble !== true);
       for (const pt of rec.gl) {
-        enlazar(pt); gl.drawElements(gl.TRIANGLES, pt.nIdx, pt.tipo, 0);
-        stats.llamadas++; stats.vertices += pt.nVert; stats.triangulos += pt.nIdx / 3;
+        if (inst) {
+          const v = vaoInst(pt, inst);
+          if (!v) continue;
+          enlazarVao(v); gl.drawElementsInstanced(gl.TRIANGLES, pt.nIdx, pt.tipo, 0, inst.n);
+          stats.llamadas++; stats.vertices += pt.nVert * inst.n; stats.triangulos += (pt.nIdx / 3) * inst.n;
+        } else {
+          enlazarVao(pt.vao); gl.drawElements(gl.TRIANGLES, pt.nIdx, pt.tipo, 0);
+          stats.llamadas++; stats.vertices += pt.nVert; stats.triangulos += pt.nIdx / 3;
+        }
       }
     }
     cobertura(false); offset(false); cull(true);
@@ -1191,7 +1612,7 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     p = progs.compuesto; usar(p);
     gl.uniform4fv(p.u.uProy, proy); gl.uniform2fv(p.u.uPz, pz);
     dof[0] = 240; dof[1] = 900; dof[2] = 0.5; dof[3] = 0;
-    post[0] = 0.7; post[1] = 0.22; post[2] = 0.16; post[3] = 0.78;
+    post[0] = 0.7; post[1] = esc.bloom; post[2] = 0.16; post[3] = esc.umbral;
     gl.uniform4fv(p.u.uDof, dof); gl.uniform4fv(p.u.uPost, post);
     pantalla();
     gl.activeTexture(gl.TEXTURE0 + U_ESCENA); gl.bindTexture(gl.TEXTURE_2D, null);
@@ -1202,7 +1623,9 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
   }
 
   /**
-   * dibujar({ vista, proyeccion, ojo, foco, tiempo, objetos: [{ id, programa, modelo?, doble?, alfa?, sinSombra? }], sombras: { radio } })
+   * dibujar({ vista, proyeccion, ojo, foco, tiempo, objetos: [{ id, programa, modelo?, doble?, alfa?, sinSombra?, instancias?, textura? }], sombras: { radio } })
+   *   instancias: id de `instancias(...)`, dibuja la malla una vez por matriz (que multiplica a `modelo`); textura: id de `subirTextura(...)`
+   *   para los objetos MODELO (albedo y recorte con la uv del modelo).
    */
   function dibujar(d) {
     if (perdido || destruido || !d) return;
@@ -1281,6 +1704,10 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
     progs = null; variantes.clear(); sm.fbo = sm.tex = null; sm.lado = 0; sm.lista = false;
     rt.ms = rt.msColor = rt.msProf = rt.res = rt.resColor = rt.resProf = null; rt.mitad = [null, null]; rt.mitadTex = [null, null]; rt.post = false; rt.w = rt.h = 0;
     texA = texB = texH = null; pantallaVao = pantallaBuf = null;
+    texArr.alb = texArr.nor = texArr.rug = null; texArr.capas = 0; capaMat.fill(-1); metrosMat.fill(1);
+    cieloEst.tex = null; cieloEst.activo = false; dummyArr = dummy2D = null; modeloLigado = null;
+    for (const t of texturas2D.values()) t.tex = null;
+    for (const i of instSets.values()) i.buf = null;
     emitir(enPerder);
   }
   function alRecuperarCtx() {
@@ -1305,11 +1732,15 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
       soltarObjetivos(); soltarMapa();
       if (progs) for (const k of Object.keys(progs)) if (progs[k]) gl.deleteProgram(progs[k].p);
       for (const v of variantes.values()) { gl.deleteProgram(v.solido.p); gl.deleteProgram(v.agua.p); gl.deleteProgram(v.cielo.p); }
-      for (const t of [texA, texB, texH]) if (t) gl.deleteTexture(t);
+      for (const t of [texA, texB, texH, dummyArr, dummy2D]) if (t) gl.deleteTexture(t);
+      soltarTexMat(); soltarCielo();
+      for (const t of texturas2D.values()) if (t.tex) gl.deleteTexture(t.tex);
+      for (const i of instSets.values()) if (i.buf) gl.deleteBuffer(i.buf);
       if (pantallaBuf) gl.deleteBuffer(pantallaBuf);
       if (pantallaVao) gl.deleteVertexArray(pantallaVao);
     }
     mallas.clear(); variantes.clear(); enPerder.length = 0; enRecuperar.length = 0;
+    texturas2D.clear(); instSets.clear(); memTexMat.mapa = null; cieloEst.imagen = null; dummyArr = dummy2D = null;
     try { if (extPerder && !gl.isContextLost()) extPerder.loseContext(); } catch (e) { /* ya estaba perdido */ }
   }
 
@@ -1323,10 +1754,11 @@ export function crearRendererReal(canvas, { dpiMax = 2, pixelesMax = 2.2e6, anti
   return {
     gl, canvas,
     subir, reemplazar, quitar, fijarEscena, dibujar, redimensionar, calidad,
+    texturasMaterial, cielo: fijarCielo, subirTextura, quitarTextura, instancias, quitarInstancias,
     alPerder: (fn) => suscribir(enPerder, fn),
     alRecuperar: (fn) => suscribir(enRecuperar, fn),
     perdido: () => perdido,
-    estadisticas: () => ({ llamadas: stats.llamadas, triangulos: stats.triangulos, vertices: stats.vertices, ms: stats.ms, dpi: stats.dpi, pixeles: stats.pixeles, sombras: stats.sombras, post: stats.post, calidad: stats.calidad }),
+    estadisticas: () => ({ llamadas: stats.llamadas, triangulos: stats.triangulos, vertices: stats.vertices, ms: stats.ms, dpi: stats.dpi, pixeles: stats.pixeles, sombras: stats.sombras, post: stats.post, calidad: stats.calidad, cielo: cieloEst.activo, capas: texArr.capas }),
     destruir,
   };
 }

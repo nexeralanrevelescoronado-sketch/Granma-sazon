@@ -688,8 +688,24 @@ function escalonesReal(pf) {
 const PAL_ARBOL = [['#5f6b34', '#77824a', '#9aa063'], ['#4f6531', '#667a3c', '#8c9759'], ['#6d6a3c', '#86834d', '#a8a46a'], ['#62702f', '#7c8a42', '#a3a85a']];
 const ROCAS = [['#8d5f45', '#a77a58'], ['#7a7064', '#968a7a'], ['#85624a', '#9c7b5a'], ['#6f675d', '#8a8070']];
 /** Árboles, matorrales densos, peñascos y pasto a los lados de una ruta. B: { tronco, hojas, pasto, rocas } (constructores). */
-function vegetacionReal(pf, B, dens, semilla = 5) {
+function vegetacionReal(pf, B, dens, semilla = 5, inst = null, cuota = null, vetos = []) {
   const rnd = azar(semilla + Math.floor(pf.largo)), q = {};
+  // Algunos matorrales y piedras junto a la ruta (de 3,8 a 10 m del centro, donde se ven) pasan a `instancias`: se dibujan igual, pero en una pieza
+  // aparte (`reemplazo`) que la escena esconde cuando llega el modelo CC0 de ese tipo. Elegir no gasta azar: lo que se dibuja no cambia.
+  // Junto a un puesto o un descanso (VETO m) no se dibuja vegetación: va a unas mallas de descarte, así el azar que sigue es el mismo de siempre.
+  const VETO = 3.6, vetado = (x, z) => vetos.some((v) => Math.hypot(v[0] - x, v[1] - z) < VETO);
+  const SCR = { tronco: new Constructor(), hojas: new Constructor(), pasto: new Constructor(), rocas: new Constructor() };
+  const limpiarSCR = () => { for (const k in SCR) SCR[k].reiniciar(); };
+  const elegir = (clase, x, y, z, au, alto) => {
+    if (!inst || !cuota || au < 3.8 || au > 10 || vetado(x, z)) return null;
+    const tipo = clase === 'roca' ? 'roca' : cuota.matorral1 >= cuota.matorral2 ? 'matorral1' : 'matorral2';
+    if (!(cuota[tipo] > 0) || Math.abs(y + 0.05 - alturaMundo(x, z)) > 0.2) return null;
+    for (const o of inst.todos) if (Math.hypot(o[0] - x, o[1] - z) < 7) return null;
+    if (!lejosDeRutas(x, z, 3.4)) return null;
+    cuota[tipo]--; inst.todos.push([x, z]);
+    inst.lista[tipo].push({ x, y, z, ry: clase === 'roca' ? 0 : ruido(x * 3.1, z * 2.7) * TAU, e: alto / INST_ALTO[tipo] });
+    return inst.reemp[tipo];
+  };
   const sitio = (s, u) => {
     pf.puntoEn(s, q);
     const h = q.rumbo * RAD, x = q.x + Math.cos(h) * u, z = q.z + Math.sin(h) * u;
@@ -697,22 +713,25 @@ function vegetacionReal(pf, B, dens, semilla = 5) {
   };
   const paleta = () => PAL_ARBOL[Math.floor(rnd() * PAL_ARBOL.length)];
   const poner = (x, y, z, u, lejos) => {
-    const tipo = rnd(), au = Math.abs(u);
+    const tipo = rnd(), au = Math.abs(u), BB = vetado(x, z) ? SCR : B;
     if (tipo < (lejos ? 0.2 : 0.17) && au > 4.8) {
-      arbol(B.tronco, B.hojas, { x, y, z, alto: 4 + rnd() * 4.5, semilla: Math.floor(rnd() * 99999), seco: rnd() < 0.32, paleta: paleta(), detalle: au < 12 && dens > 0.7 && !lejos ? 2 : 1, ancho: 0.9 + rnd() * 0.5 });
-      B.tronco.punto(); B.hojas.punto();
+      arbol(BB.tronco, BB.hojas, { x, y, z, alto: 4 + rnd() * 4.5, semilla: Math.floor(rnd() * 99999), seco: rnd() < 0.32, paleta: paleta(), detalle: au < 12 && dens > 0.7 && !lejos ? 2 : 1, ancho: 0.9 + rnd() * 0.5 });
+      BB.tronco.punto(); BB.hojas.punto();
     } else if (tipo < 0.45) {
-      const r = 0.6 + rnd() * 0.9;
-      matorralTarjetas(B.hojas, { x, y, z, r, rnd, n: Math.round((9 + rnd() * 7) * Math.min(1, dens + 0.15)), paleta: paleta() });
-      B.hojas.punto();
+      const r = 0.6 + rnd() * 0.9, dest = elegir('matorral', x, y, z, au, 1.15 * r) || BB.hojas;
+      matorralTarjetas(dest, { x, y, z, r, rnd, n: Math.round((9 + rnd() * 7) * Math.min(1, dens + 0.15)), paleta: paleta() });
+      dest.punto();
     } else if (tipo < 0.58) {
-      const r = 0.3 + rnd() * 0.8, cols = ROCAS[Math.floor(rnd() * ROCAS.length)];
-      roca(B.rocas, { x, y, z, rx: r * 1.2, ry: r * 0.7, rz: r, giro: rnd() * 6.28, semilla: Math.floor(rnd() * 999), nivel: 1, cols, ent: 0.3 });
-      B.rocas.punto();
+      const r = 0.3 + rnd() * 0.8, cols = ROCAS[Math.floor(rnd() * ROCAS.length)], giro = rnd() * 6.28, semilla = Math.floor(rnd() * 999);
+      const dest = (r >= 0.55 && elegir('roca', x, y, z, au, 0.45 * r)) || BB.rocas;
+      if (dest !== BB.rocas) inst.lista.roca[inst.lista.roca.length - 1].ry = giro;
+      roca(dest, { x, y, z, rx: r * 1.2, ry: r * 0.7, rz: r, giro, semilla, nivel: 1, cols, ent: 0.3 });
+      dest.punto();
     } else {
       const k = 2 + Math.floor(rnd() * 3 * dens + 0.5);
-      for (let i = 0; i < k; i++) { macolla(B.pasto, { x: x + (rnd() - 0.5) * 1.0, y, z: z + (rnd() - 0.5) * 1.0, alto: 0.35 + rnd() * 0.5, ancho: 0.35 + rnd() * 0.3, n: 3, rnd }); B.pasto.punto(); }
+      for (let i = 0; i < k; i++) { macolla(BB.pasto, { x: x + (rnd() - 0.5) * 1.0, y, z: z + (rnd() - 0.5) * 1.0, alto: 0.35 + rnd() * 0.5, ancho: 0.35 + rnd() * 0.3, n: 3, rnd }); BB.pasto.punto(); }
     }
+    if (BB === SCR) limpiarSCR();
   };
   for (let s = 1; s < pf.largo; s += 1.9 / dens) for (const lado of [-1, 1]) {
     const u = lado * (rnd() < 0.5 ? 2.9 + rnd() * 3.2 : 5 + rnd() * 15.5), p = sitio(s, u);
@@ -721,9 +740,10 @@ function vegetacionReal(pf, B, dens, semilla = 5) {
   // peñascos grandes en las laderas (rocas del tamaño de una camioneta o más), con piedras caídas alrededor
   for (let s = 3; s < pf.largo; s += 9 / dens) {
     const lado = rnd() < 0.5 ? -1 : 1, u = lado * (7 + rnd() * 13), p = sitio(s + rnd() * 4, u), r = 1.4 + rnd() * 2.2, cols = ROCAS[Math.floor(rnd() * ROCAS.length)];
-    roca(B.rocas, { x: p.x, y: p.y + 0.2, z: p.z, rx: r * 1.15, ry: r * 0.95, rz: r, giro: rnd() * 6.28, semilla: Math.floor(rnd() * 999), nivel: r > 2.5 ? 2 : 1, cols, ent: 0.35, filo: 0.45 });
-    for (let k = 0; k < 1; k++) roca(B.rocas, { x: p.x + (rnd() - 0.5) * r * 3, y: p.y, z: p.z + (rnd() - 0.5) * r * 3, rx: r * 0.35, ry: r * 0.25, rz: r * 0.3, giro: rnd() * 6.28, semilla: Math.floor(rnd() * 999), nivel: 1, cols, ent: 0.3 });
-    B.rocas.punto();
+    const BR = vetado(p.x, p.z) ? SCR.rocas : B.rocas;
+    roca(BR, { x: p.x, y: p.y + 0.2, z: p.z, rx: r * 1.15, ry: r * 0.95, rz: r, giro: rnd() * 6.28, semilla: Math.floor(rnd() * 999), nivel: r > 2.5 ? 2 : 1, cols, ent: 0.35, filo: 0.45 });
+    for (let k = 0; k < 1; k++) roca(BR, { x: p.x + (rnd() - 0.5) * r * 3, y: p.y, z: p.z + (rnd() - 0.5) * r * 3, rx: r * 0.35, ry: r * 0.25, rz: r * 0.3, giro: rnd() * 6.28, semilla: Math.floor(rnd() * 999), nivel: 1, cols, ent: 0.3 });
+    BR.punto(); if (BR === SCR.rocas) limpiarSCR();
   }
   // más lejos (de 21 a 46 m): algo de monte para que la ladera no quede pelona
   for (let s = 2; s < pf.largo; s += 4.5 / dens) for (const lado of [-1, 1]) {
@@ -819,25 +839,316 @@ function armarRealista(calidad) {
   add(terrenoLejano({ celda: calidad === 0 ? 50 : 40, realista: true }));
   add(cordillera({ sectores: calidad === 0 ? 100 : 160, anillos: calidad === 0 ? 10 : 15 }));
   add(rioReal({ paso: calidad === 0 ? 16 : 10 }), 'agua');
-  const solidas = [], hojas = [], pastos = [];
+  const solidas = [], hojas = [], pastos = [], inst = crearInst(), cuotas = CUOTAS_INST[calidad] ?? CUOTAS_INST[2];
+  const nuevo = escenarioNuevo(calidad, true, inst);   // puestos, descansos, barandales y malla (los tambos van a `inst`); antes que la vegetación para que esta lo respete
   const B = { tronco: new Constructor(), hojas: new Constructor(), pasto: new Constructor(), rocas: new Constructor() };
-  for (const pf of PERFILES) {
+  for (const [k, pf] of PERFILES.entries()) {
     const esVias = pf.ruta.piso === 'vias';
     // las rutas reales son largas (la del río pasa de un kilómetro): fuera de Las Vías la franja va con muestras más espaciadas
     add(franjaReal(pf, esVias ? (calidad === 0 ? 1.6 : 1.1) : (calidad === 0 ? 3 : 2)), 'solido', { detalle: true });
     if (esVias) { const v = viasReal(pf, K, calidad); solidas.push(...v.solidas); pastos.push(...v.pastos); }
     if (pf.ruta.piso !== 'vereda') solidas.push(...murosReal(pf, K));
     if (pf.ruta.piso === 'vereda') { solidas.push(...escalonesReal(pf)); solidas.push(...puenteReal(pf)); }
-    vegetacionReal(pf, B, K * (esVias ? 1.2 : 0.17));
+    vegetacionReal(pf, B, K * (esVias ? 1.2 : 0.17), 5, inst, { matorral1: cuotas[k][0], matorral2: cuotas[k][1], roca: cuotas[k][2] }, nuevo.vetos);
   }
+  solidas.push(...nuevo.solidas);
   if (calidad > 0) arbolesCanonReal(calidad === 1 ? 110 : 150, B);
   solidas.push(...B.tronco.todo(), ...B.rocas.todo());
-  hojas.push(...B.hojas.todo()); pastos.push(...B.pasto.todo());
+  hojas.push(...B.hojas.todo(), ...nuevo.doble); pastos.push(...B.pasto.todo());
   add(agruparR(solidas));
   add(agruparR(hojas), 'solido', { doble: true });
   add(agruparR(pastos), 'solido', { doble: true });
-  return { piezas, perfiles: PERFILES };
+  // las piezas procedurales de lo que también existe como modelo CC0: la escena las esconde cuando llega el modelo y dibuja las instancias
+  for (const tipo of ['tambo', 'roca']) add(agruparR(inst.reemp[tipo].todo()), 'solido', { reemplazo: tipo });
+  for (const tipo of ['matorral1', 'matorral2']) add(agruparR(inst.reemp[tipo].todo()), 'solido', { doble: true, reemplazo: tipo });
+  return { piezas, perfiles: PERFILES, instancias: inst.lista };
 }
+
+// ------------------------------------------------------------------------------------- escenario nuevo: puestos, barandales, malla, descansos y tambos
+// Todo con código y con los materiales nuevos (LONA, LAMINA, MADERA, MALLA, OXIDO, METAL). Nada flota (todo se apoya en `alturaMundo`) ni
+// toca la franja de ±2,4 m de las rutas. Los tambos van como `instancias` (para el modelo CC0) y como pieza procedural de reemplazo.
+const SUBE = [0, 1, 0];
+const resta = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const difAng = (a, b) => ((a - b + 540) % 360) - 180;
+/** Alto (m) de cada modelo CC0 del manifiesto: la escala `e` de una instancia lo multiplica. */
+export const INST_ALTO = Object.freeze({ tambo: 0.9, matorral1: 1.2, matorral2: 1.0, roca: 0.8 });
+/** Cuántas instancias por calidad (0, 1, 2) y por ruta (empedrado, vías, río): [matorral1, matorral2, roca]. Con los tambos de los descansos
+ *  suman 12 / 25 / 34 (el presupuesto es 15 en calidad 0 y 37 en calidad 2). */
+const CUOTAS_INST = [
+  [[1, 1, 1], [1, 1, 1], [1, 0, 1]],
+  [[2, 2, 2], [2, 2, 2], [1, 1, 2]],
+  [[3, 3, 3], [3, 3, 3], [2, 2, 3]],
+];
+const crearInst = () => ({
+  lista: { tambo: [], matorral1: [], matorral2: [], roca: [] }, todos: [],
+  reemp: { tambo: new Constructor(), matorral1: new Constructor(), matorral2: new Constructor(), roca: new Constructor() },
+});
+
+/** Punto de la ruta en `s` (también pasado el final, donde sigue derecha) con sus ejes horizontales: derecha R y adelante F. */
+function puntoRuta(pf, s) {
+  const q = puntoExtendido(pf, s, {}), h = q.rumbo * RAD;
+  return { x: q.x, y: q.y, z: q.z, rumbo: q.rumbo, R: [Math.cos(h), 0, Math.sin(h)], F: [Math.sin(h), 0, -Math.cos(h)] };
+}
+/** Altura de la franja de la ruta a `u` metros del centro (entre la cuneta, a 2,4 m, y el talud, a 3,2 m, se interpolan como en la malla). */
+function sueloRuta(m, u) {
+  const au = Math.abs(u), x = m.x + m.R[0] * u, z = m.z + m.R[2] * u;
+  if (au >= 3.2) return m.y + talud(au, x, z);
+  const t = lim((au - 2.4) / 0.8, 0, 1);
+  return m.y + 0.18 * (1 - t) + talud(3.2, x, z) * t;
+}
+/** Lado de la caída (+1 derecha, −1 izquierda) en `s`: el que tiene el relieve real más bajo a 14 y 20 m. */
+function ladoCaida(pf, s) {
+  const m = puntoRuta(pf, s);
+  let suma = 0;
+  for (const u of [14, 20]) for (const lado of [1, -1]) suma += lado * alturaCanon(m.x + m.R[0] * u * lado, m.z + m.R[2] * u * lado);
+  return suma < 0 ? 1 : -1;
+}
+/** ¿A `s` y de ese lado no hay muro bajo? (los muros del Empedrado salen donde el mismo ruido pasa de 0,55; aquí se pide un margen). */
+const sinMuro = (pf, s, lado) => ruido(s / 18 + lado * 7, pf.largo) < 0.48;
+const lejosDeRutas = (x, z, d = 2.7) => PERFILES.every((p) => cercano(p, x, z, 3).d >= d);
+
+/**
+ * Caja plana con sus caras (sin la de abajo salvo `abajo`) en el marco derecho (ex, ey, ez), de largo L (ex), alto H (ey) y ancho W (ez), centrada
+ * en c. Normales duras. La oclusión sube desde `aoA` en `suelo` hasta 1 a `aoAlto` m más arriba (y `aoAbajo` multiplica la cara de abajo).
+ */
+function cajaR(B, c, ex, ey, ez, L, H, W, col, mat, o = {}) {
+  const h = [L / 2, H / 2, W / 2], E = [ex, ey, ez], { aoA = 0.62, aoAlto = 0.7, abajo = false, col2 = col, aoAbajo = 1, aoTodo = 1 } = o;
+  let y0 = Infinity, y1 = -Infinity;
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const y = c[1] + ex[1] * sx * h[0] + ey[1] * sy * h[1] + ez[1] * sz * h[2];
+    if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const suelo = o.suelo ?? y0;
+  for (let a = 0; a < 3; a++) for (const sg of [1, -1]) {
+    if (a === 1 && sg < 0 && !abajo) continue;
+    const t1 = E[(a + 1) % 3], t2 = E[(a + 2) % 3], n = V3.mul(E[a], sg);
+    const [u, v, hu, hv] = sg > 0 ? [t1, t2, h[(a + 1) % 3], h[(a + 2) % 3]] : [t2, t1, h[(a + 2) % 3], h[(a + 1) % 3]];
+    const ce = V3.sum(c, V3.mul(E[a], sg * h[a])), ids = [];
+    for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      const p = V3.sum(ce, V3.sum(V3.mul(u, su * hu), V3.mul(v, sv * hv)));
+      const ao = lim(aoA + (1 - aoA) * (p[1] - suelo) / aoAlto, aoA, 1) * (a === 1 && sg < 0 ? aoAbajo : 1) * aoTodo;
+      ids.push(B.v(p[0], p[1], p[2], n[0], n[1], n[2], mez(col, col2, lim((p[1] - y0) / Math.max(1e-4, y1 - y0), 0, 1)), mat, ao));
+    }
+    B.q(ids[0], ids[1], ids[2], ids[3]);
+  }
+}
+/** Poste vertical cuadrado de `y0` a `y1` en (x, z). */
+const posteR = (B, x, y0, y1, z, g, col, mat, o = {}) => cajaR(B, [x, (y0 + y1) / 2, z], [1, 0, 0], SUBE, [0, 0, 1], g, y1 - y0, g, col, mat, { suelo: y0 + 0.2, ...o });
+/** Barra entre dos puntos (travesaño, riel): sección g × g2, la cara «arriba» mira hacia +y. */
+function barraR(B, a, b, g, g2, col, mat, o = {}) {
+  const d = resta(b, a), L = Math.hypot(d[0], d[1], d[2]);
+  if (L < 1e-4) return;
+  const ex = V3.mul(d, 1 / L), ey0 = resta(SUBE, V3.mul(ex, ex[1])), l = Math.hypot(ey0[0], ey0[1], ey0[2]);
+  const ey = l > 1e-4 ? V3.mul(ey0, 1 / l) : [1, 0, 0];
+  cajaR(B, V3.mul(V3.sum(a, b), 0.5), ex, ey, V3.cruz(ex, ey), L, g, g2, col, mat, o);
+}
+
+/**
+ * Lona tensada entre cuatro esquinas (P00, P10 a lo largo de s; P01, P11 a lo largo de t) con una panza al centro (`sag` m) y un poco de arruga.
+ * Lleva dos pieles (arriba y abajo, la de abajo más oscura) para verse desde los dos lados con el renderer de una cara.
+ */
+function lonaR(B, P00, P10, P11, P01, col, { n = 4, sag = 0.08, rnd, aoArriba = 0.95, aoAbajo = 0.5 } = {}) {
+  const v0 = B.n, i0 = B.idx.length, N = n + 1;
+  const nrm = V3.cruz(resta(P10, P00), resta(P01, P00)), arriba = nrm[1] >= 0;
+  const punto = (s, t) => {
+    const a = V3.sum(V3.mul(P00, 1 - s), V3.mul(P10, s)), b = V3.sum(V3.mul(P01, 1 - s), V3.mul(P11, s)), p = V3.sum(V3.mul(a, 1 - t), V3.mul(b, t));
+    p[1] += -sag * 16 * s * (1 - s) * t * (1 - t) + (ruido(p[0] * 3.1, p[2] * 2.7) - 0.5) * 0.03;
+    return p;
+  };
+  for (const piel of [0, 1]) {
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const p = punto(i / n, j / n), c = mez(col, [0.05, 0.05, 0.04], piel ? 0.28 : 0), r = rnd ? (rnd() - 0.5) * 0.06 : 0;
+      B.v(p[0], p[1] - (piel ? 0.012 : 0), p[2], 0, piel ? -1 : 1, 0, [c[0] + r, c[1] + r, c[2] + r], MAT.LONA, piel ? aoAbajo : aoArriba);
+    }
+    const base = v0 + piel * N * N;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const a = base + j * N + i, b = a + 1, c = a + N + 1, d = a + N;
+      if (arriba !== !!piel) B.q(a, b, c, d); else B.q(a, d, c, b);
+    }
+  }
+  B.suavizar(v0, i0);
+}
+
+/** Tambo procedural (el que se ve mientras no llega el modelo CC0): cuerpo de lámina pintada con tres aros, en (x, y, z), `e` veces de 0,9 m. */
+function tamboProc(B, x, y, z, e, k) {
+  const r = 0.29 * e, h = INST_ALTO.tambo * e, pintura = ['#35566e', '#8a3b2c', '#3f5a43', '#6b6a55'][k % 4];
+  const col = mez(pintura, '#6e4632', 0.18), oscuro = mez(pintura, '#1e1b17', 0.45);
+  tubo(B, [[x, y - 0.03, z], [x, y + h, z]], r, 10, { col, mat: MAT.METAL, ao: (t) => 0.55 + 0.45 * Math.min(1, t * 2.4), tapaFin: true });
+  for (const f of [0.12, 0.5, 0.88]) tubo(B, [[x, y + h * f - 0.022 * e, z], [x, y + h * f + 0.022 * e, z]], r * 1.045, 10, { col: oscuro, mat: MAT.METAL, ao: 0.8 });
+}
+/** Pone un tambo: instancia para el modelo CC0 más su pieza procedural en el mismo lugar (o, en el plan B, solo la procedural en `B`). */
+function ponerTambo(B, inst, x, y, z, e, k) {
+  const ry = ruido(x * 3.3, z * 2.9) * TAU;
+  if (inst) { inst.lista.tambo.push({ x, y, z, ry, e }); tamboProc(inst.reemp.tambo, x, y, z, e, k); inst.reemp.tambo.punto(); }
+  else { tamboProc(B, x, y, z, e, k); B.punto(); }
+}
+
+// ---- los puestos de la cima de Las Vías
+/** Dónde van: [s, u] (u + a la derecha de la vía). Cerca de la cima (y ≈ 0), a 6-7 m del centro (la franja del camino es de ±2,4 m). */
+const PUESTOS_VIAS = [[339.5, 6.3], [345, -6.4], [349.5, 7.2]];
+/** Un puesto rústico: cubierta de tablas sobre pilotes, postes, techo de lámina con lona amarilla, paredes de lámina y mostrador. `fa`: hacia dónde mira. */
+function puestoLona(B, cx, cz, fa, rnd) {
+  const ez = V3.norm([fa[0], 0, fa[2]]), ex = V3.norm(V3.cruz(SUBE, ez));
+  const en = (lx, y, lz) => [cx + ex[0] * lx + ez[0] * lz, y, cz + ex[2] * lx + ez[2] * lz];
+  const sue = (lx, lz) => { const p = en(lx, 0, lz); return alturaMundo(p[0], p[2]); };
+  const W = 2.6, D = 1.8, mad = (a = '#6e5238', b = '#8a6a46') => mez(a, b, rnd());
+  let gMax = -1e9;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) gMax = Math.max(gMax, sue(sx * W / 2, sz * D / 2));
+  const yD = gMax + 0.14, roofY = (lz) => yD + 2.12 - 0.22 * lz;
+  const caja = (lx, y, lz, L, H, Wd, col, mat, o) => cajaR(B, en(lx, y, lz), ex, SUBE, ez, L, H, Wd, col, mat, o);
+  caja(0, yD - 0.04, 0, W + 0.2, 0.08, D + 0.2, mad(), MAT.MADERA, { suelo: yD - 0.3, abajo: true, aoA: 0.5 });                       // cubierta de tablas
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                                                                                  // pilotes hasta el suelo
+    const lx = sx * (W / 2 - 0.05), lz = sz * (D / 2 - 0.05), g = sue(lx, lz) - 0.2;
+    caja(lx, (g + yD - 0.08) / 2, lz, 0.1, yD - 0.08 - g, 0.1, mad('#5e4630', '#76593b'), MAT.MADERA, { suelo: g + 0.2 });
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {                                                                                  // postes del techo
+    const lz = sz * 0.76, top = roofY(lz) - 0.01;
+    caja(sx * 1.22, (yD + top) / 2, lz, 0.09, top - yD, 0.09, mad(), MAT.MADERA, { suelo: yD, aoAlto: 1.2 });
+  }
+  const eyT = V3.norm(V3.sum(SUBE, V3.mul(ez, 0.22))), ezT = V3.cruz(ex, eyT);                                                             // techo de lámina, más bajo al frente
+  cajaR(B, en(0, roofY(0) + 0.035, -0.02), ex, eyT, ezT, 3.0, 0.035, 2.3, mez(mez('#9aa0a2', '#8d6a4c', rnd() * 0.7), '#6e4632', 0.1), MAT.LAMINA, { suelo: yD + 1, aoA: 0.9, abajo: true, aoAbajo: 0.5 });
+  const lamina = () => mez(['#8f9598', '#6f8a8c', '#9b7155', '#a39d8e'][Math.floor(rnd() * 4)], '#6e4632', rnd() * 0.25);
+  for (const sx of [-1, 1]) caja(sx * 0.65, yD + 0.12 + 0.75, -0.86, 1.3, 1.5, 0.03, lamina(), MAT.LAMINA, { suelo: yD, aoA: 0.5, aoAlto: 1.6 });   // pared del fondo
+  const lado = rnd() < 0.5 ? -1 : 1;
+  caja(lado * 1.3, yD + 0.12 + 0.68, -0.05, 0.03, 1.36, 1.55, lamina(), MAT.LAMINA, { suelo: yD, aoA: 0.5, aoAlto: 1.6 });                     // pared de un lado
+  caja(0, yD + 0.43, 0.62, 2.35, 0.86, 0.5, mad('#765a3c', '#5e4630'), MAT.MADERA, { suelo: yD, aoA: 0.55, aoAlto: 0.9 });                     // mostrador
+  caja(0, yD + 0.885, 0.62, 2.5, 0.05, 0.64, mad('#8a6a46', '#9a7a52'), MAT.MADERA, { suelo: yD + 0.7, aoA: 0.85, abajo: true });
+  for (let k = 0; k < 3; k++) {                                                                                                         // cajones de fruta sobre el mostrador
+    const t = 0.3 + rnd() * 0.12, lx = -0.9 + k * 0.85 + (rnd() - 0.5) * 0.2;
+    caja(lx, yD + 0.91 + t / 2, 0.6 + (rnd() - 0.5) * 0.1, t + 0.06, t, t, mad('#a98456', '#8e6c42'), MAT.MADERA, { suelo: yD + 0.9, aoA: 0.7, aoAlto: 0.4 });
+  }
+  for (const sx of [-1, 1]) for (let k = 0; k < 2; k++) caja(sx * 0.75, yD + 0.22 + k * 0.4, -0.56, 0.5, 0.4, 0.45, mad('#9a7a50', '#7e6038'), MAT.MADERA, { suelo: yD, aoA: 0.5, aoAlto: 0.8 });   // cajones al fondo
+  // lona amarilla: del fondo del techo hasta el toldo que sobresale al frente
+  const yL = (lz) => roofY(lz) + 0.08 - 0.09 * Math.max(0, lz - 1.1), amarilla = mez('#d9a514', '#c68f0d', rnd() * 0.5);
+  lonaR(B, en(-1.6, yL(-0.55), -0.55), en(1.6, yL(-0.55), -0.55), en(1.6, yL(1.5), 1.5), en(-1.6, yL(1.5), 1.5), amarilla, { n: 4, sag: 0.07, rnd });
+  const yE = yL(1.5);
+  lonaR(B, en(-1.6, yE, 1.5), en(1.6, yE, 1.5), en(1.6, yE - 0.3, 1.5), en(-1.6, yE - 0.3, 1.5), mez(amarilla, '#9a6a08', 0.25), { n: 3, sag: 0, rnd, aoArriba: 0.85 });   // vuelo
+  for (const sx of [-1, 1]) { const lx = sx * 1.45, g = sue(lx, 1.42) - 0.15; caja(lx, (g + yE - 0.04) / 2, 1.42, 0.06, yE - 0.04 - g, 0.06, mad('#5e4630', '#76593b'), MAT.MADERA, { suelo: g + 0.15 }); }   // pies del toldo
+}
+
+// ---- las zonas de descanso del Camino Empedrado
+/** Lugares llanos del lado del monte (el contrario a la caída), en rectas, lejos de otras piernas del zigzag: [{ s, x, z }]. */
+function sitiosDescanso(pf) {
+  const out = [];
+  for (let s = 120; s < pf.largo - 40; s += 4) {
+    if (out.length && s - out[out.length - 1].s < 130) continue;
+    if (Math.abs(difAng(puntoRuta(pf, s - 8).rumbo, puntoRuta(pf, s + 8).rumbo)) > 3) continue;
+    const m = puntoRuta(pf, s), lado = -ladoCaida(pf, s), u = lado * 5.6, cx = m.x + m.R[0] * u, cz = m.z + m.R[2] * u, g0 = alturaMundo(cx, cz);
+    let bien = true;
+    for (const [dx, dz] of [[0, 0], [2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2], [1.6, 1.6], [-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6]]) {
+      const x = cx + dx, z = cz + dz, c = cercano(pf, x, z, 3);
+      if (Math.abs(alturaMundo(x, z) - g0) > 1.5 || Math.abs(c.i - s) > 14 || !lejosDeRutas(x, z, 3.0)) { bien = false; break; }
+    }
+    if (bien) out.push({ s, x: cx, z: cz });
+  }
+  return out;
+}
+/** Un descanso: cuatro postes, lona oscura, una mesa de tabla sobre dos tambos y (con `asiento`) un tercero de banco. El marco sigue la curva de nivel. */
+function descanso(B, inst, sitio, asiento, rnd, k0) {
+  const { x: cx, z: cz } = sitio, h = (x, z) => alturaMundo(x, z);
+  const gx = (h(cx + 1.5, cz) - h(cx - 1.5, cz)) / 3, gz = (h(cx, cz + 1.5) - h(cx, cz - 1.5)) / 3, l = Math.hypot(gx, gz);
+  const ez = l > 0.02 ? V3.norm([-gx, 0, -gz]) : [1, 0, 0], ex = V3.norm(V3.cruz(SUBE, ez));
+  const en = (lx, y, lz) => [cx + ex[0] * lx + ez[0] * lz, y, cz + ex[2] * lx + ez[2] * lz];
+  const sue = (lx, lz) => { const p = en(lx, 0, lz); return h(p[0], p[2]); };
+  const mad = () => mez('#6e5238', '#8a6a46', rnd());
+  const caja = (lx, y, lz, L, H, Wd, col, mat, o) => cajaR(B, en(lx, y, lz), ex, SUBE, ez, L, H, Wd, col, mat, o);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const lx = sx * 1.45, lz = sz * 1.1, g = sue(lx, lz);
+    caja(lx, (g - 0.2 + g + 2.25) / 2, lz, 0.1, 2.45, 0.1, mad(), MAT.MADERA, { suelo: g, aoAlto: 1.4 });
+  }
+  const P = (sx, sz) => { const lx = sx * 1.62, lz = sz * 1.28; return en(lx, sue(lx, lz) + 2.3, lz); };
+  lonaR(B, P(-1, -1), P(1, -1), P(1, 1), P(-1, 1), mez('#2f3437', '#3a4144', rnd()), { n: 4, sag: 0.1, rnd, aoAbajo: 0.45 });
+  // mesa: la tabla descansa justo sobre dos tambos (cada uno se escala para llegar a la misma altura aunque el suelo no sea parejo)
+  const tx = [-0.55, 0.55], lzM = -0.15, gs = tx.map((lx) => sue(lx, lzM)), yT = Math.max(...gs) + INST_ALTO.tambo * 0.95;
+  tx.forEach((lx, i) => { const p = en(lx, 0, lzM); ponerTambo(B, inst, p[0], gs[i], p[2], (yT - gs[i]) / INST_ALTO.tambo, k0 + i); });
+  caja(0, yT + 0.025, lzM, 1.6, 0.05, 0.56, mad(), MAT.MADERA, { suelo: yT - 0.1, aoA: 0.8, abajo: true });
+  if (asiento) { const p = en(-0.1, 0, 0.8); ponerTambo(B, inst, p[0], h(p[0], p[2]), p[2], 0.55, k0 + 2); }
+  const lc = -1.1, gc = sue(lc, -0.75);
+  caja(lc, gc + 0.19, -0.75, 0.42, 0.38, 0.42, mad(), MAT.MADERA, { suelo: gc, aoA: 0.5 });                                              // un cajón a un lado
+  caja(lc + 0.05, gc + 0.57, -0.72, 0.36, 0.36, 0.36, mad(), MAT.MADERA, { suelo: gc + 0.2, aoA: 0.75 });
+}
+
+// ---- barandales oxidados y malla ciclónica del lado de la caída
+/** Barandales por tramos (postes cada bahía y dos tubos) del lado de la caída, donde no hay muro, en los trozos que marca el ruido. */
+function barandales(B, pf, calidad, reserva, rnd) {
+  const bahia = calidad === 0 ? 3 : 2.2, U = 2.85;
+  let previo = 0;
+  const poste = (m, lado) => { const u = lado * U, x = m.x + m.R[0] * u, z = m.z + m.R[2] * u, g = sueloRuta(m, u); return { x, z, g }; };
+  for (let s = 6; s + bahia < pf.largo - 8; s += bahia) {
+    const sc = s + bahia / 2, lado = ladoCaida(pf, sc);
+    const ok = ruido(sc / 30 + 9.1, 3.3) > 0.58 && !reserva.some((r) => sc > r[0] && sc < r[1]) && [-0.8, 0.5, bahia - 0.5, bahia + 0.8].every((d) => sinMuro(pf, s + d, lado));
+    const a = ok && poste(puntoRuta(pf, s), lado), b = ok && poste(puntoRuta(pf, s + bahia), lado);
+    if (!ok || !lejosDeRutas(a.x, a.z) || !lejosDeRutas(b.x, b.z)) { previo = 0; continue; }
+    const oxi = () => mez(mez('#5b3d2d', '#8c5a3e', rnd()), '#4f3224', rnd() * 0.4);
+    for (const p of previo === lado ? [b] : [a, b]) posteR(B, p.x, p.g - 0.2, p.g + 0.95, p.z, 0.07, oxi(), MAT.OXIDO);
+    for (const alto of [0.92, 0.48]) barraR(B, [a.x, a.g + alto, a.z], [b.x, b.g + alto, b.z], 0.045, 0.045, oxi(), MAT.OXIDO, { suelo: Math.min(a.g, b.g) + 0.2, aoA: 0.8 });
+    B.punto();
+    previo = lado;
+  }
+}
+/** Dónde va la malla: la primera recta con 13 m del lado de la caída y sin muro. */
+function sitioMalla(pf, bahias) {
+  const largo = bahias * 2.2;
+  for (let s = 90; s < pf.largo - largo - 20; s += 2) {
+    const lado = ladoCaida(pf, s + largo / 2);
+    if (ladoCaida(pf, s) !== lado || ladoCaida(pf, s + largo) !== lado) continue;
+    if (Math.abs(difAng(puntoRuta(pf, s).rumbo, puntoRuta(pf, s + largo).rumbo)) > 4) continue;
+    let bien = true;
+    for (let d = -1; d <= largo + 1 && bien; d += 2) {
+      const m = puntoRuta(pf, s + d);
+      bien = sinMuro(pf, s + d, lado) && lejosDeRutas(m.x + m.R[0] * 3 * lado, m.z + m.R[2] * 3 * lado, 2.9);
+    }
+    if (bien) return { s0: s, s1: s + largo, lado, bahias };
+  }
+  return null;
+}
+/** Malla ciclónica de 2 m: postes y tubo de arriba en `B` (METAL); los rombos, en `Bd` como tarjetas de MALLA (uv 0..1 por celda). Sin `Bd` (plan B): postes y dos travesaños. */
+function mallaCiclonica(B, Bd, pf, sitio, calidad, rnd) {
+  const { s0, lado, bahias } = sitio, bahia = 2.2, U = 3.0, alto = 2.0, nc = calidad === 0 ? 6 : 8, nr = calidad === 0 ? 6 : 7;
+  const galv = () => mez('#8d9296', '#6f757a', rnd() * 0.6);
+  const pos = (s) => { const m = puntoRuta(pf, s), u = lado * U; return { x: m.x + m.R[0] * u, z: m.z + m.R[2] * u, g: sueloRuta(m, u), R: m.R }; };
+  for (let b = 0; b <= bahias; b++) { const p = pos(s0 + b * bahia); posteR(B, p.x, p.g - 0.2, p.g + alto + 0.15, p.z, 0.07, galv(), MAT.METAL, { aoAlto: 1.2 }); B.punto(); }
+  const rieles = Bd ? [alto + 0.1] : [alto + 0.1, alto * 0.5, 0.12];
+  for (let b = 0; b < bahias; b++) {
+    const p0 = pos(s0 + b * bahia), p1 = pos(s0 + (b + 1) * bahia);
+    for (const y of rieles) barraR(B, [p0.x, p0.g + y, p0.z], [p1.x, p1.g + y, p1.z], 0.05, 0.05, galv(), MAT.METAL, { suelo: Math.min(p0.g, p1.g) + 0.2 });
+  }
+  if (!Bd) return;
+  Bd.conUv = true;
+  const nx = [-lado * pos(s0).R[0], 0, -lado * pos(s0).R[2]], total = bahias * nc;
+  for (let i = 0; i < total; i++) {
+    const a = pos(s0 + (i / nc) * bahia), c = pos(s0 + ((i + 1) / nc) * bahia);
+    for (let k = 0; k < nr; k++) {
+      const f0 = k / nr, f1 = (k + 1) / nr, col = mez('#9aa0a4', '#7c8286', rnd() * 0.5), ao0 = 0.75 + 0.25 * f0, ao1 = 0.75 + 0.25 * f1;
+      const q = (p, f, ao, u, w) => Bd.v(p.x, p.g + 0.05 + (alto - 0.05) * f, p.z, nx[0], 0, nx[2], col, MAT.MALLA, ao, u, w);
+      const v00 = q(a, f0, ao0, 0, 0), v10 = q(c, f0, ao0, 1, 0), v11 = q(c, f1, ao1, 1, 1), v01 = q(a, f1, ao1, 0, 1);
+      if (lado > 0) Bd.q(v00, v01, v11, v10); else Bd.q(v00, v10, v11, v01);
+    }
+    Bd.punto();
+  }
+}
+
+/**
+ * Todo lo nuevo del escenario: { solidas: [mallas], doble: [mallas de malla ciclónica], vetos: [[x, z]] (puestos y descansos: la vegetación no se mete ahí) }. `inst` (el motor realista) recoge los tambos como
+ * instancias con su pieza de reemplazo; sin él (plan B) los tambos y la malla (solo postes y travesaños) van en las mallas sólidas.
+ */
+function escenarioNuevo(calidad, realista, inst) {
+  const Bs = new Constructor(), Bd = realista ? new Constructor() : null, rnd = azar(77), vetos = [];
+  const pv = PERFILES.find((p) => p.ruta.piso === 'vias'), pe = PERFILES.find((p) => p.ruta.piso === 'empedrado');
+  for (const [s, u] of calidad === 0 ? PUESTOS_VIAS.slice(0, 2) : PUESTOS_VIAS) {
+    const m = puntoRuta(pv, s), x = m.x + m.R[0] * u, z = m.z + m.R[2] * u, lado = Math.sign(u);
+    puestoLona(Bs, x, z, [-lado * m.R[0], 0, -lado * m.R[2]], rnd);
+    Bs.punto(); vetos.push([x, z]);
+  }
+  const sitios = sitiosDescanso(pe), elegidos = calidad === 0 ? sitios.slice(0, 2) : sitios.slice(0, 3);
+  elegidos.forEach((si, i) => { descanso(Bs, inst, si, calidad > 0, rnd, i * 3); Bs.punto(); vetos.push([si.x, si.z]); });
+  const malla = sitioMalla(pe, calidad === 0 ? 5 : 6);
+  if (malla) mallaCiclonica(Bs, Bd, pe, malla, calidad, rnd);
+  barandales(Bs, pe, calidad, malla ? [[malla.s0 - 3, malla.s1 + 3]] : [], rnd);
+  return { solidas: Bs.todo(), doble: Bd ? Bd.todo() : [], vetos };
+}
+/** La malla sin materiales extra (plan B: el renderer viejo solo entiende pos, nor, col e idx). */
+const sinExtras = (m) => ({ pos: m.pos, nor: m.nor, col: m.col, idx: m.idx });
 
 // ------------------------------------------------------------------------------------- la excursionista
 // Vive en personaje.js (cuerpo por partes, pose al caminar, escalar y descansar, y las manos de la primera persona); aquí solo se reexporta.
@@ -845,7 +1156,7 @@ export { ESTATURA, excursionista, pose } from './personaje.js';
 
 // ------------------------------------------------------------------------------------- todo junto
 /**
- * Arma el mundo completo: { piezas: [{ malla, programa, detalle?, doble? }], perfiles }. `calidad` 0 (teléfono modesto) quita los árboles lejanos y baja
+ * Arma el mundo completo: { piezas: [{ malla, programa, detalle?, doble?, reemplazo? }], perfiles, instancias }. `calidad` 0 (teléfono modesto) quita los árboles lejanos y baja
  * la densidad; 1 y 2 suben el detalle. Con `realista` (lo normal) todas las mallas llevan `mat`, `ao` y, las tarjetas de hojas y pasto, `uv` (esas van
  * aparte, con `doble: true`). Con `realista: false` sale el mundo de antes (plan B del renderer viejo, que no recorta tarjetas: sin ellas).
  */
@@ -865,5 +1176,7 @@ export function armarMundo({ calidad = 2, realista = true } = {}) {
     add(vegetacion(pf));
   }
   if (calidad > 0) add(arbolesCanon(calidad === 1 ? 220 : 320));
-  return { piezas, perfiles: PERFILES };
+  // lo nuevo (puestos, descansos con tambos, barandales y postes de la malla), sin materiales: el renderer viejo no los entiende ni dibuja instancias
+  add(escenarioNuevo(calidad, false, null).solidas.map(sinExtras));
+  return { piezas, perfiles: PERFILES, instancias: { tambo: [], matorral1: [], matorral2: [], roca: [] } };
 }

@@ -1632,3 +1632,8 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Voces:** 36 grabaciones del piloto cambiaron de texto y se rehicieron (gen-20, exo-05, exo-14, lev-05, lev-15, num-06, num-12, deu-11, deu-15, jos-03, jue-06, jue-12, jue-13, rut-15, 1sa-10, 1sa-15, 1sa-17), todas con claridad de 0,8 o más. El resto de los libros (los 57 que aún no tienen voz) se graba ya con los textos corregidos.
 - **Regla permanente:** en `CLAUDE.md` y en la skill `contenido-granma` quedó la aclaración de qué debe ser exacto (lo que se dice **del** pasaje) y qué se queda (contexto verdadero, con su fuente y el aviso de internet/IA).
 - Detalle en `docs/specs/SPEC-video-contexto-libros.md` → «Fidelidad al texto».
+
+## Videos «Antes de leer»: voces del lote 1 de 57 libros (dic 2026)
+- **Qué cambió:** Salmos, Juan, Mateo, Romanos, Marcos y Hechos ya se escuchan con su narrador y su voz curiosa grabadas (en español e inglés), con los textos corregidos por la revisión de fidelidad. Cada libro se publica solo cuando tiene **todas** sus grabaciones; los demás siguen con la voz del teléfono.
+- **Cómo se comprobó:** ffprobe en cada clip (0 malos), claridad de 0,8 o más, el reconocedor contra el guion actual (0 diferencias), `qa-escrituras-voces.mjs` por libro, build y `npm test` (1227 de 1227).
+- **Pendiente del lote:** Lucas queda para el siguiente lote porque `curiosa/luc-01.es` salió con claridad 0,78 y se regraba antes de publicarlo.

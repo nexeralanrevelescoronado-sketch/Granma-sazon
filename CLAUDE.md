@@ -71,6 +71,17 @@ No aplica a tareas de código, animaciones, rendimiento o pruebas: ahí trabaja 
 
 El dueño lo pidió (dic 2026): todo dato que salga de internet o de una IA y no esté verificado con una fuente que se pueda leer (historias, fechas, cifras, textos de Gemini u otras IA) se muestra **con un aviso visible**: «estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada», en español e inglés. Se pone siempre, sin que lo recuerde. Si el dueño pide poner un dato tal cual, se pone tal cual con el aviso; si hay fuentes que chocan, se dice en la respuesta. Ejemplo: la historia del Cristo de las Noas en la vista 360 de Torreón (`historia` en `scripts/datos/camino-mirador.json`, botón «Su historia»).
 
+## Regla permanente: solo lo que dice el texto de la Biblia (muy en serio)
+
+El dueño lo pidió (dic 2026) con estas palabras: «siempre basarte en el texto de la Biblia, no quiero que pongas nada que no dice; sé muy serio con eso». Aplica a todo lo que la app dice de la Biblia: videos «Antes de leer», fichas de estudio, preguntas para pensar y platicar, ruta Biblia, dibujos y sus descripciones. Manda sobre cualquier otra regla de estilo: si una frase bonita dice más que el texto, se cambia.
+
+- **El texto manda:** cada cosa que se afirma está en el pasaje de RV1909, KJV o WEB (`data/biblia/`). Antes de escribir o cambiar una frase se **lee el versículo** en `data/biblia/`, nunca de memoria. Si el dato sale de otro pasaje, ese pasaje va también en su `base`.
+- **No se agrega nada que el texto no dice:** ni motivos, ni sentimientos, ni pensamientos, ni diálogos, ni detalles, nombres, lugares, números, tiempos o consecuencias. Tampoco tradiciones o leyendas que la gente repite pero el texto no trae (por ejemplo: que los magos eran tres o reyes, la manzana del Edén, que María Magdalena había sido pecadora).
+- **Interpretar no es citar:** lo que enseña un pasaje o cómo se aplica a la vida va como **pregunta o invitación** («¿qué te enseña…?»), nunca como si el texto lo dijera. Las palabras en hebreo, arameo o griego solo con el sentido que el propio pasaje les da y su ficha respalda.
+- **Datos de fuera de la Biblia** (historia, cultura, geografía) solo con fuente seria, y con el aviso de que salieron de internet o de una IA si no están verificados (regla de abajo).
+- **Si hay duda, se deja fuera** o se le pregunta al dueño; nunca se rellena. Al revisar se compara cada frase con su pasaje, y lo que diga más se corrige aunque ya esté publicado (si ya tiene voz grabada, con su grabación nueva).
+- Lo que sí vigila el código: que cada escena tenga su pasaje y que el pasaje exista (`scripts/validar-escrituras.mjs`). Que la frase diga **solo** lo que dice el pasaje no lo puede comprobar un script: se lee a mano, frase por frase, antes de publicar.
+
 ## Regla permanente: sana doctrina, sin acusar a nadie, y Jesús nunca con cabello blanco
 
 El dueño lo pidió (dic 2026) para todo lo que la app enseña de la Biblia (los videos «Antes de leer», las fichas, las preguntas, la ruta Biblia y sus dibujos):

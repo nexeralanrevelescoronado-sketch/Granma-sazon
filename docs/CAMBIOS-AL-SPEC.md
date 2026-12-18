@@ -1671,3 +1671,27 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Por qué:** el dueño pidió «que todo sea gratis» y aprobó «ponle el tope a la voz en vivo». La auditoría de licencias y costos encontró que el relevo TURN era lo único que podía cobrar.
 - **Datos:** solo un número por mes y uno por día (`voz:AAAA-MM`, `vozd:AAAA-MM-DD`), sin apodos ni direcciones; no cambia el aviso de privacidad.
 - **Pruebas:** `test/manejo-voz.test.mjs` (tope lleno sin pedir al relevo, tope del día, cambio de mes, entradas inválidas y falla cerrada). Detalle en `docs/specs/SPEC-manejo-voz.md` §5 y `servidor/salas/README.md`.
+
+## Barranca de Huentitán: versión híbrida con piezas CC0 (dic 2026)
+- **Qué cambió:** sobre el motor propio y el relieve del INEGI, la Barranca suma piezas **CC0 de Poly Haven**: un cielo real con su luz, 5 texturas (empedrado, grava, concreto, tierra y roca) y 4 modelos (tambo, dos matorrales y una roca). En Las Vías hay puestos amarillos de lámina y madera cerca de la cima; en el Empedrado hay barandales, una malla ciclónica y 3 descansos con lona.
+- **Por qué:** el dueño eligió «Híbrido los 2» y «Sí, todo».
+- **Cómo:** las piezas se bajan después de dibujar la escena y reemplazan a lo dibujado con código cuando llegan. Sin internet, con ahorro de datos o si algo falla, la escena se ve igual con lo dibujado con código. La carpeta pesa 1 MB (tope 3,5 MB). La luz del cielo se ajustó (`LUZ_AMBIENTE_CIELO` 0,3) para que no queme la imagen ni borre las sombras. La regenera `scripts/barranca-cc0.py`.
+- **Licencias:** CC0 es dominio público y no se puede revocar. Copias fechadas de las licencias y huellas en `docs/licencias/barranca/`. Créditos en `CREDITS.md`, en «Créditos y derechos» y en «Sobre el lugar».
+- **Pruebas:** `test/barranca-recursos.test.mjs` (GLB, carga y tope de peso), pruebas nuevas en `test/barranca.test.mjs` y `npm run qa:barranca` (390 y 1280 px, reducir movimiento y una pasada con las piezas bloqueadas).
+- **Pendiente:** verla en GPU real y en teléfono, porque las pruebas fueron con swiftshader. La lona y la malla son primera afinación.
+
+## Todo gratis y propiedad intelectual (dic 2026)
+- **Qué cambió:**
+  - `LICENSE` dice «Todos los derechos reservados» y `package.json` lleva `"license": "UNLICENSED"`.
+  - En «Créditos y derechos» se avisa que el código, el diseño, los personajes, los textos y las voces no se pueden usar sin permiso.
+  - Regla nueva en `CLAUDE.md`: solo licencias gratis y sin copyleft.
+  - El flujo de GitHub ya no publica el repositorio en GitHub Pages; solo corre las pruebas.
+- **Evidencia:**
+  - `docs/licencias/` guarda copias fechadas de las licencias de la Barranca, las voces, el Oído y Figma, con sus huellas.
+  - `docs/sellos-de-tiempo/` guarda dos sellos de OpenTimestamps (Bitcoin), uno de `main` y uno del trabajo en curso, que se hicieron con `scripts/sello-tiempo.mjs`. Solo se mandó la huella del manifiesto.
+- **Pendiente:**
+  - Que el dueño ponga privado el repositorio en GitHub.
+  - Completar los sellos cuando Bitcoin los confirme.
+  - Quitar el código del proxy de Biblias de paga, que está apagado.
+  - Cambiar las coordenadas guardadas de Google Places por una fuente libre.
+  - Reforzar los términos de la app.

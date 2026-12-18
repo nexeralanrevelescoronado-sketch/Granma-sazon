@@ -2,7 +2,7 @@
 // las zorras pequeñas, la ciudad de noche, el huerto cerrado, el sello y las aguas; la ciudad sentada sola, las puertas hundidas, el corazón
 // derramado como agua, las misericordias de cada mañana, la espera en silencio, el regreso y el llanto de Jesús).
 // Cada arte dice en scripts/datos/escrituras/artes/cantos.json qué muestra y a qué pasajes corresponde.
-import { f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, tienda, arbol, casitas, bruma, lomaLuz, muralla, lampara, llama, racimo, agua, canasta, ladrillos } from '../trazos.js';
+import { f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, jesus, tienda, arbol, casitas, bruma, lomaLuz, muralla, lampara, llama, racimo, agua, canasta, ladrillos } from '../trazos.js';
 
 // ------------------------------------------------------------------ piezas propias de estos dibujos
 
@@ -230,7 +230,7 @@ function jesusMiraCiudad() {
   const p = PALETAS.tarde;
   return `${cielo(p)}${capa(1, `${astro(86, 270, 28, p.astro)}${rayo(86, 270, 170, 560, 20, 240, '#ffe8c0', 0.22)}${lomaLuz(404, 22, 0.012, 1, '#8c5458', 1.2)}${muralla(150, 432, 190, 44, '#d2a58a', true)}${casitas(160, 396, 8, '#dbb89c', 9)}${bruma(440, 70, '#f0b684', 0.5)}`)}
     ${capa(2, `${suelo(486, '#7a5a48')}${arbol(300, 560, 40, '#5f7048', '#5b4130')}${arbol(46, 556, 34, '#657650', '#5b4130')}${lomaLuz(536, 14, 0.016, 2, '#6a4c3c', 1.1)}`)}
-    ${capa(3, `${suelo(576, '#6a4c3c')}${ent(0.4, persona({ x: 198, y: 618, s: 1.95, ropa: '#f1ead6', manto: '#3f5e78', piel: PIEL[1], tocado: 'pelo-largo', barba: '#2a1c12', brazos: 'cara', voltea: true, luz: true }))}`)}`;
+    ${capa(3, `${suelo(576, '#6a4c3c')}${ent(0.4, jesus({ x: 198, y: 618, s: 1.95, brazos: 'cara', voltea: true, gesto: 'llora' }))}`)}`;
 }
 
 export const ARTES_CANTOS = {

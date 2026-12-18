@@ -1600,6 +1600,23 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Dicho con claridad:** el costo en un teléfono real **no se ha medido** (el contenedor no tiene tarjeta de video). Lo que lo protege: el gobernador baja de calidad si los cuadros se ponen lentos, y en calidad 0 no hay partículas. El tono (`ALFA_POLVO`, el color en `escena3d.js`) es lo primero que conviene ajustar si en el teléfono se ve demasiado o muy poco.
 - Lo vigila `test/camino-particulas.test.mjs` (14 pruebas: presupuesto, cuándo sale el polvo y cuándo no, que no da saltos de opacidad, salto de posición, cuadro largo, hojas con viento y sin hundirse, permiso de la escena, repetible, árboles del mundo, y que la escena y el renderer respetan «reducir movimiento», la calidad y el ahorro).
 
+## Videos «Antes de leer»: Jesús, dibujado (dic 2026)
+- **Qué pidió el dueño:** mandó una imagen y tres videos de referencia y pidió: «toma lo que te sirva y acomódalo donde caiga; también a Jesús hazlo muy bonito, chido; donde deba salir solamente ponlo; diséñalo; recuerda siempre utilizar skills de diseño».
+- **Qué cambió:** un personaje propio de Jesús (`jesus()` en `js/escrituras/trazos.js`) que reemplaza a la silueta sin rostro en 26 dibujos (49 escenas de 16 libros); respira muy leve (`.vivo`), llora en Lamentaciones 15 y va de blanco y oro donde el pasaje lo muestra en gloria. La tumba vacía ganó la variante `angel` para Mateo 17 y Marcos 16.
+- **De la referencia solo se tomó la idea de que el yugo es para dos** (Mateo 9 y su dibujo), con palabras propias. No se copió el personaje, ni el letrero, ni frases de esos videos.
+- **Voces:** Mateo todavía no tiene voz grabada, así que el cambio de texto de `mat-09` y `mat-10` no tira ninguna grabación; la lista de frases por grabar ya trae el texto nuevo.
+- Detalle en `docs/specs/SPEC-video-contexto-libros.md` → «Jesús, dibujado».
+- **Segundo diseño (mismo mes):** el dueño mandó la foto de un muñeco de tela y pidió «un boceto todavía mejor, sube la calidad tipo así». Se compararon tres bocetos y quedó uno: cabeza grande, ojos con brillo que parpadean (`.parpadea`), pelo con raya en medio, manto con nudo y sandalias. El dibujo es propio; la foto solo marcó el estilo.
+- **«Nunca uses cabello blanco»:** regla del dueño. El pelo y la barba dejaron de ser opción del dibujo (siempre castaño, también en Apocalipsis 1) y la narración de `apo-05` ya no lo menciona.
+- **El subtítulo ya no le tapa el rostro:** donde sale Jesús, el reproductor escribe el subtítulo arriba de su cabeza (antes iba fijo a media pantalla y en varios dibujos caía sobre su cara, sobre todo en pantalla ancha).
+
+## Videos «Antes de leer»: sana doctrina y sin acusar (dic 2026)
+- **Qué pidió el dueño:** «Revisa el contexto de los videos para que utilices esa doctrina sana como Pablo hablaba en sus cartas. Y no utilices acusando personas; sigue el contexto bíblico, ya que Jesús le dijo a la mujer que ni él la juzga».
+- **Qué se hizo:** se leyeron los 66 guiones completos contra su pasaje y se cambiaron 9 frases narradas, 5 pasajes de respaldo y 5 preguntas; 3 frases más (`gen-14`, `num-09`, `num-13`) esperan su grabación nueva porque son de libros con voz. Cuatro puntos quedaron a decisión del dueño: pidió cambiar `jua-15` y `flm-06`, y dejar `ecl-14` y `1cr-03`.
+- **Regla permanente** en `CLAUDE.md` y en la skill `contenido-granma`; el validador rechaza las etiquetas que acusan, las frases que señalan a quien ve el video y el cabello blanco, con su prueba.
+- **Segunda lectura (mismo mes):** el dueño repitió el pedido. Se publicaron con su voz nueva `gen-14`, `num-09` y `num-13`, y se leyó todo otra vez solo por el tono hacia las personas, ahora también las 66 fichas de estudio: sin etiquetas ni cabello blanco; 4 ajustes menores (`jos-11`, `2ti-07`, `jud-05` y la ficha de Hageo).
+- Detalle en `docs/specs/SPEC-video-contexto-libros.md` → «Sana doctrina y sin acusar».
+
 ## Videos «Antes de leer»: el narrador lee las fichas de cita (dic 2026)
 - **Qué cambió:** la tarjeta con el versículo de cada video (una por libro) ya no se lee con la voz del teléfono: la lee el narrador grabado, en español (Reina-Valera 1909) y en inglés (KJV), tal cual el pasaje. 18 grabaciones para los 9 libros del piloto.
 - **Por qué:** el dueño pidió narrar las fichas de cita para que todo el video suene con la misma voz.

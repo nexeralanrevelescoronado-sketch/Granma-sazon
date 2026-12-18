@@ -182,6 +182,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       capa.className = 'ev-esc';
       capa.innerHTML = dibujar(e.arte, e.variante, { niebla: platica && !piz, pizarron: piz });
       escenario.append(capa);
+      acomodarSub(capa);
       // en el pizarrón, la tinta se dibuja de izquierda a derecha mientras la escena empieza (con «reducir movimiento» solo se funde)
       if (piz && !quieto()) { const tinta = document.createElement('i'); tinta.className = 'ev-tinta'; capa.append(tinta); animar(tinta, [{ transform: 'translateX(-10%)' }, { transform: 'translateX(80%)' }], { duration: 1100, delay: 120, easing: EASE_IO }); }
       const viejas = [...escenario.children].filter((x) => x !== capa);
@@ -198,6 +199,10 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
       if (!encadena) for (const g of svg.querySelectorAll('.ent')) animar(g, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 700, delay: (parseFloat(g.style.getPropertyValue('--d')) || 0) * 1000, easing: EASE });
       for (const g of svg.querySelectorAll('.marcha')) { const dx = parseFloat(g.style.getPropertyValue('--dx')) || -20; animar(g, [{ transform: `translateX(${dx * c}px)` }, { transform: `translateX(${dx * (c + 1)}px)` }], { duration: D, easing: 'linear' }); }
       for (const g of svg.querySelectorAll('.luz')) animar(g, [{ opacity: 0.8 }, { opacity: 1 }, { opacity: 0.8 }], { duration: 4200, iterations: Math.max(1, Math.ceil(D / 4200)), easing: 'ease-in-out' });
+      // Jesús respira muy leve (actuación, no interfaz): solo transform, lento, y se pausa con el video
+      for (const g of svg.querySelectorAll('.vivo')) animar(g, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.006,1.014)' }, { transform: 'scale(1,1)' }], { duration: 3800, iterations: Math.max(1, Math.ceil(D / 3800)), easing: 'ease-in-out' });
+      // parpadeo: los ojos se cierran y se abren en unos 300 ms, cada 4,3 s (actuación del personaje; no corre con «reducir movimiento» y se pausa con el video)
+      for (const g of svg.querySelectorAll('.parpadea')) animar(g, [{ transform: 'scale(1,1)', offset: 0 }, { transform: 'scale(1,1)', offset: 0.93 }, { transform: 'scale(1,0.1)', offset: 0.965 }, { transform: 'scale(1,1)', offset: 1 }], { duration: 4300, iterations: Math.max(1, Math.ceil(D / 4300)), easing: 'linear' });
       for (const g of svg.querySelectorAll('.brillo')) animar(g, [{ opacity: 1 }, { opacity: 0.3 }, { opacity: 1 }], { duration: 2600, delay: (parseFloat(g.style.getPropertyValue('--d')) || 0) * 1000, iterations: Math.max(1, Math.floor(D / 2600) - 1), easing: 'ease-in-out' });
       for (const g of svg.querySelectorAll('.polvo')) animar(g, [{ transform: 'translateY(0)', opacity: 0 }, { opacity: 0.8, offset: 0.3 }, { transform: 'translateY(-26px)', opacity: 0 }], { duration: D, delay: (parseFloat(g.style.getPropertyValue('--d')) || 0) * 600, easing: 'linear' });
     } else if (!encadena) {
@@ -328,6 +333,19 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     } else if (p.citaAudio) { p.citaAudio.desde = t - p.tCarta; tocar(p.citaAudio); }
   }
   /** Pausa para pensar: el video se detiene con una pregunta abierta (sin respuesta mala) y sigue cuando la persona quiera. */
+  // Donde sale Jesús, el subtítulo se acomoda arriba de su cabeza (o debajo de su barba si arriba no cabe): nunca le tapa el rostro.
+  // Se mide una vez al entrar el dibujo, antes de que se mueva la cámara; no es animación, solo dónde se escribe.
+  function acomodarSub(capa) {
+    const sub = $('.ev-sub'), cara = platica ? capa.querySelector('[data-rostro]') : null;
+    sub.style.top = sub.style.bottom = '';
+    if (!cara) return;
+    const m = sub.parentElement.getBoundingClientRect(), f = cara.getBoundingClientRect();
+    if (!f.height || !m.height) return;
+    const arriba = f.top - m.top - f.height * 0.85;            // deja libre el nimbo y un respiro para el acercamiento de la cámara
+    if (arriba >= m.height * 0.22) { sub.style.top = 'auto'; sub.style.bottom = `${Math.round(m.height - arriba)}px`; }
+    else sub.style.top = `${Math.round(f.bottom - m.top + f.height * 0.8)}px`;
+  }
+
   function mostrarPiensa() {
     const p = pasos[i], q = p.e.piensa, c = $('.ev-piensa');
     p.pensado = true;
@@ -446,6 +464,7 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
     for (const p of pasos) for (const x of [p.audio, p.citaAudio]) if (x) URL.revokeObjectURL(x.url);
     document.removeEventListener('visibilitychange', alOcultar);
     document.removeEventListener('keydown', alTecla, true);
+    window.removeEventListener('resize', alCambiarTamano);
     raiz.remove();
     document.documentElement.classList.remove('ev-abierto');
     if (previo && previo.isConnected) { try { previo.focus({ preventScroll: true }); } catch { /* sin foco */ } }
@@ -490,6 +509,9 @@ export function abrirVideo(video, { nombre, leerPasaje, aviso, alLeer, alLeerRef
   }
   document.addEventListener('visibilitychange', alOcultar);
   document.addEventListener('keydown', alTecla, true);
+  // al girar el teléfono o cambiar el tamaño, el subtítulo se vuelve a acomodar sobre el dibujo que se ve
+  function alCambiarTamano() { if (escActual) acomodarSub(escActual); }
+  window.addEventListener('resize', alCambiarTamano);
 
   pintarBoton();
   try { $('[data-a="pausa"]').focus({ preventScroll: true }); } catch { /* sin foco */ }

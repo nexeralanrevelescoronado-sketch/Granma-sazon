@@ -33,6 +33,20 @@ export const AVISO = {
 const bil = (o) => !!o && typeof o.es === 'string' && typeof o.en === 'string' && o.es.trim().length > 0 && o.en.trim().length > 0;
 const norm = (s) => String(s).toLowerCase().replace(/[¡!¿?.,;:«»"“”'’()\[\]—–-]/g, ' ').replace(/\s+/g, ' ').trim();
 const contiene = (texto, frase) => (` ${norm(texto)} `).includes(` ${norm(frase)} `);
+// Sana doctrina y sin acusar (pedido del dueño, dic 2026): el video cuenta lo que el pasaje cuenta, con gracia (Juan 8:10-11, «Ni yo te condeno»).
+// La voz del video no le pone etiquetas a una persona ni a un pueblo, y no señala a quien lo ve. Si el pasaje trae esa palabra, va literal en una ficha de cita.
+export const SIN_ACUSAR = {
+  es: /\b(la pecadora|la ad[uú]ltera|la ramera|la prostituta|el traidor|los traidores|hip[oó]critas?|incr[eé]dul[oa]s?|gente mala|los malos|malvad[oa]s?|cobardes?|tont[oa]s?|mentiros[oa]s?|por tu culpa|eres una? pecador[a]?|qu[eé] verg[uü]enza|se lo merec[ií]a[n]?)\b/i,
+  en: /\b(the sinful woman|adulteress|harlot|prostitute|traitors?|hypocrites?|unbelievers?|wicked|bad people|cowards?|stupid|liars?|your fault|you are a sinner|shame on|deserved it)\b/i
+};
+// A Jesús nunca se le dibuja ni se le describe con cabello blanco (pedido del dueño, dic 2026).
+export const CABELLO_BLANCO = { es: /\b(cabellos?|pelo|cabeza)\s+(tan\s+|muy\s+|era[n]?\s+)?blanc[oa]s?\b/i, en: /\b(white hair|hair\s+(was\s+|as\s+|were\s+)?white)\b/i };
+/** Revisa un texto del video (frase, pregunta) y devuelve qué regla rompe, o nada. */
+export const tonoDelVideo = (texto, idioma) => {
+  const a = String(texto).match(SIN_ACUSAR[idioma]); if (a) return `sin etiquetas que acusan («${a[0]}»): cuenta lo que pasó con gracia; si el pasaje lo dice, va en una ficha de cita`;
+  const c = String(texto).match(CABELLO_BLANCO[idioma]); if (c) return `sin cabello blanco («${c[0]}»): a Jesús no se le describe ni se le dibuja así`;
+  return '';
+};
 
 /** `fichas` permite probar el validador con fichas que no están en el repositorio. */
 /** Un pasaje del catálogo de dibujos: «sal», «gen1», «gen12-36», «exo2:1-10» o «NT» (cualquier libro del Nuevo Testamento). Pura. */
@@ -193,6 +207,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
     const platica = v.platica === true;
     if (v.platica !== undefined && typeof v.platica !== 'boolean') mal(`${d}: «platica» es true o false`);
     if (platica && !bil(v.pregunta)) mal(`${d}: la plática pide su «pregunta» central en es/en`);
+    if (bil(v.pregunta)) for (const i of ['es', 'en']) { const tono = tonoDelVideo(v.pregunta[i], i); if (tono) mal(`${d}: la pregunta central va ${tono} (${i})`); }
     const maxEsc = platica ? 20 : 16;
     // mapa del libro (dic 2026): cómo está armado el libro, en partes seguidas que cubren todos sus capítulos, y la bisagra que las une
     // Los libros de un solo capítulo (Abdías, Filemón, 2 y 3 Juan, Judas) se parten por versículos: sin eso el mapa no tendría partes.
@@ -221,6 +236,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
         if (q[i].length > 130) mal(`${de}: pasa de 130 caracteres (${i})`);
         if (!q[i].trim().endsWith('?')) mal(`${de}: termina en signo de pregunta (${i})`);
         if (/[«»“”"]/.test(q[i])) mal(`${de}: sin comillas (${i})`);
+        const tono = tonoDelVideo(q[i], i); if (tono) mal(`${de}: ${tono} (${i})`);
       }
       if (!Array.isArray(q.base) || !q.base.length) mal(`${de}: «base» pide el pasaje que la respalda`);
       return true;
@@ -250,6 +266,7 @@ export function armarEscrituras({ estricto = true, fichas: fichasDadas, videos: 
       for (const i of ['es', 'en']) {
         if (e[i].length > 190) mal(`${de}: la frase en ${i} pasa de 190 caracteres`);
         if (/[«»“”"]/.test(e[i])) mal(`${de}: sin comillas en la narración (${i}); lo literal va en una ficha de cita`);
+        const tono = tonoDelVideo(e[i], i); if (tono) mal(`${de}: ${tono} (${i})`);
         const cl = e.clave && e.clave[i];
         if (!Array.isArray(cl) || cl.length < 1 || cl.length > 2) mal(`${de}: la palabra clave en ${i} pide 1 o 2`);
         else for (const c of cl) if (!contiene(e[i], c)) mal(`${de}: la clave «${c}» no está literal en la frase (${i})`);

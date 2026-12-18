@@ -1,6 +1,6 @@
 // Dibujos de Isaías y Jeremías (dic 2026): cada uno muestra la escena de su pasaje y nada más.
 // Cada arte dice en scripts/datos/escrituras/artes/profetas-mayores.json qué muestra y a qué pasajes corresponde.
-import { bebe, f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, polvo, tono, persona, arbol, casitas, jarra, rollo, agua, bruma, lomaLuz, lampara, columna, oveja, cabra, racimo, ladrillos } from '../trazos.js';
+import { bebe, f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, polvo, tono, persona, jesus, arbol, casitas, jarra, rollo, agua, bruma, lomaLuz, lampara, columna, oveja, cabra, racimo, ladrillos } from '../trazos.js';
 
 // ------------------------------------------------------------------ piezas propias de este archivo
 /** Flor de almendro: cinco pétalos claros y el centro dorado. */
@@ -171,7 +171,7 @@ function cenaCopaPacto() {
   const p = { cielo: ['#d9c39b', '#cdb28a'], lejos: '#c79373', medio: '#a46d51', cerca: '#74462f', astro: '#fff3d9' };
   return `${cielo(p)}${capa(1, `${halo(180, 330, 240, '#ffe3a0', 0.5)}`)}
     ${capa(2, `<rect x="-60" y="240" width="480" height="340" fill="#c9ab80"/><path d="M130,420 L130,300 Q180,254 230,300 L230,420 Z" fill="#6f5a42"/><path d="M142,420 L142,306 Q180,270 218,306 L218,420 Z" fill="#a9c1cf" opacity=".65"/>${lampara(60, 330, 1.3)}${lampara(304, 330, 1.3)}`)}
-    ${capa(3, `${suelo(580, '#ad8563')}${ent(0.4, persona({ x: 62, y: 580, s: 1.6, ropa: '#6b6a3a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', barba: '#2a1c12', brazos: 'abajo' }))}${ent(0.6, persona({ x: 298, y: 580, s: 1.6, ropa: '#9a3f5a', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', brazos: 'abajo', voltea: true }))}${ent(0.9, persona({ x: 180, y: 574, s: 1.95, ropa: '#f1ead6', manto: '#a8332f', piel: PIEL[1], tocado: 'pelo', pelo: '#4a3222', barba: '#4a3222', brazos: 'ofrece', luz: true }))}<rect x="18" y="522" width="324" height="14" fill="#f4ecd8"/><rect x="30" y="536" width="300" height="70" fill="#e6dcc2"/><path d="M30,536 L30,606 M330,536 L330,606" stroke="#cdbf9c" stroke-width="3"/>${ent(1.1, `<ellipse cx="116" cy="518" rx="28" ry="9" fill="#c98f4c"/><path d="M92,516 Q116,508 140,516" stroke="#e8b878" stroke-width="2" fill="none"/><ellipse cx="148" cy="520" rx="14" ry="5" fill="#d9a066"/>`)}${ent(1.3, copa(232, 520, 1.3))}`)}`;
+    ${capa(3, `${suelo(580, '#ad8563')}${ent(0.4, persona({ x: 62, y: 580, s: 1.6, ropa: '#6b6a3a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', barba: '#2a1c12', brazos: 'abajo' }))}${ent(0.6, persona({ x: 298, y: 580, s: 1.6, ropa: '#9a3f5a', piel: PIEL[0], tocado: 'turbante', tela: '#efe3c8', barba: '#2c1d12', brazos: 'abajo', voltea: true }))}${ent(0.9, jesus({ x: 180, y: 574, s: 1.95, brazos: 'ofrece' }))}<rect x="18" y="522" width="324" height="14" fill="#f4ecd8"/><rect x="30" y="536" width="300" height="70" fill="#e6dcc2"/><path d="M30,536 L30,606 M330,536 L330,606" stroke="#cdbf9c" stroke-width="3"/>${ent(1.1, `<ellipse cx="116" cy="518" rx="28" ry="9" fill="#c98f4c"/><path d="M92,516 Q116,508 140,516" stroke="#e8b878" stroke-width="2" fill="none"/><ellipse cx="148" cy="520" rx="14" ry="5" fill="#d9a066"/>`)}${ent(1.3, copa(232, 520, 1.3))}`)}`;
 }
 
 export const ARTES_PROFETAS_MAYORES = {

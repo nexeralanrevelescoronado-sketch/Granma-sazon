@@ -1,7 +1,7 @@
 // Dibujos del video «Antes de leer» de Apocalipsis (dic 2026): cada uno muestra lo que Juan dice que vio, con los colores, números y materiales
 // que da el versículo. Jesús se dibuja como en los demás videos (túnica y luz, sin rostro); el Cordero, blanco, entero y de pie.
 // Cada arte dice en scripts/datos/escrituras/artes/apocalipsis.json qué muestra y a qué pasajes corresponde.
-import { f1, PALETAS, PIEL, capa, ent, cielo, halo, rayo, suelo, persona, lomaLuz, bruma, agua, llama, ondas, arbol } from '../trazos.js';
+import { f1, PALETAS, PIEL, capa, ent, cielo, halo, rayo, suelo, persona, jesus, lomaLuz, bruma, agua, llama, ondas, arbol } from '../trazos.js';
 
 const ORO = '#e2b33f', ORO_CLARO = '#f3d27a', ORO_OSCURO = '#c99a30';
 const COLORES_ARCO = ['#17694a', '#238a60', '#3aa878', '#63c296', '#3aa878', '#238a60'];
@@ -37,7 +37,7 @@ function patmosVoz() {
     ${capa(3, `<path d="M-60,640 L-60,530 Q40,490 140,520 Q220,548 292,540 Q360,532 420,566 L420,640 Z" fill="#c8a07a"/><ellipse cx="300" cy="590" rx="26" ry="9" fill="#a98660"/><ellipse cx="246" cy="600" rx="16" ry="6" fill="#b58f68"/>${ondas(40, 470, 3, 1, '#7a5a1c')}${ent(0.5, persona({ x: 140, y: 590, s: 1.8, ropa: '#8a6a4a', piel: PIEL[1], tocado: 'pelo', pelo: '#2a1a10', barba: '#2a1a10', brazos: 'abajo' }))}`)}`;
 }
 
-/** Siete candeleros de oro y, en medio, uno semejante al Hijo del Hombre: ropa hasta los pies, cinto de oro y cabellos blancos como la lana (Ap 1:12-14, 1:20). */
+/** Siete candeleros de oro y, en medio, uno semejante al Hijo del Hombre: ropa hasta los pies y cinto de oro (Ap 1:12-13, 1:20). Se dibuja con su cabello castaño de siempre: el dueño pidió no dibujarlo nunca con cabello blanco. */
 function sieteCandeleros() {
   const p = PALETAS.alba;
   const candelero = (x, y, s) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="2" rx="22" ry="4" fill="#000" opacity=".15"/><path d="M-18,0 Q-14,-12 -4,-14 L4,-14 Q14,-12 18,0 Z" fill="${ORO_OSCURO}"/><rect x="-3" y="-90" width="6" height="78" fill="${ORO}"/><rect x="-7" y="-60" width="14" height="6" fill="${ORO_CLARO}"/><rect x="-7" y="-38" width="14" height="6" fill="${ORO_CLARO}"/><path d="M-16,-96 L16,-96 L10,-86 L-10,-86 Z" fill="${ORO}"/><path d="M-12,-96 Q-12,-104 0,-104 Q12,-104 12,-96 Z" fill="${ORO_CLARO}"/>${llama(0, -102, 28, 16)}</g>`;
@@ -45,7 +45,7 @@ function sieteCandeleros() {
   const siete = [[180, 482, 0.72], [126, 504, 0.8], [234, 504, 0.8], [78, 546, 0.92], [282, 546, 0.92], [34, 592, 1.05], [326, 592, 1.05]];
   return `${cielo(p)}${capa(1, `${halo(180, 420, 270, '#fff1c8', 0.6)}${lomaLuz(450, 30, 0.012, 2, '#c79373', 1.2)}${bruma(466, 70, '#f6d9b0', 0.5)}`)}
     ${capa(2, `${suelo(470, '#c9a57c')}${siete.map(([x, y, s], k) => ent(0.3 + k * 0.1, candelero(x, y, s))).join('')}`)}
-    ${capa(3, `${suelo(580, '#b8935f')}${ent(0.4, `${persona({ x: 180, y: 606, s: 1.8, ropa: '#f4ede0', piel: PIEL[1], tocado: 'pelo', pelo: '#f6f2e8', barba: '#f6f2e8', brazos: 'abajo', luz: true })}<g transform="translate(180,606) scale(1.8)"><rect x="-11" y="-40" width="22" height="4.2" fill="${ORO}" stroke="#7a5a1c" stroke-width="0.8"/><rect x="-1.6" y="-40" width="3.2" height="4.2" fill="#fff0b0"/></g>`)}`)}`;
+    ${capa(3, `${suelo(580, '#b8935f')}${ent(0.4, `${jesus({ x: 180, y: 606, s: 1.8, gloria: true, brazos: 'abajo' })}<g transform="translate(180,606) scale(1.8)"><rect x="-11" y="-40" width="22" height="4.2" fill="${ORO}" stroke="#7a5a1c" stroke-width="0.8"/><rect x="-1.6" y="-40" width="3.2" height="4.2" fill="#fff0b0"/></g>`)}`)}`;
 }
 
 /** Jesús de pie frente a una puerta cerrada, con la mano hacia ella: yo estoy a la puerta y llamo (Ap 3:20). */
@@ -53,7 +53,7 @@ function jesusLlamaPuerta() {
   const p = PALETAS.dia;
   return `${cielo(p)}${capa(1, `${halo(90, 220, 120, '#fffaf0', 0.5)}${lomaLuz(430, 26, 0.012, 2, '#d6b285', 1.15)}${bruma(446, 60, '#f3e3bf', 0.5)}`)}
     ${capa(2, `${suelo(500, '#c9a777')}<rect x="206" y="300" width="190" height="300" fill="#ddc59c"/><rect x="198" y="288" width="206" height="18" fill="#c3a67a"/><rect x="230" y="430" width="82" height="170" rx="2" fill="#8a5a33"/><path d="M230,430 Q271,396 312,430 Z" fill="#8a5a33"/><path d="M271,400 L271,600" stroke="#6a4326" stroke-width="2"/><circle cx="256" cy="520" r="3.4" fill="#d9b04a"/><circle cx="286" cy="520" r="3.4" fill="#d9b04a"/><rect x="242" y="338" width="30" height="34" fill="#4a3426"/>`)}
-    ${capa(3, `${suelo(590, '#b48f60')}${ent(0.4, persona({ x: 178, y: 608, s: 2, ropa: '#f4ede0', piel: PIEL[1], tocado: 'pelo', pelo: '#f6f2e8', barba: '#f6f2e8', brazos: 'senala', luz: true }))}`)}`;
+    ${capa(3, `${suelo(590, '#b48f60')}${ent(0.4, jesus({ x: 178, y: 608, s: 2, gloria: true, brazos: 'senala' }))}`)}`;
 }
 
 /** Una puerta abierta en el cielo; dentro, un trono con un arco iris alrededor y veinticuatro ancianos de blanco; sus coronas, delante del trono (Ap 4:1-4, 4:10). */

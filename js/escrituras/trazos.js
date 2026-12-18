@@ -3,7 +3,7 @@
 // Todo es código propio (SVG en texto), sin imágenes ni librerías. Cada función es pura: mismos datos, mismo dibujo.
 //
 // Ganchos que el reproductor (js/escrituras/video.js) mueve: `.c1`/`.c2`/`.c3` (capas con paralaje), `.ent` con `--d` (entra una vez),
-// `.luz` (respira despacio), `.brillo` con `--d` (titila) y `.marcha` con `--dx` (camina de lado). El lienzo es de 360 × 640.
+// `.luz` (respira despacio), `.brillo` con `--d` (titila), `.marcha` con `--dx` (camina de lado) y `.vivo` (Jesús respira muy leve). El lienzo es de 360 × 640.
 
 let cuenta = 0;
 export const uid = (p) => `ev${p}${(++cuenta).toString(36)}`;
@@ -87,7 +87,21 @@ export const BRAZOS = {
   baja: [[-10, 24], [20, 26]],
   escribe: [[8, 20], [18, 18]],
   carga: [[-12, 24], [9, -6]],
+  abiertos: [[-22, 13], [22, 13]],
+  bendice: [[-12, 24], [17, -11]],
 };
+/** El objeto que alguien lleva en la mano (`mano` = [x, y] de la mano derecha; `hy` = centro de la cabeza). */
+function objetoEnMano(objeto, mano, hy) {
+  if (objeto === 'baston') return `<path d="M${mano[0] + 1},${mano[1] - 24} Q${mano[0] + 6},${mano[1] - 32} ${mano[0] + 9},${mano[1] - 26} M${mano[0] + 1},${mano[1] - 24} L${mano[0] + 1},${-1}" stroke="#5b3d26" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  if (objeto === 'jarra') return `<path d="M${mano[0] - 6},${mano[1] - 4} Q${mano[0] - 9},${mano[1] - 16} ${mano[0]},${mano[1] - 19} Q${mano[0] + 9},${mano[1] - 16} ${mano[0] + 6},${mano[1] - 4} Q${mano[0]},${mano[1] + 1} ${mano[0] - 6},${mano[1] - 4} Z" fill="#b8693f"/><rect x="${mano[0] - 3}" y="${mano[1] - 23}" width="6" height="5" rx="1.5" fill="#9c5532"/>`;
+  if (objeto === 'arpa') return `<g transform="translate(${mano[0] - 6},${mano[1] - 2})"><path d="M-6,4 Q-11,-18 -4,-26 M8,4 Q13,-18 6,-26 M-6,4 L8,4 M-5,-22 L7,-22" stroke="#7b4f2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-3,-21 L-3,3 M0,-21 L0,3 M3,-21 L3,3 M5.5,-21 L5.5,3" stroke="#f1dfb0" stroke-width="0.7"/></g>`;
+  if (objeto === 'rollo') return `<g transform="translate(${mano[0] - 2},${mano[1] - 2})"><rect x="-10" y="-4" width="20" height="9" fill="#efe1bd"/><rect x="-12" y="-6" width="4" height="13" rx="2" fill="#8a5a33"/><rect x="8" y="-6" width="4" height="13" rx="2" fill="#8a5a33"/></g>`;
+  if (objeto === 'vasija') return `<g transform="translate(${mano[0]},${mano[1] + 2})"><ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#8f6a46"/><ellipse cx="0" cy="-1.2" rx="7" ry="2.6" fill="#b9d5e0"/></g>`;
+  if (objeto === 'ladrillo') return `<g transform="translate(${mano[0] - 4},${mano[1] - 3})"><rect x="-11" y="-5" width="22" height="9" fill="#a0683f"/><rect x="-11" y="-5" width="22" height="2.4" fill="#bd8253"/></g>`;
+  if (objeto === 'pan') return `<g transform="translate(${mano[0] + 3},${mano[1] - 1})"><ellipse cx="0" cy="0" rx="9" ry="4.6" fill="#c98f4c"/><path d="M-5,-1 Q0,-3 5,-1" stroke="#e8b878" stroke-width="1.4" fill="none"/></g>`;
+  if (objeto === 'shofar') return `<path d="M5,${hy + 2} Q14,${hy + 1} 20,${hy - 6} Q25,${hy - 13} 31,${hy - 15} L33,${hy - 9} Q27,${hy - 7} 23,${hy - 1} Q16,${hy + 6} 5,${hy + 5} Z" fill="#d8bf8e"/><path d="M31,${hy - 15} L33,${hy - 9}" stroke="#8a6a3e" stroke-width="2"/>`;
+  return '';
+}
 export function persona(o) {
   const { x, y, s = 1, ropa = '#c4a27a', manto = null, piel = PIEL[0], tocado = 'turbante', tela = '#e6d8bd', postura = 'pie', brazos = 'abajo', voltea = false, barba = null, pelo = '#2a1d15', objeto = '', inclina = 0, luz = false } = o;
   const top = postura === 'pie' ? -48 : -36, hy = top - 9;
@@ -113,19 +127,82 @@ export function persona(o) {
   const hombro = top + 3;
   const brazo = (hx, [ex, ey]) => `<path d="M${hx},${hombro} L${ex},${hombro + ey}" stroke="${manga}" stroke-width="6.4" stroke-linecap="round"/><circle cx="${ex}" cy="${hombro + ey}" r="2.7" fill="${piel}"/>`;
   const mano = [bd[0], hombro + bd[1]];
-  let obj = '';
-  if (objeto === 'baston') obj = `<path d="M${mano[0] + 1},${mano[1] - 24} Q${mano[0] + 6},${mano[1] - 32} ${mano[0] + 9},${mano[1] - 26} M${mano[0] + 1},${mano[1] - 24} L${mano[0] + 1},${-1}" stroke="#5b3d26" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
-  else if (objeto === 'jarra') obj = `<path d="M${mano[0] - 6},${mano[1] - 4} Q${mano[0] - 9},${mano[1] - 16} ${mano[0]},${mano[1] - 19} Q${mano[0] + 9},${mano[1] - 16} ${mano[0] + 6},${mano[1] - 4} Q${mano[0]},${mano[1] + 1} ${mano[0] - 6},${mano[1] - 4} Z" fill="#b8693f"/><rect x="${mano[0] - 3}" y="${mano[1] - 23}" width="6" height="5" rx="1.5" fill="#9c5532"/>`;
-  else if (objeto === 'arpa') obj = `<g transform="translate(${mano[0] - 6},${mano[1] - 2})"><path d="M-6,4 Q-11,-18 -4,-26 M8,4 Q13,-18 6,-26 M-6,4 L8,4 M-5,-22 L7,-22" stroke="#7b4f2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M-3,-21 L-3,3 M0,-21 L0,3 M3,-21 L3,3 M5.5,-21 L5.5,3" stroke="#f1dfb0" stroke-width="0.7"/></g>`;
-  else if (objeto === 'rollo') obj = `<g transform="translate(${mano[0] - 2},${mano[1] - 2})"><rect x="-10" y="-4" width="20" height="9" fill="#efe1bd"/><rect x="-12" y="-6" width="4" height="13" rx="2" fill="#8a5a33"/><rect x="8" y="-6" width="4" height="13" rx="2" fill="#8a5a33"/></g>`;
-  else if (objeto === 'vasija') obj = `<g transform="translate(${mano[0]},${mano[1] + 2})"><ellipse cx="0" cy="0" rx="9" ry="4.5" fill="#8f6a46"/><ellipse cx="0" cy="-1.2" rx="7" ry="2.6" fill="#b9d5e0"/></g>`;
-  else if (objeto === 'ladrillo') obj = `<g transform="translate(${mano[0] - 4},${mano[1] - 3})"><rect x="-11" y="-5" width="22" height="9" fill="#a0683f"/><rect x="-11" y="-5" width="22" height="2.4" fill="#bd8253"/></g>`;
-  else if (objeto === 'pan') obj = `<g transform="translate(${mano[0] + 3},${mano[1] - 1})"><ellipse cx="0" cy="0" rx="9" ry="4.6" fill="#c98f4c"/><path d="M-5,-1 Q0,-3 5,-1" stroke="#e8b878" stroke-width="1.4" fill="none"/></g>`;
-  else if (objeto === 'shofar') obj = `<path d="M5,${hy + 2} Q14,${hy + 1} 20,${hy - 6} Q25,${hy - 13} 31,${hy - 15} L33,${hy - 9} Q27,${hy - 7} 23,${hy - 1} Q16,${hy + 6} 5,${hy + 5} Z" fill="#d8bf8e"/><path d="M31,${hy - 15} L33,${hy - 9}" stroke="#8a6a3e" stroke-width="2"/>`;
+  const obj = objetoEnMano(objeto, mano, hy);
   const brillo = luz ? halo(0, top + 8, 52, '#fff4d2', 0.35) : '';
   const cuerpo = `<path d="${tunica}" fill="${ropa}"/>${capaManto}<path d="M-9,${top} Q0,${top - 3} 9,${top} L8,${top + 5} Q0,${top + 2} -8,${top + 5} Z" fill="${oscuro}"/>${cabeza}${brazo(-8, bi)}${brazo(8, bd)}${obj}`;
   const torso = inclina ? `<g transform="rotate(${inclina} 0 ${postura === 'pie' ? -14 : -8})">${cuerpo}</g>` : cuerpo;
   return `<g transform="translate(${x},${y}) scale(${voltea ? -s : s},${s})">${brillo}<ellipse cx="2" cy="1" rx="18" ry="3.2" fill="#000" opacity=".16"/>${pies}${torso}</g>`;
+}
+
+// ------------------------------------------------------------------ Jesús
+// Un solo dibujo para todas las escenas donde aparece (dic 2026): cabeza grande y rostro amable (ojos redondos con brillo, cejas, mejillas,
+// nariz, barba con bigote y sonrisa; es el único rostro dibujado de los videos: es a quien se mira), pelo castaño a los hombros con la raya
+// al centro, orejas, túnica clara de mangas anchas, manto terracota cruzado al hombro con su nudo y su punta colgando, sandalias y un nimbo
+// de luz. Diseño propio, hecho con código; nada copiado. Mide lo mismo que `persona` (pies en (x, y), unos 73 px a escala 1 con el nimbo) y
+// entiende las mismas posturas, brazos y objetos, para ir donde antes iba una silueta. `gloria` lo viste de blanco y oro (monte de la
+// transfiguración, ascensión, Apocalipsis) y `manto: null` lo deja solo con la túnica (cuando lava los pies). `gesto: 'llora'` le cierra
+// los ojos, le quita la sonrisa y le pone una lágrima (cuando llora por Jerusalén).
+// Regla del dueño (dic 2026): nunca se dibuja con cabello blanco; el pelo y la barba no son opciones (lo vigila test/escrituras-video.test.mjs).
+// Ganchos: `.luz` (el resplandor respira), `.vivo` (el cuerpo respira muy leve) y `.parpadea` (los ojos parpadean); los mueve el reproductor
+// y se apagan con «reducir movimiento».
+export function jesus(o = {}) {
+  const { x = 0, y = 0, s = 1, gloria = false, ropa = gloria ? '#fffaf0' : '#f7f1e3', manto = gloria ? '#f0d68f' : '#b9503c', piel = PIEL[1], postura = 'pie', brazos = 'abajo', voltea = false, objeto = '', inclina = 0, nimbo = true, gesto = 'sonrie' } = o;
+  // el cabello y la barba son siempre castaños (el dueño pidió no dibujarlo nunca con cabello blanco): no son opciones
+  const pelo = '#4f321f', barba = tono(pelo, 0.82);
+  const pie = postura === 'pie', top = pie ? -47 : -35, hy = top - 10.5, hombro = top + 3;
+  const som = tono(ropa, 0.91), pli = tono(ropa, 0.84), mOsc = manto ? tono(manto, 0.78) : '', mLuz = manto ? tono(manto, 1.16) : '';
+  const llora = gesto === 'llora', boca = '#fbe9d6', ceja = tono(pelo, 0.78), cuero = '#6b4a2e';
+  const mecha = tono(pelo, 1.25), n = (v) => f1(v), linea = (d, c, w = 0.7, extra = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${extra}/>`;
+  // ---- pies con sandalias (suela, pie y dos correas)
+  const sandalia = (cx, cy, d = 1) => `<ellipse cx="${cx}" cy="${n(cy + 1.5)}" rx="5.3" ry="1.3" fill="${cuero}"/><ellipse cx="${cx}" cy="${cy}" rx="4.6" ry="2.3" fill="${piel}"/>${linea(`M${n(cx - 2.7 * d)},${n(cy - 1.9)} L${n(cx - 1.3 * d)},${n(cy + 1.7)} M${n(cx + 0.5 * d)},${n(cy - 2.2)} L${n(cx + 1.6 * d)},${n(cy + 1.5)}`, cuero, 0.9)}`;
+  const pies = pie ? sandalia(-6.2, -0.6) + sandalia(6.2, -0.6, -1) : postura === 'sentado' ? sandalia(29.4, -1.5) : sandalia(-14.4, -1.5, -1);
+  // ---- túnica: cae en campana, con una franja de sombra del lado contrario a la luz, la orilla marcada y dos pliegues
+  const orilla = gloria ? '#e2bd55' : pli;
+  let tunica, detalle;
+  if (postura === 'rodillas') {
+    tunica = `M-10,${top} Q0,${top - 2.6} 10,${top} C12,${top + 8} 12.4,-13.4 15,-11.4 L24,-6.8 Q26.8,-5.2 26.4,-2.6 L-14.6,-2.6 C-14.8,-8 -12,${top + 12} -10,${top} Z`;
+    detalle = `<path d="M-14.6,-5.4 L26,-5.4 Q26.6,-4 26.4,-2.6 L-14.6,-2.6 Z" fill="${som}"/>${linea(`M3,${top + 15} Q5.4,-14 8,-8`, pli)}`;
+  } else if (postura === 'sentado') {
+    tunica = `M-10,${top} Q0,${top - 2.6} 10,${top} C11.6,${top + 9} 11.6,-17.6 14,-16.2 L24.5,-15.2 Q29,-14.6 29,-10 L28.6,-3.4 L-14,-3.4 C-14.6,-10 -12,${top + 12} -10,${top} Z`;
+    detalle = `<path d="M-14,-6.2 L28.8,-6.2 L28.6,-3.4 L-14,-3.4 Z" fill="${som}"/>${linea(`M3,${top + 15} Q5,-15 6.4,-7.4 M14.6,-15.4 Q16.2,-11 15.6,-7`, pli)}`;
+  } else {
+    tunica = `M-10,${top} Q0,${top - 2.6} 10,${top} C12.2,${top + 17} 14.2,-16 15.6,-3.6 Q0,-0.4 -15.6,-3.6 C-14.2,-16 -12.2,${top + 17} -10,${top} Z`;
+    detalle = `<path d="M10,${top} C12.2,${top + 17} 14.2,-16 15.6,-3.6 Q12.6,-2.5 9.4,-2 C9.8,-16 9.2,${top + 16} 6.6,${top + 3} Z" fill="${som}"/>${linea(`M-15.1,-6.4 Q0,-3.2 15.1,-6.4`, orilla, gloria ? 1 : 0.55)}${linea(`M-3,${top + 27} Q-4.2,-15 -3.8,-7 M3.8,${top + 30} Q4.8,-14 5.4,-6.4`, pli, 0.55)}`;
+  }
+  // ---- manto: cae del hombro por un costado y cruza el pecho en diagonal, con su pliegue y un filo de luz
+  const fin = pie ? -9 : -6, medio = n((top + fin) / 2), cola = pie ? 37 : 29.5;
+  const mantoD = !manto ? '' : `<path d="M-10.2,${n(top + 0.4)} L-3.4,${n(top - 1.5)} Q-5.6,${medio} -6.4,${n(fin + 1.6)} Q-10.6,${n(fin + 3.2)} -14.4,${fin} Q-12.4,${medio} -10.2,${n(top + 0.4)} Z" fill="${tono(manto, 0.9)}"/>${linea(`M-7.8,${top + 7} Q-9,${medio} -9.8,${n(fin + 1)}`, mOsc)}`
+    + `<path d="M-10,${n(top + 2.6)} L-3.4,${n(top - 1.5)} C3,${top + 6} 9.4,${top + 13} 12.4,${n(top + 19.5)} L13.3,${top + 27} C8,${n(top + 25.5)} -2.6,${top + 17} -9.4,${top + 9} Z" fill="${manto}"/>${linea(`M-7.2,${n(top + 5.4)} C0,${top + 12} 7,${top + 19} 12.8,${n(top + 24.4)}`, mOsc)}${linea(`M-5.2,${n(top + 1.2)} C1.6,${n(top + 7.4)} 7.6,${n(top + 13.6)} 11.2,${n(top + 19.4)}`, mLuz, 0.6, ' stroke-opacity=".85"')}`
+    + `<path d="M9.6,${n(top + 24.4)} L14.2,${n(top + 25.2)} Q16.4,${n(top + cola - 3)} 15.4,${top + cola} Q12.4,${n(top + cola + 1.8)} 9.4,${top + cola} Q10.6,${n(top + cola - 4)} 9.6,${n(top + 24.4)} Z" fill="${tono(manto, 0.9)}"/>${linea(`M12.2,${n(top + 27)} Q12.9,${n(top + cola - 4)} 12.3,${n(top + cola - 0.6)}`, mOsc, 0.6)}<ellipse cx="12.1" cy="${n(top + 24.2)}" rx="3.3" ry="2.5" fill="${manto}"/>${linea(`M10.2,${n(top + 23.4)} Q12.2,${n(top + 22.4)} 14,${n(top + 23.6)}`, mLuz, 0.55, ' stroke-opacity=".8"')}`;
+  // ---- cabeza: nimbo, melena a los hombros, orejas, rostro, flequillo con raya, cejas, ojos con brillo, nariz, barba con bigote y boca
+  const luzCabeza = nimbo ? `<circle class="luz" cx="0" cy="${hy}" r="15.4" fill="#ffe9a8" fill-opacity="${gloria ? 0.7 : 0.46}"/><circle cx="0" cy="${hy}" r="15.4" fill="none" stroke="#f0c75e" stroke-width="1.1" stroke-opacity=".9"/>` : '';
+  const melena = `<path d="M-10.2,${hy - 4} C-12.8,${hy + 2} -12.6,${hy + 9} -11.8,${n(hy + 13.4)} Q-11,${hy + 17} -8,${n(hy + 15.8)} Q-6,${n(hy + 13.8)} -5.8,${hy + 10} L5.8,${hy + 10} Q6,${n(hy + 13.8)} 8,${n(hy + 15.8)} Q11,${hy + 17} 11.8,${n(hy + 13.4)} C12.6,${hy + 9} 12.8,${hy + 2} 10.2,${hy - 4} Z" fill="${pelo}"/>${linea(`M-10.6,${hy + 3} Q-11.2,${hy + 9} -9.8,${n(hy + 14.2)} M10.6,${hy + 3} Q11.2,${hy + 9} 9.8,${n(hy + 14.2)}`, mecha, 0.5, ' stroke-opacity=".7"')}`;
+  const orejas = `<circle cx="-9.5" cy="${n(hy + 1.6)}" r="2" fill="${tono(piel, 0.93)}"/><circle cx="9.5" cy="${n(hy + 1.6)}" r="2" fill="${tono(piel, 0.93)}"/>`;
+  const cara = `<ellipse data-rostro="" cx="0" cy="${hy}" rx="9.2" ry="9.9" fill="${piel}"/><ellipse cx="-6.2" cy="${n(hy + 3.5)}" rx="2.1" ry="1.4" fill="#e08a6a" fill-opacity=".36" stroke="none"/><ellipse cx="6.2" cy="${n(hy + 3.5)}" rx="2.1" ry="1.4" fill="#e08a6a" fill-opacity=".36" stroke="none"/>`;
+  const ojo = (ex) => `<ellipse cx="${ex}" cy="${n(hy + 0.5)}" rx="1.95" ry="2.35" fill="#2a1a12" stroke="none"/><circle cx="${n(ex - 0.6)}" cy="${n(hy - 0.4)}" r=".74" fill="#ffffff" stroke="none"/><circle cx="${n(ex + 0.7)}" cy="${n(hy + 1.5)}" r=".34" fill="#ffffff" fill-opacity=".75" stroke="none"/>`;
+  const ojos = llora
+    ? `${linea(`M-5.6,${n(hy + 0.4)} Q-3.9,${n(hy + 2.2)} -2.2,${n(hy + 0.4)} M2.2,${n(hy + 0.4)} Q3.9,${n(hy + 2.2)} 5.6,${n(hy + 0.4)}`, '#2a1a12', 0.9)}${linea(`M-6,${n(hy - 2.4)} L-2.4,${n(hy - 3.8)} M2.4,${n(hy - 3.8)} L6,${n(hy - 2.4)}`, ceja, 0.9)}<path d="M-5.4,${n(hy + 2.4)} Q-6.7,${n(hy + 4.6)} -5.4,${n(hy + 5.4)} Q-4.1,${n(hy + 4.6)} -5.4,${n(hy + 2.4)} Z" fill="#bfe3f2" stroke="none"/>`
+    : `<g class="parpadea">${ojo(-3.9)}${ojo(3.9)}</g>${linea(`M-5.8,${n(hy - 2.5)} Q-3.9,${n(hy - 3.8)} -2.1,${n(hy - 3)} M2.1,${n(hy - 3)} Q3.9,${n(hy - 3.8)} 5.8,${n(hy - 2.5)}`, ceja, 0.85)}`;
+  const nariz = linea(`M-0.9,${n(hy + 3)} Q0,${n(hy + 4.2)} 0.9,${n(hy + 3)}`, tono(piel, 0.7), 0.7);
+  const flequillo = `<path d="M0,${n(hy - 11)} C-7.8,${n(hy - 11.7)} -11.5,${n(hy - 6.4)} -10.4,${n(hy + 2)} C-9.4,${n(hy - 2.6)} -7.2,${n(hy - 5.8)} -3.6,${n(hy - 7.3)} Q-1.2,${n(hy - 7.9)} 0,${n(hy - 5.9)} Q1.2,${n(hy - 7.9)} 3.6,${n(hy - 7.3)} C7.2,${n(hy - 5.8)} 9.4,${n(hy - 2.6)} 10.4,${n(hy + 2)} C11.5,${n(hy - 6.4)} 7.8,${n(hy - 11.7)} 0,${n(hy - 11)} Z" fill="${pelo}"/>${linea(`M0,${n(hy - 10.6)} L0,${n(hy - 6.6)}`, mecha, 0.5, ' stroke-opacity=".7"')}${linea(`M-6.6,${n(hy - 7.6)} Q-4.2,${n(hy - 9.6)} -1.6,${n(hy - 9.5)} M6.6,${n(hy - 7.6)} Q4.2,${n(hy - 9.6)} 1.6,${n(hy - 9.5)}`, mecha, 0.5, ' stroke-opacity=".75"')}`;
+  const barbaD = `<path d="M-9.3,${n(hy + 0.8)} C-9.6,${n(hy + 7.6)} -5.6,${n(hy + 12.8)} 0,${n(hy + 13.2)} C5.6,${n(hy + 12.8)} 9.6,${n(hy + 7.6)} 9.3,${n(hy + 0.8)} C8.2,${n(hy + 4)} 6,${n(hy + 5.4)} 3.4,${n(hy + 5)} Q0,${n(hy + 4.4)} -3.4,${n(hy + 5)} C-6,${n(hy + 5.4)} -8.2,${n(hy + 4)} -9.3,${n(hy + 0.8)} Z" fill="${barba}"/>`
+    + `<path d="M0,${n(hy + 5.1)} Q-2.6,${n(hy + 4.4)} -4.6,${n(hy + 6.7)} Q-2,${n(hy + 6.9)} 0,${n(hy + 6.1)} Q2,${n(hy + 6.9)} 4.6,${n(hy + 6.7)} Q2.6,${n(hy + 4.4)} 0,${n(hy + 5.1)} Z" fill="${tono(barba, 0.84)}"/>`
+    + (llora ? linea(`M-1.7,${n(hy + 8.9)} Q0,${n(hy + 7.9)} 1.7,${n(hy + 8.9)}`, boca, 0.9) : `<path d="M-2.3,${n(hy + 7.2)} Q0,${n(hy + 10)} 2.3,${n(hy + 7.2)} Q0,${n(hy + 8.2)} -2.3,${n(hy + 7.2)} Z" fill="${boca}" stroke="none"/>`);
+  // ---- brazos: manga ancha que se abre hacia la mano, la boca de la manga en sombra, y la mano con su pulgar
+  const manga = tono(ropa, 0.955), orillaManga = tono(ropa, 0.78);
+  const brazo = (hx, [ex, ey]) => {
+    const my = hombro + ey, L = Math.hypot(ex - hx, ey) || 1, ux = (ex - hx) / L, uy = ey / L, nx = -uy, ny = ux, a = 2.5, b = 4.3, k = ny > 0 ? -1 : 1;
+    const cx = ex - ux * 2.6, cy = my - uy * 2.6, mx = (hx + cx) / 2, mm = (hombro + cy) / 2, px = n(cx + ux * 1.5), py = n(cy + uy * 1.5);
+    const o1 = `${n(cx + nx * b)},${n(cy + ny * b)}`, o2 = `${n(cx - nx * b)},${n(cy - ny * b)}`;
+    return `<circle cx="${n(ex + nx * 2.5 * k + ux * 1.2)}" cy="${n(my + ny * 2.5 * k + uy * 1.2)}" r="1.25" fill="${piel}"/><circle cx="${n(ex + ux * 1.3)}" cy="${n(my + uy * 1.3)}" r="3" fill="${piel}"/>`
+      + `<path d="M${n(hx + nx * a)},${n(hombro + ny * a)} Q${n(mx + nx * (b + 0.5))},${n(mm + ny * (b + 0.5))} ${o1} Q${px},${py} ${o2} Q${n(mx - nx * (b + 0.5))},${n(mm - ny * (b + 0.5))} ${n(hx - nx * a)},${n(hombro - ny * a)} Z" fill="${manga}" stroke="${manga}" stroke-width="1.8" stroke-linejoin="round"/>`
+      + linea(`M${o1} Q${px},${py} ${o2}`, orillaManga, 0.75);
+  };
+  const [bi, bd] = BRAZOS[brazos] || BRAZOS.abajo;
+  const obj = objetoEnMano(objeto, [bd[0], hombro + bd[1]], hy);
+  const cuerpo = `${luzCabeza}<path d="${tunica}" fill="${ropa}"/>${detalle}${mantoD}${melena}${orejas}${cara}${ojos}${nariz}${flequillo}${barbaD}${brazo(-8.6, bi)}${brazo(8.6, bd)}${obj}`;
+  const torso = inclina ? `<g transform="rotate(${inclina} 0 ${pie ? -14 : -8})">${cuerpo}</g>` : cuerpo;
+  return `<g transform="translate(${x},${y}) scale(${voltea ? -s : s},${s})">${halo(0, top + 8, gloria ? 72 : 56, '#fff4d2', gloria ? 0.6 : 0.42)}<ellipse cx="${pie ? 1 : 6}" cy="1.4" rx="${pie ? 17 : 24}" ry="3" fill="#000000" opacity=".16"/>${pies}<g class="vivo">${torso}</g></g>`;
 }
 
 // ------------------------------------------------------------------ animales y objetos

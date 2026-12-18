@@ -1666,3 +1666,8 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   - la etiqueta «Agarrar durmientes» se acortó a «Agarrar» porque a 390 px la tapaba el panel de rutas.
 - **Pruebas:** `test/barranca-render.test.mjs` y `test/barranca-personaje.test.mjs` (nuevas, en `npm test`), y la prueba del relieve en `test/barranca.test.mjs`. La QA en navegador ahora espera a que pase cada cosa en vez de usar tiempos fijos. Detalle en `docs/specs/SPEC-barranca-huentitan.md`.
 
+## Voz en vivo: tope mensual para que nunca cobre (dic 2026)
+- **Qué cambió:** el Worker `granma-salas` cuenta cuántas credenciales del relevo TURN pide al mes (en todas las salas) y se detiene en 10 000. Con eso el peor caso (≈ 450 GB) queda debajo de los 1 000 GB gratis de Cloudflare. Al llegar al tope, o si el contador falla, la voz responde «sin servicio» y el juego sigue igual; el mes siguiente vuelve sola. Un sub-tope diario (1/30 del mes) evita que una racha deje sin voz a todos el resto del mes.
+- **Por qué:** el dueño pidió «que todo sea gratis» y aprobó «ponle el tope a la voz en vivo». La auditoría de licencias y costos encontró que el relevo TURN era lo único que podía cobrar.
+- **Datos:** solo un número por mes y uno por día (`voz:AAAA-MM`, `vozd:AAAA-MM-DD`), sin apodos ni direcciones; no cambia el aviso de privacidad.
+- **Pruebas:** `test/manejo-voz.test.mjs` (tope lleno sin pedir al relevo, tope del día, cambio de mes, entradas inválidas y falla cerrada). Detalle en `docs/specs/SPEC-manejo-voz.md` §5 y `servidor/salas/README.md`.

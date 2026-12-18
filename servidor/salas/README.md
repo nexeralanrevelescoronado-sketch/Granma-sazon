@@ -68,6 +68,14 @@ Spec: `docs/specs/SPEC-manejo-voz.md`.
 - Relevo: secretos del Worker **`TURN_KEY_ID`** y **`TURN_KEY_TOKEN`** (una clave TURN de Cloudflare Realtime). La sala pide credenciales de un
   solo uso (`POST https://rtc.live.cloudflare.com/v1/turn/keys/{id}/credentials/generate-ice-servers`, `ttl` 1 h) solo cuando las dos dicen
   que sí, con reintentos ante 5xx/429. Sin esos secretos, la bienvenida trae `voz: false` y no se ofrece la voz.
+- **Tope mensual para que nunca cobre:** antes de pedir las dos credenciales, la sala aparta 2 en un contador de todo el Worker: una
+  instancia interna de la misma clase (`idFromName('interno:tope-voz')`, ruta `POST /tope-voz`, que no se alcanza desde la función de
+  Pages). Guarda un solo número por mes (`voz:AAAA-MM`) y borra los meses pasados. Tope: **10 000 credenciales al mes**
+  (`VOZ_CREDENCIALES_MES`). El relevo regala 1 000 GB de salida al mes y luego cobra 0,05 USD por GB (docs de Cloudflare Realtime, dic 2026);
+  el peor caso por credencial es 1 hora (`ttl`) a 100 kbit/s ≈ 45 MB, así que 10 000 ≈ 450 GB, menos de la mitad de lo gratis. Al llenarse,
+  o si el contador no contesta, **falla cerrado**: `voz-no` con `sin-servicio`, sin pedir nada al relevo, y el juego sigue igual. Se reinicia
+  solo el día 1 (hora UTC). Además hay un **sub-tope diario** (`VOZ_CREDENCIALES_DIA`, 1/30 del mes, guardado en `vozd:AAAA-MM-DD`): una
+  racha (alguien abriendo muchas salas) deja sin voz a lo más ese día, no el mes de todos. No se limita por IP para no guardar datos nuevos.
 - Todo vive en el adjunto de la conexión (`vacepta`, `vmayor`, `llama`, `llamada`, `vno`, `bloq`, `rep`, `vbloq`); al salir alguien se
   termina su llamada, se retiran sus solicitudes y nadie hereda sus bloqueos.
 

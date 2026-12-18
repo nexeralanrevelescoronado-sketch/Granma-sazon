@@ -70,3 +70,9 @@ La bienvenida trae `voz: true` si la sala tiene el relevo configurado; si no, no
 
 El relevo TURN de Cloudflare cobra por tráfico que sale (la voz es muy ligera: unos 30 a 60 MB por hora de llamada entre las dos). Las
 credenciales solo se piden cuando las dos personas dicen que sí.
+
+**Tope mensual (dic 2026, pedido del dueño: «que todo sea gratis»).** Los primeros 1 000 GB de salida al mes son gratis (compartidos con el
+SFU) y después cuesta 0,05 USD por GB. Para que nunca se llegue ahí, el Worker cuenta las credenciales del mes en una instancia interna
+(`interno:tope-voz`) y no pide más de **10 000** (`VOZ_CREDENCIALES_MES`). En el peor caso cada credencial dura 1 hora a 100 kbit/s
+(≈ 45 MB): 10 000 ≈ 450 GB, menos de la mitad de lo gratis. Al llegar al tope, o si el contador falla, la respuesta es `voz-no`
+`sin-servicio` (falla cerrado) y la persona sigue jugando sin voz hasta el mes siguiente. También hay un sub-tope por día (1/30 del mes) para que una racha de llamadas no deje a todos sin voz el resto del mes. Solo se guardan dos números (el del mes y el del día), sin datos de nadie.

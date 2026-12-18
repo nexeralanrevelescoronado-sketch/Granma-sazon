@@ -49,7 +49,7 @@ Los personajes se convierten en SVG en línea al cargar (así cada parte —ojos
 
 ## Publicación
 
-Está publicada en Cloudflare Pages: <https://granmasazon.app/> (también en <https://granma-sazon.pages.dev/> y, como respaldo, en GitHub Pages: <https://nexeralanrevelescoronado-sketch.github.io/Granma-sazon/>). Cada push a `main` corre las pruebas y copia `main` a la rama `gh-pages` (`.github/workflows/publicar.yml`); **no edites `gh-pages` a mano**. La dirección pública vive en `scripts/sitio.mjs` (y en `index.html`); si se cambia de dominio, se cambia ahí.
+Está publicada en Cloudflare Pages: <https://granmasazon.app/> (también en <https://granma-sazon.pages.dev/>), que se conecta solo a GitHub y publica cada cambio de `main`. Cada push a `main` corre las pruebas (`.github/workflows/publicar.yml`). Desde dic 2026 el repositorio es privado y ya no hay copia en GitHub Pages: el código, los personajes, los textos y las voces son del dueño, con todos los derechos reservados (ver `LICENSE`). La dirección pública vive en `scripts/sitio.mjs` (y en `index.html`); si se cambia de dominio, se cambia ahí.
 
 ## Ejecutar
 

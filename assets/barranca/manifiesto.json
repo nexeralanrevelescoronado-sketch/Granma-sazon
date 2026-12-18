@@ -1,0 +1,150 @@
+{
+  "fmt": 1,
+  "cielo": {
+    "archivo": "cielo.webp",
+    "ancho": 1024,
+    "alto": 512,
+    "escala": 3.22,
+    "sh": [
+      9.40991,
+      10.05422,
+      11.55697,
+      2.29103,
+      2.50249,
+      2.97454,
+      -0.98758,
+      -0.83791,
+      -0.63561,
+      1.68196,
+      1.63949,
+      1.58434,
+      0.2708,
+      0.26273,
+      0.25726,
+      -0.16093,
+      -0.1399,
+      -0.11023,
+      0.09631,
+      0.06299,
+      0.00141,
+      -0.32395,
+      -0.29956,
+      -0.26708,
+      0.11833,
+      0.07694,
+      -0.00102
+    ],
+    "fuente": {
+      "id": "kloofendal_overcast_puresky",
+      "url": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+      "licencia": "CC0"
+    }
+  },
+  "texturas": {
+    "empedrado": {
+      "albedo": "tex/empedrado-albedo.webp",
+      "normal": "tex/empedrado-normal.webp",
+      "rugosidad": "tex/empedrado-rugosidad.webp",
+      "metros": 2.0,
+      "fuente": {
+        "id": "cobblestone_floor_04",
+        "url": "https://polyhaven.com/a/cobblestone_floor_04",
+        "licencia": "CC0"
+      }
+    },
+    "concreto": {
+      "albedo": "tex/concreto-albedo.webp",
+      "normal": "tex/concreto-normal.webp",
+      "rugosidad": "tex/concreto-rugosidad.webp",
+      "metros": 2.0,
+      "fuente": {
+        "id": "concrete_floor_worn_001",
+        "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+        "licencia": "CC0"
+      }
+    },
+    "oxido": {
+      "albedo": "tex/oxido-albedo.webp",
+      "normal": "tex/oxido-normal.webp",
+      "rugosidad": "tex/oxido-rugosidad.webp",
+      "metros": 1.5,
+      "fuente": {
+        "id": "rusty_metal_02",
+        "url": "https://polyhaven.com/a/rusty_metal_02",
+        "licencia": "CC0"
+      }
+    },
+    "grava": {
+      "albedo": "tex/grava-albedo.webp",
+      "normal": "tex/grava-normal.webp",
+      "rugosidad": "tex/grava-rugosidad.webp",
+      "metros": 1.5,
+      "fuente": {
+        "id": "rocky_gravel",
+        "url": "https://polyhaven.com/a/rocky_gravel",
+        "licencia": "CC0"
+      }
+    },
+    "tierra": {
+      "albedo": "tex/tierra-albedo.webp",
+      "normal": "tex/tierra-normal.webp",
+      "rugosidad": "tex/tierra-rugosidad.webp",
+      "metros": 2.0,
+      "fuente": {
+        "id": "dry_ground_rocks",
+        "url": "https://polyhaven.com/a/dry_ground_rocks",
+        "licencia": "CC0"
+      }
+    }
+  },
+  "materiales": {
+    "EMPEDRADO": "empedrado",
+    "CONCRETO": "concreto",
+    "OXIDO": "oxido",
+    "METAL": "oxido",
+    "GRAVA": "grava",
+    "TIERRA": "tierra"
+  },
+  "modelos": {
+    "tambo": {
+      "archivo": "modelos/tambo.glb",
+      "alto": 0.93,
+      "triangulos": 1473,
+      "fuente": {
+        "id": "barrel_03",
+        "url": "https://polyhaven.com/a/barrel_03",
+        "licencia": "CC0"
+      }
+    },
+    "matorral1": {
+      "archivo": "modelos/matorral1.glb",
+      "alto": 0.403,
+      "triangulos": 1552,
+      "fuente": {
+        "id": "shrub_03",
+        "url": "https://polyhaven.com/a/shrub_03",
+        "licencia": "CC0"
+      }
+    },
+    "matorral2": {
+      "archivo": "modelos/matorral2.glb",
+      "alto": 0.221,
+      "triangulos": 1552,
+      "fuente": {
+        "id": "shrub_04",
+        "url": "https://polyhaven.com/a/shrub_04",
+        "licencia": "CC0"
+      }
+    },
+    "roca": {
+      "archivo": "modelos/roca.glb",
+      "alto": 0.143,
+      "triangulos": 1551,
+      "fuente": {
+        "id": "rock_07",
+        "url": "https://polyhaven.com/a/rock_07",
+        "licencia": "CC0"
+      }
+    }
+  }
+}

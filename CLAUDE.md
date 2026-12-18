@@ -92,3 +92,20 @@ El dueño lo pidió (dic 2026) para todo lo que la app enseña de la Biblia (los
 - **Jesús nunca con cabello blanco,** ni en los dibujos ni en la narración (tampoco en Apocalipsis 1): siempre su cabello castaño. El personaje `jesus()` de `js/escrituras/trazos.js` ya no acepta otro color.
 - Lo vigilan `scripts/validar-escrituras.mjs` (`SIN_ACUSAR`, `CABELLO_BLANCO`, `tonoDelVideo`) y `test/escrituras-video.test.mjs`. El script no entiende doctrina: antes de publicar guiones nuevos se leen completos contra su pasaje, y lo que quede en duda se le dice al dueño en vez de decidirlo solo.
 - Si cambia el texto de una escena de un libro que ya tiene voz grabada, el cambio se publica junto con su grabación nueva.
+
+## Regla permanente: todo gratis y siempre cuidar la propiedad intelectual del dueño
+
+El dueño lo pidió (dic 2026): «que todo sea gratis y siempre cuidar mi propiedad intelectual». Se aplica sin que lo recuerde, en cada cosa que entre a la app.
+
+**Todo gratis (lo de terceros):**
+- Solo entra lo que se pueda usar **gratis, para siempre y con fines comerciales**: dominio público, CC0, MIT, BSD, ISC, Apache-2.0, OFL (fuentes), Natural Earth, Términos de Libre Uso del INEGI y las Biblias RV1909/KJV/WEB.
+- **Nunca** entra: nada de pago ni de suscripción, ni pruebas gratis que luego cobran; nada copyleft (GPL, AGPL, LGPL, CC-BY-SA ni ningún «ShareAlike»), porque obligaría a abrir el código del dueño; nada «no comercial» (NC) ni «solo uso personal»; nada cuyos términos prohíban publicar el archivo tal cual (como Mixamo); nada de NTV/NLT.
+- Servicios en la nube: solo dentro del nivel gratis. Si algo nuevo pudiera cobrar (Cloudflare u otro), se dice antes y se espera su «sí».
+- **Evidencia de cada fuente:** al usar una pieza de fuera se guarda en `docs/licencias/<tema>/` su licencia y su ficha con la fecha de descarga, más `HUELLAS.sha256` y un `LEEME.md` en español (como en `docs/licencias/barranca/`). Se anota también en `docs/DERECHOS-Y-LICENCIAS.md` y `CREDITS.md`. Si no se puede comprobar la licencia, no entra.
+
+**Cuidar la propiedad intelectual del dueño (lo propio):**
+- Todo lo hecho para Granma Sazón (código, motor, textos, personajes, dibujos, voces, música propia, datos) es del dueño, **con todos los derechos reservados** (`LICENSE`). Nunca se publica bajo una licencia abierta, CC0 ni «libre», ni se le pone el nombre de otra persona o empresa.
+- La grabación original de la voz del dueño y sus archivos de trabajo (voces de referencia, modelos ajustados, originales) **nunca se suben al repositorio** ni a servicios de terceros.
+- No se manda contenido del dueño a servicios externos (IA, bancos de imágenes, foros) sin su «sí»; nunca para que entrenen con él.
+- Lo de terceros que se use se nombra con su crédito, para que nunca parezca que el dueño se adjudica algo ajeno ni que un tercero se adjudique lo del dueño.
+- Esto es cuidado práctico, **no asesoría legal**: para registrar la marca o la obra (IMPI, INDAUTOR) o ante una disputa, se le recomienda un abogado.

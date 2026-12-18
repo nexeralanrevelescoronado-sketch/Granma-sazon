@@ -442,9 +442,12 @@ test('Oído de Granma: califica palabra por palabra, es opcional, con licencia a
 
 test('derechos: nada de terceros fuera del Oído, sin peticiones externas y con inventario escrito', () => {
   const doc = leer('docs/DERECHOS-Y-LICENCIAS.md'); for (const t of ['Apache-2.0', 'Reina-Valera 1909', 'IMPI', 'No es asesoría legal']) assert.ok(doc.includes(t), t);
+  // lo que viaja en assets/barranca/ (piezas CC0 de Poly Haven) debe estar en el inventario y en los créditos de la app
+  assert.ok(doc.includes('assets/barranca') && doc.includes('Poly Haven') && doc.includes('CC0'), 'las piezas CC0 de Poly Haven están en DERECHOS');
+  assert.ok(/Poly Haven/.test(leer('CREDITS.md')) && /Poly Haven/.test(leer('js/creditos.js')), 'Poly Haven está en los créditos de la app');
   const css = leer('css/app.css') + leer('assets/animaciones/animaciones.css'); assert.ok(!/@font-face|@import|url\(\s*["']?https?:/.test(css), 'sin tipografías ni hojas ajenas');
   const html = leer('index.html'); assert.ok(!/<script[^>]+src=["']https?:|<link[^>]+href=["']https?:\/\/(?!nexeralanrevelescoronado-sketch\.github\.io|granma-sazon\.pages\.dev|granmasazon\.app)/.test(html), 'index.html no carga nada de otros sitios');
-  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos|audio\/abuelo|audio\/granma|audio\/escrituras)\//;
+  const permitidos = /^assets\/(oido|iconos|logo|personajes|animaciones|loteria|platillos|barranca|audio\/abuelo|audio\/granma|audio\/escrituras)\//;
   assert.ok(doc.includes('`assets/platillos/`'), 'las fotos de los platillos están en el inventario');
   assert.ok(doc.includes('`assets/audio/abuelo/`'), 'la voz del Abuelo (IA a partir de la voz del creador) está en el inventario');
   assert.ok(doc.includes('`assets/audio/granma/`'), 'la voz de Granma (IA a partir de la voz de la mamá del creador) está en el inventario');

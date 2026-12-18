@@ -8,6 +8,7 @@ const R = join(dirname(fileURLToPath(import.meta.url)), '..'), CAPT = join(R, '.
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname; if (p.endsWith('/')) p += 'index.html'; const f = join(R, decodeURIComponent(p)); if (!existsSync(f) || statSync(f).isDirectory()) { s.writeHead(404); s.end(); return; }
   s.writeHead(200, { 'Content-Type': TIPOS[extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); s.end(readFileSync(f)); }).listen(0);
+const MODELOS = Object.keys(JSON.parse(readFileSync(join(R, 'assets/barranca/manifiesto.json'), 'utf8')).modelos);   // los que debe traer la escena
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
@@ -34,6 +35,13 @@ for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
   ok(e0.ruta === 'vias', 'entra por la ruta pedida en la dirección (#/barranca/vias)');
   const dib = await api((m) => m.dibujo());
   ok(dib && dib.triangulos > 50000 && dib.llamadas > 5, `el lienzo tiene dibujo (${dib && dib.triangulos} triángulos en ${dib && dib.llamadas} llamadas)`);
+  // las piezas CC0 (cielo, texturas PBR y modelos) llegan en segundo plano: se espera a que estén todas (tope 60 s)
+  await pg.waitForFunction((n) => { const d = document.querySelector('.bh').__barranca.dibujo(), rc = d && d.recursos; return !!(rc && rc.cielo && rc.texturas >= 4 && rc.modelos.length >= n); }, MODELOS.length, { timeout: 60000 }).catch(() => {});
+  const rc = (await api((m) => m.dibujo())).recursos || {};
+  ok(rc.cielo === true, 'llegó el cielo CC0 (Poly Haven)');
+  ok(rc.texturas >= 4, `llegaron las texturas PBR (${rc.texturas} materiales)`);
+  ok(MODELOS.every((t) => (rc.modelos || []).includes(t)), `llegaron los modelos del manifiesto (${(rc.modelos || []).join(', ')})`);
+  ok(Array.isArray(rc.faltan) && !rc.faltan.length, `no falta ninguna pieza ${JSON.stringify(rc.faltan)}`);
   await pg.screenshot({ path: join(CAPT, `barranca-inicio-${ancho}${reducir ? '-quieto' : ''}.png`) });
 
   // el tablero del spec
@@ -123,6 +131,28 @@ for (const [ancho, reducir] of [[390, false], [1280, false], [390, true]]) {
     await pg.waitForSelector('.bh-lienzo', { timeout: 60000 }); await pg.waitForTimeout(800);
     ok(!(await pg.locator('.cm-mira').count()) && (await est()).ruta === 'vias', '«Recorrer en 3D» abre la barranca (empieza en Las Vías) y cierra la vista 360');
   }
+  ok(!errores.length, `sin errores en la consola ${errores.slice(0, 3).join(' | ')}`);
+  await ctx.close();
+}
+
+// sin las piezas CC0 (red bloqueada para assets/barranca/): la escena sale igual con lo dibujado con código, sin errores (solo console.info)
+console.log('\n— sin las piezas CC0 (assets/barranca/ bloqueado)');
+{
+  const ctx = await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', deviceScaleFactor: 1 });
+  const pg = await ctx.newPage(), errores = [], infos = [];
+  pg.on('pageerror', (e) => errores.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource/.test(m.text())) errores.push(m.text()); if (m.type() === 'info') infos.push(m.text()); });
+  await pg.route('**/assets/barranca/**', (r) => r.abort());
+  await pg.addInitScript((e) => { try { localStorage.setItem('granma:v1', e); } catch { /* sin almacenamiento */ } }, estadoApp);
+  await pg.goto(B + '#/barranca/vias');
+  await pg.waitForSelector('.bh-lienzo', { timeout: 60000 });
+  await pg.waitForFunction(() => { const d = document.querySelector('.bh').__barranca.dibujo(); return !!(d && d.recursos && d.recursos.faltan.length); }, null, { timeout: 30000 }).catch(() => {});
+  await pg.waitForTimeout(800);
+  const d = await pg.evaluate(() => document.querySelector('.bh').__barranca.dibujo());
+  ok(d && d.motor === 'real' && d.triangulos > 50000 && d.llamadas > 5, `la escena se dibuja igual con lo dibujado con código (${d && d.triangulos} triángulos)`);
+  ok(d.recursos.faltan.length > 0 && !d.recursos.cielo && !d.recursos.modelos.length, `queda registrado lo que faltó ${JSON.stringify(d.recursos.faltan)}`);
+  ok(infos.some((t) => /barranca: pieza/.test(t)), 'avisa con console.info discreto (uno por pieza)');
+  await pg.screenshot({ path: join(CAPT, 'barranca-sin-cc0-1280.png') });
   ok(!errores.length, `sin errores en la consola ${errores.slice(0, 3).join(' | ')}`);
   await ctx.close();
 }

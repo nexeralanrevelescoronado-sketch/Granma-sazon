@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { validar } from '../js/camino/mallas.js';
 import { RUTAS, rutaPorId, perfil, tipoPendiente, crearMarcha, pasoMarcha, teletransportar, cercano, muestrasAltitud, ENERGIA_PARA_AGARRAR } from '../js/barranca/ruta.js';
-import { armarMundo, terreno, terrenoLejano, franja, excursionista, pose, rioZ, rioY, RIO, CERCA, puntoExtendido, ANTES, cordillera, rioReal, alturaRelieve } from '../js/barranca/mundo.js';
+import { armarMundo, terreno, terrenoLejano, franja, excursionista, pose, rioZ, rioY, RIO, CERCA, puntoExtendido, ANTES, cordillera, rioReal, alturaRelieve, alturaMundo } from '../js/barranca/mundo.js';
 import { FUENTE, REJILLA, RUTAS_RELIEVE } from '../js/barranca/relieve-datos.js';
 import { MAT, validarExtras, RECORTADOS } from '../js/barranca/material.js';
 import { Constructor, arbol, copa, macolla, roca, tubo, cajaIrregular, azar } from '../js/barranca/vegetal.js';
@@ -257,4 +257,157 @@ test('relieve real (INEGI): rejilla completa, cañón de unos 500 m con el río 
   const lejano = terrenoLejano({ celda: 80 });
   assert.deepEqual(validar(lejano), []);
   assert.ok(lejano.idx.length > 0 && lejano.pos.every(Number.isFinite), 'la otra pared del cañón y la meseta');
+});
+
+// ------------------------------------------------------------------------------------- barranca híbrida: instancias y escenario nuevo
+/** Vértices de las piezas (no de reemplazo) con el material `mat`: [{ x, y, z, c: [r,g,b] }]. */
+function verticesDe(w, mats) {
+  const out = [];
+  for (const p of w.piezas) {
+    if (p.reemplazo) continue;
+    const m = p.malla;
+    for (let i = 0; i < m.mat.length; i++) if (mats.includes(m.mat[i])) out.push({ x: m.pos[3 * i], y: m.pos[3 * i + 1], z: m.pos[3 * i + 2], c: [m.col[3 * i], m.col[3 * i + 1], m.col[3 * i + 2]], mat: m.mat[i] });
+  }
+  return out;
+}
+/** Agrupa puntos que están a menos de `d` m entre sí (para contar puestos, descansos...). */
+function grupos(pts, d) {
+  const gs = [];
+  for (const p of pts) {
+    const cerca = gs.filter((g) => g.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < d));
+    const nuevo = [p];
+    for (const g of cerca) { nuevo.push(...g); gs.splice(gs.indexOf(g), 1); }
+    gs.push(nuevo);
+  }
+  return gs;
+}
+const distRutas = (perfiles, x, z) => Math.min(...perfiles.map((pf) => cercano(pf, x, z, 1).d));
+const ALTO_MODELO = { tambo: 0.9, matorral1: 1.2, matorral2: 1.0, roca: 0.8 };
+
+test('mundo híbrido: las instancias (tambo, matorrales y roca) tienen formato válido, van sobre el terreno, fuera de las rutas y cada tipo trae su pieza de reemplazo', () => {
+  const tope = { 0: { inst: 15, tri: 25000 }, 2: { inst: 37, tri: 60000 } };
+  for (const cal of [0, 2]) {
+    const w = armarMundo({ calidad: cal });
+    let total = 0;
+    for (const tipo of Object.keys(ALTO_MODELO)) {
+      const lista = w.instancias[tipo];
+      assert.ok(Array.isArray(lista) && lista.length > 0, `calidad ${cal}: hay instancias de ${tipo}`);
+      for (const o of lista) {
+        for (const k of ['x', 'y', 'z', 'ry', 'e']) assert.ok(Number.isFinite(o[k]), `${tipo}.${k}`);
+        assert.ok(o.e > 0.15 && o.e < 4, `${tipo}: escala ${o.e}`);
+        assert.ok(Math.abs(o.y - alturaMundo(o.x, o.z)) < 0.3, `calidad ${cal} ${tipo}: sobre el terreno (${o.y.toFixed(2)} vs ${alturaMundo(o.x, o.z).toFixed(2)})`);
+        assert.ok(distRutas(w.perfiles, o.x, o.z) > 2.4, `${tipo}: fuera de la franja de ±2,4 m de las rutas`);
+      }
+      // la pieza procedural de reemplazo: existe, es válida y cada instancia tiene su dibujo en el mismo lugar y a su altura
+      const rep = w.piezas.filter((p) => p.reemplazo === tipo);
+      assert.ok(rep.length >= 1, `calidad ${cal}: pieza de reemplazo de ${tipo}`);
+      for (const p of rep) { assert.deepEqual(validar(p.malla), []); assert.deepEqual(validarExtras(p.malla), []); assert.equal(!!p.doble, tipo.startsWith('matorral'), `${tipo}: los matorrales son tarjetas`); }
+      for (const o of lista) {
+        let cerca = false, tope2 = -Infinity;
+        for (const p of rep) for (let i = 0; i < p.malla.pos.length; i += 3) {
+          const d = Math.hypot(p.malla.pos[i] - o.x, p.malla.pos[i + 2] - o.z);
+          if (d < 0.45 * o.e * ALTO_MODELO[tipo] + 0.6) cerca = true;
+          if (d < 0.32 * o.e + 0.02) tope2 = Math.max(tope2, p.malla.pos[i + 1] - o.y);
+        }
+        assert.ok(cerca, `${tipo}: la pieza procedural usa el mismo lugar`);
+        if (tipo === 'tambo') assert.ok(Math.abs(tope2 - o.e * ALTO_MODELO.tambo) < 0.06, `tambo: misma altura que el modelo (${tope2.toFixed(2)} vs ${(o.e * ALTO_MODELO.tambo).toFixed(2)})`);
+      }
+      total += lista.length;
+    }
+    assert.ok(total <= tope[cal].inst, `calidad ${cal}: ${total} instancias`);
+    assert.ok(total * 1600 <= tope[cal].tri, `calidad ${cal}: ${total * 1600} triángulos estimados en instancias`);
+  }
+  const b = armarMundo({ calidad: 2, realista: false });
+  for (const t of Object.keys(ALTO_MODELO)) assert.deepEqual(b.instancias[t], [], 'el plan B no lleva instancias');
+  assert.ok(b.piezas.every((p) => !p.reemplazo), 'ni piezas de reemplazo');
+});
+
+test('mundo híbrido: los tambos solo están en los descansos del Empedrado (a pares o en tríos, con su tabla) y a la altura del modelo', () => {
+  for (const cal of [0, 2]) {
+    const w = armarMundo({ calidad: cal }), emp = w.perfiles.find((p) => p.id === 'empedrado');
+    for (const o of w.instancias.tambo) assert.ok(cercano(emp, o.x, o.z, 1).d < 9 && distRutas(w.perfiles, o.x, o.z) > 3, 'junto al Empedrado, no en el camino');
+    const gs = grupos(w.instancias.tambo, 4);
+    assert.ok(gs.length >= 2 && gs.length <= 3, `calidad ${cal}: ${gs.length} descansos`);
+    for (const g of gs) assert.ok(g.length >= 2, 'cada descanso lleva al menos dos tambos');
+  }
+});
+
+test('mundo híbrido: los puestos de lámina, madera y lona amarilla están cerca de la cima de Las Vías, a un lado y fuera de la franja del camino', () => {
+  for (const cal of [0, 2]) {
+    const w = armarMundo({ calidad: cal }), vias = w.perfiles.find((p) => p.id === 'vias');
+    const cima = vias.puntoEn(vias.largo, {});
+    const amarilla = verticesDe(w, [MAT.LONA]).filter((v) => v.c[0] > 0.45 && v.c[1] > 0.3 && v.c[2] < 0.2 && v.c[0] > v.c[2] * 3);
+    assert.ok(amarilla.length > 40, `calidad ${cal}: lona amarilla (${amarilla.length})`);
+    const ps = grupos(amarilla, 6);
+    assert.ok(ps.length >= 2 && ps.length <= 3, `calidad ${cal}: ${ps.length} puestos`);
+    for (const g of ps) {
+      const c = { x: g.reduce((a, v) => a + v.x, 0) / g.length, z: g.reduce((a, v) => a + v.z, 0) / g.length };
+      assert.ok(Math.hypot(c.x - cima.x, c.z - cima.z) < 25, 'cerca de la cima');
+      assert.ok(Math.abs(g[0].y - cima.y) < 6, 'a la altura de la cima (y ≈ 0)');
+      const d = cercano(vias, c.x, c.z, 1).d;
+      assert.ok(d > 4 && d < 12, `a un lado de la vía (a ${d.toFixed(1)} m)`);
+      // el puesto trae lámina y madera
+      assert.ok(verticesDe(w, [MAT.LAMINA]).some((v) => Math.hypot(v.x - c.x, v.z - c.z) < 3), 'con lámina');
+      assert.ok(verticesDe(w, [MAT.MADERA]).some((v) => Math.hypot(v.x - c.x, v.z - c.z) < 3), 'con madera');
+    }
+  }
+});
+
+test('mundo híbrido: barandales oxidados, malla ciclónica y descansos con lona oscura en el Empedrado; nada de lo nuevo toca la franja de ±2,4 m de ninguna ruta', () => {
+  for (const cal of [0, 2]) {
+    const w = armarMundo({ calidad: cal }), emp = w.perfiles.find((p) => p.id === 'empedrado');
+    const junto = (v, d) => cercano(emp, v.x, v.z, 1).d < d;
+    // barandales: OXIDO (solo los rieles de Las Vías lo usan, lejos de aquí) y METAL junto al Empedrado
+    const vias = w.perfiles.find((p) => p.id === 'vias'), fueraDeVias = (v) => cercano(vias, v.x, v.z, 1).d > 1.8;   // los rieles de Las Vías también son OXIDO
+    const oxido = verticesDe(w, [MAT.OXIDO]).filter((v) => junto(v, 5) && fueraDeVias(v));
+    assert.ok(oxido.length > 200, `calidad ${cal}: barandales oxidados (${oxido.length} vértices)`);
+    assert.ok(grupos(oxido, 8).length >= 3, 'por tramos');
+    // malla: tarjetas de MALLA con uv 0..1 por celda y postes de METAL
+    const malla = w.piezas.filter((p) => p.malla.mat.some((k) => k === MAT.MALLA));
+    assert.ok(malla.length >= 1 && malla.every((p) => p.doble && p.malla.uv), 'la malla va en una pieza de tarjetas');
+    const mv = verticesDe(w, [MAT.MALLA]);
+    assert.ok(mv.length >= 4 * 5 * 5 * 6 && mv.every((v) => junto(v, 4)), `malla junto al Empedrado (${mv.length} vértices)`);
+    for (const p of malla) for (const u of p.malla.uv) assert.ok(u >= 0 && u <= 1);
+    assert.ok(verticesDe(w, [MAT.METAL]).filter((v) => junto(v, 4) && fueraDeVias(v)).length > 60, 'postes de METAL');
+    // descansos: lona oscura sobre postes de madera
+    const oscura = verticesDe(w, [MAT.LONA]).filter((v) => v.c[0] < 0.3 && v.c[1] < 0.3 && junto(v, 12));
+    assert.equal(grupos(oscura, 6).length, cal === 0 ? 2 : 3, `calidad ${cal}: descansos con lona oscura`);
+    assert.ok(verticesDe(w, [MAT.MADERA]).filter((v) => junto(v, 12)).length > 100);
+    // nada de lo nuevo toca el camino (franja de ±2,4 m): lona, lámina, madera, malla y los barandales y postes junto al Empedrado
+    for (const v of [...verticesDe(w, [MAT.LONA, MAT.LAMINA, MAT.MADERA, MAT.MALLA]), ...oxido, ...verticesDe(w, [MAT.METAL]).filter((q) => junto(q, 4) && fueraDeVias(q))]) {
+      assert.ok(distRutas(w.perfiles, v.x, v.z) > 2.4, `calidad ${cal}: material ${v.mat} a ${distRutas(w.perfiles, v.x, v.z).toFixed(2)} m del camino`);
+    }
+  }
+});
+
+test('mundo híbrido: nada flota (los pilotes y postes llegan al suelo) y lo nuevo funciona en el plan B (sin materiales ni tarjetas)', () => {
+  const w = armarMundo({ calidad: 2 });
+  // cada puesto y cada descanso (se ubican por su lona) tiene sus pilotes o postes metidos en el suelo: nada flota
+  const lonas = verticesDe(w, [MAT.LONA]), madera = verticesDe(w, [MAT.MADERA]);
+  const centros = grupos(lonas, 6).map((g) => ({ x: g.reduce((a, v) => a + v.x, 0) / g.length, z: g.reduce((a, v) => a + v.z, 0) / g.length }));
+  assert.equal(centros.length, 6, 'tres puestos y tres descansos');
+  for (const c of centros) {
+    const metidos = madera.filter((v) => Math.hypot(v.x - c.x, v.z - c.z) < 2.4 && v.y < alturaMundo(v.x, v.z) - 0.05);
+    assert.ok(metidos.length >= 16, `los postes llegan al suelo (${metidos.length} vértices bajo el terreno)`);
+  }
+  // plan B: más triángulos que sin lo nuevo no se puede medir, pero sí que las mallas son válidas, sin extras, y que hay lona amarilla y oscura por color
+  for (const cal of [0, 2]) {
+    const b = armarMundo({ calidad: cal, realista: false });
+    let tri = 0;
+    for (const p of b.piezas) { assert.deepEqual(validar(p.malla), []); tri += p.malla.idx.length / 3; assert.ok(!p.malla.mat && !p.malla.uv && !p.malla.ao); }
+    const amarillo = b.piezas.some((p) => { const c = p.malla.col; for (let i = 0; i < c.length; i += 3) if (c[i] > 0.7 && c[i + 1] > 0.5 && c[i + 2] < 0.2) return true; return false; });
+    assert.ok(amarillo, `calidad ${cal}: el plan B también lleva los puestos de lona amarilla`);
+    assert.ok(tri <= 330000, `plan B calidad ${cal}: ${tri} triángulos`);
+  }
+});
+
+test('mundo híbrido: presupuesto de triángulos de las piezas procedurales con lo nuevo (calidad 0 ≤ 230 mil, calidad 2 ≤ 360 mil) y llamadas de dibujo', () => {
+  for (const [cal, tope] of [[0, 230000], [2, 360000]]) {
+    const w = armarMundo({ calidad: cal });
+    let tri = 0, reempl = 0;
+    for (const p of w.piezas) { tri += p.malla.idx.length / 3; if (p.reemplazo) reempl += p.malla.idx.length / 3; }
+    assert.ok(tri <= tope, `calidad ${cal}: ${tri} triángulos`);
+    assert.ok(reempl > 0 && reempl < tri * 0.02, 'las piezas de reemplazo son una parte pequeña');
+    assert.ok(w.piezas.length <= 28, `calidad ${cal}: ${w.piezas.length} llamadas de dibujo`);
+  }
 });

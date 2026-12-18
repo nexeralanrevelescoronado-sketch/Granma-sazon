@@ -1,0 +1,283 @@
+Copia en texto de https://www.figma.com/aup/
+Bajada el 2026-12-18 (UTC). El HTML original no se guarda; su huella SHA-256 está en HUELLAS.sha256.
+
+Skip to main content
+Products
+What you can do in figma
+Design and explore
+Build and ship products
+Explore all products
+Figma Design
+Design and prototype in one place
+Figma Make
+Prompt to code anything you can imagine
+Figma Weave
+AI workflows for imagery, video, audio, and more
+Dev Mode
+Translate designs into code
+Figma Motion
+New
+Animate your designs
+Figma Specs
+Beta
+Capture intent and share context
+FigJam
+Collaborate with a digital whiteboard
+Figma Slides
+Co-create presentations
+Figma Draw
+Illustrate with advanced vector tools
+Figma Buzz
+Beta
+Produce on-brand assets at scale
+Additional product resources
+Figma MCP
+AI workflows
+Release notes
+Downloads
+Solutions
+Use cases
+Design systems
+Prototyping
+UX design
+Web design
+Wireframing
+Online whiteboard
+Agile
+Strategic planning
+Brainstorming
+Diagramming
+Product development
+Web development
+Design handoff
+See all solutions
+Roles
+Design
+Engineering
+Product managers
+Organizations
+Enterprise
+Education
+Government
+Community
+Events
+Learn best practices at virtual events
+User groups
+Join a local Friends of Figma group
+Customer stories
+Read about leading product teams
+Resources
+Shortcut: The Figma blog
+Stories about how products take shape—and shape our world
+Get started
+Plugins
+UI kits
+Icons
+Widgets
+Templates
+Tools
+Partners
+See all
+Learn
+Best practices
+Reports & insights
+Resource library
+Demos
+Webinars
+Help center
+Figma Support
+Pricing
+Log in
+Contact sales
+Get started
+Get started for free
+Log in
+Contact sales
+Get started
+Get started for free
+Figma Legal
+The information provided here is for Figma customers and users who have questions about our terms, policies, intellectual property, and compliance.
+Legal overview
+Home
+Customer and User Agreements
+Software Services Agreement
+↗
+. Opens in a new tab
+Terms of Service
+Data Processing Addendum
+Figma AI Terms
+Community and Developer Terms
+Terms of Service
+Creator Agreement
+Figma Developer Terms
+Figma Live Events
+Policies, Notices and Guidelines
+Acceptable Use Policy
+Modern UK Slavery Act Statement
+↗
+. Opens in a new tab
+Transparency in Coverage (TiC) Rules for US Health Plans
+Figma Live Events
+↗
+. Opens in a new tab
+Figma Code of Conduct
+↗
+. Opens in a new tab
+Community Code of Conduct
+Digital Regulation Help Centre
+Privacy and Data Protection
+Privacy & Trust Center
+Trademarks and Intellectual Property
+Copyright & Intellectual Property Policy
+Trademark Guidelines
+↗
+. Opens in a new tab
+Acceptable Use Policy
+Effective Date
+December 7, 2026
+See all versions
+December 7, 2026
+December 7, 2026
+January 1, 2018
+This Acceptable Use Policy (this “
+Policy
+”) applies to your use of anything that Figma makes available, including Figma’s SaaS platform offerings, related mobile and desktop applications, early access features, integrations and resources developed by Figma (such as APIs and MCPs), and Figma websites (collectively, the “
+Services
+”). This Policy outlines the standards of conduct we require on the Services and is designed to protect the integrity of the Services and other users. This Policy may change as Figma grows and evolves, so please check back regularly for updates and changes.
+1. Compliance with Laws and Regulations.
+You are responsible for using the Services in compliance with all applicable laws and regulations and Figma’s
+documentation or help pages
+.
+2. Conduct Restrictions.
+You must not (nor will you authorize, enable, assist, or induce any third party or agent to), directly or indirectly:
+a. damage, disable, override, interfere with, or circumvent any aspect of the Services (including any safety, integrity, or privacy filters, instructions, controls, safeguards, or other mechanisms offered by, as part of, or with the Services);
+b. interfere with the Services operation (e.g., by exceeding or trying to exceed load specifications or by using the Services to generate synthetic data) or anyone else’s use of the Services;
+c. test, penetrate, or scan the Services for security vulnerabilities or limitations, other than in compliance with our
+bug bounty program
+;
+d. impersonate anyone or misrepresent your connection with any person or entity;
+e. use the Services to compete with Figma (including by using the Services to develop or improve a product or service that is a substitute for the Services or any part thereof), or attempt to extract non-public model parameters, system prompts, or other implementation details of the Services, including through prompt injection or automated querying (in each case, except as expressly permitted by Figma in writing or to the extent such restriction is impermissible under applicable law);
+f. distribute any unwanted communication (e.g., using the Services to send spam);
+g. use the Services in safety-critical or high-risk contexts where errors could reasonably be expected to result in harm to people, property, or other important interests;
+h. access or use the Services in a manner intended to avoid incurring fees owed (e.g. by repeatedly transferring a seat to and from the same user(s) to avoid paying for the appropriate number of seats needed, or by sharing account credentials – each user account is personal to the user to which it is issued);
+i. act in bad faith;
+j. scrape, data mine, systematically extract, collect, aggregate, index, or compile substantial quantities of Figma or Figma content (including third-party content made available through Figma), or otherwise access Figma or Figma content programmatically (in each case, except as expressly permitted by Figma in writing or to the extent such restriction is impermissible under applicable law);
+k. conceal the identity or purpose of an automated agent or client, evade applicable fees rate limits or access restrictions, or use credentials or an authorized interface to carry out an otherwise prohibited activity;
+l. use a third party’s content or technology without their permission or in violation of applicable license terms;
+m. deceive or mislead any person, including by indication, that any AI output was solely human generated or modify, tamper with, remove, obscure, or otherwise alter any metadata, digital signatures, proprietary notices, or watermarks that identify AI output as generated using a generative artificial intelligence model;
+n. use the Services in a way that causes, or is intended to cause, bias, harm, or discrimination against an individual or to make solely automated decisions about individuals which could have a legal or similarly significant effect;
+o. modify, or use anything that modifies, Figma’s code or code execution;
+p. use the Services in a manner that is intended to avoid applicable international sanctions with respect to an individual or organization;
+q. apply to register, file, or record any intellectual property right in any Figma or third-party technology, model, name, or mark made available through the Services (which, for clarity, does not restrict registering rights in your Customer Content, including your Output);
+r. generate, collect, make, sell, buy, license, or otherwise make available, access, or use the Services or Services Output in connection with External Training Activities. “
+External Training Activities
+” means training machine learning or other artificial intelligence algorithms or models (including by improving, fine-tuning, distilling, evaluating, or providing context for an algorithm or model), or creating or collecting training data for that purpose, where such algorithm, model, or data will be made available to any third party or otherwise used for commercial purposes. “
+Services Output
+” means applications, materials, data, and other information obtained or derived from, or generated through use of, the Services (including Usage Data), regardless of how collected (whether through APIs, MCPs, plugins, personal access tokens, agents, scraping, automation, screen recordings, manual exports, or otherwise).
+3. Content Restrictions
+You must not (nor will you authorize, enable, assist, or induce any third party or agent to), directly or indirectly, upload, import, or publish to the Services, or use the Services to distribute, create, collect, or publish anything that:
+a. is fraudulent, false, misleading, or deceptive;
+b. is defamatory, obscene, sexually explicit, pornographic, vulgar, or offensive;
+c. promotes, or is intended to promote, discrimination, bigotry, racism, hatred, harassment, bullying, or harm against any individual or group;
+d. is violent or threatening, depicts animal cruelty or abuse, or promotes violence or actions that are threatening to any person or entity;
+e. promotes or facilitates illegal or harmful activities, goods, or substances, including counterfeits, drug use, terrorism, non-consensual intimate imagery, sexual solicitation, sexual exploitation, or human trafficking;
+f. is malicious or destructive, such as software viruses, worms, trojan horses, spyware, dishonest adware, scareware, crimeware, or any other malicious or destructive software of programs;
+g. is illegal or solicits conduct that is illegal under laws applicable to you or Figma;
+h. violates the rights of others, including data privacy, confidentiality, and/or intellectual property rights (e.g., upload or publish stolen content);
+i. is or includes sensitive information subject to regulation or protection under applicable laws, including Special Category Data as defined under the General Data Protection Regulation (GDPR) (for example, data relating to race, religion, politics, health, genetics, biometrics, or sexual orientation);
+j. is or includes patient, medical, or other personal health information (including protected health information under HIPAA);
+k. is or includes financial information, including credit and debit card information;
+l. is or includes social security numbers or other government identifiers (for example IDs or passports);
+m. is or includes protected data about minors (such as data protected by the Children’s Online Privacy Protection Act); or
+n. is or includes any government related information that requires specific handling requirements and/or additional or tailored security controls beyond those provided by the Federal Risk and Authorization Management Program (FedRAMP) authorization level of the Figma Platform.
+4. AI-Specific Considerations
+If you choose to use Figma AI feature(s), you agree to comply with the following third party provider policies:
+OpenAI’s Policies
+Jasper AI's Platform Guidelines, AUP, and Fair Use Policy
+AWS Responsible AI Policy
+Anthropic's Usage Policy
+Google's
+Generative AI Prohibited Use Policy
+and
+AUP
+Microsoft's AI Code of Conduct
+If you choose to use images from Unsplash, you may not access, download, copy, modify, distribute, perform, or use those images to create or contribute to a service that is similar to or competitive with Unsplash.
+Figma AI features may include filters, safety features, attribution requirements, or other restrictions that you are responsible for complying with. Please take care to review for these options/restrictions when using Figma AI features.
+At our sole discretion, we may limit, including by technical measures, whether and how any automated clients or agents access, use, and interact with the Services.
+5. Copyright and IP
+Figma respects copyright law and expects its users to do the same.
+Figma’s Copyright and IP Policy
+is incorporated into this Policy.
+6. Miscellaneous
+If you violate this Policy or authorize, enable, assist, or induce any third party or agent to violate this Policy, we will take any action we consider necessary to protect Figma, our users, and third parties. This may include quarantining or deleting data stored on the Services, removing any Customer Content, or suspending your use or access to the Services. Violation of this Policy constitutes a material breach of your agreement with Figma and may result in termination. You will not be entitled to any credit or other compensation for any interruption of the Services caused by your violation of this Policy.
+Figma Socials
+Product
+Figma Design
+Figma Make
+Figma Weave
+New
+Dev Mode
+Figma Motion
+New
+Figma Specs
+Beta
+FigJam
+Figma Slides
+Figma Draw
+Figma Buzz
+Beta
+Figma agent
+Design and explore
+Build and ship products
+AI workflows
+Release notes
+MCP catalog
+Downloads
+Plans
+Pricing
+Enterprise
+Organization
+Professional
+Use cases
+UI design
+UX design
+Wireframing
+Diagramming
+Prototyping
+Brainstorming
+Presentation Maker
+Online whiteboard
+Strategic planning
+Mind mapping
+AI website generator
+AI design generator
+AI app builder
+AI UI generator
+Weave AI tool
+Resources
+Blog
+Best practices
+Type Scale Generator
+Type Pairing
+Gradient Library
+Colors
+Font Library
+Templates
+Developers
+Integrations
+Affiliate program
+Resource library
+Reports and insights
+Support
+Status
+Legal and privacy
+Modern slavery statement
+Climate disclosure statement
+Impressum
+Company
+Events
+Customers
+Careers
+Newsroom
+Brand assets
+English

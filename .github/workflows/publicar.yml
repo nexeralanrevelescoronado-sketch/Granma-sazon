@@ -1,25 +1,24 @@
-# Publica el sitio: cada cambio en main se copia a la rama gh-pages, que es la que sirve GitHub Pages.
-name: Publicar en GitHub Pages
+# Pruebas automáticas: cada cambio en main corre las pruebas del contenido.
+# La app se publica en Cloudflare Pages (granmasazon.app), que se conecta solo a GitHub.
+# Ya no se copia main a la rama gh-pages: el repositorio es privado para cuidar la propiedad intelectual del dueño
+# y GitHub Pages en repositorios privados es de pago (dic 2026: «que todo sea gratis»).
+name: Pruebas
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: publicar
+  group: pruebas
   cancel-in-progress: true
 jobs:
-  publicar:
+  pruebas:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Pruebas del contenido
         run: npm test
-      - name: Copiar main a gh-pages
-        run: git push origin HEAD:gh-pages --force

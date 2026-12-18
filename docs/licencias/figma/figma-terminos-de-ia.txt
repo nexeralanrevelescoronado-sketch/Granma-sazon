@@ -1,0 +1,288 @@
+Copia en texto de https://www.figma.com/legal/ai-terms/
+Bajada el 2026-12-18 (UTC). El HTML original no se guarda; su huella SHA-256 está en HUELLAS.sha256.
+
+Skip to main content
+Products
+What you can do in figma
+Design and explore
+Build and ship products
+Explore all products
+Figma Design
+Design and prototype in one place
+Figma Make
+Prompt to code anything you can imagine
+Figma Weave
+AI workflows for imagery, video, audio, and more
+Dev Mode
+Translate designs into code
+Figma Motion
+New
+Animate your designs
+Figma Specs
+Beta
+Capture intent and share context
+FigJam
+Collaborate with a digital whiteboard
+Figma Slides
+Co-create presentations
+Figma Draw
+Illustrate with advanced vector tools
+Figma Buzz
+Beta
+Produce on-brand assets at scale
+Additional product resources
+Figma MCP
+AI workflows
+Release notes
+Downloads
+Solutions
+Use cases
+Design systems
+Prototyping
+UX design
+Web design
+Wireframing
+Online whiteboard
+Agile
+Strategic planning
+Brainstorming
+Diagramming
+Product development
+Web development
+Design handoff
+See all solutions
+Roles
+Design
+Engineering
+Product managers
+Organizations
+Enterprise
+Education
+Government
+Community
+Events
+Learn best practices at virtual events
+User groups
+Join a local Friends of Figma group
+Customer stories
+Read about leading product teams
+Resources
+Shortcut: The Figma blog
+Stories about how products take shape—and shape our world
+Get started
+Plugins
+UI kits
+Icons
+Widgets
+Templates
+Tools
+Partners
+See all
+Learn
+Best practices
+Reports & insights
+Resource library
+Demos
+Webinars
+Help center
+Figma Support
+Pricing
+Log in
+Contact sales
+Get started
+Get started for free
+Log in
+Contact sales
+Get started
+Get started for free
+Figma Legal
+The information provided here is for Figma customers and users who have questions about our terms, policies, intellectual property, and compliance.
+Legal overview
+Home
+Customer and User Agreements
+Software Services Agreement
+↗
+. Opens in a new tab
+Terms of Service
+Data Processing Addendum
+Figma AI Terms
+Community and Developer Terms
+Terms of Service
+Creator Agreement
+Figma Developer Terms
+Figma Live Events
+Policies, Notices and Guidelines
+Acceptable Use Policy
+Modern UK Slavery Act Statement
+↗
+. Opens in a new tab
+Transparency in Coverage (TiC) Rules for US Health Plans
+Figma Live Events
+↗
+. Opens in a new tab
+Figma Code of Conduct
+↗
+. Opens in a new tab
+Community Code of Conduct
+Digital Regulation Help Centre
+Privacy and Data Protection
+Privacy & Trust Center
+Trademarks and Intellectual Property
+Copyright & Intellectual Property Policy
+Trademark Guidelines
+↗
+. Opens in a new tab
+Figma AI Terms
+Effective Date
+October 30, 2026
+See all versions
+October 30, 2026
+October 30, 2026
+June 24, 2026
+March 11, 2026
+November 14, 2025
+May 2, 2025
+August 15, 2024
+July 3, 2024
+June 26, 2024
+These Figma AI Terms (these “
+Figma AI Terms
+”) are between Figma, Inc. (“
+Figma
+”) and the customer agreeing to these Figma AI Terms (“
+Customer
+”). If you are agreeing to these Figma AI Terms on behalf of a company (such as your employer) or other legal entity, you represent and warrant that you have the authority to bind that company or other legal entity to these Figma AI Terms. In that case, “
+Customer
+” refers to that company or other legal entity. These Figma AI Terms are expressly incorporated into Customer’s existing customer agreement with Figma (the “
+Customer Agreement
+”). These Figma AI Terms will govern if they conflict with any of the other terms in the Customer Agreement. These Figma AI Terms do not apply to the Figma Weave platform when used as a standalone product (
+https://weave.figma.com/
+).
+1. Access to Figma AI.
+Figma AI is made available to Customer on the terms and conditions that apply to the Figma Platform in the Customer Agreement. Just like when Customer uses the Figma Platform generally, Customer is responsible for using Figma AI in accordance with Figma’s Acceptable Use Policy available at
+www.figma.com/aup/
+. “
+Figma AI
+” means feature(s) and functionality made available by Figma within the Figma Platform that are identified by Figma as artificial intelligence (AI) features.
+2. Input, Output, and Ownership.
+Customer may provide or make available prompts, images, materials, files, and other content to Figma AI (“
+Input
+”), and receive images, materials, files, and other content (such as code) generated and returned by Figma AI based on that Input (“
+Output
+”). Input and Output are Customer Content. As between Customer and Figma, Customer retains all right, title, and interest in Customer’s Input and Output, and Figma retains all right, title, and interest in the Figma Platform (including improvements and enhancements to the Figma Platform, along with new products and features). “
+Customer Content
+” means the applications and materials that Customer develops on or uploads to the Figma Platform.
+3. Training AI.
+When “Content Training” is toggled on within Customer’s administrative user settings, Figma may use Customer Content to maintain, improve, and enhance Figma’s products and services by training machine learning and artificial intelligence algorithms and models. Learn more about the steps Figma takes to protect customers’ privacy
+here
+.
+4. Controlling AI Settings.
+If Customer’s “Content Training” toggle is on and an administrative user later toggles it off, new Customer Content and edits added after the date the toggle was turned off will not be used to train AI models. For more information on the Content Training toggle,
+visit this Help Center article
+.
+5. Agentic Tasks
+. Certain Figma AI features or functionality may act on Customer's behalf to perform tasks, take actions, or interact with data, applications, or systems, within the Figma Platform or through third-party systems (“
+Agentic Tasks
+”). By using Figma AI features that enable Agentic Tasks, Customer authorizes Figma to act as Customer’s agent for the purpose of carrying out Agentic Tasks. Any Agentic Task initiated through Customer's or an Authorized User's account is deemed an action of the Customer.
+6. Limitations.
+Output is generated by artificial intelligence. Output is not verified by Figma for accuracy and does not represent Figma’s views. Figma makes no warranty or guarantee as to the accuracy, completeness, or reliability of Output and will not be liable or responsible for Customer’s use of Output or any omissions or errors in Output. Customer is responsible for evaluating Output for accuracy and suitability for Customer’s use case, including by employing human review of Output and obtaining any relevant clearances. Due to the nature of artificial intelligence, (a) Output may not be unique or exclusive to Customer and its Authorized Users and (b) the same or similar Input may result in different Output.
+Customer’s use of Agentic Tasks is at its sole risk, and Customer is solely responsible for such use, including: (a) determining whether each Agentic Task is appropriate for Customer’s use case and monitoring and supervising the actions taken in the performance of Agentic Tasks; (b) configuring its access, permissions, and connections, including access to third-party data, applications, and systems; (c) complying with terms applicable to access or use of third-party systems through an Agentic Task; and (d) all costs incurred as a result of an Agentic Task, including charges imposed through third-party systems. Figma does not guarantee that any requested Agentic Task will be completed correctly or at all.
+7.
+Figma AI Credits
+. Figma offers two different options for Customer to purchase Figma AI credits (“
+Credits
+”) to supplement Credits included with a seat (“
+Seat Credits
+”). The AI Credits subscription (“
+AI Credits Subscription
+”) allows Customer to prepay for a set number of Credits, giving Customer access to additional Credits that refresh monthly during Customer’s existing Figma subscription term. The Pay-As-You-Go billing option (“
+PAYG
+”) allows Customer to pay for Credits as they are consumed. Credits that are included with a seat are personal to the Authorized User, while Credits from the AI Credits Subscription are pooled across Customer’s organization or team and PAYG usage may be incurred by any Authorized User. Unless stated otherwise, Credits are consumed in the following order: (a) Credits included in the applicable Authorized User’s seat; (b) Credits available to Customer under the AI Credits Subscription; and (c) PAYG charges for any Credits consumed that exceed the Credits included with a seat or from a previously purchased AI Credits Subscription. For clarity, if Customer upgrades its AI Credits Subscription, previously incurred PAYG charges still apply.
+7.1. Seat Credits.
+Every seat comes with a set number of Credits, depending on Customer’s Figma subscription and seat type as described in the Documentation. Seat Credits are assigned to individual users, reset monthly, and can’t be shared or transferred.
+7.2.
+AI Credits Subscription
+.
+7.2(a). Organization and Enterprise Plan. For Customers on an Organization or Enterprise plan, the AI Credits Subscription is an annual subscription that aligns with Customer’s existing Figma subscription term, including any auto-renewal terms. The AI Credits Subscription is billed and payable annually in advance. Credits refresh on a monthly basis. The same billing, payment, renewal, and cancellation terms as Customer’s underlying Figma subscription apply. Customer’s AI Credits Subscription added or upgraded during the subscription term will be charged from the date of purchase and prorated to the end of the subscription term. Customer’s AI Credits Subscription that has been added or upgraded will be added to the next quarterly invoice (every 3 months of the subscription term) when applicable.
+7.2(b). Professional Plan. For Customers on either an annual or monthly Professional plan, the AI Credits Subscription is a monthly subscription that automatically renews and is charged monthly in advance to Customer’s existing payment method, unless Customer cancels the AI Credits Subscription in the Admin dashboard. Credits refresh on a monthly basis. Cancellation of the AI Credits Subscription is effective at the end of the then-current monthly subscription term.
+7.3. PAYG
+. PAYG allows Customer to pay for Credits as they are consumed. Customer may enable or disable PAYG and set or modify a budget for PAYG at any time through the Figma admin dashboard. Credits consumed under PAYG are charged at the prices in effect at the time of enrollment in PAYG, and such prices may be changed by Figma with at least 30 days’ prior notice. For clarity, any budget changes or pricing changes apply prospectively to charges incurred after the effective date of the change. Customer is responsible for all Credits consumed by its Authorized Users under PAYG. PAYG charges are billed to Customer’s existing payment method monthly in arrears for Professional customers and quarterly in arrears for Organization and Enterprise customers.
+7.4. Credit Details
+. Credits (a) do not represent legal tender, currency, or stored value; (b) are not redeemable for monetary value; (c) are not exchangeable or transferable; (d) can only be used for Figma AI features on the Figma Platform; and (e) expire at the end of each month and do not rollover. If Customer is eligible for a refund or credit for an AI Credits Subscription, that refund or credit is solely based on the time remaining in the subscription term, and not on the number of unused Credits. Promotional Credits provided by Figma free of charge are considered an Early Access Feature. To learn more about how Credits work,
+visit this Help Center article
+.
+8. Miscellaneous.
+Figma may update these Figma AI Terms in the same manner that Figma may update the Customer Agreement. Figma AI made available in beta is also governed by the beta terms found in the Customer Agreement or, if there are no beta terms in the Customer Agreement, then in Figma’s
+Terms of Service
+. Any capitalized terms that are used but not defined in these Figma AI Terms will have the meaning given to those terms in the Customer Agreement. If the term “Figma Platform” is not used in the Customer Agreement, Figma Platform has the same meaning as the term used to refer to Figma’s products and services.
+Figma Socials
+Product
+Figma Design
+Figma Make
+Figma Weave
+New
+Dev Mode
+Figma Motion
+New
+Figma Specs
+Beta
+FigJam
+Figma Slides
+Figma Draw
+Figma Buzz
+Beta
+Figma agent
+Design and explore
+Build and ship products
+AI workflows
+Release notes
+MCP catalog
+Downloads
+Plans
+Pricing
+Enterprise
+Organization
+Professional
+Use cases
+UI design
+UX design
+Wireframing
+Diagramming
+Prototyping
+Brainstorming
+Presentation Maker
+Online whiteboard
+Strategic planning
+Mind mapping
+AI website generator
+AI design generator
+AI app builder
+AI UI generator
+Weave AI tool
+Resources
+Blog
+Best practices
+Type Scale Generator
+Type Pairing
+Gradient Library
+Colors
+Font Library
+Templates
+Developers
+Integrations
+Affiliate program
+Resource library
+Reports and insights
+Support
+Status
+Legal and privacy
+Modern slavery statement
+Climate disclosure statement
+Impressum
+Company
+Events
+Customers
+Careers
+Newsroom
+Brand assets
+English

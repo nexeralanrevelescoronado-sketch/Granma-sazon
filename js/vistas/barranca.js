@@ -137,6 +137,7 @@ export async function montar(main, { args }) {
       <p class="bh-fuente">${u('Fuente', 'Source')}: <a href="${SOBRE.fuente}" target="_blank" rel="noopener">Wikipedia</a></p>
       <p class="bh-ia">${u('Estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'This information came from the internet and an AI. AI can make mistakes and the information may not be fully verified.')}</p>
       <p>${u('La forma del cañón y las alturas salen de datos del INEGI, a escala real. Los caminos del juego están simplificados para jugar: no son el trazo exacto. Si vas de verdad, ve acompañado, con agua, gorra y buen calzado.', 'The canyon’s shape and heights come from INEGI data, at real scale. The game’s trails are simplified for play: they are not the exact routes. If you go for real, go with company, water, a cap and good shoes.')}</p>
+      <p class="bh-fuente">${u('Cielo, texturas y algunos modelos: Poly Haven (CC0). Lo demás está dibujado con código.', 'Sky, textures and some models: Poly Haven (CC0). Everything else is drawn with code.')}</p>
       <p class="bh-fuente">${esc(u(FUENTE.es, FUENTE.en))} (<a href="${FUENTE.url}" target="_blank" rel="noopener">inegi.org.mx</a>). ${u('Recortado, girado y re-muestreado por Granma Sazón; el INEGI no participó en este juego ni lo avala.', 'Cropped, rotated and resampled by Granma Sazón; INEGI did not take part in this game and does not endorse it.')}</p>
       <form method="dialog"><button type="submit">${u('Cerrar', 'Close')}</button></form>
     </dialog>`;
@@ -162,7 +163,7 @@ export async function montar(main, { args }) {
   let sucio = true;
   medir();
 
-  escena = crearEscena(lienzo, { reducir });
+  escena = crearEscena(lienzo, { reducir, alRecursos: () => { sucio = true; } });   // al llegar el cielo, las texturas o un modelo CC0 se redibuja una vez (sin bucle)
   if (!escena) {
     raiz.classList.add('bh-sin3d');
     $('.bh-capa').hidden = false;

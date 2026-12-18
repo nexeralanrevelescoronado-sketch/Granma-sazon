@@ -31,10 +31,15 @@ export const MAT = Object.freeze({
   TIERRA: 15,     // vereda y tierra suelta: grumos y huellas
   HOJARASCA: 16,  // hojas secas en el piso: manchas de hojitas
   AGUA: 17,       // el río
+  LONA: 18,       // lonas de los puestos y de los descansos: tela gruesa plastificada (el color lo da el vértice: amarilla u oscura)
+  LAMINA: 19,     // lámina acanalada de los puestos: ondas, óxido en las orillas
+  MADERA: 20,     // postes, tablas y mostradores: vetas y desgaste
+  MALLA: 21,      // malla ciclónica: rombos de alambre recortados con `uv` (doble cara, como las hojas)
+  MODELO: 22,     // piezas CC0 cargadas (glTF): el color sale de su propia textura con `uv`; sin ella, del color del vértice
 });
-export const N_MAT = 18;
+export const N_MAT = 23;
 /** Materiales con forma recortada por `uv`: se dibujan por las dos caras y proyectan sombra recortada. */
-export const RECORTADOS = Object.freeze([MAT.HOJA, MAT.PASTO]);
+export const RECORTADOS = Object.freeze([MAT.HOJA, MAT.PASTO, MAT.MALLA]);
 
 const nV = (m) => Math.floor(m.pos.length / 3);
 

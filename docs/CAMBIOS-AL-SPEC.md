@@ -1637,3 +1637,9 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
 - **Qué cambió:** Salmos, Juan, Mateo, Romanos, Marcos y Hechos ya se escuchan con su narrador y su voz curiosa grabadas (en español e inglés), con los textos corregidos por la revisión de fidelidad. Cada libro se publica solo cuando tiene **todas** sus grabaciones; los demás siguen con la voz del teléfono.
 - **Cómo se comprobó:** ffprobe en cada clip (0 malos), claridad de 0,8 o más, el reconocedor contra el guion actual (0 diferencias), `qa-escrituras-voces.mjs` por libro, build y `npm test` (1227 de 1227).
 - **Pendiente del lote:** Lucas queda para el siguiente lote porque `curiosa/luc-01.es` salió con claridad 0,78 y se regraba antes de publicarlo.
+
+## Barranca de Huentitán: recorrido en 3D (dic 2026)
+- **Qué cambió:** hay una vista nueva, `#/barranca` («Granma: Recorrido de México»), para caminar en 3D por tres rutas de la barranca: Camino Empedrado, Las Vías (Funicular) y el Descenso al Río Santiago. Incluye bajar y subir con resistencia, escalar los tramos parados ([E] o [Shift]), cámara en 1ª o 3ª persona con giro 360° y el tablero que pidió el dueño (gráfica de altura, resistencia, distancia, cámaras y rutas). Se entra desde la vista 360 de la Barranca de Huentitán (parada Guadalajara) con «Recorrer en 3D».
+- **Por qué:** el dueño mandó el «SPEC FINAL» con una imagen de referencia hecha con IA. La imagen no se usa ni se sube.
+- **Cómo:** se usa el motor propio del Camino, sin librerías. La niebla exponencial y la geometría instanciada del pedido se resolvieron con niebla lineal azulada y mallas unidas. Es una ilustración: las distancias son del juego. El dato del lugar lleva su fuente y el aviso de internet e IA. Nada nuevo se guarda de las personas.
+- **Pruebas:** `test/barranca.test.mjs` y `scripts/qa-barranca.mjs` (390 y 1280 px, y con «reducir movimiento»). Detalle en `docs/specs/SPEC-barranca-huentitan.md`.

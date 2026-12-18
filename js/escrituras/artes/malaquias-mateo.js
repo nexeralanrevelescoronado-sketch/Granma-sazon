@@ -1,6 +1,6 @@
 // Dibujos de Malaquías y Mateo para los videos «Antes de leer» (dic 2026): cada uno muestra lo que dice su pasaje.
 // Qué muestra cada uno y a qué pasajes corresponde: scripts/datos/escrituras/artes/malaquias-mateo.json
-import { f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, arbol, casitas, bruma, lomaLuz, llama, columna, muralla, rio, agua, burra, camello, rollo, jarra } from '../trazos.js';
+import { f1, azar, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, estrellas, tono, persona, jesus, arbol, casitas, bruma, lomaLuz, llama, columna, muralla, rio, agua, burra, camello, rollo, jarra } from '../trazos.js';
 
 // ------------------------------------------------------------------ piezas propias de estos dibujos
 /** Templo sencillo, visto de lejos: base, tres columnas y techo a dos aguas. */
@@ -129,7 +129,7 @@ function bautismoPaloma() {
   return `${cielo(p)}${capa(1, `${rayo(180, -20, 180, 600, 80, 250, '#fff2cf', 0.5)}<path d="M-40,150 Q70,120 180,140 Q290,120 400,150 L400,190 Q290,170 180,186 Q70,170 -40,190 Z" fill="#fbf3e0" opacity=".9"/>${lomaLuz(420, 30, 0.012, 1, '#c79373', 1.2)}${bruma(440, 70, '#f6d9b0', 0.5)}`)}
     ${ent(0.4, paloma(180, 290, 1.5))}
     ${capa(2, `${suelo(474, '#a9b06a')}${arbol(32, 520, 34, '#617547', '#5b4130')}${arbol(330, 522, 30, '#6b7d4a', '#5b4130')}${rio(520, 120, '#5f94ac')}`)}
-    ${capa(3, `${ent(0.3, persona({ x: 182, y: 586, s: 1.95, ropa: '#f1ead6', manto: '#e8d6b0', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'ora', luz: true }))}${ent(0.6, persona({ x: 286, y: 592, s: 1.7, ropa: '#8a6a44', piel: PIEL[2], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'ofrece', voltea: true }))}${agua(594, '#6f9db3', 60)}`)}`;
+    ${capa(3, `${ent(0.3, jesus({ x: 182, y: 586, s: 1.95, brazos: 'ora' }))}${ent(0.6, persona({ x: 286, y: 592, s: 1.7, ropa: '#8a6a44', piel: PIEL[2], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'ofrece', voltea: true }))}${agua(594, '#6f9db3', 60)}`)}`;
 }
 
 /** Jesús sentado en el monte enseña a un grupo que lo escucha (Mt 5:1-12; 6:9-13). */
@@ -137,7 +137,7 @@ function monteBienaventurados() {
   const p = PALETAS.dia;
   return `${cielo(p)}${capa(1, `${astro(60, 250, 24, p.astro)}${rayo(60, 250, 200, 580, 40, 240, '#fff2cf', 0.28)}${lomaLuz(430, 32, 0.011, 2, '#d6b285', 1.15)}${bruma(446, 80, '#f3e3bf', 0.5)}`)}
     ${capa(2, `<path d="M-60,560 L-60,470 Q60,420 160,400 Q260,420 420,470 L420,560 Z" fill="#9aa35e"/><path d="M160,400 Q260,420 420,470 L420,560 L250,560 Q240,470 160,400 Z" fill="#838e4e"/><ellipse cx="190" cy="534" rx="60" ry="12" fill="#a98f72"/>${arbol(310, 480, 26, '#617547', '#5b4130')}`)}
-    ${capa(3, `${suelo(572, '#b0a064')}${ent(0.3, persona({ x: 170, y: 540, s: 1.75, ropa: '#f0e9d6', manto: '#4a6a9a', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', postura: 'sentado', brazos: 'ofrece', luz: true }))}${ent(0.6, persona({ x: 50, y: 606, s: 1.5, ropa: '#a5503a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#2a1d15', postura: 'sentado', brazos: 'abajo' }))}${ent(0.8, persona({ x: 112, y: 620, s: 1.35, ropa: '#6b7a3a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', postura: 'sentado', brazos: 'abajo' }))}${ent(1, persona({ x: 306, y: 612, s: 1.5, ropa: '#7a5a8a', piel: PIEL[3], tocado: 'pelo', postura: 'sentado', brazos: 'abajo', voltea: true }))}${ent(1.1, persona({ x: 250, y: 624, s: 0.95, ropa: '#e0b04f', piel: PIEL[5], tocado: 'pelo', postura: 'sentado', brazos: 'abajo', voltea: true }))}`)}`;
+    ${capa(3, `${suelo(572, '#b0a064')}${ent(0.3, jesus({ x: 170, y: 540, s: 1.75, postura: 'sentado', brazos: 'ofrece' }))}${ent(0.6, persona({ x: 50, y: 606, s: 1.5, ropa: '#a5503a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#2a1d15', postura: 'sentado', brazos: 'abajo' }))}${ent(0.8, persona({ x: 112, y: 620, s: 1.35, ropa: '#6b7a3a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', postura: 'sentado', brazos: 'abajo' }))}${ent(1, persona({ x: 306, y: 612, s: 1.5, ropa: '#7a5a8a', piel: PIEL[3], tocado: 'pelo', postura: 'sentado', brazos: 'abajo', voltea: true }))}${ent(1.1, persona({ x: 250, y: 624, s: 0.95, ropa: '#e0b04f', piel: PIEL[5], tocado: 'pelo', postura: 'sentado', brazos: 'abajo', voltea: true }))}`)}`;
 }
 
 /** La casa sobre la roca: la lluvia cae, el agua corre alrededor y la casa sigue firme (Mt 7:24-25). */
@@ -148,13 +148,13 @@ function casaRoca() {
     ${capa(3, `${lluvia(30, 9, 300, 600)}${ent(0.4, persona({ x: 306, y: 508, s: 0.95, ropa: '#4f6a8a', piel: PIEL[1], tocado: 'turbante', tela: '#e6d8bd', barba: '#2a1d15', brazos: 'abajo', voltea: true }))}${agua(598, '#5f94ac', 60)}<path d="M-20,590 Q60,574 120,590 M240,594 Q310,578 380,594" stroke="#cfe4ee" stroke-width="3" fill="none" stroke-linecap="round"/>`)}`;
 }
 
-/** Jesús abre sus brazos a los cansados que llevan cargas; a su lado, un yugo (Mt 11:28-30). */
+/** Jesús abre sus brazos a los cansados que llevan cargas; a su lado, un yugo de dos lugares, uno con luz: el que queda libre para quien llega (Mt 11:28-30). */
 function descansoYugo() {
   const p = PALETAS.dia;
-  const yugo = `<g transform="translate(296,588)"><rect x="-38" y="-10" width="76" height="8" rx="3" fill="#9a6a3c"/><rect x="-38" y="-10" width="76" height="3" fill="#b8844e"/><path d="M-22,-2 Q-22,16 -14,16 Q-6,16 -6,-2 M6,-2 Q6,16 14,16 Q22,16 22,-2" stroke="#7a5230" stroke-width="3" fill="none"/></g>`;
+  const yugo = `${halo(312, 596, 26, '#fff2cf', 0.7)}<g transform="translate(294,586) scale(1.22)"><rect x="-38" y="-10" width="76" height="8" rx="3" fill="#9a6a3c"/><rect x="-38" y="-10" width="76" height="3" fill="#b8844e"/><path d="M-22,-2 Q-22,16 -14,16 Q-6,16 -6,-2 M6,-2 Q6,16 14,16 Q22,16 22,-2" stroke="#7a5230" stroke-width="3" fill="none"/></g>`;
   return `${cielo(p)}${capa(1, `${astro(310, 250, 22, p.astro)}${rayo(310, 250, 190, 580, 40, 220, '#fff2cf', 0.28)}${lomaLuz(430, 30, 0.012, 2, '#d6b285', 1.15)}${bruma(446, 80, '#f3e3bf', 0.5)}`)}
     ${capa(2, `${suelo(480, '#c8a272')}${arbol(250, 524, 36, '#617547', '#5b4130')}${casitas(20, 462, 4, '#e4cfa6', 6)}`)}
-    ${capa(3, `${suelo(566, '#b08758')}${ent(0.3, persona({ x: 196, y: 606, s: 2, ropa: '#f0e9d6', manto: '#4a6a9a', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'ofrece', luz: true, voltea: true }))}${ent(0.6, `<ellipse cx="46" cy="548" rx="19" ry="23" fill="#b8935e" transform="rotate(-18 46 548)"/>${persona({ x: 70, y: 610, s: 1.6, ropa: '#6b6a3a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', barba: '#d8d2c4', brazos: 'abajo', objeto: 'baston', inclina: -12 })}`)}${ent(0.9, persona({ x: 128, y: 624, s: 1.45, ropa: '#a5503a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', brazos: 'carga', inclina: -8 }))}${yugo}`)}`;
+    ${capa(3, `${suelo(566, '#b08758')}${ent(0.3, jesus({ x: 196, y: 606, s: 2, brazos: 'ofrece', voltea: true }))}${ent(0.6, `<ellipse cx="46" cy="548" rx="19" ry="23" fill="#b8935e" transform="rotate(-18 46 548)"/>${persona({ x: 70, y: 610, s: 1.6, ropa: '#6b6a3a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', barba: '#d8d2c4', brazos: 'abajo', objeto: 'baston', inclina: -12 })}`)}${ent(0.9, persona({ x: 128, y: 624, s: 1.45, ropa: '#a5503a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', brazos: 'carga', inclina: -8 }))}${yugo}`)}`;
 }
 
 /** Pedro responde a Jesús frente a sus amigos: Tú eres el Cristo, el Hijo del Dios viviente (Mt 16:13-16). */
@@ -162,7 +162,7 @@ function pedroConfiesa() {
   const p = PALETAS.dia;
   return `${cielo(p)}${capa(1, `${astro(300, 250, 22, p.astro)}${lomaLuz(420, 36, 0.011, 1, '#d6b285', 1.15)}${lomaLuz(450, 24, 0.016, 3, '#c9a075', 1.15)}${bruma(464, 70, '#f3e3bf', 0.5)}`)}
     ${capa(2, `${suelo(488, '#c8a272')}${arbol(300, 530, 38, '#617547', '#5b4130')}${arbol(34, 528, 30, '#6b7d4a', '#5b4130')}`)}
-    ${capa(3, `${suelo(566, '#b08758')}${ent(0.3, persona({ x: 112, y: 606, s: 1.9, ropa: '#8a5a3a', manto: '#d9c39a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#6a5a4a', brazos: 'ofrece' }))}${ent(0.6, persona({ x: 236, y: 606, s: 1.95, ropa: '#f0e9d6', manto: '#4a6a9a', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'abajo', luz: true, voltea: true }))}${ent(0.9, persona({ x: 306, y: 616, s: 1.5, ropa: '#6b7a3a', piel: PIEL[3], tocado: 'turbante', tela: '#e8d6b0', brazos: 'abajo', voltea: true }))}${ent(1.1, persona({ x: 52, y: 620, s: 1.4, ropa: '#7a5a8a', piel: PIEL[4], tocado: 'pelo', brazos: 'abajo' }))}`)}`;
+    ${capa(3, `${suelo(566, '#b08758')}${ent(0.3, persona({ x: 112, y: 606, s: 1.9, ropa: '#8a5a3a', manto: '#d9c39a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#6a5a4a', brazos: 'ofrece' }))}${ent(0.6, jesus({ x: 236, y: 606, s: 1.95, brazos: 'abajo', voltea: true }))}${ent(0.9, persona({ x: 306, y: 616, s: 1.5, ropa: '#6b7a3a', piel: PIEL[3], tocado: 'turbante', tela: '#e8d6b0', brazos: 'abajo', voltea: true }))}${ent(1.1, persona({ x: 52, y: 620, s: 1.4, ropa: '#7a5a8a', piel: PIEL[4], tocado: 'pelo', brazos: 'abajo' }))}`)}`;
 }
 
 /** Jesús entra a Jerusalén montado en un asno; la gente tiende sus mantos y ramas (Mt 21:1-9). */
@@ -170,7 +170,7 @@ function entradaAsno() {
   const p = PALETAS.dia;
   return `${cielo(p)}${capa(1, `${astro(60, 240, 22, p.astro)}${lomaLuz(430, 26, 0.012, 2, '#d6b285', 1.15)}${muralla(70, 470, 220, 70, '#dcc6a0', true)}${bruma(470, 70, '#f3e3bf', 0.5)}`)}
     ${capa(2, `${suelo(486, '#c8a272')}<path d="M110,640 L250,640 L200,486 L160,486 Z" fill="#e3cfa6"/>${arbol(326, 530, 30, '#617547', '#5b4130')}`)}
-    ${capa(3, `${suelo(584, '#b08758')}${mantoSuelo(78, 610, 54, '#a5503a')}${mantoSuelo(228, 616, 50, '#4f6a8a')}${rama(150, 626, -8, 1)}${rama(262, 636, 6, 0.9)}${rama(60, 640, 4, 0.9, '#6f9a48')}${ent(0.3, `<g class="marcha" style="--dx:8px">${burra(180, 604, 1.9)}${persona({ x: 162, y: 554, s: 1.25, ropa: '#f0e9d6', manto: '#4a6a9a', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', postura: 'sentado', brazos: 'ofrece', luz: true })}</g>`)}${ent(0.6, burra(296, 590, 1.1, true))}${ent(0.8, persona({ x: 44, y: 598, s: 1.55, ropa: '#6b7a3a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', brazos: 'arriba' }))}${ent(1, persona({ x: 336, y: 612, s: 1.5, ropa: '#a5503a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', brazos: 'arriba', voltea: true }))}`)}`;
+    ${capa(3, `${suelo(584, '#b08758')}${mantoSuelo(78, 610, 54, '#a5503a')}${mantoSuelo(228, 616, 50, '#4f6a8a')}${rama(150, 626, -8, 1)}${rama(262, 636, 6, 0.9)}${rama(60, 640, 4, 0.9, '#6f9a48')}${ent(0.3, `<g class="marcha" style="--dx:8px">${burra(180, 604, 1.9)}${jesus({ x: 162, y: 554, s: 1.25, postura: 'sentado', brazos: 'ofrece' })}</g>`)}${ent(0.6, burra(296, 590, 1.1, true))}${ent(0.8, persona({ x: 44, y: 598, s: 1.55, ropa: '#6b7a3a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', brazos: 'arriba' }))}${ent(1, persona({ x: 336, y: 612, s: 1.5, ropa: '#a5503a', piel: PIEL[4], tocado: 'velo', tela: '#f1ead6', brazos: 'arriba', voltea: true }))}`)}`;
 }
 
 /** Jesús parte el pan con sus amigos en una mesa con el pan y la copa (Mt 26:26-28). */
@@ -180,7 +180,7 @@ function mesaPanCopa() {
   const pan = `<g transform="translate(146,552)"><ellipse cx="0" cy="-3" rx="19" ry="6" fill="#c98f4c"/><path d="M-8,-5 Q0,-9 8,-5" stroke="#e8b878" stroke-width="1.6" fill="none"/><ellipse cx="26" cy="-1" rx="10" ry="4" fill="#d19a58"/></g>`;
   return `${cielo(p)}${capa(1, `<rect x="-60" y="260" width="480" height="300" fill="#c9a37a"/><rect x="-60" y="260" width="480" height="12" fill="#a98558"/><path d="M26,330 L26,400 Q60,350 94,400 L94,330 Q60,290 26,330 Z" fill="#f0c978" opacity=".55"/>${halo(300, 330, 120, '#ffd58a', 0.5)}`)}
     ${capa(2, `${suelo(560, '#ad8563')}<path d="M280,286 L280,330" stroke="#6a4a2c" stroke-width="3"/><path d="M262,336 Q280,326 298,336 L292,350 Q280,356 268,350 Z" fill="#9a6a3f"/><path class="luz" d="M276,330 Q272,318 280,308 Q288,318 284,330 Z" fill="#ffd36b"/>`)}
-    ${capa(3, `${suelo(580, '#ad8563')}${ent(0.3, persona({ x: 180, y: 574, s: 1.9, ropa: '#f0e9d6', manto: '#4a6a9a', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'ofrece', objeto: 'pan', luz: true }))}<rect x="76" y="558" width="208" height="24" fill="#f6f0e0"/><rect x="76" y="558" width="208" height="5" fill="#ffffff"/><rect x="86" y="582" width="8" height="36" fill="#8a6a44"/><rect x="266" y="582" width="8" height="36" fill="#8a6a44"/>${pan}${copa}${ent(0.6, persona({ x: 36, y: 606, s: 1.3, ropa: '#8a5a3a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#2a1d15', postura: 'sentado', brazos: 'abajo' }))}${ent(0.8, persona({ x: 322, y: 606, s: 1.3, ropa: '#5a7a4a', piel: PIEL[4], tocado: 'turbante', tela: '#e8d6b0', postura: 'sentado', brazos: 'abajo', voltea: true }))}`)}`;
+    ${capa(3, `${suelo(580, '#ad8563')}${ent(0.3, jesus({ x: 180, y: 574, s: 1.9, brazos: 'ofrece', objeto: 'pan' }))}<rect x="76" y="558" width="208" height="24" fill="#f6f0e0"/><rect x="76" y="558" width="208" height="5" fill="#ffffff"/><rect x="86" y="582" width="8" height="36" fill="#8a6a44"/><rect x="266" y="582" width="8" height="36" fill="#8a6a44"/>${pan}${copa}${ent(0.6, persona({ x: 36, y: 606, s: 1.3, ropa: '#8a5a3a', piel: PIEL[0], tocado: 'turbante', tela: '#e6d8bd', barba: '#2a1d15', postura: 'sentado', brazos: 'abajo' }))}${ent(0.8, persona({ x: 322, y: 606, s: 1.3, ropa: '#5a7a4a', piel: PIEL[4], tocado: 'turbante', tela: '#e8d6b0', postura: 'sentado', brazos: 'abajo', voltea: true }))}`)}`;
 }
 
 export const ARTES_MALAQUIAS_MATEO = {

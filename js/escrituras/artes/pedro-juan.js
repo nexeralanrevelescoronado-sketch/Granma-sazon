@@ -1,6 +1,6 @@
 // Dibujos de 2 Pedro y 1 Juan (dic 2026): cada uno muestra la imagen que usa la propia carta o lo que el texto cuenta de quien escribe.
 // Cada arte dice en scripts/datos/escrituras/artes/pedro-juan.json qué muestra y a qué pasajes corresponde.
-import { f1, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, tono, persona, tienda, arbol, casitas, rollo, lomaLuz, bruma, antorcha, estrellas } from '../trazos.js';
+import { f1, PALETAS, PIEL, capa, ent, cielo, halo, astro, rayo, suelo, tono, persona, jesus, tienda, arbol, casitas, rollo, lomaLuz, bruma, antorcha, estrellas } from '../trazos.js';
 
 const mesaBaja = (x, y, w) => `<rect x="${x}" y="${y - 26}" width="${w}" height="8" fill="#a67c52"/><rect x="${x + 6}" y="${y - 18}" width="7" height="18" fill="#8a6440"/><rect x="${x + w - 13}" y="${y - 18}" width="7" height="18" fill="#8a6440"/>`;
 const fruto = (x, y, c = '#d9533a') => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/><circle cx="${f1(x - 1.8)}" cy="${f1(y - 1.8)}" r="1.8" fill="${tono(c, 1.5)}"/>`;
@@ -30,7 +30,7 @@ function jesusMonteLuz() {
   const p = PALETAS.alba;
   return `${cielo(p)}${capa(1, `${halo(180, 330, 260, '#fff3d9', 0.7)}${rayo(180, -40, 180, 520, 70, 150, '#fff8e0', 0.65)}${lomaLuz(430, 40, 0.012, 1, '#c79373', 1.2)}`)}
     ${capa(2, `<path class="ev-fondo" d="M-60,640 L-60,560 L90,500 L180,420 L270,500 L420,560 L420,640 Z" fill="#b89472"/><path class="ev-fondo" d="M180,420 L270,500 L420,560 L420,640 L230,640 L240,500 Z" fill="#a07e5e"/>`)}
-    ${capa(3, `${suelo(590, '#b8946c')}${ent(0.3, persona({ x: 180, y: 478, s: 1.9, ropa: '#fffaf0', manto: '#fff2cf', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'abajo', luz: true }))}${ent(0.7, persona({ x: 70, y: 612, s: 1.85, ropa: '#6b7f9a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', postura: 'rodillas', brazos: 'cara' }))}${ent(1, persona({ x: 296, y: 614, s: 1.8, ropa: '#9a6a4a', piel: PIEL[0], tocado: 'pelo', postura: 'rodillas', brazos: 'cara', voltea: true }))}`)}`;
+    ${capa(3, `${suelo(590, '#b8946c')}${ent(0.3, jesus({ gloria: true, x: 180, y: 478, s: 1.9, brazos: 'abajo' }))}${ent(0.7, persona({ x: 70, y: 612, s: 1.85, ropa: '#6b7f9a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', postura: 'rodillas', brazos: 'cara' }))}${ent(1, persona({ x: 296, y: 614, s: 1.8, ropa: '#9a6a4a', piel: PIEL[0], tocado: 'pelo', postura: 'rodillas', brazos: 'cara', voltea: true }))}`)}`;
 }
 
 /** Una antorcha encendida en un lugar oscuro mientras sale el lucero de la mañana en el horizonte (2 P 1:19). */
@@ -91,7 +91,7 @@ function abogadoAntePadre() {
   const p = PALETAS.alba;
   return `${cielo(p)}${capa(1, `${halo(180, 200, 240, '#fff3d9', 0.7)}${rayo(180, -40, 180, 560, 80, 220, '#fff3d9', 0.5)}${lomaLuz(440, 34, 0.012, 2, '#c79373', 1.2)}${bruma(460, 80, '#f6d9b0', 0.5)}`)}
     ${capa(2, `${suelo(510, '#c8a27a')}${arbol(330, 548, 34, '#7d9a55', '#6b4a30')}`)}
-    ${capa(3, `${suelo(584, '#b08758')}${ent(0.3, persona({ x: 112, y: 612, s: 1.85, ropa: '#6b7f9a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', postura: 'rodillas', brazos: 'ora' }))}${ent(0.8, persona({ x: 250, y: 606, s: 1.95, ropa: '#fffaf0', manto: '#fff2cf', piel: PIEL[1], tocado: 'pelo-largo', pelo: '#3a2a1e', barba: '#3a2a1e', brazos: 'abajo', voltea: true, luz: true }))}`)}`;
+    ${capa(3, `${suelo(584, '#b08758')}${ent(0.3, persona({ x: 112, y: 612, s: 1.85, ropa: '#6b7f9a', piel: PIEL[2], tocado: 'turbante', tela: '#e2d2b4', postura: 'rodillas', brazos: 'ora' }))}${ent(0.8, jesus({ gloria: true, x: 250, y: 606, s: 1.95, brazos: 'abajo', voltea: true }))}`)}`;
 }
 
 /** Un niño, un joven fuerte y un padre de barba blanca, de pie juntos: Juan escribe a hijitos, jóvenes y padres (1 Jn 2:12-14). */

@@ -70,3 +70,13 @@ No aplica a tareas de código, animaciones, rendimiento o pruebas: ahí trabaja 
 ## Regla permanente: si es de internet o de IA, se avisa que puede tener errores
 
 El dueño lo pidió (dic 2026): todo dato que salga de internet o de una IA y no esté verificado con una fuente que se pueda leer (historias, fechas, cifras, textos de Gemini u otras IA) se muestra **con un aviso visible**: «estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada», en español e inglés. Se pone siempre, sin que lo recuerde. Si el dueño pide poner un dato tal cual, se pone tal cual con el aviso; si hay fuentes que chocan, se dice en la respuesta. Ejemplo: la historia del Cristo de las Noas en la vista 360 de Torreón (`historia` en `scripts/datos/camino-mirador.json`, botón «Su historia»).
+
+## Regla permanente: sana doctrina, sin acusar a nadie, y Jesús nunca con cabello blanco
+
+El dueño lo pidió (dic 2026) para todo lo que la app enseña de la Biblia (los videos «Antes de leer», las fichas, las preguntas, la ruta Biblia y sus dibujos):
+
+- **Sana doctrina, como la enseña Pablo en sus cartas:** la gracia de Dios por medio de la fe, con Cristo en el centro, y sin ir más allá de lo que dice el texto. Cada frase se apoya en su pasaje (`base`) de RV1909/KJV/WEB; lo que el pasaje no dice, no se agrega.
+- **Sin acusar:** se cuenta lo que pasó con gracia y no se le pone etiqueta a una persona ni a un pueblo («la pecadora», «el traidor», «los hipócritas», «gente mala»), ni se señala a quien ve el video («eres un pecador», «por tu culpa»). El modelo es Juan 8:10-11: «Ni yo te condeno; vete, y no peques más». Si el pasaje trae esa palabra, va literal en una ficha de cita, no en la voz del narrador. Las preguntas invitan, no regañan.
+- **Jesús nunca con cabello blanco,** ni en los dibujos ni en la narración (tampoco en Apocalipsis 1): siempre su cabello castaño. El personaje `jesus()` de `js/escrituras/trazos.js` ya no acepta otro color.
+- Lo vigilan `scripts/validar-escrituras.mjs` (`SIN_ACUSAR`, `CABELLO_BLANCO`, `tonoDelVideo`) y `test/escrituras-video.test.mjs`. El script no entiende doctrina: antes de publicar guiones nuevos se leen completos contra su pasaje, y lo que quede en duda se le dice al dueño en vez de decidirlo solo.
+- Si cambia el texto de una escena de un libro que ya tiene voz grabada, el cambio se publica junto con su grabación nueva.

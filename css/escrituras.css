@@ -174,6 +174,8 @@ html.ev-abierto,html.ev-abierto body{overflow:hidden}
 .ev-esc{position:absolute;inset:0}
 .ev-svg{display:block;width:100%;height:100%}
 .ev-svg .cam,.ev-svg .c1,.ev-svg .c2,.ev-svg .c3{transform-origin:180px 320px}
+.ev-svg .vivo{transform-box:fill-box;transform-origin:50% 100%}
+.ev-svg .parpadea{transform-box:fill-box;transform-origin:50% 50%}
 .ev-velo{position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;background:linear-gradient(rgba(8,6,4,.62),rgba(8,6,4,.28) 60%,rgba(8,6,4,0))}
 .ev-marco::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--ev-banda) + 72px);pointer-events:none;background:linear-gradient(rgba(20,15,11,0),rgba(20,15,11,.86) 72px,#140f0b)}
 .ev-barras{position:absolute;z-index:2;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;gap:4px;pointer-events:none}

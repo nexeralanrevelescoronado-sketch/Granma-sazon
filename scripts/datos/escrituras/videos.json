@@ -109,8 +109,8 @@
         },
         {
           "id": "gen-14", "arte": "pozo-hermanos", "voz": "guia",
-          "es": "Y esa familia falla mucho. Los hermanos de José, llenos de envidia, lo venden como esclavo.",
-          "en": "And that family fails a lot. Joseph's brothers, full of envy, sell him as a slave.",
+          "es": "Y esa familia también se equivoca. Los hermanos de José, llenos de envidia, lo venden como esclavo.",
+          "en": "And that family stumbles too. Joseph's brothers, full of envy, sell him as a slave.",
           "clave": { "es": ["envidia"], "en": ["envy"] },
           "base": [{ "libro": "gen", "cap": 37, "desde": 3, "hasta": 4 }, { "libro": "gen", "cap": 37, "desde": 23, "hasta": 28 }]
         },
@@ -498,8 +498,8 @@
         },
         {
           "id": "num-09", "arte": "mana-desierto", "voz": "guia",
-          "es": "Pero el pueblo se quejaba del camino y de la comida, y olvidaba todo lo que Dios ya había hecho.",
-          "en": "But the people complained about the road and the food, and forgot all that God had already done.",
+          "es": "Pero el pueblo se quejaba del camino y de la comida, y extrañaba lo que comía en Egipto.",
+          "en": "But the people complained about the road and the food, and missed what they ate in Egypt.",
           "clave": { "es": ["se quejaba"], "en": ["complained"] },
           "base": [{ "libro": "num", "cap": 11, "desde": 1, "hasta": 1 }, { "libro": "num", "cap": 11, "desde": 4, "hasta": 6 }]
         },
@@ -527,8 +527,8 @@
         },
         {
           "id": "num-13", "arte": "serpiente-bronce", "voz": "guia",
-          "es": "Un día Dios mandó alzar una serpiente de bronce en un asta. Quien la miraba con fe, quedaba sano.",
-          "en": "One day God had a bronze serpent lifted up on a pole. Whoever looked at it in faith was made well.",
+          "es": "Un día Dios mandó alzar una serpiente de bronce en un asta. Quien la miraba, vivía.",
+          "en": "One day God had a bronze serpent lifted up on a pole. Whoever looked at it lived.",
           "clave": { "es": ["miraba"], "en": ["looked"] },
           "base": [{ "libro": "num", "cap": 21, "desde": 8, "hasta": 9 }]
         },
@@ -778,8 +778,8 @@
         },
         {
           "id": "jos-11", "arte": "aldea-idolo", "voz": "guia",
-          "es": "Hubo tiempos duros. La Biblia dice que Dios esperó siglos el cambio de esos pueblos, y que Israel no era mejor.",
-          "en": "There were hard times. The Bible says God waited centuries for those nations to change, and that Israel was not better.",
+          "es": "Hubo tiempos duros. La Biblia dice que Dios esperó siglos antes de actuar, y que Israel no era mejor.",
+          "en": "There were hard times. The Bible says God waited centuries before acting, and that Israel was not better.",
           "clave": { "es": ["esperó"], "en": ["waited"] },
           "base": [{ "libro": "gen", "cap": 15, "desde": 16, "hasta": 16 }, { "libro": "deu", "cap": 9, "desde": 4, "hasta": 5 }]
         },
@@ -7130,8 +7130,8 @@
         },
         {
           "id": "2ti-07", "arte": "atleta-labrador", "voz": "pregunta",
-          "es": "¿Hay que trabajar antes de recibir los frutos?",
-          "en": "Do we have to work before we receive the fruits?",
+          "es": "¿Qué enseña el labrador sobre los frutos?",
+          "en": "What does the farmer teach about the fruits?",
           "clave": { "es": ["frutos"], "en": ["fruits"] },
           "base": [{ "libro": "2ti", "cap": 2, "desde": 5, "hasta": 6 }]
         },
@@ -8353,9 +8353,9 @@
         },
         {
           "id": "jud-05", "arte": "nubes-sin-agua", "voz": "pregunta",
-          "es": "¿Con qué compara Judas a los que entraron sin que se notara?",
-          "en": "What does Jude compare those who slipped in to?",
-          "clave": { "es": ["compara"], "en": ["compare"] },
+          "es": "¿Qué imágenes usa Judas para advertirles?",
+          "en": "What pictures does Jude use to warn them?",
+          "clave": { "es": ["imágenes"], "en": ["pictures"] },
           "base": [{ "libro": "jud", "cap": 1, "desde": 12, "hasta": 12 }]
         },
         {

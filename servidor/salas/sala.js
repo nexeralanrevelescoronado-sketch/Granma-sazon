@@ -18,6 +18,9 @@
 // abiertas solo pueden hablar quienes dijeron tener 18 años o más y encendieron «Hablar en vivo». Colgar, bloquear y reportar viven en la
 // memoria de la conexión (con dos reportes de personas distintas que hablaron con ella o recibieron su solicitud, esa persona ya no puede
 // hablar en esa sala) y se olvidan al salir. Cada sala da como máximo 30 llamadas por hora y cada credencial dura 1 hora.
+// Tope mensual de la voz (pedido por el dueño en dic 2026: «que todo sea gratis»): entre TODAS las salas se dan como máximo
+// VOZ_CREDENCIALES_MES credenciales del relevo al mes; las cuenta una sola instancia interna (`TOPE_VOZ`), que solo guarda un número por mes.
+// Si se llega al tope, o si el contador no contesta, no se abre la llamada («sin servicio») y el juego sigue igual: nunca se pasa a lo que cobra.
 // Caravana (SPEC-manejo-caravana, aprobado por el dueño en dic 2026): una persona elige un destino del lugar (una de sus paradas, por su clave)
 // y las demás deciden si la siguen. La sala solo recuerda, en la memoria de la conexión, qué destino eligió quien guía, a quién sigue cada
 // quien y a quién quitó la guía; nada se guarda y se olvida al terminar la caravana o al salir. No hay caravana en las carreras.
@@ -46,6 +49,10 @@ export const VOZ_NO_MS = 60 * 1000;                 // tras un «ahora no», no 
 export const VOZ_REPORTES = 2;                      // con 2 reportes de personas distintas ya no se puede hablar en esa sala
 export const VOZ_TTL_S = 3600;                      // las credenciales del relevo duran 1 hora (una llamada larga se vuelve a hacer)
 export const VOZ_LLAMADAS_HORA = 30;                // tope de llamadas por sala en una hora (cada una pide dos credenciales al relevo)
+// El relevo TURN de Cloudflare regala 1 000 GB de salida al mes y después cobra (0,05 USD por GB; docs de Cloudflare Realtime, dic 2026).
+// Peor caso por credencial: 1 hora completa (VOZ_TTL_S) de audio a 100 kbit/s ≈ 45 MB. 10 000 credenciales ≈ 450 GB: menos de la mitad de lo gratis.
+export const VOZ_CREDENCIALES_MES = 10000;
+export const TOPE_VOZ = 'interno:tope-voz';          // nombre de la instancia que cuenta (ningún código de sala puede llamarse así)
 // Caravana (SPEC-manejo-caravana)
 export const CARAVANA_CADA_MS = 30 * 1000;          // armar una caravana nueva: una cada 30 s por persona
 export const DESTINO_CADA_MS = 5000;                // cambiar el destino: uno cada 5 s
@@ -147,6 +154,7 @@ export class Sala {
     if (ruta === '/crear' && request.method === 'POST') return this.crear(request);
     if (ruta === '/entrar') return this.entrar(request);
     if (ruta === '/cupo') return this.cuantos();
+    if (ruta === '/tope-voz' && request.method === 'POST') return this.contarVoz(request);
     return new Response('', { status: 404 });
   }
 
@@ -645,7 +653,7 @@ export class Sala {
     // mientras se piden las credenciales pueden llegar otros mensajes: las dos quedan apartadas y al volver se revisa todo otra vez
     q.a.vpend = a.n; a.vpend = q.a.n;
     q.w.serializeAttachment(q.a); ws.serializeAttachment(a);
-    const [ice1, ice2] = await Promise.all([this.credencialesVoz(), this.credencialesVoz()]);
+    const [ice1, ice2] = (await this.reservarVoz(2)) ? await Promise.all([this.credencialesVoz(), this.credencialesVoz()]) : [null, null];
     const yo = this.buscar(a.n), ella = this.buscar(q.a.n);
     // si alguien soltó el apartado (colgó, bloqueó, reportó, apagó o se fue), ya se avisó: aquí no se hace nada más
     const sigue = yo && yo.w === ws && ella && ella.w === q.w && yo.a.vpend === ella.a.n && ella.a.vpend === yo.a.n;
@@ -661,6 +669,28 @@ export class Sala {
     yo.w.serializeAttachment(yo.a); ella.w.serializeAttachment(ella.a);
     enviar(ella.w, { t: 'voz-ok', con: yo.a.n, inicia: true, ice: ice1 });     // quien pidió hace la oferta
     enviar(yo.w, { t: 'voz-ok', con: ella.a.n, inicia: false, ice: ice2 });
+  }
+  /**
+   * Aparta `n` credenciales del tope mensual (en la instancia `TOPE_VOZ`). Falla cerrado: sin el contador, o si no contesta, no hay voz.
+   */
+  async reservarVoz(n) {
+    try {
+      const ns = this.env && this.env.SALAS;
+      if (!ns) return false;
+      const r = await ns.get(ns.idFromName(TOPE_VOZ)).fetch('https://sala/tope-voz', { method: 'POST', body: JSON.stringify({ n }) });
+      return r.status === 200 && (await r.json()).ok === true;
+    } catch { return false; }
+  }
+  /** Solo en la instancia `TOPE_VOZ`: cuenta las credenciales del mes (UTC) y borra la cuenta de los meses pasados. Solo guarda un número. */
+  async contarVoz(request) {
+    let n = 0; try { n = (await request.json()).n; } catch { /* nada */ }
+    if (!Number.isInteger(n) || n < 1 || n > 2) return new Response('', { status: 400 });
+    const mes = `voz:${new Date(this.reloj()).toISOString().slice(0, 7)}`;
+    const usadas = (await this.ctx.storage.get(mes)) || 0;
+    const ok = usadas + n <= VOZ_CREDENCIALES_MES;
+    if (ok) await this.ctx.storage.put(mes, usadas + n);
+    for (const k of (await this.ctx.storage.list({ prefix: 'voz:' })).keys()) if (k !== mes) await this.ctx.storage.delete(k);
+    return new Response(JSON.stringify({ ok, usadas: ok ? usadas + n : usadas, tope: VOZ_CREDENCIALES_MES }), { headers: { 'Content-Type': 'application/json' } });
   }
   /** Credenciales de un solo uso del relevo TURN de Cloudflare (con un reintento y espera creciente). Null si no hay servicio. */
   async credencialesVoz() {

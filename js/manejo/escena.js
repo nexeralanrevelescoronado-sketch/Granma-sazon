@@ -40,7 +40,7 @@
 //   posicion() (ella si va a pie; si no, el vehículo), puedeBajar(), puedeSubir(), cuerpo() (solo lectura, para QA). En `info`: aPie, fase, puedeBajar,
 //   puedeSubir, trota. El tránsito y las personas de las banquetas la esquivan a ELLA mientras camina.
 import { m4 } from '../camino/mates.js';
-import { crearRenderer, mallaSombra, mallaHalos } from '../camino/render.js';
+import { crearRenderer, mallaSombra, mallaHalos, SOMBRA_ALFA } from '../camino/render.js';
 import { crearGobernador } from '../camino/ritmo.js';
 import { esfera, caja, unir, transformar } from '../camino/mallas.js';
 import { ambienteManejo, climaOk, crearGotas, moverGotas } from './clima.js';
@@ -653,7 +653,7 @@ export function montarManejo(contenedor, op = {}) {
         // los rivales traen inclinación (moto) y cabeceo de su física; los autos del tránsito no
         m4.componer({ t: [a.x, fin(a.y), a.z], ry: fin(a.rumbo) + (reducir ? 0 : fin(a.mareoGiro)), rx: reducir ? 0 : fin(a.cabeceo), rz: fin(a.inclinacion) }, mt.m);
         objetos.push({ id: g.cuerpo, programa: 'solido', modelo: mt.m, brillo: BRILLO_PINTURA });
-        if (g.piloto >= 0) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m });
+        if (g.piloto >= 0 && !a.aPie) objetos.push({ id: g.piloto, programa: 'solido', modelo: mt.m }); // a pie: estacionado, sin nadie al volante
         const giro = fin(a.rodar, 0);
         for (let k = 0; g.rueda >= 0 && k < 4 && k < g.v.ruedas.length; k++) {
           const rw = g.v.ruedas[k];
@@ -712,12 +712,57 @@ export function montarManejo(contenedor, op = {}) {
         objetos.push({ id, programa: 'solido', modelo: mt });
       }
     }
+    armarPiesOtros();
     // plumas de la caseta
     plumas.forEach((p, i) => {
       const s = estPluma[i];
       m4.componer({ t: [p.x, fin(p.y, 1), p.z], ry: fin(p.rumbo), rz: s.ang }, s.m);
       objetos.push({ id: idPluma, programa: 'solido', modelo: s.m });
     });
+  }
+
+  // En línea, las demás personas que se bajaron de su vehículo (SPEC-manejo-a-pie §«En línea»): la misma excursionista, caminando donde
+  // la sala dice que va. Aparece con un fundido de 250 ms y se va en 200 ms (solo opacidad, lo lleva en-linea.js); a lo más las 8 más
+  // cercanas a 150 m, 10 partes cada una. Su paso sale de su rapidez (como el de ella) y se desfasa por número para que no marchen igual.
+  const MAX_PIES_OTROS = 8, matsPieOtro = [], optPoseOtro = { modo: 'pie', sube: 1, trota: false, giro: 0 };
+  function idsFigura(k) {
+    if (!figuras[k]) figuras[k] = { viajera: crearViajera({ reducir, quien: k }), ids: null };
+    const f = figuras[k];
+    if (!f.ids) { f.ids = f.viajera.partes.map((pt) => r.subir(pt.malla)); if (f.viajera === viajera) idsViaj = f.ids; }
+    return f;
+  }
+  const posesOtros = new Map(), vistosOtros = new Set(); // n → su pose (solo de quienes se dibujan; se olvida al dejar de verse)
+  function armarPiesOtros() {
+    const lista = trafico && trafico.pies;
+    if (!lista || !lista.length) { if (posesOtros.size) posesOtros.clear(); return; }
+    vistosOtros.clear();
+    let i = 0;
+    for (const q of lista) {
+      if (i >= MAX_PIES_OTROS) break;
+      if (!q || !Number.isFinite(q.x) || !Number.isFinite(q.z) || !(q.alfa > 0.02)) continue;
+      if (Math.hypot(q.x - focoX, q.z - focoZ) > 150) continue;
+      const fg = idsFigura(q.quien === 'ella' ? 'ella' : 'el');
+      const mt = matsPieOtro[i] || (matsPieOtro[i] = { anc: new Float32Array(16), m: Array.from({ length: 10 }, () => new Float32Array(16)), o: Array.from({ length: 10 }, () => ({ id: -1, programa: 'solido', modelo: null, alfa: 1 })), s: new Float32Array(16) });
+      i++;
+      aPie.matrizAPie({ x: q.x, y: fin(q.y), z: q.z, rumbo: fin(q.rumbo) }, mt.anc);
+      const v = Math.abs(fin(q.v));
+      optPoseOtro.trota = v > (aPie.V_CAMINA + aPie.V_TROTA) / 2;
+      // cada persona lleva su propio reloj de paso (pose() guarda el tiempo anterior): con una sola instancia por figura, la mía y la
+      // de quien camina con mi misma figura se pisarían (una se congela y la otra corre). Las mallas sí se comparten por figura.
+      const pp = posesOtros.get(q.n) || posesOtros.set(q.n, crearViajera({ reducir, quien: fg.viajera.quien })).get(q.n);
+      vistosOtros.add(q.n);
+      const p = pp.pose(t + (q.n | 0) * 0.37, Math.min(1, v / aPie.V_TROTA), optPoseOtro);
+      const alfa = q.alfa < 0.98 ? q.alfa : 1;
+      for (let k = 0; k < p.length && k < fg.ids.length && k < 10; k++) {
+        if (p[k].visible === false) continue; // el casco: a pie no va
+        m4.multiplicar(mt.anc, p[k].modelo, mt.m[k]);
+        const o = mt.o[k]; o.id = fg.ids[k]; o.modelo = mt.m[k]; o.alfa = alfa;
+        objetos.push(o);
+      }
+      m4.componer({ t: [q.x, fin(q.y) + 0.03, q.z], e: [0.5, 1, 0.5] }, mt.s);
+      objetos.push(alfa < 1 ? { id: idSombra, programa: 'sombra', modelo: mt.s, alfa: SOMBRA_ALFA * alfa } : { id: idSombra, programa: 'sombra', modelo: mt.s });
+    }
+    for (const n of posesOtros.keys()) if (!vistosOtros.has(n)) posesOtros.delete(n);
   }
 
   // la pluma sube si un vehículo (el de la persona o uno del tránsito) está a menos de 14 m y va despacio; con «reducir movimiento» salta
@@ -968,7 +1013,7 @@ export function montarManejo(contenedor, op = {}) {
       if (!(cw > 0.1) || !W || !H) return null;
       return { x: (cx / cw * 0.5 + 0.5) * W, y: (0.5 - cy / cw * 0.5) * H, d: cw };
     },
-    reducirMovimiento(v) { reducir = !!v; for (const f of Object.values(figuras)) f.viajera.fijarReducir(reducir); },
+    reducirMovimiento(v) { reducir = !!v; for (const f of Object.values(figuras)) f.viajera.fijarReducir(reducir); for (const pp of posesOtros.values()) pp.fijarReducir(reducir); },
     /** Cambia quién maneja ('el' | 'ella') al momento: la pose, el gesto de subir y la posición siguen igual (solo cambia la figura). */
     cambiarFigura(q) {
       const k = q === 'ella' ? 'ella' : 'el';

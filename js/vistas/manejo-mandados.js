@@ -141,7 +141,7 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
     if (c) {
       const inf = c.info ? c.info() : {};
       const ocultos = new Set((inf.jugadores || []).filter((j) => j.oculto).map((j) => j.n));
-      juntos = enLaMesa({ parada: p, autos: c.autos, yo: inf.yo, ocultos, viajes: typeof c.viajes === 'function' ? c.viajes() : [] });
+      juntos = enLaMesa({ parada: p, autos: c.autos, yo: inf.yo, ocultos, viajes: typeof c.viajes === 'function' ? c.viajes() : [], pies: c.pies || [] });
     }
     const fin = $('[data-man-fin]');
     fin.innerHTML = `

@@ -339,7 +339,9 @@ export function montarCapaAmigos({ mj, escena, cliente, codigo, lugar, carrera, 
       const van = viajes.filter((q) => q.con === a.n).map((q) => apodoDe(q.n)).filter(Boolean);
       const txt = (a.apodo || apodoDe(a.n)) + (van.length ? ` 🚗 ${van.join(', ')}` : '');
       if (el.textContent !== txt) el.textContent = txt;
-      const p = escena.aPantalla(a.x, (Number.isFinite(a.y) ? a.y : 0) + 1.9, a.z);
+      // a pie: el apodo va sobre ella, que camina, y no sobre su vehículo estacionado
+      const pie = a.aPie ? (cliente.pies || []).find((q) => q.n === a.n) : null, sobre = pie || a;
+      const p = escena.aPantalla(sobre.x, (Number.isFinite(sobre.y) ? sobre.y : 0) + (pie ? 2.1 : 1.9), sobre.z);
       if (!p || p.d > 140) { if (!el.hidden) el.hidden = true; continue; }
       if (el.hidden) el.hidden = false;
       el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, -100%)`;

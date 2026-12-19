@@ -12,7 +12,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl', '--autoplay-policy=no-user-gesture-required'];
-const estadoApp = (trato) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1', trato }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: true } });
+const estadoApp = (trato) => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.1', trato }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: true } });
 
 const b = await chromium.launch({ args: GL });
 for (const ancho of [390, 1280]) {

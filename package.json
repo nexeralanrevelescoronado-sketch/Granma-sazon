@@ -41,6 +41,7 @@
     "qa:manejo-pinata": "node scripts/qa-manejo-pinata.mjs",
     "qa:manejo-voz": "node scripts/qa-manejo-voz.mjs",
     "qa:manejo-caravana": "node scripts/qa-manejo-caravana.mjs",
+    "qa:manejo-pie-en-linea": "node scripts/qa-manejo-pie-en-linea.mjs",
     "qa:manejo-mandados": "node scripts/qa-manejo-mandados.mjs",
     "qa:manejo-a-pie": "node scripts/qa-manejo-a-pie.mjs",
     "qa:excursionista": "node scripts/qa-excursionista-ella.mjs",

@@ -1784,3 +1784,20 @@ la de ella; en la carretera puede alejarse caminando mucho del camino; no lo he 
 **Privacidad:** nada nuevo al servidor ni a la cuenta; `VERSION_LEGAL` no cambia.
 
 **Cómo probar:** `npm run build`, `npm test`, `npm run qa:manejo-pendientes` (390 y 1280) y `npm run qa:manejo-telefono`.
+
+## Manejar en línea: ver a quien va a pie (dic 2026)
+
+Pedido del dueño: «la caravana lee la posición del vehículo, no la de ella» del lado de las **demás** personas. Con su «sí» (dic 2026) la sala
+recibe un dato más: que vas a pie y por dónde caminas dentro del juego.
+
+**Qué se hizo**
+- Mensaje nuevo `pie` en la sala (`servidor/salas/sala.js`): se reenvía y no se guarda; mismo tope que las posiciones; no en carreras ni de pasajera.
+- `en-linea.js`: `paso(dt, vehiculo, corriendo, pie)` lo manda; `pies` trae a las demás personas a pie, con fundido de 250/200 ms; su auto, `aPie`.
+- La escena dibuja a cada una con la excursionista (máx. 8 a 150 m) y su auto estacionado sin conductor; el apodo flota sobre ella.
+- Caravana (orden, metros, llegada), mesa de las paradas y mandados las cuentan donde caminan; no se pide aventón a un vehículo estacionado.
+
+**Privacidad:** `VERSION_LEGAL` 2026-12-19.1 (aviso y resumen, es/en), `docs/DERECHOS-Y-LICENCIAS.md` y `CLAUDE.md`. La figura sale del número en
+la sala: no se manda si la persona eligió «mijo» o «mija».
+
+**Cómo probar:** `npm test` y `npm run qa:manejo-pie-en-linea` (dos personas reales en navegador, 390 y 1280). El Worker `granma-salas` se publica
+antes que la app (la sala vieja cerraría la conexión al recibir `pie`).

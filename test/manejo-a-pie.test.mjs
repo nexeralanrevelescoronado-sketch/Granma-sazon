@@ -206,8 +206,11 @@ test('en línea: la escena le da a trafico.paso el vehículo como 4.º parámetr
   const src = leer('js/manejo/escena.js');
   assert.match(src, /trafico\.paso\(dt, jugT,[^;]*, e\);/, 'el puente recibe el vehículo');
   assert.doesNotMatch(src, /cliente\.paso\([^)]*cuerpo/, 'el cuerpo nunca va al cliente');
+  // a pie (aprobado por el dueño en dic 2026): a la sala solo va su posición a pie (x, y, z, rumbo, rapidez), nunca el cuerpo ni su figura
   const en = leer('js/manejo/en-linea.js');
-  assert.doesNotMatch(en, /cuerpo|a-pie/, 'el cliente en línea no sabe de ella');
+  assert.doesNotMatch(en, /cuerpo|import[^;]*a-pie/, 'el cliente en línea no lee el cuerpo de ella');
+  const m = en.match(/const m = \{ t: 'pie', ([^}]*)\}/); assert.ok(m, 'el mensaje a pie');
+  assert.deepEqual([...m[1].matchAll(/(\w+):/g)].map((x) => x[1]), ['x', 'y', 'z', 'r', 'v'], 'solo posición, rumbo y rapidez');
 });
 
 test('tránsito: un auto que viene detrás se detiene antes de tocar a quien está parada en su carril (los dos carriles)', () => {
@@ -358,4 +361,32 @@ test('la zona arqueológica deja caminar hasta las pirámides (el tope de ahí a
     assert.ok(Math.abs(q.lado) + p.medio < Number(m[1]), 'cabe la pirámide');
     assert.ok(q.s >= road.ruinas.estacionamiento.s0 - 150, 'y está en la zona donde se amplía');
   }
+});
+
+test('a pie en línea: el puente le pasa a la sala el vehículo y, si camina, a ella; la escena la dibuja y quita al conductor', () => {
+  const llamadas = [];
+  const cliente = { autos: [], pies: [{ n: 2 }], paso: (...a) => llamadas.push(a) };
+  const p = crearPuente(null); p.conectar(cliente);
+  const veh = { x: 0, z: 0 }, ella = { x: 3, z: 0 };
+  p.paso(0.016, ella, true, veh); p.paso(0.016, veh, true, veh); p.paso(0.016, veh, true);
+  assert.deepEqual(llamadas.map((a) => [a[1], a[3]]), [[veh, ella], [veh, null], [veh, null]]);
+  assert.equal(p.pies, cliente.pies); p.conectar(null); assert.deepEqual(p.pies, []);
+  const esc = readFileSync(new URL('../js/manejo/escena.js', import.meta.url), 'utf8');
+  assert.match(esc, /g\.piloto >= 0 && !a\.aPie/, 'el vehículo estacionado de quien camina va sin conductor');
+  assert.match(esc, /function armarPiesOtros\(\)[\s\S]*MAX_PIES_OTROS[\s\S]*> 150/, 'a lo más 8 y solo las cercanas');
+  assert.match(esc, /SOMBRA_ALFA \* alfa/, 'la sombra se desvanece con ella');
+  // pose() guarda el tiempo anterior: si la de quien camina fuera la misma instancia que la mía, una se congelaría y la otra correría
+  const cuerpoPies = esc.slice(esc.indexOf('function armarPiesOtros()'), esc.indexOf('function moverPlumas'));
+  assert.doesNotMatch(cuerpoPies, /fg\.viajera\.pose\(/, 'la figura de otra persona no usa la pose compartida');
+  assert.match(cuerpoPies, /posesOtros\.get\(q\.n\)[\s\S]*crearViajera[\s\S]*pp\.pose\(/, 'cada persona a pie tiene su propia pose');
+});
+
+test('a pie en línea: dos poses de la misma figura no se pisan el reloj del paso', async () => {
+  const { crearViajera } = await import('../js/camino/viajera.js');
+  const mia = crearViajera({ quien: 'ella' }), otra = crearViajera({ quien: 'ella' });
+  const sola = crearViajera({ quien: 'ella' });
+  let t = 0;
+  for (let k = 0; k < 30; k++) { t += 1 / 60; mia.pose(t, 0.5); otra.pose(t + 0.37, 0.5); sola.pose(t, 0.5); }
+  const m = (v) => Array.from(v.pose(t + 1 / 60, 0.5)[1].modelo).join();
+  assert.equal(m(mia), m(sola), 'mi paso avanza igual que si estuviera sola');
 });

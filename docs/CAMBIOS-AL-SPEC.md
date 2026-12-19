@@ -1695,3 +1695,29 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   - Quitar el código del proxy de Biblias de paga, que está apagado.
   - Cambiar las coordenadas guardadas de Google Places por una fuente libre.
   - Reforzar los términos de la app.
+
+## Barranca de Huentitán: Las Vías con empedrado rústico (dic 2026)
+
+Pedido del dueño, con una foto suya de Las Vías como referencia (la foto **no** se sube al repositorio: solo sirvió para comparar capturas).
+
+- Entre los rieles el piso pasa de grava a **empedrado** de piedra volcánica (zona nueva `empvia`, independiente de la ruta «Empedrado»): gris volcánico,
+  café, alguna rojiza y algunas claras y lisas, con juntas de tierra.
+- Cerca de la cámara van **adoquines 3D** irregulares con hombro redondeado (hasta 10, 28 y 40 m del inicio según la calidad 0, 1 y 2; en el plan B, 6, 14 y
+  20 m); más lejos, la textura CC0 de empedrado que ya estaba (no entró ninguna pieza nueva de fuera) y el relieve de la malla.
+- Los durmientes que sobresalían se vuelven **franjas de piedra clara a ras del piso**; los rieles bajan a descansar sobre el empedrado.
+- **Guarnición de concreto gastado** con orilla redondeada a los lados, **rodillos del cable** negros con banda roja y **hojarasca seca** quieta.
+- Nada nuevo se mueve. Mismas llamadas de dibujo (27 en el motor realista, 30 en el plan B); triángulos dentro de los topes que ya vigilaban las pruebas.
+  `test/barranca.test.mjs` comprueba que el centro de la vía es empedrado y fija un tope de vértices de Las Vías por calidad.
+- Pendiente para otra tanda (lo trae la foto): las ramas que cierran arriba como túnel y la vegetación densa a los lados.
+
+## Camino por México: la excursionista viaja a pie, trotando, en carro y en moto (dic 2026)
+
+Pedido del dueño: «que se pueda bajar y subir al carro y a la moto, pueda caminar, correr por todo México conociendo lugares».
+
+- **¿Quién viaja?** Se elige en el Camino; empieza la excursionista de la Barranca (la de 1,72 m). «Mi monito» sigue disponible.
+- **Trotar:** botón «Trotar» (o `Shift`), más rápido que caminar (12 contra 8).
+- **Carro y moto:** «Traer mi carro» o «Traer mi moto» lo pone junto a ella; «Subir al carro» / «Bajar» (tecla `F`, porque la `E` ya gira la cámara). Carro 22, moto 20, cada uno con su giro. En el mar no se entra: Granma avisa y se queda en tierra.
+- **Cámara:** se aleja un poco con la velocidad para ver el camino por delante.
+- **Privacidad:** quién viaja y dónde quedaron los vehículos se guardan **solo en el teléfono** (`S.camino.viajero` y `S.camino.vehiculos`); la cuenta no los sube.
+- Detalle técnico en `docs/specs/SPEC-camino-mexico-3d.md` §14; pruebas en `test/camino-vehiculos.test.mjs` y `test/camino-viajera.test.mjs`; QA en navegador con `scripts/qa-camino-vehiculos.mjs` (390 y 1280 px, con y sin «reducir movimiento»).
+- Pendiente conocido: con «Mi monito» sobre la moto se dibuja de pie (sus piernas cruzan la moto) y en la orilla la nariz del carro puede asomarse al agua antes de que Granma avise.

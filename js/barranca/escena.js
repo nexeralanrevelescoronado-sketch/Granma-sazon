@@ -95,9 +95,18 @@ export function crearEscena(lienzo, o = {}) {
   // el mundo: pocas mallas grandes (una llamada de dibujo por grupo)
   const mundo = armarMundo({ calidad: Number.isFinite(o.calidadMundo) ? o.calidadMundo : ligero ? 0 : 2, realista: real });
   const estaticos = mundo.piezas.map((p) => ({ id: r.subir(p.malla), programa: p.programa, detalle: !!p.detalle, doble: !!p.doble, reemplazo: p.reemplazo || null, oculto: false }));
-  const fig = excursionista(), partes = {}, locales = {};
-  for (const k of Object.keys(fig)) partes[k] = { id: r.subir(fig[k].malla), m: new Float32Array(16) };
-  const idManoI = r.subir(manoPrimera('izq')), idManoD = r.subir(manoPrimera('der'));   // cada mano se mueve por su lado
+  // quién camina: el excursionista ('el') o la excursionista ('ella'); cada figura se sube una vez y se guarda por si regresa
+  const figuras = {};
+  const subirFigura = (q) => {
+    const f = excursionista(q), ids = {};
+    for (const k of Object.keys(f)) ids[k] = r.subir(f[k].malla);
+    return { fig: f, ids, manoI: r.subir(manoPrimera('izq', 0.3, q)), manoD: r.subir(manoPrimera('der', 0.3, q)) };   // cada mano se mueve por su lado
+  };
+  let quien = o.quien === 'ella' ? 'ella' : 'el';
+  figuras[quien] = subirFigura(quien);
+  let fig = figuras[quien].fig, idManoI = figuras[quien].manoI, idManoD = figuras[quien].manoD;
+  const partes = {}, locales = {};
+  for (const k of Object.keys(fig)) partes[k] = { id: figuras[quien].ids[k], m: new Float32Array(16) };
   const idSombra = r.subir(mallaSombra());
 
   const V = new Float32Array(16), P = new Float32Array(16), base = new Float32Array(16), mSombra = new Float32Array(16);
@@ -200,6 +209,16 @@ export function crearEscena(lienzo, o = {}) {
     alPerder: (fn) => r.alPerder(fn), alRecuperar: (fn) => r.alRecuperar(fn),
     estadisticas: () => ({ ...r.estadisticas(), motor: real ? 'real' : 'basico', recursos: { cielo: hayCielo, texturas: nTexturas, modelos: Object.keys(modelos), faltan: faltan.slice() } }),
     respiro: () => gob.respiro(1),
+    /** Cambia quién camina ('el' | 'ella'): misma pose y mismo lugar, solo cambia la figura. true si cambió. */
+    cambiarFigura(q) {
+      const k = q === 'ella' ? 'ella' : 'el';
+      if (!vivo || k === quien) return false;
+      if (!figuras[k]) figuras[k] = subirFigura(k);
+      quien = k; fig = figuras[k].fig; idManoI = figuras[k].manoI; idManoD = figuras[k].manoD;
+      for (const kk of Object.keys(partes)) partes[kk].id = figuras[k].ids[kk];
+      return true;
+    },
+    figura: () => quien,
     destruir: () => { vivo = false; r.destruir(); },
   };
 }

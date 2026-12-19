@@ -10,7 +10,7 @@
 // del carro, x negativo; el lado izquierdo de la moto) hasta quedar sentada en el origen de la escena: con `sube = 1`, la cadera está en
 // x = 0, z = 0 y a la altura de `asientoDe(modo).cadera`, con las suelas en y ≈ 0 (el piso o las estriberas del vehículo).
 import { m4 } from './mates.js';
-import { ESTATURA, excursionista, pose as poseBarranca, localPartes } from '../barranca/personaje.js';
+import { ESTATURA, excursionista, pose as poseBarranca, localPartes, quienOk } from '../barranca/personaje.js';
 
 export const ALTURA = 1.1;
 /** Escala de la Barranca (metros) al Camino (unidades): 1 m de la excursionista = K u. */
@@ -54,10 +54,11 @@ export function asientoDe(modo) {
 const OPC0 = Object.freeze({});
 
 /**
- * @param {{ reducir?:boolean }} cfg  `reducir`: «reducir movimiento» (nada se balancea ni respira; el gesto de subir salta a su final)
+ * @param {{ reducir?:boolean, quien?:'el'|'ella' }} cfg  `reducir`: «reducir movimiento» (nada se balancea ni respira; el gesto de subir salta a
+ *   su final). `quien`: el excursionista ('el', el de siempre) o la excursionista ('ella'); mismo esqueleto, mismas poses y mismo asiento.
  */
-export function crearViajera({ reducir = false } = {}) {
-  const fig = excursionista();
+export function crearViajera({ reducir = false, quien = 'el' } = {}) {
+  const fig = excursionista(quienOk(quien));
   const partes = [], abs = {};
   for (const k of ORDEN) { // pivote absoluto (en metros de la Barranca), sumando el de sus padres
     const f = fig[k], pa = f.padre ? abs[f.padre] : [0, 0, 0];
@@ -131,6 +132,7 @@ export function crearViajera({ reducir = false } = {}) {
 
   return {
     altura: ALTURA,
+    quien: quienOk(quien),
     partes,
     pose,
     sombra: { radio: 0.3 },

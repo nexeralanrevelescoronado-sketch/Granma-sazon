@@ -534,7 +534,7 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 .mj-tiempo-t{margin:4px 0 6px!important;font:800 .9rem/1.2 var(--sans,system-ui,sans-serif)!important;color:var(--cafe,#4A2E1B)}
 .mj-tiempo-op{display:grid;gap:6px;margin:0 0 8px}
 .mj-hora{grid-template-columns:repeat(4,minmax(0,1fr))}
-.mj-clima{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mj-clima,.mj-quien{grid-template-columns:repeat(2,minmax(0,1fr))}
 .mj-tiempo-op .mj-opcion{min-width:0;min-height:58px;padding:8px 4px;font-size:.84rem}
 @media (max-width:440px){.mj-hora{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mj-tiempo-op .mj-opcion{flex-direction:row;justify-content:center;gap:6px;min-height:48px}}

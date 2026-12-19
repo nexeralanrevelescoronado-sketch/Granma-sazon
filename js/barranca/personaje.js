@@ -114,7 +114,7 @@ function cinta(pts, nor, ancho, grosor, c, lados = 8) {
 }
 
 // ------------------------------------------------------------------------------------- colores y ayudas de material
-const C = {
+const C_EL = {
   piel: hex('#b98767'), pielOsc: hex('#9c6b50'), pelo: hex('#2a2019'),
   sudadera: hex('#6e7073'), sudaderaOsc: hex('#58595c'), sudaderaClara: hex('#7b7d80'),
   pantalon: hex('#42463b'), pantalonOsc: hex('#363a2f'),
@@ -123,6 +123,22 @@ const C = {
   metal: hex('#9ea1a4'), botella: hex('#8c98a2'), tapon: hex('#2f3438'),
   ojo: hex('#1d1814'), ceja: hex('#2a2019'), cordon: hex('#d7d3c6'),
 };
+// La excursionista (pedido del dueño, dic 2026: «otro personaje, que sea mujer»): el mismo esqueleto y las mismas poses, con su propia ropa.
+// Sudadera verde azulado y mochila mostaza para que de espaldas se distinga de él (y del carro rojo, aun de noche); mezclilla, pelo largo
+// recogido en una cola de caballo con su liga coral.
+const C_ELLA = {
+  ...C_EL,
+  piel: hex('#bf8c6b'), pielOsc: hex('#a0704f'), pelo: hex('#1f1712'), ceja: hex('#1f1712'),
+  sudadera: hex('#2f7f7c'), sudaderaOsc: hex('#246663'), sudaderaClara: hex('#3a8f8b'),
+  pantalon: hex('#3c4a63'), pantalonOsc: hex('#303c52'),
+  mochila: hex('#a9832c'), mochilaOsc: hex('#876823'), mochilaGris: hex('#7a7264'), cinta: hex('#3a3428'),
+  liga: hex('#d65a43'), cordon: hex('#e7e1d2'),
+};
+/** Quién es la figura: 'el' (el excursionista, el de siempre) o 'ella' (la excursionista). */
+export const QUIENES = Object.freeze(['el', 'ella']);
+export const quienOk = (q) => (q === 'ella' ? 'ella' : 'el');
+// La figura se arma con estas tablas; `excursionista(quien)` las cambia mientras arma y al final regresa las de él.
+let C = C_EL;
 const mezcla = (a, b, t) => color.mezclar(a, b, t);
 /** Oscurece cerca de un punto: multiplicador 1 − k·(1 − d/r)². */
 const mancha = (x, y, z, cx, cy, cz, r, k) => { const d = Math.hypot(x - cx, y - cy, z - cz) / r; return d >= 1 ? 1 : 1 - k * (1 - d) * (1 - d); };
@@ -131,10 +147,14 @@ const con = (m, mat, ao) => { const r = material(m, mat); return ao ? conAo(r, a
 // ------------------------------------------------------------------------------------- tronco, cabeza y mochila (en el mundo)
 // Secciones del tronco: [y, rx, rz, cz]. La cadera vive aquí; el pantalón y la sudadera son dos camisas que se solapan.
 const PANT = [[0.80, 0.100, 0.086, 0.000], [0.86, 0.158, 0.106, 0.010], [0.93, 0.170, 0.112, 0.012], [0.99, 0.163, 0.106, 0.010]];
-const SUD = [
+const SUD_EL = [
   [0.945, 0.168, 0.116, 0.012, 'rib'], [0.968, 0.168, 0.116, 0.012, 'rib'], [1.00, 0.158, 0.110, 0.008], [1.08, 0.148, 0.100, 0.004], [1.16, 0.146, 0.097, 0.0],
   [1.24, 0.152, 0.102, -0.003], [1.32, 0.160, 0.110, -0.006], [1.38, 0.166, 0.106, -0.004], [1.43, 0.140, 0.088, 0.0], [1.475, 0.078, 0.066, 0.008], [1.505, 0.056, 0.057, 0.008],
 ];
+// ella: hombros y cintura un poco más angostos, cadera un poco más ancha (los hombros y las caderas de las articulaciones no cambian)
+const SUD_ELLA = SUD_EL.map(([y, rx, rz, cz, t]) => [y, rx * (y >= 1.37 ? 0.95 : y >= 1.12 && y < 1.3 ? 0.95 : y < 0.99 ? 1.03 : 1), rz, cz, t]);
+const PANT_ELLA = PANT.map(([y, rx, rz, cz]) => [y, rx * (y > 0.82 ? 1.04 : 1), rz, cz]);
+let SUD = SUD_EL, PANT_ACT = PANT;
 /** Semi-ejes de la sudadera a la altura y (interpolación lineal de SUD). */
 function seccionSud(y) {
   const t = SUD; if (y <= t[0][0]) return { rx: t[0][1], rz: t[0][2], cz: t[0][3] };
@@ -151,7 +171,7 @@ function enSud(x, y, lado, fuera = 0) {
 function troncoPartes() {
   const out = [];
   // pantalón (cadera)
-  const pant = tubo(PANT.map(([y, rx, rz, cz]) => ({ y, rx, rz, cz, c: C.pantalon })), 16, [0.05, 0]);
+  const pant = tubo(PANT_ACT.map(([y, rx, rz, cz]) => ({ y, rx, rz, cz, c: C.pantalon })), 16, [0.05, 0]);
   out.push(con(pant, MAT.TELA, (x, y, z) => (y < 0.86 ? 0.62 + 0.38 * lim((y - 0.8) / 0.06, 0, 1) : 1) * mancha(x, y, z, 0, 0.81, 0.01, 0.1, 0.45)));
   // sudadera
   const sud = tubo(SUD.map(([y, rx, rz, cz, t]) => ({ y, rx, rz, cz, c: t === 'rib' ? C.sudaderaOsc : y > 1.38 ? C.sudaderaClara : C.sudadera })), 18, [0, 0.02]);
@@ -198,13 +218,36 @@ function cabezaPartes() {
     out.push(con(ponR(elipsoide(0.019, 0.0045, 0.006, 6, 4, C.ceja), sx * 0.03, 1.649, -0.087, { rz: sx * -0.1 }), MAT.BASE));
   }
   out.push(con(ponR(elipsoide(0.0095, 0.018, 0.0125, 8, 5, C.piel), 0, 1.593, -0.0925, { rx: 0.25 }), MAT.PIEL));
-  // pelo oscuro: casquete que sube más atrás y se queda alto en la frente
-  const NP = 5, hairLine = (a) => { const atras = (1 + Math.cos(a)) / 2; return (40 + (-30 - 40) * atras) * RAD; };
+  // pelo oscuro: casquete que sube más atrás y se queda alto en la frente. Ella: el pelo baja más por la nuca y los lados (recogido),
+  // con un poco más de volumen, y sale una cola de caballo de la parte de atrás.
+  const ella = C === C_ELLA;
+  const NP = 5, hairLine = (a) => { const atras = (1 + Math.cos(a)) / 2; return ella ? (36 + (-44 - 36) * atras) * RAD : (40 + (-30 - 40) * atras) * RAD; };
   const pelo = superficie(NL, NP, (u, j) => {
     const a = PI2 - TAU * u, f0 = hairLine(a), fi = f0 + (PI2 - f0) * (j / NP);
-    return puntoCabeza(fi, a, 1.05 + 0.012 * Math.sin(j / NP * Math.PI));
+    return puntoCabeza(fi, a, (ella ? 1.065 : 1.05) + (ella ? 0.018 : 0.012) * Math.sin(j / NP * Math.PI));
   }, (u, j) => (j === 0 ? mezcla(C.pelo, [0.05, 0.04, 0.03], 0.4) : C.pelo));
   out.push(con(pelo, MAT.BASE, (x, y, z) => 0.7 + 0.3 * lim((y - 1.54) / 0.14, 0, 1)));
+  if (ella) for (const m of colaPartes()) out.push(m);
+  return out;
+}
+
+/**
+ * La cola de caballo de la excursionista: nace atrás y arriba de la cabeza (con su liga), se separa de la nuca y cae hasta la capucha.
+ * Es parte del torso (no se balancea sola: nada se mueve por su cuenta, solo lo que la persona hace).
+ */
+function colaPartes() {
+  const out = [];
+  const raiz = [0, 1.66, 0.084];
+  // secciones de la punta (abajo) a la raíz (arriba); cz la aleja de la nuca para que no la atraviese
+  const secs = [
+    { y: -0.165, rx: 0.011, rz: 0.009, cz: 0.07, c: mezcla(C.pelo, [0.16, 0.11, 0.07], 0.25) }, { y: -0.13, rx: 0.022, rz: 0.017, cz: 0.074, c: C.pelo },
+    { y: -0.085, rx: 0.03, rz: 0.024, cz: 0.07, c: C.pelo }, { y: -0.04, rx: 0.031, rz: 0.026, cz: 0.052, c: C.pelo }, { y: -0.012, rx: 0.025, rz: 0.022, cz: 0.024, c: C.pelo },
+    { y: 0, rx: 0.02, rz: 0.018, cz: 0.012, c: C.pelo },
+  ];
+  out.push(con(ponR(tubo(secs, 10, [0.008, 0.012], 2), raiz[0], raiz[1], raiz[2]), MAT.BASE, (x, y, z, nx, ny, nz) => (0.74 + 0.26 * lim(0.5 + ny * 0.5, 0, 1)) * (nz < -0.3 ? 0.8 : 1)));
+  // la liga, un aro grueso donde la cola sale de la cabeza
+  const liga = tubo([{ y: -0.009, rx: 0.024, rz: 0.022, c: C.liga }, { y: 0.009, rx: 0.024, rz: 0.022, c: C.liga }], 10, [0.012, 0.012], 1);
+  out.push(con(ponR(liga, raiz[0], raiz[1] - 0.004, raiz[2] + 0.017, { rx: 0.9 }), MAT.TELA, (x, y, z, nx, ny) => 0.78 + 0.22 * lim(ny + 0.5, 0, 1)));
   return out;
 }
 
@@ -384,10 +427,15 @@ function espinillaParte() {
 
 // ------------------------------------------------------------------------------------- la figura
 /** { [clave]: { malla, pivote, padre } }. El pivote es relativo al de su padre; las mallas son locales a su pivote. */
-export function excursionista() {
+export function excursionista(quien = 'el') {
+  const ella = quienOk(quien) === 'ella';
+  C = ella ? C_ELLA : C_EL; SUD = ella ? SUD_ELLA : SUD_EL; PANT_ACT = ella ? PANT_ELLA : PANT;
+  try { return armarFigura(ella ? 0.166 : 0.172); } finally { C = C_EL; SUD = SUD_EL; PANT_ACT = PANT; }
+}
+function armarFigura(hom) {
   const torso = unirR([...troncoPartes(), ...cabezaPartes(), ...mochilaPartes()]);
   const pierna = piernaParte(), espinilla = espinillaParte(), brazo = brazoParte(), antebrazo = antebrazoParte(0.35);
-  const hip = 0.092, hom = 0.172;
+  const hip = 0.092;
   return {
     torso: { malla: torso, pivote: [0, 0, 0], padre: null },
     piernaI: { malla: espejo(pierna), pivote: [-hip, 0.92, 0], padre: 'torso' }, piernaD: { malla: pierna, pivote: [hip, 0.92, 0], padre: 'torso' },
@@ -495,7 +543,11 @@ export function localPartes(fig, ps, salida = {}) {
 const R_MANO = { x: 0.165, y: -0.2, z: -0.42 };
 
 /** Una mano con su manga, en coordenadas de cámara: muñeca en el origen, dedos hacia −z, palma hacia abajo, antebrazo hacia atrás y abajo. */
-export function manoPrimera(lado = 'der', curva = 0.3) {
+export function manoPrimera(lado = 'der', curva = 0.3, quien = 'el') {
+  C = quienOk(quien) === 'ella' ? C_ELLA : C_EL;
+  try { return manoPrimeraDe(lado, curva); } finally { C = C_EL; }
+}
+function manoPrimeraDe(lado, curva) {
   const mano = transformarR(transformarR(manoDerecha(curva), m4.componer({ ry: PI2 })), m4.componer({ rx: PI2 - 0.12 }));
   const manga = transformarR(transformarR(mangaAntebrazo(0.75, 0.062), m4.componer({ ry: PI2 })), m4.componer({ rx: PI2 + 0.42 }));
   const m = unirR([mano, manga]);
@@ -503,8 +555,8 @@ export function manoPrimera(lado = 'der', curva = 0.3) {
 }
 
 /** Antebrazos y manos para la primera persona, en reposo, en coordenadas de cámara (x derecha, y arriba, mira hacia −z). */
-export function manosPrimera() {
-  const d = ponR(manoPrimera('der', 0.3), R_MANO.x, R_MANO.y, R_MANO.z), i = ponR(manoPrimera('izq', 0.3), -R_MANO.x, R_MANO.y, R_MANO.z);
+export function manosPrimera(quien = 'el') {
+  const d = ponR(manoPrimera('der', 0.3, quien), R_MANO.x, R_MANO.y, R_MANO.z), i = ponR(manoPrimera('izq', 0.3, quien), -R_MANO.x, R_MANO.y, R_MANO.z);
   return unirR([i, d]);
 }
 

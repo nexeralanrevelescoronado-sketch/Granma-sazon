@@ -13,7 +13,7 @@
 // los controles (js/manejo/controles.js) y el tablero; devuelve la función de limpieza.
 // Juego sano: nadie atropella a nadie, un choque solo rebota, y las reglas de tránsito dan o quitan «puntos de buen conductor» con
 // avisos amables. Los carros y motos son dibujos originales hechos con código.
-import { estado, guardar, u } from '../state.js';
+import { estado, guardar, u, figuraJuego, elegirFigura, tratoDeFigura, fijarTratoJuego } from '../state.js';
 import { reducirMovimiento } from '../util.js';
 import { SinDescargar, camino as cargarCamino } from '../datos.js';
 import { montarManejo } from '../manejo/escena.js';
@@ -152,6 +152,11 @@ function filaTablero(p, d) {
     <span class="mj-envivo-ir"><a class="mj-btn mj-sec" href="${rutaVivo(p.id, 've')}" aria-label="${u(`Ver la carrera: ${n}`, `Watch the race: ${n}`)}">👀 ${u('Ver', 'Watch')}</a>
     <a class="mj-btn mj-primario" href="${rutaVivo(p.id, 'corre')}" aria-label="${u(`Anotarme para correr: ${n}`, `Sign up to race: ${n}`)}">🏁 ${u('Anotarme', 'Sign up')}</a></span></li>`;
 }
+/** Quién maneja (pedido del dueño, dic 2026): la misma excursionista de la Barranca en sus dos versiones. */
+const FIGURAS = Object.freeze([
+  { id: 'el', icono: '👨', es: 'El excursionista', en: 'Hiker (he)' },
+  { id: 'ella', icono: '👩', es: 'La excursionista', en: 'Hiker (she)' },
+]);
 /** 83,4 s → «1:23,4» (el reto de las boyas). */
 const fmtReto = (seg) => fmtTiempo(seg, false);
 
@@ -160,6 +165,10 @@ export async function montar(main, { args = [] } = {}) {
   S.manejo = S.manejo && typeof S.manejo === 'object' ? S.manejo : {};
   const pref = S.manejo;
   const limpiezas = [];
+  // quién maneja (el excursionista o la excursionista): Granma le dice «mijo» a él y «mija» a ella mientras se juega (antes de leer los textos)
+  let figura = figuraJuego();
+  fijarTratoJuego(tratoDeFigura(figura));
+  limpiezas.push(() => fijarTratoJuego(''));
   const limpiar = () => { for (let i = limpiezas.length - 1; i >= 0; i--) { try { limpiezas[i](); } catch { /* ya no está */ } } limpiezas.length = 0; };
   limpiezas.push(await cargarCSS());
 
@@ -400,6 +409,10 @@ export async function montar(main, { args = [] } = {}) {
         ${FLOTA.map((k) => `<button type="button" class="mj-opcion" role="radio" data-elige="${k}" aria-checked="false"><span aria-hidden="true">${ICONO[k]}</span>${NOMBRE[k]()}</button>`).join('')}
       </div>
       <div class="mj-tiempo">
+        <p class="mj-tiempo-t" id="mj-quien-t">${u('¿Quién maneja?', 'Who’s driving?')}</p>
+        <div class="mj-tiempo-op mj-quien" role="radiogroup" aria-labelledby="mj-quien-t">
+          ${FIGURAS.map((f) => `<button type="button" class="mj-opcion" role="radio" data-figura="${f.id}" aria-checked="${figura === f.id}"><span aria-hidden="true">${f.icono}</span>${esc(u(f.es, f.en))}</button>`).join('')}
+        </div>
         <p class="mj-tiempo-t" id="mj-hora-t">${u('Hora del día', 'Time of day')}</p>
         <div class="mj-tiempo-op mj-hora" role="radiogroup" aria-labelledby="mj-hora-t">
           ${HORAS.map((h) => `<button type="button" class="mj-opcion" role="radio" data-hora="${h.id}" aria-checked="${horaOk(pref.hora) === h.id}"><span aria-hidden="true">${h.icono}</span>${esc(u(h.nombre.es, h.nombre.en))}</button>`).join('')}
@@ -485,7 +498,7 @@ export async function montar(main, { args = [] } = {}) {
     } }
   let tipo = carrera && !sala ? carrera.veh : agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
   // a pie (SPEC-manejo-a-pie): ella puede bajarse en todos los lugares de tierra, nunca en una carrera ni en el mar; lo contextual lo dice `condicionAPie`
-  const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), mundo, semilla: 7, alCuadro: pintar, alEventos: avisar, aPie: !carrera && !agua, condicionAPie: () => puedeBajarAhora() });
+  const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), quien: figura, mundo, semilla: 7, alCuadro: pintar, alEventos: avisar, aPie: !carrera && !agua, condicionAPie: () => puedeBajarAhora() });
   if (!escena) {
     limpiar();
     const p = document.createElement('section');
@@ -777,6 +790,13 @@ export async function montar(main, { args = [] } = {}) {
     const f = fraseClima(h, climaElegido, mar ? 'mar' : ''), el = $('[data-clima-frase]');
     if (el) { el.hidden = !f; el.textContent = f ? `👵 ${u(f.es, f.en)}` : ''; }
   }
+  /** Cambia quién maneja al momento (la figura y cómo le dice Granma); se guarda solo en este teléfono. */
+  function ponerFigura(q) {
+    figura = elegirFigura(q);
+    fijarTratoJuego(tratoDeFigura(figura));
+    escena.cambiarFigura(figura);
+    mj.querySelectorAll('[data-figura]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.figura === figura)));
+  }
   function decirClima() {
     climaPendiente = false;
     const f = fraseClima(horaDe(horaElegida), climaElegido, mar ? 'mar' : '');
@@ -884,6 +904,7 @@ export async function montar(main, { args = [] } = {}) {
       return;
     }
     if (b.dataset.elige) { ponerVehiculo(b.dataset.elige); return; }
+    if (b.dataset.figura) { ponerFigura(b.dataset.figura); return; }
     if (b.dataset.hora) { horaElegida = horaOk(b.dataset.hora); pref.hora = horaElegida; guardar(); ponerTiempo(); return; }
     if (b.dataset.clima) { climaElegido = climaOk(b.dataset.clima); pref.clima = climaElegido; guardar(); ponerTiempo(); return; }
     if (b.dataset.modo) { ponerModo(b.dataset.modo); return; }

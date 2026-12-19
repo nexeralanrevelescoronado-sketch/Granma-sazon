@@ -413,10 +413,11 @@ test('avisos de Granma del vehículo: bilingües, cálidos y con «mijo» fuera 
   assert.match(anuncioVehiculo('subir', 'carro').es, /manejando tu carro/); assert.match(anuncioVehiculo('subir', 'moto').en, /driving your motorbike/);
   assert.deepEqual(anuncioVehiculo('otra'), { es: '', en: '' });
 });
-test('¿Quién viaja?: dos opciones con su emoji y su anuncio', () => {
-  assert.deepEqual(VIAJEROS.map((v) => v.id), ['excursionista', 'monito']);
-  assert.deepEqual(VIAJEROS.map((v) => [v.es, v.en]), [['La excursionista', 'The hiker'], ['Mi monito', 'My little traveler']]);
-  assert.match(anuncioViajero('monito').es, /monito/); assert.match(anuncioViajero('excursionista').en, /hiker/);
+test('¿Quién viaja?: el excursionista, la excursionista y el monito, con su emoji y su anuncio', () => {
+  assert.deepEqual(VIAJEROS.map((v) => v.id), ['el', 'ella', 'monito']);
+  assert.deepEqual(VIAJEROS.map((v) => [v.es, v.en]), [['El excursionista', 'Hiker (he)'], ['La excursionista', 'Hiker (she)'], ['Mi monito', 'My little traveler']]);
+  assert.match(anuncioViajero('monito').es, /monito/); assert.match(anuncioViajero('ella').es, /la excursionista/); assert.match(anuncioViajero('el').es, /el excursionista/);
+  assert.match(anuncioViajero('ella').en, /she/); assert.match(anuncioViajero('el').en, /he\)/);
 });
 test('la interfaz del vehículo: piso táctil, :active, hover solo con ratón, sin transition:all y quieta con «reducir movimiento»', () => {
   const css = readFileSync(join(R, 'css/camino.css'), 'utf8'), ui = readFileSync(join(R, 'js/camino/ui.js'), 'utf8'), vista = readFileSync(join(R, 'js/vistas/camino.js'), 'utf8');

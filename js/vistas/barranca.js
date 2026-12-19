@@ -7,7 +7,7 @@
 //   abajo a la derecha     el selector de rutas (lleva a quien camina al inicio de la ruta elegida)
 // Un solo bucle (requestAnimationFrame) que se detiene con la pestaña oculta. Es una ilustración dibujada con código: las distancias y
 // alturas son del juego, no medidas reales (se dice en pantalla).
-import { u } from '../state.js';
+import { u, figuraJuego, elegirFigura, tratoDeFigura, fijarTratoJuego } from '../state.js';
 import { reducirMovimiento } from '../util.js';
 import { SinDescargar } from '../datos.js';
 import { RUTAS, rutaPorId, crearMarcha, pasoMarcha, teletransportar, muestrasAltitud } from '../barranca/ruta.js';
@@ -58,7 +58,7 @@ export function graficaAltura(pf, ancho = 200, alto = 60) {
 export function avisoDe(st, pf) {
   if (st.resbalando) return u('Te soltaste: resbalas hasta el descanso de abajo', 'You let go: sliding down to the rest below');
   if (st.soltado) return u('Descansa para recuperar fuerza (se puede agarrar otra vez al 40 %)', 'Rest to recover (you can grab again at 40%)');
-  if (st.escalando) return st.modoEscalar ? u('Escalando: ▲ sube · ▼ baja · [E] soltarse', 'Climbing: ▲ up · ▼ down · [E] let go') : u('Agarrada a los durmientes: ▲ sube · ▼ baja', 'Gripping the sleepers: ▲ up · ▼ down');
+  if (st.escalando) return st.modoEscalar ? u('Escalando: ▲ sube · ▼ baja · [E] soltarse', 'Climbing: ▲ up · ▼ down · [E] let go') : u('Agarrándote de los durmientes: ▲ sube · ▼ baja', 'Gripping the sleepers: ▲ up · ▼ down');
   if (st.borde) return st.borde.sube ? u('[E] Subir escalando · o mantén [Shift] Agarrar durmientes', '[E] Climb up · or hold [Shift] to grip the sleepers') : u('[E] Bajar escalando · o mantén [Shift] Agarrar', '[E] Climb down · or hold [Shift] to grip');
   if (st.s >= pf.largo - 0.5) return pf.ruta.piso === 'vereda' ? u('Llegaste al puente del río. ¡Qué bajada!', 'You reached the river bridge. What a descent!') : u('Llegaste al final de la ruta. ¡Bien hecho!', 'You reached the end of the route. Well done!');
   if (st.energia < 0.25) return u('Poca fuerza: párate un momento a descansar', 'Low stamina: stop for a moment to rest');
@@ -74,6 +74,10 @@ export async function montar(main, { args }) {
   const limpiezas = [];
   const alSalir = (f) => limpiezas.push(f);
   const limpiar = () => { for (let i = limpiezas.length - 1; i >= 0; i--) { try { limpiezas[i](); } catch { /* ya no está */ } } limpiezas.length = 0; };
+  // quién camina (el excursionista o la excursionista): Granma le dice «mijo» a él y «mija» a ella mientras se juega
+  let figura = figuraJuego();
+  fijarTratoJuego(tratoDeFigura(figura));
+  alSalir(() => fijarTratoJuego(''));
 
   const link = await cargarCSS();
   alSalir(() => link.remove());
@@ -102,6 +106,10 @@ export async function montar(main, { args }) {
       <div class="bh-cam" role="group" aria-label="${esc(u('Cámara', 'Camera'))}">
         <button type="button" data-cam="primera" aria-pressed="false">1ª ${u('Persona', 'Person')}</button>
         <button type="button" data-cam="tercera" aria-pressed="true">3ª ${u('Persona', 'Person')}</button>
+      </div>
+      <div class="bh-cam bh-quien" role="group" aria-label="${esc(u('¿Quién camina?', 'Who’s walking?'))}">
+        <button type="button" data-figura="el" aria-pressed="${figura === 'el'}" aria-label="${esc(u('El excursionista', 'Hiker (he)'))}"><span aria-hidden="true">👨</span> ${u('Él', 'He')}</button>
+        <button type="button" data-figura="ella" aria-pressed="${figura === 'ella'}" aria-label="${esc(u('La excursionista', 'Hiker (she)'))}"><span aria-hidden="true">👩</span> ${u('Ella', 'She')}</button>
       </div>
       <p class="bh-360"><b>360°</b> ${u('Vista 360° activa · Cámara libre', '360° view on · Free camera')}</p>
       <button type="button" class="bh-sobre">${u('Sobre el lugar', 'About the place')}</button>
@@ -136,7 +144,7 @@ export async function montar(main, { args }) {
       <p>${esc(u(SOBRE.es, SOBRE.en))}</p>
       <p class="bh-fuente">${u('Fuente', 'Source')}: <a href="${SOBRE.fuente}" target="_blank" rel="noopener">Wikipedia</a></p>
       <p class="bh-ia">${u('Estos datos salieron de internet y de una IA. La IA puede cometer errores y la información puede no estar del todo verificada.', 'This information came from the internet and an AI. AI can make mistakes and the information may not be fully verified.')}</p>
-      <p>${u('La forma del cañón y las alturas salen de datos del INEGI, a escala real. Los caminos del juego están simplificados para jugar: no son el trazo exacto. Si vas de verdad, ve acompañado, con agua, gorra y buen calzado.', 'The canyon’s shape and heights come from INEGI data, at real scale. The game’s trails are simplified for play: they are not the exact routes. If you go for real, go with company, water, a cap and good shoes.')}</p>
+      <p>${u('La forma del cañón y las alturas salen de datos del INEGI, a escala real. Los caminos del juego están simplificados para jugar: no son el trazo exacto. Si vas de verdad, ve con alguien más, con agua, gorra y buen calzado.', 'The canyon’s shape and heights come from INEGI data, at real scale. The game’s trails are simplified for play: they are not the exact routes. If you go for real, go with company, water, a cap and good shoes.')}</p>
       <p class="bh-fuente">${u('Cielo, texturas y algunos modelos: Poly Haven (CC0). Lo demás está dibujado con código.', 'Sky, textures and some models: Poly Haven (CC0). Everything else is drawn with code.')}</p>
       <p class="bh-fuente">${esc(u(FUENTE.es, FUENTE.en))} (<a href="${FUENTE.url}" target="_blank" rel="noopener">inegi.org.mx</a>). ${u('Recortado, girado y re-muestreado por Granma Sazón; el INEGI no participó en este juego ni lo avala.', 'Cropped, rotated and resampled by Granma Sazón; INEGI did not take part in this game and does not endorse it.')}</p>
       <form method="dialog"><button type="submit">${u('Cerrar', 'Close')}</button></form>
@@ -163,7 +171,7 @@ export async function montar(main, { args }) {
   let sucio = true;
   medir();
 
-  escena = crearEscena(lienzo, { reducir, alRecursos: () => { sucio = true; } });   // al llegar el cielo, las texturas o un modelo CC0 se redibuja una vez (sin bucle)
+  escena = crearEscena(lienzo, { reducir, quien: figura, alRecursos: () => { sucio = true; } });   // al llegar el cielo, las texturas o un modelo CC0 se redibuja una vez (sin bucle)
   if (!escena) {
     raiz.classList.add('bh-sin3d');
     $('.bh-capa').hidden = false;
@@ -223,6 +231,12 @@ export async function montar(main, { args }) {
   mantener($('.bh-shift'), 'shift');
   $('.bh-escalar').addEventListener('click', () => { pideEscalar = true; });
   for (const b of raiz.querySelectorAll('[data-cam]')) b.addEventListener('click', () => ponerCamara(b.dataset.cam));
+  for (const b of raiz.querySelectorAll('[data-figura]')) b.addEventListener('click', () => {
+    figura = elegirFigura(b.dataset.figura);
+    fijarTratoJuego(tratoDeFigura(figura));
+    if (escena && escena.cambiarFigura(figura)) sucio = true;
+    for (const x of raiz.querySelectorAll('[data-figura]')) x.setAttribute('aria-pressed', String(x.dataset.figura === figura));
+  });
   for (const b of raiz.querySelectorAll('[data-ruta]')) b.addEventListener('click', () => elegirRuta(b.dataset.ruta));
   $('.bh-sobre').addEventListener('click', () => { const d = $('.bh-dlg'); if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); });
 

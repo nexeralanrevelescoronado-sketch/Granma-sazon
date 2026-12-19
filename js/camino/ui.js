@@ -10,7 +10,7 @@
 //
 // MOVIMIENTO (piso de la app): solo transform y opacity; la interfaz responde en ≤ 300 ms; con «reducir movimiento» nada se anima
 // (las hojas aparecen de golpe, el fundido se omite, el sello no se estampa); con la pestaña oculta el CSS se pausa (html[data-oculta]).
-import { u, Lt, Ln, tgt, nat } from '../state.js';
+import { u, Lt, Ln, tgt, nat, figuraJuego, elegirFigura } from '../state.js';
 import { esc, reducirMovimiento } from '../util.js';
 import { pj } from '../personajes.js';
 import { INTERESES, ZONAS, filtrar, ordenar, distanciaKm } from './destinos.js';
@@ -132,12 +132,15 @@ export function anuncioVehiculo(tipoEvento, tipo = 'carro') {
   return { es: '', en: '' };
 }
 /** Quién viaja: etiquetas de las dos opciones de la hoja de ayuda. */
+// La excursionista de la Barranca en sus dos versiones (pedido del dueño, dic 2026): a él Granma le dice «mijo» y a ella «mija».
 export const VIAJEROS = Object.freeze([
-  { id: 'excursionista', emoji: '🥾', es: 'La excursionista', en: 'The hiker' },
+  { id: 'el', emoji: '👨', es: 'El excursionista', en: 'Hiker (he)' },
+  { id: 'ella', emoji: '👩', es: 'La excursionista', en: 'Hiker (she)' },
   { id: 'monito', emoji: '🙂', es: 'Mi monito', en: 'My little traveler' },
 ]);
 /** Texto para el lector de pantalla al elegir quién viaja. */
-export const anuncioViajero = (id) => (id === 'monito' ? { es: 'Ahora viaja tu monito.', en: 'Your little traveler is on the road now.' } : { es: 'Ahora viaja la excursionista.', en: 'The hiker is on the road now.' });
+export const anuncioViajero = (id) => (id === 'monito' ? { es: 'Ahora viaja tu monito.', en: 'Your little traveler is on the road now.' }
+  : id === 'ella' ? { es: 'Ahora viaja la excursionista.', en: 'The hiker (she) is on the road now.' } : { es: 'Ahora viaja el excursionista.', en: 'The hiker (he) is on the road now.' });
 
 /** Km redondeados para decirlos con «~»: de cerca exactos, de lejos de 5 en 5 o de 10 en 10. 0 = «ya casi llegas»; null si no se sabe. */
 export function redondearKm(km) {
@@ -1428,9 +1431,12 @@ export function montarUI(contenedor, o = {}) {
   }
 
   /* ================================================================= AYUDA DE LA PRIMERA VEZ */
-  const quienViaja = () => (typeof juego.viajero === 'function' ? juego.viajero() : 'excursionista');
+  // 'el' | 'ella' (la excursionista en su versión; se guarda aparte porque Manejar y la Barranca usan la misma) o 'monito'
+  const quienViaja = () => (typeof juego.viajero === 'function' && juego.viajero() === 'monito' ? 'monito' : figuraJuego());
   function elegirQuienViaja(id) {
-    if (typeof juego.elegirViajero !== 'function' || !juego.elegirViajero(id)) return;
+    if (!VIAJEROS.some((v) => v.id === id) || typeof juego.elegirViajero !== 'function') return;
+    if (!juego.elegirViajero(id === 'monito' ? 'monito' : 'excursionista')) return;
+    if (id !== 'monito') elegirFigura(id);
     if (typeof o.alViajero === 'function') o.alViajero(id);
     if (hoja) hoja.el.querySelectorAll('[data-a="viajero"]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === id)));
     const a = anuncioViajero(id); anunciar(u(a.es, a.en));

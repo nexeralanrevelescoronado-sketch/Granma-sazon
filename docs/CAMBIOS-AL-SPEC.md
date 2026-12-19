@@ -1754,3 +1754,15 @@ Pedido del dueño (con una captura de la excursionista de la Barranca): «litera
 **Privacidad:** el perfil de aprendizaje (`shynessLevel`, `learningStyle`, `proficiencyLevel`) y el nivel de la práctica **no salen del teléfono** (`paraLaCuenta` en `js/cuenta.js`); a la cuenta solo viajan las misiones hechas (marcas y fechas) y la dirección de la práctica. Lo que se escribe en la práctica no se guarda. Nada nuevo al servidor.
 
 **Cómo probar:** `npm run build`, `npm test` (`test/maestra*.test.mjs`) y `node scripts/qa-maestra.mjs` (navegador real a 390 y 1280 px, capturas en el directorio de QA). A mano: Hablar → Granma maestra → Conozcámonos; «Hazla pregunta» en el To Be; una misión armando la respuesta con el dedo; Práctica con «I am hungry».
+
+## El excursionista y la excursionista (dic 2026)
+
+**Pedido del dueño:** «otro personaje que sea mujer; a esa sí llámale mija y al hombre mijo».
+
+**Qué se hizo:** la figura de siempre queda como **«El excursionista»** (Granma le dice «mijo») y se agrega **«La excursionista»** (le dice «mija»): mismo
+esqueleto y poses, su propia ropa (sudadera verde azulada, mochila ocre) y cola de caballo. Se elige en Manejar («¿Quién maneja?»), en el Camino
+(«¿Quién viaja?», ahora con tres opciones) y en la Barranca («Él / Ella»); es una sola elección para los tres, guardada solo en el teléfono, y si nunca se
+eligió sale la que va con el trato del perfil. Mientras se juega, Granma trata según la figura; al salir vuelve el perfil. Contrato en
+`docs/specs/SPEC-excursionista-ella.md`; pruebas en `test/excursionista-ella.test.mjs` y `npm run qa:excursionista`.
+
+**Privacidad:** nada nuevo al servidor ni a la cuenta (`figura` se queda en el teléfono).

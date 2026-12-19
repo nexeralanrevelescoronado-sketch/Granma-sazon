@@ -14,8 +14,9 @@
 // A pie (SPEC-manejo-a-pie §«En línea», aprobado por el dueño en dic 2026): si te bajas, además va que vas a pie y tu posición a pie dentro
 // del juego (`paso(dt, vehiculo, corriendo, pie)`); al volver a subirte se manda `fin` una vez. `pies` es el arreglo (mutado en sitio) de
 // las demás personas que van caminando: { n, apodo, color, quien, x, y, z, rumbo, v, alfa } (alfa: 0 → 1 en 250 ms al bajarse y 1 → 0 al
-// subirse). Su auto trae `aPie: true` mientras tanto (estacionado, sin nadie al volante). `quien` (la figura) se elige por su número: la
-// sala no sabe si la persona eligió «mijo» o «mija».
+// subirse). Su auto trae `aPie: true` mientras tanto (estacionado, sin nadie al volante). `quien` es la figura que eligió esa persona
+// (o.quien: 'el' = mijo, 'ella' = mija; va en `hola` y, si cambia, en `fig`, aprobado por el dueño en dic 2026); si no la mandó (una
+// versión vieja de la app), se elige por su número.
 // Gasto cuidado (SPEC-manejo-mar-en-vivo §5): quien está solo en la sala no manda posiciones (nadie las vería) y quien está parado manda
 // una cada 2 s. Cada quien puede ocultar a otra persona: deja de dibujarse en SU teléfono (el servidor no se entera).
 //
@@ -51,6 +52,7 @@ const FATALES = ['llena', 'apodo', 'apodo-repetido']; // con estos errores NO se
 const AVENTON_CADA_MS = 3000;  // una solicitud de aventón cada 3 s (el servidor también lo cuida)
 const RE_DESTINO = /^[a-z0-9:_-]{1,40}$/; // la clave de una parada (lo mismo que acepta la sala)
 const SALTO_M = 60;
+const FIGURA_CADA_MS = 1250; // la sala acepta un cambio de figura por segundo; 250 ms de margen por si la red retrasa el primero
 const PIE_ENTRA_MS = 250, PIE_SALE_MS = 200; // la figura a pie de otra persona aparece y se va con un fundido (solo opacidad)
 const PIE_OLVIDO_MS = 8000;    // a pie y parada se manda una cada 2 s: 8 s sin nada = ya no está a pie            // si alguien aparece a más de 60 m de su último lugar (se bajó de un aventón), se dibuja ahí sin deslizarse
 
@@ -64,6 +66,7 @@ const mezclarAng = (a, b, k) => envolverPi(a + envolverPi(b - a) * k);
 const mezclar = (a, b, k) => a + (b - a) * k;
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'];
 const normVeh = (v) => (VEHICULOS.includes(v) ? v : 'deportivo');
+const normQuien = (q) => (q === 'el' || q === 'ella' ? q : null);
 // color por número empezando en el 2.º de la lista: el primero (rojo) es el del carro propio, y así el amigo n.º 1 no se confunde con uno
 const colorDe = (n) => COLORES[((Math.trunc(n) % COLORES.length) + COLORES.length) % COLORES.length];
 const numeroOk = (n) => Number.isInteger(n) && n >= 1 && n <= 64;
@@ -85,6 +88,8 @@ export function crearSalaEnLinea(o = {}) {
   const url = String(o.url || '');
   const apodo = String(o.apodo || '');
   let veh = normVeh(o.veh);
+  let quien = normQuien(o.quien); // mi figura: 'el' (mijo) o 'ella' (mija)
+  let ultimaFigura = -Infinity, relojFigura = null;
   // carreras abiertas (SPEC-manejo-lugares §7): `rol` «corre» (anotada en la fila) o «ve» (solo mira); sin `rol` es una sala de siempre
   let rol = o.rol === 'corre' || o.rol === 've' ? o.rol : null;
   let carreraPub = false, fila = [], llamado = null, corredores = [], corriendo = false;
@@ -163,10 +168,11 @@ export function crearSalaEnLinea(o = {}) {
     if (!v || !numeroOk(v.n) || !numeroOk(v.con) || !Number.isInteger(v.k) || v.k < 0 || v.k > 7 || v.n === v.con) return null;
     return { con: v.con, k: v.k };
   }
-  function altaJugador(n, ap, v, r) {
+  function altaJugador(n, ap, v, r, q) {
     if (!numeroOk(n) || n === yo) return null;
     const j = { n, apodo: texto(ap), veh: normVeh(v), color: colorDe(n) };
     if (r === 'corre' || r === 've') j.rol = r;
+    if (normQuien(q)) j.quien = q;
     roster.set(n, j);
     return j;
   }
@@ -222,6 +228,8 @@ export function crearSalaEnLinea(o = {}) {
     piesDe.delete(n);
     const p = pistas.get(n); if (p) p.auto.aPie = false;
   }
+  /** La figura con que se dibuja a otra persona: la que eligió o, si su app no la mandó, una por su número. */
+  const figuraDe = (j) => normQuien(j.quien) || (j.n % 2 ? 'ella' : 'el');
   function recibirPie(m) {
     if (!numeroOk(m.n) || m.n === yo) return;
     const j = roster.get(m.n);
@@ -232,7 +240,7 @@ export function crearSalaEnLinea(o = {}) {
     let q = piesDe.get(m.n);
     if (q && q.muestras.length) { const u = q.muestras[q.muestras.length - 1]; if (Math.hypot(mu.x - u.x, mu.z - u.z) > SALTO_M) q.muestras.length = 0; }
     if (!q) {
-      const fig = { n: j.n, apodo: j.apodo, color: j.color, quien: j.n % 2 ? 'ella' : 'el', x: mu.x, y: mu.y, z: mu.z, rumbo: envolverPi(mu.r), v: mu.v, alfa: 0 };
+      const fig = { n: j.n, apodo: j.apodo, color: j.color, quien: figuraDe(j), x: mu.x, y: mu.y, z: mu.z, rumbo: envolverPi(mu.r), v: mu.v, alfa: 0 };
       q = { fig, muestras: [], fin: false };
       piesDe.set(m.n, q);
       pies.push(fig);
@@ -270,7 +278,7 @@ export function crearSalaEnLinea(o = {}) {
         carreraPub = !!(m.carrera && typeof m.carrera === 'object');
         if (carreraPub) leerCarrera(m.carrera);
         ocultos.clear(); ultimoEnvio = -Infinity; enviado.x = NaN;
-        if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol);
+        if (Array.isArray(m.jugadores)) for (const j of m.jugadores) if (j && j.n !== yo) altaJugador(j.n, j.apodo, j.veh, j.rol, j.quien);
         if (Array.isArray(m.viajes)) for (const v of m.viajes) { const q = leerViaje(v); if (q) viajes.set(v.n, q); }
         if (Array.isArray(m.caravanas)) for (const c of m.caravanas) { const q = leerCaravana(c); if (q) caravanas.set(c.lider, q); }
         vozServicio = m.voz === true;
@@ -279,7 +287,7 @@ export function crearSalaEnLinea(o = {}) {
         return;
       }
       case 'entra': {
-        const j = altaJugador(m.n, m.apodo, m.veh, m.rol);
+        const j = altaJugador(m.n, m.apodo, m.veh, m.rol, m.quien);
         if (j) { ultimoEnvio = -Infinity; enviado.x = NaN; emitir('entra', { ...j }); } // que vea dónde estoy desde el primer momento
         return;
       }
@@ -304,6 +312,14 @@ export function crearSalaEnLinea(o = {}) {
         const p = pistas.get(m.n);
         if (p) p.auto.tipo = j.veh;
         emitir('veh', { n: j.n, veh: j.veh });
+        return;
+      }
+      case 'fig': {
+        const j = roster.get(m.n), q = normQuien(m.q);
+        if (!j || !q) return;
+        j.quien = q;
+        const pie = piesDe.get(m.n);
+        if (pie) pie.fig.quien = q;               // si va caminando, se dibuja con su figura nueva desde el siguiente cuadro
         return;
       }
       case 'anfitrion': {
@@ -448,6 +464,7 @@ export function crearSalaEnLinea(o = {}) {
   function cerrarDefinitivo() {
     cerradoPorMi = true;
     if (espera != null) { quitar(espera); espera = null; }
+    if (relojFigura != null) { quitar(relojFigura); relojFigura = null; }
     cerrarSocket();
     limpiarOtros();
     yo = null;
@@ -475,7 +492,9 @@ export function crearSalaEnLinea(o = {}) {
     w.onopen = () => {
       if (w !== ws) return;
       ponerEstado('conectado');
-      enviar(rol ? { t: 'hola', apodo, veh, rol } : { t: 'hola', apodo, veh });
+      const hola = rol ? { t: 'hola', apodo, veh, rol } : { t: 'hola', apodo, veh };
+      if (quien && !rol) hola.quien = quien; // en las carreras la figura no viaja (la sala no la usa)
+      enviar(hola);
       mejorIda = Infinity;
       for (let k = 0; k < 3; k++) enviar({ t: 'hora', c: reloj() });
     };
@@ -651,6 +670,18 @@ export function crearSalaEnLinea(o = {}) {
     anotar(si) { const r = si ? 'corre' : 've'; if (!enviar({ t: 'rol', rol: r })) return false; return true; },
     meta(tiempo) { return esNum(tiempo) && tiempo > 0 ? enviar({ t: 'meta', tiempo: redondear(tiempo, 2) }) : false; },
     cambiarVeh(v) { veh = normVeh(v); return enviar({ t: 'veh', veh }); },
+    /** Cambié mi figura ('el' = mijo, 'ella' = mija): se le cuenta a la sala para que me dibujen así cuando camino. */
+    cambiarFigura(q) {
+      const k = normQuien(q);
+      if (!k || k === quien) return false;
+      quien = k;
+      if (rol) return false; // en las carreras no se manda (la sala no la usa)
+      // la sala acepta un cambio por segundo: si cambio dos veces seguidas, el último se manda al cumplirse el segundo (con margen)
+      const falta = FIGURA_CADA_MS - (ahora() - ultimaFigura);
+      if (falta > 0) { if (relojFigura == null) relojFigura = poner(() => { relojFigura = null; ultimaFigura = ahora(); if (!rol) enviar({ t: 'fig', q: quien }); }, falta); return true; }
+      ultimaFigura = ahora();
+      return enviar({ t: 'fig', q: k });
+    },
     ocultar,
     /** Pedirle aventón a `n` (una vez cada 3 s). Devuelve si se mandó. */
     pedirAventon(n) {

@@ -1,7 +1,7 @@
 // QA en navegador real de «a pie en línea» (SPEC-manejo-a-pie): Granma en un teléfono (390 px) y Beto en una computadora (1280 px) en una sala
 // de paseo por la ciudad, con la sala DE VERDAD (servidor/salas/sala.js y functions/api/manejo) corriendo aquí en Node.
 // Revisa: quien se baja y camina se ve caminando del otro lado (en su lugar real, con su apodo encima), su vehículo queda estacionado sin
-// conductora y sin ofrecer aventón, al subirse se olvida, la sala no guarda nada de a pie; sin errores ni desborde.
+// conductora y sin ofrecer aventón, cada quien con la figura que eligió (mijo o mija, también si la cambia caminando), al subirse se olvida, la sala no guarda nada de a pie; sin errores ni desborde.
 // Uso: node scripts/qa-manejo-pie-en-linea.mjs   (npm run qa:manejo-pie-en-linea). Capturas en .qa/pie-en-linea-*.png
 import { createRequire } from 'node:module'; const { chromium } = createRequire('/opt/node-tools/x.js')('playwright');
 import { createServer } from 'node:http'; import { readFileSync, existsSync, statSync, mkdirSync } from 'node:fs'; import { join, extname, dirname } from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-19.1', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-19.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
 
 // ------------------------------------------------------------------ las salas de verdad, en memoria (ctx con la forma del de Cloudflare)
 const salas = new Map();
@@ -89,11 +89,17 @@ await granma.pg.keyboard.down('ArrowUp'); await granma.pg.waitForTimeout(1600);
 ok(await beto.esperar(async () => (await beto.api((m) => m.trafico.pies.length)) === 1, 3000), 'Beto recibe a Granma a pie');
 const r1 = await beto.api((m) => { const q = m.trafico.pies[0], a = m.trafico.amigos.autos[0]; return { q: { x: q.x, z: q.z, v: q.v, alfa: q.alfa, apodo: q.apodo, quien: q.quien }, a: { x: a.x, z: a.z, aPie: a.aPie } }; });
 ok(r1.q.apodo === 'Granma', `con su apodo (${r1.q.apodo})`);
-ok(r1.q.quien === 'el' || r1.q.quien === 'ella', `con figura elegida por su número (${r1.q.quien})`);
+ok(r1.q.quien === 'ella', `con la figura que eligió, mija (${r1.q.quien})`);
 ok(r1.a.aPie === true, 'su vehículo le llega marcado «a pie» (estacionado, sin conductora)');
 ok(Math.abs(r1.q.v) > 1 && Math.abs(r1.q.v) < 2, `camina a ${Math.abs(r1.q.v).toFixed(2)} m/s`);
 await beto.pg.screenshot({ path: join(CAPT, 'pie-en-linea-caminando-1280.png') });
 await granma.pg.keyboard.up('ArrowUp');
+// Granma cambia su figura a mijo mientras camina (el mismo botón «¿Quién maneja?» de la tarjeta), y Beto la ve cambiar
+await granma.pg.evaluate(() => document.querySelector('[data-figura="el"]').click());
+ok(await beto.esperar(async () => (await beto.api((m) => m.trafico.pies[0] && m.trafico.pies[0].quien)) === 'el', 3000), 'si cambia su figura caminando, Beto la ve cambiar a mijo');
+await beto.pg.screenshot({ path: join(CAPT, 'pie-en-linea-cambio-1280.png') });
+await granma.pg.evaluate(() => document.querySelector('[data-figura="ella"]').click());
+ok(await beto.esperar(async () => (await beto.api((m) => m.trafico.pies[0] && m.trafico.pies[0].quien)) === 'ella', 3000), 'y de regreso a mija (pasado el segundo)');
 await granma.pg.waitForTimeout(2500);  // parada: sigue mandando cada 2 s, y la interpolación alcanza
 const yo = await granma.api((m) => { const c = m.cuerpo(); return { x: c.x, z: c.z }; });
 const r2 = await beto.api((m) => { const q = m.trafico.pies[0], a = m.trafico.amigos.autos[0]; return { x: q.x, z: q.z, alfa: q.alfa, ax: a.x, az: a.z }; });
@@ -121,6 +127,8 @@ ok(await beto.esperar(async () => (await beto.api((m) => m.trafico.amigos.autos[
 await granma.api((m) => { const a = m.trafico.amigos.autos[0], e = m.estado(); m.teletransportar(e.x, e.z, Math.atan2(-(a.x - e.x), -(a.z - e.z))); });
 await beto.pg.keyboard.down('ArrowUp'); await beto.pg.waitForTimeout(1200); await beto.pg.keyboard.up('ArrowUp');
 ok(await granma.esperar(async () => (await granma.api((m) => m.trafico.pies.length)) === 1, 3000), 'en el teléfono, Granma ve a Beto a pie');
+const qb = await granma.api((m) => m.trafico.pies[0].quien);
+ok(qb === 'ella', `con la figura que Beto eligió (mija), aunque por su número (2) sería mijo (${qb})`);
 await granma.pg.waitForTimeout(600);
 await granma.pg.screenshot({ path: join(CAPT, 'pie-en-linea-390.png') });
 
@@ -132,7 +140,7 @@ await beto.pg.click('[data-apie="bajar"]');
 ok(await beto.esperar(async () => (await beto.api((m) => m.faseAPie())) === 'vehiculo', 4000), `Beto se sube (${b ? 'junto a su carro' : ''})`);
 ok(await granma.esperar(async () => (await granma.api((m) => m.trafico.pies.length)) === 0, 3000), 'Granma deja de verlo a pie');
 const guardado = [...salas.values()].map((S) => JSON.stringify([...S.datos.values()])).join('');
-ok(!/"pie"|cuerpo/.test(guardado), 'la sala no guarda nada de a pie');
+ok(!/"pie"|cuerpo|quien|"ella"/.test(guardado), 'la sala no guarda nada de a pie ni la figura');
 
 for (const P of [granma, beto]) {
   const desb = await P.pg.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);

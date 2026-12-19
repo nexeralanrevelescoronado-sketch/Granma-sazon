@@ -10,7 +10,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { if (!c) { console.log(`  ✘ ${t}`); fallas.push(t); } };
 // Persona que aprende español: el 🔊 del consejo dice la frase en español, la que tiene grabación.
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.1', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: true } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'es', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: true } });
 const audios = JSON.parse(readFileSync(join(R, 'data/audios.json'), 'utf8'));
 ok(Object.keys(audios.abuelo?.es || {}).length >= 100, `el build encontró las grabaciones del Abuelo (${Object.keys(audios.abuelo?.es || {}).length})`);
 

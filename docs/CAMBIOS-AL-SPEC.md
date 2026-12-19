@@ -1801,3 +1801,17 @@ la sala: no se manda si la persona eligió «mijo» o «mija».
 
 **Cómo probar:** `npm test` y `npm run qa:manejo-pie-en-linea` (dos personas reales en navegador, 390 y 1280). El Worker `granma-salas` se publica
 antes que la app (la sala vieja cerraría la conexión al recibir `pie`).
+
+## Manejar en línea: la figura que eligió cada quien (dic 2026)
+
+Pedido del dueño («Si», dic 2026): que los demás vean caminar a cada persona con la figura que eligió («mijo» o «mija»), no una por su número.
+
+**Qué se hizo**
+- Sala: `hola` trae `quien` (`el` | `ella`) y `{t:'fig', q}` la cambia a media partida (un cambio por segundo; inválida es mensaje malo). Se reparte en
+  la bienvenida, en `entra` y como `fig`. Vive solo en la memoria de la conexión; en carreras y pistas no se recibe ni se reparte.
+- `en-linea.js`: manda la mía (`o.quien`, de `figuraJuego()`), `cambiarFigura(q)` (si se cambia dos veces en un segundo, el último llega al cumplirse
+  el segundo) y dibuja a quien camina con la suya; si su app es vieja y no la mandó, por su número.
+- `manejo.js`: al elegir otra figura en el juego, `figuraEnSala(q)` avisa a la sala.
+
+**Privacidad:** `VERSION_LEGAL` 2026-12-19.2 (aviso y resumen, es/en), `docs/DERECHOS-Y-LICENCIAS.md`, `CLAUDE.md` y el README del Worker.
+**El Worker `granma-salas` se publica antes que la app** (si no, la sala tomaría `fig` como mensaje malo).

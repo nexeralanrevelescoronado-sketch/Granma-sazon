@@ -632,3 +632,46 @@ test('a pie en línea: no se le pide aventón a un vehículo estacionado (su due
   assert.equal(candidatoAventon({ yo: 1, e, autos: [{ n: 2, x: 2, z: 0, v: 0, tipo: 'deportivo', aPie: true }], viajes: [] }), null);
   assert.equal(candidatoAventon({ yo: 1, e, autos: [{ n: 2, x: 2, z: 0, v: 0, tipo: 'deportivo', aPie: false }], viajes: [] })?.n, 2);
 });
+
+test('figura en línea: «hola» lleva la mía; a quien camina se le dibuja con la que eligió (o, si no la mandó, por su número)', () => {
+  const m = montar({ quien: 'ella' });
+  m.ws().abrir();
+  assert.deepEqual(m.ws().enviados[0], { t: 'hola', apodo: 'Lupe', veh: 'deportivo', quien: 'ella' });
+  const rara = montar({ quien: 'otra' }); rara.ws().abrir();
+  assert.deepEqual(rara.ws().enviados[0], { t: 'hola', apodo: 'Lupe', veh: 'deportivo' }, 'una figura rara no se manda');
+  const c = conectado();
+  c.ws().recibir(bienvenida({ jugadores: [{ n: 1, apodo: 'Lupe', veh: 'deportivo' }, { n: 2, apodo: 'Beto', veh: 'moto', quien: 'ella' }, { n: 3, apodo: 'Ceci', veh: 'moto' }] }));
+  c.ws().recibir({ t: 'pie', n: 2, x: 0, y: 0, z: 0, r: 0, v: 1.5 });
+  c.ws().recibir({ t: 'pie', n: 3, x: 5, y: 0, z: 0, r: 0, v: 1.5 });
+  const [b, ce] = c.sala.pies;
+  assert.equal(b.quien, 'ella', 'Beto (n.º 2, que por número sería «el») eligió la figura de mija');
+  assert.equal(ce.quien, 'ella', 'Ceci no la mandó: por su número (impar)');
+  c.ws().recibir({ t: 'fig', n: 2, q: 'el' }); assert.equal(b.quien, 'el', 'si la cambia caminando, se dibuja con la nueva');
+  c.ws().recibir({ t: 'fig', n: 2, q: 'xx' }); assert.equal(b.quien, 'el', 'una figura rara se ignora');
+  c.ws().recibir({ t: 'entra', n: 4, apodo: 'Dani', veh: 'moto', quien: 'el' });
+  c.ws().recibir({ t: 'pie', n: 4, x: 9, y: 0, z: 0, r: 0, v: 1.5 });
+  assert.equal(c.sala.pies.find((q) => q.n === 4).quien, 'el', 'quien entra después trae su figura');
+});
+
+test('figura en línea: cambiarFigura avisa a la sala una vez por segundo como mucho, y el último cambio siempre llega', () => {
+  const m = montar({ quien: 'el' });
+  m.ws().abrir(); m.ws().recibir(bienvenida());
+  assert.equal(m.sala.cambiarFigura('el'), false, 'la misma figura no se manda');
+  assert.equal(m.sala.cambiarFigura('ella'), true);
+  assert.deepEqual(m.ws().tipos('fig'), [{ t: 'fig', q: 'ella' }]);
+  m.avanzar(300); m.sala.cambiarFigura('el'); m.avanzar(100); m.sala.cambiarFigura('ella'); m.avanzar(100); m.sala.cambiarFigura('el');
+  assert.equal(m.ws().tipos('fig').length, 1, 'dentro del segundo no se manda en ese momento');
+  const espera = m.disparar(); assert.equal(espera, 950, 'se manda al cumplirse el segundo, con 250 ms de margen por la red');
+  assert.deepEqual(m.ws().tipos('fig').at(-1), { t: 'fig', q: 'el' }, 'y lleva el último cambio');
+  const r = montar({ quien: 'el' }); r.sala.cambiarFigura('ella'); r.ws().abrir();
+  assert.equal(r.ws().enviados[0].quien, 'ella', 'si cambió antes de conectar, el «hola» ya lleva la nueva');
+  // en las carreras la figura no sale del teléfono (el aviso dice «en las carreras no»)
+  const c = montar({ quien: 'ella', rol: 've' }); c.ws().abrir();
+  assert.equal(c.ws().enviados[0].quien, undefined, 'el «hola» de una carrera no lleva figura');
+  c.ws().recibir(bienvenida());
+  assert.equal(c.sala.cambiarFigura('el'), false); assert.deepEqual(c.ws().tipos('fig'), [], 'ni se manda al cambiarla');
+  // al salir, un cambio pendiente ya no se manda
+  const d = montar({ quien: 'el' }); d.ws().abrir(); d.ws().recibir(bienvenida());
+  d.sala.cambiarFigura('ella'); d.sala.cambiarFigura('el'); d.sala.cerrar();
+  assert.equal(d.pendientes.filter((p) => p.vivo).length, 0, 'el reloj del cambio pendiente se quita al salir');
+});

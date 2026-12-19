@@ -725,3 +725,35 @@ test('Sala a pie: lo inválido es mensaje malo, comparte el tope de 20 por segun
   const P = await salaCreada('pista:ovalo', 4), e = await entrar(P, 'Ana'), f = await entrar(P, 'Beto'); limpiar(e, f);
   await decir(P, e, PIE); assert.equal(f.tipos('pie').length, 0); assert.equal(e.adj.malos || 0, 0, 'en las pistas se ignora sin castigar');
 });
+
+test('Sala figura: la que eligió cada quien (mijo o mija) va en la bienvenida y al entrar, y se cambia con «fig»; nunca se guarda', async () => {
+  const S = await salaCreada();
+  const a = await conectar(S); await decir(S, a, { t: 'hola', apodo: 'Ana', veh: 'moto', quien: 'ella' });
+  const b = await conectar(S); limpiar(a); await decir(S, b, { t: 'hola', apodo: 'Beto', veh: 'deportivo', quien: 'el' });
+  assert.deepEqual(b.ultimo('bienvenida').jugadores.map((j) => [j.n, j.quien]), [[1, 'ella'], [2, 'el']]);
+  assert.equal(a.ultimo('entra').quien, 'el', 'a los que ya estaban les llega con quien entra');
+  const c = await conectar(S); await decir(S, c, { t: 'hola', apodo: 'Ceci', veh: 'deportivo', quien: 'Ella<script>' });
+  assert.equal(c.adj.malos || 0, 0, 'una figura rara no castiga: se ignora');
+  assert.ok(!('quien' in c.ultimo('bienvenida').jugadores.find((j) => j.n === 3)), 'y no se manda');
+  limpiar(a, b, c);
+  await decir(S, a, { t: 'fig', q: 'el' });
+  assert.deepEqual(b.ultimo('fig'), { t: 'fig', n: 1, q: 'el' }); assert.equal(a.tipos('fig').length, 0, 'no vuelve a quien la cambió');
+  await decir(S, a, { t: 'fig', q: 'el' }); assert.equal(b.tipos('fig').length, 1, 'la misma figura no se repite');
+  await decir(S, a, { t: 'fig', q: 'ella' }); assert.equal(b.tipos('fig').length, 1, 'un cambio por segundo como mucho');
+  S.T.t += 1000; await decir(S, a, { t: 'fig', q: 'ella' }); assert.equal(b.ultimo('fig').q, 'ella', 'pasado el segundo, sí');
+  const d = await conectar(S); await decir(S, d, { t: 'hola', apodo: 'Dani', veh: 'deportivo' });
+  assert.equal(d.ultimo('bienvenida').jugadores.find((j) => j.n === 1).quien, 'ella', 'quien llega después ve la figura nueva');
+  for (const q of ['ELLA', 'mija', 3, null]) await decir(S, b, { t: 'fig', q });
+  assert.equal(b.adj.malos, 4, 'una figura inválida en «fig» sí es mensaje malo');
+  assert.deepEqual([...S.ctx.datos.keys()], ['cfg']); assert.ok(!JSON.stringify([...S.ctx.datos.values()]).includes('ella'), 'la figura nunca se guarda');
+});
+
+test('Sala figura: en las pistas y carreras no se recibe ni se reparte (nadie va a pie) y «fig» se ignora sin castigar', async () => {
+  const P = await salaCreada('pista:ovalo', 4);
+  const a = await conectar(P); await decir(P, a, { t: 'hola', apodo: 'Ana', veh: 'deportivo', quien: 'ella' });
+  const b = await conectar(P); limpiar(a); await decir(P, b, { t: 'hola', apodo: 'Beto', veh: 'deportivo', quien: 'el' });
+  assert.ok(b.ultimo('bienvenida').jugadores.every((j) => !('quien' in j)));
+  assert.ok(!('quien' in a.ultimo('entra'))); assert.equal(a.adj.quien, undefined, 'ni en la memoria de la conexión');
+  limpiar(a, b); await decir(P, a, { t: 'fig', q: 'el' });
+  assert.equal(b.tipos('fig').length, 0); assert.equal(a.adj.malos || 0, 0);
+});

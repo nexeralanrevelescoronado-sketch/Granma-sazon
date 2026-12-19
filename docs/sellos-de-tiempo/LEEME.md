@@ -33,3 +33,7 @@ Después de cada cambio grande que se publique: `node scripts/sello-tiempo.mjs` 
 Prueba **que el dueño tenía esa obra en esa fecha** (anterioridad), que es lo que sirve si alguien copia algo y dice que fue primero.
 No sustituye un registro: en México la obra se puede registrar en **INDAUTOR** (con un pago oficial bajo) y la marca en el **IMPI**
 (con pago oficial). Guarda una copia de estos archivos fuera de GitHub (en tu computadora o en tu Drive). No es asesoría legal.
+
+## Estado
+
+- 19 de diciembre de 2026: los dos sellos (`2026-12-18-87bab80` y `2026-12-18-7dd21d5`) ya están **confirmados en Bitcoin, bloque 980715**. Se comprueban con `ots verify docs/sellos-de-tiempo/<carpeta>/manifiesto.txt.ots`.

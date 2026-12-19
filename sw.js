@@ -6,7 +6,7 @@
  * - Los cachés viejos se limpian en `activate`.
  */
 /*NUCLEO:INICIO*/
-const VERSION = 'a0ee126a8e';
+const VERSION = 'a6d399d452';
 const NUCLEO = [
  "assets/animaciones/animaciones.css",
  "assets/animaciones/confeti.js",
@@ -173,6 +173,10 @@ const NUCLEO = [
  "data/glosario.json",
  "data/juegos-calle.json",
  "data/loteria.json",
+ "data/maestra-encuesta.json",
+ "data/maestra-frases.json",
+ "data/maestra-misiones.json",
+ "data/maestra-tobe.json",
  "data/mapa-escrituras.json",
  "data/mapa-mexico.json",
  "data/paquetes.json",
@@ -289,6 +293,7 @@ const NUCLEO = [
  "js/legal.js",
  "js/lento.js",
  "js/loteria.js",
+ "js/maestra.js",
  "js/manejo/aguachile.js",
  "js/manejo/brincos.js",
  "js/manejo/buceo.js",
@@ -376,6 +381,11 @@ const NUCLEO = [
  "js/vistas/leccion.js",
  "js/vistas/legal.js",
  "js/vistas/loteria.js",
+ "js/vistas/maestra-mision.js",
+ "js/vistas/maestra-practica.js",
+ "js/vistas/maestra-tobe.js",
+ "js/vistas/maestra-ui.js",
+ "js/vistas/maestra.js",
  "js/vistas/manejo-aguachile.js",
  "js/vistas/manejo-amigos.js",
  "js/vistas/manejo-aventon.js",

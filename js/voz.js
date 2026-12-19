@@ -19,6 +19,9 @@ export const PISO_LENTA = 0.2;   // por debajo de esto las voces de los teléfon
 export const PAUSA_LENTA = 1000; // ms de silencio entre una palabra y la siguiente (eran 2000: el dueño pidió 1 segundo más rápido, dic 2026)
 /** Las palabras de una frase, como se dicen en el modo perezoso (la puntuación se queda pegada a su palabra). Pura. */
 export const palabrasLentas = (t) => String(t || '').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+/** Tasa de la voz del dispositivo para un personaje. Pura (se prueba). `lenta` = el modo perezoso (palabra por palabra);
+ *  `ritmo` = un ritmo parejo de toda la frase (1 = normal, 0,75 = «despacio» de Granma maestra) sin partirla por palabras. */
+export const tasaDeVoz = (quien, { lenta = false, ritmo = 1 } = {}) => Math.max(lenta ? PISO_LENTA : 0.45, (PERFIL[quien] || PERFIL.granma).rate * (lenta ? LENTA : ritmo));
 let serie = 0;                   // cambia cada vez que se calla la voz: así una serie de palabras sabe que debe parar
 let lentaHasta = 0;
 /** El botón del perezoso avisa que lo siguiente que se diga (en el próximo instante) va despacio. */
@@ -74,12 +77,13 @@ function selloIA(ver, quien) {
   } catch { /* sin pantalla */ }
 }
 function pararGrabacion() { selloIA(false); if (sonando) { try { sonando.audio.pause(); } catch { /* ya paró */ } URL.revokeObjectURL(sonando.url); sonando = null; } }
-async function tocarGrabacion(ruta, lenta, quien = '') {
+async function tocarGrabacion(ruta, lenta, quien = '', ritmo = 1) {
   // Se baja completa y se toca desde memoria: así funciona igual con el paquete guardado y sin internet.
   const r = await fetch(ruta); if (!r.ok) return false;
   const url = URL.createObjectURL(await r.blob()), audio = new Audio(url);
   pararGrabacion(); sonando = { audio, url };
   if (lenta) { try { audio.preservesPitch = true; audio.playbackRate = 0.35; } catch { /* velocidad fija */ } }
+  else if (ritmo !== 1) { try { audio.preservesPitch = true; audio.playbackRate = ritmo; } catch { /* velocidad fija */ } }   // «despacio» de Granma maestra: 0,75
   return new Promise((ok) => {
     const fin = (v) => { if (sonando?.audio === audio) pararGrabacion(); ok(v); };
     audio.onended = () => fin(true); audio.onerror = () => fin(false);
@@ -88,7 +92,7 @@ async function tocarGrabacion(ruta, lenta, quien = '') {
 }
 
 /** Dice un texto con la voz del personaje (grabada si existe). Termina cuando acaba de hablar. */
-export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLenta(), globo = false } = {}) {
+export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLenta(), globo = false, ritmo = 1 } = {}) {
   const mio = ++turno; ultima = { quien, fin: Infinity, globo };
   const cerrar = (sono) => { if (mio === turno) ultima = { quien: sono ? quien : null, fin: Date.now() }; return sono; };
   try {
@@ -98,10 +102,10 @@ export async function decir(texto, idioma, quien = 'granma', { lenta = tomarLent
     const porPalabras = lenta && palabrasLentas(texto).length >= 2;
     const ruta = !porPalabras && typeof fetch === 'function' && typeof Audio === 'function' ? await rutaGrabada(texto, idioma, quien) : null;
     if (mio !== turno) return false;      // mientras se buscaba la grabación alguien la calló (pausa, otra pantalla): ya no se dice
-    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta, quien)) return cerrar(true); }
+    if (ruta) { cancelarVoz(); if (await tocarGrabacion(ruta, lenta, quien, ritmo)) return cerrar(true); }
   } catch { /* sin grabación: sigue la voz del dispositivo */ }
   if (mio !== turno) return false;
-  return cerrar(await decirSintetica(texto, idioma, quien, lenta));
+  return cerrar(await decirSintetica(texto, idioma, quien, lenta, ritmo));
 }
 /** De varias versiones de la misma frase ([texto, idioma]) dice la que tenga grabación; si ninguna, la primera. */
 export async function decirPreferido(versiones, quien, opciones) {
@@ -109,9 +113,9 @@ export async function decirPreferido(versiones, quien, opciones) {
   for (const [t, l] of versiones) { const hay = await rutaGrabada(t, l, quien).catch(() => null); if (antes !== turno) return false; if (hay) return decir(t, l, quien, opciones); }
   return decir(versiones[0][0], versiones[0][1], quien, opciones);
 }
-async function decirSintetica(texto, idioma, quien, lenta = false) {
+async function decirSintetica(texto, idioma, quien, lenta = false, ritmo = 1) {
   const pals = lenta ? palabrasLentas(texto) : [];
-  if (pals.length < 2) return decirUna(texto, idioma, quien, lenta);
+  if (pals.length < 2) return decirUna(texto, idioma, quien, lenta, true, ritmo);
   // Modo perezoso: una palabra, pausa de 1 s (PAUSA_LENTA), la siguiente… Si se toca otra bocina o se cambia de pantalla, se detiene.
   if (!vozDisponible()) return false;
   cancelarVoz(); const mia = serie; let sono = false;
@@ -122,14 +126,14 @@ async function decirSintetica(texto, idioma, quien, lenta = false) {
   }
   return sono;
 }
-function decirUna(texto, idioma, quien, lenta = false, callarAntes = true) {
+function decirUna(texto, idioma, quien, lenta = false, callarAntes = true, ritmo = 1) {
   return new Promise((ok) => {
     try {
       if (!vozDisponible() || !texto) return ok(false);
       if (callarAntes) cancelarVoz();
       const ut = new SpeechSynthesisUtterance(texto), perfil = PERFIL[quien] || PERFIL.granma, voz = elegirVoz(speechSynthesis.getVoices(), idioma, quien);
       ut.lang = voz?.lang || (LANG[idioma] || LANG.es)[0]; if (voz) ut.voice = voz;
-      ut.pitch = perfil.pitch; ut.rate = Math.max(lenta ? PISO_LENTA : 0.45, perfil.rate * (lenta ? LENTA : 1));
+      ut.pitch = perfil.pitch; ut.rate = tasaDeVoz(quien, { lenta, ritmo });
       // Si la voz no arranca pronto (sin voces, o el navegador la bloquea hasta el primer toque), no se espera:
       // así los globos nunca se quedan detenidos por una voz que no va a sonar.
       let arranco = false;

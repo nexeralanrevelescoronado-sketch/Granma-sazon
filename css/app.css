@@ -522,6 +522,54 @@ a.modo{text-decoration:none;color:inherit}
   @keyframes pp-dlg-entra{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 }
 
+/* ---------- Granma maestra (#/maestra, prefijo ma-) ----------
+   Bloques de colores: el rol se dice con COLOR + FORMA + ETIQUETA (nunca solo con color) y cada par de colores llega a 4,5:1 (lo vigila test/maestra.test.mjs).
+   Movimiento: solo transform y opacity, ≤ 300 ms con ease-out, una vez; los botones responden con :active (160 ms); nada en bucle ni decorativo;
+   con «reducir movimiento» nada se mueve (el salto del verbo en las preguntas lo hace maestra-ui.js con Element.animate y también se apaga). */
+:root{--ma-sujeto-bg:#DDF1DC;--ma-sujeto-tx:#1D4D1F;--ma-verbo-bg:#DCE9F9;--ma-verbo-tx:#123E7A;--ma-comp-bg:#FFEBC2;--ma-comp-tx:#6B4300;--ma-neg-bg:#EADDF5;--ma-neg-tx:#4B2672}
+.ma-bloque{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:44px;max-width:100%;padding:6px 12px;border:2px solid var(--muted);border-radius:12px;background:#fff;color:var(--cafe);font:inherit;font-weight:800;text-align:left;overflow-wrap:anywhere}
+.ma-bloque::before{content:attr(data-forma) " " attr(data-etiqueta);font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.ma-bloque[data-rol="sujeto"]:not(.ma-sin-color){background:var(--ma-sujeto-bg);color:var(--ma-sujeto-tx);border-color:var(--ma-sujeto-tx)}
+.ma-bloque[data-rol="verbo"]:not(.ma-sin-color){background:var(--ma-verbo-bg);color:var(--ma-verbo-tx);border-color:var(--ma-verbo-tx)}
+.ma-bloque[data-rol="complemento"]:not(.ma-sin-color){background:var(--ma-comp-bg);color:var(--ma-comp-tx);border-color:var(--ma-comp-tx)}
+.ma-bloque[data-rol="negacion"]:not(.ma-sin-color){background:var(--ma-neg-bg);color:var(--ma-neg-tx);border-color:var(--ma-neg-tx)}
+button.ma-bloque{cursor:pointer}
+.ma-bloques,.ma-formula,.ma-fichas,.ma-zona{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.ma-zona{min-height:60px;padding:8px;border:2px dashed var(--linea);border-radius:14px;background:#fff}
+.ma-pieza{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--muted);background:var(--blanco);color:var(--cafe);font:inherit;font-weight:800;cursor:pointer}
+.ma-pieza.ma-puesta{background:var(--crema-2)}
+.ma-arrastra .ma-ficha,.ma-arrastra.ma-ficha{touch-action:none;cursor:grab}
+.ma-ficha.arrastrando{position:relative;z-index:6;box-shadow:0 8px 18px rgba(74,46,27,.25);cursor:grabbing;transition:none}
+.ma-frase{margin:.3rem 0;font-size:1.25rem;font-weight:800;overflow-wrap:anywhere}
+.ma-nivel{margin:0 0 4px}.ma-visto{color:var(--ok);font-weight:800}
+.ma-trad,.ma-lit{margin:.35rem 0;overflow-wrap:anywhere}
+.ma-nota{margin:.5rem 0;padding:8px 12px;border-radius:12px;background:var(--crema)}
+.ma-retro{margin:.6rem 0;padding:8px 12px;border-radius:12px;background:var(--crema-2)}
+.ma-llaves{display:grid;gap:6px}.ma-llaves p{margin:0}
+.ma-concepto summary{display:flex;align-items:center;min-height:44px;cursor:pointer}
+.ma-perfil{list-style:none;padding:0;margin:0 0 8px;display:grid;gap:4px;font-weight:700}
+.ma-audios{display:inline-flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.ma-audio{min-height:44px;min-width:44px;padding:0 14px;border:2px solid var(--linea);border-radius:12px;background:var(--blanco);color:var(--cafe);font:inherit;font-size:.95rem;font-weight:800;cursor:pointer}
+.ma-audios.grande .ma-audio{min-height:52px;padding:0 18px;font-size:1.05rem;background:var(--crema-2);border-color:var(--olla)}
+.ma-npc{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;border:2px solid var(--linea);background:var(--crema-2);font-size:2rem}
+.ma-frases,.ma-pistas{margin:0 0 12px}.ma-frases{list-style:none;padding:0;display:grid;gap:10px}.ma-frases li{padding:10px 12px;border-radius:14px;background:var(--blanco);border:2px solid var(--linea)}
+.ma-sinpena-barra{position:sticky;z-index:5;bottom:calc(var(--alto-nav) + var(--seguro-inf) + 8px);display:flex;justify-content:center;padding:8px 0}
+.ma-sinpena{min-height:48px;background:var(--verde-ink);color:#fff;box-shadow:0 4px 12px rgba(74,46,27,.25)}
+.ma-sinpena-panel[hidden]{display:none}
+.ma-mejor{margin:.4rem 0}
+.ma-aviso{margin:10px 0}
+.ma-buscar{display:grid;gap:8px}.ma-buscar input{width:100%;min-height:48px;padding:0 14px;border:2px solid var(--linea);border-radius:12px;font:inherit;font-size:1rem;background:#fff;color:var(--cafe)}
+.ma-resultado .ma-pedida{margin:.2rem 0 .6rem;font-size:1.1rem;font-weight:800;overflow-wrap:anywhere}.ma-natural{margin:0;font-size:1.25rem;font-weight:800;overflow-wrap:anywhere}
+.ma-tarjetas{display:grid;gap:10px}
+@media (min-width:700px){.ma-tarjetas{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:no-preference){
+  button.ma-bloque,.ma-audio,.ma-sinpena,.ma-pieza{transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+  button.ma-bloque:active,.ma-audio:active,.ma-sinpena:active,.ma-pieza:active{transform:scale(.97)}
+  .ma-ficha.arrastrando{transition:none}
+  .ma-retro,.ma-ej .ma-ok{animation:ma-entra 220ms cubic-bezier(0.23,1,0.32,1) both}
+  @keyframes ma-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+
 /* ── Mi personaje. El dibujo se queda a la vista mientras se elige: arriba (pegado bajo el encabezado) en el teléfono y a un lado en pantalla grande.
    Movimiento: solo transform y opacity, ≤ 300 ms con ease-out, una vez; con «reducir movimiento» no hay (regla general de arriba). */
 .pj-vista{position:sticky;top:var(--pj-tope,0px);z-index:5;display:flex;align-items:center;gap:14px;background:var(--blanco);border-radius:0 0 var(--r) var(--r);box-shadow:var(--sombra);padding:8px 16px;margin:0 -16px 14px}
@@ -694,4 +742,5 @@ details.creditos li{margin-bottom:6px}
   .pp-sello[data-nuevo] .pp-tinta{animation:pp-estampa 240ms var(--ease-out,cubic-bezier(.23,1,.32,1)) both;animation-delay:calc(var(--i,0) * 60ms + 150ms)}
   @keyframes pp-estampa{from{opacity:0;transform:scale(1.25) rotate(var(--giro))}to{opacity:1;transform:scale(1) rotate(var(--giro))}}
 }
+
 

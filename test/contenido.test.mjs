@@ -41,7 +41,7 @@ test('cotorreos de Granma: ≥ 30, 5 temas, 3 claves y pregunta', () => {
 });
 
 test('contenido sano: cero groserías, burlas, culpa ni miedo', () => {
-  const todo = textoDe([consejos, cotorreos, historia, recetas, ...['historia3', 'coloquial', 'reglas', 'platicas'].map((f) => json(`data/${f}.json`))]);
+  const todo = textoDe([consejos, cotorreos, historia, recetas, ...['historia3', 'coloquial', 'reglas', 'platicas', 'maestra-encuesta', 'maestra-tobe', 'maestra-misiones', 'maestra-frases'].map((f) => json(`data/${f}.json`))]);
   const RAICES = ['estúpid', 'pendej', 'imbécil', 'maric', 'stupid'];
   for (const p of PROHIBIDAS) assert.ok(!new RegExp(`(^|[^\\p{L}])${p}${RAICES.some((r) => p.startsWith(r)) ? '' : '($|[^\\p{L}])'}`, 'u').test(todo), `palabra no permitida: «${p}»`);
 });

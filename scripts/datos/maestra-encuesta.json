@@ -1,0 +1,212 @@
+{
+ "bienvenida": {
+  "granma": {
+   "es": "Pásale, mijo. Antes de empezar, déjame conocerte tantito: son tres preguntas cortitas y no hay respuestas malas.",
+   "en": "Come on in, mijo. Before we start, let me get to know you a little: three short questions, and there are no wrong answers."
+  },
+  "porque": {
+   "es": "Con lo que me cuentes, te preparo las lecciones a tu modo: más despacito, con colores, con audio o tocando piezas. Todo se queda solo en tu teléfono; no se manda a ningún lado.",
+   "en": "With what you tell me, I set up the lessons your way: slower, with colors, with audio or by moving pieces. Everything stays only on your phone; nothing is sent anywhere."
+  }
+ },
+ "preguntas": [
+  {
+   "id": "shynessLevel",
+   "titulo": {
+    "es": "¿Cómo te sientes al hablar otro idioma?",
+    "en": "How do you feel when you speak another language?"
+   },
+   "granma": {
+    "es": "Hablar en voz alta a veces da pena, y es de lo más normal. Dime cómo estás hoy y yo me acomodo a ti.",
+    "en": "Speaking out loud can feel awkward sometimes, and that is completely normal. Tell me how you feel today and I will adjust to you."
+   },
+   "opciones": [
+    {
+     "valor": "high",
+     "icono": "🙈",
+     "t": {
+      "es": "Me da mucha pena",
+      "en": "I feel very shy about it"
+     },
+     "d": {
+      "es": "Sin prisas ni cronómetros. Primero eliges tu respuesta y las pistas suaves ya van a la vista.",
+      "en": "No rush and no timers. You choose your answer first, and the gentle hints are already in view."
+     }
+    },
+    {
+     "valor": "medium",
+     "icono": "🙂",
+     "t": {
+      "es": "Un poquito de pena",
+      "en": "A little shy"
+     },
+     "d": {
+      "es": "Te doy opciones para elegir y, cuando te animes, armas tú la frase.",
+      "en": "I give you choices to pick from and, when you feel up to it, you build the sentence yourself."
+     }
+    },
+    {
+     "valor": "low",
+     "icono": "😄",
+     "t": {
+      "es": "Casi nada de pena",
+      "en": "Hardly shy at all"
+     },
+     "d": {
+      "es": "Vamos directo a armar y a decir las frases; las pistas quedan a un toque por si las quieres.",
+      "en": "We go straight to building and saying the phrases; hints stay one tap away in case you want them."
+     }
+    }
+   ]
+  },
+  {
+   "id": "learningStyle",
+   "titulo": {
+    "es": "¿Cómo se te queda mejor lo que aprendes?",
+    "en": "How do things stick best for you?"
+   },
+   "granma": {
+    "es": "Cada quien aprende a su manera, como cada quien le pone su toque al mole. ¿Cuál es la tuya?",
+    "en": "Everybody learns in their own way, just like everybody adds their own touch to the mole. What is yours?"
+   },
+   "opciones": [
+    {
+     "valor": "visual",
+     "icono": "👀",
+     "t": {
+      "es": "Viendo colores y dibujos",
+      "en": "Seeing colors and pictures"
+     },
+     "d": {
+      "es": "Las frases se muestran en bloques de colores, cada uno con su forma y su nombre.",
+      "en": "Sentences appear in colored blocks, each one with its own shape and name."
+     }
+    },
+    {
+     "valor": "auditory",
+     "icono": "👂",
+     "t": {
+      "es": "Escuchando",
+      "en": "Listening"
+     },
+     "d": {
+      "es": "El audio va primero: se oye despacito y luego a velocidad normal.",
+      "en": "Audio comes first: you hear it slowly and then at normal speed."
+     }
+    },
+    {
+     "valor": "kinesthetic",
+     "icono": "✋",
+     "t": {
+      "es": "Moviendo y tocando piezas",
+      "en": "Moving and touching pieces"
+     },
+     "d": {
+      "es": "Armas las frases tocando o arrastrando bloques, como un rompecabezas.",
+      "en": "You build sentences by tapping or dragging blocks, like a puzzle."
+     }
+    }
+   ]
+  },
+  {
+   "id": "proficiencyLevel",
+   "titulo": {
+    "es": "¿Cuánto sabes del idioma que quieres aprender?",
+    "en": "How much do you know of the language you want to learn?"
+   },
+   "granma": {
+    "es": "Dime dónde estás y de ahí seguimos a tu paso. Lo puedes cambiar cuando quieras.",
+    "en": "Tell me where you are and we walk from there together, at your pace. You can change it whenever you like."
+   },
+   "opciones": [
+    {
+     "valor": "basic",
+     "icono": "🌱",
+     "nivel": "A1-A2",
+     "t": {
+      "es": "Básico: apenas empiezo",
+      "en": "Basic: I am just starting"
+     },
+     "d": {
+      "es": "Saludos, frases cortas y palabras de todos los días.",
+      "en": "Greetings, short phrases and everyday words."
+     }
+    },
+    {
+     "valor": "intermediate",
+     "icono": "🌿",
+     "nivel": "B1-B2",
+     "t": {
+      "es": "Intermedio: me defiendo",
+      "en": "Intermediate: I can get by"
+     },
+     "d": {
+      "es": "Pláticas más largas, planes, pasado y futuro.",
+      "en": "Longer conversations, plans, past and future."
+     }
+    },
+    {
+     "valor": "advanced",
+     "icono": "🌳",
+     "nivel": "C1",
+     "t": {
+      "es": "Avanzado: quiero sonar natural",
+      "en": "Advanced: I want to sound natural"
+     },
+     "d": {
+      "es": "Expresiones de la vida real, matices y oraciones más completas.",
+      "en": "Real-life expressions, nuances and fuller sentences."
+     }
+    }
+   ]
+  }
+ ],
+ "cierre": {
+  "shynessLevel": {
+   "high": {
+    "es": "Vamos sin prisa: nada de cronómetros, siempre vas a poder elegir primero y tus pistas estarán a la vista.",
+    "en": "We go without any rush: no timers, you can always choose first and your hints will be in plain view."
+   },
+   "medium": {
+    "es": "Vamos con calma: te doy opciones y, cuando quieras, armas tú la frase.",
+    "en": "We go calmly: I give you choices and, whenever you want, you build the sentence yourself."
+   },
+   "low": {
+    "es": "Qué bonito ánimo. Vamos directo a armar y a decir frases, con las pistas a un toque.",
+    "en": "What a lovely spirit. We go straight to building and saying phrases, with hints one tap away."
+   }
+  },
+  "learningStyle": {
+   "visual": {
+    "es": "Te voy a mostrar todo en bloques de colores, cada uno con su forma y su nombre.",
+    "en": "I will show everything in colored blocks, each with its own shape and name."
+   },
+   "auditory": {
+    "es": "Vas a oír primero la frase despacito y luego normal, para que se te quede en el oído.",
+    "en": "You will hear each phrase slowly first and then at normal speed, so it settles in your ear."
+   },
+   "kinesthetic": {
+    "es": "Vas a armar las frases tocando o arrastrando piezas, como un rompecabezas.",
+    "en": "You will build phrases by tapping or dragging pieces, like a puzzle."
+   }
+  },
+  "proficiencyLevel": {
+   "basic": {
+    "es": "Empezamos con frases cortitas y palabras de todos los días.",
+    "en": "We start with short phrases and everyday words."
+   },
+   "intermediate": {
+    "es": "Empezamos con pláticas más largas, planes y un poquito de pasado y futuro.",
+    "en": "We start with longer conversations, plans and a little past and future."
+   },
+   "advanced": {
+    "es": "Empezamos con expresiones naturales y oraciones más completas.",
+    "en": "We start with natural expressions and fuller sentences."
+   }
+  },
+  "despedida": {
+   "es": "Así quedamos, mijo. Esto es solo para que te sirva mejor: lo puedes repetir o cambiar cuando quieras, desde aquí o desde tu Perfil.",
+   "en": "All set, mijo. This is only so I can help you better: you can repeat or change it whenever you like, from here or from your Profile."
+  }
+ }
+}

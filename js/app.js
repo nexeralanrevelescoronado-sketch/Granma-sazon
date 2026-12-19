@@ -34,6 +34,7 @@ const rutas = {
   cotorreo: () => import('./vistas/cotorreo.js'),
   hablar: () => import('./vistas/hablar.js'),
   platica: () => import('./vistas/platica.js'),
+  maestra: () => import('./vistas/maestra.js'),
   asi: () => import('./vistas/asi.js'),
   reglas: () => import('./vistas/reglas.js'),
   privacidad: () => import('./vistas/legal.js'),
@@ -84,7 +85,7 @@ function pintarCromo() {
     </div>`;
   const items = [['', 'inicio', u('Inicio', 'Home')], ['historia', 'historia', u('Historia', 'Story')], ['recetas', 'recetas', u('Recetas', 'Recipes')], ['consejos', 'consejos', u('Abuelo', 'Grandpa')], ['cotorreo', 'cotorreo', u('Cotorreo', 'Chat')], ['loteria', 'loteria', u('Lotería', 'Lotería')], ['hablar', 'hablar', u('Hablar', 'Speak')], ['biblia', 'biblia', u('Biblia', 'Bible')]];
   const ruta = rutaActual().base;
-  nav.innerHTML = items.map(([r, ic, tx]) => `<a href="#/${r}" ${(r === ruta || (r === 'consejos' && (ruta === 'consejo' || ruta === 'convivir')) || (r === 'recetas' && (ruta === 'receta' || ruta === 'regiones' || ruta === 'camino' || ruta === 'manejar' || ruta === 'barranca' || ruta === 'pasaporte' || ruta === 'pelicula')) || (r === 'historia' && (ruta === 'leccion' || ruta === 'prueba')) || (r === 'hablar' && ['platica', 'asi', 'reglas'].includes(ruta))) ? 'aria-current="page"' : ''}>${icono(ic)}<span>${tx}</span></a>`).join('');
+  nav.innerHTML = items.map(([r, ic, tx]) => `<a href="#/${r}" ${(r === ruta || (r === 'consejos' && (ruta === 'consejo' || ruta === 'convivir')) || (r === 'recetas' && (ruta === 'receta' || ruta === 'regiones' || ruta === 'camino' || ruta === 'manejar' || ruta === 'barranca' || ruta === 'pasaporte' || ruta === 'pelicula')) || (r === 'historia' && (ruta === 'leccion' || ruta === 'prueba')) || (r === 'hablar' && ['platica', 'asi', 'reglas', 'maestra'].includes(ruta))) ? 'aria-current="page"' : ''}>${icono(ic)}<span>${tx}</span></a>`).join('');
 }
 $('#encabezado').addEventListener('click', (e) => {
   if (e.target.closest('#btn-sonido')) { sonido.alternar(); versionPintada = ''; pintarCromo(); }

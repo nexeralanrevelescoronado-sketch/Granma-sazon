@@ -1,7 +1,7 @@
 // Carga de datos: primero lo que haya en Cache Storage (descargado), si no, la red.
 import { conTrato } from './state.js';
 // Contenido donde Granma le habla a la persona: ahí se aplica «mijo» o «mija» según lo que eligió. Los glosarios y la Biblia no se tocan.
-const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|convivir|camino|juegos-calle|rondas)\.json$/;
+const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|convivir|camino|maestra-(?:encuesta|tobe|misiones|frases)|juegos-calle|rondas)\.json$/;
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
 /** Olvida lo que ya se había leído (después de poner al día un paquete, para que la siguiente pantalla lea lo nuevo). */
@@ -62,6 +62,11 @@ export const loteria = () => cargarJSON('data/loteria.json');
 export const convivencia = () => cargarJSON('data/convivencia.json');
 // «Convivir con cariño»: lecciones para relacionarse mejor (escuchar, agradecer, pedir perdón, calmarse, decir que no…).
 export const convivir = () => cargarJSON('data/convivir.json');
+// «Granma maestra» (#/maestra): la encuesta «Conozcámonos», el laboratorio del To Be / Ser y estar, las 15 misiones y el banco de frases.
+export const maestraEncuesta = () => cargarJSON('data/maestra-encuesta.json');
+export const maestraTobe = () => cargarJSON('data/maestra-tobe.json');
+export const maestraMisiones = () => cargarJSON('data/maestra-misiones.json');
+export const maestraFrases = () => cargarJSON('data/maestra-frases.json');
 export const juegosCalle = () => cargarJSON('data/juegos-calle.json');
 export const rondas = () => cargarJSON('data/rondas.json');
 // El camino por México (#/camino): la forma de los 32 estados y las 20 paradas de la ruta con los destinos y su contenido.

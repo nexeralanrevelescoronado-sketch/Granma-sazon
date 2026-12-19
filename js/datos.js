@@ -1,20 +1,28 @@
 // Carga de datos: primero lo que haya en Cache Storage (descargado), si no, la red.
-import { conTrato } from './state.js';
+import { conTrato, tratoActual } from './state.js';
 // Contenido donde Granma le habla a la persona: ahí se aplica «mijo» o «mija» según lo que eligió. Los glosarios y la Biblia no se tocan.
 const CON_TRATO = /data\/(historia\d?|consejos|cotorreo|recetas|platicas|coloquial|reglas|loteria|convivencia|convivir|camino|maestra-(?:encuesta|tobe|misiones|frases)|juegos-calle|rondas)\.json$/;
 export class SinDescargar extends Error { constructor(ruta, paquete) { super('Sin descargar: ' + ruta); this.ruta = ruta; this.paquete = paquete; } }
 const memo = new Map();
 /** Olvida lo que ya se había leído (después de poner al día un paquete, para que la siguiente pantalla lea lo nuevo). */
-export const olvidarDatos = () => { memo.clear(); recetasRevisadas = false; };
+export const olvidarDatos = () => { memo.clear(); conT.clear(); recetasRevisadas = false; };
+// Lo que lleva trato se guarda tal cual llegó y, aparte, ya con «mijo» o «mija»: en los juegos el trato depende de quién juega (figuraJuego).
+const conT = new Map();
+function tratado(ruta, datos) {
+  if (!CON_TRATO.test(ruta)) return datos;
+  const k = `${tratoActual() || ''}|${ruta}`;
+  const hay = conT.get(k);
+  if (hay && hay.de === datos) return hay.val;   // si se volvió a leer el archivo (otro objeto), se vuelve a tratar
+  const val = conTrato(datos); conT.set(k, { de: datos, val }); return val;
+}
 export async function cargarJSON(ruta, paquete) {
-  if (memo.has(ruta)) return memo.get(ruta);
+  if (memo.has(ruta)) return tratado(ruta, memo.get(ruta));
   let res;
   try { res = await fetch(ruta); } catch { throw new SinDescargar(ruta, paquete); }
   if (!res.ok) throw new SinDescargar(ruta, paquete);
   let datos; try { datos = await res.json(); } catch { throw new SinDescargar(ruta, paquete); }
   if (datos && datos.sinInternet) throw new SinDescargar(ruta, paquete);
-  if (CON_TRATO.test(ruta)) datos = conTrato(datos);
-  memo.set(ruta, datos); return datos;
+  memo.set(ruta, datos); return tratado(ruta, datos);
 }
 export const historia = () => cargarJSON('data/historia.json', 'historia');
 // La Historia 2 («Granma a los 25», capítulos 7 a 12) se quitó a pedido del dueño (dic 2026). Las demás conservan su número (3 y 4) para que

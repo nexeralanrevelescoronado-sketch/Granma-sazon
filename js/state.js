@@ -33,7 +33,7 @@ export function reiniciar() { reemplazar(base()); guardar(); }
  * Devuelve true si aquí había algo de más que la cuenta no tiene (para que el que llama lo suba).
  */
 export function adoptar(datos) {
-  const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }, caminoAqui = S.camino, perfilMaestra = S.maestra?.perfil;
+  const propio = { avisos: S.ajustes.avisos, cuenta: S.cuenta, nombre: S.perfil.nombre }, caminoAqui = S.camino, perfilMaestra = S.maestra?.perfil, figuraAqui = S.figura;
   const nuevo = { ...base(), ...datos, v: 1 };
   nuevo.ajustes = { ...nuevo.ajustes, avisos: propio.avisos }; if (!nuevo.ajustes.avisos) delete nuevo.ajustes.avisos;
   nuevo.cuenta = propio.cuenta; nuevo.perfil = { ...nuevo.perfil, nombre: propio.nombre || '' };
@@ -47,6 +47,8 @@ export function adoptar(datos) {
   }
   // Cómo aprende la persona con Granma maestra (pena, estilo y nivel) es solo de este teléfono: la cuenta no lo trae y aquí no se pierde.
   if (perfilMaestra) nuevo.maestra = { ...(esObj(nuevo.maestra) ? nuevo.maestra : {}), perfil: perfilMaestra }; else if (esObj(nuevo.maestra)) delete nuevo.maestra.perfil;
+  // Quién juega (el excursionista o la excursionista) también es solo de este teléfono.
+  if (figuraAqui === 'el' || figuraAqui === 'ella') nuevo.figura = figuraAqui; else delete nuevo.figura;
   reemplazar(nuevo); guardar();
   return mezclo;
 }
@@ -91,10 +93,20 @@ export function tratarComo(texto, trato) {
   for (const m of texto.matchAll(CITA)) { sal += cambia(texto.slice(i, m.index)) + m[0]; i = m.index + m[0].length; }
   return sal + cambia(texto.slice(i));
 }
-export const tratar = (texto) => tratarComo(texto, S.perfil.trato);
+/* Quién juega en Manejar, el Camino por México y la Barranca (pedido del dueño, dic 2026): el excursionista ('el') o la excursionista ('ella').
+   Granma le dice «mijo» a él y «mija» a ella mientras se juega con esa figura; fuera del juego manda lo que la persona eligió en su perfil.
+   Es solo de este teléfono (js/cuenta.js no la sube). Si nunca se eligió, sale la que va con el trato del perfil («mija» → ella). */
+export const figuraJuego = () => (S.figura === 'ella' || S.figura === 'el' ? S.figura : S.perfil.trato === 'mija' ? 'ella' : 'el');
+export function elegirFigura(q) { S.figura = q === 'ella' ? 'ella' : 'el'; guardar(); return S.figura; }
+export const tratoDeFigura = (q) => (q === 'ella' ? 'mija' : 'mijo');
+let tratoJuego = '';
+/** Mientras una pantalla de juego está abierta, Granma trata a la persona según su figura ('mijo' | 'mija'); '' lo regresa al perfil. */
+export function fijarTratoJuego(t) { tratoJuego = t === 'mijo' || t === 'mija' ? t : ''; }
+export const tratoActual = () => tratoJuego || S.perfil.trato;
+export const tratar = (texto) => tratarComo(texto, tratoActual());
 /** Aplica el trato a todos los textos de un contenido ya cargado (historias, pláticas, recetas…). */
 export function conTrato(o) {
-  if (S.perfil.trato !== 'mijo' && S.perfil.trato !== 'mija') return o;
+  if (tratoActual() !== 'mijo' && tratoActual() !== 'mija') return o;
   if (typeof o === 'string') return tratar(o);
   if (Array.isArray(o)) return o.map(conTrato);
   if (o && typeof o === 'object') return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, conTrato(v)]));

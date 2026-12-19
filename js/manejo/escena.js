@@ -3,7 +3,7 @@
 // un oscilador de WebAudio que sube con las revoluciones, y se calla con el botón de sonido de la app.
 //
 // montarManejo(contenedor, op) → api | null (null si no hay WebGL: la vista avisa con cariño).
-//   op: { tipo: 'deportivo'|'moto'|'lancha'|'motoagua', color, reducir, semilla, mundo?, alCuadro(info), alEventos(eventos) }
+//   op: { tipo: 'deportivo'|'moto'|'lancha'|'motoagua', color, reducir, quien?: 'el'|'ella', semilla, mundo?, alCuadro(info), alEventos(eventos) }
 //     En el mar (crearMar, SPEC-manejo-mar-en-vivo) van la lancha y la moto acuática: sin llantas, con estela y meciéndose con `mundo.datos.ola`.
 //     `mundo.peatones` (crearPeatones) son las personas de las banquetas: se dibujan caminando y sus avisos se suman a los del árbitro.
 //     `mundo.fauna` (crearFauna, en el mar) son los delfines y las tortugas: se dibujan nadando y sus avisos se suman igual.
@@ -359,7 +359,10 @@ export function montarManejo(contenedor, op = {}) {
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
   const mFlama = new Float32Array(16), mEspV = new Float32Array(16), mEspP = new Float32Array(16);
   // la excursionista: sus 9 partes se suben una sola vez (perezoso) y sus matrices y objetos se reutilizan (nada de basura por cuadro)
-  const viajera = crearViajera({ reducir });
+  // quién maneja: el excursionista o la excursionista (mismo esqueleto y poses). Cada figura se sube una vez y se guarda por si regresa.
+  const figuras = {};
+  let viajera = crearViajera({ reducir, quien: op.quien });
+  figuras[viajera.quien] = { viajera, ids: null };
   let idsViaj = null;
   const mViaj = Array.from({ length: 9 }, () => new Float32Array(16)), oViaj = mViaj.map(() => ({ id: -1, programa: 'solido', modelo: null, alfa: 1 }));
   const mAnc = new Float32Array(16), mAnc2 = new Float32Array(16), mGiroAnc = new Float32Array(16), mSombraPie = new Float32Array(16);
@@ -369,7 +372,7 @@ export function montarManejo(contenedor, op = {}) {
   let trotaBtn = false, puedeBajarAhora = false, puedeSubirAhora = false;
   function subirViajera() {
     if (idsViaj) return;
-    idsViaj = viajera.partes.map((pt) => r.subir(pt.malla));
+    idsViaj = figuras[viajera.quien].ids = viajera.partes.map((pt) => r.subir(pt.malla));
   }
   const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mPozaPropia = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
   // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
@@ -890,7 +893,7 @@ export function montarManejo(contenedor, op = {}) {
   const despertarAudio = () => { try { desbloquear(); } catch { /* sin audio */ } };
   oir(doc, 'pointerdown', despertarAudio, { capture: true, passive: true });
   oir(doc, 'keydown', despertarAudio, { capture: true });
-  r.alRecuperar(() => { subirVehiculo(); if (idsViaj) { for (const id of idsViaj) if (id >= 0) r.quitar(id); idsViaj = null; } evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
+  r.alRecuperar(() => { subirVehiculo(); for (const f of Object.values(figuras)) { if (f.ids) for (const id of f.ids) if (id >= 0) r.quitar(id); f.ids = null; } idsViaj = null; evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
   medir();
   ponerLluvia(clima === 'lluvia');
 
@@ -954,7 +957,17 @@ export function montarManejo(contenedor, op = {}) {
       if (!(cw > 0.1) || !W || !H) return null;
       return { x: (cx / cw * 0.5 + 0.5) * W, y: (0.5 - cy / cw * 0.5) * H, d: cw };
     },
-    reducirMovimiento(v) { reducir = !!v; viajera.fijarReducir(reducir); },
+    reducirMovimiento(v) { reducir = !!v; for (const f of Object.values(figuras)) f.viajera.fijarReducir(reducir); },
+    /** Cambia quién maneja ('el' | 'ella') al momento: la pose, el gesto de subir y la posición siguen igual (solo cambia la figura). */
+    cambiarFigura(q) {
+      const k = q === 'ella' ? 'ella' : 'el';
+      if (destruido || viajera.quien === k) return false;
+      if (!figuras[k]) figuras[k] = { viajera: crearViajera({ reducir, quien: k }), ids: null };
+      viajera = figuras[k].viajera; idsViaj = figuras[k].ids;
+      return true;
+    },
+    /** Quién maneja ahora: 'el' o 'ella'. */
+    figura: () => viajera.quien,
     /** Bajarse (solo con el vehículo casi parado y si la vista lo permite). true si empezó el gesto. */
     bajar() {
       if (destruido || cuerpo.fase !== 'vehiculo' || !calcularPuedeBajar()) return false;

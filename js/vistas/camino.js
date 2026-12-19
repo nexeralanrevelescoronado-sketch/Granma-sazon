@@ -7,7 +7,7 @@
 // Pantalla completa: el juego es `position:fixed` entre el encabezado y la barra de abajo (se miden, no se suponen) y la página no se
 // desplaza mientras se juega. `css/camino.css` se pide con un <link> dinámico, se espera antes de mostrar y se quita al salir.
 // Devuelve la función de limpieza: cancela el bucle, destruye la escena y la interfaz, quita los oyentes y el <link>.
-import { estado, guardar, ganarXP, darInsignia, u } from '../state.js';
+import { estado, guardar, ganarXP, darInsignia, u, figuraJuego, tratoDeFigura, fijarTratoJuego } from '../state.js';
 import { mapaMexico, camino as cargarCamino, SinDescargar } from '../datos.js';
 import { mundoEnMemoria, soltarMundo } from '../camino/mundo.js';
 import { crearJuego } from '../camino/juego.js';
@@ -72,6 +72,10 @@ export async function montar(main, { args }) {
   let estilo = null;
   const limpiezas = [];                       // lo que hay que deshacer al salir, en orden inverso
   const alSalir = (f) => limpiezas.push(f);
+  // Granma le dice «mijo» al excursionista y «mija» a la excursionista; con el monito, lo que la persona eligió en su perfil (antes de leer los textos)
+  const tratoCamino = () => fijarTratoJuego(S.camino && S.camino.viajero === 'monito' ? '' : tratoDeFigura(figuraJuego()));
+  tratoCamino();
+  alSalir(() => fijarTratoJuego(''));
   const limpiarTodo = () => { for (let i = limpiezas.length - 1; i >= 0; i--) { try { limpiezas[i](); } catch { /* ya no está */ } } limpiezas.length = 0; };
 
   try {
@@ -94,7 +98,7 @@ export async function montar(main, { args }) {
     const hacerMonito = () => crearMonito(S.mipj || {}, { sellos: nSellos(), reducir: reducirMovimiento() });
     const svgMonito = () => svgPersonaje(S.mipj || {}, { ancho: 40 });
     // Quién viaja (SPEC §14): la excursionista de la Barranca (de fábrica) o el monito con sus accesorios; los dos tienen el mismo contrato
-    const hacerViajero = () => (juego.viajero() === 'monito' ? hacerMonito() : crearViajera({ reducir: reducirMovimiento() }));
+    const hacerViajero = () => (juego.viajero() === 'monito' ? hacerMonito() : crearViajera({ reducir: reducirMovimiento(), quien: figuraJuego() }));
     // El carro de tierra que eligió en Manejar (si lo hay) y la moto; las mallas se arman una vez y la escena las sube una sola vez a la GPU
     const hacerVehiculos = () => ({
       carro: crearVehiculoCamino('carro', { modelo: S.manejo && S.manejo.vehiculo === 'deportivo' ? 'deportivo' : 'sedan', reducir: reducirMovimiento() }),
@@ -200,7 +204,7 @@ export async function montar(main, { args }) {
       alMapa: (si) => { if (escena && typeof escena.modoMapa === 'function') escena.modoMapa(si); },
       alLigero: (si) => { ponerEscena(!si); },
       // «¿Quién viaja?»: en 3D se cambia el muñeco al momento (el plano solo repinta su dibujo y su marca)
-      alViajero: () => { if (escena && typeof escena.cambiarViajero === 'function') { try { escena.cambiarViajero(hacerViajero()); } catch { /* el de antes se queda */ } } },
+      alViajero: () => { tratoCamino(); if (escena && typeof escena.cambiarViajero === 'function') { try { escena.cambiarViajero(hacerViajero()); } catch { /* el de antes se queda */ } } },
       alViajar: (id) => {
         const ok = juego.viajar(id);
         // la cámara salta (no cruza el país entero a la vista): esto pasa en medio del fundido que puso la interfaz

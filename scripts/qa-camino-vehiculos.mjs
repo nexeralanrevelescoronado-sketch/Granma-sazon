@@ -76,15 +76,22 @@ async function flujo(ancho, reducir) {
 
   // 1) ¿Quién viaja? De fábrica la excursionista; Mi monito y de regreso
   await pg.click('[data-a="ayuda"]'); await pg.waitForSelector('.cm-viaja'); await dormir(300);
-  ok((await pg.locator('[data-a="viajero"][data-id="excursionista"]').getAttribute('aria-pressed')) === 'true', `${tag}: de fábrica viaja la excursionista`);
+  const fab = (await leer(pg)).perfil.trato === 'mija' ? 'ella' : 'el';
+  ok((await pg.locator(`[data-a="viajero"][data-id="${fab}"]`).getAttribute('aria-pressed')) === 'true', `${tag}: de fábrica viaja ${fab === 'ella' ? 'la excursionista' : 'el excursionista'} (va con el trato del perfil)`);
   const tam = await pg.evaluate(() => [...document.querySelectorAll('.cm-viaja-op button')].map((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height); }));
-  ok(tam.length === 2 && Math.min(...tam) >= 43.5, `${tag}: los dos botones de «¿Quién viaja?» ≥ 44 px (${tam.map(Math.round).join(', ')})`);
+  ok(tam.length === 3 && Math.min(...tam) >= 43.5, `${tag}: los tres botones de «¿Quién viaja?» ≥ 44 px (${tam.map(Math.round).join(', ')})`);
+  // él ↔ ella: cambia la figura al momento y se guarda solo en el teléfono
+  const otra = fab === 'ella' ? 'el' : 'ella';
+  await pg.click(`[data-a="viajero"][data-id="${otra}"]`); await dormir(500);
+  ok((await leer(pg)).figura === otra && (await leer(pg)).camino.viajero === 'excursionista', `${tag}: «${otra === 'ella' ? 'La' : 'El'} excursionista» queda guardada (figura ${otra})`);
+  await pg.click('[data-a="cerrar"]'); await dormir(600); await foto(pg, `${pref}-${otra}.png`);
+  await pg.click('[data-a="ayuda"]'); await pg.waitForSelector('.cm-viaja'); await pg.click(`[data-a="viajero"][data-id="${fab}"]`); await dormir(400);
   await pg.click('[data-a="viajero"][data-id="monito"]'); await dormir(500);
   ok((await leer(pg)).camino.viajero === 'monito', `${tag}: «Mi monito» queda guardado`);
   ok((await pg.locator('[data-a="viajero"][data-id="monito"]').getAttribute('aria-pressed')) === 'true', `${tag}: «Mi monito» queda marcado`);
   await pg.click('[data-a="cerrar"]'); await dormir(500); await foto(pg, `${pref}-monito.png`);
-  await pg.click('[data-a="ayuda"]'); await pg.waitForSelector('.cm-viaja'); await pg.click('[data-a="viajero"][data-id="excursionista"]'); await dormir(500);
-  ok((await leer(pg)).camino.viajero === 'excursionista', `${tag}: se regresa a la excursionista`);
+  await pg.click('[data-a="ayuda"]'); await pg.waitForSelector('.cm-viaja'); await pg.click(`[data-a="viajero"][data-id="${fab}"]`); await dormir(500);
+  ok((await leer(pg)).camino.viajero === 'excursionista' && (await leer(pg)).figura === fab, `${tag}: se regresa a ${fab === 'ella' ? 'la excursionista' : 'el excursionista'}`);
   await pg.click('[data-a="cerrar"]'); await dormir(600);
 
   // 2) Trotar: más rápido que caminar (el navegador con WebGL por software va a tirones: se mide hasta 3 veces y vale la mejor)

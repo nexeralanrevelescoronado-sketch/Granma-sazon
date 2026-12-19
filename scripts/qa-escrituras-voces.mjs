@@ -13,7 +13,7 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIBRO = process.argv[2] || 'gen';
 const V = JSON.parse(readFileSync(join(R, `data/escrituras/videos/${LIBRO}.json`), 'utf8'));
 const sinVoces = Object.keys(JSON.parse(readFileSync(join(R, 'data/escrituras.json'), 'utf8')).videos).find((l) => !JSON.parse(readFileSync(join(R, `data/escrituras/videos/${l}.json`), 'utf8')).voces);
-const estado = (aprende, trato) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-13.1', trato }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: true, voz: true, vozV: 2 }, constancia: { fecha: null } });
+const estado = (aprende, trato) => JSON.stringify({ v: 1, perfil: { aprende, interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.1', trato }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: true, voz: true, vozV: 2 }, constancia: { fecha: null } });
 const AVANCE = JSON.stringify({ v: 1, meses: 12, hechos: 0, inicio: '2026-12-04', premiados: 0, visto: true });
 const b = await chromium.launch({ args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const errores = [], fuera = [];

@@ -27,12 +27,18 @@ Contrato de la función. Código: `js/manejo/a-pie.js` (puro, sin DOM), integrad
 - `iniciarBajada`, `iniciarSubida`, `avanzarGesto`, `anclaAsiento`, `matrizAPie`, `alfasFundido`.
 - `jugadorTransito` y `jugadorRevisar`: a pie el tránsito la ve como peatona; en la revisión de peatones la velocidad se limita a 2,5 m/s y no suma ni resta puntos.
 - API de `escena`: `bajar`, `subir`, `aPie`, `faseAPie` (`'vehiculo' | 'bajando' | 'pie' | 'subiendo'`), `fijarTrote`, `posicion`, `puedeBajar`, `puedeSubir`, `cuerpo`. `cambiarCamara` no hace nada a pie. `reiniciar`, `teletransportar` y `cambiarVehiculo` la devuelven al vehículo.
-- `posicion()` da dónde está ella; mandados, paradas, minimapa y **caravana** (flecha, metros, orden y llegada) la usan. A las demás personas la sala les sigue mandando el vehículo.
+- `posicion()` da dónde está ella; mandados, paradas, minimapa y **caravana** (flecha, metros, orden y llegada) la usan. A las demás personas la sala les manda también su posición a pie (ver «En línea»).
 - `casco()` (solo lectura, para QA): si en el último cuadro se dibujó el casco. En `info`: `enTope`.
 
 ## En línea y privacidad
 
-No viaja ningún dato nuevo: `crearPuente.paso(dt, jugador, corriendo, vehiculo)` (ahora en `js/manejo/puente.js`) manda al servidor el **vehículo** y el tránsito local ve a ella. Los demás ven el vehículo estacionado. `en-linea.js`, el servidor, `js/cuenta.js` y `VERSION_LEGAL` no cambian. El aventón se contesta que no mientras ella está fuera y no se pide ninguno.
+`crearPuente.paso(dt, jugador, corriendo, vehiculo)` (`js/manejo/puente.js`) manda al servidor el **vehículo** (estacionado) y, si va a pie, también a **ella**: `cliente.paso(dt, vehiculo, corriendo, pie)`. El tránsito local ve a ella. El aventón se contesta que no mientras ella está fuera y no se pide ninguno.
+
+**A pie en línea (aprobado por el dueño en dic 2026, `VERSION_LEGAL` 2026-12-19.1).** Solo cuando hay alguien más en la sala:
+- Envía `{t:'pie', x, y, z, r, v}` (posición, rumbo y rapidez dentro del juego; 8 por segundo como máximo y, parada, una cada 2 s) y, al subirse, `{t:'pie', fin:true}` una vez. Nada más: ni el cuerpo, ni la figura, ni si eligió «mijo» o «mija».
+- La sala (`servidor/salas/sala.js`, `pie()`) valida rangos (rapidez ≤ `MAX_V_PIE` 10 m/s), comparte el tope de 20 por segundo con `pos`, reenvía y **no guarda**; solo recuerda en la conexión si va a pie, para avisar `fin` una vez. Se ignora en carreras y pistas y de pasajera (al subirse de aventón se olvida).
+- Cada teléfono (`en-linea.js`) arma `pies` (mutado en sitio): `{ n, apodo, color, quien, x, y, z, rumbo, v, alfa }`, interpolado 150 ms atrás como los autos; `alfa` sube en 250 ms al aparecer y baja en 200 ms al irse (`fin`, 8 s sin noticias, `sube`, `sale`, ocultarla o reconectar). Su auto lleva `aPie: true` (estacionado, sin conductor). La figura (`quien`) sale de su número en la sala.
+- La escena (`armarPiesOtros`) dibuja a lo más 8, a 150 m, con la misma excursionista (10 partes; el casco no, a pie no va) y su sombra; el paso sale de su rapidez y se desfasa por número. El apodo flota sobre ella; la caravana, la mesa de las paradas y los mandados la cuentan donde camina, y no se le puede pedir aventón a su vehículo estacionado.
 
 Tránsito y vehículo estacionado: el puente también le pasa `vehiculo` a `trafico.paso(dt, jugador, corriendo, extra)`; los autos bot lo proyectan al camino y lo respetan como obstáculo quieto en su carril (además de ella), así no lo atraviesan ni lo empujan.
 
@@ -49,7 +55,7 @@ Solo `transform` y `opacity`. Los botones responden en 300 ms o menos (entrada d
 ## Pendiente o dudoso
 
 - Asiento de la moto (y 0,88, z 0,4, e 0,84) sin afinar al milímetro.
-- En la caravana, las **demás** personas siguen viendo (y midiendo) el vehículo estacionado: la sala comparte el vehículo, no a ella (cambiarlo sería mandar un dato nuevo).
+- La figura que ven los demás sale del número en la sala: puede no ser la que la persona eligió («mijo» o «mija»). Mandar cuál eligió sería un dato más (pedir el «sí» del dueño).
 - **Teléfono real:** se probó en perfiles de iPhone SE, iPhone 13, Pixel 7 y Galaxy A55 con toque y CPU frenada 4× (`npm run qa:manejo-telefono`); falta que el dueño lo pruebe en su teléfono (inclinación, calor y batería, GPU de verdad). Lista para probar en `docs/PRUEBA-EN-TELEFONO.md`.
 
-Resuelto en dic 2026: casco en la moto, «Comer aquí» a pie, la caravana con la posición de ella y el tope del camino en carretera (`npm run qa:manejo-pendientes`).
+Resuelto en dic 2026: casco en la moto, «Comer aquí» a pie, la caravana con la posición de ella y el tope del camino en carretera (`npm run qa:manejo-pendientes`); y que las demás personas de la sala la vean caminar (`npm run qa:manejo-pie-en-linea`).

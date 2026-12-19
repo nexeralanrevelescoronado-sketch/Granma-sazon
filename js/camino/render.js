@@ -60,7 +60,8 @@ const lim = (x, a, b) => (x > a ? (x < b ? x : b) : a);
 export const BYTES_VERTICE = 20;
 const MAX_U16 = 65535;
 const PERIODO_OLAS = (2 * Math.PI) / 0.05; // las frecuencias del agua son múltiplos de 0,05 rad/s: reiniciar cada periodo no se nota
-const SOMBRA_ALFA = 0.4, SOMBRA_COLOR = [0.05, 0.04, 0.08];
+export const SOMBRA_ALFA = 0.4;
+const SOMBRA_COLOR = [0.05, 0.04, 0.08];
 // Ajustes del sombreado: fuerza del sol, cuánto rebota el piso asoleado, viñeta y saturación de salida.
 const SOL = 1.15, REBOTE = 0.9, VINETA = 0.17, SATURACION = 1.08;
 /**

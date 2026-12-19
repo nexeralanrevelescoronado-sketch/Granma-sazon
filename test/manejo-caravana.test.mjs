@@ -291,3 +291,13 @@ test('a pie, la caravana sigue a quien camina (no al vehículo estacionado): fle
   const posDe = posiciones({ yo: 1, propio: ella, autos: [{ n: 1, x: 0, z: 0 }], viajes: [] });
   assert.equal(distancia(posDe(1), destino), 10);
 });
+
+test('a pie en línea: la caravana cuenta a cada persona donde camina, no donde dejó su vehículo', () => {
+  const autos = [{ n: 2, x: 100, z: 0, rumbo: 0 }, { n: 3, x: 50, z: 0, rumbo: 0 }];
+  const pies = [{ n: 2, x: 5, z: 0, rumbo: 1 }];
+  const posDe = posiciones({ yo: 1, propio: { x: 0, z: 0, rumbo: 0 }, autos, viajes: [{ n: 4, con: 2, k: 0 }], pies });
+  assert.deepEqual([posDe(2).x, posDe(3).x], [5, 50]);
+  assert.equal(posDe(4).x, 5, 'quien va «con» alguien a pie queda donde está esa persona');
+  const orden = ordenCaravana({ lider: 3, miembros: [2], destino: { x: 0, z: 0 }, posDe });
+  assert.deepEqual(orden.map((q) => q.n), [2, 3], 'quien camina cerca del destino va adelante');
+});

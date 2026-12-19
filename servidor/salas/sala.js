@@ -24,6 +24,9 @@
 // Caravana (SPEC-manejo-caravana, aprobado por el dueño en dic 2026): una persona elige un destino del lugar (una de sus paradas, por su clave)
 // y las demás deciden si la siguen. La sala solo recuerda, en la memoria de la conexión, qué destino eligió quien guía, a quién sigue cada
 // quien y a quién quitó la guía; nada se guarda y se olvida al terminar la caravana o al salir. No hay caravana en las carreras.
+// A pie (SPEC-manejo-a-pie §«En línea», aprobado por el dueño en dic 2026): quien se baja de su vehículo manda que va a pie y su posición a
+// pie DENTRO del juego (x, y, z, rumbo y rapidez), con el mismo tope que las posiciones del vehículo. La sala solo la reenvía (nunca la
+// guarda) y recuerda, en la memoria de la conexión, si va a pie para avisar una sola vez cuando se vuelve a subir. No hay a pie en las carreras.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -64,6 +67,7 @@ export const MAX_SENAL_BYTES = 12000;               // un mensaje de conexión (
 const MAX_SDP = 10000, SENAL_POR_10S = 40;
 const ROL_CADA_MS = 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
+export const MAX_V_PIE = 10;                       // a pie: trotar es ~3,6 m/s; más de 10 m/s es un mensaje malo
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
 const PI = Math.PI;
 
@@ -309,6 +313,7 @@ export class Sala {
     if (a.n == null) return;                                  // antes de «hola» no se hace nada más
     switch (d.t) {
       case 'pos': return this.pos(ws, a, d, malo, ahora);
+      case 'pie': return this.pie(ws, a, d, cfg, malo, ahora);
       case 'gesto': {
         if (!GESTOS.includes(d.g)) return malo();
         if (a.lg != null && ahora - a.lg < GESTO_CADA_MS) return;       // uno por segundo
@@ -387,6 +392,24 @@ export class Sala {
     const m = { t: 'pos', n: a.n, x: red(d.x, 2), y: red(d.y, 2), z: red(d.z, 2), r: red(d.r, 3), v: red(d.v, 1), i: red(d.i, 3), c: red(d.c, 3), g: red(d.g, 3) };
     if (d.p !== undefined) m.p = red(d.p, 1);
     this.difundir(m, ws);                                    // no se guarda en ningún lado
+  }
+
+  /** A pie: `{t:'pie', x, y, z, r, v}` mientras camina, `{t:'pie', fin:true}` al volver a subirse. Se reenvía y se olvida. */
+  pie(ws, a, d, cfg, malo, ahora) {
+    if (sinAventon(cfg)) return;                             // en las carreras y las pistas nadie se baja
+    if (d.fin === true) {
+      if (!a.pie) return;
+      a.pie = false; ws.serializeAttachment(a);
+      this.difundir({ t: 'pie', n: a.n, fin: true }, ws);
+      return;
+    }
+    if (!['x', 'y', 'z', 'r', 'v'].every((k) => fin(d[k]))) return malo();
+    if (Math.abs(d.x) > 100000 || Math.abs(d.z) > 100000 || Math.abs(d.y) > 1000 || Math.abs(d.v) > MAX_V_PIE || Math.abs(d.r) > 10000) return malo();
+    if (a.con != null) return;                               // de pasajera no camina
+    if (a.vs == null || ahora - a.vs >= 1000) { a.vs = ahora; a.vc = 0; } // el mismo tope que las posiciones del vehículo
+    if (a.vc >= MAX_POS_POR_SEG) return;
+    a.vc++; a.pie = true; ws.serializeAttachment(a);
+    this.difundir({ t: 'pie', n: a.n, x: red(d.x, 2), y: red(d.y, 2), z: red(d.z, 2), r: red(d.r, 3), v: red(d.v, 1) }, ws); // no se guarda
   }
 
   async empezar(ws, a, cfg, ahora) {
@@ -478,7 +501,7 @@ export class Sala {
     const k = a.con == null && q.a.con == null && !this.pasajerosDe(q.a.n).length ? this.asientoLibre(a.n, veh(a.veh)) : -1;
     if (k < 0) { q.w.serializeAttachment(q.a); return enviar(q.w, { t: 'aventon-no', n: a.n, e: 'lleno' }); }
     this.carSoltar(q, 'pasajera');                    // quien se sube de pasajera deja su caravana (ya va con quien maneja)
-    q.a.con = a.n; q.a.k = k; q.w.serializeAttachment(q.a);
+    q.a.con = a.n; q.a.k = k; q.a.pie = false; q.w.serializeAttachment(q.a); // de pasajera ya no camina: con `sube` los demás quitan su figura a pie
     this.difundir({ t: 'sube', n: q.a.n, con: a.n, k });
   }
   /** Sin `n`: quien va de pasajera se baja. Con `n`: quien maneja baja a esa persona. */

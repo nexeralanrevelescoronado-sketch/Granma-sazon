@@ -560,3 +560,75 @@ test('aventón: a quién se le puede pedir (cerca, casi parados, con lugar) y d�
   assert.deepEqual([Math.round(p.x * 10) / 10, p.z, p.rumbo], [13.4, 10, 0], 'a la derecha (al este si va hacia el norte)');
   assert.ok([1, 2, 3, 4, 5, 6, 7, 8].every((n) => figuraDe(n) >= 0 && figuraDe(n) <= 5));
 });
+
+// ------------------------------------------------------------------ a pie en línea (SPEC-manejo-a-pie §«En línea»)
+const ella = (x = 0, z = 0, rumbo = 0, v = 1.5) => ({ x, y: 0, z, rumbo, v });
+test('a pie: manda su posición a pie (8 por segundo, redondeada) además del vehículo, y «fin» una vez al subirse', () => {
+  const m = conectado();
+  for (let k = 0; k < 62; k++) { m.sala.paso(0.016, jug(), true, ella(1.23456, 2.34567 + k * 0.03, 0.123456, 1.55)); m.avanzar(16); }
+  const ps = m.ws().tipos('pie');
+  assert.ok(ps.length >= 7 && ps.length <= 8, `en ~1 s: ${ps.length}`);
+  assert.deepEqual(ps[0], { t: 'pie', x: 1.23, y: 0, z: 2.35, r: 0.123, v: 1.6 });
+  assert.ok(m.ws().tipos('pos').length >= 1, 'el vehículo (estacionado) se sigue mandando');
+  assert.equal(m.ws().tipos('pie').filter((q) => q.fin).length, 0);
+  m.sala.paso(0.016, jug(), true, null); m.sala.paso(0.016, jug(), true, null);
+  assert.deepEqual(m.ws().tipos('pie').filter((q) => q.fin), [{ t: 'pie', fin: true }], 'al subirse, una sola vez');
+});
+
+test('a pie: parada manda una cada 2 s; sola en la sala, de pasajera o en carrera abierta no manda nada', () => {
+  const m = conectado();
+  for (let k = 0; k < 125; k++) { m.sala.paso(0.016, jug(), true, ella(5, 5, 0, 0)); m.avanzar(16); }
+  assert.equal(m.ws().tipos('pie').length, 1, '2 s quieta: una sola');
+  m.avanzar(10); m.sala.paso(0.016, jug(), true, ella(5, 5, 0, 0)); assert.equal(m.ws().tipos('pie').length, 2);
+  const sola = montar(); sola.ws().abrir(); sola.ws().recibir(bienvenida({ jugadores: [{ n: 1, apodo: 'Lupe', veh: 'deportivo' }] }));
+  sola.sala.paso(0.1, jug(), true, ella()); assert.equal(sola.ws().tipos('pie').length, 0);
+  const pas = conectado(); pas.ws().recibir({ t: 'sube', n: 1, con: 2, k: 0 }); pas.avanzar(500);
+  pas.sala.paso(0.1, jug(), true, ella()); assert.equal(pas.ws().tipos('pie').length, 0);
+});
+
+test('a pie: la figura de otra persona aparece en 250 ms, se interpola, su auto queda sin conductor y se va en 200 ms', () => {
+  const m = conectado();
+  m.ws().recibir(pos(2, 0, 0)); m.sala.paso(0.016, jug(), true);
+  assert.equal(m.sala.pies.length, 0);
+  m.ws().recibir({ t: 'pie', n: 2, x: 0, y: 0, z: 0, r: 0, v: 1.5 });
+  m.avanzar(100); m.ws().recibir({ t: 'pie', n: 2, x: 0, y: 0, z: -1, r: 0, v: 1.5 });
+  m.ws().recibir(pos(2, 0, 0));
+  const lista = m.sala.pies; assert.equal(lista.length, 1);
+  const f = lista[0]; assert.equal(f.n, 2); assert.equal(f.apodo, 'Beto'); assert.ok(f.quien === 'el' || f.quien === 'ella');
+  assert.equal(m.sala.autos[0].aPie, true, 'su vehículo está estacionado, sin nadie al volante');
+  m.avanzar(100); m.sala.paso(0.125, jug(), true);
+  assert.ok(f.alfa > 0.45 && f.alfa < 0.55, `a la mitad del fundido: ${f.alfa}`);
+  assert.ok(Math.abs(f.z - -0.5) < 0.01, `150 ms atrás, a la mitad: ${f.z}`);
+  m.sala.paso(0.2, jug(), true); assert.equal(f.alfa, 1);
+  assert.equal(m.sala.pies, lista, 'el mismo arreglo siempre');
+  m.ws().recibir({ t: 'pie', n: 2, fin: true });
+  m.sala.paso(0.1, jug(), true); assert.ok(f.alfa > 0.4 && f.alfa < 0.6, `se va con un fundido: ${f.alfa}`);
+  m.sala.paso(0.15, jug(), true); assert.equal(lista.length, 0);
+  m.ws().recibir(pos(2, 0, 0)); assert.equal(m.sala.autos[0].aPie, false, 'volvió a su vehículo');
+});
+
+test('a pie: se quita al salir, al subirse de pasajera, al ocultarla, al reconectar y si dejan de llegar noticias', () => {
+  const m = conectado({});
+  const pie2 = { t: 'pie', n: 2, x: 0, y: 0, z: 0, r: 0, v: 0 };
+  m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 1);
+  m.ws().recibir({ t: 'sube', n: 2, con: 3, k: 0 }); assert.equal(m.sala.pies.length, 0, 'de pasajera');
+  m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 0, 'mientras va de pasajera no camina');
+  m.ws().recibir({ t: 'baja', n: 2, con: 3 }); m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 1);
+  m.sala.ocultar(2, true); assert.equal(m.sala.pies.length, 0, 'oculta');
+  m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 0);
+  m.sala.ocultar(2, false); m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 1);
+  m.ws().recibir({ t: 'sale', n: 2 }); assert.equal(m.sala.pies.length, 0, 'salió');
+  m.ws().recibir({ t: 'entra', n: 2, apodo: 'Beto', veh: 'moto' }); m.ws().recibir(pie2);
+  m.avanzar(8100); m.sala.paso(0.016, jug(), true); m.sala.paso(0.25, jug(), true);
+  assert.equal(m.sala.pies.length, 0, '8 s sin noticias (se cayó su red): se va sola');
+  m.ws().recibir(pie2); assert.equal(m.sala.pies.length, 1);
+  m.ws().recibir(bienvenida()); assert.equal(m.sala.pies.length, 0, 'conexión nueva: se limpia');
+  for (const malo of [{ t: 'pie', n: 1, x: 0, z: 0, r: 0 }, { t: 'pie', n: 99, x: 0, z: 0, r: 0 }, { t: 'pie', n: 2, x: 'a', z: 0, r: 0 }]) m.ws().recibir(malo);
+  assert.equal(m.sala.pies.length, 0, 'ni yo, ni quien no está, ni datos malos');
+});
+
+test('a pie en línea: no se le pide aventón a un vehículo estacionado (su dueña va caminando)', () => {
+  const e = { x: 0, z: 0, v: 0 };
+  assert.equal(candidatoAventon({ yo: 1, e, autos: [{ n: 2, x: 2, z: 0, v: 0, tipo: 'deportivo', aPie: true }], viajes: [] }), null);
+  assert.equal(candidatoAventon({ yo: 1, e, autos: [{ n: 2, x: 2, z: 0, v: 0, tipo: 'deportivo', aPie: false }], viajes: [] })?.n, 2);
+});

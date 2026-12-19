@@ -38,6 +38,7 @@ export function candidatoAventon({ yo, e, autos, viajes, ocultos = new Set(), ac
   for (const a of autos || []) {
     if (!a || !Number.isFinite(a.x) || !Number.isFinite(a.z) || a.n === yo || ocultos.has(a.n)) continue;
     if (Math.abs(a.v || 0) > DESPACIO_MS) continue;
+    if (a.aPie) continue;                                                   // se bajó: su vehículo está estacionado, sin nadie que maneje
     if (v.some((q) => q.n === a.n)) continue;                               // ella misma va de pasajera
     if (v.filter((q) => q.con === a.n).length >= cupoPasajeros(a.tipo)) continue; // ya va llena
     const d = Math.hypot(a.x - e.x, a.z - e.z) - (a.n === actual ? 2 : 0);

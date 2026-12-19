@@ -699,3 +699,29 @@ test('Aventón (seguridad): si quien recibió la solicitud se va, quien llega co
   assert.equal(B.tipos('sube').length, 0, 'Beto le pidió a Ana, no a Nadia: no se sube');
   assert.equal(B.tipos('aventon-no').length, 0, 'ni le llega un «no» de alguien a quien no le pidió');
 });
+
+// ------------------------------------------------------------------ a pie en línea (SPEC-manejo-a-pie §«En línea»)
+const PIE = { t: 'pie', x: 10.123, y: 0.25, z: -4.567, r: 0.12345, v: 1.234 };
+test('Sala a pie: se reenvía redondeada a los demás, nunca se guarda y «fin» solo llega si iba a pie', async () => {
+  const S = await salaCreada(), a = await entrar(S, 'Ana'), b = await entrar(S, 'Beto'); limpiar(a, b);
+  await decir(S, a, { t: 'pie', fin: true }); assert.equal(b.tipos('pie').length, 0, 'sin ir a pie no hay nada que olvidar');
+  await decir(S, a, PIE);
+  assert.deepEqual(b.ultimo('pie'), { t: 'pie', n: 1, x: 10.12, y: 0.25, z: -4.57, r: 0.123, v: 1.2 });
+  assert.equal(a.tipos('pie').length, 0, 'no vuelve a quien la mandó');
+  assert.deepEqual([...S.ctx.datos.keys()], ['cfg']); assert.ok(!JSON.stringify([...S.ctx.datos.values()]).includes('10.1'), 'la posición a pie nunca se guarda');
+  await decir(S, a, { t: 'pie', fin: true }); assert.deepEqual(b.ultimo('pie'), { t: 'pie', n: 1, fin: true });
+  await decir(S, a, { t: 'pie', fin: true }); assert.equal(b.tipos('pie').length, 2, '«fin» se avisa una sola vez');
+});
+
+test('Sala a pie: lo inválido es mensaje malo, comparte el tope de 20 por segundo y no hay a pie en pistas', async () => {
+  const S = await salaCreada(), a = await entrar(S, 'Ana'), b = await entrar(S, 'Beto'); limpiar(a, b);
+  for (const m of [{ x: 100001 }, { y: 1001 }, { v: 11 }, { r: 1e9 }]) await decir(S, b, { ...PIE, ...m });
+  assert.equal(a.tipos('pie').length, 0); assert.equal(b.adj.malos, 4, 'cada uno cuenta como mensaje malo'); assert.equal(b.cerrado, null);
+  await decir(S, b, { ...PIE, z: null }); assert.equal(b.cerrado, 1008, 'al 5.º se cierra');
+  const S2 = await salaCreada(), c = await entrar(S2, 'Ana'), d = await entrar(S2, 'Beto'); limpiar(c, d);
+  for (let i = 0; i < 15; i++) await decir(S2, c, POS);
+  for (let i = 0; i < 10; i++) await decir(S2, c, PIE);
+  assert.equal(d.tipos('pos').length + d.tipos('pie').length, 20, 'vehículo y a pie suman al mismo tope');
+  const P = await salaCreada('pista:ovalo', 4), e = await entrar(P, 'Ana'), f = await entrar(P, 'Beto'); limpiar(e, f);
+  await decir(P, e, PIE); assert.equal(f.tipos('pie').length, 0); assert.equal(e.adj.malos || 0, 0, 'en las pistas se ignora sin castigar');
+});

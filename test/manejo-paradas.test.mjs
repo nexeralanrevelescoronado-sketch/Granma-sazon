@@ -103,3 +103,12 @@ test('a pie ya no se ofrece «Bajarse a comer»: el botón dice «Comer aquí» 
   assert.match(vista, /textoBoton\(t\.clase, nombreDe\(t\), aPie\(\)\)/, 'el botón usa si va a pie');
   assert.match(vista, /const aPie = \(\) => !montado\(\) && typeof escena\.aPie === 'function'/, 'de pasajera (aventón) sigue «Bajarse»');
 });
+
+test('a pie en línea: en la mesa cuenta quien camina cerca, no su vehículo estacionado lejos (y al revés)', () => {
+  const parada = { x: 0, z: 0 };
+  const autos = [{ n: 2, apodo: 'Ana', x: 200, z: 0 }, { n: 3, apodo: 'Beto', x: 1, z: 1 }];
+  const pies = [{ n: 2, apodo: 'Ana', x: 2, z: 0 }, { n: 3, apodo: 'Beto', x: 300, z: 0 }];
+  assert.deepEqual(enLaMesa({ parada, autos, yo: 1, pies }), ['Ana']);
+  assert.deepEqual(enLaMesa({ parada, autos, yo: 1, pies, ocultos: new Set([2]) }), []);
+  assert.deepEqual(enLaMesa({ parada, autos: [], yo: 1, pies: [{ n: 4, apodo: 'Chayo', x: 0, z: 1 }] }), ['Chayo'], 'aunque su auto aún no llegue');
+});

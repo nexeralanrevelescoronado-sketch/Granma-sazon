@@ -44,12 +44,18 @@ export function textoBoton(clase, nombre, aPie = false) {
   return aPie ? u(`Mirar desde aquí: ${nombre}`, `Look around: ${nombre}`) : u(`Bajarse a mirar: ${nombre}`, `Stop to look: ${nombre}`);
 }
 
-/** Quiénes están en la mesa (se prueba en Node): apodos de los autos cerca de la parada, sin mí, sin ocultos y sin pasajeras. */
-export function enLaMesa({ parada, autos, yo = null, ocultos = new Set(), viajes = [] }) {
+/**
+ * Quiénes están en la mesa (se prueba en Node): apodos de quienes están cerca de la parada, sin mí, sin ocultos y sin pasajeras. Quien
+ * va a pie (`pies`, de la sala) cuenta donde camina, no donde dejó su vehículo.
+ */
+export function enLaMesa({ parada, autos, yo = null, ocultos = new Set(), viajes = [], pies = [] }) {
   if (!parada) return [];
   const pas = new Set((viajes || []).map((q) => q.n));
-  return (autos || [])
-    .filter((a) => a && Number.isFinite(a.x) && Number.isFinite(a.z) && a.n !== yo && !ocultos.has(a.n) && !pas.has(a.n) && Math.hypot(a.x - parada.x, a.z - parada.z) <= MESA_M)
+  const donde = new Map();
+  for (const a of autos || []) if (a && Number.isFinite(a.x) && Number.isFinite(a.z)) donde.set(a.n, a);
+  for (const q of pies || []) if (q && Number.isFinite(q.x) && Number.isFinite(q.z)) donde.set(q.n, q);
+  return [...donde.values()]
+    .filter((a) => a.n !== yo && !ocultos.has(a.n) && !pas.has(a.n) && Math.hypot(a.x - parada.x, a.z - parada.z) <= MESA_M)
     .map((a) => a.apodo).filter(Boolean);
 }
 
@@ -340,7 +346,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     if (!abierta || !c) { if (!elMesa.hidden) elMesa.hidden = true; return; }
     const inf = c.info ? c.info() : {};
     const ocultos = new Set((inf.jugadores || []).filter((j) => j.oculto).map((j) => j.n));
-    const nombres = enLaMesa({ parada: abierta, autos: c.autos, yo: inf.yo, ocultos, viajes: typeof c.viajes === 'function' ? c.viajes() : [] });
+    const nombres = enLaMesa({ parada: abierta, autos: c.autos, yo: inf.yo, ocultos, viajes: typeof c.viajes === 'function' ? c.viajes() : [], pies: c.pies || [] });
     const t = tipoDe(abierta.tipo);
     const txt = nombres.length
       ? `🪑 ${t.clase === 'comida' ? u('En la mesa contigo:', 'At the table with you:') : u('Mirando contigo:', 'Enjoying the view with you:')} ${nombres.join(', ')}`

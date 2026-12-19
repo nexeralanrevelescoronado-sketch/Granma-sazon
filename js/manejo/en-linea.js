@@ -11,6 +11,11 @@
 //
 // Privacidad (aprobada por el dueño): solo se manda el apodo, el vehículo, la posición y el progreso mientras se juega y, si vas de
 // pasajera, con quién vas (por número en la sala). Sin chat.
+// A pie (SPEC-manejo-a-pie §«En línea», aprobado por el dueño en dic 2026): si te bajas, además va que vas a pie y tu posición a pie dentro
+// del juego (`paso(dt, vehiculo, corriendo, pie)`); al volver a subirte se manda `fin` una vez. `pies` es el arreglo (mutado en sitio) de
+// las demás personas que van caminando: { n, apodo, color, quien, x, y, z, rumbo, v, alfa } (alfa: 0 → 1 en 250 ms al bajarse y 1 → 0 al
+// subirse). Su auto trae `aPie: true` mientras tanto (estacionado, sin nadie al volante). `quien` (la figura) se elige por su número: la
+// sala no sabe si la persona eligió «mijo» o «mija».
 // Gasto cuidado (SPEC-manejo-mar-en-vivo §5): quien está solo en la sala no manda posiciones (nadie las vería) y quien está parado manda
 // una cada 2 s. Cada quien puede ocultar a otra persona: deja de dibujarse en SU teléfono (el servidor no se entera).
 //
@@ -45,7 +50,9 @@ const DT_MAX = 0.25;
 const FATALES = ['llena', 'apodo', 'apodo-repetido']; // con estos errores NO se reconecta
 const AVENTON_CADA_MS = 3000;  // una solicitud de aventón cada 3 s (el servidor también lo cuida)
 const RE_DESTINO = /^[a-z0-9:_-]{1,40}$/; // la clave de una parada (lo mismo que acepta la sala)
-const SALTO_M = 60;            // si alguien aparece a más de 60 m de su último lugar (se bajó de un aventón), se dibuja ahí sin deslizarse
+const SALTO_M = 60;
+const PIE_ENTRA_MS = 250, PIE_SALE_MS = 200; // la figura a pie de otra persona aparece y se va con un fundido (solo opacidad)
+const PIE_OLVIDO_MS = 8000;    // a pie y parada se manda una cada 2 s: 8 s sin nada = ya no está a pie            // si alguien aparece a más de 60 m de su último lugar (se bajó de un aventón), se dibuja ahí sin deslizarse
 
 const fin = Number.isFinite;
 const esNum = (v) => typeof v === 'number' && fin(v);
@@ -88,6 +95,9 @@ export function crearSalaEnLinea(o = {}) {
   const roster = new Map();
   /** n → { auto, muestras:[{ t, x, y, z, r, v, i, c, g }] } (solo quien ya mandó `pos`). */
   const pistas = new Map();
+  /** Las demás personas a pie (se muta en sitio) y n → { fig, muestras:[{ t, x, y, z, r, v }], fin } de cada una. */
+  const pies = [];
+  const piesDe = new Map();
   const oyentes = new Map();
 
   let ws = null;
@@ -106,6 +116,8 @@ export function crearSalaEnLinea(o = {}) {
   const enviado = { x: NaN, z: NaN, r: NaN };
   let progreso = null;
   let ultimoEnvio = -Infinity, ultimoGesto = -Infinity;
+  const enviadoPie = { x: NaN, z: NaN, r: NaN };
+  let ultimoPie = -Infinity, pieActivo = false;
   let difReloj = 0, mejorIda = Infinity;
 
   // ---------------------------------------------------------------- eventos
@@ -136,6 +148,8 @@ export function crearSalaEnLinea(o = {}) {
   function limpiarOtros() {
     autos.length = 0;
     pistas.clear();
+    pies.length = 0;
+    piesDe.clear();
     roster.clear();
     viajes.clear();
     caravanas.clear();
@@ -195,6 +209,38 @@ export function crearSalaEnLinea(o = {}) {
     p.muestras.push(mu);
     if (p.muestras.length > MUESTRAS_MAX) p.muestras.shift();
     if (esNum(m.p)) p.auto.progreso = m.p;
+    const q = piesDe.get(m.n);
+    p.auto.aPie = !!(q && !q.fin);                   // va a pie: su vehículo está estacionado, sin nadie al volante
+  }
+
+  /** Quita a `n` de los que van a pie (`suave`: se desvanece en 200 ms; si no, de golpe). */
+  function quitarPie(n, suave) {
+    const q = piesDe.get(n);
+    if (!q) return;
+    if (suave) { q.fin = true; return; }
+    const k = pies.indexOf(q.fig); if (k >= 0) pies.splice(k, 1);
+    piesDe.delete(n);
+    const p = pistas.get(n); if (p) p.auto.aPie = false;
+  }
+  function recibirPie(m) {
+    if (!numeroOk(m.n) || m.n === yo) return;
+    const j = roster.get(m.n);
+    if (!j || ocultos.has(m.n) || viajes.has(m.n)) return;
+    if (m.fin === true) { quitarPie(m.n, true); return; }
+    if (!esNum(m.x) || !esNum(m.z) || !esNum(m.r)) return;
+    const mu = { t: ahora(), x: m.x, y: num(m.y), z: m.z, r: m.r, v: Math.min(Math.abs(num(m.v)), 10) };
+    let q = piesDe.get(m.n);
+    if (q && q.muestras.length) { const u = q.muestras[q.muestras.length - 1]; if (Math.hypot(mu.x - u.x, mu.z - u.z) > SALTO_M) q.muestras.length = 0; }
+    if (!q) {
+      const fig = { n: j.n, apodo: j.apodo, color: j.color, quien: j.n % 2 ? 'ella' : 'el', x: mu.x, y: mu.y, z: mu.z, rumbo: envolverPi(mu.r), v: mu.v, alfa: 0 };
+      q = { fig, muestras: [], fin: false };
+      piesDe.set(m.n, q);
+      pies.push(fig);
+    }
+    q.fin = false;
+    q.muestras.push(mu);
+    if (q.muestras.length > MUESTRAS_MAX) q.muestras.shift();
+    const p = pistas.get(m.n); if (p) p.auto.aPie = true;
   }
 
   function recibir(m) {
@@ -212,6 +258,7 @@ export function crearSalaEnLinea(o = {}) {
         if (!numeroOk(m.n)) return;
         intentos = 0;
         limpiarOtros();
+        pieActivo = false; ultimoPie = -Infinity;   // conexión nueva: la sala no sabe que voy a pie hasta que lo mande
         yo = m.n;
         lugar = typeof m.lugar === 'string' ? m.lugar : null;
         cupo = esNum(m.cupo) ? m.cupo : null;
@@ -240,6 +287,7 @@ export function crearSalaEnLinea(o = {}) {
         if (!numeroOk(m.n)) return;
         const j = roster.get(m.n);
         const p = pistas.get(m.n);
+        quitarPie(m.n, false);
         if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(m.n); }
         roster.delete(m.n); ocultos.delete(m.n);
         viajes.delete(m.n);
@@ -265,6 +313,7 @@ export function crearSalaEnLinea(o = {}) {
         return;
       }
       case 'pos': recibirPos(m); return;
+      case 'pie': recibirPie(m); return;
       case 'aventon': {   // alguien quiere subirse a mi vehículo
         if (!numeroOk(m.n) || !roster.has(m.n)) return;
         if (ocultos.has(m.n)) { enviar({ t: 'aventon-r', n: m.n, si: false }); return; } // a quien oculté no le abro la puerta
@@ -281,6 +330,8 @@ export function crearSalaEnLinea(o = {}) {
         const q = leerViaje(m);
         if (!q) return;
         viajes.set(m.n, q);
+        quitarPie(m.n, false);                       // se subió de pasajera: ya no camina
+        if (m.n === yo) pieActivo = false;           // la sala ya lo olvidó
         emitir('sube', { n: m.n, con: q.con, k: q.k });
         return;
       }
@@ -473,14 +524,60 @@ export function crearSalaEnLinea(o = {}) {
       a.quieto = quieto;
       a.rodar += (v * dt) / RADIO_RUEDA;
     }
+    pasoPies(dt, T);
+  }
+  /** Las personas a pie: misma interpolación (150 ms en el pasado) y su alfa (aparece en 250 ms, se va en 200 ms). */
+  function pasoPies(dt, T) {
+    const t = T - ATRASO_MS;
+    for (const [n, q] of piesDe) {
+      const f = q.fig, ms = q.muestras;
+      if (q.fin) {
+        f.alfa -= dt / (PIE_SALE_MS / 1000);
+        if (f.alfa <= 0) { quitarPie(n, false); continue; }
+      } else f.alfa = Math.min(1, f.alfa + dt / (PIE_ENTRA_MS / 1000));
+      if (!ms.length) continue;
+      const ult = ms[ms.length - 1];
+      if (t >= ult.t) {
+        const e = Math.min(t - ult.t, EXTRAPOLA_MS) / 1000;
+        f.x = ult.x - Math.sin(ult.r) * ult.v * e; f.z = ult.z - Math.cos(ult.r) * ult.v * e;
+        f.y = ult.y; f.rumbo = envolverPi(ult.r); f.v = ult.v;
+      } else if (t <= ms[0].t) {
+        const q0 = ms[0]; f.x = q0.x; f.y = q0.y; f.z = q0.z; f.rumbo = envolverPi(q0.r); f.v = q0.v;
+      } else {
+        let k = 1;
+        while (k < ms.length - 1 && ms[k].t < t) k++;
+        const q0 = ms[k - 1], q1 = ms[k], g = q1.t > q0.t ? (t - q0.t) / (q1.t - q0.t) : 1;
+        f.x = mezclar(q0.x, q1.x, g); f.y = mezclar(q0.y, q1.y, g); f.z = mezclar(q0.z, q1.z, g);
+        f.rumbo = mezclarAng(q0.r, q1.r, g); f.v = mezclar(q0.v, q1.v, g);
+      }
+      if (T - ult.t >= QUIETO_MS) f.v = 0;
+      // sin noticias de su posición a pie en mucho rato (se cayó la red sin `fin`): se va sola
+      if (!q.fin && T - ult.t >= PIE_OLVIDO_MS) q.fin = true;
+    }
   }
 
-  function paso(dt, jugador /* , corriendo */) {
+  /** A pie: manda su posición (8 por segundo como máximo; parada, una cada 2 s). Sin `pie`, si iba a pie, avisa una vez que se subió. */
+  function pasoPie(pie) {
+    const T = ahora();
+    if (!pie || !esNum(pie.x) || !esNum(pie.z) || !esNum(pie.rumbo)) {
+      if (pieActivo && enviar({ t: 'pie', fin: true })) pieActivo = false;
+      return;
+    }
+    if (T - ultimoPie < ENVIO_MS) return;
+    const parada = Math.abs(num(pie.v)) < 0.1 && Math.abs(pie.x - enviadoPie.x) < 0.05 && Math.abs(pie.z - enviadoPie.z) < 0.05 && Math.abs(envolverPi(pie.rumbo - enviadoPie.r)) < 0.02;
+    if (parada && T - ultimoPie < ENVIO_QUIETO_MS) return;
+    const m = { t: 'pie', x: redondear(pie.x, 2), y: redondear(num(pie.y), 2), z: redondear(pie.z, 2), r: redondear(envolverPi(pie.rumbo), 3), v: redondear(Math.min(Math.abs(num(pie.v)), 10), 1) };
+    if (enviar(m)) { ultimoPie = T; pieActivo = true; enviadoPie.x = pie.x; enviadoPie.z = pie.z; enviadoPie.r = pie.rumbo; }
+  }
+
+  /** `pie` (opcional): ella cuando va caminando ({ x, y, z, rumbo, v }); `jugador` sigue siendo el vehículo (estacionado). */
+  function paso(dt, jugador, corriendo, pie) {
     const d = esNum(dt) ? Math.min(Math.max(dt, 0), DT_MAX) : 0;
     pasoOtros(d);
     if (estado !== 'conectado' || !jugador || !esNum(jugador.x) || !esNum(jugador.z) || !esNum(jugador.rumbo)) return;
     if (!roster.size) return;                          // sola o solo en la sala: nadie lo vería
     if (viajes.has(yo)) return;                        // de pasajera no se maneja: el carro propio se queda estacionado
+    if (!carreraPub) pasoPie(pie);                     // en las carreras nadie se baja
     if (carreraPub && (rol !== 'corre' || !corredores.includes(yo))) return; // en la carrera abierta solo manda quien salió en esta vuelta
     const T = ahora();
     if (T - ultimoEnvio < ENVIO_MS) return;
@@ -502,6 +599,7 @@ export function crearSalaEnLinea(o = {}) {
     if (!roster.has(n)) return false;
     if (si) {
       ocultos.add(n);
+      quitarPie(n, false);
       const p = pistas.get(n);
       if (p) { const k = autos.indexOf(p.auto); if (k >= 0) autos.splice(k, 1); pistas.delete(n); }
     } else ocultos.delete(n);
@@ -535,6 +633,7 @@ export function crearSalaEnLinea(o = {}) {
 
   return {
     autos,
+    pies,
     paso,
     cajas: () => [],
     reiniciar() { /* los demás son personas: no se recolocan */ },

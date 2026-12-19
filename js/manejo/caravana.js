@@ -37,13 +37,15 @@ export function ordinal(k, idioma = 'es') {
 }
 
 /**
- * Dónde va cada persona de la caravana. Quien va de pasajera está donde va quien maneja.
- * @param {{ yo:number|null, propio:{x,z,rumbo}|null, autos:Array, viajes:Array }} o
+ * Dónde va cada persona de la caravana. Quien va de pasajera está donde va quien maneja; quien se bajó y va a pie (`pies`, de la sala),
+ * donde camina ella y no donde dejó su vehículo.
+ * @param {{ yo:number|null, propio:{x,z,rumbo}|null, autos:Array, viajes:Array, pies?:Array }} o
  * @returns {(n:number)=>{x:number,z:number,rumbo:number}|null}
  */
-export function posiciones({ yo, propio, autos, viajes }) {
+export function posiciones({ yo, propio, autos, viajes, pies = [] }) {
   const porN = new Map();
   for (const a of autos || []) if (a && Number.isInteger(a.n) && Number.isFinite(a.x) && Number.isFinite(a.z)) porN.set(a.n, a);
+  for (const q of pies || []) if (q && Number.isInteger(q.n) && Number.isFinite(q.x) && Number.isFinite(q.z)) porN.set(q.n, q);
   const con = new Map((viajes || []).map((q) => [q.n, q.con]));
   const base = (n) => (n === yo ? (propio && Number.isFinite(propio.x) ? propio : null) : porN.get(n) || null);
   return (n) => base(con.has(n) ? con.get(n) : n);

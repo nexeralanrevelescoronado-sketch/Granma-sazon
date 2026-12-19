@@ -52,6 +52,13 @@ Spec: `docs/specs/SPEC-manejo-aventon.md`.
 - Quien va de pasajera no manda `pos` (la sala las ignora). No hay aventón en las carreras abiertas ni en las salas de pista.
 - Todo vive en el adjunto de la conexión (`con`, `k`, la solicitud pendiente): no se guarda en el almacenamiento de la sala.
 
+## A pie (SPEC-manejo-a-pie §«En línea»)
+
+- Entrada: `{t:'pie', x, y, z, r, v}` mientras camina (rapidez ≤ 10 m/s; mismo tope de 20 por segundo que `pos`, contados juntos) y
+  `{t:'pie', fin:true}` al volver a subirse. Salida a los demás: lo mismo con `n` (redondeado como `pos`); `fin` solo si iba a pie.
+- Se reenvía y se olvida: en el adjunto solo queda `pie` (va o no a pie). Se ignora en carreras y pistas y de pasajera; al subirse de
+  aventón se olvida. Datos malos cuentan como mensaje malo.
+
 ## Voz en vivo (parte M)
 
 Spec: `docs/specs/SPEC-manejo-voz.md`.

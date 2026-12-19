@@ -87,14 +87,14 @@ export function montarCaravana({ mj, escena, paradas, cliente, capa, burbuja = (
   const apodoDe = (n) => { const j = (info().jugadores || []).find((x) => x.n === n); return j ? j.apodo : ''; };
   function leerOcultos() { ocultos = new Set((info().jugadores || []).filter((j) => j.oculto).map((j) => j.n)); }
   // dónde voy yo: a pie, ella (no el vehículo estacionado); si no, el vehículo. Así la flecha, los metros y el «ya llegaste» siguen a quien
-  // camina. (A las demás personas la sala les sigue mandando el vehículo: eso no cambia.)
+  // camina. Las demás personas que van a pie también se cuentan donde caminan (`cliente.pies`, la sala manda su posición a pie).
   const aqui = () => (escena.posicion ? escena.posicion() : escena.estado());
   function propio() {
     const m = cliente.monta();
     if (m) { const a = cliente.autos.find((x) => x.n === m.con); return a || null; }
     return aqui();
   }
-  const posDe = () => posiciones({ yo: yo(), propio: aqui(), autos: cliente.autos.filter((a) => !ocultos.has(a.n)), viajes: cliente.viajes() });
+  const posDe = () => posiciones({ yo: yo(), propio: aqui(), autos: cliente.autos.filter((a) => !ocultos.has(a.n)), viajes: cliente.viajes(), pies: (cliente.pies || []).filter((q) => !ocultos.has(q.n)) });
 
   // ---- la invitación (una a la vez)
   function pintarCarta() {

@@ -252,6 +252,12 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
   const ponerMonito = () => { let h = ''; try { h = typeof op.svgMonito === 'function' ? String(op.svgMonito() || '') : ''; } catch { h = ''; } yoDibujo.innerHTML = h || MONITO_BASICO; };
   ponerMonito();
   yo.appendChild(yoDibujo);
+  // Mientras se maneja, la marca es el vehículo (🚗 o 🏍️) en lugar del monito (SPEC §14.1); con su texto para lector de pantalla.
+  const yoVeh = doc.createElement('div');
+  yoVeh.className = 'cmp-yo-veh';
+  yoVeh.setAttribute('aria-hidden', 'true');
+  yoVeh.style.cssText = 'position:absolute;left:0;top:0;width:40px;height:64px;display:none;align-items:flex-end;justify-content:center;font-size:34px;line-height:1;transform-origin:50% 100%';
+  yo.appendChild(yoVeh);
   raiz.append(caja, yo);
   const posPrevia = contenedor.style.position;
   let posCambiada = false;
@@ -553,7 +559,25 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
     e.modo = m; e.el.dataset.m = String(m);
     if (m !== 0) e.tx = e.ty = NaN;
   }
+  let modoMarca = 'pie';
+  /** Cambia la marca entre el monito y el vehículo solo cuando cambia el modo (nada de DOM por cuadro). */
+  function ponerMarca() {
+    const m = J.modo === 'carro' || J.modo === 'moto' ? J.modo : 'pie';
+    if (m === modoMarca) return;
+    modoMarca = m;
+    const veh = m !== 'pie';
+    yoDibujo.style.display = veh ? 'none' : '';
+    yoVeh.style.display = veh ? 'flex' : 'none';
+    yoVeh.textContent = m === 'carro' ? '🚗' : m === 'moto' ? '🏍️' : '';
+    if (veh) {
+      yo.setAttribute('role', 'img');
+      yo.setAttribute('aria-label', m === 'carro' ? u('Vas manejando tu carro', 'You are driving your car') : u('Vas manejando tu moto', 'You are riding your motorcycle'));
+      yo.removeAttribute('aria-hidden');
+    } else { yo.removeAttribute('role'); yo.removeAttribute('aria-label'); yo.setAttribute('aria-hidden', 'true'); }
+    ultMonoX = NaN; // fuerza a reponer la marca (y su volteo) en el siguiente cuadro
+  }
   function ponerMonitoEnPantalla(bob) {
+    ponerMarca();
     mundoAPantalla(fin(J.x, 0), fin(J.z, 0), V, px0, py0, tmp);
     // mira hacia donde camina (solo se voltea; es un dibujo de frente)
     const dirX = Math.sin(fin(J.rumbo, 0));
@@ -563,6 +587,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
       ultMonoX = x; ultMonoY = y; ultVolteo = volteo;
       yo.style.transform = `translate(${x - ANCHO_MONO / 2}px,${y - ALTO_MONO + 4}px)`;
       if (yoDibujo.dataset.v !== String(volteo)) { yoDibujo.dataset.v = String(volteo); yoDibujo.style.transform = volteo < 0 ? 'scaleX(-1)' : 'none'; }
+      if (yoVeh.dataset.v !== String(volteo)) { yoVeh.dataset.v = String(volteo); yoVeh.style.transform = volteo > 0 ? 'scaleX(-1)' : 'none'; } // los emojis miran a la izquierda
     }
   }
 
@@ -594,7 +619,7 @@ export async function montarPlano(contenedor, { mapa, mundo, camino = null, jueg
     const movio = aplicarVista();
     if (movio || forzar || cambioMarco || cercaId !== ultCerca) { actualizarEtiquetas(); ultCerca = cercaId; }
     actualizarViaje(); cintaNavegarAlDia();
-    const bob = !reducir && J.moviendo ? -Math.abs(Math.sin(tTotal * 9)) * ID_BOB : 0;
+    const bob = !reducir && J.moviendo && modoMarca === 'pie' ? -Math.abs(Math.sin(tTotal * 9)) * ID_BOB : 0;
     ponerMonitoEnPantalla(bob);
     forzar = false;
     void dtReal;

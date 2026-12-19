@@ -170,6 +170,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
   const seg = { x: 0, z: 0, y: ALTURA_FOCO, rumbo: 0, px: NaN, pz: NaN };
   const leadX = { x: 0, v: 0 }, leadZ = { x: 0, v: 0 }; // cuánto se corre la mirada hacia adelante (resortes)
   const par = { x: 0, z: 0, y: 0, radio: 6 };   // y = altura del suelo en el lugar (los estados tienen relieve)
+  let alejar = 1;            // factor de distancia que la escena pide en «seguir» (en vehículo la cámara se aleja con la velocidad); no toca el zoom de la persona
   let guardado = null;       // vista de «seguir» que se restaura al volver de «mapa» o «parada»
   let transicion = 0;        // segundos que quedan de la transición lenta entre modos
   let inercia = 0;           // velocidad angular (rad/s) que deja un arrastre al soltar
@@ -234,7 +235,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
         resorteCritico(leadX, tx, RESP_LEAD, dt); resorteCritico(leadZ, tz, RESP_LEAD, dt);
       }
       meta.x = seg.x + leadX.x; meta.z = seg.z + leadZ.x; meta.y = seg.y;
-      meta.lnd = Math.log(clamp(usuario.zoomSeguir, DIST_MIN, DIST_MAX) * factorAspecto(aspectoUlt));
+      meta.lnd = Math.log(clamp(usuario.zoomSeguir, DIST_MIN, DIST_MAX) * factorAspecto(aspectoUlt) * alejar);
     } else if (modo === 'mapa') {
       const e = encuadreMapa(), f = clamp(usuario.factor, 0.4, 1.3);
       limitarDesplazamiento();
@@ -280,6 +281,17 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
   function seguir(x, z, rumbo, y) {
     x = fin(x, seg.x); z = fin(z, seg.z);
     seg.x = x; seg.z = z; seg.rumbo = fin(rumbo, seg.rumbo); seg.y = fin(y, seg.y);
+    if (modo === 'seguir' && reducirMov) { calcularMetas(0); saltar(); }
+  }
+
+  /**
+   * Aleja la cámara de «seguir» multiplicando su distancia por `k` (1 a 2; 1 = sin cambio). Es aparte del zoom de la persona (`zoomSeguir`): pellizcar
+   * sigue funcionando igual y lo que `estado().zoom` dice no cambia. Quien llama lo suaviza; con `reducir` la distancia salta a su destino.
+   */
+  function alejarCamara(k) {
+    const n = clamp(fin(k, 1), 1, 2);
+    if (n === alejar) return;
+    alejar = n;
     if (modo === 'seguir' && reducirMov) { calcularMetas(0); saltar(); }
   }
 
@@ -523,7 +535,7 @@ export function crearCamara({ canvas, mundo, reducir = false, teclas, zoomInicia
 
   return {
     get modo() { return modo; },
-    fijarModo, seguir, actualizar, matrices, proyectar, reencuadrar, acercarMapa,
+    fijarModo, seguir, actualizar, matrices, proyectar, reencuadrar, acercarMapa, alejar: alejarCamara,
     /** El zoom de «Todo el mapa» o de una parada (1 = sin acercar; menos = más cerca). Sin reservar memoria. */
     factor: () => usuario.factor,
     /** Rumbo de la mirada (rad, (−π, π]); sirve para pasar el joystick a dirección de mundo. */

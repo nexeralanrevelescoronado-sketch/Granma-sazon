@@ -13,6 +13,8 @@ import { mundoEnMemoria, soltarMundo } from '../camino/mundo.js';
 import { crearJuego } from '../camino/juego.js';
 import { crearPeso } from '../camino/peso.js';
 import { crearMonito } from '../camino/monito.js';
+import { crearViajera } from '../camino/viajera.js';
+import { crearVehiculoCamino } from '../camino/vehiculo-camino.js';
 import { montarEscena } from '../camino/escena3d.js';
 import { montarPlano, crearMiniMapa } from '../camino/plano.js';
 import { montarUI, entradaAMundo } from '../camino/ui.js';
@@ -91,6 +93,13 @@ export async function montar(main, { args }) {
     const nSellos = () => juego.progreso().sellos;
     const hacerMonito = () => crearMonito(S.mipj || {}, { sellos: nSellos(), reducir: reducirMovimiento() });
     const svgMonito = () => svgPersonaje(S.mipj || {}, { ancho: 40 });
+    // Quién viaja (SPEC §14): la excursionista de la Barranca (de fábrica) o el monito con sus accesorios; los dos tienen el mismo contrato
+    const hacerViajero = () => (juego.viajero() === 'monito' ? hacerMonito() : crearViajera({ reducir: reducirMovimiento() }));
+    // El carro de tierra que eligió en Manejar (si lo hay) y la moto; las mallas se arman una vez y la escena las sube una sola vez a la GPU
+    const hacerVehiculos = () => ({
+      carro: crearVehiculoCamino('carro', { modelo: S.manejo && S.manejo.vehiculo === 'deportivo' ? 'deportivo' : 'sedan', reducir: reducirMovimiento() }),
+      moto: crearVehiculoCamino('moto', { reducir: reducirMovimiento() }),
+    });
 
     // 3) El armazón de pantalla completa
     const cm = document.createElement('div');
@@ -163,7 +172,7 @@ export async function montar(main, { args }) {
         escenaEl.textContent = '';
         let nueva = null, hay3d = true;
         if (preferir3d) {
-          try { nueva = await montarEscena(escenaEl, { mundo, camino, monito: hacerMonito(), juego, opciones: { reducir: reducirMovimiento(), hora: horaDelDia(), alPueblo } }); } catch (e) { try { console.warn('camino: no se pudo armar la escena 3D', e); } catch { /* sin consola */ } nueva = null; }
+          try { nueva = await montarEscena(escenaEl, { mundo, camino, monito: hacerMonito(), viajero: hacerViajero(), vehiculos: hacerVehiculos(), juego, opciones: { reducir: reducirMovimiento(), hora: horaDelDia(), alPueblo } }); } catch (e) { try { console.warn('camino: no se pudo armar la escena 3D', e); } catch { /* sin consola */ } nueva = null; }
           if (!nueva) hay3d = false;
         }
         if (destruida) { if (nueva) nueva.destruir(); return; }
@@ -190,6 +199,8 @@ export async function montar(main, { args }) {
       escena: () => escena, escenaEl,
       alMapa: (si) => { if (escena && typeof escena.modoMapa === 'function') escena.modoMapa(si); },
       alLigero: (si) => { ponerEscena(!si); },
+      // «¿Quién viaja?»: en 3D se cambia el muñeco al momento (el plano solo repinta su dibujo y su marca)
+      alViajero: () => { if (escena && typeof escena.cambiarViajero === 'function') { try { escena.cambiarViajero(hacerViajero()); } catch { /* el de antes se queda */ } } },
       alViajar: (id) => {
         const ok = juego.viajar(id);
         // la cámara salta (no cruza el país entero a la vista): esto pasa en medio del fundido que puso la interfaz
@@ -213,8 +224,8 @@ export async function montar(main, { args }) {
     if (ro) for (const el of [cm.querySelector('.cm-top'), cm.querySelector('.cm-bajo')]) if (el) ro.observe(el);
     await ponerEscena(!S.camino.ligero);
     if (!vivo()) { limpiarTodo(); return null; }
-    // el monito estrena accesorios al ganarlos (en 3D se cambia el muñeco; el plano solo repinta su dibujo)
-    const quitarEv = juego.alEvento((ev) => { if (ev && ev.tipo === 'accesorio' && escena) { try { escena.cambiarMonito(hacerMonito()); } catch { /* el monito de antes se queda */ } } });
+    // el monito estrena accesorios al ganarlos (en 3D se cambia el muñeco; el plano solo repinta su dibujo); si viaja la excursionista, no cambia nada
+    const quitarEv = juego.alEvento((ev) => { if (ev && ev.tipo === 'accesorio' && escena && juego.viajero() === 'monito') { try { escena.cambiarViajero ? escena.cambiarViajero(hacerMonito()) : escena.cambiarMonito(hacerMonito()); } catch { /* el monito de antes se queda */ } } });
     alSalir(quitarEv);
     // al irse a otra pestaña o apagar la pantalla, la posición queda guardada
     const alOcultar = () => { if (document.hidden) { try { juego.guardarPos(true); } catch { /* sin guardar */ } } };

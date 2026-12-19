@@ -466,3 +466,85 @@ las cifras medidas están en `docs/CAMBIOS-AL-SPEC.md` («Camino: fase 2…»).
 - Presupuesto por calidad: 0, nada; 1, solo polvo; 2, polvo y hojas (`PRESUPUESTO` en `particulas.js`). Con el modo de ahorro, sin hojas.
 - `particulas.js` no usa DOM, reloj ni azar del navegador (azar repetible con semilla); el renderer reescribe una malla fija (sin buffers nuevos por cuadro).
 
+
+## 14. ¿Quién viaja?, trotar, carro y moto (pedido del dueño, dic 2026)
+
+**Qué pidió.** «Ese mismo personaje [la excursionista de la Barranca] dentro del Camino por México, que se pueda bajar y subir al carro y a la moto,
+caminar y correr por todo México conociendo lugares.» Decisiones del dueño: **elegir quién viaja, empieza la excursionista** (quien quiera vuelve
+a su monito con los accesorios que ganó; nadie pierde nada) y **todo** (trotar, carro y moto con subir y bajar, «Traer mi carro»).
+
+**Qué se puede y qué no (dicho antes de empezar).** Es la misma excursionista dibujada con código de la Barranca, a escala del Camino: no es una
+foto ni un modelo de Blender. El carro y la moto son los de Manejar (`js/manejo/vehiculos.js`). Solo andan por tierra; cruzar el mar sigue siendo
+como a pie (el cruce marcado del trayecto) o «Llegar en camión».
+
+### 14.1 Módulos y contratos
+
+**`js/camino/viajera.js` (nuevo, sin DOM, probado en Node).** Adapta la excursionista (`js/barranca/personaje.js`) a la interfaz del monito:
+- `crearViajera({ reducir })` → `{ altura: ALTURA (1.1), partes:[{id, malla, pivote}], pose(t, vel, { saludo, celebrar, modo, trota, sube, giro }), sombra:{radio}, fijarReducir(b), accesorios: [] }`.
+  `pose()` devuelve SIEMPRE el mismo arreglo de `{ id, modelo: Float32Array(16) }` (sin reservar memoria), igual que `crearMonito`.
+- Escala `K = ALTURA / ESTATURA` (1,1 / 1,72 ≈ 0,64), aplicada en la matriz (las mallas no se copian). Mira a −z y apoya las suelas en y = 0, como el monito.
+- Estados que mapea a `pose(estado, fase, grados, quieto)` de la Barranca: parada → `quieto`; `vel` > 0,02 → `caminando`; con `trota` → `trotando`.
+  `celebrar` → `trotando` en su lugar (brinquitos de gusto, sin avanzar). Las poses nuevas van en `viajera.js`, no en la Barranca:
+  `sentadaCarro` (muslos al frente ~1,45 rad, espinillas −1,45, manos al volante) y `enMoto` (muslos ~1,0, espinillas −1,25, brazos al manubrio, inclinada −0,25).
+- `subir`/`bajar` es un gesto de **≤ 0,6 s** (`sube` 0→1): da el paso hacia la puerta (o pasa la pierna sobre la moto) y se acomoda. La fase la
+  lleva quien llama; `viajera.js` solo pinta la pose para cada valor de `sube`.
+- Con `reducir` nada se balancea ni respira (`quieto = true`) y el gesto salta a su final.
+
+**`js/camino/vehiculo-camino.js` (nuevo, sin DOM, probado en Node).** El carro y la moto en el Camino:
+- `crearVehiculoCamino(tipo: 'carro'|'moto', { color })` → `{ tipo, partes:[{id, malla, pivote}], pose(estado) → [{id, modelo}], asiento:{x,y,z}, puerta:{x,z}, largo, ancho }`.
+  Usa `mallaVehiculo` (carro = `'sedan'`, o el carro de tierra que la persona eligió en Manejar si `S.manejo` lo tiene; moto = `'moto'`), con la misma
+  escala K que la viajera (1 m = 0,64 u): el carro mide ~2,9 u y la moto ~1,3 u. El `piloto` propio de la moto **no se dibuja**: va la viajera (o el monito).
+- `estado = { x, y, z, rumbo, inclina, cabeceo, giroRuedas, volante }`: las ruedas giran con la distancia recorrida (`giroRuedas += avance / radio`),
+  las delanteras se orientan con `volante`, la moto se **inclina en las curvas** (`inclina`, máximo 0,35 rad) y el carro cabecea un poco al acelerar o
+  frenar (`cabeceo`, máximo 0,03 rad). Con «reducir movimiento» `inclina = cabeceo = 0`.
+
+**`js/camino/juego.js` (se amplía; las pruebas viejas siguen valiendo).**
+- `MODOS = { pie: { vel: VEL }, trote: { vel: VEL_TROTE = 12 }, carro: { vel: VEL_CARRO = 22 }, moto: { vel: VEL_MOTO = 20 } }`. «Caminar solo» a pie sigue
+  a `VEL_PRISA`; en vehículo, a la velocidad del vehículo (con el mismo frenado al llegar).
+- `jugador` gana `modo` ('pie'|'carro'|'moto'), `trota` (bool) y `giro` (rad/s del rumbo, para la inclinación). Lo demás del jugador no cambia.
+- Choque con el mar igual que a pie (se desliza por la orilla). En vehículo el rumbo no salta: gira con un tope (`GIRO_CARRO = 3,2`, `GIRO_MOTO = 4,2` rad/s)
+  y la velocidad sube y baja con resorte crítico (≈ 0,45 s el carro, 0,35 s la moto) si `fijarPeso(true)`; sin peso, al instante (pruebas exactas).
+- API nueva: `vehiculos()` → `{ en, carro:{x,z,rumbo}, moto:{x,z,rumbo} }`; `puedeSubir(tipo)` (a ≤ `RADIO_SUBIR = 2,2` u del vehículo estacionado);
+  `subir(tipo)` y `bajar()` → `true|false`; `traer(tipo)` (lo estaciona a un lado del jugador, sobre tierra; devuelve `false` si no hay lugar);
+  `trotar(b)`. Eventos: `{tipo:'subir', vehiculo}`, `{tipo:'bajar', vehiculo}`, `{tipo:'traer', vehiculo}`.
+- Al **llegar** a una parada en vehículo (a mano o solo), la persona **se baja sola** y el vehículo queda estacionado junto a ella; la postal se abre
+  igual que a pie. «Llegar en camión» (`viajar`) baja a la persona y deja el vehículo donde estaba (para eso está «Traer mi carro»).
+- **Guardado, solo en el teléfono:** `S.camino.viajero` ('excursionista' | 'monito', de fábrica 'excursionista') y `S.camino.vehiculos =
+  { en, carro, moto }` (posiciones redondeadas, solo si caen en tierra; si no, null y al usarlos se estacionan junto a la persona).
+  `js/cuenta.js` los quita antes de subir a la cuenta (como `intereses` y `viaje`): **no viaja ningún dato nuevo al servidor** y el aviso de privacidad no cambia.
+
+**`js/camino/escena3d.js` (se amplía).**
+- Acepta `viajero` además de `monito` (mismo contrato) y `vehiculos: { carro, moto }` (de `vehiculo-camino.js`). Dibuja los dos vehículos: el estacionado
+  en su lugar con su sombra de contacto, y el que se maneja en la posición del jugador. El personaje va sentado encima (moto) o adentro (carro: se
+  desvanece al cerrar la puerta y reaparece al bajar; solo `opacity`).
+- La escala de pantalla `kM` (que agranda al monito de lejos) se aplica igual a personaje y vehículo, para que siempre coincidan.
+- **Cámara:** en vehículo se aleja con la velocidad (`distancia × (1 + 0,4 · vel/velMax)`, suavizada); con «reducir movimiento», distancia fija por modo, sin animar.
+- El polvo de las llantas reusa `particulas.js` (más polvo con más velocidad, mismo presupuesto por calidad); en el agua, nada.
+- `cambiarViajero(v)` y `cambiarVehiculos(v)` como `cambiarMonito`.
+
+**`js/camino/plano.js`.** En el mapa plano, mientras se maneja, la marca del jugador es 🚗 o 🏍️ (con su texto para lector de pantalla).
+
+**`js/camino/ui.js` y `js/vistas/camino.js`.**
+- Un botón de vehículo junto al joystick con estados: **«Subir al carro»/«Subir a la moto»** (cerca), **«Traer mi carro»/«Traer mi moto»** (lejos),
+  **«Bajar»** (manejando). Un selector carro/moto de dos opciones. Un botón **«Trotar»** a pie (`aria-pressed`). Teclas: `F` subir o bajar (la `E` ya gira la cámara), `Shift` trotar mientras se aprieta.
+- **«¿Quién viaja?»** en la hoja de ayuda/opciones: «La excursionista» o «Mi monito» (con sus accesorios). Cambiarlo no borra nada.
+- Zonas táctiles ≥ 44 px, `:active` con `scale(0.97)` en 160 ms `cubic-bezier(0.23, 1, 0.32, 1)`, sin hover sin `@media (hover:hover) and (pointer:fine)`.
+- Avisos con voz de Granma (cambian mijo/mija): al traer el vehículo, al subir la primera vez, y si se intenta subir lejos.
+
+### 14.2 Movimiento (piso de la app)
+- Solo `transform` y `opacity` en el HTML; en WebGL, matrices y alfa. Nada en bucle salvo el reposo lento de la viajera (respirar), como el monito.
+- Subir/bajar: gesto de actuación de ≤ 0,6 s (piso de personajes: ≤ 1,3 s). Botones ≤ 300 ms. Con «reducir movimiento» todo salta a su final,
+  sin inclinación de moto, sin cabeceo, sin polvo y con la cámara a distancia fija. Con la pestaña oculta, la escena ya se pausa.
+
+### 14.3 Rendimiento y plan B
+- La viajera son ~4,1 mil vértices (el monito, ~1,1 mil); carro ~1,2 mil, moto ~0,9 mil con ruedas: dentro del presupuesto de teléfonos.
+  Se suben una vez a la GPU (nada nuevo por cuadro).
+- Sin WebGL (mapa plano) todo sigue funcionando: los modos, subir y bajar y la velocidad son del juego, no de la escena.
+
+### 14.4 Pruebas
+- `test/camino-viajera.test.mjs`: contrato del adaptador (mismas ids y arreglo en cada `pose`, suelas en y ≈ 0, altura ≈ 1,1, poses sentada y en moto
+  finitas, `reducir` = quieta, sin reservar memoria).
+- `test/camino-vehiculos.test.mjs`: modos y velocidades, subir solo cerca, bajar, traer a tierra, nunca en el mar, bajar sola al llegar, guardado y
+  normalización (basura, ids raros, NaN, mar), la cuenta no sube `vehiculos` ni `viajero`, inclinación y ruedas de `vehiculo-camino.js`.
+- `scripts/qa-camino-vehiculos.mjs`: navegador real a 390 y 1280 (y con `reducedMotion: 'reduce'`): elegir quién viaja, trotar, traer, subir,
+  manejar, llegar a una parada (se baja y abre la postal), mapa plano, sin errores de consola ni desborde.

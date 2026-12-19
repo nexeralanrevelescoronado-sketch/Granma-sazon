@@ -623,3 +623,21 @@ test('acercarMapa: solo en «Todo el mapa», acerca hacia el punto pedido y resp
   cam.acercarMapa(0, 0, 0.01); cerca(cam.factor(), 0.4, 1e-9, 'tope de cerca');
   cam.acercarMapa(0, 0, 9); cerca(cam.factor(), 1.3, 1e-9, 'tope de lejos');
 });
+
+// ------------------------------------------------------------------ alejar con la velocidad en vehículo (SPEC §14.1)
+test('alejar: multiplica la distancia de «seguir» sin tocar el zoom de la persona; con «reducir» salta y siempre vuelve', () => {
+  const cam = crearCamara({ canvas: canvasFalso(), mundo: MUNDO, reducir: false });
+  cam.seguir(10, 5, 0, 0.6); avanzar(cam, 1.6, 3);
+  const base = cam.estado();
+  cam.alejar(1.4); avanzar(cam, 1.6, 3);
+  const lejos = cam.estado();
+  cerca(lejos.dist / base.dist, 1.4, 0.02, 'la distancia crece ~40 %');
+  cerca(lejos.zoom, base.zoom, 1e-9, 'el zoom nominal (el de la persona) no cambia');
+  cam.alejar(9); avanzar(cam, 1.6, 3); cerca(cam.estado().dist / base.dist, 2, 0.03, 'tope de 2');
+  cam.alejar(0.2); avanzar(cam, 1.6, 3); cerca(cam.estado().dist / base.dist, 1, 0.02, 'nunca se acerca más que la persona');
+  cam.alejar(NaN); avanzar(cam, 1.6, 1); cerca(cam.estado().dist / base.dist, 1, 0.02, 'basura = sin cambio');
+  const quieta = crearCamara({ canvas: canvasFalso(), mundo: MUNDO, reducir: true });
+  quieta.seguir(10, 5, 0, 0.6); const d0 = quieta.estado().dist;
+  quieta.alejar(1.2); cerca(quieta.estado().dist / d0, 1.2, 1e-9, 'con «reducir» salta sin animar');
+  quieta.alejar(1); cerca(quieta.estado().dist / d0, 1, 1e-9, 'y vuelve');
+});

@@ -63,6 +63,14 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 .cm-bajo .cm-btn,.cm-bajo .cm-joy,.cm-bajo .cm-teclas{pointer-events:auto}
 .cm-entrar{flex:0 0 100%;width:100%;max-width:420px;align-self:center;margin:0 auto 4px;min-height:56px;font-size:1.05rem;background:var(--olla,#F2A93B);border-color:#C98511;
   color:var(--cafe,#4A2E1B);box-shadow:0 4px 0 #C98511,0 8px 18px rgba(74,46,27,.3)}
+/* el vehículo, junto al joystick (SPEC §14.1): selector carro/moto, el botón (Subir/Traer/Bajar) y «Trotar»; sube de renglón solo si no caben */
+.cm-veh{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.cm-veh-sel{display:flex;gap:6px;flex:none}
+.cm-veh-sel[hidden],.cm-trotar[hidden]{display:none}
+.cm-veh .cm-btn{transition:transform 160ms var(--cm-ease)}
+.cm-veh-btn{flex:1 1 150px;min-width:0;max-width:280px;justify-content:flex-start;padding:0 14px;font-size:.88rem;text-align:left;background:var(--olla,#F2A93B);border-color:#C98511;color:var(--cafe,#4A2E1B);
+  box-shadow:0 3px 0 #C98511,0 6px 14px rgba(74,46,27,.22)}
+.cm-trotar{flex:none;padding:0 14px;font-size:.88rem}
 .cm-joy{display:none;position:relative;width:120px;height:120px;border-radius:50%;background:rgba(255,248,235,.62);border:2px solid rgba(74,46,27,.4);
   box-shadow:0 6px 16px rgba(74,46,27,.22);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cm-tactil .cm-joy{display:block}
@@ -353,6 +361,13 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 @media (min-width:760px){.cm-mira-panel{width:min(520px,calc(100% - 20px))}.cm-mira-cab h2{font-size:1.2rem}}
 @media (prefers-reduced-motion:no-preference){.cm-mira{animation:cm-aparece 200ms var(--cm-ease) both}}
 
+/* «¿Quién viaja?» en la hoja de ayuda */
+.cm-viaja{margin:14px 0 4px;padding:12px;border-radius:16px;background:var(--crema-2,#FBE3BE);border:1px solid var(--cm-borde)}
+.cm-viaja>b{display:block;margin-bottom:8px}
+.cm-viaja-op{display:flex;flex-wrap:wrap;gap:8px}
+.cm-viaja-op .cm-btn{flex:1 1 150px;box-shadow:none;transition:transform 160ms var(--cm-ease)}
+.cm-viaja-n{margin:8px 0 0;font-size:.85rem;color:var(--muted,#7A5B45)}
+
 /* ------------------------------------------------------------------ movimiento (solo con movimiento permitido; todo ≤ 300 ms) */
 @media (prefers-reduced-motion:no-preference){
   /* la hoja entra desde abajo (o desde la derecha) y sale por el mismo lado */
@@ -374,7 +389,8 @@ html.cm-activo,html.cm-activo body{overflow:hidden;overscroll-behavior:none}
 }
 @media (prefers-reduced-motion:reduce){
   .cm-fundido{display:none}
-  .cm-btn,.cm-mision,.cm-opcion,.cm-fchip{transition:none}
+  .cm-btn,.cm-mision,.cm-opcion,.cm-fchip,.cm-veh .cm-btn,.cm-viaja-op .cm-btn{transition:none}
+  .cm-veh .cm-btn:active,.cm-viaja-op .cm-btn:active{transform:none}
 }
 .cmp-quieto .cmp-caja,.cmp-quieto .cmp-et{transition:none!important}
 html[data-oculta] .cm *,html[data-oculta] .cm *::before,html[data-oculta] .cm *::after{animation-play-state:paused!important}
@@ -384,7 +400,7 @@ html[data-oculta] .cm *,html[data-oculta] .cm *::before,html[data-oculta] .cm *:
   .cm-btn:hover:not([disabled]):not([aria-pressed="true"]){background:var(--crema-2,#FBE3BE)}
   .cm-primario:hover:not([disabled]){background:#2B8078}
   .cm-principal:hover:not([disabled]){background:#B94B33}
-  .cm-entrar:hover{background:#F6B955}
+  .cm-entrar:hover,.cm-veh-btn:hover:not([disabled]){background:#F6B955}
   .cm-mision:hover,.cm-opcion:hover:not([disabled]),.cm-fchip:hover:not([aria-pressed="true"]){background:var(--crema,#FFF1DC)}
   .cmp-et:hover .cmp-caja{transform:scale(1.06)}
   .cmp-res:hover .cmp-caja{transform:scale(1.18)}
@@ -432,6 +448,11 @@ html[data-oculta] .cm *,html[data-oculta] .cm *::before,html[data-oculta] .cm *:
 }
 @media (max-height:480px) and (max-width:759px){
   .cm-hoja-postal{max-height:92%}
+}
+/* con poca altura el vehículo comparte fila con el joystick (selector y «Trotar» arriba, el botón debajo) */
+@media (max-height:480px){
+  .cm-bajo>.cm-veh{order:1;flex:1 1 170px;min-width:0}
+  .cm-veh-btn{flex:1 1 100%;order:3}
 }
 /* con poca altura «Entrar a…» comparte fila con el joystick y los botones (no una fila propia): el monito queda a la vista entre las dos barras */
 @media (max-height:480px){

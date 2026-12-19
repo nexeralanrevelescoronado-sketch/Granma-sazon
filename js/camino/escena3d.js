@@ -18,7 +18,11 @@
 // DESVIACIONES / EXTENSIONES respecto al SPEC (todas opcionales; no cambian nada de lo que otros módulos esperan):
 //   - `montarEscena(contenedor, { mundo, camino, monito, juego, opciones })`: `camino` (data/camino.json) da el nombre de cada ciudad
 //     y el orden de la ruta para las etiquetas; sin él se usan los ids. `opciones` admite además `alFallar(motivo)`, `hora`, `calidadAuto`.
-//   - API extra: `yaw()` (para el joystick), `reservar({abajo,arriba,izq,der})` (px que tapa una hoja: la escena corre el encuadre),
+//   - `montarEscena(…, { viajero, vehiculos: { carro, moto } })` (SPEC §14): `viajero` tiene el mismo contrato que `monito` (si no viene, se usa el
+//     monito: todo como antes) y `vehiculos` son los de `vehiculo-camino.js`. Se suben a la GPU una sola vez; el estacionado se dibuja en su lugar
+//     con su sombra de contacto y el que se maneja, en la posición del jugador, con la persona encima (moto) o adentro (carro: se desvanece al
+//     cerrar la puerta). El gesto de subir y bajar (≤ 0,5 s, ease-out) lo lleva esta escena al oír los eventos `subir` y `bajar` del juego.
+//   - API extra: `cambiarViajero(v)` y `cambiarVehiculos({carro, moto})` (como `cambiarMonito`), `yaw()` (para el joystick), `reservar({abajo,arriba,izq,der})` (px que tapa una hoja: la escena corre el encuadre),
 //     `margenes({arriba,abajo})` (px que tapan las barras fijas del HUD: el monito se encuadra en el espacio libre),
 //     `cambiarMonito(m)` (al ganar un accesorio), `hora(h)`, `calidad(n)`, `reducirMovimiento(b)`, `estadisticas()`, `alFallar(fn)`.
 //   - El CSS de las etiquetas lo inyecta este módulo (clases `cm3d-*`) y lo quita al destruir; así no depende de css/camino.css.
@@ -30,6 +34,7 @@ import { unir, transformar, teñir, toro, cilindro } from './mallas.js';
 import { u } from '../state.js';
 import { ajustarZonasTactiles } from './plano.js';
 import { crearParticulas, PRESUPUESTO, TOPE, DIST_MAX_CAMARA_HOJAS } from './particulas.js';
+import { asientoDe } from './viajera.js';
 
 // ------------------------------------------------------------------ constantes de ajuste
 const COLOR_NAVEGAR = '#ff6f59', COLOR_VIAJE = '#7a5cd6';   // cinta de «navegar» (coral) y de «Mi viaje» (violeta); la ruta es dorada
@@ -47,6 +52,12 @@ const K_MONO_MAX = 3.2;      // cuánto puede crecer el monito para cumplirlo (m
 const PX_YO = 26;            // por debajo de este alto el monito se ve diminuto: sale la marca «tú estás aquí»
 const YAW_LADO = 1.2;        // rad (~69°): al enfocar un lugar donde está el monito, la cámara lo mira desde este ángulo y el monito no tapa el emblema
 const DT_MAX = 0.05;
+const DUR_GESTO = 0.5;       // s: subir o bajar de un vehículo (SPEC §14.2: ≤ 0,6 s), con ease-out
+const ALEJA_VEL = 0.4;       // en vehículo la cámara se aleja hasta 40 % más a toda velocidad (SPEC §14.1)
+const ALEJA_FIJA = 1.2;      // con «reducir movimiento»: distancia fija en vehículo, sin animar
+const CADERA_MONITO = 0.46;  // altura de la cadera del monito (no se sienta): se «sienta» a media altura del cuerpo
+const TIPOS_V = ['carro', 'moto']; // constante: nada de arreglos nuevos dentro del bucle de dibujo
+const MAX_DIST_VEH = 70;     // un vehículo estacionado más lejos que esto del foco no se dibuja
 const FACTOR_GRUPO = 0.41;     // en «Todo el mapa» los pines amontonados se agrupan mientras se pueda acercar más (0,4 es lo más cerca)
 const UMBRAL_ACTIVIDAD = 1e-4; // un cambio menor que esto entre dos cuadros (la cola de un resorte de la cámara) no cuenta como movimiento
 let recordada = null;          // { n, tope, techo }: la calidad que aguantó este aparato en la última visita (memoria de la sesión, no se guarda)
@@ -116,6 +127,21 @@ function matPose(o, x, y, z, ry, rx, k) {
   o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
   return o;
 }
+/** T(x,y,z)·Ry(ry)·S(sx,1,sz) sin reservar memoria: la sombra de contacto de un vehículo, un óvalo girado hacia donde mira. */
+function matSombraOrientada(o, x, y, z, ry, sx, sz) {
+  const c = Math.cos(ry), sn = Math.sin(ry);
+  o[0] = c * sx; o[1] = 0; o[2] = -sn * sx; o[3] = 0; o[4] = 0; o[5] = 1; o[6] = 0; o[7] = 0; o[8] = sn * sz; o[9] = 0; o[10] = c * sz; o[11] = 0;
+  o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+  return o;
+}
+/** Traslación pura en `o` sin reservar memoria. */
+function matTrasl(o, x, y, z) {
+  o[0] = 1; o[1] = 0; o[2] = 0; o[3] = 0; o[4] = 0; o[5] = 1; o[6] = 0; o[7] = 0; o[8] = 0; o[9] = 0; o[10] = 1; o[11] = 0;
+  o[12] = x; o[13] = y; o[14] = z; o[15] = 1;
+  return o;
+}
+const sentable = (m) => m.partes.some((pt) => pt.id === 'espinillaI'); // la excursionista se sienta; el monito no (queda de pie a media altura)
+const esVeh = (t) => t === 'carro' || t === 'moto';
 /** T(x,y,z)·S(sx,sy,sz) sin reservar memoria. */
 function matEsc(o, x, y, z, sx, sy, sz) {
   o[0] = sx; o[1] = 0; o[2] = 0; o[3] = 0; o[4] = 0; o[5] = sy; o[6] = 0; o[7] = 0; o[8] = 0; o[9] = 0; o[10] = sz; o[11] = 0;
@@ -127,12 +153,14 @@ function matEsc(o, x, y, z, sx, sy, sz) {
 /**
  * @param contenedor  elemento donde vive la escena (se le pone `position:relative` si estaba estático)
  * @param opciones    { reducir, ligero, hora, calidadAuto, alFallar }
+ * (también `viajero` y `vehiculos: { carro, moto }` en el objeto de arriba, SPEC §14)
  * @returns la escena, o null si no hay WebGL
  */
-export async function montarEscena(contenedor, { mundo, camino = null, monito, juego, opciones = {} } = {}) {
+export async function montarEscena(contenedor, { mundo, camino = null, monito, viajero = null, vehiculos = null, juego, opciones = {} } = {}) {
   if (!contenedor || typeof contenedor.appendChild !== 'function') throw new TypeError('montarEscena: falta el contenedor');
   if (!mundo || !Array.isArray(mundo.capas) || !Array.isArray(mundo.paradas)) throw new TypeError('montarEscena: falta el mundo');
-  if (!monito || typeof monito.pose !== 'function' || !Array.isArray(monito.partes)) throw new TypeError('montarEscena: falta el monito');
+  const personaje = viajero && typeof viajero.pose === 'function' && Array.isArray(viajero.partes) ? viajero : monito; // quien viaja: la viajera o, si no viene, el monito de siempre
+  if (!personaje || typeof personaje.pose !== 'function' || !Array.isArray(personaje.partes)) throw new TypeError('montarEscena: falta el monito');
   if (!juego || !juego.jugador || typeof juego.ruta !== 'function') throw new TypeError('montarEscena: falta el juego');
   const op = opciones && typeof opciones === 'object' ? opciones : {};
   const doc = contenedor.ownerDocument || document;
@@ -244,7 +272,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const mSombraE = Array.from({ length: MAX_SOMBRAS }, () => new Float32Array(16));
 
   // Monito.
-  let mono = monito, idsMono = [];
+  let mono = personaje, idsMono = [];
   const bufMono = [];
   let ordenPose = [];   // posición de cada parte de `pose()` dentro de `partes` (casi siempre la misma, pero no se asume)
   const subirMonito = () => {
@@ -255,6 +283,27 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const quitarMonito = () => { for (const id of idsMono) r.quitar(id); idsMono = []; };
   subirMonito();
   if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+
+  // Vehículos (SPEC §14): el carro y la moto, subidos una sola vez. Cada uno lleva su estado reutilizable (nada se reserva por cuadro).
+  const vehs = { carro: null, moto: null };
+  const mVeh = new Float32Array(16), mAsiento = new Float32Array(16), mPers = new Float32Array(16), mSombraV = [new Float32Array(16), new Float32Array(16)];
+  const quitarVehiculo = (t) => { const e = vehs[t]; if (e) { for (const id of e.ids) r.quitar(id); vehs[t] = null; } };
+  function subirVehiculo(t, v) {
+    quitarVehiculo(t);
+    if (!v || typeof v.pose !== 'function' || !Array.isArray(v.partes) || !v.partes.length || v.partes[0].id !== 'cuerpo' || !v.asiento || !fin(v.largo, 0) || !fin(v.ancho, 0) || !fin(v.radioRueda, 0)) return;
+    const e = { v, tipo: t, ids: v.partes.map((pt) => r.subir(pt.malla)), buf: v.partes.map(() => new Float32Array(16)), orden: [],
+      est: { x: 0, y: 0, z: 0, rumbo: 0, inclina: 0, cabeceo: 0, giroRuedas: 0, volante: 0 }, px: NaN, pz: NaN, velPrev: 0, cabS: 0, incS: 0, volS: 0, mundo: { x: 0, y: 0, z: 0, rumbo: 0 } };
+    e.orden = v.pose(e.est).map((q, i) => { const k = v.partes.findIndex((pt) => pt.id === q.id); return k >= 0 ? k : i; });
+    if (typeof v.fijarReducir === 'function') v.fijarReducir(reducir);
+    vehs[t] = e;
+  }
+  function subirVehiculos(vs) { const o = vs && typeof vs === 'object' ? vs : {}; subirVehiculo('carro', o.carro); subirVehiculo('moto', o.moto); }
+  subirVehiculos(vehiculos);
+  sobras.push(() => { quitarVehiculo('carro'); quitarVehiculo('moto'); });
+
+  // Subir y bajar (SPEC §14.2): un gesto corto que lleva esta escena. `gesto` = { tipo, modo, t, dx, dz } mientras dura; con «reducir» no hay gesto.
+  let gesto = null, alfaPers = 1, alejaS = 1;
+  let ultJx = fin(J.x, 0), ultJz = fin(J.z, 0);   // dónde se dibujó la persona en el cuadro anterior (de ahí «camina» a la puerta al subir)
 
   // Nubes (las anima este módulo solo con movimiento permitido).
   const nubes = (mundo.nubes || []).filter((n) => n && n.malla && !vacia(n.malla)).map((n) => ({ id: r.subir(n.malla), x: n.x, y: n.y, z: n.z, vel: fin(n.vel, 0.3), m: m4.trasladar(n.x, n.y, n.z) }));
@@ -497,6 +546,10 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     if (ev.tipo === 'llegar') saludoHasta = relojEv + 1.8;
     if (ev.tipo === 'sello') { celebrarHasta = relojEv + 1.8; const i = porId.get(ev.id); if (i !== undefined) refrescarEtiqueta(i); }
     if (ev.tipo === 'pasaporte') celebrarHasta = relojEv + 3.2;
+    if ((ev.tipo === 'subir' || ev.tipo === 'bajar') && esVeh(ev.vehiculo)) {
+      gesto = reducir ? null : { tipo: ev.tipo, modo: ev.vehiculo, t: 0, dx: ultJx, dz: ultJz };
+      if (reducir) alfaPers = ev.tipo === 'subir' && ev.vehiculo === 'carro' ? 0 : 1;
+    }
     forzar = true;
   }) : () => {};
   sobras.push(() => { try { quitarEvento(); } catch { /* ya no está */ } if (raf) cancelAnimationFrame(raf); raf = 0; });
@@ -515,8 +568,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   const tmpP = { x: 0, y: 0, visible: false, d: 0 }, tmpYo = { x: 0, y: 0, visible: false, d: 0 };
   const colocadas = new Int16Array(Math.max(1, NP));
   const orden = new Int16Array(Math.max(1, NP)), rx0 = new Float32Array(Math.max(1, NP)), ry0 = new Float32Array(Math.max(1, NP)), rx1 = new Float32Array(Math.max(1, NP)), ry1 = new Float32Array(Math.max(1, NP));
-  const firma = new Float64Array(48);
-  const firmaPrev = new Float64Array(48);
+  const firma = new Float64Array(64);
+  const firmaPrev = new Float64Array(64);
   const est = { fps: 0, objetos: 0, nivel: nivelCal, cuadros: 0, omitidos: 0, saltados: 0, grupos: 0, gruposAbiertos: 0 };
   const dueno = new Int16Array(Math.max(1, NP)); // de quién es cada recuadro reservado (para saber a qué lugar se suma un pin amontonado)
 
@@ -564,6 +617,33 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     c.activa = true;
   }
 
+  const optPose = { saludo: false, celebrar: false, modo: 'pie', trota: false, sube: 1, giro: 0 }; // se reescribe cada cuadro (nada se reserva)
+  /**
+   * Pone un vehículo en su lugar: estado (ruedas, volante, inclinación, cabeceo), matrices a escala kM y dibujo con su sombra de contacto.
+   * `manejado`: lo maneja la persona (ruedas y suspensión siguen su marcha); estacionado, quieto. Deja en `e.mundo` dónde quedó.
+   */
+  function ponerVehiculo(e, n, x, y, z, rumbo, manejado, kM, dt, vel, giro) {
+    const v = e.v, es = e.est, m = e.mundo;
+    m.x = x; m.y = y; m.z = z; m.rumbo = rumbo;
+    if (manejado) {
+      if (Number.isFinite(e.px) && !reducir && dt > 0) { // las ruedas giran con la distancia recorrida (hacia adelante = más giro)
+        const dx = x - e.px, dz = z - e.pz;
+        if (dx * dx + dz * dz < 9) es.giroRuedas = (es.giroRuedas + (dx * Math.sin(rumbo) - dz * Math.cos(rumbo)) / Math.max(1e-3, v.radioRueda * kM)) % (Math.PI * 2);
+      }
+      e.px = x; e.pz = z;
+      const k = reducir || dt <= 0 ? 1 : 1 - Math.exp(-dt * 12);
+      const dv = dt > 0 ? (vel - e.velPrev) / dt : 0; e.velPrev = vel;
+      e.volS += (clamp(giro * 0.18, -0.6, 0.6) - e.volS) * k;
+      e.incS += ((e.tipo === 'moto' && !reducir ? giro * 0.085 * (0.35 + 0.65 * vel) : 0) - e.incS) * k;
+      e.cabS += ((e.tipo === 'carro' && !reducir ? clamp(dv * 0.01, -0.03, 0.03) : 0) - e.cabS) * k;
+    } else { e.px = e.pz = NaN; e.velPrev = 0; e.volS = e.incS = e.cabS = 0; }
+    es.x = 0; es.y = 0; es.z = 0; es.rumbo = rumbo; es.inclina = reducir ? 0 : e.incS; es.cabeceo = reducir ? 0 : e.cabS; es.volante = e.volS;
+    const pose = v.pose(es);
+    matPose(mVeh, x, y, z, 0, 0, kM);
+    for (let i = 0; i < pose.length && i < e.ids.length; i++) { m4.multiplicar(mVeh, pose[i].modelo, e.buf[i]); ob(e.ids[e.orden[i]], 'solido', e.buf[i], null); }
+    ob(idSombra, 'sombra', matSombraOrientada(mSombraV[n], x, y + 0.025, z, -rumbo, v.ancho * 0.57 * kM, v.largo * 0.55 * kM), null);
+  }
+
   function dibujarCuadro(dtReal, dt) {
     relojEv += dt;
     const D0 = ahora();
@@ -577,8 +657,17 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     else { rumboS += difAng(rumboS, fin(J.rumbo, rumboS)) * (1 - Math.exp(-dt * 16)); yS += (yObj - yS) * (1 - Math.exp(-dt * 14)); }
     asoma += ((J.enAgua ? 1 : 0) - asoma) * (reducir ? 1 : 1 - Math.exp(-dt * 10));
     cercaId = juego.cerca();
+    const modoJ = esVeh(J.modo) ? J.modo : 'pie', giroJ = fin(J.giro, 0), vh = typeof juego.vehiculos === 'function' ? juego.vehiculos() : null;
+    // el gesto de subir o bajar avanza solo con movimiento permitido (con «reducir» ya saltó a su final); la persona del carro se desvanece al cerrar la puerta
+    if (gesto) { gesto.t += dt; if (reducir || gesto.t >= DUR_GESTO) gesto = null; }
+    const alfaMeta = modoJ === 'carro' && !(gesto && gesto.tipo === 'subir') ? 0 : 1;
+    alfaPers = reducir ? alfaMeta : alfaPers + (alfaMeta - alfaPers) * (1 - Math.exp(-dt * 18));
+    if (Math.abs(alfaPers - alfaMeta) < 0.004) alfaPers = alfaMeta;
 
-    // --- cámara
+    // --- cámara: en vehículo se aleja con la velocidad (suavizada; con «reducir», distancia fija por modo sin animar)
+    const alejaMeta = modoJ === 'pie' ? 1 : reducir ? ALEJA_FIJA : 1 + ALEJA_VEL * vel;
+    alejaS = reducir ? alejaMeta : alejaS + (alejaMeta - alejaS) * (1 - Math.exp(-dt * 2.5));
+    if (typeof camara.alejar === 'function') camara.alejar(alejaS);
     camara.seguir(jx, jz, rumboS, yS + ALTURA_FOCO);
     camara.actualizar(dt);
     const M = camara.matrices(W / H);
@@ -613,6 +702,9 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       for (let i = 0; i < 16; i++) firma[k++] = Ps[i];
       firma[k++] = jx; firma[k++] = jz; firma[k++] = rumboS; firma[k++] = vel; firma[k++] = asoma; firma[k++] = versionRes; firma[k++] = versionCintas;
       firma[k++] = sal ? 1 : 0; firma[k++] = cel ? 1 : 0; firma[k++] = W; firma[k++] = H; firma[k++] = cercaId ? 1 : 0; firma[k++] = nivelCal; firma[k++] = sel ? 1 : 0;
+      // vehículos: quién se maneja, el gesto, el desvanecido, la cámara alejada y dónde está cada uno estacionado
+      firma[k++] = modoJ === 'carro' ? 1 : modoJ === 'moto' ? 2 : 0; firma[k++] = gesto ? gesto.t + 1 : 0; firma[k++] = alfaPers; firma[k++] = alejaS; firma[k++] = giroJ;
+      for (const t of TIPOS_V) { const q = vh && vh[t]; firma[k++] = q ? q.x : 0; firma[k++] = q ? q.z : 0; firma[k++] = q ? q.rumbo : 0; }
       let igual = !forzar, movido = false;
       for (let i = 0; i < k; i++) {
         const d = firma[i] - firmaPrev[i];
@@ -683,26 +775,67 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
       }
     }
 
-    // monito: pose, escala según su tamaño en pantalla (de lejos o en pantalla vertical sería un puntito), marca en el piso y sombra.
-    // pxMono = alto aproximado (px CSS) con la escala 1 y el escorzo de la vista de arriba.
+    // monito (o viajera): pose, escala según su tamaño en pantalla (de lejos o en pantalla vertical sería un puntito), marca en el piso y sombra.
+    // pxMono = alto aproximado (px CSS) con la escala 1 y el escorzo de la vista de arriba. La misma escala kM va a personaje y vehículo.
     const pxMono = (0.7 * 1.1 * H) / (2 * Math.tan(M.fov / 2) * Math.max(foco, 1e-3));
     const kM = clamp(PX_MONO / Math.max(pxMono, 1e-3), 1, K_MONO_MAX);
     tPose += dt * (moviendo ? 1.7 : 1);
-    const pose = mono.pose(tPose, vel, { saludo: sal && !moviendo, celebrar: cel });
-    matPose(mMono, jx, yS, jz, -rumboS, -0.26 * asoma, kM);
-    for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
-    ob(idAnillo, 'solido', matEsc(mAnillo, jx, yS + 0.03, jz, kM, 1, kM), null, 0.92, true);
-    ob(idSombra, 'sombra', matEsc(mSombraMono, jx, yS + 0.025, jz, 0.46 * kM, 1, 0.46 * kM), null);
+
+    // vehículos: el que se maneja va donde va la persona; el estacionado, donde lo dejó (solo si queda cerca de lo que mira la cámara)
+    const cerrada = camara.modo === 'mapa';
+    for (let n = 0; n < 2; n++) {
+      const t = n === 0 ? 'carro' : 'moto', e = vehs[t];
+      if (!e) continue;
+      const manejado = modoJ === t, q = vh && vh[t];
+      if (manejado) ponerVehiculo(e, n, jx, yS, jz, rumboS, true, kM, dt, vel, giroJ);
+      else if (q && Number.isFinite(q.x) && Number.isFinite(q.z)) {
+        const dx = q.x - fx, dz = q.z - fz;
+        if ((!cerrada && dx * dx + dz * dz <= MAX_DIST_VEH * MAX_DIST_VEH) || (gesto && gesto.modo === t)) ponerVehiculo(e, n, q.x, alturaEn(q.x, q.z), q.z, fin(q.rumbo, 0), false, kM, dt, 0, 0);
+        else { e.px = e.pz = NaN; e.mundo.x = q.x; e.mundo.y = alturaEn(q.x, q.z); e.mundo.z = q.z; e.mundo.rumbo = fin(q.rumbo, 0); }
+      } else e.px = e.pz = NaN;
+    }
+
+    // la persona: a pie, o sobre/dentro del vehículo (también mientras dura el gesto de subir o bajar)
+    const tm = modoJ !== 'pie' ? modoJ : gesto ? gesto.modo : 'pie', ev = tm !== 'pie' ? vehs[tm] : null;
+    optPose.saludo = sal && !moviendo && !ev; optPose.celebrar = cel && !ev; optPose.trota = !!J.trota && modoJ === 'pie'; optPose.giro = giroJ;
+    let sombraMono = true, kAnillo = kM;
+    if (ev) {
+      const rider = sentable(mono) ? asientoDe(tm) : null, asi = ev.v.asiento, cad = rider ? rider.cadera : CADERA_MONITO, pta = rider ? rider.puerta : 0.5;
+      matTrasl(mAsiento, asi.x, asi.y - cad, asi.z);
+      m4.multiplicar(ev.buf[0], mAsiento, mPers); // el cuerpo del vehículo (con su inclinación y su escala) lleva a la persona
+      let sube = 1;
+      if (gesto) {
+        const pg = clamp(gesto.t / DUR_GESTO, 0, 1), fa = 1 - (1 - pg) * (1 - pg) * (1 - pg), sub = gesto.tipo === 'subir';
+        sube = sub ? fa : 1 - fa;
+        // la persona va (o viene) caminando entre donde estaba (o queda) y la puerta; al terminar, encaja con el cuerpo del vehículo (o con su sitio a pie)
+        const cr = Math.cos(ev.mundo.rumbo), sr = Math.sin(ev.mundo.rumbo), lx = (asi.x - pta) * kM, lz = asi.z * kM;
+        const pwx = ev.mundo.x + lx * cr - lz * sr, pwz = ev.mundo.z + lx * sr + lz * cr, kk = sub ? 1 - fa : fa;
+        mPers[12] += ((sub ? gesto.dx : jx) - pwx) * kk; mPers[14] += ((sub ? gesto.dz : jz) - pwz) * kk;
+      }
+      optPose.modo = tm; optPose.sube = sube;
+      sombraMono = false; kAnillo = kM * clamp(ev.v.largo * 0.55 / 0.52, 1, 3.5);
+      const pose = mono.pose(tPose, vel, optPose);
+      if (alfaPers > 0.02) for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mPers, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null, alfaPers < 0.999 ? alfaPers : undefined); }
+    } else {
+      optPose.modo = 'pie'; optPose.sube = 1;
+      const pose = mono.pose(tPose, vel, optPose);
+      matPose(mMono, jx, yS, jz, -rumboS, -0.26 * asoma, kM);
+      for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
+    }
+    ob(idAnillo, 'solido', matEsc(mAnillo, jx, yS + 0.03, jz, kAnillo, 1, kAnillo), null, 0.92, true);
+    if (sombraMono) ob(idSombra, 'sombra', matEsc(mSombraMono, jx, yS + 0.025, jz, 0.46 * kM, 1, 0.46 * kM), null);
+    ultJx = jx; ultJz = jz;
 
     // partículas: solo con movimiento permitido y calidad ≥ 1; el polvo en la cámara que sigue al monito, las hojas solo de cerca
     if (hPolvo && !reducir && nivelCal > 0) {
       const cupo = PRESUPUESTO[Math.min(nivelCal, PRESUPUESTO.length - 1)], sigue = camara.modo === 'seguir';
       cupoPart.polvo = cupo.polvo; cupoPart.hojas = ahorro ? 0 : cupo.hojas;
-      ctxPart.x = jx; ctxPart.z = jz; ctxPart.enAgua = !!J.enAgua || !!J.cruzando; ctxPart.escala = kM; ctxPart.t = tTotal;
+      const kPol = kM * (modoJ === 'carro' ? 1.8 : modoJ === 'moto' ? 1.2 : 1); // las llantas levantan más polvo que unos pasos (más rápido, más polvo: lo mide particulas.js)
+      ctxPart.x = jx; ctxPart.z = jz; ctxPart.enAgua = !!J.enAgua || !!J.cruzando; ctxPart.escala = kPol; ctxPart.t = tTotal;
       ctxPart.polvoOk = sigue; ctxPart.hojasOk = sigue && foco < DIST_MAX_CAMARA_HOJAS;
       sisPart.paso(dt, ctxPart);
       const pp = sisPart.polvo, ph = sisPart.hojas;
-      obPolvo.haz[0] = 0.25 * kM;   // el polvo más grande mide ~0,24 × la escala del monito; el tamaño de cada uno se manda como fracción de este
+      obPolvo.haz[0] = 0.25 * kPol;   // el polvo más grande mide ~0,24 × la escala del monito; el tamaño de cada uno se manda como fracción de este
       for (let i = 0; i < pp.n; i++) hPolvo.escribir(i, pp.x[i], pp.y[i], pp.z[i], pp.tam[i] / obPolvo.haz[0], pp.alfa[i], pp.ang[i] / 6.2831853, false);
       for (let i = 0; i < ph.n; i++) hHojas.escribir(i, ph.x[i], ph.y[i], ph.z[i], ph.tam[i] / obHojas.haz[0], ph.alfa[i], ph.ang[i] / 6.2831853, true);
       hPolvo.enviar(pp.n); hHojas.enviar(ph.n);
@@ -855,6 +988,8 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
     caja.classList.toggle('cm3d-quieto', reducir);
     camara.reducirMovimiento(reducir);
     if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+    for (const t of TIPOS_V) { const e = vehs[t]; if (e && typeof e.v.fijarReducir === 'function') e.v.fijarReducir(reducir); }
+    if (reducir) gesto = null;
     forzar = true;
   }
   function modoMapa(b = true) {
@@ -902,8 +1037,16 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
   function margenes({ arriba = 0, abajo = 0 } = {}) { barraArriba = Math.max(0, fin(arriba, 0)); barraAbajo = Math.max(0, fin(abajo, 0)); aplicarReserva(); }
   function cambiarMonito(nuevo) {
     if (!nuevo || typeof nuevo.pose !== 'function' || !Array.isArray(nuevo.partes)) return false;
-    quitarMonito(); mono = nuevo; subirMonito();
+    quitarMonito(); mono = nuevo; subirMonito(); gesto = null;
     if (typeof mono.fijarReducir === 'function') mono.fijarReducir(reducir);
+    forzar = true;
+    return true;
+  }
+
+  /** Cambia los vehículos (el carro o la moto que eligió la persona); el que no viene se queda como estaba. */
+  function cambiarVehiculos(nuevos) {
+    if (!nuevos || typeof nuevos !== 'object') return false;
+    for (const t of TIPOS_V) if (t in nuevos) subirVehiculo(t, nuevos[t]);
     forzar = true;
     return true;
   }
@@ -933,7 +1076,7 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, j
 
   return {
     tipo: '3d', canvas: lienzo, etiquetas: caja, camara,
-    entrar, salir, modoMapa, enfocar, resaltar, reservar, margenes, cambiarMonito, reducirMovimiento: fijarReducir,
+    entrar, salir, modoMapa, enfocar, resaltar, reservar, margenes, cambiarMonito, cambiarViajero: cambiarMonito, cambiarVehiculos, reducirMovimiento: fijarReducir,
     pausar(b = true) { pausado = !!b; if (!pausado) forzar = true; evaluar(); },
     alCuadro(fn) { if (typeof fn !== 'function') return () => {}; oyentesCuadro.push(fn); return () => { const i = oyentesCuadro.indexOf(fn); if (i >= 0) oyentesCuadro.splice(i, 1); }; },
     /** `fn(id)` se llama cuando la persona toca un lugar del mundo (su emblema); sin esto, el monito camina directo. */

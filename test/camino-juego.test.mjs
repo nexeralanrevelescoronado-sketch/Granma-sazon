@@ -100,7 +100,7 @@ test('crear: S.camino nace con su forma, el monito empieza junto a la primera pa
   assert.ok(casiIgual(dist(t.juego, t, 'lapaz'), 0.92, 1e-6), 'junto al emblema, no encima');
   assert.equal(t.juego.cerca(), 'lapaz');
   assert.ok(t.tierra(t.juego.jugador.x, t.juego.jugador.z));
-  assert.deepEqual(Object.keys(t.juego.jugador).sort(), ['cruzando', 'enAgua', 'moviendo', 'rumbo', 'vel', 'x', 'z']);
+  assert.deepEqual(Object.keys(t.juego.jugador).sort(), ['cruzando', 'enAgua', 'giro', 'modo', 'moviendo', 'rumbo', 'trota', 'vel', 'x', 'z']); // SPEC §14: modo, trota y giro
   // un estado ya bueno no se vuelve a guardar al crear el juego otra vez
   const t2 = nuevo({ S: JSON.parse(JSON.stringify(t.S)) });
   assert.equal(t2.reg.guardados, 0);

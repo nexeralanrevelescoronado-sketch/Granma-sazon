@@ -70,7 +70,7 @@ export function entradaAMundo(v, yaw = 0, salida = { x: 0, z: 0 }) {
 }
 
 const TECLAS = { arrowleft: 'izq', a: 'izq', arrowright: 'der', d: 'der', arrowup: 'arr', w: 'arr', arrowdown: 'aba', s: 'aba' };
-/** Flechas y WASD → 'izq' | 'der' | 'arr' | 'aba' (o null). Q/E y +/− son de la cámara, no de aquí. */
+/** Flechas y WASD → 'izq' | 'der' | 'arr' | 'aba' (o null). Q/E y +/− son de la cámara, no de aquí (por eso el vehículo usa F). */
 export function teclaDireccion(e) {
   const k = String((e && e.key) ?? '').toLowerCase();
   return Object.prototype.hasOwnProperty.call(TECLAS, k) ? TECLAS[k] : null;
@@ -84,6 +84,60 @@ export function vectorTeclas(abajo, salida = { x: 0, y: 0 }) {
   salida.x = x; salida.y = y;
   return salida;
 }
+
+/* ---- acciones de teclado (SPEC §14.1): F sube y baja del vehículo, Shift trota mientras se aprieta ----
+ * `E` NO sirve para subir: la cámara (camara.js) ya la usa para girar el mapa (Q/E), así que la tecla del vehículo es `F`. */
+const TECLAS_ACCION = { f: 'vehiculo', shift: 'trotar' };
+/** 'vehiculo' (F) | 'trotar' (Shift) | null. */
+export function teclaAccion(e) {
+  const k = String((e && e.key) ?? '').toLowerCase();
+  if (k === 'f' && (e.ctrlKey || e.metaKey || e.altKey)) return null; // Ctrl/Cmd+F es «buscar» del navegador: no se le quita
+  return Object.prototype.hasOwnProperty.call(TECLAS_ACCION, k) ? TECLAS_ACCION[k] : null;
+}
+
+export const TIPOS_VEHICULO = Object.freeze(['carro', 'moto']);
+/**
+ * Qué muestra el botón del vehículo junto al joystick. `modo` es el del juego ('pie' | 'carro' | 'moto'), `tipo` el vehículo elegido en el
+ * selector y `cerca` si está a la mano (juego.puedeSubir). Manejando: «Bajar»; cerca: «Subir…»; lejos: «Traer mi…».
+ * @returns {{ accion: 'subir'|'traer'|'bajar', tipo: 'carro'|'moto', emoji: string, es: string, en: string }}
+ */
+export function estadoVehiculo({ modo = 'pie', tipo = 'carro', cerca = false } = {}) {
+  const manejando = modo === 'carro' || modo === 'moto';
+  const t = manejando ? modo : tipo === 'moto' ? 'moto' : 'carro', moto = t === 'moto';
+  if (manejando) return { accion: 'bajar', tipo: t, emoji: '🚶', es: 'Bajar', en: moto ? 'Get off' : 'Get out' };
+  if (cerca) return { accion: 'subir', tipo: t, emoji: moto ? '🏍️' : '🚗', es: moto ? 'Subir a la moto' : 'Subir al carro', en: moto ? 'Get on the motorbike' : 'Get in the car' };
+  return { accion: 'traer', tipo: t, emoji: '📍', es: moto ? 'Traer mi moto' : 'Traer mi carro', en: moto ? 'Bring my motorbike' : 'Bring my car' };
+}
+/**
+ * Los avisos de Granma del vehículo (cálidos, sin culpa; «mijo» lo cambia la app sola; lo que va entre «» no se cambia).
+ * caso: 'traer' | 'primera' | 'lejos' | 'sinLugar' | 'sinBajar'.
+ */
+export function avisoVehiculo(caso, tipo = 'carro') {
+  const moto = tipo === 'moto', cosa = moto ? 'moto' : 'carro', thing = moto ? 'motorbike' : 'car';
+  switch (caso) {
+    case 'traer': return { es: `Aquí tienes tu ${cosa}, mijo. Súbete cuando quieras.`, en: `Here is your ${thing}, mijo. ${moto ? 'Hop on' : 'Hop in'} whenever you like.` };
+    case 'primera': return { es: '¡Ándale, mijo, a rodar! Cuando quieras caminar otra vez, toca «Bajar».', en: `There we go, mijo, let's roll! When you want to walk again, tap "${moto ? 'Get off' : 'Get out'}".` };
+    case 'lejos': return { es: `Tu ${cosa} está lejos, mijo. ¿Te lo acerco?`, en: `Your ${thing} is far away, mijo. Shall I bring it closer?` };
+    case 'sinLugar': return { es: 'Aquí no cabe, mijo. Camina un poquito y lo intentamos otra vez.', en: 'It does not fit here, mijo. Walk a little and we will try again.' };
+    case 'sinBajar': return { es: 'Aquí no hay dónde bajar, mijo. Avanza un poquito y lo intentamos.', en: 'There is no place to step out here, mijo. Go on a little and we will try again.' };
+    default: return { es: '', en: '' };
+  }
+}
+/** Lo que se dice a un lector de pantalla al subir, bajar o traer. */
+export function anuncioVehiculo(tipoEvento, tipo = 'carro') {
+  const moto = tipo === 'moto', cosa = moto ? 'moto' : 'carro', thing = moto ? 'motorbike' : 'car';
+  if (tipoEvento === 'subir') return { es: `Vas manejando tu ${cosa}.`, en: `You are driving your ${thing}.` };
+  if (tipoEvento === 'bajar') return { es: `Te bajaste de tu ${cosa}.`, en: `You got out of your ${thing}.` };
+  if (tipoEvento === 'traer') return { es: `Tu ${cosa} está junto a ti.`, en: `Your ${thing} is next to you.` };
+  return { es: '', en: '' };
+}
+/** Quién viaja: etiquetas de las dos opciones de la hoja de ayuda. */
+export const VIAJEROS = Object.freeze([
+  { id: 'excursionista', emoji: '🥾', es: 'La excursionista', en: 'The hiker' },
+  { id: 'monito', emoji: '🙂', es: 'Mi monito', en: 'My little traveler' },
+]);
+/** Texto para el lector de pantalla al elegir quién viaja. */
+export const anuncioViajero = (id) => (id === 'monito' ? { es: 'Ahora viaja tu monito.', en: 'Your little traveler is on the road now.' } : { es: 'Ahora viaja la excursionista.', en: 'The hiker is on the road now.' });
 
 /** Km redondeados para decirlos con «~»: de cerca exactos, de lejos de 5 en 5 o de 10 en 10. 0 = «ya casi llegas»; null si no se sabe. */
 export function redondearKm(km) {
@@ -444,8 +498,16 @@ export function montarUI(contenedor, o = {}) {
     <div class="cm-aviso" data-r="aviso" hidden></div>
     <div class="cm-bajo">
       <button type="button" class="cm-btn cm-entrar" data-a="entrar" hidden></button>
+      <div class="cm-veh" data-r="veh">
+        <div class="cm-veh-sel" role="group" aria-label="${esc(u('Qué vas a manejar', 'What you will drive'))}" data-r="veh-sel">
+          <button type="button" class="cm-btn cm-icono cm-sec" data-a="veh-carro" aria-pressed="true" aria-label="${esc(u('Carro', 'Car'))}" title="${esc(u('Carro', 'Car'))}"><span aria-hidden="true">🚗</span></button>
+          <button type="button" class="cm-btn cm-icono cm-sec" data-a="veh-moto" aria-pressed="false" aria-label="${esc(u('Moto', 'Motorbike'))}" title="${esc(u('Moto', 'Motorbike'))}"><span aria-hidden="true">🏍️</span></button>
+        </div>
+        <button type="button" class="cm-btn cm-veh-btn" data-a="vehiculo"><span aria-hidden="true" data-r="veh-e">📍</span><span data-r="veh-t">${esc(u('Traer mi carro', 'Bring my car'))}</span></button>
+        <button type="button" class="cm-btn cm-sec cm-trotar" data-a="trotar" aria-pressed="false"><span aria-hidden="true">🏃</span><span>${esc(u('Trotar', 'Jog'))}</span></button>
+      </div>
       <div class="cm-joy" data-r="joy" aria-hidden="true"><div class="cm-joy-perilla" data-r="perilla"></div></div>
-      <p class="cm-teclas" aria-hidden="true">${esc(u('Flechas o W A S D para caminar', 'Arrow keys or W A S D to walk'))}</p>
+      <p class="cm-teclas" aria-hidden="true">${esc(u('Flechas o W A S D para caminar · Shift trota · F sube y baja', 'Arrow keys or W A S D to walk · Shift to jog · F to get in or out'))}</p>
       <div class="cm-acciones">
         <button type="button" class="cm-btn cm-primario" data-a="destinos"><span aria-hidden="true">🧭</span><span>${esc(u('Destinos', 'Destinations'))}</span></button>
         <button type="button" class="cm-btn cm-principal" data-a="siguiente"><span aria-hidden="true">➡️</span><span class="cm-sig-t"><span data-r="sig-t">${esc(u('Siguiente parada', 'Next stop'))}</span><small data-r="sig-n"></small></span></button>
@@ -464,7 +526,8 @@ export function montarUI(contenedor, o = {}) {
   contenedor.append(hud, hojas, viva, fundido);
   const r = (nombre) => hud.querySelector(`[data-r="${nombre}"]`);
   const R = { sellos: r('sellos'), estrellas: r('estrellas'), lugar: r('lugar'), rumbo: r('rumbo'), rumboT: r('rumbo-t'), aviso: r('aviso'), entrar: hud.querySelector('[data-a="entrar"]'),
-    sigT: r('sig-t'), sigN: r('sig-n'), sig: hud.querySelector('[data-a="siguiente"]'), joy: r('joy'), perilla: r('perilla'), mapa: hud.querySelector('[data-a="mapa"]'), ligero: hud.querySelector('[data-a="ligero"]') };
+    sigT: r('sig-t'), sigN: r('sig-n'), sig: hud.querySelector('[data-a="siguiente"]'), joy: r('joy'), perilla: r('perilla'), mapa: hud.querySelector('[data-a="mapa"]'), ligero: hud.querySelector('[data-a="ligero"]'),
+    veh: r('veh'), vehSel: r('veh-sel'), vehBtn: hud.querySelector('[data-a="vehiculo"]'), vehE: r('veh-e'), vehT: r('veh-t'), selCarro: hud.querySelector('[data-a="veh-carro"]'), selMoto: hud.querySelector('[data-a="veh-moto"]'), trotar: hud.querySelector('[data-a="trotar"]') };
   const cache = {};
   const ponerTexto = (clave, el, texto) => { if (cache[clave] !== texto) { cache[clave] = texto; el.textContent = texto; } };
 
@@ -528,12 +591,64 @@ export function montarUI(contenedor, o = {}) {
     }
     if (e.key === 'Escape') { if (hoja) { cerrarHoja(); e.preventDefault(); } else if (vistaPrevia) { cerrarVistaPrevia(); e.preventDefault(); } return; }
     const d = teclaDireccion(e);
-    if (!d || escribiendo(e) || hoja) return;
+    if (!d) {
+      const a = teclaAccion(e);
+      if (!a || escribiendo(e) || hoja) return;
+      if (a === 'trotar') { shiftAbajo = true; aplicarTrote(); } else if (!e.repeat) { alternarVehiculo({ desdeTecla: true }); e.preventDefault(); }
+      return;
+    }
+    if (escribiendo(e) || hoja) return;
     abajo.add(d);
     e.preventDefault(); // las flechas no desplazan la página
   });
-  escuchar(win, 'keyup', (e) => { const d = teclaDireccion(e); if (d) abajo.delete(d); });
-  escuchar(win, 'blur', () => abajo.clear());
+  escuchar(win, 'keyup', (e) => { const d = teclaDireccion(e); if (d) abajo.delete(d); else if (teclaAccion(e) === 'trotar') { shiftAbajo = false; aplicarTrote(); } });
+  escuchar(win, 'blur', () => { abajo.clear(); shiftAbajo = false; aplicarTrote(); });
+
+  /* ---- vehículo y trote (SPEC §14.1): el juego decide; aquí solo se piden las cosas y se pone al día el botón ---- */
+  let vehSel = (() => { const vh = typeof juego.vehiculos === 'function' ? juego.vehiculos() : null; return vh && (vh.en === 'moto' || (!vh.carro && vh.moto)) ? 'moto' : 'carro'; })();
+  let trotaBoton = false, shiftAbajo = false, primeraVez = true, claveVeh = '';
+  const modoDe = () => (juego.jugador && (juego.jugador.modo === 'carro' || juego.jugador.modo === 'moto') ? juego.jugador.modo : 'pie');
+  /** Trota si la persona lo pidió (botón o Shift) y va a pie; solo se avisa al juego cuando cambia. */
+  function aplicarTrote() {
+    if (typeof juego.trotar !== 'function' || !juego.jugador) return;
+    const quiere = (trotaBoton || shiftAbajo) && modoDe() === 'pie';
+    if (!!juego.jugador.trota !== quiere) juego.trotar(quiere);
+  }
+  function elegirTipo(t) {
+    if (t !== 'carro' && t !== 'moto') return;
+    vehSel = t;
+    actualizarVehiculo();
+  }
+  /** Subir si está a la mano, bajar si va manejando, traer si está lejos (con el botón). Con la tecla F, lejos no trae solo: avisa y ofrece traerlo. */
+  function alternarVehiculo({ desdeTecla = false } = {}) {
+    if (destruido || typeof juego.subir !== 'function') return;
+    const modo = modoDe();
+    if (modo !== 'pie') { if (!juego.bajar()) { const a = avisoVehiculo('sinBajar', modo); avisoAmable(u(a.es, a.en)); } return; }
+    if (juego.puedeSubir(vehSel)) { juego.subir(vehSel); return; }  // el evento «subir» pone el aviso y el anuncio
+    if (desdeTecla) { const a = avisoVehiculo('lejos', vehSel), t = estadoVehiculo({ tipo: vehSel }); avisoAmable(u(a.es, a.en), { texto: u(t.es, t.en), fn: () => traerVehiculo() }); return; }
+    traerVehiculo();
+  }
+  function traerVehiculo() {
+    if (destruido || modoDe() !== 'pie') return;
+    if (!juego.traer(vehSel)) { const a = avisoVehiculo('sinLugar', vehSel); avisoAmable(u(a.es, a.en)); }
+    actualizarVehiculo();
+  }
+  /** El botón del vehículo, el selector y «Trotar» según dónde va la persona. Solo toca el DOM cuando algo cambió. */
+  function actualizarVehiculo() {
+    if (!R.vehBtn) return;
+    const modo = modoDe(), cerca = modo === 'pie' && typeof juego.puedeSubir === 'function' && juego.puedeSubir(vehSel);
+    const clave = `${modo}|${vehSel}|${cerca ? 1 : 0}|${trotaBoton ? 1 : 0}|${nat()}`;
+    if (clave === claveVeh) return;
+    claveVeh = clave;
+    const e = estadoVehiculo({ modo, tipo: vehSel, cerca }), txt = u(e.es, e.en);
+    R.vehE.textContent = e.emoji; R.vehT.textContent = txt;
+    R.vehBtn.dataset.accion = e.accion;
+    R.vehBtn.setAttribute('aria-label', txt);
+    R.selCarro.setAttribute('aria-pressed', String(vehSel === 'carro')); R.selMoto.setAttribute('aria-pressed', String(vehSel === 'moto'));
+    R.vehSel.hidden = modo !== 'pie';              // manejando no se cambia de vehículo: se baja primero
+    R.trotar.hidden = modo !== 'pie';              // en vehículo no hay trote
+    R.trotar.setAttribute('aria-pressed', String(trotaBoton));
+  }
 
   /** Entrada de PANTALLA (x derecha, y abajo, −1..1): el joystick si hay dedo; si no, las teclas. Con una hoja abierta no se camina. */
   const ent = { x: 0, y: 0 };   // se reescribe en cada cuadro (el bucle no reserva memoria)
@@ -1313,17 +1428,29 @@ export function montarUI(contenedor, o = {}) {
   }
 
   /* ================================================================= AYUDA DE LA PRIMERA VEZ */
+  const quienViaja = () => (typeof juego.viajero === 'function' ? juego.viajero() : 'excursionista');
+  function elegirQuienViaja(id) {
+    if (typeof juego.elegirViajero !== 'function' || !juego.elegirViajero(id)) return;
+    if (typeof o.alViajero === 'function') o.alViajero(id);
+    if (hoja) hoja.el.querySelectorAll('[data-a="viajero"]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.id === id)));
+    const a = anuncioViajero(id); anunciar(u(a.es, a.en));
+  }
   function abrirAyuda() {
     if (destruido) return;
     const pasos = [
       ['🕹️', u('Camina por el mapa', 'Walk around the map'), tactil ? u('Mueve el círculo de abajo con el pulgar. Arrastra con un dedo para mirar alrededor, pellizca para acercar y gira dos dedos para girar el mapa.', 'Move the circle at the bottom with your thumb. Drag with one finger to look around, pinch to zoom and twist two fingers to turn the map.') : u('Usa las flechas o W A S D. Arrastra el mapa para girarlo y usa la rueda para acercarlo.', 'Use the arrow keys or W A S D. Drag the map to turn it and use the wheel to zoom.')],
       ['👆', u('Toca un lugar', 'Tap a place'), u('Toca una ciudad o su nombre en el mapa y tu monito camina solo hasta allá. En «Todo el mapa» mueves el mapa con un dedo.', 'Tap a city or its name on the map and your little traveler walks there by itself. In "Whole map" you move the map with one finger.')],
       ['🧭', u('Elige tu destino', 'Choose your destination'), u('«Destinos» te deja elegir cualquier ciudad o pueblo, como Mazamitla, según lo que te gusta (playa, pueblos con encanto, comida, aventura…) y tu zona. Ve caminando o en camión.', '"Destinations" lets you pick any city or town, like Mazamitla, by what you like (beach, charming towns, food, adventure…) and your zone. Go on foot or by bus.')],
+      ['🚗', u('Carro y moto', 'Car and motorbike'), u(`Toca «Traer mi carro» o «Traer mi moto» y súbete. Solo andan por tierra: para cruzar el mar, camina o llega en camión.${tactil ? '' : ' Con el teclado, F sube y baja.'}`, `Tap "Bring my car" or "Bring my motorbike" and hop in. They only drive on land: to cross the sea, walk or take the bus.${tactil ? '' : ' On a keyboard, F gets in and out.'}`)],
+      ['🏃', u('Trotar', 'Jog'), u('A pie, toca «Trotar» (o mantén Shift) para ir más rápido. Se apaga solo cuando subes a un vehículo.', 'On foot, tap "Jog" (or hold Shift) to go faster. It turns off by itself when you get in a vehicle.')],
       ['🛂', u('Un sello por lugar', 'One stamp per place'), u('En cada lugar hay 3 misiones: platillos, palabras y lugares para visitar. Con las tres, ¡sello en tu pasaporte! Equivocarse no quita nada.', 'Each place has 3 missions: dishes, words and places to visit. Finish all three and get a passport stamp! Mistakes never take anything away.')],
     ];
     if (!cam().visto) { cam().visto = true; guardar(); }   // la ayuda de la primera vez cuenta como vista en cuanto se abre
     const cuerpo = `<div class="cm-granma"><span class="cm-granma-pj">${pj('granma', 'contenta', { ancho: 64 })}</span><div class="cm-globo"><span class="cm-quien">Granma</span><p>${esc(u('¡Qué bueno verte por el camino, mijo! Vamos a conocer México caminando.', 'So good to see you on the road, mijo! We are going to get to know Mexico on foot.'))}</p></div></div>
       <ol class="cm-ayuda">${pasos.map(([e, t, d]) => `<li><span class="cm-ayuda-e" aria-hidden="true">${e}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></li>`).join('')}</ol>
+      <div class="cm-viaja" role="group" aria-labelledby="cm-viaja-t"><b id="cm-viaja-t">${esc(u('¿Quién viaja?', 'Who\'s traveling?'))}</b>
+        <div class="cm-viaja-op">${VIAJEROS.map((v) => `<button type="button" class="cm-btn cm-sec" data-a="viajero" data-id="${v.id}" aria-pressed="${quienViaja() === v.id}"><span aria-hidden="true">${v.emoji}</span> ${esc(u(v.es, v.en))}</button>`).join('')}</div>
+        <p class="cm-viaja-n">${esc(u('Cambiarlo no borra nada: tu monito conserva sus accesorios.', 'Changing it erases nothing: your little traveler keeps its accessories.'))}</p></div>
       <button type="button" class="cm-btn cm-principal cm-ancho" data-a="cerrar">${esc(u('¡A caminar!', 'Let\'s walk!'))}</button>`;
     abrirHoja({ tipo: 'ayuda', titulo: esc(u('Cómo se juega', 'How to play')), cuerpo, clase: 'cm-ayuda-hoja' });
   }
@@ -1335,6 +1462,7 @@ export function montarUI(contenedor, o = {}) {
     const a = b.dataset.a, id = b.dataset.id;
     switch (a) {
       case 'cerrar': cerrarHoja(); break;
+      case 'viajero': elegirQuienViaja(id); break;
       case 'mirar': abrirMirador(id || null); break;
       case 'mira-cerrar': cerrarMirador(); break;
       case 'mira-voz': if (mira && mira.texto) decir(Lt(mira.texto), idiomaAprende()); break;
@@ -1403,6 +1531,10 @@ export function montarUI(contenedor, o = {}) {
         else alternarLigero();
         break;
       case 'ayuda': abrirAyuda(); break;
+      case 'vehiculo': alternarVehiculo(); break;
+      case 'veh-carro': elegirTipo('carro'); break;
+      case 'veh-moto': elegirTipo('moto'); break;
+      case 'trotar': trotaBoton = !trotaBoton; aplicarTrote(); actualizarVehiculo(); break;
       case 'aviso-accion': { const f = R.aviso._accion; R.aviso.hidden = true; R.aviso._accion = null; if (f) f(); break; }
       default: clicEn(ev);
     }
@@ -1449,6 +1581,16 @@ export function montarUI(contenedor, o = {}) {
       avisoAmable(u('¡Ay, mijo! Ahí es mar. Mejor sigamos por tierra.', 'Oh, mijo! That is the sea. Let\'s stay on land.'));
     } else if (ev.tipo === 'sinCamino') {
       avisoAmable(u('No encontré camino por tierra hasta allá, mijo. ¿Nos vamos en camión?', 'I found no road over land there, mijo. Shall we take the bus?'), { texto: u('Llegar en camión', 'Take the bus'), fn: () => llegarEnCamion(ev.id) });
+    } else if (ev.tipo === 'subir' || ev.tipo === 'bajar' || ev.tipo === 'traer') {
+      const t = ev.vehiculo === 'moto' ? 'moto' : 'carro';
+      if (ev.tipo === 'subir') {
+        vehSel = t; trotaBoton = false;
+        if (primeraVez) { primeraVez = false; const a = avisoVehiculo('primera', t); avisoAmable(u(a.es, a.en)); claveVeh = ''; return actualizarHud(true); }   // el aviso ya se anuncia solo
+      } else if (ev.tipo === 'traer') { vehSel = t; const a = avisoVehiculo('traer', t); avisoAmable(u(a.es, a.en)); }
+      const an = anuncioVehiculo(ev.tipo, t);
+      if (ev.tipo === 'traer') { claveVeh = ''; return actualizarHud(true); }   // «traer» ya anuncia su aviso
+      anunciar(u(an.es, an.en));
+      claveVeh = '';
     } else if (ev.tipo === 'sello') {
       anunciar(u(...Object.values(textoAnuncio('sello', { ciudad: ciudadDe(ev.id) }))));
     } else if (ev.tipo === 'pasaporte') {
@@ -1470,6 +1612,7 @@ export function montarUI(contenedor, o = {}) {
     const avisar = juego.avisar(), ruta = juego.ruta();
     const lugar = nombreDeLugar({ ciudad: avisar ? ciudadDe(avisar) : null, estado: mundo && mundo.terreno && typeof mundo.terreno.estado === 'function' ? estados.get(mundo.terreno.estado(juego.jugador.x, juego.jugador.z)) : null });
     ponerTexto('lugar', R.lugar, u(lugar.es, lugar.en));
+    actualizarVehiculo();
     // siguiente parada
     const sig = juego.siguiente();
     ponerTexto('sigT', R.sigT, sig ? u('Siguiente parada', 'Next stop') : u('¡Todo sellado!', 'All stamped!'));
@@ -1496,6 +1639,7 @@ export function montarUI(contenedor, o = {}) {
   }
   function actualizar() {
     if (destruido) return;
+    aplicarTrote();   // si se bajó del vehículo con el botón «Trotar» apretado, vuelve a trotar
     // llegar a mano al radio de una parada: «entra solo» (si va rumbo a otra, solo pasa por ahí)
     const c = juego.cerca();
     if (c !== ultCerca) {

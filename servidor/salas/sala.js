@@ -27,6 +27,8 @@
 // A pie (SPEC-manejo-a-pie §«En línea», aprobado por el dueño en dic 2026): quien se baja de su vehículo manda que va a pie y su posición a
 // pie DENTRO del juego (x, y, z, rumbo y rapidez), con el mismo tope que las posiciones del vehículo. La sala solo la reenvía (nunca la
 // guarda) y recuerda, en la memoria de la conexión, si va a pie para avisar una sola vez cuando se vuelve a subir. No hay a pie en las carreras.
+// Figura (aprobado por el dueño en dic 2026): al entrar, cada quien dice si su figura es la de mijo («el») o la de mija («ella»), y `fig` si la
+// cambia a media partida, para que los demás la dibujen así cuando camina. Vive solo en la memoria de la conexión; en las carreras se ignora.
 import { limpiarApodo } from '../comun/apodo.js';
 
 export const ESPERA_VACIA_MS = 10 * 60 * 1000;      // nadie entró: se borra
@@ -67,12 +69,15 @@ export const MAX_SENAL_BYTES = 12000;               // un mensaje de conexión (
 const MAX_SDP = 10000, SENAL_POR_10S = 40;
 const ROL_CADA_MS = 1000;
 const MAX_BYTES = 512, MAX_MALOS = 5, MAX_POS_POR_SEG = 20, GESTO_CADA_MS = 1000;
+export const FIGURA_CADA_MS = 1000;                // la figura (mijo o mija) se cambia, como mucho, una vez por segundo
 export const MAX_V_PIE = 10;                       // a pie: trotar es ~3,6 m/s; más de 10 m/s es un mensaje malo
 const VEHICULOS = ['deportivo', 'moto', 'lancha', 'motoagua'], GESTOS = ['claxon', 'saludo', 'bien', 'chido', 'vamonos', 'sigueme', 'esperame', 'orale', 'gracias', 'viaje', 'bonito'];
 const PI = Math.PI;
 
 const veh = (v) => (VEHICULOS.includes(v) ? v : 'deportivo');
 const fin = (x) => typeof x === 'number' && Number.isFinite(x);
+const esFigura = (q) => q === 'el' || q === 'ella';
+const conFigura = (obj, a) => (esFigura(a.quien) ? Object.assign(obj, { quien: a.quien }) : obj);
 const red = (x, d) => { const k = 10 ** d; return Math.round(x * k) / k; };
 const bytes = (s) => new TextEncoder().encode(s).length;
 const enviar = (ws, obj) => { try { ws.send(JSON.stringify(obj)); } catch { /* conexión ya cerrada */ } };
@@ -314,6 +319,7 @@ export class Sala {
     switch (d.t) {
       case 'pos': return this.pos(ws, a, d, malo, ahora);
       case 'pie': return this.pie(ws, a, d, cfg, malo, ahora);
+      case 'fig': return this.fig(ws, a, d, cfg, malo, ahora);
       case 'gesto': {
         if (!GESTOS.includes(d.g)) return malo();
         if (a.lg != null && ahora - a.lg < GESTO_CADA_MS) return;       // uno por segundo
@@ -358,9 +364,11 @@ export class Sala {
     if (n > capacidad(cfg)) { enviar(ws, { t: 'error', e: 'llena' }); return cerrar(ws, 4001, 'llena'); }
     const antes = this.anfitrionDe(ws), pub = esCarreraPub(cfg);
     Object.assign(a, { n, apodo, veh: veh(d.veh) });
+    // la figura (mijo o mija), para dibujarla cuando camina: solo donde se puede ir a pie (en las carreras no se guarda)
+    if (!sinAventon(cfg) && esFigura(d.quien)) a.quien = d.quien;
     if (pub) { a.rol = d.rol === 'corre' ? 'corre' : 've'; a.anotado = a.rol === 'corre' ? ahora : null; }
     ws.serializeAttachment(a);
-    const jugadores = this.jugadores().map(({ a: j }) => (pub ? { n: j.n, apodo: j.apodo, veh: j.veh, rol: j.rol } : { n: j.n, apodo: j.apodo, veh: j.veh }));
+    const jugadores = this.jugadores().map(({ a: j }) => conFigura(pub ? { n: j.n, apodo: j.apodo, veh: j.veh, rol: j.rol } : { n: j.n, apodo: j.apodo, veh: j.veh }, j));
     const anfitrion = this.anfitrionDe();
     const b = { t: 'bienvenida', n, ahora, lugar: cfg.lugar, cupo: cfg.cupo, anfitrion, salida: cfg.salida, ronda: cfg.ronda, jugadores, metas: this.listaMetas(cfg), publica: !!cfg.publica };
     if (pub) b.carrera = { rol: a.rol, fila: this.fila(), llamado: cfg.llamado, corredores: cfg.corredores, corriendo: corriendo(cfg) };
@@ -370,7 +378,7 @@ export class Sala {
     }
     b.voz = this.hayRelevo();                             // si se puede hablar en vivo en esta sala
     enviar(ws, b);
-    this.difundir(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, ws);
+    this.difundir(conFigura(pub ? { t: 'entra', n, apodo, veh: a.veh, rol: a.rol } : { t: 'entra', n, apodo, veh: a.veh }, a), ws);
     if (anfitrion !== antes) this.difundir({ t: 'anfitrion', n: anfitrion }, ws);
     if (pub) return this.revisarArranque(cfg, ahora);
     // ya saludaron todos: la alarma vuelve al límite de 2 h desde que se creó la sala
@@ -395,6 +403,16 @@ export class Sala {
   }
 
   /** A pie: `{t:'pie', x, y, z, r, v}` mientras camina, `{t:'pie', fin:true}` al volver a subirse. Se reenvía y se olvida. */
+  /** La persona cambió su figura (mijo o mija) a media partida: se le cuenta a la sala. Una vez por segundo como mucho; no se guarda. */
+  fig(ws, a, d, cfg, malo, ahora) {
+    if (sinAventon(cfg)) return;                          // en las carreras nadie va a pie
+    if (!esFigura(d.q)) return malo();
+    if (a.quien === d.q) return;
+    if (a.lfg != null && ahora - a.lfg < FIGURA_CADA_MS) return;
+    a.lfg = ahora; a.quien = d.q; ws.serializeAttachment(a);
+    this.difundir({ t: 'fig', n: a.n, q: d.q }, ws);
+  }
+
   pie(ws, a, d, cfg, malo, ahora) {
     if (sinAventon(cfg)) return;                             // en las carreras y las pistas nadie se baja
     if (d.fin === true) {

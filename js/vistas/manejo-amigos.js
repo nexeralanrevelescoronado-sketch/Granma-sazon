@@ -8,7 +8,7 @@
 // salas el apodo NO se escribe: la app pone uno al azar («Colibrí 27»), así no viajan nombres reales; y cada quien puede ocultar a otra.
 // Carreras en vivo (SPEC-manejo-lugares §7): cada pista tiene su sala abierta; se entra a correr (anotada en la fila) o solo a ver, con el
 // mismo apodo al azar. El tablero «Carreras en vivo» pregunta solo cuántas personas corren y miran en cada pista (números, sin apodos).
-import { u } from '../state.js';
+import { u, figuraJuego } from '../state.js';
 import { crearSalaEnLinea } from '../manejo/en-linea.js';
 import { sfx } from '../audio.js';
 import { PISTAS } from '../manejo/pista.js';
@@ -34,6 +34,8 @@ export const enlaceInvitacion = (codigo, lugar) => `https://granmasazon.app/${ru
 // ---------------------------------------------------------------- la sala viva (una a la vez)
 let viva = null; // { codigo, cliente, publica? }
 export const salaViva = (codigo) => (viva && viva.codigo === codigo ? viva.cliente : null);
+/** Cambié mi figura a media partida: si estoy en una sala, se le avisa (para que me dibujen así cuando camino). */
+export function figuraEnSala(q) { if (viva) { try { viva.cliente.cambiarFigura(q); } catch { /* sin sala */ } } }
 export function cerrarSala() { const v = viva; viva = null; if (v) { try { v.cliente.cerrar(); } catch { /* ya */ } } }
 /** Al desmontar la vista: si la nueva ruta ya no es esta sala, se sale de ella (y el servidor la borra si era el último). */
 export function cerrarSiSalio() { if (viva && (viva.publica || !location.hash.startsWith(`#/manejar/sala/${viva.codigo}/`))) cerrarSala(); }
@@ -70,7 +72,9 @@ function conectar({ url, apodo, veh, espera, clave: codigo, publica, rol }) {
   cerrarSala();
   return new Promise((resolver) => {
     let cliente;
-    try { cliente = crearSalaEnLinea(rol ? { url, apodo, veh, rol } : { url, apodo, veh }); } catch { resolver({ ok: false, error: 'red' }); return; }
+    // la figura elegida (mijo o mija) va a la sala para que los demás la dibujen así cuando camina (aprobado por el dueño en dic 2026)
+    const quien = figuraJuego();
+    try { cliente = crearSalaEnLinea(rol ? { url, apodo, veh, rol, quien } : { url, apodo, veh, quien }); } catch { resolver({ ok: false, error: 'red' }); return; }
     let listo = false;
     const quitar = [];
     const fin = (r) => {

@@ -37,7 +37,7 @@ import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
 import { crearObjetos, DATOS_OBJETO } from '../manejo/objetos.js';
-import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
+import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, figuraEnSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 import { montarAventon } from './manejo-aventon.js';
 import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
@@ -800,6 +800,7 @@ export async function montar(main, { args = [] } = {}) {
     figura = elegirFigura(q);
     fijarTratoJuego(tratoDeFigura(figura));
     escena.cambiarFigura(figura);
+    figuraEnSala(figura); // en línea: los demás me dibujan con la figura nueva cuando camino
     mj.querySelectorAll('[data-figura]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.figura === figura)));
   }
   function decirClima() {

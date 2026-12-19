@@ -58,6 +58,9 @@ Spec: `docs/specs/SPEC-manejo-aventon.md`.
   `{t:'pie', fin:true}` al volver a subirse. Salida a los demás: lo mismo con `n` (redondeado como `pos`); `fin` solo si iba a pie.
 - Se reenvía y se olvida: en el adjunto solo queda `pie` (va o no a pie). Se ignora en carreras y pistas y de pasajera; al subirse de
   aventón se olvida. Datos malos cuentan como mensaje malo.
+- Figura (dic 2026): `hola` puede traer `quien` (`el` = mijo, `ella` = mija) y `{t:'fig', q}` la cambia (una vez por segundo; inválida es
+  mensaje malo). Va en `bienvenida.jugadores[].quien`, en `entra` y como `{t:'fig', n, q}`. Solo en el adjunto de la conexión; en carreras
+  y pistas no se recibe ni se reparte.
 
 ## Voz en vivo (parte M)
 

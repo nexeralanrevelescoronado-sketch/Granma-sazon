@@ -232,7 +232,8 @@ function corte(piso) {
   const t = lados.map((u) => [u, null, 'talud']);
   let centro;
   if (piso === 'vias') {
-    centro = [[1.45, 0.04, 'grava'], [1.6, 0.2, 'concreto'], [1.72, -0.14, 'concreto'], [2.05, -0.14, 'concreto'], [2.18, 0.24, 'concreto'], [2.45, 0.26, 'concreto']];
+    // empedrado entre los rieles, guarnición de concreto con la orilla redondeada y gastada, y tierra con hierba seca más afuera
+    centro = [[1.38, 0.085, 'empvia'], [1.47, 0.17, 'concreto'], [1.56, 0.235, 'concreto'], [1.76, 0.262, 'concreto'], [1.96, 0.24, 'concreto'], [2.07, 0.18, 'concreto'], [2.16, 0.06, 'tierra'], [2.45, 0.12, 'tierra']];
   } else if (piso === 'empedrado') {
     centro = [[0.8, 0.06, 'empedrado'], [1.6, 0.02, 'empedrado'], [1.8, 0.14, 'concreto'], [2.4, 0.18, 'tierra']];
   } else {
@@ -240,12 +241,24 @@ function corte(piso) {
   }
   const der = [...centro, ...t];
   const izq = der.map(([u, h, c]) => [-u, h, c]).reverse();
-  return [...izq, [0, piso === 'empedrado' ? 0.08 : 0.04, piso === 'vias' ? 'grava' : piso === 'empedrado' ? 'empedrado' : 'tierra'], ...der];
+  return [...izq, [0, piso === 'vias' ? 0.09 : piso === 'empedrado' ? 0.08 : 0.04, piso === 'vias' ? 'empvia' : piso === 'empedrado' ? 'empedrado' : 'tierra'], ...der];
+}
+/**
+ * Color del empedrado de Las Vías (piedra volcánica gris oscura y café, juntas de tierra, alguna piedra rojiza o clara y gastada): sirve de
+ * color de vértice de la malla de piso. En el plan B (sin texturas) es lo que se ve entre y debajo de las piedras 3D, así que ya lee como empedrado.
+ */
+function colorEmpVia(x, z, s) {
+  const n = ruido(x * 3.1, z * 3.1), g = ruido(x * 7.7 + 4, z * 7.7), cel = ruido(x * 3.9 + 9, z * 3.9 + s * 0.0);
+  let c = mez(mez('#3e3a36', '#6e675e', n), '#5e4a3b', cel > 0.55 ? 0.55 : 0);   // gris volcánico con parches café
+  if (cel < 0.12) c = mez(c, '#7a4a3a', 0.6);                                       // alguna rojiza
+  if (g > 0.9) c = mez(c, '#9a948a', 0.5);                                          // alguna clara y lisa por el paso
+  return mez(c, '#3a3128', ruido(x * 11 + 2, z * 11) > 0.7 ? 0.45 : 0);             // juntas de tierra
 }
 function colorPiso(clave, x, z, s) {
   const n = ruido(x * 1.7, z * 1.7), m = ruido(x / 6, z / 6);
   switch (clave) {
     case 'grava': return mez(C.grava, '#958a7c', n);
+    case 'empvia': return colorEmpVia(x, z, s);
     case 'concreto': return mez(mez(C.concreto, '#7d796f', m * 0.7), '#5d6a3d', ruido(x / 3, z / 3) > 0.72 ? 0.35 : 0); // con musgo a ratos
     case 'empedrado': return mez(mez(C.empedrado, '#a39684', n), '#5a5148', (Math.sin(s * 5.2) * Math.sin(x * 4.1 + z * 3.3) > 0.55) ? 0.45 : 0);
     case 'tierra': return mez(C.tierra, '#86694b', n);
@@ -311,24 +324,24 @@ function riel(pf, u, y0, y1, ancho, c1, c2) {
   return M;
 }
 
-/** Lo que va sobre la vía: durmientes, los dos rieles y los rodillos del cable al centro. */
-export function vias(pf) {
-  const partes = [], q = {}, rnd = azar(11);
-  const dur = caja(2.25, 0.15, 0.34, '#8f887c');
-  for (let s = 0.4; s < pf.largo; s += 0.85) {
-    pf.puntoEn(s, q);
-    const c = mez('#8d867a', '#6f675d', rnd()), x = (rnd() - 0.5) * 0.08;
-    partes.push(pon(teñido(dur, c), q.x, q.y + 0.02, q.z, { ry: -q.rumbo * RAD + (rnd() - 0.5) * 0.05, rx: q.grados * RAD, e: [1 + x, 1, 1] }));
-  }
-  for (const u of [-0.72, 0.72]) partes.push(riel(pf, u, 0.16, 0.31, 0.075, C.oxido, C.oxidoClaro));
-  const rod = cilindro(0.1, 0.1, 0.62, 10, '#5b3d2d'), base = caja(0.08, 0.2, 0.12, '#4e3426');
-  for (let s = 5; s < pf.largo - 2; s += 7) {
+/**
+ * Lo que va sobre la vía en el plan B (sin texturas ni materiales): franjas de piedra a ras, adoquines 3D del tramo cercano, hojitas secas, los dos rieles
+ * y los rodillos negros del cable al centro. Es el mismo empedrado del motor realista (`empedradoVias`), sin las propiedades que el renderer viejo no entiende.
+ */
+export function vias(pf, calidad = 2) {
+  const partes = [], q = {}, rnd = azar(11), K = [0.55, 0.8, 1][calidad] ?? 1;
+  const { tiras, piedras } = empedradoVias(pf, K, calidad, rnd, true);
+  partes.push(...tiras.map(sinExtras), ...piedras.map(sinExtras));
+  for (const u of [-0.72, 0.72]) partes.push(riel(pf, u, 0.1, 0.25, 0.075, C.oxido, C.oxidoClaro));
+  const rod = cilindro(0.1, 0.1, 0.62, 10, '#2a2521'), banda = cilindro(0.106, 0.106, 0.15, 10, '#a32a22'), base = caja(0.08, 0.2, 0.12, '#4e3426');
+  for (let s = 5, i = 0; s < pf.largo - 2; s += 7, i++) {
     pf.puntoEn(s, q);
     const h = -q.rumbo * RAD;
-    partes.push(pon(rod, q.x, q.y + 0.24, q.z, { ry: h, rz: Math.PI / 2, e: [1, 1, 1] }) );
+    partes.push(pon(rod, q.x, q.y + 0.27, q.z, { ry: h, rz: Math.PI / 2, e: [1, 1, 1] }) );
+    if (i % 2) partes.push(pon(banda, q.x, q.y + 0.27, q.z, { ry: h, rz: Math.PI / 2, e: [1, 1, 1] }));
     for (const u of [-0.36, 0.36]) {
       const rx = Math.cos(q.rumbo * RAD), rz = Math.sin(q.rumbo * RAD);
-      partes.push(pon(base, q.x + rx * u, q.y + 0.1, q.z + rz * u, { ry: h, rx: q.grados * RAD }));
+      partes.push(pon(base, q.x + rx * u, q.y + 0.15, q.z + rz * u, { ry: h, rx: q.grados * RAD }));
     }
   }
   return agrupar(partes);
@@ -463,15 +476,16 @@ function marco(pf, s) {
 }
 
 // ---- el corte transversal de la ruta (con material y oclusión por zona)
-const MAT_ZONA = { grava: MAT.GRAVA, lip: MAT.CONCRETO, pared: MAT.CONCRETO, suelo: MAT.CONCRETO, tierra: MAT.TIERRA, borde: MAT.TIERRA, talud: MAT.TERRENO, empedrado: MAT.EMPEDRADO };
-const AO_ZONA = { grava: 0.92, lip: 1, pared: 0.62, suelo: 0.45, tierra: 0.5, borde: 0.9, talud: 1, empedrado: 0.95 };
+const MAT_ZONA = { empvia: MAT.EMPEDRADO, grava: MAT.GRAVA, lip: MAT.CONCRETO, pared: MAT.CONCRETO, suelo: MAT.CONCRETO, tierra: MAT.TIERRA, borde: MAT.TIERRA, orilla: MAT.TIERRA, talud: MAT.TERRENO, empedrado: MAT.EMPEDRADO };
+const AO_ZONA = { empvia: 0.95, grava: 0.92, lip: 1, pared: 0.62, suelo: 0.45, tierra: 0.5, borde: 0.9, orilla: 0.7, talud: 1, empedrado: 0.95 };
 /** Nodos de la mitad derecha del corte: [u, zona, altura base (null = talud)]. */
 function mitadCorte(piso) {
   const t = [3.2, 5, 7.5, 10.5, 14, 17.5, 21].map((u) => [u, 'talud', null]);
   if (piso === 'vias') {
-    return [[0.36, 'grava', 0.09], [0.72, 'grava', 0.09], [1.08, 'grava', 0.09], [1.4, 'grava', 0.08],
-      [1.5, 'lip', 0.22], [1.64, 'lip', 0.23], [1.7, 'pared', -0.11], [1.78, 'suelo', -0.15], [1.86, 'tierra', -0.1], [2.02, 'tierra', -0.095],
-      [2.1, 'suelo', -0.15], [2.16, 'pared', 0.2], [2.3, 'lip', 0.24], [2.54, 'lip', 0.22], [2.8, 'borde', 0.14], ...t];
+    // el piso entre los rieles es empedrado; a cada lado una guarnición de concreto gastado con la orilla redondeada; más afuera, tierra con hierba seca
+    return [[0.36, 'empvia', 0.09], [0.72, 'empvia', 0.09], [1.08, 'empvia', 0.09], [1.38, 'empvia', 0.085],
+      [1.47, 'lip', 0.17], [1.56, 'lip', 0.235], [1.76, 'lip', 0.262], [1.96, 'lip', 0.24], [2.07, 'lip', 0.18], [2.16, 'pared', 0.06],
+      [2.34, 'orilla', 0.1], [2.7, 'orilla', 0.14], ...t];
   }
   if (piso === 'empedrado') return [[0.8, 'empedrado', 0.06], [1.6, 'empedrado', 0.02], [1.8, 'lip', 0.14], [2.4, 'tierra', 0.18], ...t];
   return [[0.7, 'tierra', 0.02], [1.3, 'tierra', 0.05], [2.2, 'tierra', 0.16], ...t];
@@ -479,7 +493,7 @@ function mitadCorte(piso) {
 function corteReal(piso) {
   const der = mitadCorte(piso), centro = piso === 'vias' ? 0.09 : piso === 'empedrado' ? 0.08 : 0.04;
   const izq = der.map(([u, z, h]) => [-u, z, h]).reverse();
-  const zc = piso === 'vias' ? 'grava' : piso === 'empedrado' ? 'empedrado' : 'tierra';
+  const zc = piso === 'vias' ? 'empvia' : piso === 'empedrado' ? 'empedrado' : 'tierra';
   const nodos = [...izq, [0, zc, centro], ...der].map(([u, zona, h]) => ({ u, zona, h }));
   // la banda entre dos nodos toma el material de la zona del nodo que está más lejos del centro
   const bandas = [];
@@ -492,8 +506,9 @@ function alturaNodo(n, x, z) {
   switch (n.zona) {
     case 'grava': return n.h + (ruido(x * 2.3, z * 2.3) - 0.5) * 0.07 + (ruido(x * 7, z * 7) - 0.5) * 0.03;
     case 'lip': return n.h + (ruido(x * 1.3, z * 1.3) - 0.5) * 0.05 - (ruido(x * 0.8 + 5, z * 0.8) < 0.14 ? 0.12 : 0); // desportillado a ratos
-    case 'tierra': return n.h + (ruido(x * 3.1, z * 3.1) - 0.5) * 0.04;
+    case 'tierra': case 'orilla': return n.h + (ruido(x * 3.1, z * 3.1) - 0.5) * 0.04;
     case 'empedrado': return n.h + (ruido(x * 4.2, z * 4.2) - 0.5) * 0.05;
+    case 'empvia': return n.h + (ruido(x * 3.6, z * 3.6) - 0.5) * 0.05 + (ruido(x * 9.5, z * 9.5) - 0.5) * 0.015;   // piedras a distinta altura, gastadas
     default: return n.h;
   }
 }
@@ -504,7 +519,9 @@ function colorZona(zona, x, z, s) {
     case 'lip': case 'suelo': return mez(mez('#a29d92', '#7d796f', m * 0.8), '#5d6a3d', ruido(x / 3, z / 3) > 0.74 ? 0.3 : 0);
     case 'pared': return mez(mez('#8f8a80', '#6e6a60', m), '#4f5a34', ruido(x / 2, z / 2) > 0.6 ? 0.4 : 0.1);
     case 'empedrado': return mez(mez('#857a6d', '#a39684', n), '#5a5148', (Math.sin(s * 5.2) * Math.sin(x * 4.1 + z * 3.3) > 0.55) ? 0.45 : 0);
+    case 'empvia': return colorEmpVia(x, z, s);
     case 'tierra': case 'borde': return mez('#9a7d5c', '#7c6347', n);
+    case 'orilla': return mez(mez('#8d8060', '#6f6350', n), '#76704f', ruido(x * 0.9, z * 0.9) > 0.55 ? 0.45 : 0);   // orilla de Las Vías: tierra seca con hierba pajiza, no naranja
     default: return [0.5, 0.45, 0.4];
   }
 }
@@ -535,7 +552,7 @@ function franjaReal(pf, paso) {
     for (let f = 0; f < nf; f++) for (const c of [k, k + 1]) {
       const v = f * m + c, x = pos[3 * v], y = pos[3 * v + 1], z = pos[3 * v + 2], nd = nodos[c];
       const col = nd.zona === 'talud' || zonaB === 'talud' ? colorTerreno(x, y, z, G[3 * v + 1]) : colorZona(zonaB, x, z, filas[f].s);
-      let a = zonaB === 'talud' ? ao[v] * (0.78 + 0.22 * suave(Math.abs(nd.u), 3.2, 8)) : AO_ZONA[nd.zona] * (zonaB === 'grava' ? (0.85 + 0.15 * ruido(x * 5, z * 5)) * (Math.abs(Math.abs(nd.u) - 0.72) < 0.15 ? 0.78 : 1) : 1);
+      let a = zonaB === 'talud' ? ao[v] * (0.78 + 0.22 * suave(Math.abs(nd.u), 3.2, 8)) : AO_ZONA[nd.zona] * ((zonaB === 'grava' || zonaB === 'empvia') ? (0.85 + 0.15 * ruido(x * 5, z * 5)) * (Math.abs(Math.abs(nd.u) - 0.72) < 0.15 ? 0.78 : 1) : 1);
       if (zonaB !== 'talud') a *= 0.85 + 0.15 * ao[v];
       B.v(x, y, z, G[3 * v], G[3 * v + 1], G[3 * v + 2], col, mat, a);
     }
@@ -552,7 +569,7 @@ function franjaReal(pf, paso) {
 // ---- las vías: durmientes, rieles con perfil, rodillos, piedritas y hojarasca
 const PERFIL_RIEL = [[-0.07, 0], [-0.07, 0.018], [-0.014, 0.032], [-0.0125, 0.09], [-0.036, 0.108], [-0.038, 0.138], [-0.03, 0.152], [0.03, 0.152], [0.038, 0.138], [0.036, 0.108], [0.0125, 0.09], [0.014, 0.032], [0.07, 0.018], [0.07, 0]];
 const AO_RIEL = [0.5, 0.55, 0.6, 0.65, 0.8, 0.95, 1, 0.95, 0.8, 0.65, 0.6, 0.55, 0.5];
-const BASE_RIEL = 0.14;   // el patín descansa sobre la cara de arriba de los durmientes
+const BASE_RIEL = 0.1;    // el patín descansa sobre el empedrado y sobre las franjas de piedra (que quedan a ras del piso)
 
 /** Barre el perfil del riel a lo largo de la ruta en `u` (lado). La cara de arriba de la cabeza es ACERO; lo demás, OXIDO. */
 function rielReal(B, pf, u, lado, paso = 1) {
@@ -576,80 +593,187 @@ function rielReal(B, pf, u, lado, paso = 1) {
   }
 }
 
-/** Rodillo central del cable: cilindro metálico con pestañas, sobre dos soportes con tornillos. */
+/** Rodillo central del cable: cilindro negro (a veces con banda roja pintada) sobre un marquito de dos soportes con tornillos. */
 function rodillo(B, mc, rnd) {
   const { P, R, U, F } = mc, en = (u, h, f = 0) => [P[0] + R[0] * u + U[0] * h + F[0] * f, P[1] + R[1] * u + U[1] * h + F[1] * f, P[2] + R[2] * u + U[2] * h + F[2] * f];
-  const oxi = mez('#5b3d2d', '#7a4d33', rnd()), brillo = mez(oxi, '#8a7a6a', 0.18);
-  const eje = 0.22;
-  tubo(B, [en(-0.31, eje), en(0.31, eje)], 0.1, 10, { col: (t) => mez(brillo, oxi, Math.abs(t - 0.5) * 1.6), mat: MAT.METAL, ao: (t) => 0.7 + 0.3 * Math.sin(Math.PI * t), tapaIni: true, tapaFin: true });
-  for (const sg of [-1, 1]) tubo(B, [en(sg * 0.295, eje), en(sg * 0.262, eje)], 0.148, 9, { col: mez(oxi, '#3f2a1e', 0.25), mat: MAT.METAL, ao: 0.85, tapaFin: true });   // pestañas
+  const negro = mez('#211e1b', '#302a25', rnd()), brillo = mez(negro, '#5a5148', 0.2), oxi = mez('#3f2a1e', '#5b3d2d', rnd());
+  const L = 0.05, eje = 0.22 + L;   // el marco descansa sobre las piedras (que quedan entre 9 y 14 cm sobre el perfil)
+  tubo(B, [en(-0.31, eje), en(0.31, eje)], 0.1, 10, { col: (t) => mez(brillo, negro, Math.abs(t - 0.5) * 1.6), mat: MAT.METAL, ao: (t) => 0.7 + 0.3 * Math.sin(Math.PI * t), tapaIni: true, tapaFin: true });
+  if (rnd() < 0.6) tubo(B, [en(-0.075, eje), en(0.075, eje)], 0.106, 10, { col: mez('#9c2a20', '#b8352a', rnd()), mat: MAT.METAL, ao: 0.9 });   // banda roja
+  for (const sg of [-1, 1]) tubo(B, [en(sg * 0.295, eje), en(sg * 0.262, eje)], 0.148, 9, { col: mez(oxi, '#2a1d15', 0.25), mat: MAT.METAL, ao: 0.85, tapaFin: true });   // pestañas
   const ex = F, ey = U, ez = V3.cruz(ex, ey);
   const col = ['#4e3426', '#6a4a36'];
-  cajaIrregular(B, en(0, 0.065), ex, ey, ez, { largo: 0.22, alto: 0.05, ancho: 0.8, cols: col, mat: MAT.METAL, chip: 0.01, ruido: 0.003, res: { x: 1, z: 2, y: 1 }, semilla: 3 });   // placa base
+  cajaIrregular(B, en(0, 0.065 + L), ex, ey, ez, { largo: 0.22, alto: 0.05 + L * 2, ancho: 0.8, cols: col, mat: MAT.METAL, chip: 0.01, ruido: 0.003, res: { x: 1, z: 2, y: 1 }, semilla: 3 });   // placa base
   for (const sg of [-1, 1]) {
-    cajaIrregular(B, en(sg * 0.345, 0.185), ex, ey, ez, { largo: 0.16, alto: 0.26, ancho: 0.035, cols: col, mat: MAT.METAL, chip: 0.012, ruido: 0.003, res: { x: 1, z: 1, y: 2 }, semilla: 5 });          // soportes
-    for (const f of [-0.055, 0.055]) tubo(B, [en(sg * 0.365, 0.2, f), en(sg * 0.385, 0.2, f)], 0.017, 5, { col: '#8a7a6a', mat: MAT.METAL, ao: 0.9, tapaFin: true });    // tornillos
+    cajaIrregular(B, en(sg * 0.345, 0.185 + L), ex, ey, ez, { largo: 0.16, alto: 0.26, ancho: 0.035, cols: col, mat: MAT.METAL, chip: 0.012, ruido: 0.003, res: { x: 1, z: 1, y: 2 }, semilla: 5 });          // soportes
+    for (const f of [-0.055, 0.055]) tubo(B, [en(sg * 0.365, 0.2 + L, f), en(sg * 0.385, 0.2 + L, f)], 0.017, 5, { col: '#8a7a6a', mat: MAT.METAL, ao: 0.9, tapaFin: true });    // tornillos
   }
 }
 
 /** Hojarasca en manchones: parches planos de hojitas secas pegados al piso. */
 function hojarasca(B, x, y, z, r, rnd) {
-  const lados = 7, c = B.v(x, y, z, 0, 1, 0, mez('#8a6a3a', '#6f5230', rnd()), MAT.HOJARASCA, 0.9), base = B.n;
+  const lados = 7, c = B.v(x, y, z, 0, 1, 0, mez('#6a4e2c', '#54402a', rnd()), MAT.HOJARASCA, 0.9), base = B.n;
   for (let i = 0; i < lados; i++) {
     const a = (i / lados) * Math.PI * 2 + rnd() * 0.5, rr = r * (0.6 + rnd() * 0.5);
-    B.v(x + Math.cos(a) * rr, y - 0.01, z + Math.sin(a) * rr * 0.8, 0, 1, 0, mez('#7a5a30', '#9a7a45', rnd()), MAT.HOJARASCA, 0.75);
+    B.v(x + Math.cos(a) * rr, y - 0.01, z + Math.sin(a) * rr * 0.8, 0, 1, 0, mez('#5e4528', '#7a5a34', rnd()), MAT.HOJARASCA, 0.75);
   }
   for (let i = 0; i < lados; i++) B.t(c, base + ((i + 1) % lados), base + i);
 }
 
+// ---- el empedrado de Las Vías: franjas de piedra a ras, adoquines 3D cerca de la cámara y hojarasca quieta
+/** Hasta dónde (m desde el inicio) hay adoquines 3D por calidad; más lejos el empedrado es la textura con el relieve de la malla de piso. */
+export const ADOQUINES_HASTA = Object.freeze([10, 28, 40]);
+/** Lo mismo en el plan B (renderer viejo, sin instancias ni texturas): menos piedras para no pasar su presupuesto de triángulos. */
+const ADOQUINES_HASTA_B = [6, 14, 20];
+/** Hasta dónde hay hojitas sueltas una por una (más lejos solo manchones de hojarasca). */
+const HOJITAS_HASTA = [14, 36, 56];
+let NODOS_VIAS = null;
+/** Altura del piso de Las Vías a `u` (sobre el perfil), interpolada entre los nodos del corte igual que la malla de piso. */
+function hCorteVias(u, P, R) {
+  const nodos = NODOS_VIAS || (NODOS_VIAS = corteReal('vias').nodos);
+  let i = 0; while (i < nodos.length - 2 && nodos[i + 1].u < u) i++;
+  const a = nodos[i], b = nodos[i + 1], t = lim((u - a.u) / (b.u - a.u), 0, 1);
+  return alturaNodo(a, P[0] + R[0] * a.u, P[2] + R[2] * a.u) * (1 - t) + alturaNodo(b, P[0] + R[0] * b.u, P[2] + R[2] * b.u) * t;
+}
+/** Marco local (centro, derecha, arriba, adelante) también antes del inicio y después del final de la ruta. */
+function marcoExt(pf, s) {
+  if (s >= 0 && s <= pf.largo) return marco(pf, s);
+  const c = puntoExtendido(pf, s, {}), a = puntoExtendido(pf, s - 0.6, {}), b = puntoExtendido(pf, s + 0.6, {});
+  const F = V3.norm([b.x - a.x, b.y - a.y, b.z - a.z]), h = c.rumbo * RAD, R = [Math.cos(h), 0, Math.sin(h)], U = V3.norm(V3.cruz(R, F));
+  return { P: [c.x, c.y, c.z], R, U, F, rumbo: c.rumbo };
+}
+
+/**
+ * Adoquín: piedra baja e irregular de 5 a 7 lados con la cara de arriba casi plana, el hombro redondeado y gastado y la base enterrada
+ * (de 16 a 22 vértices y de 25 a 35 triángulos según sus lados). Se arma en el marco local de la vía (`mc`), a `u` m del centro y `f` m adelante, con su base a `hs` sobre el perfil.
+ */
+function adoquin(B, mc, u, f, hs, rx, rz, vis, giro, rnd, col, mat) {
+  const n = 5 + Math.floor(rnd() * 3), v0 = B.n, i0 = B.idx.length, cs = Math.cos(giro), sn = Math.sin(giro), enterrado = 0.045;   // 5 a 7 lados: no todas son hexágonos
+  const en = (a, b, h) => {
+    const lu = u + a * cs - b * sn, lf = f + a * sn + b * cs;
+    return [mc.P[0] + mc.R[0] * lu + mc.F[0] * lf + mc.U[0] * h, mc.P[1] + mc.R[1] * lu + mc.F[1] * lf + mc.U[1] * h, mc.P[2] + mc.R[2] * lu + mc.F[2] * lf + mc.U[2] * h];
+  };
+  const oscuro = (c, k) => mez(c, '#1c1814', k);
+  const cima = hs + vis, topC = en(0, 0, cima + (rnd() - 0.5) * 0.008);
+  B.v(topC[0], topC[1], topC[2], 0, 1, 0, col, mat, 1);
+  const ang = [], rad = [];
+  for (let i = 0; i < n; i++) { ang.push(((i + (rnd() - 0.5) * 0.7) / n) * Math.PI * 2); rad.push(0.7 + 0.42 * rnd()); }
+  for (let i = 0; i < n; i++) { const p = en(Math.cos(ang[i]) * rx * rad[i] * 0.7, Math.sin(ang[i]) * rz * rad[i] * 0.7, cima - vis * 0.06 * rnd()); B.v(p[0], p[1], p[2], 0, 1, 0, mez(col, '#b8b0a2', 0.1 * rnd()), mat, 1); }   // cara de arriba, un poco más clara por el paso
+  for (let i = 0; i < n; i++) { const p = en(Math.cos(ang[i]) * rx * rad[i], Math.sin(ang[i]) * rz * rad[i], hs + vis * 0.5); B.v(p[0], p[1], p[2], 0, 1, 0, oscuro(col, 0.1), mat, 0.85); }                   // hombro redondeado
+  for (let i = 0; i < n; i++) { const p = en(Math.cos(ang[i]) * rx * rad[i] * 1.08, Math.sin(ang[i]) * rz * rad[i] * 1.08, hs - enterrado); B.v(p[0], p[1], p[2], 0, 1, 0, oscuro(col, 0.4), mat, 0.5); } // base enterrada, oscura
+  const girar = V3.cruz(mc.R, mc.F)[0] * mc.U[0] + V3.cruz(mc.R, mc.F)[1] * mc.U[1] + V3.cruz(mc.R, mc.F)[2] * mc.U[2] < 0;      // si el marco es zurdo, se invierte el sentido de las caras
+  const tri = (a, b, c) => (girar ? B.t(a, c, b) : B.t(a, b, c));
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, c0 = v0 + 1, h0 = v0 + 1 + n, b0 = v0 + 1 + 2 * n;
+    tri(v0, c0 + i, c0 + j);
+    tri(c0 + i, h0 + i, h0 + j); tri(c0 + i, h0 + j, c0 + j);
+    tri(h0 + i, b0 + i, b0 + j); tri(h0 + i, b0 + j, h0 + j);
+  }
+  B.suavizar(v0, i0);
+}
+/** Color de una piedra del empedrado: casi siempre gris volcánico, a veces café, alguna rojiza y alguna clara y lisa; cada una con su tono. */
+function colorAdoquin(rnd) {
+  const r = rnd();
+  if (r < 0.55) return { c: mez('#3b3835', '#58534d', rnd()), mat: MAT.PIEDRA };
+  if (r < 0.84) return { c: mez('#4a3d33', '#67564a', rnd()), mat: MAT.PIEDRA };
+  if (r < 0.9) return { c: mez('#56392f', '#684539', rnd()), mat: MAT.PIEDRA };      // alguna rojiza, apagada
+  return { c: mez('#6a665e', '#827d73', rnd()), mat: MAT.CONCRETO };                  // lisa y gastada por el paso (más rara y menos clara)
+}
+/** Hojita seca: rombo de 2 triángulos pegado al piso, café, quieto. */
+function hojita(B, mc, u, f, h, ang, largo, rnd) {
+  const cs = Math.cos(ang), sn = Math.sin(ang), an = largo * 0.4;
+  const en = (a, b) => { const lu = u + a * cs - b * sn, lf = f + a * sn + b * cs; return [mc.P[0] + mc.R[0] * lu + mc.F[0] * lf + mc.U[0] * h, mc.P[1] + mc.R[1] * lu + mc.F[1] * lf + mc.U[1] * h, mc.P[2] + mc.R[2] * lu + mc.F[2] * lf + mc.U[2] * h]; };
+  const c = mez(mez('#7e6338', '#a38a5c', rnd()), rnd() < 0.3 ? '#4e3a22' : '#b3a07a', rnd() < 0.3 ? 0.5 : 0.18), v = [en(largo / 2, 0), en(0, an / 2), en(-largo / 2, 0), en(0, -an / 2)];
+  const i0 = B.n;
+  for (const p of v) B.v(p[0], p[1], p[2], mc.U[0], mc.U[1], mc.U[2], c, MAT.HOJARASCA, 0.9);
+  const girar = V3.cruz(mc.R, mc.F)[0] * mc.U[0] + V3.cruz(mc.R, mc.F)[1] * mc.U[1] + V3.cruz(mc.R, mc.F)[2] * mc.U[2] < 0;
+  if (girar) { B.t(i0, i0 + 2, i0 + 1); B.t(i0, i0 + 3, i0 + 2); } else { B.t(i0, i0 + 1, i0 + 2); B.t(i0, i0 + 2, i0 + 3); }
+}
+
+/**
+ * El suelo de Las Vías sobre la malla de piso: franjas de piedra clara a ras del empedrado cada ~0,85 m (en la foto del lugar no hay durmientes
+ * sobresalientes), los adoquines 3D del tramo cercano (entre franja y franja, en hileras de piedras de 20 a 35 cm con juntas) y la hojarasca
+ * seca regada. Devuelve { tiras: [mallas de las franjas], piedras: [mallas de adoquines y hojas] }. Solo el piso: no mueve nada.
+ */
+export function empedradoVias(pf, K, calidad, rnd, planB = false) {
+  const BS = new Constructor(), BA = new Constructor(), BH = new Constructor();
+  const sep = calidad === 0 ? 1.25 : 0.84, res = calidad === 0 || planB ? { x: 2, z: 1, y: 1 } : { x: 4, z: 1, y: 1 };
+  const tiras = [], hasta = (planB ? ADOQUINES_HASTA_B : ADOQUINES_HASTA)[calidad] ?? 40, hojitasHasta = (planB ? ADOQUINES_HASTA_B : HOJITAS_HASTA)[calidad] ?? 56;
+  for (let s = -6, i = 0; s < pf.largo - 0.2; s += sep * (0.94 + rnd() * 0.12), i++) {
+    const mc = marcoExt(pf, s), tw = (rnd() - 0.5) * 0.06, c = Math.cos(tw), sn = Math.sin(tw);
+    const ex = V3.norm(V3.sum(V3.mul(mc.R, c), V3.mul(mc.F, sn))), ey = mc.U, ez = V3.cruz(ex, ey), alto = 0.07, ancho = 0.24 + rnd() * 0.12;
+    const h = 0.118 + (rnd() - 0.5) * 0.012 - alto / 2;                  // la cara de arriba queda a ras del empedrado (a ~12 cm del perfil)
+    const o = [mc.P[0] + ey[0] * h, mc.P[1] + ey[1] * h, mc.P[2] + ey[2] * h];
+    const claro = rnd() < 0.7 ? (planB ? mez('#857e72', '#6b655a', rnd()) : mez(mez('#aaa295', '#8a8376', rnd()), '#5a5248', rnd() * 0.25)) : mez('#6f6a60', '#58544c', rnd());   // concreto o piedra clara y empolvada; alguna oscura
+    cajaIrregular(BS, o, ex, ey, ez, { largo: 2.84 * (0.98 + rnd() * 0.04), alto, ancho, cols: [claro, mez(claro, '#4a463e', 0.4)], mat: MAT.CONCRETO, chip: 0.025, ruido: 0.006, res, grieta: rnd() < 0.3 ? 1 : 0, semilla: i * 7 + 1, mancha: 0.5 });
+    BS.punto();
+    tiras.push({ s, ancho });
+  }
+  // adoquines: entre cada par de franjas, una o dos hileras de piedras de ancho distinto que llenan de lado a lado
+  for (let j = 0; j + 1 < tiras.length; j++) {
+    const a = tiras[j], b = tiras[j + 1], sA = a.s + a.ancho / 2 + 0.025, sB = b.s - b.ancho / 2 - 0.025, g = sB - sA;
+    if (sA > hasta) break;
+    if (g < 0.2) continue;
+    const filas = Math.max(1, Math.round(g / 0.28)), paso = g / filas;
+    for (let r = 0; r < filas; r++) {
+      const sc = sA + (r + 0.5) * paso, mc = marcoExt(pf, sc), rz = paso / 2 * 0.95;
+      let u = -1.4 + (rnd() - 0.5) * 0.06;
+      while (u < 1.36) {
+        let ancho = 0.22 + rnd() * 0.2; if (u + ancho > 1.42) ancho = 1.42 - u; if (ancho < 0.12) break;   // la última piedra se queda en el empedrado: no trepa a la guarnición
+        const uc = u + ancho / 2, hs = hCorteVias(uc, mc.P, mc.R), { c, mat } = colorAdoquin(rnd);
+        let vis = 0.012 + rnd() * rnd() * 0.06 + (mat === MAT.CONCRETO ? 0.004 : 0);
+        if (Math.abs(Math.abs(uc) - 0.72) < ancho / 2 + 0.09) vis = Math.min(vis, 0.01);   // bajo el patín del riel la piedra queda a ras: no lo atraviesa
+        adoquin(BA, mc, uc, (rnd() - 0.5) * 0.03, hs, ancho / 2 * 0.96, rz * (0.85 + rnd() * 0.2), vis, (rnd() - 0.5) * 0.5, rnd, c, mat);
+        BA.punto();
+        u += ancho + 0.012 + rnd() * 0.02;
+      }
+    }
+  }
+  // hojitas secas sueltas sobre el empedrado y contra las guarniciones: más en las orillas, donde el paso las arrima
+  const porMetro = Math.round((planB ? 14 : 26) * K);
+  for (let s = -4; s < Math.min(hojitasHasta, pf.largo); s += 1) for (let k = 0; k < porMetro; k++) {
+    const ss = s + rnd(), mc = marcoExt(pf, ss), u = rnd() < 0.35 ? (rnd() < 0.5 ? -1 : 1) * (1.15 + rnd() * 0.3) : (rnd() - 0.5) * 2.7;
+    hojita(BH, mc, u, 0, hCorteVias(u, mc.P, mc.R) + 0.03 + (ss < hasta ? 0.02 : 0), rnd() * Math.PI, 0.05 + rnd() * 0.06, rnd);
+    BH.punto();
+  }
+  return { tiras: BS.todo(), piedras: [...BA.todo(), ...BH.todo()] };
+}
+
 /** Todo lo que va sobre la vía. Devuelve { solidas: [mallas], pastos: [mallas de tarjetas] }. */
 function viasReal(pf, K, calidad) {
-  const rnd = azar(11), BS = new Constructor(), BR = new Constructor(), BM = new Constructor(), BP = new Constructor(), BG = new Constructor();
-  const { nodos } = corteReal('vias');
-  const hCorte = (u, P, R) => { // altura del piso a `u` (sobre el perfil): lo interpola entre nodos
-    let i = 0; while (i < nodos.length - 2 && nodos[i + 1].u < u) i++;
-    const a = nodos[i], b = nodos[i + 1], t = lim((u - a.u) / (b.u - a.u), 0, 1);
-    return alturaNodo(a, P[0] + R[0] * a.u, P[2] + R[2] * a.u) * (1 - t) + alturaNodo(b, P[0] + R[0] * b.u, P[2] + R[2] * b.u) * t;
-  };
-  // durmientes: de concreto, agrietados, medio enterrados, con un poco de giro, altura y separación distintos
-  const sep = calidad === 0 ? 1.25 : 0.84, res = calidad === 0 ? { x: 4, z: 2, y: 1 } : { x: 5, z: 3, y: 1 };
-  for (let s = 0.5, i = 0; s < pf.largo - 0.2; s += sep * (0.94 + rnd() * 0.12), i++) {
-    const mc = marco(pf, s), tw = (rnd() - 0.5) * 0.06, c = Math.cos(tw), sn = Math.sin(tw);
-    const ex = V3.norm(V3.sum(V3.mul(mc.R, c), V3.mul(mc.F, sn))), ey = mc.U, ez = V3.cruz(ex, ey), alto = 0.19, h = 0.14 - alto / 2 + (rnd() - 0.5) * 0.02;
-    const o = [mc.P[0] + ey[0] * h, mc.P[1] + ey[1] * h, mc.P[2] + ey[2] * h];
-    const claro = mez('#7f796e', '#6b6356', rnd());   // concreto viejo y sucio (el motor le suma textura y luz de cielo)
-    cajaIrregular(BS, o, ex, ey, ez, { largo: 2.25 * (0.97 + rnd() * 0.06), alto, ancho: 0.32 + rnd() * 0.05, cols: [claro, mez(claro, '#4a463e', 0.45)], mat: MAT.CONCRETO, chip: 0.04, ruido: 0.01, res, grieta: rnd() < 0.4 ? (rnd() < 0.3 ? 2 : 1) : 0, semilla: i * 7 + 1, mancha: 0.6 });
-    BS.punto();
-  }
+  const rnd = azar(11), BR = new Constructor(), BM = new Constructor(), BP = new Constructor(), BG = new Constructor();
+  const { tiras, piedras } = empedradoVias(pf, K, calidad, rnd);
   rielReal(BR, pf, -0.72, 0, calidad === 0 ? 2 : 1.5); rielReal(BR, pf, 0.72, 1, calidad === 0 ? 2 : 1.5);
   // rodillos del cable cada ~9 m
   for (let s = 5; s < pf.largo - 2; s += 9) { rodillo(BM, marco(pf, s), rnd); BM.punto(); }
-  // piedritas sueltas 3D en el lecho y en el borde de las cunetas, y hojarasca en manchones
-  const cantidad = Math.round(2.2 * K);
+  // piedritas sueltas 3D (fuera del empedrado 3D) y manchones de hojarasca; el empedrado lleva los suyos
+  const cantidad = Math.max(1, Math.round(0.9 * K)), hasta = ADOQUINES_HASTA[calidad] ?? 40;
   for (let s = 0; s < pf.largo; s += 1) for (let k = 0; k < cantidad; k++) {
-    const ss = s + rnd(), mc = marco(pf, Math.min(ss, pf.largo)), u = rnd() < 0.8 ? (rnd() - 0.5) * 2.7 : (rnd() < 0.5 ? -1 : 1) * (2.7 + rnd() * 3.5);
+    const ss = s + rnd(), mc = marco(pf, Math.min(ss, pf.largo)), u = rnd() < 0.8 ? (rnd() - 0.5) * 2.7 : (rnd() < 0.5 ? -1 : 1) * (2.4 + rnd() * 3.5);
+    if (Math.abs(u) < 1.4 && ss < hasta + 1) continue;                            // donde hay adoquines 3D no se encima gravilla
     const x = mc.P[0] + mc.R[0] * u, z = mc.P[2] + mc.R[2] * u;
-    const y = Math.abs(u) < 2.6 ? mc.P[1] + hCorte(u, mc.P, mc.R) : mc.P[1] + talud(Math.abs(u), x, z);
-    if (Math.abs(u) > 1.45 && Math.abs(u) < 2.65 && rnd() < 0.7) continue;      // la cuneta casi no lleva piedras: lleva tierra
-    piedrita(BP, x, y + 0.01, z, 0.04 + rnd() * rnd() * 0.12, rnd, [mez('#7a7064', '#8f8474', rnd()), mez('#9a8e7e', '#a89c8a', rnd())]);
+    const y = Math.abs(u) < 2.6 ? mc.P[1] + hCorteVias(u, mc.P, mc.R) : mc.P[1] + talud(Math.abs(u), x, z);
+    if (Math.abs(u) > 1.45 && Math.abs(u) < 2.4 && rnd() < 0.7) continue;      // la guarnición casi no lleva piedras
+    piedrita(BP, x, y + 0.01, z, 0.04 + rnd() * rnd() * 0.1, rnd, [mez('#5a544c', '#7a7064', rnd()), mez('#7a7064', '#8f8474', rnd())]);
     BP.punto();
   }
-  const manchas = Math.round(0.7 * K * pf.largo / 3);
+  const manchas = Math.round(2.6 * K * pf.largo / 3);
   for (let i = 0; i < manchas; i++) {
-    const ss = rnd() * pf.largo, mc = marco(pf, ss), u = (rnd() - 0.5) * 4.6, x = mc.P[0] + mc.R[0] * u, z = mc.P[2] + mc.R[2] * u;
-    const y = mc.P[1] + (Math.abs(u) < 2.6 ? hCorte(u, mc.P, mc.R) : talud(Math.abs(u), x, z)) + 0.014;
-    hojarasca(BP, x, y, z, 0.25 + rnd() * 0.5, rnd);
+    const ss = rnd() * pf.largo, mc = marco(pf, ss), orilla = rnd() < 0.3, u = orilla ? (rnd() < 0.5 ? -1 : 1) * (1.15 + rnd() * 0.5) : (rnd() - 0.5) * 4.6, x = mc.P[0] + mc.R[0] * u, z = mc.P[2] + mc.R[2] * u;
+    if (Math.abs(u) < 2.2 && ss < hasta + 1) continue;   // sobre las piedras 3D y la guarnición solo van hojitas sueltas: un manchón plano se vería como un parche
+    const y = mc.P[1] + (Math.abs(u) < 2.6 ? hCorteVias(u, mc.P, mc.R) : talud(Math.abs(u), x, z)) + 0.03;
+    hojarasca(BP, x, y, z, 0.15 + rnd() * 0.3, rnd);
     BP.punto();
   }
-  // hierbitas en las grietas de las cunetas y en el pie de los durmientes
-  const hierbas = Math.round(pf.largo / 2.4 * K);
+  // hierba seca en la tierra de las orillas y en las juntas entre el empedrado y la guarnición
+  const hierbas = Math.round(pf.largo / 2.2 * K);
   for (let i = 0; i < hierbas; i++) {
-    const mc = marco(pf, rnd() * pf.largo), lado = rnd() < 0.5 ? -1 : 1, enSuelo = rnd() < 0.55, u = lado * (enSuelo ? 1.82 + rnd() * 0.2 : 1.5 + rnd() * 1.0);
-    const x = mc.P[0] + mc.R[0] * u, z = mc.P[2] + mc.R[2] * u, y = mc.P[1] + hCorte(u, mc.P, mc.R);
+    const mc = marco(pf, rnd() * pf.largo), lado = rnd() < 0.5 ? -1 : 1, enOrilla = rnd() < 0.75, u = lado * (enOrilla ? 2.25 + rnd() * 0.5 : 1.36 + rnd() * 0.08);
+    const x = mc.P[0] + mc.R[0] * u, z = mc.P[2] + mc.R[2] * u, y = mc.P[1] + hCorteVias(u, mc.P, mc.R);
     macolla(BG, { x, y, z, alto: 0.22 + rnd() * 0.3, ancho: 0.2 + rnd() * 0.15, n: 3, rnd });
     BG.punto();
   }
-  return { solidas: [...BS.todo(), ...BR.todo(), ...BM.todo(), ...BP.todo()], pastos: BG.todo() };
+  return { solidas: [...tiras, ...BR.todo(), ...BM.todo(), ...BP.todo(), ...piedras], pastos: BG.todo() };
 }
 
 /** Muros bajos de piedra: bloques irregulares con esquinas gastadas. */
@@ -1170,7 +1294,7 @@ export function armarMundo({ calidad = 2, realista = true } = {}) {
   add(rio(), 'agua');
   for (const pf of PERFILES) {
     add(franja(pf, { paso: pf.ruta.piso === 'vias' ? 1 : 2 }), 'solido', { detalle: true });
-    if (pf.ruta.piso === 'vias') add(vias(pf));
+    if (pf.ruta.piso === 'vias') add(vias(pf, calidad));
     if (pf.ruta.piso !== 'vereda') add(muros(pf));
     if (pf.ruta.piso === 'vereda') { add(escalones(pf)); add(puente(pf)); }
     add(vegetacion(pf));
@@ -1180,3 +1304,6 @@ export function armarMundo({ calidad = 2, realista = true } = {}) {
   add(escenarioNuevo(calidad, false, null).solidas.map(sinExtras));
   return { piezas, perfiles: PERFILES, instancias: { tambo: [], matorral1: [], matorral2: [], roca: [] } };
 }
+
+/** Para las pruebas: la franja y las piezas de Las Vías del motor realista, y el corte de la vía. */
+export { viasReal, franjaReal, corteReal };

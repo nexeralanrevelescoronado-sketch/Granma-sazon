@@ -3,7 +3,7 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { validar } from '../js/camino/mallas.js';
 import { RUTAS, rutaPorId, perfil, tipoPendiente, crearMarcha, pasoMarcha, teletransportar, cercano, muestrasAltitud, ENERGIA_PARA_AGARRAR } from '../js/barranca/ruta.js';
-import { armarMundo, terreno, terrenoLejano, franja, excursionista, pose, rioZ, rioY, RIO, CERCA, puntoExtendido, ANTES, cordillera, rioReal, alturaRelieve, alturaMundo } from '../js/barranca/mundo.js';
+import { armarMundo, terreno, terrenoLejano, franja, excursionista, pose, rioZ, rioY, RIO, CERCA, puntoExtendido, ANTES, cordillera, rioReal, alturaRelieve, alturaMundo, viasReal, franjaReal, corteReal, empedradoVias, ADOQUINES_HASTA } from '../js/barranca/mundo.js';
 import { FUENTE, REJILLA, RUTAS_RELIEVE } from '../js/barranca/relieve-datos.js';
 import { MAT, validarExtras, RECORTADOS } from '../js/barranca/material.js';
 import { Constructor, arbol, copa, macolla, roca, tubo, cajaIrregular, azar } from '../js/barranca/vegetal.js';
@@ -123,17 +123,17 @@ test('mundo: con realista:false sale el mundo de antes (sin tarjetas, sin materi
 test('mundo: los rieles son de acero oxidado con perfil: ACERO solo en la cara de arriba y OXIDO a los lados; durmientes y cunetas de concreto', () => {
   for (const cal of [0, 2]) {
     const w = armarMundo({ calidad: cal });
-    let acero = 0, oxido = 0, oxidoLado = 0, concreto = 0, grava = 0, terreno = 0;
+    let acero = 0, oxido = 0, oxidoLado = 0, concreto = 0, empedrado = 0, terreno = 0;
     for (const { malla: m } of w.piezas) for (let i = 0; i < m.mat.length; i++) {
       const ny = m.nor[3 * i + 1];
       if (m.mat[i] === MAT.ACERO) { acero++; assert.ok(ny > 0.6, 'la cara de acero mira hacia arriba (aun en la pendiente)'); }
       else if (m.mat[i] === MAT.OXIDO) { oxido++; if (Math.abs(ny) < 0.5) oxidoLado++; }
       else if (m.mat[i] === MAT.CONCRETO) concreto++;
-      else if (m.mat[i] === MAT.GRAVA) grava++;
+      else if (m.mat[i] === MAT.EMPEDRADO) empedrado++;
       else if (m.mat[i] === MAT.TERRENO) terreno++;
     }
     assert.ok(acero > 100 && oxido > acero && oxidoLado > 100, `calidad ${cal}: acero ${acero}, óxido ${oxido}, óxido de lado ${oxidoLado}`);
-    assert.ok(concreto > 1000 && grava > 500 && terreno > 5000);
+    assert.ok(concreto > 1000 && empedrado > 500 && terreno > 5000);   // Las Vías ya no son de grava: el piso entre los rieles es empedrado
   }
 });
 
@@ -410,4 +410,54 @@ test('mundo híbrido: presupuesto de triángulos de las piezas procedurales con 
     assert.ok(reempl > 0 && reempl < tri * 0.02, 'las piezas de reemplazo son una parte pequeña');
     assert.ok(w.piezas.length <= 28, `calidad ${cal}: ${w.piezas.length} llamadas de dibujo`);
   }
+});
+
+test('Las Vías: el piso entre los rieles es empedrado (no grava), con franjas de piedra a ras y guarnición de concreto a los lados', () => {
+  const pf = armarMundo({ calidad: 0 }).perfiles.find((p) => p.id === 'vias');
+  // el corte de la vía: del centro a la guarnición (1,4 m) todo es empedrado y su banda lleva el material EMPEDRADO; nada es grava
+  const { nodos, bandas } = corteReal('vias');
+  const centro = nodos.filter((n) => Math.abs(n.u) <= 1.4);
+  assert.ok(centro.length >= 7 && centro.every((n) => n.zona === 'empvia'), 'todos los nodos del centro son empedrado');
+  assert.ok(!nodos.some((n) => n.zona === 'grava') && !bandas.includes(MAT.GRAVA), 'ya no hay grava en el corte de la vía');
+  nodos.forEach((n, k) => { if (k < nodos.length - 1 && Math.abs(n.u) < 1.4 && Math.abs(nodos[k + 1].u) < 1.4) assert.equal(bandas[k], MAT.EMPEDRADO, 'la banda del centro es de empedrado'); });
+  // la guarnición queda por encima del empedrado y tiene su orilla redondeada (varios escalones de altura, no un solo corte)
+  const lip = nodos.filter((n) => n.u > 1.4 && n.zona === 'lip');
+  assert.ok(lip.length >= 4 && Math.max(...lip.map((n) => n.h)) > 0.2 && lip[0].h > 0.09 && lip[0].h < Math.max(...lip.map((n) => n.h)), 'la guarnición sube de a poco');
+  // en el mundo armado, los vértices de la franja cerca del eje de la vía son EMPEDRADO y no hay GRAVA a menos de 1,3 m del centro
+  for (const cal of [0, 2]) {
+    const w = armarMundo({ calidad: cal }); let emp = 0, grava = 0;
+    for (const { malla: m } of w.piezas) for (let i = 0; i < m.mat.length; i++) {
+      const x = m.pos[3 * i], z = m.pos[3 * i + 2];
+      if (m.mat[i] !== MAT.EMPEDRADO && m.mat[i] !== MAT.GRAVA) continue;
+      const c = cercano(pf, x, z, 1.3);
+      if (c.d > 1.3) continue;
+      if (m.mat[i] === MAT.EMPEDRADO) emp++; else grava++;
+    }
+    assert.ok(emp > 300 && grava === 0, `calidad ${cal}: empedrado ${emp} y grava ${grava} cerca del eje de la vía`);
+  }
+});
+
+test('Las Vías: adoquines 3D solo en el tramo cercano (más lejos es textura), a ras del piso y con vértices dentro de un tope por calidad', () => {
+  const pf = armarMundo({ calidad: 0 }).perfiles.find((p) => p.id === 'vias');
+  // topes: lo que había antes de este cambio (franja + piezas de la vía: 58 533 / 90 372 / 90 500 vértices) con a lo más 35 % más
+  const topes = [79000, 122000, 122000], K = [0.55, 0.8, 1];
+  for (const cal of [0, 1, 2]) {
+    const f = franjaReal(pf, cal === 0 ? 1.6 : 1.1), v = viasReal(pf, K[cal], cal);
+    const verts = [f, ...v.solidas].flat().reduce((a, m) => a + m.pos.length / 3, 0);
+    assert.ok(verts <= topes[cal], `calidad ${cal}: ${verts} vértices en Las Vías (tope ${topes[cal]})`);
+    for (const m of v.solidas) assert.deepEqual(validar(m), [], `calidad ${cal}`);
+  }
+  // los adoquines (MAT.PIEDRA o concreto liso) caen entre el inicio y el límite de su calidad, todos con la cara de arriba hacia arriba
+  for (const cal of [0, 2]) {
+    const { piedras } = empedradoVias(pf, K[cal], cal, azar(11));
+    let n = 0, arriba = 0, lejos = 0;
+    for (const m of piedras) for (let i = 0; i < m.mat.length; i++) {
+      if (m.mat[i] !== MAT.PIEDRA) continue;
+      n++; if (m.nor[3 * i + 1] > 0.2) arriba++;
+      const c = cercano(pf, m.pos[3 * i], m.pos[3 * i + 2], 4); if ((c.i / pf.n) * pf.largo > ADOQUINES_HASTA[cal] + 2) lejos++;   // metros desde el inicio
+    }
+    assert.ok(n > 300 && arriba / n > 0.4, `calidad ${cal}: ${n} vértices de adoquín, ${arriba} miran hacia arriba`);
+    assert.equal(lejos, 0, `calidad ${cal}: no hay adoquines más allá de ${ADOQUINES_HASTA[cal]} m`);
+  }
+  assert.ok(ADOQUINES_HASTA[0] < ADOQUINES_HASTA[1] && ADOQUINES_HASTA[1] <= ADOQUINES_HASTA[2], 'a menor calidad, menos adoquines 3D');
 });

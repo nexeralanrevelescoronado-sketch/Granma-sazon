@@ -6,7 +6,7 @@ import {
   vectorJoystick, posicionPerilla, entradaAMundo, teclaDireccion, vectorTeclas, redondearKm, miles, textoFaltan, textoRumbo, textoDistancia, textoSellos,
   nombreDeLugar, lonLatDelJugador, recortar, porQue, resumenResultados, sugerenciaVacia, armarTarjetas, limpiarIntereses, alternarInteres, alternarZona,
   proponerConRespaldo, reemplazarEn, recetaDe, leccionesDe, hablaVisibleAntes, crearSesionMision, cicloEnfoque, modoHoja, fechaCorta, ANCHO_LATERAL, ZONA_MUERTA_JOY,
-  TIPO_LUGAR, nombreTipo,
+  TIPO_LUGAR, nombreTipo, teclaAccion, estadoVehiculo, avisoVehiculo, anuncioVehiculo, VIAJEROS, anuncioViajero, TIPOS_VEHICULO,
 } from '../js/camino/ui.js';
 import {
   anilloAPath, geometriaEstados, lineaAPath, limitarCentro, escalaAjustada, escalaSeguir, mundoAPantalla, pantallaAMundo, anclarZoom, crearRepartidor, ajustarZonasTactiles,
@@ -363,4 +363,74 @@ test('mejoras del mapa: chip «con entrada», globitos «+N», hoja que se desli
   assert.ok(/\.cm-hoja-cab\{touch-action:none;[^}]*user-select:none/.test(css), 'el título no se selecciona al arrastrar');
   assert.ok(/className = 'cm3d-grupo'/.test(esc3) && /Acercar el mapa/.test(esc3) && /acercarMapa\(/.test(esc3), 'los globitos acercan el mapa');
   assert.ok(/<h2 id="h-regiones">🗺️/.test(lee('js/vistas/inicio.js')), '«Recetas por región» vuelve a llevar el mapa 🗺️');
+});
+
+/* ------------------------------------------------------------------ §14: ¿Quién viaja?, trotar, carro y moto */
+test('teclas del vehículo: F sube y baja, Shift trota; E y las flechas no se tocan (E gira la cámara)', () => {
+  assert.equal(teclaAccion({ key: 'f' }), 'vehiculo');
+  assert.equal(teclaAccion({ key: 'F' }), 'vehiculo');
+  assert.equal(teclaAccion({ key: 'Shift' }), 'trotar');
+  for (const k of ['e', 'E', 'q', 'a', 'w', 'ArrowUp', 'Enter', '+', '', undefined]) assert.equal(teclaAccion({ key: k }), null, `la tecla ${k} no es de aquí`);
+  assert.equal(teclaAccion(null), null);
+  // Ctrl/Cmd/Alt + F es «buscar» del navegador: no sube ni baja del vehículo (con Shift sí se sigue soltando el trote)
+  for (const m of ['ctrlKey', 'metaKey', 'altKey']) assert.equal(teclaAccion({ key: 'f', [m]: true }), null, `${m}+F no es del vehículo`);
+  assert.equal(teclaAccion({ key: 'Shift', ctrlKey: true }), 'trotar');
+  for (const k of ['f', 'shift']) assert.equal(teclaDireccion({ key: k }), null, `${k} no se camina`);
+  // la cámara sigue siendo dueña de Q/E
+  assert.ok(/k === 'q' \|\| k === 'e'/.test(readFileSync(join(R, 'js/camino/camara.js'), 'utf8')), 'camara.js usa Q/E: por eso el vehículo va en F');
+});
+test('botón del vehículo: Bajar manejando, Subir si está a la mano, Traer si está lejos (carro y moto, ES/EN)', () => {
+  const t = (modo, tipo, cerca) => estadoVehiculo({ modo, tipo, cerca });
+  assert.deepEqual(['carro', 'moto'], [...TIPOS_VEHICULO]);
+  assert.deepEqual([t('pie', 'carro', false).accion, t('pie', 'carro', false).es, t('pie', 'carro', false).en], ['traer', 'Traer mi carro', 'Bring my car']);
+  assert.deepEqual([t('pie', 'moto', false).accion, t('pie', 'moto', false).es, t('pie', 'moto', false).en], ['traer', 'Traer mi moto', 'Bring my motorbike']);
+  assert.deepEqual([t('pie', 'carro', true).accion, t('pie', 'carro', true).es, t('pie', 'carro', true).en], ['subir', 'Subir al carro', 'Get in the car']);
+  assert.deepEqual([t('pie', 'moto', true).accion, t('pie', 'moto', true).es, t('pie', 'moto', true).en], ['subir', 'Subir a la moto', 'Get on the motorbike']);
+  // manejando manda el modo, no el selector ni «cerca»
+  assert.deepEqual([t('carro', 'moto', true).accion, t('carro', 'moto', true).tipo, t('carro', 'moto', true).es, t('carro', 'moto', true).en], ['bajar', 'carro', 'Bajar', 'Get out']);
+  assert.deepEqual([t('moto', 'carro', false).accion, t('moto', 'carro', false).tipo, t('moto', 'carro', false).en], ['bajar', 'moto', 'Get off']);
+  // entradas raras no truenan
+  assert.equal(estadoVehiculo().accion, 'traer');
+  assert.equal(estadoVehiculo({ modo: 'volando', tipo: 'avión', cerca: 1 }).tipo, 'carro');
+  for (const cerca of [true, false]) for (const modo of ['pie', 'carro', 'moto']) {
+    const e = t(modo, 'carro', cerca);
+    assert.ok(e.es && e.en && e.emoji, 'siempre trae texto y emoji');
+  }
+});
+test('avisos de Granma del vehículo: bilingües, cálidos y con «mijo» fuera de las comillas', () => {
+  for (const caso of ['traer', 'primera', 'lejos', 'sinLugar', 'sinBajar']) for (const tipo of ['carro', 'moto']) {
+    const a = avisoVehiculo(caso, tipo);
+    assert.ok(a.es.length > 10 && a.en.length > 10, `${caso}/${tipo} en los dos idiomas`);
+    assert.ok(/mijo/.test(a.es) && /mijo/.test(a.en), `${caso}/${tipo}: Granma le dice mijo (la app lo cambia a mija)`);
+    assert.ok(!/mijo/.test((a.es.match(/«[^»]*»/g) || []).join('')), 'lo de las comillas no lleva mijo (no se cambia)');
+    assert.ok(!/culpa|error|mal|torpe|no puedes/i.test(a.es), `${caso}: sin culpa`);
+    assert.ok(a.es.length <= 90 && a.en.length <= 100, `${caso}: corto para un globito`);
+  }
+  assert.match(avisoVehiculo('traer', 'moto').es, /moto/); assert.match(avisoVehiculo('traer', 'carro').en, /car/);
+  assert.match(avisoVehiculo('primera', 'moto').en, /Get off/); assert.match(avisoVehiculo('primera', 'carro').en, /Get out/);
+  assert.deepEqual(avisoVehiculo('nada'), { es: '', en: '' });
+  for (const ev of ['subir', 'bajar', 'traer']) { const a = anuncioVehiculo(ev, 'moto'); assert.ok(a.es && a.en, ev); }
+  assert.match(anuncioVehiculo('subir', 'carro').es, /manejando tu carro/); assert.match(anuncioVehiculo('subir', 'moto').en, /driving your motorbike/);
+  assert.deepEqual(anuncioVehiculo('otra'), { es: '', en: '' });
+});
+test('¿Quién viaja?: dos opciones con su emoji y su anuncio', () => {
+  assert.deepEqual(VIAJEROS.map((v) => v.id), ['excursionista', 'monito']);
+  assert.deepEqual(VIAJEROS.map((v) => [v.es, v.en]), [['La excursionista', 'The hiker'], ['Mi monito', 'My little traveler']]);
+  assert.match(anuncioViajero('monito').es, /monito/); assert.match(anuncioViajero('excursionista').en, /hiker/);
+});
+test('la interfaz del vehículo: piso táctil, :active, hover solo con ratón, sin transition:all y quieta con «reducir movimiento»', () => {
+  const css = readFileSync(join(R, 'css/camino.css'), 'utf8'), ui = readFileSync(join(R, 'js/camino/ui.js'), 'utf8'), vista = readFileSync(join(R, 'js/vistas/camino.js'), 'utf8');
+  assert.ok(!/transition:\s*all/.test(css), 'nada de transition: all');
+  assert.ok(/\.cm-btn\{[^}]*min-height:44px;min-width:44px/.test(css), 'todo .cm-btn (selector, vehículo, trotar) mide ≥ 44 px');
+  assert.ok(/\.cm-btn:active\{transform:scale\(\.97\)\}/.test(css) && /\.cm-veh \.cm-btn\{transition:transform 160ms var\(--cm-ease\)\}/.test(css), ':active con scale(.97) en 160 ms con la curva fuerte');
+  assert.ok(/--cm-ease:cubic-bezier\(\.23,1,\.32,1\)/.test(css), 'la curva es cubic-bezier(0.23, 1, 0.32, 1)');
+  const reduce = css.slice(css.indexOf('@media (prefers-reduced-motion:reduce){'));
+  assert.ok(/\.cm-veh \.cm-btn:active[^}]*\{transform:none\}/.test(reduce.slice(0, 500)), 'con reducir movimiento no hay transform al apretar');
+  assert.ok(!/\.cm-veh[^{]*:hover/.test(css.slice(0, css.indexOf('@media (hover:hover)'))), 'el hover del vehículo vive solo dentro de hover:hover');
+  assert.ok(/\.cm-veh-btn:hover/.test(css.slice(css.indexOf('@media (hover:hover) and (pointer:fine)'))), 'hover solo con ratón');
+  assert.ok(/data-a="trotar" aria-pressed="false"/.test(ui), '«Trotar» es un botón con aria-pressed');
+  assert.ok(/data-a="veh-carro" aria-pressed="true" aria-label=/.test(ui) && /data-a="veh-moto" aria-pressed="false" aria-label=/.test(ui), 'el selector son dos botones con nombre');
+  assert.ok(/\['Traer mi carro'|Traer mi carro/.test(ui) && /Bring my car/.test(ui), 'etiquetas bilingües');
+  assert.ok(/alViajero/.test(ui) && /alViajero/.test(vista) && /crearViajera/.test(vista) && /crearVehiculoCamino\('carro'/.test(vista) && /crearVehiculoCamino\('moto'/.test(vista), 'la vista arma la viajera y los dos vehículos y los pasa a la escena');
+  assert.ok(/viajero: hacerViajero\(\), vehiculos: hacerVehiculos\(\)/.test(vista), 'montarEscena recibe viajero y vehículos');
 });

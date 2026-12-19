@@ -42,6 +42,8 @@ export function adoptar(datos) {
     nuevo.camino = mezclarCamino(nuevo.camino, caminoAqui); mezclo = traeMas(nuevo.camino, datos?.camino);
     // Lo que le gusta a la persona para viajar (y el viaje que armó) es solo de este teléfono: la cuenta no lo trae y aquí no se pierde.
     for (const k of ['intereses', 'viaje']) { if (esObj(caminoAqui) && k in caminoAqui) nuevo.camino[k] = caminoAqui[k]; else nuevo.camino[k] = k === 'intereses' ? [] : null; }
+    // Lo mismo con quién viaja y dónde dejó el carro y la moto (SPEC §14): si aquí no había nada, no se crea la llave.
+    for (const k of ['viajero', 'vehiculos']) { if (esObj(caminoAqui) && k in caminoAqui) nuevo.camino[k] = caminoAqui[k]; else delete nuevo.camino[k]; }
   }
   reemplazar(nuevo); guardar();
   return mezclo;
@@ -50,7 +52,10 @@ export function adoptar(datos) {
 export function sumarSellos(camino) {
   if (!esObj(camino) || !traeMas(camino, S.camino)) return false;
   const m = mezclarCamino(S.camino, camino);
-  if (esObj(S.camino)) { for (const k of Object.keys(S.camino)) delete S.camino[k]; Object.assign(S.camino, m); } else S.camino = m;
+  if (esObj(S.camino)) { // quién viaja y los vehículos son solo de este teléfono: se conservan
+    const propios = {}; for (const k of ['viajero', 'vehiculos']) if (k in S.camino) propios[k] = S.camino[k];
+    for (const k of Object.keys(S.camino)) delete S.camino[k]; Object.assign(S.camino, m, propios);
+  } else S.camino = m;
   return true;
 }
 /** Otra pestaña guardó: se suman sus sellos (y el XP que ganó con ellos) a esta pestaña; así la que guarde después no pisa a la otra. No se guarda aquí: no hay bucle. */

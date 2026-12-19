@@ -81,7 +81,7 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
 
   function posicion() {
     if (montado()) { const s = escena.siguiendo && escena.siguiendo(); if (s && Number.isFinite(s.x)) return { x: s.x, z: s.z, rumbo: Number(s.rumbo) || 0, v: Number(s.v) || 0 }; }
-    return escena.estado();
+    return escena.posicion ? escena.posicion() : escena.estado(); // a pie, ella; si no, el vehículo
   }
 
   // ---- la hoja: la lista de encargos o la entrega
@@ -246,7 +246,7 @@ export function montarMandados({ mj, escena, paradas, cliente = () => null, mont
     const e = posicion();
     if (!e || !Number.isFinite(e.x)) return;
     const antes = puedeEntregar;
-    puedeEntregar = !!activo && listoParaEntregar(activo.p, e.x, e.z, Number(e.v) || 0);
+    puedeEntregar = !!activo && listoParaEntregar(activo.p, e.x, e.z, escena.aPie && escena.aPie() ? 0 : Number(e.v) || 0); // a pie se entrega aunque vaya trotando
     if (antes !== puedeEntregar) pintarBoton();
     if (!activo) return;
     const d = distancia(e, activo.p), m = textoMetros(d, idioma());

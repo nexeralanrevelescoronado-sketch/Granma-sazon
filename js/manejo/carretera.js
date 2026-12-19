@@ -1878,7 +1878,7 @@ export function crearCarretera(opciones = {}) {
   if (marMalla) mallas.mar = marMalla;
 
   return {
-    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : malecon ? 'malecon' : ruinas ? 'arqueologica' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa,
+    tipo: 'carretera', estilo: sierra ? 'montana' : dunas ? 'desierto' : malecon ? 'malecon' : ruinas ? 'arqueologica' : 'carretera', semilla, origen, destino, km, largo, paisaje, costa, aguaD: costa ? marD0 : null, aguaS0: costa ? costaS0 : null, // aguaD: a cuántos metros del centro empieza el agua (para que nadie camine al mar)
     tunel: tunel && { s0: tunel.s0, s1: tunel.s1, ancho: tunel.ancho }, miradores: miradores.map((mi) => ({ s: mi.s, s0: mi.s0, s1: mi.s1, lado: mi.lado })),
     paradores: paradores.map((pa) => ({ s: pa.s, s0: pa.s0, s1: pa.s1, lado: pa.lado })), dunas: zonaDunas && { s0: zonaDunas.s0, s1: zonaDunas.s1, limite: LIM_DUNAS },
     ruinas: ruinas ? { estacionamiento: { s: estacion.s, s0: estacion.s0, s1: estacion.s1, lado: 1 }, piramides: piramides.map((q) => ({ ...q })) } : null,

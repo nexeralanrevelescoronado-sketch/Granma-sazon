@@ -13,7 +13,7 @@ const B = `http://localhost:${srv.address().port}/`, fallas = [], errores = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoBase = () => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: { v: 1, sellos: {}, pos: { x: -2, z: -1, rumbo: 0 }, ligero: false, visto: true, intereses: [], viaje: null } });
+const estadoBase = () => JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: 'Ana', listo: true, legal: '2026-12-19.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, caps: {}, recetas: {}, consejos: {}, cotorreos: {}, biblia: {}, insignias: {}, pruebas: {}, misiones: { fecha: '', prog: {}, cobradas: {} }, stats: { retoMejor: 0, retos: 0 }, ajustes: { sonido: false, voz: false, vozV: 2 }, constancia: { fecha: null }, camino: { v: 1, sellos: {}, pos: { x: -2, z: -1, rumbo: 0 }, ligero: false, visto: true, intereses: [], viaje: null } });
 const b = await chromium.launch({ args: GL });
 const leer = (pg) => pg.evaluate(() => JSON.parse(localStorage.getItem('granma:v1') || '{}'));
 async function abrir(ancho, reducir, nombre) {

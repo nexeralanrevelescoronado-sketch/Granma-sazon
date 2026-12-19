@@ -14,7 +14,7 @@ const srv = createServer((q, s) => { let p = new URL(q.url, 'http://x').pathname
 const B = `http://localhost:${srv.address().port}/`, fallas = [];
 const ok = (c, t) => { console.log(`  ${c ? '✔' : '✘'} ${t}`); if (!c) fallas.push(t); };
 const GL = ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];
-const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-19.2', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
+const estadoApp = JSON.stringify({ v: 1, perfil: { aprende: 'en', interes: 'cocina', cocina: 'mexicana', nombre: '', listo: true, legal: '2026-12-19.3', trato: 'mija' }, xp: 0, racha: { n: 0, ultimo: null }, ajustes: { sonido: false } });
 const RE_APODO = /^(Colibrí|Jaguar|Quetzal|Ajolote|Águila|Coyote|Tortuga|Delfín|Mariposa|Venado|Tucán|Ocelote|Cenzontle|Armadillo|Iguana|Pelícano|Ballena|Tlacuache|Guacamaya|Conejo) ([1-9]|[1-9][0-9])$/;
 
 // ------------------------------------------------------------------ las salas de verdad, en memoria (ctx con la forma del de Cloudflare)
@@ -83,10 +83,23 @@ await granma.abrir('#/manejar');
 ok(await granma.visible('[data-modo="mar"]'), 'la tarjeta ofrece «Mar»');
 ok((await pg.getAttribute('[data-accion="vivo-cambiar"]', 'aria-checked')) === 'true', '«Jugar con otras personas» viene activado');
 const apodoG = await granma.texto('[data-vivo-apodo]');
-ok(RE_APODO.test(apodoG), `el apodo es automático («${apodoG}»): no se escribe`);
+ok(RE_APODO.test(apodoG), `el apodo de entrada es automático («${apodoG}»)`);
 ok(/Sin chat/.test(await granma.texto('[data-vivo-si]')) && /apodo/.test(await granma.texto('[data-vivo-si]')), 'dice qué se comparte y que no hay chat');
+ok(!(await pg.isVisible('[data-apodo-form]')), 'el formulario del apodo empieza cerrado (el apodo al azar es el de entrada)');
+await pg.click('[data-accion="apodo-editar"]');
+ok(await pg.isVisible('[data-apodo-form]') && (await pg.getAttribute('[data-accion="apodo-editar"]', 'aria-expanded')) === 'true', '«Cambiar apodo» abre el formulario');
+ok(/no tu nombre completo/.test(await granma.texto('[data-apodo-form]')), 'pide no usar el nombre completo');
+await pg.fill('[data-apodo-vivo]', 'pendejo'); await pg.click('[data-apodo-form] button[type="submit"]');
+ok(await pg.isVisible('[data-apodo-aviso]') && /sin palabras feas/.test(await granma.texto('[data-apodo-aviso]')) && RE_APODO.test(await granma.texto('[data-vivo-apodo]')), 'un apodo feo no se guarda y dice por qué');
+await pg.fill('[data-apodo-vivo]', '  Tía   Chayo '); await pg.press('[data-apodo-vivo]', 'Enter');
+ok((await granma.texto('[data-vivo-apodo]')) === 'Tía Chayo' && (await granma.guardado()).apodoVivo === 'Tía Chayo', 'el apodo escrito se muestra y se guarda en el teléfono');
+ok(!(await pg.isVisible('[data-apodo-form]')), 'el formulario se cierra al guardar');
+await pg.click('[data-accion="apodo-editar"]');
+const tamAp = await pg.$$eval('[data-apodo-form] button, [data-apodo-form] input, [data-accion="apodo-editar"]', (xs) => xs.filter((x) => x.offsetParent).map((x) => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height)));
+ok(tamAp.every((t) => t >= 44), `el formulario del apodo tiene zonas de al menos 44 px (mínimo ${Math.round(Math.min(...tamAp))})`);
+await pg.screenshot({ path: join(CAPT, 'apodo-propio-390.png') });
 await pg.click('[data-accion="vivo-apodo"]');
-ok(RE_APODO.test(await granma.texto('[data-vivo-apodo]')), 'se puede pedir otro apodo al azar');
+ok(RE_APODO.test(await granma.texto('[data-vivo-apodo]')), '«Al azar» devuelve un apodo automático');
 const tam = await pg.$$eval('[data-inicio] .mj-opcion, [data-inicio] .mj-btn, [data-inicio] .mj-interruptor, [data-inicio] .mj-enlace', (xs) => xs.filter((x) => x.offsetParent).map((x) => { const r = x.getBoundingClientRect(); return Math.min(r.width, r.height); }));
 ok(tam.every((t) => t >= 44), `botones de al menos 44 px (mínimo ${Math.round(Math.min(...tam))})`);
 ok(await pg.evaluate(() => { const c = document.querySelector('[data-inicio]'); return c.scrollWidth <= c.clientWidth + 1; }), 'la tarjeta no se desborda a lo ancho');

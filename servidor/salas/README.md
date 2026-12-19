@@ -19,7 +19,7 @@ Quien maneja en la ciudad, en un paseo, en un viaje o en el mar entra sola a la 
   cada sala cuánta gente tiene (`GET /cupo`) y manda a la primera con lugar; si las 12 están llenas contesta 503 y se juega a solas.
 - Lugares: `ciudad`, `mar`, los de «Pasear», `paseo:{id}` y `viaje:{origen}:{destino}`. Las pistas tienen su propia sala abierta: ver abajo.
 - La sala se crea al entrar la primera persona (`/entrar?pub=1&lugar=…&cupo=8`) y se borra igual que las demás.
-- El apodo nunca lo escribe la persona: es un animal de México y un número («Colibrí 27»), al azar.
+- El apodo: la app ofrece uno al azar (un animal de México y un número, «Colibrí 27») y cada quien puede escribir el suyo (mismo filtro de `servidor/comun/apodo.js`; si ya lo trae alguien de la sala, el cliente prueba «Chayo 2», «Chayo 3»…). Se pidió así el 19 de dic 2026; el aviso de privacidad pide no usar el nombre completo.
 - Sin chat. Cada quien puede dejar de ver a otra persona (solo en su pantalla).
 - Para gastar poco: quien está sola en su sala no manda posiciones, y quien está quieta manda una cada 2 segundos.
 - **Interruptor para apagarlo todo:** quitar la ruta `publica` de la función (o contestar 503) deja a todos jugando a solas, sin tocar la app.

@@ -5,7 +5,8 @@
 //   · la capa del juego: quién está, el código para invitar, los saludos fijos y el apodo encima de cada carro.
 // Privacidad (aprobada por el dueño): solo viaja el apodo, el código de la sala y por dónde va el carro mientras se juega. Sin chat.
 // En vivo abierto (SPEC-manejo-mar-en-vivo §5): en la ciudad, un viaje, un paseo o el mar la persona se junta con quien esté ahí. En esas
-// salas el apodo NO se escribe: la app pone uno al azar («Colibrí 27»), así no viajan nombres reales; y cada quien puede ocultar a otra.
+// salas la app ofrece un apodo al azar («Colibrí 27») y cada quien puede escribir el suyo (con el mismo filtro de la sala; la nota le pide no usar su nombre
+// completo); y cada quien puede ocultar a otra.
 // Carreras en vivo (SPEC-manejo-lugares §7): cada pista tiene su sala abierta; se entra a correr (anotada en la fila) o solo a ver, con el
 // mismo apodo al azar. El tablero «Carreras en vivo» pregunta solo cuántas personas corren y miran en cada pista (números, sin apodos).
 import { u, figuraJuego } from '../state.js';
@@ -94,7 +95,19 @@ function conectar({ url, apodo, veh, espera, clave: codigo, publica, rol }) {
 // ---------------------------------------------------------------- en vivo abierto
 const ANIMALES = ['Colibrí', 'Jaguar', 'Quetzal', 'Ajolote', 'Águila', 'Coyote', 'Tortuga', 'Delfín', 'Mariposa', 'Venado', 'Tucán', 'Ocelote', 'Cenzontle', 'Armadillo', 'Iguana', 'Pelícano', 'Ballena', 'Tlacuache', 'Guacamaya', 'Conejo'];
 export const RE_APODO_AUTO = new RegExp(`^(${ANIMALES.join('|')}) ([1-9]|[1-9][0-9])$`);
-/** Apodo al azar para las salas abiertas («Colibrí 27»): un animal de México y un número del 1 al 99. Nunca lo escribe la persona. */
+/** Apodo al azar para las salas abiertas («Colibrí 27»): un animal de México y un número del 1 al 99. Es el que se ofrece al empezar; cada quien puede escribir el suyo. */
+// Mismo filtro que usa la sala (servidor/comun/apodo.js; esa carpeta no viaja a la app, y test/manejo-apodo.test.mjs vigila que sigan iguales):
+// si el apodo escrito no pasara en la sala, se dice aquí antes de entrar, no «se juega a solas» sin explicar por qué.
+const FEAS = /(puto|puta|pendej|verga|chinga|mierda|culer|cabron|cabrón|joto|pinche|fuck|shit|bitch|dick|pussy|nazi|sex|porn|idiot|estupid|estúpid|tont[oa]|idiota|marica|naco)/i;
+/** El apodo limpio si vale (1 a 16 letras, números y espacios, sin palabras feas); si no, null. */
+export function apodoValido(a) {
+  const s = String(a ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  if (!/^[\p{L}\p{N} ]{1,16}$/u.test(s)) return null;
+  if (FEAS.test(s.normalize('NFD').replace(/[\u0300-\u036f]/g, '')) || FEAS.test(s)) return null;
+  return s;
+}
+/** Si el apodo escrito ya lo trae alguien de la sala: «Chayo» → «Chayo 2», «Chayo 3»… (cabe en 16). */
+export function apodoConNumero(base, k) { const fin = ` ${k}`; return `${String(base).slice(0, 16 - fin.length).trimEnd()}${fin}`; }
 export function apodoAuto(azar = Math.random) {
   const dado = (k) => { const x = Math.floor(Number(azar()) * k); return Number.isFinite(x) ? Math.min(k - 1, Math.max(0, x)) : 0; };
   const a = dado(ANIMALES.length), n = 1 + dado(99);
@@ -111,18 +124,19 @@ export function rutaPublica(lugar) {
 const urlPublica = (ruta) => `${location.protocol === 'http:' ? 'ws:' : 'wss:'}//${location.host}/api/manejo/publica/${ruta}`;
 
 /**
- * Entra a la sala abierta del lugar → { ok, cliente, bienvenida, apodo } | { ok: false, error }. Si el apodo al azar ya lo trae alguien
- * de la sala, se saca otro (hasta 3 veces). `apodo` es el que la persona ya tenía (si es de los automáticos); si no, uno nuevo.
+ * Entra a la sala abierta del lugar → { ok, cliente, bienvenida, apodo } | { ok: false, error }. Si el apodo ya lo trae alguien
+ * de la sala: el al azar se cambia por otro y el escrito lleva un número («Chayo 2»), hasta 3 veces. `apodo` es el que la persona ya tenía (al azar o escrito por ella); si no vale, uno nuevo al azar.
  */
 export async function entrarPublica({ lugar, apodo, veh, espera = 9000, azar = Math.random }) {
   const ruta = rutaPublica(lugar);
   if (!ruta) return { ok: false, error: 'lugar' };
-  let ap = RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar), ultimo = { ok: false, error: 'red' };
+  const propio = !RE_APODO_AUTO.test(apodo || '') && apodoValido(apodo); // el que la persona escribió (null si no hay o no vale)
+  let ap = propio || (RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar)), ultimo = { ok: false, error: 'red' };
   for (let k = 0; k < 3; k++) {
     ultimo = await conectar({ url: urlPublica(ruta), apodo: ap, veh, espera, clave: `pub:${lugar}`, publica: true });
     if (ultimo.ok) return { ...ultimo, apodo: ap };
     if (ultimo.error !== 'apodo-repetido') break;
-    ap = apodoAuto(azar);
+    ap = propio ? apodoConNumero(propio, k + 2) : apodoAuto(azar);
   }
   return ultimo;
 }
@@ -138,12 +152,13 @@ export async function entrarCarreraVivo({ pista, rol, apodo, veh, espera = 9000,
   const id = pistaVivo(pista);
   if (!id) return { ok: false, error: 'lugar' };
   const r0 = rol === 'corre' ? 'corre' : 've';
-  let ap = RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar), ultimo = { ok: false, error: 'red' };
+  const propio = !RE_APODO_AUTO.test(apodo || '') && apodoValido(apodo);
+  let ap = propio || (RE_APODO_AUTO.test(apodo || '') ? apodo : apodoAuto(azar)), ultimo = { ok: false, error: 'red' };
   for (let k = 0; k < 3; k++) {
     ultimo = await conectar({ url: urlCarrera(id), apodo: ap, veh, espera, clave: `pub:pista:${id}`, publica: true, rol: r0 });
     if (ultimo.ok) return { ...ultimo, apodo: ap };
     if (ultimo.error !== 'apodo-repetido') break;
-    ap = apodoAuto(azar);
+    ap = propio ? apodoConNumero(propio, k + 2) : apodoAuto(azar);
   }
   return ultimo;
 }

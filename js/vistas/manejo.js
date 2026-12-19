@@ -55,6 +55,9 @@ import { lugaresGanados } from '../escenarios.js';
 import { anotar, LUGARES } from '../manejo/pasaporte.js';
 import { HORAS, CLIMAS, horaOk, climaOk, horaDe, fraseClima } from '../manejo/clima.js';
 
+/** Lo que dice Granma al llegar al tope del camino a pie (carretera). «mijo» cambia solo a «mija» según lo que eligió la persona. */
+const textoTope = () => u('Hasta aquí nomás, mijo: el camino queda para allá.', 'That’s far enough, mijo: the road is back that way.');
+
 const RUTA_CSS = 'css/manejo.css';
 let usosCSS = 0;
 function cargarCSS() {
@@ -553,6 +556,8 @@ export async function montar(main, { args = [] } = {}) {
   /** Botones «Bajar»/«Subir»/«Trotar» y los textos de los pedales según la fase. Solo toca el DOM cuando cambia algo. */
   function pintarApie(info) {
     const fase = info.fase || 'vehiculo';
+    // en carretera, a pie: al llegar al tope del camino, Granma lo dice (una vez cada 25 s como mucho)
+    if (fase === 'pie' && info.enTope) { const ahora = performance.now(); if (ahora - tTope > 25000) { tTope = ahora; hablar(`👵 ${textoTope()}`, 'tope'); } }
     const verBajar = fase === 'vehiculo' && !!info.puedeBajar, verSubir = fase === 'pie' && !!info.puedeSubir && jugando, trotaOk = fase === 'pie';
     const clave = `${fase}|${verBajar ? 1 : 0}|${verSubir ? 1 : 0}|${tipo}`;
     if (clave === ultApie) return;
@@ -572,7 +577,7 @@ export async function montar(main, { args = [] } = {}) {
     if (fase === 'pie' && ultFasePie !== 'pie') hablar(u('Bajaste. Sube cuando estés junto al vehículo.', 'You got out. Get back in when you’re next to the vehicle.'), 'apie-lector');
     ultFasePie = fase;
   }
-  let ultFasePie = 'vehiculo';
+  let ultFasePie = 'vehiculo', tTope = -Infinity;
 
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');

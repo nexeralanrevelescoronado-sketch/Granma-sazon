@@ -425,6 +425,46 @@ function espinillaParte() {
   return unirR(out);
 }
 
+// ------------------------------------------------------------------------------------- el casco de la moto
+// Pedido del dueño (dic 2026: «en la moto no trae casco»). Casco integral: concha brillante (el brillo va horneado en el color, porque el
+// motor de Manejar y del Camino pinta con el color del vértice), visera oscura al frente, una franja de arriba hacia atrás y la orilla de hule.
+// Él: rojo con franja crema; ella: blanco perla con franja coral (la de su liga), para que de espaldas, a 390 px, se distingan y no se pierdan
+// en el asfalto. El de ella se abomba atrás para guardar la cola de caballo, que sale por debajo de la orilla (no atraviesa la concha).
+// Está en las coordenadas del torso (la cabeza va en el torso): quien lo dibuja usa la matriz del torso.
+const CASCO = { cy: 1.622, rx: 0.121, ry: 0.142, rz: 0.138, cz: 0.004 };
+/** Centro del casco en las coordenadas del torso (m): ahí se escala al ponérselo. */
+export const CENTRO_CASCO = Object.freeze([0, CASCO.cy, CASCO.cz]);
+export function cascoMalla(quien = 'el') {
+  const ella = quienOk(quien) === 'ella';
+  const concha = ella ? hex('#ece8df') : hex('#b3352b'), franja = ella ? hex('#d65a43') : hex('#efe6d2');
+  const visera = hex('#1b2228'), hule = hex('#26231f'), brillo = [1, 1, 1];
+  const abomba = ella ? 0.45 : 0.06; // cuánto crece la parte de atrás y de abajo (ella guarda ahí la cola)
+  const NL = 24; // lados (15°)
+  // azimut a: 0 = atrás (+z), π = al frente (−z). La orilla de abajo baja más al frente (barbilla) que atrás (nuca).
+  const fiMin = (a) => (-38 + (-60 + 38) * ((1 - Math.cos(a)) / 2)) * RAD;
+  const VIS0 = -19 * RAD, VIS1 = 21 * RAD; // la visera, de la barbilla a la frente
+  // latitudes de cada anillo: los anillos repetidos (mismo lugar, otro color) dan la orilla limpia de la visera
+  const lat = (a) => { const f0 = fiMin(a); return [f0, f0 + 0.012, (f0 + VIS0) / 2, VIS0, VIS0, 0, VIS1, VIS1, 38 * RAD, 56 * RAD, 70 * RAD, 82 * RAD, PI2]; };
+  const frente = (a) => Math.cos(a) < -0.48;
+  const punto = (fi, a) => {
+    const atras = Math.max(0, Math.cos(a)) ** 2, bajo = lim(0.55 - Math.sin(fi) * 1.2, 0, 1);
+    const r = Math.cos(fi), kz = 1 + abomba * atras * bajo;
+    return [CASCO.rx * r * Math.sin(a), CASCO.cy + CASCO.ry * Math.sin(fi), CASCO.cz + CASCO.rz * kz * r * Math.cos(a)];
+  };
+  const NV = lat(0).length - 1;
+  const m = superficie(NL, NV, (u, j) => { const a = PI2 - TAU * u; return punto(lat(a)[j], a); }, (u, j) => {
+    const a = PI2 - TAU * u, fi = lat(a)[j];
+    if (j <= 1) return hule;
+    if (j >= 4 && j <= 6 && frente(a)) return visera;
+    const x = Math.abs(Math.sin(a) * Math.cos(fi));
+    const base = fi >= VIS1 - 1e-6 && x < 0.2 ? franja : concha;
+    // brillo horneado: arriba y un poco hacia atrás (donde le pega la luz del cielo a quien va de espaldas a la cámara)
+    const b = lim(Math.sin(fi) * 1.1 - 0.35, 0, 1) * (0.55 + 0.45 * Math.max(0, Math.cos(a)));
+    return mezcla(base, brillo, 0.28 * b * b);
+  });
+  return con(m, MAT.PIEL, (x, y, z, nx, ny) => 0.72 + 0.28 * lim((y - 1.53) / 0.09, 0, 1) * (ny < -0.4 ? 0.7 : 1));
+}
+
 // ------------------------------------------------------------------------------------- la figura
 /** { [clave]: { malla, pivote, padre } }. El pivote es relativo al de su padre; las mallas son locales a su pivote. */
 export function excursionista(quien = 'el') {

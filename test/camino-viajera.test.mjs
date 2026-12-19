@@ -176,8 +176,39 @@ test('con movimiento permitido, parada respira (cambia un poco con el tiempo) y 
 
 test('las matrices guardan la escala K y no deforman (columnas ortogonales de largo K)', () => {
   const v = crearViajera();
-  for (const [modo, sube] of [['pie', 0], ['carro', 1], ['moto', 0.5]]) for (const { modelo: m } of v.pose(1, 0.6, { modo, sube })) {
-    for (const c of [0, 4, 8]) cerca(Math.hypot(m[c], m[c + 1], m[c + 2]), K, 1e-4, 'escala');
+  for (const [modo, sube] of [['pie', 0], ['carro', 1], ['moto', 0.5], ['moto', 1]]) for (const { id, modelo: m, visible } of v.pose(1, 0.6, { modo, sube })) {
+    if (id === 'casco') { // el casco: escala pareja, K·(0,92..1) cuando se ve; si no, encogido a un punto
+      const e = Math.hypot(m[0], m[1], m[2]) / K;
+      assert.ok(visible ? e >= 0.92 - 1e-4 && e <= 1 + 1e-4 : e < 1e-6, `casco ${modo} ${sube}: ${e}`);
+      if (!visible) continue;
+      for (const c of [4, 8]) cerca(Math.hypot(m[c], m[c + 1], m[c + 2]) / K, e, 1e-4, 'casco parejo');
+    } else for (const c of [0, 4, 8]) cerca(Math.hypot(m[c], m[c + 1], m[c + 2]), K, 1e-4, 'escala');
     for (const [a, b] of [[0, 4], [0, 8], [4, 8]]) cerca(m[a] * m[b] + m[a + 1] * m[b + 1] + m[a + 2] * m[b + 2], 0, 1e-4, 'ortogonal');
   }
+});
+
+test('casco de la moto (pedido del dueño: «en la moto no trae casco»): solo en la moto, cubre la cabeza y cada figura trae el suyo', async () => {
+  const { cascoMalla, CENTRO_CASCO } = await import('../js/barranca/personaje.js');
+  for (const quien of ['el', 'ella']) {
+    const v = crearViajera({ quien });
+    const casco = (opc) => v.pose(0, 0, opc).find((q) => q.id === 'casco');
+    assert.equal(casco({ modo: 'pie', sube: 1 }).visible, false, 'a pie no lo trae');
+    assert.equal(casco({ modo: 'carro', sube: 1 }).visible, false, 'en el carro no');
+    const c = casco({ modo: 'moto', sube: 1 });
+    assert.equal(c.visible, true, 'sentada en la moto sí'); assert.equal(c.alfa, 1);
+    assert.equal(casco({ modo: 'moto', sube: 0 }).visible, false, 'antes de subirse, todavía no');
+    // con «reducir movimiento» aparece o se va de golpe (sin fundido)
+    const r = crearViajera({ quien, reducir: true });
+    for (const sube of [0.2, 0.49, 0.5, 0.8]) assert.equal(r.pose(0, 0, { modo: 'moto', sube }).find((q) => q.id === 'casco').alfa, sube >= 0.5 ? 1 : 0);
+    // cubre la cabeza: la caja del casco contiene la del cráneo (con el pelo) en x y arriba
+    const m = cascoMalla(quien).pos; let x0 = Infinity, x1 = -Infinity, y1 = -Infinity, z0 = Infinity;
+    for (let i = 0; i < m.length; i += 3) { x0 = Math.min(x0, m[i]); x1 = Math.max(x1, m[i]); y1 = Math.max(y1, m[i + 1]); z0 = Math.min(z0, m[i + 2]); }
+    assert.ok(x0 < -0.1 && x1 > 0.1 && y1 > 1.75 && z0 < -0.12, `${quien}: casco más grande que la cabeza`);
+    assert.ok(cascoMalla(quien).idx.length / 3 < 900, 'barato: menos de 900 triángulos');
+    assert.equal(CENTRO_CASCO.length, 3);
+  }
+  // de espaldas se distinguen: él rojo, ella clara
+  const prom = (q) => { const c = cascoMalla(q).col; let r = 0, g = 0, n = 0; for (let i = 0; i < c.length; i += 3) { r += c[i]; g += c[i + 1]; n++; } return [r / n, g / n]; };
+  const [rE, gE] = prom('el'), [rA, gA] = prom('ella');
+  assert.ok(rE - gE > 0.2, 'él: casco rojo'); assert.ok(gA > gE + 0.2, 'ella: casco claro');
 });

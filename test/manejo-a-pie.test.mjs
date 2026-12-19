@@ -278,11 +278,12 @@ test('el modo de «reducir movimiento» no desliza: la pose de la excursionista 
   assert.match(esc, /if \(reducir\) \{ \/\/ sin gesto/);
 });
 
-test('las partes de la viajera son 9 y su orden coincide con `partes` (la escena las dibuja por índice)', () => {
+test('las partes de la viajera son 9 más el casco y su orden coincide con `partes` (la escena las dibuja por índice)', () => {
   const v = crearViajera();
   const p = v.pose(0, 0, { modo: 'carro', sube: 1 });
-  assert.equal(p.length, 9); assert.equal(v.partes.length, 9);
-  for (let i = 0; i < 9; i++) assert.equal(p[i].id, v.partes[i].id);
+  assert.equal(p.length, 10); assert.equal(v.partes.length, 10);
+  for (let i = 0; i < 10; i++) assert.equal(p[i].id, v.partes[i].id);
+  assert.equal(p[9].id, 'casco');
 });
 
 test('revisión: el tránsito también frena ante el vehículo estacionado cuando ella camina fuera del carril', () => {
@@ -305,4 +306,56 @@ test('revisión: Ctrl/Cmd+F no baja ni se traga el buscador; un «sí» de avent
   assert.match(leer('js/manejo/controles.js'), /KeyF' && !e\.ctrlKey && !e\.metaKey && !e\.altKey/);
   assert.match(leer('js/vistas/manejo-aventon.js'), /responderAventon\(q\.n, si && !ocupada\(\)\)/);
   assert.match(leer('js/vistas/manejo.js'), /!!info\.puedeSubir && jugando/);
+});
+
+test('en carretera no se aleja caminando: tope suave (cuesta más al acercarse) y nunca pasa del máximo; de regreso camina normal', async () => {
+  const aP = await import('../js/manejo/a-pie.js');
+  const road = crearCarretera({ estilo: 'carretera', semilla: 7, origen: { id: 'a', nombre: { es: 'a', en: 'a' } }, destino: { id: 'b', nombre: { es: 'b', en: 'b' } }, km: 100, paisaje: ['llanura', 'milpa'] });
+  const q = road.puntoEn(900), der = [Math.cos(q.rumbo), -Math.sin(q.rumbo)];
+  const camino = { proyectar: road.proyectar, max: () => aP.LADO_MAX };
+  const c = aP.crearCuerpoPie(); c.fase = 'pie'; c.x = q.x + der[0] * 8; c.z = q.z + der[1] * 8;
+  c.rumbo = Math.atan2(-der[0], -der[1]); // mirando hacia afuera del camino (adelante = (−sin r, −cos r))
+  const lado = () => Math.abs(road.proyectar(c.x, c.z).lado);
+  const ent = { acel: 1, freno: 0, giro: 0, trotar: true };
+  let maxLado = 0, vLejos = Infinity, vCerca = 0, tope = false;
+  for (let i = 0; i < 60 * 40; i++) {
+    aP.paso(c, ent, 1 / 60, { camino });
+    const l = lado(); maxLado = Math.max(maxLado, l);
+    if (l < aP.LADO_MAX - aP.LADO_TRAMO - 2) vCerca = Math.max(vCerca, Math.abs(c.vVista));
+    if (l > aP.LADO_MAX - 2) vLejos = Math.min(vLejos, Math.abs(c.vVista));
+    tope = tope || c.enTope;
+  }
+  assert.ok(maxLado <= aP.LADO_MAX + 0.05, `no pasa del máximo: ${maxLado}`);
+  assert.ok(maxLado > aP.LADO_MAX - 1, 'sí llega cerca del tope (no es una pared antes de tiempo)');
+  assert.ok(vLejos < vCerca * 0.3, `le cuesta (el paso que se ve): ${vLejos} contra ${vCerca}`);
+  assert.match(leer('js/manejo/escena.js'), /fin\(cuerpo\.vVista, fin\(cuerpo\.v\)\)/, 'la figura camina al paso que de veras avanza');
+  assert.ok(tope, 'avisa que va en el tope');
+  // de regreso, camina normal
+  c.rumbo += Math.PI; const l0 = lado();
+  for (let i = 0; i < 60; i++) aP.paso(c, { acel: 1, freno: 0, giro: 0, trotar: false }, 1 / 60, { camino });
+  assert.ok(l0 - lado() > aP.V_CAMINA * 0.8, 'de regreso no hay resistencia');
+  assert.equal(c.enTope, false);
+  // si se bajó más allá del máximo, no la jala de golpe: solo no se aleja más
+  const b = aP.crearCuerpoPie(); b.fase = 'pie'; b.x = q.x + der[0] * 60; b.z = q.z + der[1] * 60; b.rumbo = c.rumbo + Math.PI;
+  const l1 = Math.abs(road.proyectar(b.x, b.z).lado);
+  aP.paso(b, ent, 1 / 60, { camino });
+  assert.ok(Math.abs(Math.abs(road.proyectar(b.x, b.z).lado) - l1) < 0.2, 'ni se aleja ni brinca');
+  // en la escena: solo en carretera, con más espacio en la zona arqueológica y hasta donde quedó el vehículo; Granma lo dice en la vista
+  const esc = leer('js/manejo/escena.js'), vista = leer('js/vistas/manejo.js');
+  assert.match(esc, /const caminoPie = ciudad\.tipo === 'carretera'/);
+  assert.match(esc, /caminoPie\.ladoVeh = /);
+  assert.match(esc, /info\.enTope = andando && !!cuerpo\.enTope/);
+  assert.match(vista, /if \(fase === 'pie' && info\.enTope\)/);
+  assert.match(vista, /Hasta aquí nomás, mijo: el camino queda para allá\./);
+});
+
+test('la zona arqueológica deja caminar hasta las pirámides (el tope de ahí alcanza la más lejana)', async () => {
+  const road = crearCarretera({ estilo: 'arqueologica', semilla: 7, origen: { id: 'a', nombre: { es: 'a', en: 'a' } }, destino: { id: 'b', nombre: { es: 'b', en: 'b' } }, km: 100, paisaje: ['llanura', 'milpa'] });
+  const esc = leer('js/manejo/escena.js'), m = esc.match(/const LADO_RUINAS = (\d+)/);
+  assert.ok(m);
+  for (const p of road.ruinas.piramides) {
+    const q = road.proyectar(p.x, p.z);
+    assert.ok(Math.abs(q.lado) + p.medio < Number(m[1]), 'cabe la pirámide');
+    assert.ok(q.s >= road.ruinas.estacionamiento.s0 - 150, 'y está en la zona donde se amplía');
+  }
 });

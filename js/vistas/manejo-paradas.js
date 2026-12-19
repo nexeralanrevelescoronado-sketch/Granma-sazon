@@ -1,7 +1,8 @@
 // Manejar: paradas para comer y turistear (SPEC-manejo-paradas).
 //
 // Cómo se usa: en la plaza, el pueblo, la sierra, el desierto y el malecón hay puestos y miradores con su letrero flotante. Te orillas
-// junto a uno y casi paras (a menos de 9 m y a menos de 6 km/h): aparece «🌮 Bajarse a comer» o «🏞️ Bajarse a mirar». Se abre la hoja:
+// junto a uno y casi paras (a menos de 9 m y a menos de 6 km/h): aparece «🌮 Bajarse a comer» o «🏞️ Bajarse a mirar» (a pie, «Comer aquí» o
+// «Mirar desde aquí»: ya no hay de qué bajarse). Se abre la hoja:
 // Granma comenta, el menú enseña cada platillo en los dos idiomas (y lleva a su receta), el mirador deja palabras para aprender, en
 // línea se ve quién está en la mesa contigo y se puede tomar la foto del recuerdo. Mientras la hoja está abierta el vehículo no avanza.
 //
@@ -33,6 +34,15 @@ import { seccionPinata, montarPinata } from './manejo-pinata.js';
 const MESA_M = 25;   // quienes están a menos de esto de la parada «están en la mesa»
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nombreDe = (t) => u(t.nombre.es, t.nombre.en);
+
+/**
+ * Texto del botón de la parada (se prueba en Node). En el vehículo: «Bajarse a comer: …» / «Bajarse a mirar: …». A pie ya no hay de qué
+ * bajarse: «Comer aquí: …» / «Mirar desde aquí: …».
+ */
+export function textoBoton(clase, nombre, aPie = false) {
+  if (clase === 'comida') return aPie ? u(`Comer aquí: ${nombre}`, `Eat here: ${nombre}`) : u(`Bajarse a comer: ${nombre}`, `Stop to eat: ${nombre}`);
+  return aPie ? u(`Mirar desde aquí: ${nombre}`, `Look around: ${nombre}`) : u(`Bajarse a mirar: ${nombre}`, `Stop to look: ${nombre}`);
+}
 
 /** Quiénes están en la mesa (se prueba en Node): apodos de los autos cerca de la parada, sin mí, sin ocultos y sin pasajeras. */
 export function enLaMesa({ parada, autos, yo = null, ocultos = new Set(), viajes = [] }) {
@@ -117,6 +127,8 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
     return (catalogo || []).find((r) => r.id === id) || null;
   }
 
+  // a pie ya no hay de qué bajarse: el botón dice «Comer aquí» / «Mirar desde aquí» (y en un aventón, como pasajera, sigue «Bajarse»)
+  const aPie = () => !montado() && typeof escena.aPie === 'function' && !!escena.aPie();
   function posicion() {
     if (montado()) { const s = escena.siguiendo(); if (s && Number.isFinite(s.x)) return { x: s.x, z: s.z, v: Number(s.v) || 0 }; }
     return escena.posicion ? escena.posicion() : escena.estado(); // a pie, ella; si no, el vehículo
@@ -126,7 +138,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
   function pintarBoton() {
     const t = actual && tipoDe(actual.tipo);
     const ver = !!t && !abierta && !cede(actual);
-    const txt = t ? `${t.icono} ${t.clase === 'comida' ? u(`Bajarse a comer: ${nombreDe(t)}`, `Stop to eat: ${nombreDe(t)}`) : u(`Bajarse a mirar: ${nombreDe(t)}`, `Stop to look: ${nombreDe(t)}`)}` : '';
+    const txt = t ? `${t.icono} ${textoBoton(t.clase, nombreDe(t), aPie())}` : '';
     if (btn.hidden === ver) btn.hidden = !ver;
     if (btn.textContent !== txt) btn.textContent = txt;
     // junto a las maquinitas: jugar ahí mismo con la del gabinete que tienes enfrente (SPEC-manejo-maquinitas §1)

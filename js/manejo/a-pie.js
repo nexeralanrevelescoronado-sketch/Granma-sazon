@@ -24,6 +24,10 @@ export const DUR_GESTO = 0.6;        // s: subir o bajar (actuación, ≤ 1,3 s)
 export const DUR_FUNDIDO = 0.2;      // s: con «reducir movimiento», fundido en lugar de gesto
 export const HOLGURA = 0.1;          // m entre el vehículo y ella al bajar
 export const TIPOS_PIE = Object.freeze(['deportivo', 'moto']);
+// En carretera no se aleja caminando del camino (pedido del dueño, dic 2026). A partir de LADO_MAX − LADO_TRAMO cada paso hacia afuera rinde
+// menos (como una liga: la resistencia crece) y en LADO_MAX ya no avanza; hacia el camino o a lo largo, camina normal.
+export const LADO_MAX = 42;          // m del centro del camino
+export const LADO_TRAMO = 12;        // m antes del máximo donde empieza a costar
 /** Dónde queda sentada (en el espacio del vehículo, metros) y qué tanto se agranda: la cadera en (x, y, z). */
 export const ASIENTO_PROPIO = Object.freeze({
   deportivo: ASIENTOS.deportivo.piloto,
@@ -45,7 +49,7 @@ export const modoPose = (tipo) => (tipo === 'moto' ? 'moto' : 'carro');
 
 /** El estado del cuerpo (se crea una vez y se muta). fase: 'vehiculo' (maneja) | 'bajando' | 'pie' | 'subiendo'. */
 export function crearCuerpoPie() {
-  return { activo: false, fase: 'vehiculo', x: 0, y: 0, z: 0, rumbo: 0, v: 0, vx: 0, vz: 0, trota: false, gesto: 0, lado: -1, tipo: 'deportivo', x0: 0, z0: 0, rumbo0: 0, vivo: 0 };
+  return { activo: false, fase: 'vehiculo', x: 0, y: 0, z: 0, rumbo: 0, v: 0, vx: 0, vz: 0, trota: false, gesto: 0, lado: -1, tipo: 'deportivo', x0: 0, z0: 0, rumbo0: 0, vivo: 0, enTope: false, vVista: 0 };
 }
 
 // ---------------------------------------------------------------- huella del vehículo estacionado (círculos a lo largo de su eje)
@@ -105,6 +109,26 @@ function resolver(c, cajas, circulos, limites) {
   }
   return toco;
 }
+/**
+ * Tope suave del camino (carretera). `camino` = { proyectar(x, z) → { s, lado, tx, tz }, max(s) → m }. (ox, oz): dónde estaba antes del
+ * sub-paso. Lo que se alejó del camino rinde k = √((máximo − lado) / LADO_TRAMO) (1 lejos del tope, 0 en el máximo: llega en un tiempo
+ * finito, como una liga que se estira) y nunca pasa del máximo; a lo largo del camino y de regreso no se toca. Devuelve k (1 = sin tope).
+ */
+function topeCamino(c, ox, oz, camino) {
+  const q1 = camino.proyectar(c.x, c.z);
+  if (!q1 || !Number.isFinite(q1.lado) || !Number.isFinite(q1.tx) || !Number.isFinite(q1.tz)) return 1;
+  const M = fin(camino.max(q1.s), LADO_MAX), S = M - LADO_TRAMO, d1 = Math.abs(q1.lado);
+  if (d1 <= S) return 1;
+  const q0 = camino.proyectar(ox, oz), d0 = q0 && Number.isFinite(q0.lado) ? Math.abs(q0.lado) : d1;
+  const fuera = d1 - d0;
+  if (!(fuera > 0)) return 1;
+  const k = Math.sqrt(lim((M - d0) / LADO_TRAMO, 0, 1));
+  const sg = q1.lado >= 0 ? 1 : -1, nx = -q1.tz * sg, nz = q1.tx * sg; // hacia afuera del camino
+  // lo que no rinde y lo que pasaría del máximo; si ya estaba más allá (bajó lejos del camino), solo no se aleja más: nunca la jala de golpe
+  const sobra = d0 >= M ? fuera : Math.max(fuera * (1 - k), d1 - M);
+  c.x -= nx * sobra; c.z -= nz * sobra;
+  return k;
+}
 /** Quita de la velocidad lo que va contra una pared de normal (nx, nz) (apunta hacia afuera de la pared): se desliza, no rebota. */
 function quitarContra(c, nx, nz) {
   const vn = c.vx * nx + c.vz * nz;
@@ -113,7 +137,9 @@ function quitarContra(c, nx, nz) {
 
 /**
  * Avanza el cuerpo `dt` s. `ent` = { acel 0..1, freno 0..1, giro −1..1 (+ = izquierda), trotar:bool }.
- * `entorno` = { cajas, circulos (huella del vehículo), limites:{x0,z0,x1,z1}, agua(x,z)→bool, altoEn(x,z)→m }. Sin NaN con entradas raras.
+ * `entorno` = { cajas, circulos (huella del vehículo), limites:{x0,z0,x1,z1}, agua(x,z)→bool, altoEn(x,z)→m, camino? (tope suave en carretera:
+ * { proyectar, max(s) }) }. Sin NaN con entradas raras. Deja `c.enTope` en true si va pegada al tope del camino y `c.vVista` (lo que
+ * de veras avanzó, m/s: el paso de la figura).
  */
 export function paso(c, ent, dt, entorno) {
   const d = lim(fin(dt), 0, 0.1);
@@ -132,10 +158,14 @@ export function paso(c, ent, dt, entorno) {
   // sub-pasos de ≤ 0,15 m (un poste mide 0,2 m: no se atraviesa)
   const dist = Math.abs(c.v) * d, n = Math.max(1, Math.ceil(dist / 0.15)), h = d / n;
   const agua = typeof ent_.agua === 'function' ? ent_.agua : null;
+  const camino = ent_.camino && typeof ent_.camino.proyectar === 'function' && typeof ent_.camino.max === 'function' ? ent_.camino : null;
+  let kTope = 1;
+  const xi = c.x, zi = c.z;
   for (let i = 0; i < n; i++) {
     const ox = c.x, oz = c.z;
     c.x += c.vx * h; c.z += c.vz * h;
     resolver(c, ent_.cajas, ent_.circulos, ent_.limites);
+    if (camino) kTope = Math.min(kTope, topeCamino(c, ox, oz, camino));
     if (agua && agua(c.x, c.z)) { // no entra al mar: se queda en la orilla y resbala por el eje que sí se puede
       const nx = c.x, nz = c.z;
       if (!agua(nx, oz)) { c.z = oz; } else if (!agua(ox, nz)) { c.x = ox; } else { c.x = ox; c.z = oz; }
@@ -143,6 +173,9 @@ export function paso(c, ent, dt, entorno) {
   }
   // lo que quedó de velocidad hacia adelante tras los choques (si pegó de frente, ya no avanza)
   c.v = c.vx * fx + c.vz * fz;
+  // en el tope del camino la velocidad no se pierde (al voltear camina normal), pero el paso que se ve es lo que de veras avanzó
+  c.enTope = kTope < 0.3;
+  c.vVista = kTope < 1 && d > 0 ? ((c.x - xi) * fx + (c.z - zi) * fz) / d : c.v;
   const alto = typeof ent_.altoEn === 'function' ? fin(ent_.altoEn(c.x, c.z)) : 0;
   c.y = fin(c.y) + (alto - fin(c.y)) * Math.min(1, 14 * d);
   if (d === 0) c.y = fin(c.y);

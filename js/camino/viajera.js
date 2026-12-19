@@ -10,7 +10,7 @@
 // del carro, x negativo; el lado izquierdo de la moto) hasta quedar sentada en el origen de la escena: con `sube = 1`, la cadera está en
 // x = 0, z = 0 y a la altura de `asientoDe(modo).cadera`, con las suelas en y ≈ 0 (el piso o las estriberas del vehículo).
 import { m4 } from './mates.js';
-import { ESTATURA, excursionista, pose as poseBarranca, localPartes, quienOk } from '../barranca/personaje.js';
+import { ESTATURA, excursionista, pose as poseBarranca, localPartes, quienOk, cascoMalla, CENTRO_CASCO } from '../barranca/personaje.js';
 
 export const ALTURA = 1.1;
 /** Escala de la Barranca (metros) al Camino (unidades): 1 m de la excursionista = K u. */
@@ -65,7 +65,13 @@ export function crearViajera({ reducir = false, quien = 'el' } = {}) {
     abs[k] = [pa[0] + f.pivote[0], pa[1] + f.pivote[1], pa[2] + f.pivote[2]];
     partes.push({ id: k, malla: f.malla, pivote: abs[k].slice() });
   }
-  const salida = ORDEN.map((id) => ({ id, modelo: new Float32Array(16) }));
+  // el casco de la moto: va sobre la cabeza (la del torso). Solo se ve en la moto; en lo demás su matriz se encoge a un punto en el centro
+  // de la cabeza (no se ve aunque quien dibuja no lea `visible`). `alfa` (0..1) dice cuánto se ve: quien sabe fundir lo usa.
+  partes.push({ id: 'casco', malla: cascoMalla(quienOk(quien)), pivote: [0, 0, 0] });
+  const salida = [...ORDEN, 'casco'].map((id) => ({ id, modelo: new Float32Array(16) }));
+  const casco = salida[salida.length - 1];
+  casco.visible = false; casco.alfa = 0;
+  const mCasco = new Float32Array(16);
   const locales = {};
   const raiz = new Float32Array(16);
   const W = {}; for (const c of CAMPOS) W[c] = 0;
@@ -126,7 +132,16 @@ export function crearViajera({ reducir = false, quien = 'el' } = {}) {
     raiz[14] = -K * s * CADERA;
 
     localPartes(fig, W, locales);
-    for (let i = 0; i < salida.length; i++) m4.multiplicar(raiz, locales[salida[i].id], salida[i].modelo);
+    for (let i = 0; i < ORDEN.length; i++) m4.multiplicar(raiz, locales[salida[i].id], salida[i].modelo);
+
+    // casco: en la moto. Se lo pone a media subida (cuando pasa la pierna) y se lo quita a media bajada; crece de 0,92 a 1 con el fundido
+    // (nunca desde cero). Con «reducir movimiento», aparece o se va de golpe.
+    const vis = modo === 'moto' ? (r ? (e >= 0.5 ? 1 : 0) : lim((e - 0.3) / 0.4, 0, 1)) : 0;
+    casco.visible = vis > 0.001; casco.alfa = vis;
+    const esc = casco.visible ? 0.92 + 0.08 * suave(vis) : 0, [cx, cy, cz] = CENTRO_CASCO;
+    mCasco.fill(0); mCasco[0] = mCasco[5] = mCasco[10] = esc; mCasco[15] = 1;
+    mCasco[12] = cx * (1 - esc); mCasco[13] = cy * (1 - esc); mCasco[14] = cz * (1 - esc);
+    m4.multiplicar(salida[0].modelo, mCasco, casco.modelo);
     return salida;
   }
 

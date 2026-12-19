@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { crearCiudad } from '../js/manejo/ciudad.js';
 import { crearCarretera } from '../js/manejo/carretera.js';
 import { TIPOS, tipoDe, paradaParaBajar, cercanas, dibujarPuesto, RADIO_PARADA, VEL_PARADA } from '../js/manejo/paradas.js';
-import { enLaMesa } from '../js/vistas/manejo-paradas.js';
+import { enLaMesa, textoBoton } from '../js/vistas/manejo-paradas.js';
 
 const recetas = JSON.parse(readFileSync(new URL('../data/recetas.json', import.meta.url), 'utf8'));
 const listaRecetas = Array.isArray(recetas) ? recetas : recetas.recetas;
@@ -91,4 +91,15 @@ test('el puesto se dibuja con polígonos y devuelve su caja', () => {
   const caja = dibujarPuesto(B, { x: 10, z: 5, rumbo: 0.7, tipo: 'mariscos' });
   assert.ok(B.n > 30);
   assert.ok(caja.x0 < 10 && caja.x1 > 10 && caja.z0 < 5 && caja.z1 > 5);
+});
+
+test('a pie ya no se ofrece «Bajarse a comer»: el botón dice «Comer aquí» o «Mirar desde aquí» (pedido del dueño)', () => {
+  assert.match(textoBoton('comida', 'Tacos', false), /^(Bajarse a comer|Stop to eat): Tacos$/);
+  assert.match(textoBoton('vista', 'Mirador', false), /^(Bajarse a mirar|Stop to look): Mirador$/);
+  assert.match(textoBoton('comida', 'Tacos', true), /^(Comer aquí|Eat here): Tacos$/);
+  assert.match(textoBoton('vista', 'Mirador', true), /^(Mirar desde aquí|Look around): Mirador$/);
+  for (const c of ['comida', 'vista']) assert.doesNotMatch(textoBoton(c, 'X', true), /Bajarse|Stop to/);
+  const vista = readFileSync(new URL('../js/vistas/manejo-paradas.js', import.meta.url), 'utf8');
+  assert.match(vista, /textoBoton\(t\.clase, nombreDe\(t\), aPie\(\)\)/, 'el botón usa si va a pie');
+  assert.match(vista, /const aPie = \(\) => !montado\(\) && typeof escena\.aPie === 'function'/, 'de pasajera (aventón) sigue «Bajarse»');
 });

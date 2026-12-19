@@ -1691,7 +1691,7 @@ explicaba algo nuevo (por ejemplo, la Pascua ahora la explica la palabra «pésa
   - `docs/sellos-de-tiempo/` guarda dos sellos de OpenTimestamps (Bitcoin), uno de `main` y uno del trabajo en curso, que se hicieron con `scripts/sello-tiempo.mjs`. Solo se mandó la huella del manifiesto.
 - **Pendiente:**
   - Que el dueño ponga privado el repositorio en GitHub.
-  - Completar los sellos cuando Bitcoin los confirme.
+  - ~~Completar los sellos cuando Bitcoin los confirme.~~ Hecho: bloque 980715 (19 dic 2026).
   - Quitar el código del proxy de Biblias de paga, que está apagado.
   - Cambiar las coordenadas guardadas de Google Places por una fuente libre.
   - Reforzar los términos de la app.

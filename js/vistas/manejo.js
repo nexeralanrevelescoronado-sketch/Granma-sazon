@@ -37,7 +37,7 @@ import { MUNDOS, MUNDOS_EXTRA, esMundoExtra, mundoDe } from '../manejo/mundos.js
 import { crearRivales } from '../manejo/rivales.js';
 import { crearCarrera, CUENTA_S } from '../manejo/carrera.js';
 import { crearObjetos, DATOS_OBJETO } from '../manejo/objetos.js';
-import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, figuraEnSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
+import { normCodigo, lugarDeArgs, rutaSala, salaViva, cerrarSiSalio, crearSala, entrarSala, figuraEnSala, textoError, salidaDe, crearPuente, montarCapaAmigos, entrarPublica, rutaPublica, apodoAuto, apodoValido, RE_APODO_AUTO, pistaVivo, rutaVivo, entrarCarreraVivo, pedirCarreras } from './manejo-amigos.js';
 import { montarAventon } from './manejo-aventon.js';
 import { montarVoz } from './manejo-voz.js';
 import { montarParadas } from './manejo-paradas.js';
@@ -279,7 +279,16 @@ export async function montar(main, { args = [] } = {}) {
   const agua = !!(mar || (carrera && carrera.datos.agua)); // en el mar y en la regata se navega (lancha o moto acuática)
   const FLOTA = agua ? FLOTA_AGUA : ['deportivo', 'moto'];
   const modoDelMundo = envivo ? 'vivo' : mar ? 'mar' : viaje ? 'carretera' : carrera ? 'carreras' : 'ciudad';
-  if (!RE_APODO_AUTO.test(pref.apodoVivo || '')) pref.apodoVivo = apodoAuto(); // solo en el teléfono, hasta que se entra a una sala abierta
+  if (!RE_APODO_AUTO.test(pref.apodoVivo || '') && !apodoValido(pref.apodoVivo)) pref.apodoVivo = apodoAuto(); // al azar hasta que la persona escriba el suyo; solo en el teléfono, hasta que se entra a una sala abierta
+  const ctlApodo = () => `<div class="mj-apodo">
+        <button type="button" class="mj-enlace" data-accion="apodo-editar" aria-expanded="false">${u('Cambiar apodo', 'Change nickname')}</button>
+        <form class="mj-apodo-form" data-apodo-form hidden>
+          <label class="mj-campo">${u('Tu apodo', 'Your nickname')} <input data-apodo-vivo maxlength="16" autocomplete="off" spellcheck="false" value="${esc(pref.apodoVivo)}"></label>
+          <p class="mj-nota">${u('Escoge un apodo, no tu nombre completo: lo verá gente que no conoces. De 1 a 16 letras o números, sin palabras feas.', 'Pick a nickname, not your full name: people you don’t know will see it. 1 to 16 letters or numbers, no bad words.')}</p>
+          <div class="mj-acciones"><button type="submit" class="mj-btn mj-primario">${u('Guardar apodo', 'Save nickname')}</button><button type="button" class="mj-btn mj-sec" data-accion="vivo-apodo">🎲 ${u('Al azar', 'Random')}</button></div>
+          <p class="mj-sala-aviso" data-apodo-aviso role="alert" hidden></p>
+        </form>
+      </div>`;
   const origenElegido = () => (viaje ? viaje.o : lugar(pref.ultimo) || lugar(ORIGEN_INICIAL) || lugares[0] || null);
 
   const mj = document.createElement('div');
@@ -368,6 +377,7 @@ export async function montar(main, { args = [] } = {}) {
       ${envivo ? `<div data-panel="vivo">
         <p><b>${esc(u(carrera.info.nombre.es, carrera.info.nombre.en))}.</b> ${esc(u(carrera.info.descripcion.es, carrera.info.descripcion.en))}</p>
         <p class="mj-nota">${u('Corre o mira con quien ande en esta pista. Si te anotas, sales en cuanto se llene la parrilla o en 20 segundos; si nadie más llega, corres contra los rivales de la app. Te verán como', 'Race or watch with whoever is on this track. If you sign up, you start as soon as the grid fills or in 20 seconds; if no one else comes, you race the app’s rivals. They’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo, si corres o miras y, mientras corres, por dónde va tu vehículo y tu tiempo. Sin chat.', 'Only that nickname, whether you race or watch and, while racing, where your vehicle is and your time are shared. No chat.')}</p>
+        ${ctlApodo()}
         <div class="mj-acciones mj-vivo-entrar">
           <button type="button" class="mj-btn ${envivo.rol === 'corre' ? 'mj-primario' : 'mj-sec'}" data-accion="vivo-correr">🏁 ${u('Correr', 'Race')}</button>
           <button type="button" class="mj-btn ${envivo.rol === 'corre' ? 'mj-sec' : 'mj-primario'}" data-accion="vivo-ver">👀 ${u('Solo ver', 'Just watch')}</button>
@@ -378,7 +388,7 @@ export async function montar(main, { args = [] } = {}) {
       <div data-panel="carreras" ${carrera && !sala && !envivo ? '' : 'hidden'}>
         <section class="mj-envivo" aria-labelledby="mj-envivo-t">
           <h3 id="mj-envivo-t"><span aria-hidden="true">🔴</span> ${u('Carreras en vivo', 'Live races')}</h3>
-          <p class="mj-nota">${u('Corre o mira con otras personas. Te ven con un apodo al azar y, mientras corres, por dónde va tu vehículo.', 'Race or watch with other people. They see you with a random nickname and, while you race, where your vehicle is.')}</p>
+          <p class="mj-nota">${u('Corre o mira con otras personas. Te ven con tu apodo (uno al azar, o el que escribas al entrar a una pista) y, mientras corres, por dónde va tu vehículo.', 'Race or watch with other people. They see you with your nickname (a random one, or the one you type when you join a track) and, while you race, where your vehicle is.')}</p>
           <ul class="mj-envivo-lista" data-envivo-lista>${PISTAS.filter((p) => !p.objetos).map((p) => filaTablero(p, null)).join('')}</ul>
           <p class="mj-nota" data-envivo-nota hidden>${u('No pudimos ver quién está corriendo ahorita. Puedes entrar igual.', 'We couldn’t see who is racing right now. You can still join.')}</p>
         </section>
@@ -428,7 +438,8 @@ export async function montar(main, { args = [] } = {}) {
       </div>
       ${vivo ? `<div class="mj-vivo-fila" data-vivo-fila>
         <button type="button" class="mj-interruptor" role="switch" data-accion="vivo-cambiar" aria-checked="${pref.enVivo !== false}"><span class="mj-int-riel" aria-hidden="true"><i></i></span><span>${u('Jugar con otras personas', 'Play with other people')}</span></button>
-        <p class="mj-nota" data-vivo-si>${u('Verás a quien ande por aquí y te verán como', 'You’ll see whoever is around and they’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo y por dónde va tu vehículo en el juego. Sin chat.', 'Only that nickname and where your vehicle is in the game are shared. No chat.')} <button type="button" class="mj-enlace" data-accion="vivo-apodo">${u('Otro apodo', 'Another nickname')}</button></p>
+        <p class="mj-nota" data-vivo-si>${u('Verás a quien ande por aquí y te verán como', 'You’ll see whoever is around and they’ll see you as')} <b data-vivo-apodo>${esc(pref.apodoVivo)}</b>. ${u('Solo se comparte ese apodo y por dónde va tu vehículo en el juego. Sin chat.', 'Only that nickname and where your vehicle is in the game are shared. No chat.')}</p>
+        ${ctlApodo()}
         <p class="mj-nota" data-vivo-no hidden>${u('Jugarás a solas: no se manda nada.', 'You’ll play alone: nothing is sent.')}</p>
       </div>` : ''}
       <div class="mj-vivo-fila" data-inclinar-fila hidden>
@@ -902,6 +913,7 @@ export async function montar(main, { args = [] } = {}) {
   ponerVehiculo(tipo);
   if (pref.camara === 'primera') cambiarCamara();
 
+  mj.addEventListener('submit', (ev) => { if (ev.target.closest('[data-apodo-form]')) { ev.preventDefault(); guardarApodoVivo(); } });
   mj.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
@@ -924,6 +936,7 @@ export async function montar(main, { args = [] } = {}) {
     else if (a === 'retrovisor') ponerRetrovisor(pref.retrovisor === false);
     else if (a === 'vivo-cambiar') ponerVivo(pref.enVivo === false);
     else if (a === 'vivo-apodo') otroApodo();
+    else if (a === 'apodo-editar') editarApodo();
     else if (a === 'inclinar-cambiar') ponerInclinar(pref.inclinar === false);
     else if (a === 'reiniciar') { if (!((sala || envivo) && carrera && !enEspera) && !(envivo && envivo.vista === 'mira')) escena.reiniciar(); }
     else if (a === 'vivo-correr') entrarVivo('corre');
@@ -1081,14 +1094,41 @@ export async function montar(main, { args = [] } = {}) {
     if (!b) return;
     b.setAttribute('aria-checked', String(si));
     $('[data-vivo-si]').hidden = !si; $('[data-vivo-no]').hidden = si;
-    $('[data-vivo-apodo]').textContent = pref.apodoVivo;
+    pintarApodo();
+  }
+  function pintarApodo(usado) {
+    for (const e of mj.querySelectorAll('[data-vivo-apodo]')) e.textContent = usado || pref.apodoVivo;
+    const i = $('[data-apodo-vivo]'); if (i && i !== document.activeElement) i.value = pref.apodoVivo;
   }
   function ponerVivo(si) {
     pref.enVivo = !!si; guardar();
     pintarVivo();
     if (!si) desconectarVivo(); else if (jugando) conectarVivo();
   }
-  function otroApodo() { pref.apodoVivo = apodoAuto(); guardar(); pintarVivo(); }
+  /** Cambia el apodo con el que te ven en las salas abiertas; si ya estabas dentro de una, sales y vuelves a entrar con el nuevo (la sala no renombra). */
+  function ponerApodoVivo(ap) {
+    const cambio = ap !== pref.apodoVivo;
+    pref.apodoVivo = ap; guardar(); pintarApodo();
+    if (cambio && vivo && vivo.cliente) { desconectarVivo(); if (jugando) conectarVivo(); }
+  }
+  function otroApodo() { ponerApodoVivo(apodoAuto()); const av = $('[data-apodo-aviso]'); if (av) av.hidden = true; }
+  function editarApodo() {
+    const f = $('[data-apodo-form]'), b = $('[data-accion="apodo-editar"]'); if (!f || !b) return;
+    f.hidden = !f.hidden; b.setAttribute('aria-expanded', String(!f.hidden));
+    if (!f.hidden) { const i = $('[data-apodo-vivo]'); i.value = pref.apodoVivo; i.focus({ preventScroll: true }); i.select(); }
+  }
+  function guardarApodoVivo() {
+    const i = $('[data-apodo-vivo]'), av = $('[data-apodo-aviso]'); if (!i) return;
+    const ap = apodoValido(i.value);
+    if (!ap) { av.textContent = textoError('apodo'); av.hidden = false; i.focus(); return; }
+    av.hidden = true; ponerApodoVivo(ap);
+    $('[data-apodo-form]').hidden = true; $('[data-accion="apodo-editar"]').setAttribute('aria-expanded', 'false');
+  }
+  /** Al entrar a una sala: si el apodo era al azar y se cambió por otro (porque ya lo traía alguien), se queda el nuevo; el que escribió la persona se conserva y solo se muestra el que lleva hoy («Chayo 2»). */
+  function apodoUsado(r) {
+    if (!r || !r.apodo || r.apodo === pref.apodoVivo) return;
+    if (RE_APODO_AUTO.test(pref.apodoVivo)) { pref.apodoVivo = r.apodo; guardar(); pintarApodo(); } else pintarApodo(r.apodo);
+  }
   function desconectarVivo() {
     if (!vivo || !vivo.cliente) return;
     const c = vivo.cliente;
@@ -1106,7 +1146,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!r || !r.ok) return; // sin señal, sin lugar o con el servicio apagado: se juega a solas, sin avisos
     if (!mj.isConnected || pref.enVivo === false) { try { r.cliente.cerrar(); } catch { /* ya */ } return; }
     vivo.cliente = r.cliente; vivo.puente.conectar(r.cliente);
-    if (r.apodo && r.apodo !== pref.apodoVivo) { pref.apodoVivo = r.apodo; guardar(); pintarVivo(); }
+    apodoUsado(r);
     r.cliente.cambiarVeh(tipo); // por si cambió de vehículo mientras entraba
     capa = montarCapaAmigos({ mj, escena, cliente: r.cliente, codigo: '', lugar: vivo.lugar, carrera: false, publica: true, alApagar: () => ponerVivo(false) });
     ponerAventon(r.cliente);
@@ -1332,7 +1372,7 @@ export async function montar(main, { args = [] } = {}) {
     if (!mj.isConnected) { if (r.ok) { try { r.cliente.cerrar(); } catch { /* ya */ } } return; }
     if (!r.ok) { elVivoAviso.textContent = textoError(r.error); horizontal.activar(false); return; }
     elVivoAviso.hidden = true;
-    if (r.apodo && r.apodo !== pref.apodoVivo) { pref.apodoVivo = r.apodo; guardar(); }
+    apodoUsado(r);
     const c = r.cliente;
     envivo.cliente = c; envivo.puente.conectar(c);
     c.cambiarVeh(tipo);

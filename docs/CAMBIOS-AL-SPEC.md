@@ -1815,3 +1815,14 @@ Pedido del dueño («Si», dic 2026): que los demás vean caminar a cada persona
 
 **Privacidad:** `VERSION_LEGAL` 2026-12-19.2 (aviso y resumen, es/en), `docs/DERECHOS-Y-LICENCIAS.md`, `CLAUDE.md` y el README del Worker.
 **El Worker `granma-salas` se publica antes que la app** (si no, la sala tomaría `fig` como mensaje malo).
+
+## Manejar en línea: cada quien elige su apodo en las salas abiertas (dic 2026)
+
+El dueño pidió que cada persona pueda elegir su nombre o apodo. Antes, en las salas abiertas (ciudad, viajes, paseos, mar y carreras en vivo) el apodo
+solo era al azar («Colibrí 27»); ahora sigue siendo el de entrada, pero «Cambiar apodo» deja escribir el propio.
+- Cliente: `apodoValido` (mismo filtro que `servidor/comun/apodo.js`, vigilado por `test/manejo-apodo.test.mjs`) avisa antes de entrar si no pasaría; si ya
+  lo trae alguien de la sala se entra como «Chayo 2». Quien lo cambia estando dentro sale y vuelve a entrar. Se guarda solo en el teléfono (`apodoVivo`).
+- El servidor **no cambia** (ya filtraba apodos): no hace falta publicar el Worker.
+- **Privacidad:** `VERSION_LEGAL` 2026-12-19.3 (es/en): se puede escribir el apodo y se pide no usar el nombre completo (lo ve gente que no conoce a la persona);
+  `docs/DERECHOS-Y-LICENCIAS.md`, `CLAUDE.md`, `servidor/salas/README.md` y las specs al día.
+- Riesgo asumido: un apodo escrito puede ser un nombre real o ofensivo que el filtro no atrape; quien lo vea puede dejar de ver a esa persona.

@@ -127,8 +127,10 @@ esté en ese mismo lugar (hasta 8 por sala). Viene prendido; se apaga con el int
 
 - **Qué viaja:** lo mismo que con amigos (apodo, vehículo y posición dentro del juego mientras se juega). La posición es la del carro en el
   dibujo, no la ubicación real de nadie. No se guarda nada; la sala se borra cuando salen todos o a las 2 horas.
-- **Apodo automático:** en las salas abiertas no se escribe el apodo: la app pone uno al azar («Colibrí 27», «Ajolote 8»…) que se puede
-  cambiar por otro al azar. Así no viajan nombres reales ni palabras feas. El apodo escrito queda solo para las salas con código.
+- **Apodo:** en las salas abiertas la app pone uno al azar («Colibrí 27», «Ajolote 8»…), pero cada quien puede **escribir el suyo** («Cambiar apodo»;
+  decisión del dueño, 19 dic 2026, que cambia lo anterior: antes nunca se escribía). Mismo filtro que la sala (`servidor/comun/apodo.js`: 1 a 16 letras,
+  números y espacios, sin palabras feas) y la nota pide no usar el nombre completo, porque lo ve gente que no conoce a la persona. Se guarda solo en el
+  teléfono. Si ya lo trae alguien de la sala se entra como «Chayo 2». Quien lo cambia estando dentro sale y vuelve a entrar con el nuevo.
 - **Sin chat:** los tres saludos de siempre y, desde la parte F (§8), ocho frases fijas. Cada quien puede **ocultar** a otra persona (deja de verla; solo en su teléfono).
 - **Carreras:** siguen siendo con código entre amigos (alguien da la salida).
 - **Gasto cuidado:** quien está solo en la sala no manda posiciones; parado se manda una cada 2 s.

@@ -286,7 +286,7 @@ Pedido del dueño: «bots pero también personas en línea reales; en vivo, que 
 - **Una sala abierta por pista** (`pub:pista:{id}`, Durable Object `Sala`): `GET /api/manejo/carrera/{pista}` (WebSocket). Caben la parrilla
   de la pista (2 en los arrancones, 4 en los circuitos y la regata) más **8 que solo miran** (`ESPECTADORES`).
 - **Dos papeles** (`rol`): `corre` (anotada en la fila) o `ve` (solo mira). Se cambia con el mensaje `rol` (uno por segundo, como mucho).
-  Se entra con el mismo apodo al azar de las salas abiertas («Colibrí 27»).
+  Se entra con el mismo apodo de las salas abiertas (al azar o el que escribió la persona) («Colibrí 27»).
 - **Sin anfitrión**: con alguien en la fila, la carrera sale sola a los **20 s** (`LLAMADO_MS`) o **en cuanto se llena la parrilla**. Corren
   los primeros de la fila; los demás esperan la siguiente. Al terminar (llegaron todos, se fueron o pasaron **6 minutos**, `CARRERA_PUB_MS`)
   hay **8 s de descanso** (`DESCANSO_MS`) y quienes corrieron vuelven al final de la fila (siguen corriendo mientras no elijan «Solo ver»).

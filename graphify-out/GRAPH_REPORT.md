@@ -1,22 +1,22 @@
 # Graph Report - granma-sazon  (2026-12-19)
 
 ## Corpus Check
-- 650 files · ~1,808,913 words
+- 651 files · ~1,810,478 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 22 file(s) not represented in the graph (top: .css 6, (none) 4, .glb 4)
 
 ## Summary
-- 8890 nodes · 28462 edges · 303 communities (273 shown, 30 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1347 edges (avg confidence: 0.87)
+- 8901 nodes · 28498 edges · 304 communities (275 shown, 29 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 1348 edges (avg confidence: 0.87)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `cc72ed2e`
+- Built from commit: `f6a62ab5`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- datos.js
+- u
 - montarVoz
 - lomaLuz
 - build.mjs
@@ -46,12 +46,12 @@
 - sello-tiempo.mjs
 - montarUI
 - Las 54 cartas
-- u
+- contenido.test.mjs
 - api/biblia.js
 - Ejemplos: 2 buenos y 2 malos por tipo
 - Contenido de Granma Sazón
 - Biblia: arquitectura, versiones y derechos
-- mates.js
+- estado
 - sw.js
 - Granma Sazón — instrucciones para Claude
 - qa-animaciones.mjs
@@ -62,7 +62,7 @@
 - qa-app.mjs
 - Guion del Abuelo: 51 frases para grabar
 - vegetal.js
-- ref_node_fs
+- voz-granma.test.mjs
 - qa-historia1.mjs
 - montarPlano
 - ref_node_path
@@ -99,8 +99,8 @@
 - manejo-memorama.js
 - crearRendererReal
 - maquinitas.js
-- guion-abuelo.mjs
-- audio.js
+- manejo-isla.js
+- desbloquear
 - montar
 - contenido.test.mjs
 - qa-juegos.mjs
@@ -137,13 +137,13 @@
 - manejo-inclinar.test.mjs
 - ref_node_assert
 - f1
-- juegos-calle.test.mjs
-- js/mipersonaje.js
+- ref_node_path
+- vistas/fiesta.js
 - package.json
 - manejo-voz.test.mjs
 - pinata-dibujos.js
 - recursos.js
-- qa-manejo-aventon.mjs
+- juntos.test.mjs
 - avisos.test.mjs
 - salaNueva
 - qa-manejo-en-linea.mjs
@@ -152,17 +152,17 @@
 - s
 - persona
 - vistas/juntos.js
-- destinos.js
-- qa-loteria-familia.mjs
+- camino.js
+- js/mipersonaje.js
 - hageo-zacarias.js
 - ref_node_http
 - esc
 - fisica.js
 - montarTraviesos
 - ref_node_assert
-- vistas/pasaporte.js
+- manejo-pasaporte.test.mjs
 - qa-manejo-mar.mjs
-- oido-propio.js
+- qa-manejo-carreras-vivo.mjs
 - manejo-trafico.test.mjs
 - manejo-trafico.test.mjs
 - receta.js
@@ -172,16 +172,16 @@
 - qa-convivir.mjs
 - qa-juntos.mjs
 - qa-escrituras-platicas.mjs
-- ref_node_http
+- qa-manejo-a-pie.mjs
 - carretera.js
 - qa-escrituras-video.mjs
 - Salas de «Manejar» en línea: cómo están armadas
 - Derechos y licencias de Granma Sazón
 - voz-ia.test.mjs
 - Sala
-- qa-manejo-memorama.mjs
+- manejo-mandados.js
 - SPEC — Manejar con amigos (parte D: en línea)
-- camino-persistencia.test.mjs
+- qa-manejo-pie-en-linea.mjs
 - qa-oido-propio.mjs
 - manejo-lugares.test.mjs
 - habla.js
@@ -193,7 +193,7 @@
 - Cons
 - camino-particulas.test.mjs
 - qa-manejo-marchante.mjs
-- ref_node_fs
+- en-linea.js
 - qa-manejo-paradas.mjs
 - juego.js
 - qa-manejo-caravana.mjs
@@ -205,11 +205,11 @@
 - camino/mundo.js
 - WSFalso
 - qa-manejo-marchante.mjs
-- loteria.test.mjs
+- camino-ritmo.test.mjs
 - manejo-carrera.test.mjs
 - glosario.js
-- ref_node_url
-- qa-manejo-maquinitas.mjs
+- ref_node_module
+- ref_node_fs
 - qa-regiones.mjs
 - qa-camino-vehiculos.mjs
 - capa
@@ -223,15 +223,15 @@
 - SPEC — Manejar, parte S: recorridos guiados de Granma
 - montarRadio
 - SPEC — Manejar: «Tesoros del mar» (bucear desde la lancha)
-- qa-manejo-carreras-vivo.mjs
-- svgCocina
+- manejo/[[ruta]].js
+- cocina-pagina.js
 - decir
-- carretera.js
-- musica.js
+- qa-paquete-viejo.mjs
+- camino-persistencia.test.mjs
 - Cons
-- convivir.test.mjs
-- recetario.js
-- loteria/[[ruta]].js
+- montarCaravana
+- SPEC — Manejar: «Cocina con Granma: pescado zarandeado» y la cocina con menú
+- qa-loteria-familia.mjs
 - qa-manejo-traviesos.mjs
 - SPEC — Manejar por México (parte A: manejo, cámara y ciudad de prueba)
 - qa-manejo-recetario.mjs
@@ -247,36 +247,36 @@
 - ent
 - ctxFalso
 - SPEC — Manejar: «La pesca del muelle», el juego de El muelle del malecón (parte AB, dic 2026)
-- qa-manejo-nitro.mjs
+- Fiesta con mariachi: música, instrumentos y bailes
 - Recordatorio diario con servidor propio (26 nov)
 - audio.js
 - Voz de los abuelos
-- ver-artes.mjs
+- SPEC — Manejar: aventón, subirse al vehículo de otra persona (dic 2026)
 - vistas/pelicula.js
 - qa-platillos-fotos.mjs
-- qa-manejo-objetos.mjs
+- SPEC — Manejar, parte E: el mar, personas, juego en vivo abierto y pantalla horizontal
 - Jugar juntos: patrimonio de juegos y convivencia
 - EN_FEMENINO
 - SPEC — Manejar: el minimapa (dic 2026)
-- SPEC — Manejar: paradas para comer y turistear (dic 2026)
-- qa-excursionista-ella.mjs
-- guion-pdf.mjs
+- vehiculo-camino.js
+- tubo
+- paso
 - 3. Tránsito, reglas y piso (ayudante 2)
 - Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)
-- qa-manejo-pinata.mjs
+- receta-historia-voz.test.mjs
 - manejo-en-linea.test.mjs
 - controles.js
-- transformar
+- qa-manejo-brincos.mjs
 - qa-manejo-isla.mjs
 - SPEC · El camino por México (mapa 3D jugable)
-- Constructor
-- mirador-vista.js
-- svgRemendin
-- qa-manejo-telefono.mjs
-- sonidoActivo
+- alturaMundo
+- qa-manejo-buceo.mjs
+- qa-manejo-moto.mjs
+- ref_node_url
+- qa-manejo-recetario.mjs
 - SPEC: Granma: Recorrido de México — Barranca de Huentitán (Las Vías)
 - vistas/pasaporte.js
-- video.js
+- qa-manejo-zarandeado.mjs
 - Qwen3-TTS-12Hz-0.6B-Base
 - bus
 - dist
@@ -286,7 +286,7 @@
 - Qwen3-TTS-12Hz-0.6B-CustomVoice
 - Cuentos de Granma (27 nov)
 - qa-manejo-hora-clima.mjs
-- qa-manejo-pesca.mjs
+- qa-platillos-fotos.mjs
 - Piezas CC0 de la Barranca
 - Evidencia de licencias: Barranca de Huentitán
 - Sellos de tiempo de la obra (blockchain de Bitcoin)
@@ -303,13 +303,14 @@
 - rollup-plugin-typescript2@^0.33.0
 - @types/uuid@^8.3.4
 - typescript@^4.8.2
-- crearHorizontal
+- SPEC — Manejar: «La pesca del muelle», el juego de El muelle del malecón (parte AB, dic 2026)
+- SPEC — Manejar: «¡Arma el taco!» en el Puesto de tacos (parte W, dic 2026)
+- pintarPortada
 - SPEC — Manejar: las maquinitas de la Dulcería (parte V, dic 2026)
-- PCFalso
 - avisos
 - recetario.js
 - SPEC — Manejar: hablar en vivo por voz (dic 2026)
-- comoJugar
+- SPEC — Manejar: «Brincos por el mandado», la cuarta maquinita de la Dulcería (parte Y, dic 2026)
 - PRUEBA-EN-TELEFONO.md
 
 ## God Nodes (most connected - your core abstractions)
@@ -325,37 +326,37 @@
 10. `halo()` - 260 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `1. Dónde hay aventón` --references--> `sinAventon()`  [INFERRED]
-  docs/specs/SPEC-manejo-aventon.md → servidor/salas/sala.js
-- `1. Dónde hay caravana` --references--> `sinAventon()`  [INFERRED]
-  docs/specs/SPEC-manejo-caravana.md → servidor/salas/sala.js
-- `2. Privacidad y seguridad` --references--> `limpiarSenal()`  [INFERRED]
-  docs/specs/SPEC-manejo-voz.md → servidor/salas/sala.js
+- `Manejar en línea: cada quien elige su apodo en las salas abiertas (dic 2026)` --references--> `apodoValido()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/vistas/manejo-amigos.js
 - `Micrófono que se trababa y modo perezoso palabra por palabra (27 nov)` --references--> `audioDelToque()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/oido-propio.js
+- `Jarabe Tapatío y motor por secciones` --references--> `unidadesPorCompas()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/musica.js
+- `La película de Granma: arreglos de la revisión independiente (dic 2026)` --references--> `decirPreferido()`  [INFERRED]
+  docs/CAMBIOS-AL-SPEC.md → js/voz.js
 - `Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026)` --references--> `recetas()`  [INFERRED]
   docs/CAMBIOS-AL-SPEC.md → js/datos.js
 
 ## Import Cycles
 - None detected.
 
-## Communities (303 total, 30 thin omitted)
+## Communities (304 total, 29 thin omitted)
 
-### Community 0 - "datos.js"
+### Community 0 - "u"
 Cohesion: 0.05
-Nodes (76): Historia 3 «Las fiestas de mi familia» y ocho recetas de fiesta (26 nov), «Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov), 1. Reglas duras del repo (aplican a todo), 4.14 `vistas/camino.js` (A4b), BibleProvider, FLAGS, PROXY_URL, VERSIONES (+68 more)
+Nodes (94): BibleProvider, FLAGS, PROXY_URL, VERSIONES, versionesDe(), versionPorId(), libros(), LocalPublicDomain (+86 more)
 
 ### Community 1 - "montarVoz"
 Cohesion: 0.15
-Nodes (30): AUDIO, crearLlamada(), recibir(), vaciar(), pedirMicro(), soloRelevo(), soltarMicro(), vozPosible() (+22 more)
+Nodes (29): crearLlamada(), recibir(), vaciar(), pedirMicro(), soloRelevo(), soltarMicro(), vozPosible(), cfgPara() (+21 more)
 
 ### Community 2 - "lomaLuz"
 Cohesion: 0.07
 Nodes (88): justiciaArroyo(), amigosHablan(), amigosSieteDias(), quebarGloria(), argolla(), ARTES_FILIPENSES_COLOSENSES, cadena(), camino() (+80 more)
 
 ### Community 3 - "build.mjs"
-Cohesion: 0.06
-Nodes (29): audioFiles, audios, bibliaFiles, capas(), esc(), escr, fuente(), glos() (+21 more)
+Cohesion: 0.04
+Nodes (49): RAIZ, SALIDA, audioFiles, audios, bibliaFiles, capas(), esc(), escr (+41 more)
 
 ### Community 4 - "validar.mjs"
 Cohesion: 0.10
@@ -366,24 +367,24 @@ Cohesion: 0.08
 Nodes (30): auto, B, base, derivarEn(), derivarEs(), distancia(), ESCRIBIR, esNombre() (+22 more)
 
 ### Community 6 - "camino-juego.test.mjs"
-Cohesion: 0.09
-Nodes (41): Camino: fase 2, peso e inercia al caminar y cámara que se anticipa (dic 2026), 12. Peso e inercia al caminar y cámara que se anticipa (dic 2026), 8.6 Efectos en los demás módulos, completo(), crearJuego(), autocaminar(), avanzar(), avisarAgua() (+33 more)
+Cohesion: 0.10
+Nodes (35): Camino: fase 2, peso e inercia al caminar y cámara que se anticipa (dic 2026), 14.1 Módulos y contratos, completo(), crearJuego(), autocaminar(), bajar(), bajarSola(), cabe() (+27 more)
 
 ### Community 7 - "montarBrincos"
 Cohesion: 0.05
-Nodes (84): alLodo(), alTerminarBrincos(), BRINCOS, BRINCOS_TXT, cargar(), celda(), crearBrincos(), cuentaDe() (+76 more)
+Nodes (79): alLodo(), alTerminarBrincos(), BRINCOS, BRINCOS_TXT, cargar(), celda(), crearBrincos(), cuentaDe() (+71 more)
 
 ### Community 8 - "gen-personajes.mjs"
-Cohesion: 0.12
-Nodes (24): Granma cocinando: una escena para cada paso de cada receta (dic 2026), Manos con dedos y la pala bien agarrada (dic 2026), Qué enseña (lógica pura en `js/manejo/recetario.js`, vista en `js/vistas/manejo-recetario.js`), accionDePaso(), brazoD(), brazoI(), cuenco(), ESCENAS (+16 more)
+Cohesion: 0.10
+Nodes (28): Granma cocinando: una escena para cada paso de cada receta (dic 2026), Granma nueva: más llenita y más tierna (dic 2026), Manos con dedos y la pala bien agarrada (dic 2026), Qué enseña (lógica pura en `js/manejo/recetario.js`, vista en `js/vistas/manejo-recetario.js`), accionDePaso(), brazoD(), brazoI(), cuenco() (+20 more)
 
 ### Community 9 - "publicar.yml"
 Cohesion: 0.10
 Nodes (19): concurrency, cancel-in-progress, group, jobs, pruebas, name, on, push (+11 more)
 
 ### Community 10 - "mallas.js"
-Cohesion: 0.10
-Nodes (42): Acum, aRGB(), armar(), cinta(), color, conteos(), cuad(), dim() (+34 more)
+Cohesion: 0.07
+Nodes (47): puntoEnAnillo(), Acum, aRGB(), armar(), cinta(), conteos(), cuad(), dim() (+39 more)
 
 ### Community 12 - "mapa-escrituras.mjs"
 Cohesion: 0.08
@@ -398,8 +399,8 @@ Cohesion: 0.03
 Nodes (62): scripts, biblia, build, glosario-biblia, guion, logo, personajes, qa (+54 more)
 
 ### Community 15 - "qa-juntos.mjs"
-Cohesion: 0.05
-Nodes (91): hilo(), logoVapor(), Hablar: Granma maestra (dic 2026), Cómo le habla Granma, aplicarActualizacion(), buscarActualizacion(), hayNueva(), mostrarAviso() (+83 more)
+Cohesion: 0.06
+Nodes (77): hilo(), logoVapor(), aplicarActualizacion(), buscarActualizacion(), hayNueva(), mostrarAviso(), puedeSola(), versionInstalada() (+69 more)
 
 ### Community 16 - "qa-hablar-glosario.mjs"
 Cohesion: 0.13
@@ -407,27 +408,27 @@ Nodes (13): abrir(), CAPT, { chromium }, ejs, errores, estado(), fallas, glos (+
 
 ### Community 17 - "Cambios frente al SPEC original"
 Cohesion: 0.01
-Nodes (135): 16 playas nuevas en la vista 360 (dic 2026), 20 fotos más de recetas (dic 2026), Abuelo en inglés (dic 2026), Aprender hablando y escuchando, modo perezoso, porras y turnos de voz (26 nov), Arranque a prueba de fallas (iPhone nuevo que se quedaba «cargando»), Aviso de privacidad y términos al empezar; avisos desde el inicio (27 nov), Banco de rendimiento de la vista 360 y del mapa (dic 2026), Barranca de Huentitán: Las Vías con empedrado rústico (dic 2026) (+127 more)
+Nodes (139): 20 fotos más de recetas (dic 2026), Abuelo en inglés (dic 2026), Aprender hablando y escuchando, modo perezoso, porras y turnos de voz (26 nov), Arranque a prueba de fallas (iPhone nuevo que se quedaba «cargando»), Aviso de privacidad y términos al empezar; avisos desde el inicio (27 nov), Banco de rendimiento de la vista 360 y del mapa (dic 2026), Barranca de Huentitán: Las Vías con empedrado rústico (dic 2026), Barranca de Huentitán: recorrido en 3D (dic 2026) (+131 more)
 
 ### Community 18 - "qa-pruebas.mjs"
 Cohesion: 0.14
 Nodes (11): cap1, dic, errores, fallas, hist, pal, pregunta(), RAIZ (+3 more)
 
 ### Community 19 - "contenido.test.mjs"
-Cohesion: 0.08
-Nodes (22): CARAS, ceja(), cejas(), cuerpoBase(), ESTADOS_GRANMA, EXTRAS, G, HOMBRO (+14 more)
+Cohesion: 0.07
+Nodes (26): cabeza(), CARAS, ceja(), cejas(), cuerpoBase(), ESTADOS_GRANMA, EXTRAS, G (+18 more)
 
 ### Community 20 - "a-pie.js"
 Cohesion: 0.05
-Nodes (63): Manejar: la excursionista maneja, se baja y camina (dic 2026), Constantes (`a-pie.js`), Contratos, En línea y privacidad, Manejar: la excursionista al volante y a pie, Movimiento y accesibilidad, Pendiente o dudoso, Qué hace (+55 more)
+Nodes (59): Manejar: la excursionista maneja, se baja y camina (dic 2026), Constantes (`a-pie.js`), Contratos, Manejar: la excursionista al volante y a pie, Movimiento y accesibilidad, Pendiente o dudoso, Pruebas, Qué hace (+51 more)
 
 ### Community 21 - "crearProtos"
-Cohesion: 0.24
-Nodes (27): blob(), Cons, crearProtos(), cupula(), hoja(), medir(), norm3(), protoAgave() (+19 more)
+Cohesion: 0.25
+Nodes (25): blob(), Cons, crearProtos(), cupula(), hoja(), medir(), protoAgave(), protoArbusto() (+17 more)
 
 ### Community 22 - "qa-manejo-carreras-vivo.mjs"
 Cohesion: 0.07
-Nodes (84): alTerminarPesca(), aprender(), capital(), cerrarRonda(), clave(), colorDe(), COLORES, crearPesca() (+76 more)
+Nodes (86): alTerminarPesca(), aprender(), capital(), cerrarRonda(), clave(), colorDe(), COLORES, crearPesca() (+78 more)
 
 ### Community 23 - "build-biblia.py"
 Cohesion: 0.11
@@ -450,16 +451,16 @@ Cohesion: 0.07
 Nodes (25): andar(), DIST, fuera, grandes, INCLUIR, lista, MODELOS, PEDAZO (+17 more)
 
 ### Community 28 - "montarUI"
-Cohesion: 0.07
-Nodes (78): alternarInteres(), avisoVehiculo(), bonito(), estadoVehiculo(), infoDe(), interesesDe(), leccionesDe(), limpiarIntereses() (+70 more)
+Cohesion: 0.08
+Nodes (65): avisoVehiculo(), estadoVehiculo(), infoDe(), montarUI(), abrirDestinos(), abrirHoja(), abrirMirador(), abrirPostal() (+57 more)
 
 ### Community 29 - "Las 54 cartas"
 Cohesion: 0.04
 Nodes (55): 01. Elote · corn, 02. Chile · chili pepper, 03. Jitomate · tomato, 04. Aguacate · avocado, 05. Cebolla · onion, 06. Limón · lime, 07. Pan · bread, 08. Queso · cheese (+47 more)
 
-### Community 30 - "u"
-Cohesion: 0.06
-Nodes (96): pintarCromo(), bilHTML(), abrirAyuda(), granmaGloboHTML(), htmlPregunta(), retroCorrecta(), tarjetaHTML(), CLAVE (+88 more)
+### Community 30 - "contenido.test.mjs"
+Cohesion: 0.04
+Nodes (80): La voz real de Granma: todo listo para cuando lleguen las grabaciones (dic 2026), 1. Cómo quedó (y qué se respetó de lo que ya había), Qué se reusó y qué no se duplicó, sonidoActivo(), CLAVE, COLOQUIAL, coloquialesEn(), notaColoquial() (+72 more)
 
 ### Community 31 - "api/biblia.js"
 Cohesion: 0.43
@@ -477,9 +478,9 @@ Nodes (7): Checklist de validación (pégalo al final de cada tanda), Contenido 
 Cohesion: 0.29
 Nodes (6): Aviso de derechos, Biblia: arquitectura, versiones y derechos, Capa BibleProvider (`js/biblia/`), Ejercicios de la ruta Biblia, Encender NTV/NLT (cuando haya licencia), Versiones
 
-### Community 35 - "mates.js"
-Cohesion: 0.09
-Nodes (18): m4, suave(), v3, AMARILLO, AZUL, BLANCO, CAFE, MORADO (+10 more)
+### Community 35 - "estado"
+Cohesion: 0.10
+Nodes (39): Hablar: Granma maestra (dic 2026), «Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov), 2. El perfil y sus efectos (`js/maestra.js`, lógica pura), 3. Movimiento (piso de la app), 4. Contratos, 5. Cómo probar cada sección, 6. Dónde agregar frases y misiones, 7. Pruebas (+31 more)
 
 ### Community 36 - "sw.js"
 Cohesion: 0.18
@@ -490,16 +491,16 @@ Cohesion: 0.17
 Nodes (11): Contenido de la app: usa siempre la skill `contenido-granma`, Granma Sazón — instrucciones para Claude, Mapa de Graphify, Regla permanente: diseñar, animar y dibujar siempre con las skills de diseño, Regla permanente: empezar recomendando modelo y esfuerzo, Regla permanente: este repositorio es lo único que se toca, Regla permanente: si es de internet o de IA, se avisa que puede tener errores, Regla permanente: solo lo que dice el texto de la Biblia (muy en serio) (+3 more)
 
 ### Community 38 - "qa-animaciones.mjs"
-Cohesion: 0.06
-Nodes (27): ./assets/animaciones/index.js, ejs, errores, fallas, hist, malas, nom, pal (+19 more)
+Cohesion: 0.05
+Nodes (28): ROPAS, ./assets/animaciones/index.js, ejs, errores, fallas, hist, malas, nom (+20 more)
 
 ### Community 39 - "[archivo].js"
 Cohesion: 0.67
 Nodes (3): onRequest(), pedirEstatico(), PERMITIDOS
 
 ### Community 40 - "escrituras-video.test.mjs"
-Cohesion: 0.06
-Nodes (50): Regla permanente: sana doctrina, sin acusar a nadie, y Jesús nunca con cabello blanco, El Camino de las Escrituras (dic 2026), Carga por libro (dic 2026), Sana doctrina y sin acusar (dic 2026), Voces grabadas (dic 2026), ARTES, aTinta(), estimarSegundos() (+42 more)
+Cohesion: 0.03
+Nodes (80): Regla permanente: sana doctrina, sin acusar a nadie, y Jesús nunca con cabello blanco, El Camino de las Escrituras (dic 2026), Antiguo Testamento, tanda 1: Números a Rut (dic 2026), Antiguo Testamento, tanda 2: 1 Samuel a 2 Crónicas (dic 2026), Antiguo Testamento, tanda 3: Esdras a Eclesiastés (dic 2026), Antiguo Testamento, tandas 4 y 5: de Cantares a Nahúm (dic 2026), Cada dibujo se refiere a su pasaje (dic 2026), Carga por libro (dic 2026) (+72 more)
 
 ### Community 41 - "qa-historia2.mjs"
 Cohesion: 0.08
@@ -521,17 +522,17 @@ Nodes (4): Cómo grabar, En inglés (opcional, la misma lista y el mismo orden),
 Cohesion: 0.18
 Nodes (26): rodillo(), vegetacionReal(), arbol(), baseTarjeta(), cajaIrregular(), clamp01(), copa(), cruz() (+18 more)
 
-### Community 46 - "ref_node_fs"
-Cohesion: 0.03
-Nodes (63): codigos, dura(), ff(), frases, guardar(), porCodigo, RAIZ, SALIDA (+55 more)
+### Community 46 - "voz-granma.test.mjs"
+Cohesion: 0.13
+Nodes (17): codigos, dura(), ff(), frases, guardar(), porCodigo, RAIZ, SALIDA (+9 more)
 
 ### Community 47 - "qa-historia1.mjs"
-Cohesion: 0.05
-Nodes (71): Manejar en línea: la figura que eligió cada quien (dic 2026), Archivos, AMBIENTE, AMBIENTE_REAL, camaraPrimera(), camaraTercera(), crearEscena(), alPieza() (+63 more)
+Cohesion: 0.06
+Nodes (56): Archivos, AMBIENTE, AMBIENTE_REAL, camaraPrimera(), camaraTercera(), difRumbo(), direccion(), DIST_MAX (+48 more)
 
 ### Community 48 - "montarPlano"
-Cohesion: 0.07
-Nodes (58): ajustarZonasTactiles(), ANCHO, anclarZoom(), anilloAPath(), bonito(), clamp(), COLOR_DEFECTO, colorDe() (+50 more)
+Cohesion: 0.08
+Nodes (57): ajustarZonasTactiles(), ANCHO, anclarZoom(), anilloAPath(), bonito(), clamp(), COLOR_DEFECTO, colorDe() (+49 more)
 
 ### Community 49 - "ref_node_path"
 Cohesion: 0.08
@@ -546,48 +547,48 @@ Cohesion: 0.11
 Nodes (39): Historia 1 ampliada: de 6 a 21 capítulos (dic 2026), Lección: el paquete bajado hace días se quedaba viejo y el aviso «Actualizar» se perdía (dic 2026), Segunda vuelta de la lección anterior: que nadie vea «4 recetas» y encuentre una (dic 2026), Comida italiana, Cómo extender la app (estructura lista para crecer), Más contenido, Premium de $50 MXN, Recetas subidas por usuarios (+31 more)
 
 ### Community 55 - "manejo-aventon.js"
-Cohesion: 0.11
-Nodes (28): 1. Dónde hay aventón, 2. Pedirlo, 3. Contestar, 4. Ir de pasajera, 5. Bajarse, 6. Privacidad, 7. Cómo se prueba, SPEC — Manejar: aventón, subirse al vehículo de otra persona (dic 2026) (+20 more)
+Cohesion: 0.18
+Nodes (17): esc(), figuraDe(), FIGURAS, montarAventon(), alClic(), aplicar(), contestar(), cuadro() (+9 more)
 
 ### Community 56 - "qa-loteria.mjs"
 Cohesion: 0.14
 Nodes (8): CAPT, { chromium }, errores, fallas, R, srv, TIPOS, U
 
 ### Community 57 - "rondas.test.mjs"
-Cohesion: 0.12
-Nodes (29): hz(), MAESTRO, notasDelAcorde(), choques(), clase(), clasesDelAcorde(), compasesDe(), duracionDe() (+21 more)
+Cohesion: 0.09
+Nodes (46): Etapa 3: rondas (`#/rondas`), Probar en local, rondas(), hz(), MAESTRO, notasDelAcorde(), unidadesPorCompas(), boton() (+38 more)
 
 ### Community 58 - "pista.js"
-Cohesion: 0.07
-Nodes (59): aabbDe(), AGUA_CAIDA, bandera(), C, c01(), cajaO(), cifras(), Cons (+51 more)
+Cohesion: 0.05
+Nodes (70): aabbDe(), AGUA_CAIDA, bandera(), C, c01(), cajaO(), cifras(), Cons (+62 more)
 
 ### Community 59 - "camino/ui.js"
-Cohesion: 0.07
-Nodes (56): puntoCardinal(), ahoraMs(), alternarZona(), ANCHO_LATERAL, anuncioVehiculo(), anuncioViajero(), cero(), CHIP() (+48 more)
+Cohesion: 0.06
+Nodes (69): cercanos(), coordOk(), puntoCardinal(), ROSA, rumboEntre(), ahoraMs(), alternarInteres(), alternarZona() (+61 more)
 
 ### Community 60 - "qa-pelicula.mjs"
 Cohesion: 0.06
 Nodes (20): ./js/audio.js, ./js/musica.js, abrir(), { chromium }, errores, estado(), fallas, R (+12 more)
 
 ### Community 62 - "peatones.js"
-Cohesion: 0.11
-Nodes (18): c01(), clamp(), Cons, crearCarril(), crearPeatones(), colocar(), paso(), reiniciar() (+10 more)
+Cohesion: 0.14
+Nodes (17): c01(), clamp(), Cons, crearCarril(), crearPeatones(), colocar(), paso(), reiniciar() (+9 more)
 
 ### Community 63 - "crearObjetos"
 Cohesion: 0.18
 Nodes (21): marear(), azar(), clamp(), corredorOk(), crearObjetos(), adelanteDe(), agregar(), atrasDe() (+13 more)
 
 ### Community 64 - "crearSalaEnLinea"
-Cohesion: 0.13
-Nodes (42): colorDe(), COLORES, crearSalaEnLinea(), alCaer(), altaJugador(), cerrarDefinitivo(), cerrarSocket(), conectar() (+34 more)
+Cohesion: 0.20
+Nodes (24): colorDe(), crearSalaEnLinea(), alCaer(), altaJugador(), cerrarDefinitivo(), cerrarSocket(), conectar(), emitir() (+16 more)
 
 ### Community 65 - "El excursionista y la excursionista (dic 2026)"
 Cohesion: 0.29
 Nodes (6): Dónde se elige, El excursionista y la excursionista (dic 2026), Límites conocidos, Privacidad, Pruebas, Qué hay
 
 ### Community 66 - "manejo-marchante.js"
-Cohesion: 0.10
-Nodes (54): 3. El juego (`js/manejo/marchante.js`, lógica pura con semilla), desbloquear(), anotarPuntos(), alTerminarMarchante(), aprender(), BRAVOS, capital(), crearMarchante() (+46 more)
+Cohesion: 0.08
+Nodes (59): 1. Dónde, 3. El juego (`js/manejo/marchante.js`, lógica pura con semilla), 4. Voz, 5. Pantalla y accesibilidad (`js/vistas/manejo-marchante.js`, `js/manejo/marchante-dibujos.js`), 6. Movimiento, 7. Pruebas, SPEC — Manejar: «La lotería del marchante» en la Fonda del mercado (parte X, dic 2026), alTerminarMarchante() (+51 more)
 
 ### Community 67 - "montarPinata"
 Cohesion: 0.06
@@ -598,8 +599,8 @@ Cohesion: 0.12
 Nodes (35): fundamentoObra(), jobRedentor(), rolloNazaret(), barucRollo(), cartaCautivos(), muroTerminado(), joaquinMesa(), tiempoDeTodo() (+27 more)
 
 ### Community 69 - "camino-destinos-datos.test.mjs"
-Cohesion: 0.06
-Nodes (50): INTERESES, ZONAS, crearProyector(), E, estadoEn(), m(), t(), ALCOHOL (+42 more)
+Cohesion: 0.08
+Nodes (40): 4.7 `mundo.js` (A3), crearProyector(), E, estadoEn(), m(), t(), ALCOHOL, ALCOHOL_EXACTO (+32 more)
 
 ### Community 70 - "qa-animaciones.mjs"
 Cohesion: 0.16
@@ -610,8 +611,8 @@ Cohesion: 0.13
 Nodes (12): Animaciones (`assets/animaciones/`), Calidad medida, Cómo funciona el modo sin internet, Derechos y licencias, Ejecutar, Estructura, Flujo de trabajo, Granma Sazón (+4 more)
 
 ### Community 72 - "manejo-aguachile.js"
-Cohesion: 0.09
-Nodes (42): AGUACHILE, AGUACHILE_TXT, alTerminarAguachile(), aprender(), ayudanteAguachile(), CORTES, crearAguachile(), dichoAguachile() (+34 more)
+Cohesion: 0.10
+Nodes (41): AGUACHILE, alTerminarAguachile(), aprender(), ayudanteAguachile(), CORTES, crearAguachile(), dichoAguachile(), elegirAguachile() (+33 more)
 
 ### Community 73 - "qa-escrituras.mjs"
 Cohesion: 0.11
@@ -619,7 +620,7 @@ Nodes (13): abrir(), CAPT, cerrar(), { chromium }, dormir(), errores, estadoBase
 
 ### Community 74 - "emblemas.js"
 Cohesion: 0.06
-Nodes (48): arbol(), arco(), ave(), bola(), cajaDe(), casa(), disco(), dosAguas() (+40 more)
+Nodes (49): arbol(), arco(), ave(), bola(), cajaDe(), casa(), disco(), dosAguas() (+41 more)
 
 ### Community 75 - "qa-cocina.mjs"
 Cohesion: 0.10
@@ -630,20 +631,20 @@ Cohesion: 0.05
 Nodes (78): arbolFruto(), reyHumildeAsno(), afinadorPlata(), alfoliVentanas(), ARTES_MALAQUIAS_MATEO, bautismoPaloma(), descansoYugo(), entradaAsno() (+70 more)
 
 ### Community 77 - "montarIsla"
-Cohesion: 0.06
-Nodes (81): volver(), alTerminarIsla(), aprender(), cerca(), COSAS_ISLA, crearIsla(), dejarIsla(), dichoIsla() (+73 more)
+Cohesion: 0.09
+Nodes (49): volver(), alTerminarIsla(), crearIsla(), dichoIsla(), guardarDespensa(), juntadoDe(), palabraIsla(), azarFijo() (+41 more)
 
 ### Community 78 - "manejo-taquero.js"
-Cohesion: 0.10
-Nodes (59): 3. El juego (`js/manejo/taquero.js`, lógica pura con semilla), sfx(), azar(), algunos(), alTerminarTaquero(), capital(), correccion(), crearTaquero() (+51 more)
+Cohesion: 0.11
+Nodes (57): 3. El juego (`js/manejo/taquero.js`, lógica pura con semilla), algunos(), alTerminarTaquero(), capital(), correccion(), crearTaquero(), cuantos(), DE() (+49 more)
 
 ### Community 79 - "Créditos y procedencia de Granma Sazón"
 Cohesion: 0.29
 Nodes (6): Créditos y procedencia de Granma Sazón, De terceros, Música y sonido, Notas, Personajes y dibujos, Textos y juegos
 
 ### Community 80 - "crearRenderer"
-Cohesion: 0.07
-Nodes (61): Camino y Manejar: motor de gráficos más realista (dic 2026), 4.4 `render.js` (A2) — renderer WebGL propio, ahora(), BYTES_VERTICE, crearRenderer(), alContextoPerdido(), alContextoRecuperado(), aplicarTamano() (+53 more)
+Cohesion: 0.09
+Nodes (54): ahora(), BYTES_VERTICE, crearRenderer(), alContextoPerdido(), alContextoRecuperado(), aplicarTamano(), atributosMalla(), calidad() (+46 more)
 
 ### Community 81 - "qa-camino.mjs"
 Cohesion: 0.05
@@ -655,31 +656,31 @@ Nodes (9): abrir(), { chromium }, D, errores, estado(), fallas, R, srv (+1 more)
 
 ### Community 83 - "manejo-memorama.js"
 Cohesion: 0.08
-Nodes (65): 1. Dónde, 3. El juego (`js/manejo/memorama.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-memorama.js`, CSS al final de `css/manejo.css`), 5. Pruebas, SPEC — Manejar: «El memorama de Granma», la sexta maquinita de la Dulcería (parte AA, dic 2026), PRODUCTOS, alTerminarMemorama(), ANIMOS (+57 more)
+Nodes (68): 1. Dónde, 3. El juego (`js/manejo/memorama.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-memorama.js`, CSS al final de `css/manejo.css`), 5. Pruebas, SPEC — Manejar: «El memorama de Granma», la sexta maquinita de la Dulcería (parte AA, dic 2026), sfx(), juegoDe(), DIBUJOS (+60 more)
 
 ### Community 84 - "crearRendererReal"
 Cohesion: 0.05
-Nodes (86): N_MAT, aces(), acesInv(), ahora(), aLineal(), azarCon(), BYTES_VERTICE, cabeza() (+78 more)
+Nodes (87): N_MAT, aces(), acesInv(), ahora(), aLineal(), azarCon(), BYTES_VERTICE, cabeza() (+79 more)
 
 ### Community 85 - "maquinitas.js"
-Cohesion: 0.08
-Nodes (62): acertar(), alTerminar(), aprender(), base(), CANASTA, CARRILES, CHAPULINES, CON_MARCA (+54 more)
+Cohesion: 0.06
+Nodes (76): 2. La ficha y la marca, 2. La ficha y la marca, 2. La ficha y la marca, 2. La ficha y la marca, 2. La ficha y la marca, 2. La ficha y la marca, 2. La ficha y la marca, redimensionar() (+68 more)
 
-### Community 86 - "guion-abuelo.mjs"
+### Community 86 - "manejo-isla.js"
+Cohesion: 0.10
+Nodes (34): aprender(), cerca(), COSAS_ISLA, dejarIsla(), DICHOS, enEstero(), enPunta(), guiaDe() (+26 more)
+
+### Community 87 - "desbloquear"
 Cohesion: 0.12
-Nodes (15): consejos, lista, cotorreos, lista, P(), QQ, QR, T() (+7 more)
-
-### Community 87 - "audio.js"
-Cohesion: 0.15
-Nodes (20): Jarabe Tapatío y motor por secciones, Etapa 3: rondas (`#/rondas`), Probar en local, cadenaUnica(), canalMusica(), fundido(), soltar(), VOLUMEN_POR_DEFECTO (+12 more)
+Nodes (21): cadenaUnica(), canalMusica(), ctxDe(), desbloquear(), fundido(), soltar(), VOLUMEN_POR_DEFECTO, crearClaxon() (+13 more)
 
 ### Community 88 - "montar"
-Cohesion: 0.07
-Nodes (68): pedirCarreras(), pistaVivo(), salidaDe(), textoError(), cuentaTablero(), esc(), filaTablero(), fmtTiempo() (+60 more)
+Cohesion: 0.04
+Nodes (120): puntoParaBucear(), crearPuente(), figuraJuego(), ANIMALES, apodoAuto(), apodoConNumero(), apodoValido(), cerrarSala() (+112 more)
 
 ### Community 89 - "contenido.test.mjs"
-Cohesion: 0.06
-Nodes (54): Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»), leerVolumenes(), limitar(), ponerVolumen(), BORRADO_MS, comillas(), borrarLuego(), estadoDi() (+46 more)
+Cohesion: 0.07
+Nodes (68): confetiMexicano(), tortillaPierde(), Verificador propio de voz («que me escuche Granma, aquí en mi teléfono»), leerVolumenes(), limitar(), ponerVolumen(), C, cargarImg() (+60 more)
 
 ### Community 90 - "qa-juegos.mjs"
 Cohesion: 0.17
@@ -690,24 +691,24 @@ Cohesion: 0.05
 Nodes (82): cabanaLevantada(), fiestaPobre(), ANCIANO, ancianoEscribe(), ancianoPluma(), andarJuntos(), ARTES_CARTAS_JUAN, camino() (+74 more)
 
 ### Community 92 - "validar-camino.mjs"
-Cohesion: 0.08
-Nodes (34): Reto de la vista 360 (dic 2026), 10. «Mirar alrededor»: vista 360 dibujada y km en línea recta (pedido del dueño, dic 2026), 11. Pueblos ligeros: muchos pueblos y playas en el mapa (pedido del dueño, dic 2026), RETO_INFO, INSIGNIAS, ALCANCES, ALCOHOL, armarCamino() (+26 more)
+Cohesion: 0.06
+Nodes (47): Reto de la vista 360 (dic 2026), 10. «Mirar alrededor»: vista 360 dibujada y km en línea recta (pedido del dueño, dic 2026), 11. Pueblos ligeros: muchos pueblos y playas en el mapa (pedido del dueño, dic 2026), RETO_INFO, INSIGNIAS, ALCANCES, ALCOHOL, armarCamino() (+39 more)
 
 ### Community 93 - "montarTraviesos"
 Cohesion: 0.09
-Nodes (72): `js/maestra.js` (pura, se prueba en Node), maestraEncuesta(), aceptadas(), armarOracion(), avanceMaestra(), bloquesDe(), buscarFrase(), CONTRAE (+64 more)
+Nodes (76): `js/maestra.js` (pura, se prueba en Node), maestraEncuesta(), maestraFrases(), maestraMisiones(), maestraTobe(), aceptadas(), armarOracion(), avanceMaestra() (+68 more)
 
 ### Community 94 - "manejo-mandados.js"
-Cohesion: 0.22
-Nodes (25): destinoDe(), domingoPor(), encargoDe(), encargosDe(), listoParaEntregar(), cosaDe(), esc(), idioma() (+17 more)
+Cohesion: 0.24
+Nodes (22): alcancia(), cosaDe(), esc(), idioma(), montarMandados(), abrir(), alClic(), cerrar() (+14 more)
 
 ### Community 95 - "mar.js"
 Cohesion: 0.06
-Nodes (40): 9.1 Pistas nuevas (`pista.js`, ayudante 1), 2. Física de agua (`js/manejo/fisica.js`), 3. Lancha y moto acuática (`js/manejo/vehiculos.js`), 5. En vivo abierto (salas públicas), 6. Pantalla horizontal, 7. Pruebas, 8.1 Manejar moviendo el celular (`js/manejo/inclinar.js`), 8.2 Frases fijas (`js/vistas/manejo-amigos.js`, `servidor/salas/sala.js`) (+32 more)
+Nodes (32): 9.1 Pistas nuevas (`pista.js`, ayudante 1), ANCHO_PUERTA, armarPuertas(), C, c01(), conNormales(), Cons, crearMar() (+24 more)
 
 ### Community 96 - "crearCarretera"
-Cohesion: 0.24
-Nodes (25): trozos(), abrirVideo(), acomodarSub(), alCambiarTamano(), alOcultar(), alTecla(), animar(), arrancarVoz() (+17 more)
+Cohesion: 0.16
+Nodes (35): trozos(), avisar(), abrirVideo(), acomodarSub(), alCambiarTamano(), alOcultar(), alTecla(), animar() (+27 more)
 
 ### Community 97 - "crearRivales"
 Cohesion: 0.19
@@ -718,92 +719,92 @@ Cohesion: 0.14
 Nodes (26): comprobar(), consHe(), esNT(), FINALES, formaEnAT(), griegoNT(), _he, hebreo() (+18 more)
 
 ### Community 99 - "barranca/mundo.js"
-Cohesion: 0.07
-Nodes (77): adoquin(), ADOQUINES_HASTA_B, agrupar(), ALT, alturaNodo(), AO_RIEL, AO_ZONA, arbolesCanon() (+69 more)
+Cohesion: 0.06
+Nodes (82): adoquin(), ADOQUINES_HASTA_B, agrupar(), ALT, alturaCanon(), alturaNodo(), alturaRelieve(), AO_RIEL (+74 more)
 
 ### Community 100 - "montarMinimapa"
 Cohesion: 0.17
 Nodes (21): 1. Dónde se ve, 2. Qué dibuja, 3. Cómo se mueve, 4. Código y pruebas, SPEC — Manejar: el minimapa (dic 2026), anguloVehiculo(), enOrilla(), planoDe() (+13 more)
 
 ### Community 101 - "destinos.js"
-Cohesion: 0.10
-Nodes (44): crearAzar(), mezclarCon(), normalizarTexto(), semillaNum(), algunoParecido(), armarComer(), armarMision(), armarOpciones() (+36 more)
+Cohesion: 0.07
+Nodes (65): armarViaje(), cadena(), cmp(), coincidencias(), coordOk(), crearAzar(), distanciaKm(), esParada() (+57 more)
 
 ### Community 102 - "receta.js"
-Cohesion: 0.09
-Nodes (34): Archivos, Avisos, Cómo se portan, Dónde viven, Movimiento y dibujo, Privacidad, SPEC: Vida en el mar, delfines y tortugas (Manejar, parte AO), aletaParada() (+26 more)
+Cohesion: 0.08
+Nodes (51): 1. Reglas duras (las del repo), Archivos, Avisos, Cómo se portan, Dónde viven, Movimiento y dibujo, Privacidad, SPEC: Vida en el mar, delfines y tortugas (Manejar, parte AO) (+43 more)
 
 ### Community 103 - "manejo-salas.test.mjs"
-Cohesion: 0.06
-Nodes (42): limpiarApodo(), Voz en vivo (parte M), AVENTON_CADA_MS, AVENTON_ESPERA_MS, AVENTON_NO_MS, CARAVANA_CADA_MS, CARRERA_MAX_MS, CARRERA_PUB_MS (+34 more)
+Cohesion: 0.05
+Nodes (43): Voz en vivo (parte M), AVENTON_CADA_MS, AVENTON_ESPERA_MS, AVENTON_NO_MS, CARAVANA_CADA_MS, CARRERA_MAX_MS, CARRERA_PUB_MS, conFigura() (+35 more)
 
 ### Community 104 - "qa-manejo-aventon.mjs"
 Cohesion: 0.19
 Nodes (20): clamp(), crearCarrera(), avance(), cuenta(), estado(), evento(), fase(), focosEn() (+12 more)
 
 ### Community 105 - "escrituras/escena.js"
-Cohesion: 0.08
-Nodes (40): clamp(), crearGobernador(), crearRitmo(), fin(), ahora(), ANCHOS, BANCA, colocarLugares() (+32 more)
+Cohesion: 0.09
+Nodes (35): ahora(), ANCHOS, BANCA, COLOR_ORO, COLOR_TENUE, CORTES, difAng(), ESCALA_LUGAR (+27 more)
 
 ### Community 106 - "u"
-Cohesion: 0.09
-Nodes (52): Giroscopio de «Mirar alrededor»: de pie, reclinado y acostado (dic 2026), abanico(), arbusto(), armarMirador(), azar(), barandal(), BARRANCA, barrancaPared() (+44 more)
+Cohesion: 0.08
+Nodes (53): 16 playas nuevas en la vista 360 (dic 2026), Giroscopio de «Mirar alrededor»: de pie, reclinado y acostado (dic 2026), abanico(), arbusto(), armarMirador(), azar(), barandal(), BARRANCA (+45 more)
 
 ### Community 107 - "traviesos.js"
 Cohesion: 0.22
 Nodes (12): clamp(), crearArbitroMar(), estado(), evento(), limiteEn(), resumen(), revisar(), cruzaPuerta() (+4 more)
 
 ### Community 108 - "camino-persistencia.test.mjs"
-Cohesion: 0.11
-Nodes (25): esObj(), hoyLocal(), limpiarSello(), limpiarViaje(), masVieja(), mezclarCamino(), MISIONES, num() (+17 more)
+Cohesion: 0.25
+Nodes (16): esObj(), hoyLocal(), limpiarSello(), limpiarViaje(), masVieja(), mezclarCamino(), num(), pad() (+8 more)
 
 ### Community 109 - "montarEscena"
-Cohesion: 0.07
-Nodes (50): redimensionar(), proyectarConMatriz(), ahora(), bonito(), D_NUBES, difAng(), esVeh(), fin() (+42 more)
+Cohesion: 0.09
+Nodes (43): proyectarConMatriz(), ahora(), bonito(), D_NUBES, difAng(), esVeh(), fin(), matEsc() (+35 more)
 
 ### Community 110 - "unir"
-Cohesion: 0.10
-Nodes (80): Faro del Comercio y Cristo de las Noas con más detalle (dic 2026), 4.6 `escena3d.js` (A2) — pegamento: renderer + cámara + mundo + monito + bucle, 1.1 Árbitro del mar (`js/manejo/reglas-mar.js`), 1. El mar (`js/manejo/mar.js`), aAltura(), azar(), frondoso(), hojaPalma() (+72 more)
+Cohesion: 0.12
+Nodes (66): Faro del Comercio y Cristo de las Noas con más detalle (dic 2026), 4.6 `escena3d.js` (A2) — pegamento: renderer + cámara + mundo + monito + bucle, 1.1 Árbitro del mar (`js/manejo/reglas-mar.js`), 1. El mar (`js/manejo/mar.js`), reconstruirEmblemas(), caja(), cilindro(), esfera() (+58 more)
 
 ### Community 111 - "qa-camino-pueblos.mjs"
 Cohesion: 0.15
 Nodes (9): CAPT, { chromium }, fallas, GL, mundo, R, say, srv (+1 more)
 
 ### Community 112 - "escrituras/mundo.js"
-Cohesion: 0.07
-Nodes (55): lerp(), aGeo(), ANCHO, CAJA, FALLA, FONDO, KM_POR_UNIDAD, kmEntre() (+47 more)
+Cohesion: 0.08
+Nodes (42): lerp(), suave(), aGeo(), aMundo(), ANCHO, CAJA, FALLA, FONDO (+34 more)
 
 ### Community 113 - "montarBuceo"
 Cohesion: 0.08
-Nodes (59): alTerminarBuceo(), BUCEO, BUCEO_TXT, clamp(), cofresDe(), crearBuceo(), dichoDe(), DICHOS (+51 more)
+Nodes (58): alTerminarBuceo(), BUCEO, BUCEO_TXT, clamp(), cofresDe(), crearBuceo(), dichoDe(), DICHOS (+50 more)
 
 ### Community 114 - "camino-juego.test.mjs"
-Cohesion: 0.07
-Nodes (34): ACC_IDS, ACCESORIOS_SELLOS, DIST_TRAER, esObj(), GIROS, INSIGNIAS_SELLOS, limpiarVehiculos(), MEDIO_LARGO (+26 more)
+Cohesion: 0.10
+Nodes (19): ACCESORIOS_SELLOS, INSIGNIAS_SELLOS, RADIO_AVISO, RADIO_PARADA, VEL_PRISA, XP_ACIERTO, XP_SELLO, aMundo() (+11 more)
 
 ### Community 115 - "audio.test.mjs"
 Cohesion: 0.20
 Nodes (7): constructor(), createBiquadFilter(), createDynamicsCompressor(), createGain(), createOscillator(), cuenta, nodo()
 
 ### Community 116 - "estado"
-Cohesion: 0.09
-Nodes (60): agruparR(), conAo(), MAT, material(), nV(), ponR(), transformarR(), unirR() (+52 more)
+Cohesion: 0.11
+Nodes (53): agruparR(), conAo(), material(), nV(), ponR(), RECORTADOS, transformarR(), unirR() (+45 more)
 
 ### Community 117 - "manejo-hora-clima.test.mjs"
-Cohesion: 0.17
-Nodes (29): El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026), ahora(), crearCamara(), acercarMapa(), actualizar(), alBajar(), alejarCamara(), alMover() (+21 more)
+Cohesion: 0.15
+Nodes (33): El Camino de las Escrituras: la Biblia entera sobre su mapa (dic 2026), ahora(), crearCamara(), acercarMapa(), actualizar(), alBajar(), alejarCamara(), alMover() (+25 more)
 
 ### Community 118 - "zarandeado.js"
-Cohesion: 0.09
-Nodes (45): ACOMODO, ACOMPANA, ADOBO, alTerminarZarandeado(), aprender(), ayudanteZarandeado(), crearZarandeado(), dichoZarandeado() (+37 more)
+Cohesion: 0.07
+Nodes (54): alcanzaAguachile(), MAX_AGUACHILE, algoParaCocinar(), hayCocina(), despensaDe(), cocinoAlgo(), ACOMODO, ACOMPANA (+46 more)
 
 ### Community 119 - "camino-camara.test.mjs"
-Cohesion: 0.10
-Nodes (22): armar(), encuadreMapa(), matrices(), proyectar(), DIST_MAX, DIST_MIN, distanciaParaEncuadrar(), extremosNdcY() (+14 more)
+Cohesion: 0.07
+Nodes (27): encuadreMapa(), DIST_MAX, DIST_MIN, distanciaParaEncuadrar(), extremosNdcY(), factorAspecto(), FOV_BASE, fovParaAspecto() (+19 more)
 
 ### Community 120 - "ciudad.js"
-Cohesion: 0.11
-Nodes (27): 4. Personas caminando (`js/manejo/peatones.js`), arcoL(), C, c01(), cajaL(), Cons, crearRng(), cuadL() (+19 more)
+Cohesion: 0.09
+Nodes (30): 4. Personas caminando (`js/manejo/peatones.js`), color, arcoL(), C, c01(), cajaL(), Cons, crearCiudad() (+22 more)
 
 ### Community 121 - "manejo-inclinar.test.mjs"
 Cohesion: 0.22
@@ -811,27 +812,27 @@ Nodes (14): anguloDelJuego(), crearInclinar(), alSensor(), anguloPantalla(), oir
 
 ### Community 122 - "ref_node_assert"
 Cohesion: 0.05
-Nodes (93): 1. Qué se elige (panel de inicio de Manejar), 2. Cómo se ve (`js/manejo/clima.js`, lógica sin pantalla; `js/manejo/escena.js`), 3. Granma, 4. Movimiento y rendimiento, 5. Privacidad, 6. Pruebas, Ajuste (dic 2026): frases que caben y frases del mar, SPEC — Manejar: la hora del día y el clima (dic 2026) (+85 more)
+Nodes (85): En línea y privacidad, m4, mallaHalos(), mallaSombra(), dibujaConductora(), matrizAPie(), puedeSubir(), alejarDeCajas() (+77 more)
 
 ### Community 123 - "f1"
 Cohesion: 0.12
 Nodes (25): ARTES_CANTOS, ciudadSola(), esperaCallado(), espinas(), fuente(), granado(), GRIS_ALBA, GRIS_TARDE (+17 more)
 
-### Community 124 - "juegos-calle.test.mjs"
-Cohesion: 0.20
-Nodes (7): APUESTA, CULPA, D, FEO, IDS, R, textos
+### Community 124 - "ref_node_path"
+Cohesion: 0.04
+Nodes (34): B, formas, G, RAIZ, {chromium}, DOCS, esc(), fmt() (+26 more)
 
-### Community 125 - "js/mipersonaje.js"
-Cohesion: 0.07
-Nodes (61): darVida(), GESTOS, programarParpadeo(), sinMovimiento(), El patio de Granma: cuarto lugar de la fiesta, con su canción (dic 2026), La feria al atardecer: tercer lugar de la fiesta (dic 2026), Lugares de la fiesta, 4.9 `monito.js` (A3) — el personaje que camina (+53 more)
+### Community 125 - "vistas/fiesta.js"
+Cohesion: 0.16
+Nodes (27): darVida(), GESTOS, programarParpadeo(), sinMovimiento(), El patio de Granma: cuarto lugar de la fiesta, con su canción (dic 2026), La feria al atardecer: tercer lugar de la fiesta (dic 2026), actualizarLugares(), actualizarMusicos() (+19 more)
 
 ### Community 126 - "package.json"
 Cohesion: 0.22
 Nodes (8): description, engines, node, license, name, private, type, version
 
 ### Community 127 - "manejo-voz.test.mjs"
-Cohesion: 0.06
-Nodes (24): TOPE_VOZ, VOZ_CADA_MS, VOZ_CREDENCIALES_DIA, VOZ_CREDENCIALES_MES, VOZ_ESPERA_MS, VOZ_LLAMADAS_HORA, VOZ_NO_MS, VOZ_TTL_S (+16 more)
+Cohesion: 0.05
+Nodes (26): AUDIO, limpiarIce(), TOPE_VOZ, VOZ_CADA_MS, VOZ_CREDENCIALES_DIA, VOZ_CREDENCIALES_MES, VOZ_ESPERA_MS, VOZ_LLAMADAS_HORA (+18 more)
 
 ### Community 128 - "pinata-dibujos.js"
 Cohesion: 0.13
@@ -841,45 +842,45 @@ Nodes (13): archivosBuenos(), CARPETA, crc32(), crcTabla, crearPng(), cuadroGlb(
 Cohesion: 0.29
 Nodes (9): aMalla(), calcularNormales(), ahorroDeDatos(), avisar(), cargarRecursos(), conTiempo(), esObj(), SIN_CONVERTIR (+1 more)
 
-### Community 132 - "qa-manejo-aventon.mjs"
-Cohesion: 0.09
-Nodes (15): CAPT, { chromium }, dBaja, env, estadoApp, fallas, GL, navegadores (+7 more)
+### Community 132 - "juntos.test.mjs"
+Cohesion: 0.08
+Nodes (21): CON_CODIGO, creditosMd(), dibujos, GRUPOS, GS, musica, NOTAS, PROPIO (+13 more)
 
 ### Community 133 - "avisos.test.mjs"
 Cohesion: 0.06
 Nodes (45): atender(), avisar(), b64u(), cuerpo(), DIAS_DE_FALLO, endpointValido(), firmaVapid(), huella() (+37 more)
 
 ### Community 134 - "salaNueva"
-Cohesion: 0.21
-Nodes (18): azar(), clamp(), COLORES, crearTrafico(), colocar(), leerEstacionado(), leerJugador(), paso() (+10 more)
+Cohesion: 0.12
+Nodes (21): azar(), clamp(), COLORES, crearTrafico(), colocar(), leerEstacionado(), leerJugador(), paso() (+13 more)
 
 ### Community 135 - "qa-manejo-en-linea.mjs"
 Cohesion: 0.09
 Nodes (14): CAPT, { chromium }, env, estadoApp, fallas, GL, navegadores, persona() (+6 more)
 
 ### Community 136 - "manejo-caravana.test.mjs"
-Cohesion: 0.17
-Nodes (28): 4. En el camino, destinos(), distancia(), llegaronTodas(), ordenCaravana(), ordinal(), posiciones(), RADIO_LLEGADA (+20 more)
+Cohesion: 0.27
+Nodes (14): 4. En el camino, destinos(), distancia(), llegaronTodas(), ordenCaravana(), ordinal(), posiciones(), RADIO_LLEGADA (+6 more)
 
 ### Community 137 - "viajes.js"
-Cohesion: 0.14
-Nodes (22): cercanos(), coordOk(), ROSA, rumboEntre(), BAJA, costaDe(), hayCarretera(), lugaresManejo() (+14 more)
+Cohesion: 0.17
+Nodes (18): BAJA, costaDe(), hayCarretera(), lugaresManejo(), MAR_POR_ESTADO, MAR_POR_LUGAR, MAR_POR_ZONA, ok() (+10 more)
 
 ### Community 139 - "persona"
 Cohesion: 0.06
 Nodes (68): arcoiris(), ARTES_APOCALIPSIS, COLORES_ARCO, cordero(), corderoTrono(), corona(), jesusLlamaPuerta(), libroSieteSellos() (+60 more)
 
 ### Community 140 - "vistas/juntos.js"
-Cohesion: 0.06
-Nodes (61): botonWhatsApp(), enlaceWhatsApp(), urlApp(), C, cargarImg(), generarConstancia(), CON_CODIGO, creditosMd() (+53 more)
+Cohesion: 0.15
+Nodes (34): botonWhatsApp(), enlaceWhatsApp(), urlApp(), animar(), agregar(), caja(), CLAVE, conNombre() (+26 more)
 
-### Community 141 - "destinos.js"
-Cohesion: 0.19
-Nodes (21): armarViaje(), cadena(), cmp(), coincidencias(), coordOk(), distanciaKm(), esParada(), ESTADOS_POR_ZONA (+13 more)
+### Community 141 - "camino.js"
+Cohesion: 0.14
+Nodes (26): 1. Reglas duras del repo (aplican a todo), 4.14 `vistas/camino.js` (A4b), mundoEnMemoria(), pararReloj(), soltarMundo(), crearMiniMapa(), crearVehiculoCamino(), camino() (+18 more)
 
-### Community 142 - "qa-loteria-familia.mjs"
-Cohesion: 0.09
-Nodes (19): CAPT, [cg, cb], { chromium }, codigo, db, env, errores, estado() (+11 more)
+### Community 142 - "js/mipersonaje.js"
+Cohesion: 0.16
+Nodes (23): alcanza(), arco(), bandolon(), CUERPOS, flor(), guitarra(), guitarron(), K (+15 more)
 
 ### Community 143 - "hageo-zacarias.js"
 Cohesion: 0.15
@@ -887,11 +888,11 @@ Nodes (25): aguasVivas(), anilloZorobabel(), animoObraLuz(), ARTES_HAGEO_ZACARIA
 
 ### Community 144 - "ref_node_http"
 Cohesion: 0.03
-Nodes (55): errores, estado, fallas, ok(), R, srv, TIPOS, version() (+47 more)
+Nodes (47): errores, estado, fallas, ok(), R, srv, TIPOS, version() (+39 more)
 
 ### Community 145 - "esc"
-Cohesion: 0.07
-Nodes (112): confeti(), confetiMexicano(), lluviaTortillas(), historia(), historiaDe(), ejerciciosDeCapitulo(), hablarPausado(), jugar() (+104 more)
+Cohesion: 0.06
+Nodes (127): confeti(), lluviaTortillas(), Historia 3 «Las fiestas de mi familia» y ocho recetas de fiesta (26 nov), CARGAS, coloquial(), consejos(), conT, convivir() (+119 more)
 
 ### Community 146 - "fisica.js"
 Cohesion: 0.08
@@ -899,35 +900,35 @@ Nodes (38): 5. Escena y vista (principal), aterrizar(), cajaOk(), chocarUnaVez()
 
 ### Community 147 - "montarTraviesos"
 Cohesion: 0.05
-Nodes (89): alTerminarTraviesos(), apuntar(), avisoJefe(), BICHOS, cargar(), cerrarHistoria(), cosasDelJefe(), crearTraviesos() (+81 more)
+Nodes (94): 1. Dónde, 3. El juego (`js/manejo/traviesos.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-traviesos.js`), 5. Pruebas, SPEC — Manejar: «¡Fuera, traviesos!», la quinta maquinita de la Dulcería (parte Z, dic 2026), alTerminarTraviesos(), apuntar(), avisoJefe() (+86 more)
 
 ### Community 148 - "ref_node_assert"
-Cohesion: 0.05
-Nodes (17): PISTAS, camino, datos, mapa, R, ciudad, mar, CIRCUITOS (+9 more)
+Cohesion: 0.11
+Nodes (27): 1. Qué se elige (panel de inicio de Manejar), 2. Cómo se ve (`js/manejo/clima.js`, lógica sin pantalla; `js/manejo/escena.js`), 3. Granma, 4. Movimiento y rendimiento, 5. Privacidad, 6. Pruebas, Ajuste (dic 2026): frases que caben y frases del mar, SPEC — Manejar: la hora del día y el clima (dic 2026) (+19 more)
 
-### Community 149 - "vistas/pasaporte.js"
-Cohesion: 0.14
-Nodes (22): ENCARGOS, MUNDOS, TIPOS, anotar(), granmaDice(), insignias(), INSIGNIAS_CAMINO, libreta() (+14 more)
+### Community 149 - "manejo-pasaporte.test.mjs"
+Cohesion: 0.07
+Nodes (33): 1. Cómo se elige un lugar, 2. Pueblo mágico (`pueblo`), 3. Carretera de montaña (`montana`), 4. Desierto y dunas (`desierto`), 5 bis. Zona arqueológica (`arqueologica`), 5. Malecón de playa (`malecon`), 6. Cómo se comprueba, SPEC — Manejar: lugares nuevos para pasear (dic 2026) (+25 more)
 
 ### Community 150 - "qa-manejo-mar.mjs"
 Cohesion: 0.09
 Nodes (13): CAPT, { chromium }, env, estadoApp, fallas, GL, navegadores, R (+5 more)
 
-### Community 151 - "oido-propio.js"
-Cohesion: 0.10
-Nodes (19): Antiguo Testamento, tanda 1: Números a Rut (dic 2026), Antiguo Testamento, tanda 2: 1 Samuel a 2 Crónicas (dic 2026), Antiguo Testamento, tanda 3: Esdras a Eclesiastés (dic 2026), Antiguo Testamento, tandas 4 y 5: de Cantares a Nahúm (dic 2026), Cada dibujo se refiere a su pasaje (dic 2026), Contenido (`scripts/datos/escrituras/videos.json`), Estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto: Génesis), Fidelidad al texto (dic 2026) (+11 more)
+### Community 151 - "qa-manejo-carreras-vivo.mjs"
+Cohesion: 0.08
+Nodes (15): a201, CAPT, { chromium }, env, estadoApp, fallas, GL, navegadores (+7 more)
 
 ### Community 152 - "manejo-trafico.test.mjs"
-Cohesion: 0.27
-Nodes (13): clamp(), crearArbitroCarretera(), avance(), evento(), limiteDeS(), limiteEn(), proy(), revisar() (+5 more)
+Cohesion: 0.24
+Nodes (14): clamp(), crearArbitroCarretera(), avance(), evento(), limiteDeS(), limiteEn(), proy(), resumen() (+6 more)
 
 ### Community 153 - "manejo-trafico.test.mjs"
-Cohesion: 0.13
-Nodes (24): 1. Cómo se elige un lugar, 2. Pueblo mágico (`pueblo`), 3. Carretera de montaña (`montana`), 4. Desierto y dunas (`desierto`), 5 bis. Zona arqueológica (`arqueologica`), 5. Malecón de playa (`malecon`), 6. Cómo se comprueba, SPEC — Manejar: lugares nuevos para pasear (dic 2026) (+16 more)
+Cohesion: 0.17
+Nodes (20): CARRILES, clamp(), crearPeatonesMalecon(), alto(), colocar(), leerVehiculos(), ocupada(), paso() (+12 more)
 
 ### Community 154 - "receta.js"
-Cohesion: 0.15
-Nodes (30): Recetas por región, con su historia (fase 1, 27 nov), Revisión de riesgos de las historias (27 nov), alternar(), avisosDisponibles(), notificar(), nuevo(), pedirPermisoDeAviso(), reiniciar() (+22 more)
+Cohesion: 0.13
+Nodes (32): svgCocina(), alternar(), avisosDisponibles(), notificar(), nuevo(), pedirPermisoDeAviso(), reiniciar(), restante() (+24 more)
 
 ### Community 155 - "SPEC — Manejar por México, parte C: carreras (arrancones y pistas)"
 Cohesion: 0.11
@@ -946,32 +947,32 @@ Cohesion: 0.14
 Nodes (9): abrir(), { chromium }, D, errores, estado(), fallas, R, srv (+1 more)
 
 ### Community 159 - "qa-juntos.mjs"
-Cohesion: 0.07
-Nodes (17): ./js/cuenta.js, abrir(), { chromium }, D, errores, estado(), fallas, quien() (+9 more)
+Cohesion: 0.06
+Nodes (20): subirParticulas(), enviar(), ./js/cuenta.js, n(), abrir(), { chromium }, D, errores (+12 more)
 
 ### Community 160 - "qa-escrituras-platicas.mjs"
 Cohesion: 0.10
 Nodes (14): abrir(), AVANCE, CAPT, { chromium }, dormir(), errores, estado(), fallas (+6 more)
 
-### Community 161 - "ref_node_http"
-Cohesion: 0.04
-Nodes (37): { chromium }, errores, estado, fallas, R, srv, T, { chromium } (+29 more)
+### Community 161 - "qa-manejo-a-pie.mjs"
+Cohesion: 0.20
+Nodes (6): { chromium }, fallas, GL, R, srv, TIPOS
 
 ### Community 162 - "carretera.js"
-Cohesion: 0.14
-Nodes (28): Manejar, parte I: lugares nuevos — la carretera de montaña (dic 2026), Manejar, parte J: lugares nuevos — desierto y dunas (dic 2026), Manejar, parte J: lugares nuevos — malecón de playa (dic 2026), aabbDe(), cajaO(), cifras(), crearCarretera(), campos() (+20 more)
+Cohesion: 0.09
+Nodes (31): Manejar, parte I: lugares nuevos — la carretera de montaña (dic 2026), Manejar, parte J: lugares nuevos — desierto y dunas (dic 2026), Manejar, parte J: lugares nuevos — malecón de playa (dic 2026), C, cifras(), cono(), crearCarretera(), campos() (+23 more)
 
 ### Community 163 - "qa-escrituras-video.mjs"
 Cohesion: 0.10
 Nodes (14): abrir(), AVANCE, CAPT, { chromium }, dormir(), errores, estado(), fallas (+6 more)
 
 ### Community 164 - "Salas de «Manejar» en línea: cómo están armadas"
-Cohesion: 0.17
-Nodes (8): A pie (SPEC-manejo-a-pie §«En línea»), Aventón (parte K), Caravana (parte N), Límites del plan gratis, Privacidad, Salas abiertas (en vivo, parte E), Salas de «Manejar» en línea: cómo están armadas, Volver a publicar el Worker
+Cohesion: 0.15
+Nodes (9): A pie (SPEC-manejo-a-pie §«En línea»), Aventón (parte K), Caravana (parte N), Carreras en vivo (parte J), Límites del plan gratis, Privacidad, Salas abiertas (en vivo, parte E), Salas de «Manejar» en línea: cómo están armadas (+1 more)
 
 ### Community 165 - "Derechos y licencias de Granma Sazón"
-Cohesion: 0.07
-Nodes (26): 1. Lo que es propio (creación original del proyecto), 2. Lo que es de dominio público, 3. Lo que es de terceros (con licencia abierta), 4. Servicios que usa el teléfono (no son de la app), 5. Privacidad y voz, 6. Lo que le toca al dueño (no se puede resolver desde el código), 7. Regla para lo que venga, Barranca de Huentitán: piezas CC0 de Poly Haven (dic 2026) (+18 more)
+Cohesion: 0.13
+Nodes (14): 1. Lo que es propio (creación original del proyecto), 2. Lo que es de dominio público, 3. Lo que es de terceros (con licencia abierta), 4. Servicios que usa el teléfono (no son de la app), 5. Privacidad y voz, 6. Lo que le toca al dueño (no se puede resolver desde el código), 7. Regla para lo que venga, Barranca de Huentitán: piezas CC0 de Poly Haven (dic 2026) (+6 more)
 
 ### Community 166 - "voz-ia.test.mjs"
 Cohesion: 0.14
@@ -979,23 +980,23 @@ Nodes (4): cuerpo, elemento(), e, mapa
 
 ### Community 167 - "Sala"
 Cohesion: 0.09
-Nodes (20): 2.2 Durable Object `Sala` (`servidor/salas/sala.js`), 7. Carreras en vivo (dic 2026), Carreras en vivo (parte J), adjunto(), agregar(), bloqueo(), capacidad(), cerrar() (+12 more)
+Nodes (17): 2.2 Durable Object `Sala` (`servidor/salas/sala.js`), 7. Carreras en vivo (dic 2026), adjunto(), agregar(), bloqueo(), capacidad(), cerrar(), corriendo() (+9 more)
 
-### Community 168 - "qa-manejo-memorama.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 168 - "manejo-mandados.js"
+Cohesion: 0.17
+Nodes (19): AL_DAR_DOMINGO, alDarDomingo(), destinoDe(), DOMINGO, encargoDe(), ENCARGOS, encargosDe(), FUENTE_DOMINGO (+11 more)
 
 ### Community 169 - "SPEC — Manejar con amigos (parte D: en línea)"
 Cohesion: 0.20
 Nodes (9): 1. Qué se puede hacer, 2.1 Función de Pages `functions/api/manejo/[[ruta]].js`, 2. Arquitectura, 3. Lugares y cupo, 4. Protocolo (WebSocket, JSON), 5. Cliente `js/manejo/en-linea.js`, 6. La vista (`#/manejar/sala/{CODIGO}`), 7. Pruebas (+1 more)
 
-### Community 170 - "camino-persistencia.test.mjs"
-Cohesion: 0.16
-Nodes (9): resorteCritico(), VEL, crearPeso(), suavizar(), RESPUESTA_ARRANQUE, RESPUESTA_FRENO, correr(), mag() (+1 more)
+### Community 170 - "qa-manejo-pie-en-linea.mjs"
+Cohesion: 0.09
+Nodes (16): CAPT, { chromium }, env, err, estadoApp, fallas, GL, guardado (+8 more)
 
 ### Community 171 - "qa-oido-propio.mjs"
-Cohesion: 0.09
-Nodes (16): ./js/oido-propio.js, CAPT, { chromium }, ejs, errores, estado, fallas, hastaHablar() (+8 more)
+Cohesion: 0.07
+Nodes (21): ./js/oido-propio.js, EN, ESTADOS, PROY, R, tmp, CAPT, { chromium } (+13 more)
 
 ### Community 172 - "manejo-lugares.test.mjs"
 Cohesion: 0.09
@@ -1014,8 +1015,8 @@ Cohesion: 0.20
 Nodes (9): 1. Dónde hay caravana, 2. Armarla, 3. Seguirla, 5. Ocultos y seguridad, 6. Privacidad, 7. Movimiento, 8. Cómo se prueba, SPEC — Manejar: ir en caravana (dic 2026) (+1 more)
 
 ### Community 176 - "montarCapaAmigos"
-Cohesion: 0.30
-Nodes (12): claxon(), esc(), montarCapaAmigos(), alClic(), apodoDe(), burbuja(), carreraEnCurso(), colorDe() (+4 more)
+Cohesion: 0.27
+Nodes (13): claxon(), enlaceInvitacion(), esc(), montarCapaAmigos(), alClic(), apodoDe(), burbuja(), carreraEnCurso() (+5 more)
 
 ### Community 177 - "SPEC — Manejar: el pasaporte de viaje de Granma (dic 2026)"
 Cohesion: 0.25
@@ -1033,9 +1034,9 @@ Nodes (27): diagnostico(), ANCHO, FONDO, azarDe(), crearParticulas(), nacerHoja(
 Cohesion: 0.18
 Nodes (7): { chromium }, errores, fallas, pasos, R, srv, T
 
-### Community 182 - "ref_node_fs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 182 - "en-linea.js"
+Cohesion: 0.21
+Nodes (18): COLORES, enviar(), leerCarrera(), paso(), pasoOtros(), pasoPie(), pasoPies(), recibirPos() (+10 more)
 
 ### Community 183 - "qa-manejo-paradas.mjs"
 Cohesion: 0.17
@@ -1043,15 +1044,15 @@ Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 184 - "juego.js"
 Cohesion: 0.07
-Nodes (25): GIRO_CARRO, GIRO_MOTO, MODOS, VEL_MOTO, acotar(), ALTURA_PERSONA, CABECEO_MAX, colocar() (+17 more)
+Nodes (24): ACC_IDS, DIST_TRAER, GIRO_CARRO, GIRO_MOTO, GIROS, MEDIO_LARGO, MODOS, RADIO_SUBIR (+16 more)
 
 ### Community 185 - "qa-manejo-caravana.mjs"
 Cohesion: 0.08
 Nodes (13): CAPT, { chromium }, env, estadoApp, fallas, GL, navegadores, R (+5 more)
 
 ### Community 186 - "SPEC — Manejar: mandados de Granma (dic 2026)"
-Cohesion: 0.25
-Nodes (7): 1. Dónde hay mandados, 2. El catálogo (`js/manejo/mandados.js`, lógica sin pantalla), 3. En la pantalla (`js/vistas/manejo-mandados.js`), 4. Privacidad, 5. Movimiento, 6. Pruebas, SPEC — Manejar: mandados de Granma (dic 2026)
+Cohesion: 0.22
+Nodes (8): 1. Dónde hay mandados, 2. El catálogo (`js/manejo/mandados.js`, lógica sin pantalla), 3. En la pantalla (`js/vistas/manejo-mandados.js`), 4. Privacidad, 5. Movimiento, 6. Pruebas, SPEC — Manejar: mandados de Granma (dic 2026), domingoPor()
 
 ### Community 187 - "qa-manejo-mandados.mjs"
 Cohesion: 0.18
@@ -1066,36 +1067,36 @@ Cohesion: 0.20
 Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 190 - "viajera.js"
-Cohesion: 0.09
-Nodes (19): CENTRO_CASCO, excursionista(), quienOk(), altoDe(), ALTURA, CAMPOS, crearViajera(), pose() (+11 more)
+Cohesion: 0.06
+Nodes (35): crearEscena(), alPieza(), dibujar(), ponerModelo(), MAT, cabeceo(), CENTRO_CASCO, ESTATURA (+27 more)
 
 ### Community 191 - "camino/mundo.js"
-Cohesion: 0.07
-Nodes (39): emblemaDe(), puntoEnAnillo(), ambienteDe(), azar(), celdaDe(), CLAVES, componentes(), crearMundo() (+31 more)
+Cohesion: 0.08
+Nodes (43): aAltura(), azar(), frondoso(), hojaPalma(), matorral(), nivel(), palma(), pino() (+35 more)
 
 ### Community 193 - "qa-manejo-marchante.mjs"
 Cohesion: 0.20
 Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
-### Community 194 - "loteria.test.mjs"
-Cohesion: 0.06
-Nodes (49): Pruebas, CUPO_PASEO, cupoDe(), lugarPublico(), esMundoExtra(), MUNDOS_EXTRA, crearPuente(), ANIMALES (+41 more)
+### Community 194 - "camino-ritmo.test.mjs"
+Cohesion: 0.16
+Nodes (11): Camino y Manejar: motor de gráficos más realista (dic 2026), 4.4 `render.js` (A2) — renderer WebGL propio, hayMundoEnMemoria(), solLineal(), clamp(), crearGobernador(), crearRitmo(), fin() (+3 more)
 
 ### Community 195 - "manejo-carrera.test.mjs"
 Cohesion: 0.10
 Nodes (20): Base Model HTTPS Notes, Citation, Custom Voice Generate, DashScope API Usage, Environment Setup, Evaluation, Introduction, Launch Local Web UI Demo (+12 more)
 
 ### Community 196 - "glosario.js"
-Cohesion: 0.10
-Nodes (27): 1. Cómo quedó (y qué se respetó de lo que ya había), 2. El perfil y sus efectos (`js/maestra.js`, lógica pura), 3. Movimiento (piso de la app), 4. Contratos, 5. Cómo probar cada sección, 6. Dónde agregar frases y misiones, 7. Pruebas, Anexo: el SPEC original del dueño (tal cual lo pegó) (+19 more)
+Cohesion: 0.24
+Nodes (14): anotar(), buscar(), cargar(), cargarBiblico(), cerrarGlosa(), iniciarGlosario(), mostrar(), palabraEn() (+6 more)
 
-### Community 197 - "ref_node_url"
-Cohesion: 0.05
-Nodes (32): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS (+24 more)
+### Community 197 - "ref_node_module"
+Cohesion: 0.04
+Nodes (38): CAPT, { chromium }, estadoApp, fallas, GL, CAPT, { chromium }, estadoApp (+30 more)
 
-### Community 198 - "qa-manejo-maquinitas.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 198 - "ref_node_fs"
+Cohesion: 0.04
+Nodes (30): { chromium }, fallas, GL, R, srv, TIPOS, { chromium }, errores (+22 more)
 
 ### Community 199 - "qa-regiones.mjs"
 Cohesion: 0.17
@@ -1127,7 +1128,7 @@ Nodes (12): ROLES, E, FR, fuente(), grafos(), leer(), MI, R (+4 more)
 
 ### Community 206 - "manejo-mandados.js"
 Cohesion: 0.06
-Nodes (71): 1. Dónde, 3. La hoja, bolsita(), comprar(), dicho(), dulceDe(), DULCES, PARA_COMPRAR (+63 more)
+Nodes (67): 1. Dónde, 1. Dónde hay paradas, 2. Bajarse, 3. La hoja, 4. Movimiento y accesibilidad, 5. Privacidad, 6. Pruebas, Fotos de los platillos del menú (parte AQ) (+59 more)
 
 ### Community 207 - "qa-barranca.mjs"
 Cohesion: 0.18
@@ -1142,48 +1143,48 @@ Cohesion: 0.22
 Nodes (8): 1. Qué es, 2. Cómo se juega, 3. Pasaporte, 5. Contenido, 6. Movimiento, 7. Pruebas, 8. Álbum de postales (parte S ter, dic 2026), SPEC — Manejar, parte S: recorridos guiados de Granma
 
 ### Community 210 - "montarRadio"
-Cohesion: 0.25
-Nodes (20): k(), on(), AVISOS, canciones(), COSITAS, duracion(), poner(), PRESENTA (+12 more)
+Cohesion: 0.24
+Nodes (21): k(), on(), AVISOS, canciones(), COSITAS, duracion(), poner(), PRESENTA (+13 more)
 
 ### Community 211 - "SPEC — Manejar: «Tesoros del mar» (bucear desde la lancha)"
 Cohesion: 0.29
 Nodes (6): Dónde y cómo se entra, El juego (lógica pura en `js/manejo/buceo.js`, vista en `js/vistas/manejo-buceo.js`), Excepción aprobada por el dueño: el arpón, Piso de la app, Pruebas, SPEC — Manejar: «Tesoros del mar» (bucear desde la lancha)
 
-### Community 212 - "qa-manejo-carreras-vivo.mjs"
-Cohesion: 0.03
-Nodes (64): atender(), codigoValido(), INTENTOS, json(), leer(), nuevoCodigo(), olvidarTablero(), onRequest() (+56 more)
+### Community 212 - "manejo/[[ruta]].js"
+Cohesion: 0.04
+Nodes (50): atender(), codigoValido(), CUPO_PASEO, cupoDe(), INTENTOS, json(), leer(), nuevoCodigo() (+42 more)
 
-### Community 213 - "svgCocina"
-Cohesion: 0.20
-Nodes (12): Granma nueva: más llenita y más tierna (dic 2026), fondo(), mesa(), guardar(), iniciar(), leer(), svgCocina(), cabeza() (+4 more)
+### Community 213 - "cocina-pagina.js"
+Cohesion: 0.83
+Nodes (3): guardar(), iniciar(), leer()
 
 ### Community 214 - "decir"
-Cohesion: 0.05
-Nodes (68): COLORES, MAX_CONFETI, GOLPE, MAX_PEGADAS, MAX_TORTILLAS, PEGADA_MS, TRICOLOR, iniciarAnimaciones() (+60 more)
+Cohesion: 0.08
+Nodes (41): COLORES, MAX_CONFETI, GOLPE, MAX_PEGADAS, MAX_TORTILLAS, PEGADA_MS, TRICOLOR, iniciarAnimaciones() (+33 more)
 
-### Community 215 - "carretera.js"
-Cohesion: 0.18
-Nodes (13): C, cono(), crearRng(), DENSIDAD, DIGITOS, FACHADAS, PAL, PLANTAS (+5 more)
+### Community 215 - "qa-paquete-viejo.mjs"
+Cohesion: 0.13
+Nodes (12): errores, estado, fallas, idsViejas, paq, R, reg, sinaloa (+4 more)
 
-### Community 216 - "musica.js"
-Cohesion: 0.31
-Nodes (7): ACORDES, armar(), leer(), pico(), seccionesDe(), SEMI, VOCES
+### Community 216 - "camino-persistencia.test.mjs"
+Cohesion: 0.14
+Nodes (9): MISIONES, datos, IDS, juegoDe(), mem, mundo, oyentes, puts (+1 more)
 
 ### Community 217 - "Cons"
-Cohesion: 0.18
-Nodes (14): CICLO, clamp(), colorSemaforo(), crearArbitro(), evento(), limiteEn(), revisar(), cruzaLinea() (+6 more)
+Cohesion: 0.16
+Nodes (14): CICLO, clamp(), crearArbitro(), evento(), limiteEn(), resumen(), revisar(), cruzaLinea() (+6 more)
 
-### Community 218 - "convivir.test.mjs"
-Cohesion: 0.28
-Nodes (6): casosHechos(), leccionHecha(), portada(), AMBITOS, D, R
+### Community 218 - "montarCaravana"
+Cohesion: 0.33
+Nodes (14): esc(), montarCaravana(), abrir(), alClic(), cerrar(), contestar(), cuadro(), elegir() (+6 more)
 
-### Community 219 - "recetario.js"
-Cohesion: 0.10
-Nodes (21): Arreglo de paso: el botón grande en el celular girado, Datos, Dónde se abre, Fotos de los platillos (parte AP), Pruebas, SPEC — Manejar: el Recetario de Granma, El juego (lógica pura en `js/manejo/zarandeado.js`), La cocina ahora tiene menú (+13 more)
+### Community 219 - "SPEC — Manejar: «Cocina con Granma: pescado zarandeado» y la cocina con menú"
+Cohesion: 0.33
+Nodes (5): El juego (lógica pura en `js/manejo/zarandeado.js`), La cocina ahora tiene menú, Piso, Pruebas, SPEC — Manejar: «Cocina con Granma: pescado zarandeado» y la cocina con menú
 
-### Community 220 - "loteria/[[ruta]].js"
-Cohesion: 0.10
-Nodes (34): atender(), codigoValido(), ESPERA_INICIO, hex(), json(), jugadorDe(), leer(), limpiarViejas() (+26 more)
+### Community 220 - "qa-loteria-familia.mjs"
+Cohesion: 0.06
+Nodes (41): atender(), codigoValido(), ESPERA_INICIO, hex(), json(), jugadorDe(), leer(), limpiarViejas() (+33 more)
 
 ### Community 221 - "qa-manejo-traviesos.mjs"
 Cohesion: 0.11
@@ -1237,29 +1238,29 @@ Nodes (105): buscaCiudad(), corazonAgua(), puertasHundidas(), ARTES_COMUNES, cam
 Cohesion: 0.13
 Nodes (15): devDependencies, rollup@^2.79.0, @rollup/plugin-commonjs@^22.0.2, @rollup/plugin-node-resolve@^14.0.0, rollup-plugin-web-worker-loader@^1.6.1, ts-loader@^9.3.1, tslib@^2.4.0, worker-loader@^3.0.8 (+7 more)
 
-### Community 236 - "qa-manejo-nitro.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 236 - "Fiesta con mariachi: música, instrumentos y bailes"
+Cohesion: 0.15
+Nodes (13): Canciones movidas para manejar (dic 2026), Canciones tradicionales para manejar (dic 2026), Etapa 3: rondas (dic 2026), Fiesta con mariachi: música, instrumentos y bailes, Granma y su cocina, Jarabe Tapatío (tramo A, en 6/8), Juegos de la calle (dic 2026, etapa 2), Jugar juntos (dic 2026) (+5 more)
 
 ### Community 238 - "audio.js"
 Cohesion: 0.18
 Nodes (9): ./js/voz.js, audios, CAPT, { chromium }, estadoApp, fallas, R, srv (+1 more)
 
-### Community 240 - "ver-artes.mjs"
-Cohesion: 0.15
-Nodes (12): dibujar(), arg, { chromium }, css, cuadro(), errores, hoja, malos (+4 more)
+### Community 240 - "SPEC — Manejar: aventón, subirse al vehículo de otra persona (dic 2026)"
+Cohesion: 0.20
+Nodes (11): 1. Dónde hay aventón, 2. Pedirlo, 3. Contestar, 4. Ir de pasajera, 5. Bajarse, 6. Privacidad, 7. Cómo se prueba, SPEC — Manejar: aventón, subirse al vehículo de otra persona (dic 2026) (+3 more)
 
 ### Community 241 - "vistas/pelicula.js"
-Cohesion: 0.17
-Nodes (34): ACCIONES, avisar(), vozActiva(), accionDe(), anterior(), cuadrosDe(), DESPEDIDA, duracionDe() (+26 more)
+Cohesion: 0.18
+Nodes (33): ACCIONES, vozActiva(), accionDe(), anterior(), cuadrosDe(), DESPEDIDA, duracionDe(), duracionTotal() (+25 more)
 
 ### Community 242 - "qa-platillos-fotos.mjs"
 Cohesion: 0.20
 Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
-### Community 243 - "qa-manejo-objetos.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 243 - "SPEC — Manejar, parte E: el mar, personas, juego en vivo abierto y pantalla horizontal"
+Cohesion: 0.17
+Nodes (11): 2. Física de agua (`js/manejo/fisica.js`), 3. Lancha y moto acuática (`js/manejo/vehiculos.js`), 5. En vivo abierto (salas públicas), 6. Pantalla horizontal, 7. Pruebas, 8.1 Manejar moviendo el celular (`js/manejo/inclinar.js`), 8.2 Frases fijas (`js/vistas/manejo-amigos.js`, `servidor/salas/sala.js`), 8.3 Pruebas (+3 more)
 
 ### Community 244 - "Jugar juntos: patrimonio de juegos y convivencia"
 Cohesion: 0.20
@@ -1273,17 +1274,17 @@ Nodes (7): 1. Qué hace, 2. Qué canciones (`js/manejo/radio.js`, lógica sin pa
 Cohesion: 0.15
 Nodes (11): app, bases, { chromium }, CON_ARGS, estado, fallas, R, rutas (+3 more)
 
-### Community 247 - "SPEC — Manejar: paradas para comer y turistear (dic 2026)"
-Cohesion: 0.25
-Nodes (7): 1. Dónde hay paradas, 2. Bajarse, 4. Movimiento y accesibilidad, 5. Privacidad, 6. Pruebas, Fotos de los platillos del menú (parte AQ), SPEC — Manejar: paradas para comer y turistear (dic 2026)
+### Community 247 - "vehiculo-camino.js"
+Cohesion: 0.20
+Nodes (11): acotar(), ALTURA_PERSONA, CABECEO_MAX, colocar(), pose(), ESTATURA, INCLINA_MAX, K (+3 more)
 
-### Community 248 - "qa-excursionista-ella.mjs"
-Cohesion: 0.22
-Nodes (6): { chromium }, fallas, GL, R, srv, TIPOS
+### Community 248 - "tubo"
+Cohesion: 0.41
+Nodes (12): aabbDe(), cajaO(), casa(), construirMalecon(), construirParador(), construirRuinas(), construirSierra(), piramide() (+4 more)
 
-### Community 249 - "guion-pdf.mjs"
-Cohesion: 0.33
-Nodes (5): {chromium}, DOCS, esc(), fmt(), md
+### Community 249 - "paso"
+Cohesion: 0.29
+Nodes (11): avanzar(), avisarAgua(), paso(), pasoManual(), pasoVehiculo(), envolver(), esObj(), limpiarVehiculos() (+3 more)
 
 ### Community 250 - "3. Tránsito, reglas y piso (ayudante 2)"
 Cohesion: 0.13
@@ -1293,21 +1294,21 @@ Nodes (14): 1. Piezas y quién las escribe, 2.1 Trazo, 2.2 Sección, 2.3 Lo que 
 Cohesion: 0.67
 Nodes (3): Estilo combinado en los otros 9 videos, tanda 1: Éxodo, Levítico y Números (dic 2026), Más creativo y didáctico: pausas para pensar, preguntas para platicar y el libro en 3D (dic 2026), Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)
 
-### Community 252 - "qa-manejo-pinata.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 252 - "receta-historia-voz.test.mjs"
+Cohesion: 0.24
+Nodes (8): Recetas por región, con su historia (fase 1, 27 nov), Revisión de riesgos de las historias (27 nov), r(), enFrases(), oirHistoria(), textoHistoria(), d, RAIZ
 
 ### Community 253 - "manejo-en-linea.test.mjs"
 Cohesion: 0.15
 Nodes (4): bienvenida(), conectado(), montar(), WSFalso
 
 ### Community 254 - "controles.js"
-Cohesion: 0.23
-Nodes (13): crearControles(), destruir(), leer(), mando(), soltar(), fin(), giroDeArrastre(), lim() (+5 more)
+Cohesion: 0.18
+Nodes (17): crearControles(), destruir(), leer(), mando(), soltar(), fin(), giroDeArrastre(), lim() (+9 more)
 
-### Community 255 - "transformar"
-Cohesion: 0.14
-Nodes (25): 1. Reglas duras (las del repo), transformar(), subirVehiculo(), MEDIDAS, bola(), c01(), camioneta(), COLORES (+17 more)
+### Community 255 - "qa-manejo-brincos.mjs"
+Cohesion: 0.20
+Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 256 - "qa-manejo-isla.mjs"
 Cohesion: 0.20
@@ -1315,27 +1316,27 @@ Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 257 - "SPEC · El camino por México (mapa 3D jugable)"
 Cohesion: 0.08
-Nodes (23): 0. Derechos: de dónde sale cada cosa (esto se documenta en `docs/DERECHOS-Y-LICENCIAS.md` y `CREDITS.md`), 13. Polvo en los pasos y hojas con el viento (dic 2026), 14.1 Módulos y contratos, 14.2 Movimiento (piso de la app), 14.3 Rendimiento y plan B, 14.4 Pruebas, 14. ¿Quién viaja?, trotar, carro y moto (pedido del dueño, dic 2026), 2. Convenciones del mundo 3D (+15 more)
+Nodes (23): 0. Derechos: de dónde sale cada cosa (esto se documenta en `docs/DERECHOS-Y-LICENCIAS.md` y `CREDITS.md`), 12. Peso e inercia al caminar y cámara que se anticipa (dic 2026), 13. Polvo en los pasos y hojas con el viento (dic 2026), 14.2 Movimiento (piso de la app), 14.3 Rendimiento y plan B, 14.4 Pruebas, 14. ¿Quién viaja?, trotar, carro y moto (pedido del dueño, dic 2026), 2. Convenciones del mundo 3D (+15 more)
 
-### Community 258 - "Constructor"
-Cohesion: 0.13
-Nodes (26): Barranca de Huentitán: versión realista con relieve del INEGI (dic 2026), alturaCanon(), alturaMundo(), alturaRelieve(), aoCuadricula(), arbolesCanonReal(), armarRealista(), bajoRio() (+18 more)
+### Community 258 - "alturaMundo"
+Cohesion: 0.21
+Nodes (21): alturaMundo(), arbolesCanonReal(), barandales(), barraR(), cajaR(), descanso(), difAng(), escenarioNuevo() (+13 more)
 
-### Community 261 - "mirador-vista.js"
-Cohesion: 0.24
-Nodes (6): json(), leer(), misiones, R, tobe, VISTAS
+### Community 261 - "qa-manejo-buceo.mjs"
+Cohesion: 0.20
+Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
-### Community 262 - "svgRemendin"
-Cohesion: 0.60
-Nodes (5): boton(), pivote(), puntada(), rizo(), svgRemendin()
+### Community 262 - "qa-manejo-moto.mjs"
+Cohesion: 0.20
+Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
-### Community 263 - "qa-manejo-telefono.mjs"
-Cohesion: 0.18
-Nodes (9): { chromium, devices }, estadoApp, fallas, GL, R, req, resumen, srv (+1 more)
+### Community 263 - "ref_node_url"
+Cohesion: 0.04
+Nodes (36): huellas(), RAIZ, VERSIONES_PD, CAPT, { chromium }, estadoApp, fallas, GL (+28 more)
 
-### Community 264 - "sonidoActivo"
-Cohesion: 0.40
-Nodes (8): ctxDe(), sonidoActivo(), crearClaxon(), armar(), poner(), crearMotor(), armar(), poner()
+### Community 264 - "qa-manejo-recetario.mjs"
+Cohesion: 0.20
+Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 265 - "SPEC: Granma: Recorrido de México — Barranca de Huentitán (Las Vías)"
 Cohesion: 0.20
@@ -1343,11 +1344,11 @@ Nodes (9): Cámaras (§3), Física (§2 del pedido), Lo que no hace (dicho con c
 
 ### Community 266 - "vistas/pasaporte.js"
 Cohesion: 0.13
-Nodes (46): 4. Datos y privacidad, mundoDe(), DIBUJOS, escAttr(), ESCENAS, fechaPostal(), postales(), r1() (+38 more)
+Nodes (42): 4. Datos y privacidad, mundoDe(), DIBUJOS, escAttr(), ESCENAS, postales(), r1(), svgPostal() (+34 more)
 
-### Community 267 - "video.js"
-Cohesion: 0.27
-Nodes (9): PORTADA_S, guardarJSON(), ICONO, leerJSON(), marcarVisto(), normal(), palabrasConClave(), SELLO_NARRADOR (+1 more)
+### Community 267 - "qa-manejo-zarandeado.mjs"
+Cohesion: 0.20
+Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
 
 ### Community 268 - "Qwen3-TTS-12Hz-0.6B-Base"
 Cohesion: 0.22
@@ -1362,8 +1363,8 @@ Cohesion: 0.25
 Nodes (7): Citation, Environment Setup, Evaluation, Overview, Python Package Usage, Quickstart, Qwen3-TTS
 
 ### Community 273 - "montarCocina"
-Cohesion: 0.17
-Nodes (30): nombreIsla(), conVoz(), esc(), ICO, manejo(), meta(), montarCocina(), abrir() (+22 more)
+Cohesion: 0.10
+Nodes (46): fechaPostal(), RECETARIO_TXT, Lt(), conVoz(), meta(), pintarCarta(), nativo(), par() (+38 more)
 
 ### Community 274 - "Qwen3-TTS-12Hz-0.6B-CustomVoice"
 Cohesion: 0.29
@@ -1373,9 +1374,9 @@ Nodes (6): Citation, Key Features, Quickstart, Qwen3-TTS-12Hz-0.6B-CustomVoice, 
 Cohesion: 0.20
 Nodes (7): CAPT, { chromium }, fallas, GL, R, srv, TIPOS
 
-### Community 277 - "qa-manejo-pesca.mjs"
-Cohesion: 0.20
-Nodes (8): CAPT, { chromium }, estadoApp, fallas, GL, R, srv, TIPOS
+### Community 277 - "qa-platillos-fotos.mjs"
+Cohesion: 0.22
+Nodes (7): CAPT, { chromium }, estadoApp, fallas, R, srv, TIPOS
 
 ### Community 278 - "Piezas CC0 de la Barranca"
 Cohesion: 0.33
@@ -1413,45 +1414,53 @@ Nodes (3): repository, type, url
 Cohesion: 0.67
 Nodes (3): scripts, build, clean
 
-### Community 297 - "crearHorizontal"
-Cohesion: 0.47
-Nodes (6): crearHorizontal(), aplicar(), fijar(), soltar(), soltarPantalla(), debeGirar()
+### Community 295 - "SPEC — Manejar: «La pesca del muelle», el juego de El muelle del malecón (parte AB, dic 2026)"
+Cohesion: 0.33
+Nodes (5): 1. Dónde, 3. El juego (`js/manejo/pesca.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-pesca.js`, CSS al final de `css/manejo.css`), 5. Pruebas, SPEC — Manejar: «La pesca del muelle», el juego de El muelle del malecón (parte AB, dic 2026)
+
+### Community 296 - "SPEC — Manejar: «¡Arma el taco!» en el Puesto de tacos (parte W, dic 2026)"
+Cohesion: 0.33
+Nodes (5): 1. Dónde, 4. Pantalla y accesibilidad (`js/vistas/manejo-taquero.js`), 5. Movimiento, 6. Pruebas, SPEC — Manejar: «¡Arma el taco!» en el Puesto de tacos (parte W, dic 2026)
+
+### Community 297 - "pintarPortada"
+Cohesion: 0.53
+Nodes (6): esc(), manejo(), acabar(), pintarPide(), pintarPortada(), par()
 
 ### Community 298 - "SPEC — Manejar: las maquinitas de la Dulcería (parte V, dic 2026)"
 Cohesion: 0.29
 Nodes (6): 2. La ficha (`js/manejo/maquinitas.js`, lógica sin pantalla), 3. Los tres juegos, 4. La pantalla (`js/vistas/manejo-maquinitas.js`), 5. Movimiento, 6. Pruebas, SPEC — Manejar: las maquinitas de la Dulcería (parte V, dic 2026)
 
 ### Community 302 - "recetario.js"
-Cohesion: 0.15
-Nodes (21): anotarPlatillo(), fechas(), platilloDe(), PLATILLOS, recetario(), RECETARIO_TXT, veces(), PALABRAS_ZARANDEADO (+13 more)
+Cohesion: 0.14
+Nodes (16): Arreglo de paso: el botón grande en el celular girado, Datos, Dónde se abre, Fotos de los platillos (parte AP), Pruebas, SPEC — Manejar: el Recetario de Granma, AGUACHILE_TXT, PALABRAS_AGUACHILE (+8 more)
 
 ### Community 303 - "SPEC — Manejar: hablar en vivo por voz (dic 2026)"
 Cohesion: 0.29
 Nodes (6): 1. Cómo se usa, 2. Privacidad y seguridad, 3. Mensajes (servidor/salas/sala.js), 4. Código y pruebas, 5. Costo, SPEC — Manejar: hablar en vivo por voz (dic 2026)
 
-### Community 306 - "comoJugar"
-Cohesion: 0.05
-Nodes (41): 1. Dónde, 2. La ficha y la marca, 3. El juego (`js/manejo/brincos.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-brincos.js`), 5. Pruebas, 6. Lo que sigue, SPEC — Manejar: «Brincos por el mandado», la cuarta maquinita de la Dulcería (parte Y, dic 2026), 1. Dónde (+33 more)
+### Community 306 - "SPEC — Manejar: «Brincos por el mandado», la cuarta maquinita de la Dulcería (parte Y, dic 2026)"
+Cohesion: 0.29
+Nodes (6): 1. Dónde, 3. El juego (`js/manejo/brincos.js`, lógica pura con semilla), 4. La pantalla (`js/vistas/manejo-brincos.js`), 5. Pruebas, 6. Lo que sigue, SPEC — Manejar: «Brincos por el mandado», la cuarta maquinita de la Dulcería (parte Y, dic 2026)
 
 ## Knowledge Gaps
 - **10 isolated node(s):** `./js/cocina.js`, `./js/audio.js`, `./js/cuenta.js`, `./js/oido-propio.js`, `./js/voz.js` (+5 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3139 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **30 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 3142 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `u()` connect `u` to `datos.js`, `montarVoz`, `montarBrincos`, `manejo-caravana.test.mjs`, `vistas/pasaporte.js`, `video.js`, `vistas/juntos.js`, `montarPinata`, `qa-juntos.mjs`, `esc`, `montarCocina`, `montarTraviesos`, `qa-manejo-carreras-vivo.mjs`, `receta.js`, `montarUI`, `recetario.js`, `qa-historia1.mjs`, `montarPlano`, `montarCapaAmigos`, `comoJugar`, `js/descargas.js`, `manejo-aventon.js`, `camino/ui.js`, `loteria.test.mjs`, `manejo-marchante.js`, `glosario.js`, `montarIsla`, `manejo-mandados.js`, `manejo-taquero.js`, `montarRadio`, `manejo-memorama.js`, `maquinitas.js`, `decir`, `audio.js`, `montar`, `contenido.test.mjs`, `convivir.test.mjs`, `loteria/[[ruta]].js`, `montarTraviesos`, `manejo-mandados.js`, `crearCarretera`, `escrituras/escena.js`, `montarEscena`, `escrituras/mundo.js`, `montarBuceo`, `vistas/pelicula.js`, `ref_node_assert`, `js/mipersonaje.js`?**
-  _High betweenness centrality (0.134) - this node is a cross-community bridge._
+- **Why does `u()` connect `u` to `montarVoz`, `montarBrincos`, `manejo-caravana.test.mjs`, `vistas/pasaporte.js`, `vistas/juntos.js`, `camino.js`, `montarPinata`, `qa-juntos.mjs`, `esc`, `montarCocina`, `montarTraviesos`, `ref_node_assert`, `qa-manejo-carreras-vivo.mjs`, `receta.js`, `montarUI`, `contenido.test.mjs`, `estado`, `manejo-mandados.js`, `pintarPortada`, `qa-historia1.mjs`, `montarPlano`, `montarCapaAmigos`, `js/descargas.js`, `manejo-aventon.js`, `rondas.test.mjs`, `camino/ui.js`, `manejo-marchante.js`, `glosario.js`, `montarIsla`, `manejo-mandados.js`, `manejo-taquero.js`, `montarRadio`, `manejo-memorama.js`, `maquinitas.js`, `decir`, `manejo-isla.js`, `montar`, `contenido.test.mjs`, `montarCaravana`, `montarTraviesos`, `manejo-mandados.js`, `crearCarretera`, `escrituras/escena.js`, `montarEscena`, `montarBuceo`, `vistas/pelicula.js`, `vistas/fiesta.js`?**
+  _High betweenness centrality (0.147) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `u()` (e.g. with `«Mijo» o «mija», botón «Actualizar» y permisos con un botón (26 nov)` and `Cómo le habla Granma`) actually correct?**
   _`u()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `./js/cocina.js`, `./js/audio.js`, `./js/cuenta.js` to the rest of the system?**
   _10 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `datos.js` be split into smaller, more focused modules?**
-  _Cohesion score 0.04638218923933209 - nodes in this community are weakly interconnected._
-- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `datos.js`, `Constructor`, `camino-juego.test.mjs`, `gen-personajes.mjs`, `qa-juntos.mjs`, `Cuentos de Granma (27 nov)`, `a-pie.js`, `receta.js`, `carretera.js`, `qa-historia1.mjs`, `js/descargas.js`, `Granma Sazón`, `crearRenderer`, `svgCocina`, `decir`, `audio.js`, `contenido.test.mjs`, `validar-camino.mjs`, `u`, `Recordatorio diario con servidor propio (26 nov)`, `unir`, `Voz de los abuelos`, `manejo-hora-clima.test.mjs`, `Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)`, `js/mipersonaje.js`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Should `montarVoz` be split into smaller, more focused modules?**
-  _Cohesion score 0.14583333333333334 - nodes in this community are weakly interconnected._
-- **Why does `$$` connect `vistas/pelicula.js` to `datos.js`, `montarBrincos`, `vistas/pasaporte.js`, `video.js`, `vistas/juntos.js`, `montarPinata`, `qa-juntos.mjs`, `esc`, `montarCocina`, `montarTraviesos`, `qa-manejo-carreras-vivo.mjs`, `receta.js`, `u`, `recetario.js`, `qa-historia1.mjs`, `montarPlano`, `js/descargas.js`, `camino/ui.js`, `loteria.test.mjs`, `manejo-marchante.js`, `glosario.js`, `manejo-taquero.js`, `manejo-memorama.js`, `maquinitas.js`, `decir`, `audio.js`, `contenido.test.mjs`, `montarTraviesos`, `crearCarretera`, `escrituras/mundo.js`, `js/mipersonaje.js`?**
-  _High betweenness centrality (0.029) - this node is a cross-community bridge._
+- **Should `u` be split into smaller, more focused modules?**
+  _Cohesion score 0.05007496251874063 - nodes in this community are weakly interconnected._
+- **Why does `Cambios frente al SPEC original` connect `Cambios frente al SPEC original` to `camino-juego.test.mjs`, `gen-personajes.mjs`, `esc`, `Cuentos de Granma (27 nov)`, `a-pie.js`, `contenido.test.mjs`, `carretera.js`, `estado`, `js/descargas.js`, `camino-ritmo.test.mjs`, `Granma Sazón`, `contenido.test.mjs`, `validar-camino.mjs`, `u`, `Recordatorio diario con servidor propio (26 nov)`, `unir`, `Voz de los abuelos`, `manejo-hora-clima.test.mjs`, `Videos «Antes de leer»: estilo plática, mapa del libro y modo pizarrón (dic 2026, piloto con Génesis)`, `receta-historia-voz.test.mjs`, `vistas/fiesta.js`?**
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
+- **Should `lomaLuz` be split into smaller, more focused modules?**
+  _Cohesion score 0.06591865357643759 - nodes in this community are weakly interconnected._
+- **Why does `montar()` connect `montar` to `u`, `montarVoz`, `salaNueva`, `viajes.js`, `vistas/pasaporte.js`, `vistas/juntos.js`, `camino.js`, `esc`, `montarCocina`, `ref_node_assert`, `manejo-pasaporte.test.mjs`, `a-pie.js`, `manejo-trafico.test.mjs`, `manejo-trafico.test.mjs`, `carretera.js`, `estado`, `qa-historia1.mjs`, `montarCapaAmigos`, `manejo-aventon.js`, `pista.js`, `peatones.js`, `crearObjetos`, `montarIsla`, `manejo-mandados.js`, `montarRadio`, `manejo-isla.js`, `Cons`, `montarCaravana`, `manejo-mandados.js`, `mar.js`, `crearRivales`, `montarMinimapa`, `receta.js`, `qa-manejo-aventon.mjs`, `traviesos.js`, `montarBuceo`, `ciudad.js`, `manejo-inclinar.test.mjs`, `ref_node_assert`, `vistas/fiesta.js`, `controles.js`?**
+  _High betweenness centrality (0.027) - this node is a cross-community bridge._

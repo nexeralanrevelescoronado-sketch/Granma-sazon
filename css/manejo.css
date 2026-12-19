@@ -1259,3 +1259,7 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
   .mj-apie>.mj-btn{transition:transform 160ms var(--mj-ease)}
   @keyframes mj-apie-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 }
+/* apodo escrito en las salas abiertas: un enlace que abre un formulario corto (zonas táctiles de 44 px) */
+.mj-apodo{margin:2px 0 6px}
+.mj-apodo-form{margin:4px 0 0}
+.mj-apodo-form .mj-acciones{margin:6px 0 0}

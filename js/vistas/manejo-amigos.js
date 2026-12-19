@@ -163,28 +163,7 @@ export function salidaDe(datos, n) {
   return lugares[Math.max(0, (n || 1) - 1) % lugares.length];
 }
 
-/**
- * Puente con la forma del tránsito (`autos`, `paso`, `cajas`, `reiniciar`): junta el tránsito local (si hay) con los carros de los amigos.
- * Los amigos son fantasmas: no tienen cajas. `amigos` da solo los de la sala (para el árbitro de la carrera).
- */
-export function crearPuente(base) {
-  let cliente = null;
-  const autos = [], vacio = [];
-  return {
-    autos,
-    conectar(c) { cliente = c || null; },
-    amigos: { get autos() { return cliente ? cliente.autos : vacio; } },
-    paso(dt, jugador, corriendo) {
-      if (base) base.paso(dt, jugador, corriendo);
-      if (cliente) cliente.paso(dt, jugador, corriendo);
-      autos.length = 0;
-      if (base) for (const a of base.autos) autos.push(a);
-      if (cliente) for (const a of cliente.autos) autos.push(a);
-    },
-    cajas() { return base ? base.cajas() : vacio; },
-    reiniciar(e) { if (base && typeof base.reiniciar === 'function') base.reiniciar(e); },
-  };
-}
+export { crearPuente } from '../manejo/puente.js';
 
 const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const GESTOS = { claxon: '📯', saludo: '👋', bien: '👏' };

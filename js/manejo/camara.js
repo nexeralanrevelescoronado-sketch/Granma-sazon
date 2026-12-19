@@ -79,6 +79,28 @@ export function pasoCamara(c, e, veh, dt, { reducir = false } = {}) {
   return { ojo, mira, arriba: [0, 1, 0], fov: c.fov };
 }
 
+/**
+ * Cámara a pie (SPEC-manejo-a-pie): tercera persona más cerca y baja que la del carro, detrás de ella y mirando un poco adelante.
+ * `cuerpo` = { x, y, z, rumbo }. Usa el mismo estado que `pasoCamara`, así al bajar y al subir el resorte hace el cambio (con
+ * «reducir movimiento» la escena pone `c.listo = false` y salta). Devuelve { ojo, mira, arriba, fov } como `pasoCamara`.
+ */
+export const DIST_A_PIE = 3.4, ALTO_OJO_A_PIE = 1.9;
+export function pasoCamaraAPie(c, cuerpo, dt, { reducir = false } = {}) {
+  const r = fin(cuerpo.rumbo), sx = -Math.sin(r), sz = -Math.cos(r), y = fin(cuerpo.y);
+  if (!c.listo) c.yaw = r;
+  c.yaw += difAng(c.yaw, r) * (1 - Math.exp(-5.5 * Math.max(0, fin(dt))));
+  const yx = -Math.sin(c.yaw), yz = -Math.cos(c.yaw);
+  const meta = [fin(cuerpo.x) - yx * DIST_A_PIE, y + ALTO_OJO_A_PIE, fin(cuerpo.z) - yz * DIST_A_PIE];
+  if (!c.listo) { c.x = meta[0]; c.y = meta[1]; c.z = meta[2]; c.listo = true; }
+  c.x = seguir(c.x, meta[0], 12, dt); c.y = seguir(c.y, meta[1], 8, dt); c.z = seguir(c.z, meta[2], 12, dt);
+  const dx = c.x - cuerpo.x, dz = c.z - cuerpo.z, d = Math.hypot(dx, dz), dmax = DIST_A_PIE * 1.3;
+  if (d > dmax) { c.x = seguir(c.x, cuerpo.x + (dx / d) * dmax, 10, dt); c.z = seguir(c.z, cuerpo.z + (dz / d) * dmax, 10, dt); } // al bajar, la cámara viene del carro: se acerca sin saltar
+  c.sacudida = 0;
+  c.fov = seguir(c.fov, FOV_TERCERA, 3, dt);
+  void reducir;
+  return { ojo: [c.x, c.y, c.z], mira: [fin(cuerpo.x) + sx * 3, y + 1.3, fin(cuerpo.z) + sz * 3], arriba: [0, 1, 0], fov: c.fov };
+}
+
 /** La cámara no se mete en los edificios: acerca el ojo al vehículo si queda dentro de una caja (por pasos, barato). */
 export function alejarDeCajas(ojo, centro, cajas, margen = 0.4) {
   if (!cajas || !cajas.length) return ojo;

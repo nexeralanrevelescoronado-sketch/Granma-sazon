@@ -31,6 +31,14 @@
 //   los del árbitro. Se dibujan las piñatitas colgadas (giran despacio), cohetes, globos, palomitas, confeti, la sombrilla y el tambaleo de
 //   quien recibió un golpe; con «reducir movimiento» las piñatitas no giran y el tambaleo no se dibuja. `objeto()` = lo que trae la persona y `usarObjeto()` lo usa.
 //   `mundo.datos.rampas` (cajas) son las rampas: van al entorno de la física.
+//   A pie (SPEC-manejo-a-pie): en el carro y la moto quien maneja es la excursionista de la Barranca (js/camino/viajera.js, a su escala real de 1,72 m).
+//   `op.aPie` (bool: la vista lo pone en true fuera de las carreras y del mar) y `op.condicionAPie()` (lo contextual de la vista: sin aventón, sin hojas
+//   abiertas…) permiten `bajar()`: con el vehículo casi parado ella baja (gesto de ≤ 0,6 s; con «reducir movimiento», fundido de 0,2 s) y camina o trota con
+//   la MISMA entrada (acelerar = caminar, frenar = hacia atrás, giro = girar; `fijarTrote(bool)` o Shift para trotar). El vehículo queda estacionado y, en línea,
+//   los demás lo siguen viendo ahí: al cliente se le sigue dando el estado del VEHÍCULO, nunca el de ella. `subir()` la regresa si está a ≤ 2,2 m.
+//   api A pie: bajar() → bool, subir() → bool, aPie() → bool (ya está caminando), faseAPie() ('vehiculo'|'bajando'|'pie'|'subiendo'), fijarTrote(bool),
+//   posicion() (ella si va a pie; si no, el vehículo), puedeBajar(), puedeSubir(), cuerpo() (solo lectura, para QA). En `info`: aPie, fase, puedeBajar,
+//   puedeSubir, trota. El tránsito y las personas de las banquetas la esquivan a ELLA mientras camina.
 import { m4 } from '../camino/mates.js';
 import { crearRenderer, mallaSombra, mallaHalos } from '../camino/render.js';
 import { crearGobernador } from '../camino/ritmo.js';
@@ -43,7 +51,9 @@ import { mallaPersona } from './peatones.js';
 import { mallaDelfin, mallaTortuga } from './fauna-mar.js';
 import { mallaPinatita, mallaCohete, mallaGlobo, mallaPalomitas, mallaConfeti, mallaSombrilla } from './fiesta-mallas.js';
 import { crearArbitro, colorSemaforo } from './reglas.js';
-import { crearCamaraManejo, pasoCamara, alejarDeCajas, matrices } from './camara.js';
+import { crearCamaraManejo, pasoCamara, pasoCamaraAPie, alejarDeCajas, matrices } from './camara.js';
+import { crearViajera } from '../camino/viajera.js';
+import * as aPie from './a-pie.js';
 import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
 
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
@@ -332,6 +342,15 @@ export function montarManejo(contenedor, op = {}) {
   let s0 = ciudad.salida;
   let e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo });
   const entorno = { cajas: cajasCuadro, limites: ciudad.limites, topes: ciudad.topes, rampas: Array.isArray(ciudad.rampas) ? ciudad.rampas : undefined, superficie: typeof ciudad.superficie === 'function' ? ciudad.superficie : undefined, ola: typeof ciudad.ola === 'function' ? ciudad.ola : undefined };
+  // el entorno de ella a pie: lo mismo sólido que para el vehículo, más la huella del vehículo estacionado; el mar no se pisa
+  const costaDe = ciudad.costa === 'der' || ciudad.costa === 'izq' ? ciudad.costa : null;
+  const aguaPie = costaDe && typeof ciudad.proyectar === 'function' && Number.isFinite(ciudad.aguaD)
+    ? (x, z) => { const q = ciudad.proyectar(x, z); if (!q || !Number.isFinite(q.lado)) return false; return (costaDe === 'der' ? q.lado : -q.lado) > ciudad.aguaD - 2 && q.s > fin(ciudad.aguaS0) - 100; }
+    : null;
+  const banquetas = Array.isArray(ciudad.banquetas) ? ciudad.banquetas : [];
+  const altoPie = (x, z) => { for (let i = 0; i < banquetas.length; i++) { const b = banquetas[i]; if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) return ALTO_BANQUETA; } return 0; };
+  const huella = []; // círculos del vehículo estacionado (a-pie.js: huellaVehiculo)
+  const entornoPie = { cajas: cajasCuadro, circulos: huella, limites: ciudad.limites, agua: aguaPie, altoEn: banquetas.length ? altoPie : null };
   const cam = crearCamaraManejo();
   const camVer = crearCamaraManejo(); // la de «solo ver»: siempre en tercera persona, detrás de quien va corriendo
   let seguirFn = null, seguido = null, focoX = 0, focoZ = 0, propio = true;
@@ -339,6 +358,19 @@ export function montarManejo(contenedor, op = {}) {
 
   // ---------------------------------------------------------------- objetos por cuadro (se reutilizan: nada de basura por cuadro)
   const mFlama = new Float32Array(16), mEspV = new Float32Array(16), mEspP = new Float32Array(16);
+  // la excursionista: sus 9 partes se suben una sola vez (perezoso) y sus matrices y objetos se reutilizan (nada de basura por cuadro)
+  const viajera = crearViajera({ reducir });
+  let idsViaj = null;
+  const mViaj = Array.from({ length: 9 }, () => new Float32Array(16)), oViaj = mViaj.map(() => ({ id: -1, programa: 'solido', modelo: null, alfa: 1 }));
+  const mAnc = new Float32Array(16), mAnc2 = new Float32Array(16), mGiroAnc = new Float32Array(16), mSombraPie = new Float32Array(16);
+  const optPose = { modo: 'pie', sube: 1, trota: false, giro: 0 };
+  const cuerpo = aPie.crearCuerpoPie(), entPie = { acel: 0, freno: 0, giro: 0, trotar: false }, jTransito = { x: 0, z: 0, y: 0, rumbo: 0, v: 0 }, jRevisar = { x: 0, z: 0, v: 0 };
+  const ENT_PARADA = Object.freeze({ acel: 0, freno: 0, giro: 0, mano: true }), aF = [0, 0], ptA = { x: 0, z: 0 };
+  let trotaBtn = false, puedeBajarAhora = false, puedeSubirAhora = false;
+  function subirViajera() {
+    if (idsViaj) return;
+    idsViaj = viajera.partes.map((pt) => r.subir(pt.malla));
+  }
   const mVeh = new Float32Array(16), mTmp = new Float32Array(16), mSombra = new Float32Array(16), mPozaPropia = new Float32Array(16), mBase = new Float32Array(16), mEstela = new Float32Array(16);
   // personas de las banquetas: 6 variantes de ropa, cada una con su cuerpo y UNA pierna que se dibuja dos veces
   const glPersona = [], matsPersona = [];
@@ -400,7 +432,7 @@ export function montarManejo(contenedor, op = {}) {
       if (!asientos) continue;
       const as = q.k === -1 ? asientos.piloto : asientos.pasajeros[q.k];
       if (!as) continue;
-      if (esPropio && q.k === -1 && cam.modo === 'primera') continue; // en primera persona quien maneja es la cámara
+      if (esPropio && q.k === -1 && (cam.modo === 'primera' || aPie.dibujaConductora(tipo))) continue; // en primera persona quien maneja es la cámara; en el carro y la moto, la excursionista (armarConductora)
       if (!esPropio && Math.hypot(a.x - focoX, a.z - focoZ) > 150) continue;
       const g = glDeSentada(q.persona);
       if (g.cuerpo < 0) continue;
@@ -520,7 +552,7 @@ export function montarManejo(contenedor, op = {}) {
     const enPrimera = cam.modo === 'primera';
     // en primera persona del carro el cuerpo sigue dibujándose: desde adentro se ve el cofre (el techo queda de espaldas y no se pinta)
     objetos.push({ id: ids.cuerpo, programa: 'solido', modelo: mVeh, brillo: BRILLO_PINTURA });
-    if (ids.piloto >= 0 && !enPrimera) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh });
+    if (ids.piloto >= 0 && !enPrimera && !aPie.dibujaConductora(tipo)) objetos.push({ id: ids.piloto, programa: 'solido', modelo: mVeh }); // en el carro y la moto maneja la excursionista (armarConductora)
     const giroRueda = Number.isFinite(e.rodar) ? e.rodar : (e.odometro || 0) / veh.radioRueda;
     if (ids.rueda >= 0) veh.ruedas.forEach((rw, i) => {
       if (i > 3) return;
@@ -539,6 +571,64 @@ export function montarManejo(contenedor, op = {}) {
       objetos.push({ id: idFlama, programa: 'solido', modelo: mFlama, emite: 1, alfa: 0.88 });
     }
     ponerEscudo(mVeh, veh, fin(e.escudo), mEscudoP);
+    if (aPie.dibujaConductora(tipo)) armarConductora();
+  }
+  /** Dibuja las 9 partes de la excursionista con la pose ya pedida (`p`) sobre la matriz `ancla`; `alfa` < 1 para el fundido. */
+  function ponerViajera(ancla, p, alfa) {
+    if (!idsViaj) return;
+    for (let i = 0; i < p.length && i < idsViaj.length; i++) {
+      m4.multiplicar(ancla, p[i].modelo, mViaj[i]);
+      const o = oViaj[i]; o.id = idsViaj[i]; o.modelo = mViaj[i]; o.alfa = alfa;
+      objetos.push(o);
+    }
+  }
+  /** Ella: sentada al volante, en el gesto de bajar o subir, o de pie y caminando. Se llama con mVeh ya puesta (armarPropio). */
+  function armarConductora() {
+    subirViajera();
+    const fase = cuerpo.fase, prim = cam.modo === 'primera', modo = aPie.modoPose(tipo), T = t;
+    if (fase === 'vehiculo') {
+      if (prim) return; // en primera persona su cabeza es la cámara
+      optPose.modo = modo; optPose.sube = 1; optPose.trota = false; optPose.giro = fin(e.giroRueda) * 5;
+      aPie.anclaAsiento(mAnc, mVeh, tipo, 0, -1);
+      ponerViajera(mAnc, viajera.pose(T, 0, optPose), 1);
+      return;
+    }
+    if (fase === 'pie') {
+      aPie.matrizAPie(cuerpo, mAnc);
+      optPose.modo = 'pie'; optPose.sube = 1; optPose.trota = cuerpo.trota; optPose.giro = 0;
+      ponerViajera(mAnc, viajera.pose(T, Math.min(1, Math.abs(fin(cuerpo.v)) / aPie.V_TROTA), optPose), 1);
+      m4.componer({ t: [cuerpo.x, fin(cuerpo.y) + 0.03, cuerpo.z], e: [0.5, 1, 0.5] }, mSombraPie);
+      objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombraPie });
+      return;
+    }
+    // bajando o subiendo
+    if (prim) return;
+    if (reducir) { // sin gesto: sale sentada (o de pie) con un fundido y aparece de pie (o sentada) sin moverse
+      aPie.alfasFundido(fase, cuerpo.gesto, aF);
+      if (aF[0] > 0.02) {
+        optPose.modo = modo; optPose.sube = 1; optPose.trota = false; optPose.giro = 0;
+        aPie.anclaAsiento(mAnc, mVeh, tipo, 0, -1);
+        ponerViajera(mAnc, viajera.pose(T, 0, optPose), aF[0] < 0.98 ? aF[0] : 1);
+      } else if (aF[1] > 0.02) {
+        aPie.matrizAPie(cuerpo, mAnc);
+        optPose.modo = 'pie'; optPose.sube = 1; optPose.trota = false; optPose.giro = 0;
+        ponerViajera(mAnc, viajera.pose(T, 0, optPose), aF[1] < 0.98 ? aF[1] : 1);
+      }
+      return;
+    }
+    const bajando = fase === 'bajando', g = aPie.easeOut(cuerpo.gesto), f = bajando ? g : 1 - g;
+    aPie.anclaAsiento(mAnc, mVeh, tipo, f, cuerpo.lado);
+    if (!bajando) { // sube: viene caminando desde donde estaba hasta la puerta, y se voltea hacia donde mira el vehículo
+      aPie.aMundo(e, cuerpo.lado * aPie.ladoBajar(tipo), aPie.ASIENTO_PROPIO[tipo].z, ptA);
+      m4.componer({ ry: aPie.difAng(e.rumbo, cuerpo.rumbo0) * f }, mGiroAnc);
+      m4.multiplicar(mAnc, mGiroAnc, mAnc2);
+      mAnc2[12] += (cuerpo.x0 - ptA.x) * f; mAnc2[14] += (cuerpo.z0 - ptA.z) * f;
+      optPose.modo = modo; optPose.sube = 1 - f; optPose.trota = false; optPose.giro = 0;
+      ponerViajera(mAnc2, viajera.pose(T, 0, optPose), 1);
+    } else {
+      optPose.modo = modo; optPose.sube = 1 - f; optPose.trota = false; optPose.giro = 0;
+      ponerViajera(mAnc, viajera.pose(T, 0, optPose), 1);
+    }
   }
   function armarResto() {
     if (trafico) {
@@ -669,6 +759,26 @@ export function montarManejo(contenedor, op = {}) {
     }
     return fiesta.paso(dt, corredores, typeof arbitro.corriendo === 'function' ? !!arbitro.corriendo(t) : true);
   }
+  // ---------------------------------------------------------------- a pie (SPEC-manejo-a-pie)
+  const resBajar = { ok: false, motivo: '', x: 0, z: 0, lado: -1 }, ctxB = { carrera: false, siguiendo: false, ocupado: false };
+  function calcularPuedeBajar() {
+    if (cuerpo.fase !== 'vehiculo' || !aPie.TIPOS_PIE.includes(tipo)) return false;
+    if (!(Math.abs(fin(e.v, 99)) <= aPie.V_BAJAR)) return false; // en marcha: ni se prueba lo demás
+    ctxB.carrera = !op.aPie; ctxB.siguiendo = !!seguido || !propio; ctxB.ocupado = typeof op.condicionAPie === 'function' ? !op.condicionAPie() : false; // sin objetos nuevos por cuadro
+    return aPie.puedeBajar(e, tipo, entornoPie, ctxB, resBajar).ok;
+  }
+  /** Un cuadro del cuerpo: el gesto de bajar o subir, o caminar con la entrada de la persona. */
+  function pasoCuerpo(dt, entCruda) {
+    aPie.huellaVehiculo(e, VEHICULOS[tipo], huella);
+    if (cuerpo.fase === 'pie') {
+      entPie.acel = fin(entCruda.acel); entPie.freno = fin(entCruda.freno); entPie.giro = fin(entCruda.giro);
+      entPie.trotar = !!entCruda.trotar || trotaBtn;
+      aPie.paso(cuerpo, entPie, dt, entornoPie);
+    } else if (aPie.avanzarGesto(cuerpo, dt, reducir)) {
+      if (reducir) cam.listo = false; // con «reducir movimiento» la cámara cambia de lugar sin deslizarse
+    }
+  }
+  function soltarCuerpo() { if (cuerpo.fase !== 'vehiculo') { aPie.volverAlVehiculo(cuerpo); cam.listo = false; } }
   function cuadro(ts) {
     raf = 0;
     if (destruido || pausado || doc.hidden) return;
@@ -676,15 +786,21 @@ export function montarManejo(contenedor, op = {}) {
     const dt = ultTs ? Math.min(0.1, Math.max(0, (ts - ultTs) / 1000)) : 1 / 60;
     if (ultTs && op.calidadAuto !== false && gob.medir((ts - ultTs) / 1000, (ts - ultTs) / 1000) && gob.nivel !== nivelCal) { nivelCal = gob.nivel; r.calidad(nivelCal); }
     ultTs = ts; t += dt;
-    const ent = entradaFn(dt);
+    const entCruda = entradaFn(dt);
+    // a pie, el vehículo queda estacionado (freno de mano) y la entrada de la persona la recibe ella
+    const fueraDelVehiculo = cuerpo.fase !== 'vehiculo', andando = cuerpo.fase === 'pie';
+    const ent = fueraDelVehiculo ? ENT_PARADA : entCruda;
     previo.x = e.x; previo.z = e.z; previo.v = e.v; previo.rumbo = e.rumbo;
+    const jugT = andando ? aPie.jugadorTransito(cuerpo, jTransito) : e; // el tránsito y las personas de las banquetas ven a ELLA caminando
     if (trafico) {
-      trafico.paso(dt, e, typeof arbitro.corriendo === 'function' ? !!arbitro.corriendo(t) : true);
+      // al tránsito se le da a quien camina; a la sala en línea (4.º parámetro del puente) siempre el vehículo: ahí sigue estacionado
+      trafico.paso(dt, jugT, typeof arbitro.corriendo === 'function' ? !!arbitro.corriendo(t) : true, e);
       // las cajas del tránsito se suman a las fijas en el mismo arreglo (sin crear basura cada cuadro)
       cajasCuadro.length = cajasBase.length;
       for (const b of trafico.cajas()) cajasCuadro.push(b);
     }
     paso(e, ent, dt, entorno);
+    if (fueraDelVehiculo) pasoCuerpo(dt, entCruda);
     moverPlumas(dt);
     let ev = arbitro.revisar(previo, e, t, dt);
     if (fiesta) {
@@ -692,10 +808,12 @@ export function montarManejo(contenedor, op = {}) {
       if (evF && evF.length) ev = ev && ev.length ? ev.concat(evF) : evF.slice(); // objetos reúsa su arreglo de eventos
     }
     if (peatones) {
-      peatones.paso(dt, e, trafico ? trafico.autos : null);
-      const ep = peatones.revisar(e, t);
+      peatones.paso(dt, jugT, trafico ? trafico.autos : null);
+      let ep = peatones.revisar(andando ? aPie.jugadorRevisar(cuerpo, jRevisar) : e, t);
       if (ep && ep.length) {
-        if (typeof arbitro.ajustar === 'function') for (const x of ep) if (x && Number.isFinite(x.puntos)) arbitro.ajustar(x.puntos);
+        // los puntos de buen conductor son de quien maneja: a pie se muestran los saludos, sin sumar ni restar
+        if (andando) ep = ep.map((x) => ({ ...x, puntos: 0 }));
+        else if (typeof arbitro.ajustar === 'function') for (const x of ep) if (x && Number.isFinite(x.puntos)) arbitro.ajustar(x.puntos);
         ev = ev && ev.length ? ev.concat(ep) : ep;
       }
     }
@@ -715,13 +833,13 @@ export function montarManejo(contenedor, op = {}) {
     if (!(sig && Number.isFinite(sig.x) && Number.isFinite(sig.z) && Number.isFinite(sig.rumbo))) sig = null;
     if (sig !== seguido && (!sig || !seguido || sig.n !== seguido.n)) camVer.listo = false; // otro vehículo: la cámara salta, no viaja
     seguido = sig;
-    const foco = seguido || e;
+    const foco = seguido || (andando ? cuerpo : e);
     focoX = foco.x; focoZ = foco.z;
-    const c = seguido ? pasoCamara(camVer, seguido, mallaDe(seguido), dt, { reducir }) : pasoCamara(cam, e, veh, dt, { reducir });
-    if (seguido || cam.modo === 'tercera') c.ojo = alejarDeCajas(c.ojo, [foco.x, 0, foco.z], cajasBase);
+    const c = seguido ? pasoCamara(camVer, seguido, mallaDe(seguido), dt, { reducir }) : andando ? pasoCamaraAPie(cam, cuerpo, dt, { reducir }) : pasoCamara(cam, e, veh, dt, { reducir });
+    if (seguido || andando || cam.modo === 'tercera') c.ojo = alejarDeCajas(c.ojo, [foco.x, 0, foco.z], cajasBase);
     // fuera del asfalto la cámara tiembla un poquito (no con «reducir movimiento»)
     const vibra = fin(e.vibra);
-    if (vibra > 0 && !reducir && !seguido) { c.ojo[1] += Math.sin(t * 47) * 0.035 * vibra; c.ojo[0] += Math.sin(t * 31) * 0.02 * vibra; }
+    if (vibra > 0 && !reducir && !seguido && !andando) { c.ojo[1] += Math.sin(t * 47) * 0.035 * vibra; c.ojo[0] += Math.sin(t * 31) * 0.02 * vibra; }
     // con el nitro la cámara se abre un poco (sensación de velocidad); con «reducir movimiento», no
     kNitro += ((e.nitroActivo && !reducir && !seguido ? 1 : 0) - kNitro) * (1 - Math.exp(-6 * dt));
     c.fov *= 1 + 0.14 * kNitro;
@@ -731,8 +849,8 @@ export function montarManejo(contenedor, op = {}) {
     pintarLluvia(dt);
     if (fotoFn) { const f = fotoFn; fotoFn = null; let url = null; try { url = lienzo.toDataURL('image/jpeg', 0.9); } catch { url = null; } f(url); }
     if (espejo && !seguido) dibujarRetrovisor();
-    motor.actual.poner(fin(e.rpm), e.nitroActivo ? 1 : fin(ent.acel), true);
-    motor.claxon.poner(!!ent.claxon && !seguido);
+    motor.actual.poner(fin(e.rpm), e.nitroActivo ? 1 : fin(ent.acel), !fueraDelVehiculo); // estacionado y con ella a pie, el motor se calla
+    motor.claxon.poner(!!ent.claxon && !seguido && !fueraDelVehiculo);
     if (fiesta) { // el objeto se usa al apretar (no al mantener): un toque = un objeto
       if (ent.objeto && !objetoAntes && !seguido) fiesta.usar(0);
       objetoAntes = !!ent.objeto;
@@ -742,6 +860,8 @@ export function montarManejo(contenedor, op = {}) {
     info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo; info.ultimoTruco = e.ultimoTruco || null; info.caballito = fin(e.caballito); info.claxon = !!ent.claxon;
     if (fiesta) { info.objeto = fiesta.inventario(0) || null; info.escudo = fin(e.escudo); info.mareo = fin(e.mareo); info.turbo = fin(e.turbo); }
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
+    info.fase = cuerpo.fase; info.aPie = andando; info.trota = andando && cuerpo.trota;
+    info.puedeBajar = calcularPuedeBajar(); info.puedeSubir = andando && aPie.puedeSubir(cuerpo, e, tipo);
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
     info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
     if (typeof op.alCuadro === 'function') op.alCuadro(info);
@@ -770,7 +890,7 @@ export function montarManejo(contenedor, op = {}) {
   const despertarAudio = () => { try { desbloquear(); } catch { /* sin audio */ } };
   oir(doc, 'pointerdown', despertarAudio, { capture: true, passive: true });
   oir(doc, 'keydown', despertarAudio, { capture: true });
-  r.alRecuperar(() => { subirVehiculo(); evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
+  r.alRecuperar(() => { subirVehiculo(); if (idsViaj) { for (const id of idsViaj) if (id >= 0) r.quitar(id); idsViaj = null; } evaluar(); }); // las mallas del tránsito las rehace el dibujante (guarda sus datos)
   medir();
   ponerLluvia(clima === 'lluvia');
 
@@ -782,13 +902,13 @@ export function montarManejo(contenedor, op = {}) {
     fauna,
     arbitro,
     fijarEntrada(fn) { if (typeof fn === 'function') entradaFn = fn; },
-    cambiarCamara() { cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; },
+    cambiarCamara() { if (cuerpo.fase === 'pie') return cam.modo; cam.modo = cam.modo === 'tercera' ? 'primera' : 'tercera'; cam.listo = false; return cam.modo; }, // a pie siempre es tercera persona
     camara: () => cam.modo,
     claxon: () => !!info.claxon,
     cambiarVehiculo(nuevo) {
       const n = tipoOk(nuevo);
       if (n === tipo) return tipo;
-      tipo = n; subirVehiculo();
+      soltarCuerpo(); tipo = n; subirVehiculo();
       const v = e; e = crearEstado(tipo, { x: v.x, z: v.z, rumbo: v.rumbo });
       motor.actual.soltar(); motor.actual = crearMotor(tipo); motor.claxon.soltar(); motor.claxon = crearClaxon(tipo); cam.listo = false;
       return tipo;
@@ -798,6 +918,7 @@ export function montarManejo(contenedor, op = {}) {
     estado: () => e,
     puntos: () => arbitro.puntos(),
     reiniciar() {
+      soltarCuerpo();
       e = crearEstado(tipo, { x: s0.x, z: s0.z, rumbo: s0.rumbo }); cam.listo = false;
       if (trafico && trafico.reiniciar) trafico.reiniciar(e);
       if (typeof arbitro.reiniciar === 'function') arbitro.reiniciar(); // la carrera vuelve a contar desde las amarillas
@@ -821,7 +942,7 @@ export function montarManejo(contenedor, op = {}) {
     siguiendo: () => seguido,
     /** Dibujar o no el vehículo propio (quien solo mira una carrera no tiene vehículo en la pista). */
     mostrarPropio(v) { propio = v !== false; },
-    teletransportar(x, z, rumbo) { e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
+    teletransportar(x, z, rumbo) { soltarCuerpo(); e = crearEstado(tipo, { x, z, rumbo }); cam.listo = false; },
     /** Otro lugar de salida para «reiniciar» (en línea cada quien sale de su lugar de la parrilla). */
     fijarSalida(p) { if (p && Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.rumbo)) s0 = { x: p.x, z: p.z, rumbo: p.rumbo }; },
     /** Punto del mundo → píxeles del contenedor con la cámara del último cuadro (para las etiquetas con apodo). null si queda detrás. */
@@ -833,7 +954,31 @@ export function montarManejo(contenedor, op = {}) {
       if (!(cw > 0.1) || !W || !H) return null;
       return { x: (cx / cw * 0.5 + 0.5) * W, y: (0.5 - cy / cw * 0.5) * H, d: cw };
     },
-    reducirMovimiento(v) { reducir = !!v; },
+    reducirMovimiento(v) { reducir = !!v; viajera.fijarReducir(reducir); },
+    /** Bajarse (solo con el vehículo casi parado y si la vista lo permite). true si empezó el gesto. */
+    bajar() {
+      if (destruido || cuerpo.fase !== 'vehiculo' || !calcularPuedeBajar()) return false;
+      aPie.iniciarBajada(cuerpo, e, tipo, resBajar);
+      aPie.huellaVehiculo(e, VEHICULOS[tipo], huella);
+      subirViajera(); trotaBtn = false;
+      if (reducir) cam.listo = false;
+      return true;
+    },
+    /** Subirse (solo a pie y a ≤ 2,2 m del vehículo). true si empezó el gesto. */
+    subir() {
+      if (destruido || cuerpo.fase !== 'pie' || !aPie.puedeSubir(cuerpo, e, tipo)) return false;
+      aPie.iniciarSubida(cuerpo, e); trotaBtn = false;
+      return true;
+    },
+    aPie: () => cuerpo.fase === 'pie',
+    faseAPie: () => cuerpo.fase,
+    fijarTrote(v) { trotaBtn = !!v; },
+    /** Dónde está la persona: ella si va a pie; si no, el vehículo. Siempre { x, z, rumbo, v }. */
+    posicion: () => (cuerpo.fase === 'vehiculo' ? e : cuerpo),
+    puedeBajar: () => calcularPuedeBajar(),
+    puedeSubir: () => cuerpo.fase === 'pie' && aPie.puedeSubir(cuerpo, e, tipo),
+    /** Solo lectura (para las pruebas en navegador). */
+    cuerpo: () => cuerpo,
     /** Hora del día (0..24) y clima ('despejado' | 'lluvia'): cambian el cielo, la luz, los faroles, los faros y la lluvia al momento. */
     fijarTiempo(o = {}) {
       if (Number.isFinite(o.hora)) hora = ((o.hora % 24) + 24) % 24;

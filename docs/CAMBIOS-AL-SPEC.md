@@ -1723,6 +1723,20 @@ Pedido del dueño: «que se pueda bajar y subir al carro y a la moto, pueda cami
 - Detalle técnico en `docs/specs/SPEC-camino-mexico-3d.md` §14; pruebas en `test/camino-vehiculos.test.mjs` y `test/camino-viajera.test.mjs`; QA en navegador con `scripts/qa-camino-vehiculos.mjs` (390 y 1280 px, con y sin «reducir movimiento»).
 - Pendiente conocido: con «Mi monito» sobre la moto se dibuja de pie (sus piernas cruzan la moto) y en la orilla la nariz del carro puede asomarse al agua antes de que Granma avise.
 
+## Manejar: la excursionista maneja, se baja y camina (dic 2026)
+
+Pedido del dueño (con una captura de la excursionista de la Barranca): «literal aquí donde ya conduces el coche y haces los mandados quiero que salga este personaje».
+
+- **Qué hace:** en Manejar ella va sentada en el carro deportivo y en la moto (en el mar nada cambia). Con el vehículo casi parado sale «Bajar»; a pie camina (~1,5 m/s) o trota
+  (~3,6 m/s) con el mismo control de Manejar, choca con edificios y no entra al mar, con cámara en tercera persona más cerca. Junto al vehículo (~2,2 m) sale «Subir».
+  Funciona en ciudad, pueblo, sierra, desierto, malecón y zona arqueológica; no en carreras, ni siguiendo o viendo a otra persona, ni con aventón. Los mandados se
+  entregan a pie al llegar a la parada. Subir y bajar es un gesto de hasta 1,3 s o, con «reducir movimiento», un fundido.
+- **Teclas:** `F` baja o sube (no con Ctrl, Cmd ni Alt), flechas o `WASD` caminan, `Shift` sostenido o el botón «Trotar» trotan.
+- **Tránsito:** los peatones y los autos bot no la atropellan; los bots frenan ante ella y ante el vehículo estacionado.
+- **Privacidad:** nada nuevo al servidor ni a la cuenta; en las salas en línea se sigue mandando solo la posición del vehículo, que los demás ven estacionado.
+- **Pendientes conocidos:** asiento de la moto sin afinar al milímetro; sin casco ligero en la moto; «bajarse a comer» puede ofrecerse ya estando a pie; la caravana lee la
+  posición del vehículo; en carretera se puede caminar lejos del camino; `puedeBajar` se calcula cada cuadro con el vehículo casi parado (sin objetos nuevos).
+
 ## Hablar: Granma maestra (dic 2026)
 
 **Pedido del dueño:** el SPEC «La Abuelita Maestra» (encuesta de personalidad, laboratorio del To Be con bloques de colores, misiones por temas y niveles, práctica tipo traductor), aprobado «respetando lo que ya hay»: la maestra es **Granma** (no otra abuela) y vive dentro de «Hablar».

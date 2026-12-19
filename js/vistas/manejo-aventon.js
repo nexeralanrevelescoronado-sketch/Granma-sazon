@@ -53,10 +53,10 @@ export function lugarAlBajar(a) {
 }
 
 /**
- * @param {{ mj:HTMLElement, escena, cliente, burbuja?(t:string):void, alMontar?(si:boolean):void }} op
+ * @param {{ mj:HTMLElement, escena, cliente, burbuja?(t:string):void, alMontar?(si:boolean):void, ocupada?():boolean }} op  `ocupada`: la persona va a pie (no pide ni acepta aventones)
  * @returns {{ cuadro():void, montado():boolean, destruir():void }}
  */
-export function montarAventon({ mj, escena, cliente, burbuja = () => {}, alMontar = () => {} }) {
+export function montarAventon({ mj, escena, cliente, burbuja = () => {}, alMontar = () => {}, ocupada = () => false }) {
   const caja = document.createElement('div');
   caja.className = 'mj-aventon';
   caja.innerHTML = `
@@ -132,7 +132,7 @@ export function montarAventon({ mj, escena, cliente, burbuja = () => {}, alMonta
   }
   function contestar(si) {
     const q = solicitudes.shift();
-    if (q) cliente.responderAventon(q.n, si);
+    if (q) cliente.responderAventon(q.n, si && !ocupada()); // con ella a pie su vehículo está vacío: un «sí» tardío se vuelve «no»
     pintarCarta();
   }
 
@@ -175,6 +175,7 @@ export function montarAventon({ mj, escena, cliente, burbuja = () => {}, alMonta
   const quitar = [
     cliente.on('aventon', (m) => {
       if (!m || solicitudes.some((q) => q.n === m.n)) return;
+      if (ocupada()) { cliente.responderAventon(m.n, false); return; } // con la persona a pie, su vehículo está estacionado y vacío: no se sube nadie
       solicitudes.push({ n: m.n, apodo: m.apodo, t: Date.now() });
       if (solicitudes.length === 1) pintarCarta();
     }),
@@ -226,7 +227,7 @@ export function montarAventon({ mj, escena, cliente, burbuja = () => {}, alMonta
     if (T - tOcultos > 1000) { tOcultos = T; leerOcultos(); }
     if (pedidoA != null && T - tPedido > ESPERAR_MS) pedidoA = null;
     const e = escena.estado();
-    const c = montado ? null : candidatoAventon({ yo: yo(), e, autos: cliente.autos, viajes: cliente.viajes(), ocultos, actual: candidato ? candidato.n : null });
+    const c = montado || ocupada() ? null : candidatoAventon({ yo: yo(), e, autos: cliente.autos, viajes: cliente.viajes(), ocultos, actual: candidato ? candidato.n : null });
     if ((c && c.n) !== (candidato && candidato.n)) candidato = c;
     pintarPedir();
   }

@@ -68,6 +68,7 @@ export function crearTrafico(carretera, opciones) {
   const autos = [];
   let pista = null;                         // última `s` del jugador, para buscar solo cerca
   const jug = { x: 0, z: 0, s: 25, lado: LADO, tx: 0, tz: -1, v: 0, rumbo: 0, ok: false }; // último jugador conocido
+  const est = { s: 0, lado: 0, ok: false }; // el vehículo estacionado cuando la persona va a pie: también es obstáculo en su carril
 
   // ---------------------------------------------------------------- ayudas de camino
   const limiteDeS = (s) => {
@@ -186,8 +187,18 @@ export function crearTrafico(carretera, opciones) {
     return ok;
   }
 
-  function paso(dt, jugador) {
+  /** Proyecta el vehículo estacionado (`extra`, solo cuando la persona va a pie y el jugador es ella); basura o sin camino = no cuenta. */
+  function leerEstacionado(x) {
+    est.ok = false;
+    if (!x || typeof x !== 'object' || !proyectar || !fin(x.x) || !fin(x.z)) return;
+    let r = null;
+    try { r = proyectar(x.x, x.z); } catch (err) { r = null; }
+    if (!r || !fin(r.s) || !fin(r.lado)) return;
+    est.s = r.s; est.lado = r.lado; est.ok = true;
+  }
+  function paso(dt, jugador, corriendo, extra) {
     leerJugador(jugador);
+    leerEstacionado(extra && extra !== jugador ? extra : null);
     const T = clamp(num(dt), 0, DT_MAX);
     if (T <= 0 || !puntoEn) return;
     const vps = vJugadorS();
@@ -204,6 +215,10 @@ export function crearTrafico(carretera, opciones) {
       if (jug.ok && Math.abs(jug.lado - LADO * sg) < 2) {
         const g = (jug.s - a.s) * sg;
         if (g > 0 && g < gap) { gap = g; vLider = Math.max(0, vps * sg); sLider = jug.s; }
+      }
+      if (est.ok && Math.abs(est.lado - LADO * sg) < 2) { // el vehículo estacionado en su carril (quieto): se detiene antes, como con ella
+        const g = (est.s - a.s) * sg;
+        if (g > 0 && g < gap) { gap = g; vLider = 0; sLider = est.s; }
       }
       if (gap < Infinity) {
         const hueco = GAP_MIN + 0.5 * vLider; // un poco más de aire cuando van rápido

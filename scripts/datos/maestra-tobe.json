@@ -1,0 +1,6969 @@
+{
+ "en": {
+  "concepto": {
+   "titulo": {
+    "es": "To Be: «ser» y «estar» en una sola llave",
+    "en": "To Be: \"ser\" and \"estar\" on one key"
+   },
+   "granma": {
+    "es": "Mira, mijo: en español tenemos dos llaves, «ser» y «estar». En inglés hay una sola para las dos: «to be». Con ella dices quién eres, cómo estás y dónde estás. ¡Menos llaves, menos lío!",
+    "en": "Look, mijo: Spanish has two keys, \"ser\" and \"estar\". English has just one for both: \"to be\". With it you say who you are, how you are and where you are. Fewer keys, less trouble!"
+   },
+   "llave": {
+    "ser": {
+     "es": "«Ser»: quién eres, de dónde eres, de qué es algo. Ejemplo: «Soy estudiante».",
+     "en": "\"Ser\": who you are, where you are from, what something is made of. Example: \"Soy estudiante\"."
+    },
+    "estar": {
+     "es": "«Estar»: cómo estás, dónde estás. Ejemplo: «Estoy en casa».",
+     "en": "\"Estar\": how you are, where you are. Example: \"Estoy en casa\"."
+    }
+   }
+  },
+  "repasar": [
+   "to-be",
+   "to-be-no-preguntas"
+  ],
+  "modos": [
+   {
+    "id": "afirmativo",
+    "titulo": {
+     "es": "Afirmativo: decir lo que es o está",
+     "en": "Affirmative: saying what is or where"
+    },
+    "granma": {
+     "es": "Primero quién o qué, luego am, is o are, y al final lo que quieres decir. Fíjate cómo se acomodan los colores.",
+     "en": "First who or what, then am, is or are, and finally what you want to say. Notice how the colors fit together."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "am / is / are",
+       "en": "am / is / are"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "af-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ella está contenta.",
+       "en": "She is happy."
+      },
+      "literal": {
+       "deEn": "Ella es/está feliz.",
+       "deEs": "She is(estar) happy."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Is» sirve para «ser» y para «estar». Aquí es «está»: cómo se siente ahora.",
+       "en": "\"Is\" covers both ser and estar. Here it is \"está\": how she feels right now."
+      }
+     },
+     {
+      "id": "af-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo soy estudiante.",
+       "en": "I am a student."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy un estudiante.",
+       "deEs": "I am(ser) student."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a student."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Yo"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "soy"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "estudiante."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Lo que eres es «ser»: «soy». En inglés se queda en «am» y lleva «a» antes del oficio.",
+       "en": "What you are is \"ser\": \"soy\". English keeps \"am\" and adds \"a\" before the job."
+      }
+     },
+     {
+      "id": "af-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ellos están en casa.",
+       "en": "They are at home."
+      },
+      "literal": {
+       "deEn": "Ellos son/están en casa.",
+       "deEs": "They are(estar) in home."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ellos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Dónde está alguien va con «estar»: «están en casa».",
+       "en": "Where someone is goes with \"estar\": \"están en casa\"."
+      }
+     },
+     {
+      "id": "af-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros somos amigos.",
+       "en": "We are friends."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos amigos.",
+       "deEs": "We are(ser) friends."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "friends."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "somos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "amigos."
+        }
+       ]
+      }
+     },
+     {
+      "id": "af-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los niños están en el jardín.",
+       "en": "The kids are in the garden."
+      },
+      "literal": {
+       "deEn": "Los niños son/están en el jardín.",
+       "deEs": "The kids are(estar) in the garden."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in the garden."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en el jardín."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Con varias personas o cosas, «are». En español, «están» porque dice dónde.",
+       "en": "With several people or things, \"are\". In Spanish, \"están\" because it says where."
+      }
+     },
+     {
+      "id": "af-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mis papás son muy amables.",
+       "en": "My parents are very kind."
+      },
+      "literal": {
+       "deEn": "Mis papás son/están muy amables.",
+       "deEs": "My parents are(ser) very kind."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My parents"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "very kind."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mis papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "son"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "muy amables."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cómo es una persona casi siempre: «son». Cómo están hoy sería «están».",
+       "en": "What a person is like most of the time: \"son\". How they are today would be \"están\"."
+      }
+     },
+     {
+      "id": "af-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi abuela tiene setenta años.",
+       "en": "My grandmother is seventy years old."
+      },
+      "literal": {
+       "deEn": "Mi abuela es/está setenta años de viejo.",
+       "deEs": "My grandmother has seventy years."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My grandmother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "seventy years old."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi abuela"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "tiene"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "setenta años."
+        }
+       ]
+      },
+      "nota": {
+       "es": "La edad en inglés se dice con «is», pero en español se «tiene»: «tiene setenta años».",
+       "en": "Age in English uses \"is\", but in Spanish you \"have\" it: \"tiene setenta años\"."
+      }
+     },
+     {
+      "id": "af-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Hay tres sillas en la cocina.",
+       "en": "There are three chairs in the kitchen."
+      },
+      "literal": {
+       "deEn": "Allí son/están tres sillas en la cocina.",
+       "deEs": "Have three chairs in the kitchen."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "There"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "three chairs in the kitchen."
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Hay"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tres sillas en la cocina."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Hay» en inglés son dos palabras: «there is» si es uno y «there are» si son varios.",
+       "en": "\"Hay\" is two words in English: \"there is\" for one and \"there are\" for several."
+      }
+     },
+     {
+      "id": "af-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella está a punto de salir.",
+       "en": "She is about to leave."
+      },
+      "literal": {
+       "deEn": "Ella es/está acerca de a salir.",
+       "deEs": "She is(estar) at point of to leave."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "about to leave."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a punto de salir."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Be about to» dice que algo va a pasar en un momentito.",
+       "en": "\"Be about to\" says something will happen in just a moment."
+      }
+     },
+     {
+      "id": "af-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La reunión es el viernes a las diez.",
+       "en": "The meeting is on Friday at ten."
+      },
+      "literal": {
+       "deEn": "La reunión es/está en viernes a diez.",
+       "deEs": "The meeting is(ser) the Friday at the ten."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The meeting"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "on Friday at ten."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La reunión"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "el viernes a las diez."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cuándo ocurre un evento: en español se usa «es».",
+       "en": "When an event takes place: in Spanish you use \"es\"."
+      }
+     },
+     {
+      "id": "af-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ellos están de buen humor hoy.",
+       "en": "They are in a good mood today."
+      },
+      "literal": {
+       "deEn": "Ellos son/están en un buen humor hoy.",
+       "deEs": "They are(estar) of good mood today."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in a good mood today."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ellos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de buen humor hoy."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Estar de buen humor» es el ánimo de hoy: siempre va con «estar».",
+       "en": "\"Estar de buen humor\" is today's mood: it always goes with \"estar\"."
+      }
+     },
+     {
+      "id": "af-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "El puente es de piedra.",
+       "en": "The bridge is made of stone."
+      },
+      "literal": {
+       "deEn": "El puente es/está hecho de piedra.",
+       "deEs": "The bridge is(ser) of stone."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The bridge"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "made of stone."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "El puente"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de piedra."
+        }
+       ]
+      },
+      "nota": {
+       "es": "El material va con «ser de»: «es de piedra».",
+       "en": "The material goes with \"ser de\": \"es de piedra\"."
+      }
+     }
+    ]
+   },
+   {
+    "id": "negativo",
+    "titulo": {
+     "es": "Negativo: decir lo que no es o no está",
+     "en": "Negative: saying what is not"
+    },
+    "granma": {
+     "es": "Para decir que no, pon «not» justo después de am, is o are. Fíjate: en español el «no» va antes del verbo.",
+     "en": "To say no, put \"not\" right after am, is or are. Notice: in Spanish the \"no\" goes before the verb."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "am / is / are",
+       "en": "am / is / are"
+      }
+     },
+     {
+      "rol": "negacion",
+      "t": {
+       "es": "not",
+       "en": "not"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "notaIsnt": {
+     "es": "«Is not» se dice «isn't» y «are not» se dice «aren't»: es lo que más se oye al hablar. Con «I am not» no hay forma así: se dice «I'm not».",
+     "en": "\"Is not\" becomes \"isn't\" and \"are not\" becomes \"aren't\": it is what you hear most when people talk. \"I am not\" has no such form: you say \"I'm not\"."
+    },
+    "ejemplos": [
+     {
+      "id": "ne-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Él no está cansado.",
+       "en": "He is not tired."
+      },
+      "literal": {
+       "deEn": "Él es/está no cansado.",
+       "deEs": "He not is(estar) tired."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Él"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cansado."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés «not» va después del verbo; en español «no» va antes.",
+       "en": "In English \"not\" goes after the verb; in Spanish \"no\" goes before."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros no estamos listos.",
+       "en": "We are not ready."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos no listos.",
+       "deEs": "We not are(estar) ready."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estamos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "listos."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo no estoy en el trabajo.",
+       "en": "I am not at work."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy no en el trabajo.",
+       "deEs": "I not am(estar) in the work."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at work."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Yo"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estoy"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en el trabajo."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Con «I» no hay «amn't»: se dice «I'm not».",
+       "en": "With \"I\" there is no \"amn't\": you say \"I'm not\"."
+      }
+     },
+     {
+      "id": "ne-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "La sopa no está fría.",
+       "en": "The soup is not cold."
+      },
+      "literal": {
+       "deEn": "La sopa es/está no fría.",
+       "deEs": "The soup not is(estar) cold."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los estudiantes no están en clase hoy.",
+       "en": "The students are not in class today."
+      },
+      "literal": {
+       "deEn": "Los estudiantes son/están no en clase hoy.",
+       "deEs": "The students not are(estar) in class today."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The students"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in class today."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los estudiantes"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en clase hoy."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The students"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in class today."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi hermano no es médico.",
+       "en": "My brother is not a doctor."
+      },
+      "literal": {
+       "deEn": "Mi hermano es/está no un doctor.",
+       "deEs": "My brother not is(ser) doctor."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My brother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a doctor."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi hermano"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "médico."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés el oficio lleva «a»: «a doctor». En español no lleva artículo.",
+       "en": "In English a job takes \"a\": \"a doctor\". In Spanish there is no article."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My brother"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a doctor."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los tacos todavía no están listos.",
+       "en": "The tacos are not ready yet."
+      },
+      "literal": {
+       "deEn": "Los tacos son/están no listos todavía.",
+       "deEs": "The tacos still not are(estar) ready."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready yet."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los tacos"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "todavía no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "listos."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Not ready yet»: el «yet» se queda al final. En español, «todavía no» va junto, antes del verbo.",
+       "en": "\"Not ready yet\": \"yet\" stays at the end. In Spanish, \"todavía no\" goes together, before the verb."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready yet."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Nosotros no somos de la Ciudad de México.",
+       "en": "We are not from Mexico City."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos no de Ciudad de México.",
+       "deEs": "We not are(ser) from the City of Mexico."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Mexico City."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "somos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de la Ciudad de México."
+        }
+       ]
+      },
+      "nota": {
+       "es": "De dónde eres: «ser de».",
+       "en": "Where you are from: \"ser de\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Mexico City."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella no está nada molesta.",
+       "en": "She is not at all upset."
+      },
+      "literal": {
+       "deEn": "Ella es/está no para nada molesta.",
+       "deEs": "She not is(estar) nothing upset."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at all upset."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "nada molesta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Not at all» y «nada» refuerzan el «no».",
+       "en": "\"Not at all\" and \"nada\" make the \"no\" stronger."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at all upset."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Estos tamales no están en venta.",
+       "en": "These tamales are not for sale."
+      },
+      "literal": {
+       "deEn": "Estos tamales son/están no para venta.",
+       "deEs": "These tamales not are(estar) on sale."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "These tamales"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "for sale."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Estos tamales"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en venta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés, «for sale»; en español, «en venta» con «estar».",
+       "en": "In English, \"for sale\"; in Spanish, \"en venta\" with \"estar\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "These tamales"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "for sale."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Las llaves no están perdidas.",
+       "en": "The keys are not lost."
+      },
+      "literal": {
+       "deEn": "Las llaves son/están no perdidas.",
+       "deEs": "The keys not are(estar) lost."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The keys"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lost."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Las llaves"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "perdidas."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The keys"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lost."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La fiesta no es esta noche.",
+       "en": "The party is not tonight."
+      },
+      "literal": {
+       "deEn": "La fiesta es/está no esta noche.",
+       "deEs": "The party not is(ser) this night."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tonight."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La fiesta"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "esta noche."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cuándo es un evento: «es».",
+       "en": "When an event is: \"es\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tonight."
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pregunta",
+    "titulo": {
+     "es": "Pregunta: el verbo salta al inicio",
+     "en": "Question: the verb jumps to the front"
+    },
+    "granma": {
+     "es": "Para preguntar, am, is o are brinca al principio, como si pidiera el primer lugar de la fila. Toca el botón y míralo saltar.",
+     "en": "To ask a question, am, is or are hops to the beginning, as if it wanted the first spot in line. Tap the button and watch it jump."
+    },
+    "formula": [
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "am / is / are",
+       "en": "am / is / are"
+      }
+     },
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "pr-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Tú estás bien.",
+       "en": "You are okay."
+      },
+      "literal": {
+       "deEn": "¿Eres/estás tú bien?",
+       "deEs": "You are(estar) well?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "You"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "okay."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tú"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estás"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "bien."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "you"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "okay?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tú"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estás"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "bien?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "En inglés «are» salta al inicio. En español la frase se queda igual y la voz sube.",
+       "en": "In English \"are\" jumps to the front. In Spanish the sentence stays the same and the voice rises."
+      }
+     },
+     {
+      "id": "pr-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "La sopa está caliente.",
+       "en": "The soup is hot."
+      },
+      "literal": {
+       "deEn": "¿Es/está la sopa caliente?",
+       "deEs": "The soup is(estar) hot?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hot."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "caliente."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the soup"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hot?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "caliente?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Los niños están aquí.",
+       "en": "The kids are here."
+      },
+      "literal": {
+       "deEn": "¿Son/están los niños aquí?",
+       "deEs": "The kids are(estar) here?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the kids"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Él es tu hermano.",
+       "en": "He is your brother."
+      },
+      "literal": {
+       "deEn": "¿Es/está él tu hermano?",
+       "deEs": "He is(ser) your brother?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your brother."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Él"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tu hermano."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "he"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your brother?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Él"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tu hermano?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Tus papás están en casa.",
+       "en": "Your parents are at home."
+      },
+      "literal": {
+       "deEn": "¿Son/están tus papás en casa?",
+       "deEs": "Your parents are(estar) in home?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your parents"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tus papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your parents"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tus papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Tu maestra es de España.",
+       "en": "Your teacher is from Spain."
+      },
+      "literal": {
+       "deEn": "¿Es/está tu maestra de España?",
+       "deEs": "Your teacher is(ser) from Spain?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your teacher"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Spain."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tu maestra"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de España."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your teacher"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Spain?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tu maestra"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de España?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Hay una panadería cerca de aquí.",
+       "en": "There is a bakery near here."
+      },
+      "literal": {
+       "deEn": "¿Es/está allí una panadería cerca de aquí?",
+       "deEs": "Have a bakery near of here?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "There"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a bakery near here."
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Hay"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "una panadería cerca de aquí."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "there"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a bakery near here?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Hay"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "una panadería cerca de aquí?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "«Is there…?» pregunta si existe algo. En español se dice «¿Hay…?».",
+       "en": "\"Is there...?\" asks if something exists. In Spanish you say \"¿Hay...?\"."
+      }
+     },
+     {
+      "id": "pr-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los tacos están buenos.",
+       "en": "The tacos are good."
+      },
+      "literal": {
+       "deEn": "¿Son/están los tacos buenos?",
+       "deEs": "The tacos are(estar) good?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "good."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "buenos."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the tacos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "good?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Los tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "buenos?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "«Estar bueno» habla del sabor; «ser bueno» habla de cómo es algo o alguien.",
+       "en": "\"Estar bueno\" is about taste; \"ser bueno\" is about what something or someone is like."
+      }
+     },
+     {
+      "id": "pr-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La sopa está fría.",
+       "en": "The soup is cold."
+      },
+      "literal": {
+       "deEn": "¿Por qué es/está la sopa fría?",
+       "deEs": "Why is(estar) the soup cold?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the soup"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué está"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "la sopa"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      },
+      "nota": {
+       "es": "Con «why» la palabra de pregunta va junto al verbo y salta con él.",
+       "en": "With \"why\" the question word travels together with the verb and jumps with it."
+      }
+     },
+     {
+      "id": "pr-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Tu hermano está aquí.",
+       "en": "Your brother is here."
+      },
+      "literal": {
+       "deEn": "¿Por qué es/está tu hermano aquí?",
+       "deEs": "Why is(estar) here your brother?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your brother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tu hermano"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your brother"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "tu hermano?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      }
+     },
+     {
+      "id": "pr-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella está contenta.",
+       "en": "She is happy."
+      },
+      "literal": {
+       "deEn": "¿No es/está ella feliz?",
+       "deEs": "She not is(estar) happy?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Isn't"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "she"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "no está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "Con «isn't» al inicio suena a «¿verdad que sí?»: ya lo pensabas.",
+       "en": "With \"isn't\" first it sounds like \"right?\": you already thought so."
+      }
+     },
+     {
+      "id": "pr-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Los niños están tan callados.",
+       "en": "The kids are so quiet."
+      },
+      "literal": {
+       "deEn": "¿Por qué son/están los niños tan callados?",
+       "deEs": "Why are(estar) so quiet the kids?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "so quiet."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tan callados."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the kids"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "so quiet?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tan callados"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "los niños?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "contraccion",
+    "titulo": {
+     "es": "Contracciones: de libro y de la vida real",
+     "en": "Contractions: textbook and real life"
+    },
+    "granma": {
+     "es": "En los libros dicen «I am», pero la gente dice «I'm». Escucha las dos y verás que la de la vida real es más corta y se oye más natural.",
+     "en": "Books say \"I am\", but people say \"I'm\". Listen to both and you will hear that the real-life one is shorter and sounds more natural."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto + 'm / 's / 're",
+       "en": "Subject + 'm / 's / 're"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "co-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo estoy feliz.",
+       "en": "I'm happy."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy feliz.",
+       "deEs": "I am(estar) happy."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "I'm"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ]
+      },
+      "audioLibro": "I am happy.",
+      "audioVida": "I'm happy.",
+      "nota": {
+       "es": "«I'm» junta «I» y «am» con un apóstrofo. Es lo que más se oye.",
+       "en": "\"I'm\" joins \"I\" and \"am\" with an apostrophe. It is what you hear most."
+      }
+     },
+     {
+      "id": "co-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ella está cansada.",
+       "en": "She's tired."
+      },
+      "literal": {
+       "deEn": "Ella es/está cansada.",
+       "deEs": "She is(estar) tired."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "She's"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ]
+      },
+      "audioLibro": "She is tired.",
+      "audioVida": "She's tired."
+     },
+     {
+      "id": "co-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ellos están aquí.",
+       "en": "They're here."
+      },
+      "literal": {
+       "deEn": "Ellos son/están aquí.",
+       "deEs": "They are(estar) here."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "They're"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ]
+      },
+      "audioLibro": "They are here.",
+      "audioVida": "They're here."
+     },
+     {
+      "id": "co-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros estamos listos.",
+       "en": "We're ready."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos listos.",
+       "deEs": "We are(estar) ready."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "We're"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ]
+      },
+      "audioLibro": "We are ready.",
+      "audioVida": "We're ready."
+     },
+     {
+      "id": "co-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Él no está aquí.",
+       "en": "He isn't here."
+      },
+      "literal": {
+       "deEn": "Él es/está no aquí.",
+       "deEs": "He not is(estar) here."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ]
+      },
+      "audioLibro": "He is not here.",
+      "audioVida": "He isn't here.",
+      "nota": {
+       "es": "En negativo hay dos formas cortas: «He isn't» y «He's not».",
+       "en": "In the negative there are two short forms: \"He isn't\" and \"He's not\"."
+      }
+     },
+     {
+      "id": "co-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Ellos no están en casa.",
+       "en": "They aren't at home."
+      },
+      "literal": {
+       "deEn": "Ellos son/están no en casa.",
+       "deEs": "They not are(estar) in home."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ]
+      },
+      "audioLibro": "They are not at home.",
+      "audioVida": "They aren't at home."
+     },
+     {
+      "id": "co-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Es un día bonito.",
+       "en": "It's a nice day."
+      },
+      "literal": {
+       "deEn": "Eso es/está un día bonito.",
+       "deEs": "It is(ser) a nice day."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "It"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a nice day."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "It's"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a nice day."
+        }
+       ]
+      },
+      "audioLibro": "It is a nice day.",
+      "audioVida": "It's a nice day."
+     },
+     {
+      "id": "co-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "¿Cómo te llamas?",
+       "en": "What's your name?"
+      },
+      "literal": {
+       "deEn": "¿Qué es/está tu nombre?",
+       "deEs": "What is(ser) your name?"
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "w",
+         "rol": "sujeto",
+         "t": "What"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your name?"
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "wv",
+         "rol": "verbo",
+         "t": "What's"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your name?"
+        }
+       ]
+      },
+      "audioLibro": "What is your name?",
+      "audioVida": "What's your name?",
+      "nota": {
+       "es": "En inglés se pregunta «¿qué es tu nombre?». Por eso la traducción natural cambia.",
+       "en": "English asks \"what is your name?\". That is why the natural translation changes."
+      }
+     },
+     {
+      "id": "co-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella no está contenta.",
+       "en": "She's not happy."
+      },
+      "literal": {
+       "deEn": "Ella es/está no feliz.",
+       "deEs": "She not is(estar) happy."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "She's"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ]
+      },
+      "audioLibro": "She is not happy.",
+      "audioVida": "She's not happy.",
+      "nota": {
+       "es": "«She's not» y «She isn't» se oyen igual de naturales.",
+       "en": "\"She's not\" and \"She isn't\" sound equally natural."
+      }
+     },
+     {
+      "id": "co-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "No estoy triste.",
+       "en": "I'm not sad."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy no triste.",
+       "deEs": "Not am(estar) sad."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "sad."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "I'm"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "sad."
+        }
+       ]
+      },
+      "audioLibro": "I am not sad.",
+      "audioVida": "I'm not sad.",
+      "nota": {
+       "es": "Con «I» solo existe «I'm not»; no se dice «I amn't».",
+       "en": "With \"I\" there is only \"I'm not\"; you never say \"I amn't\"."
+      }
+     },
+     {
+      "id": "co-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Hay una panadería aquí.",
+       "en": "There's a bakery here."
+      },
+      "literal": {
+       "deEn": "Allí es/está una panadería aquí.",
+       "deEs": "Have a bakery here."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "There"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a bakery here."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "There's"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a bakery here."
+        }
+       ]
+      },
+      "audioLibro": "There is a bakery here.",
+      "audioVida": "There's a bakery here."
+     },
+     {
+      "id": "co-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "No estás en casa.",
+       "en": "You're not at home."
+      },
+      "literal": {
+       "deEn": "Tú eres/estás no en casa.",
+       "deEs": "Not are(estar) in home."
+      },
+      "libro": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "You"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ]
+      },
+      "vida": {
+       "en": [
+        {
+         "id": "sv",
+         "rol": "verbo",
+         "t": "You're"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ]
+      },
+      "audioLibro": "You are not at home.",
+      "audioVida": "You're not at home."
+     }
+    ]
+   }
+  ]
+ },
+ "es": {
+  "concepto": {
+   "titulo": {
+    "es": "Ser y estar: dos llaves para un solo «to be»",
+    "en": "Ser and estar: two keys for a single \"to be\""
+   },
+   "granma": {
+    "es": "Mira, mijo: en inglés «to be» es una sola llave. En español son dos: «ser» para lo que es y «estar» para cómo o dónde está. Con unos truquitos se te acomodan. En español muchas veces se calla el sujeto: «Estoy feliz» en vez de «Yo estoy feliz».",
+    "en": "Look, mijo: in English \"to be\" is a single key. In Spanish there are two: \"ser\" for what something is and \"estar\" for how or where it is. With a few little tricks they fall into place. In Spanish the subject is often left out: \"Estoy feliz\" instead of \"Yo estoy feliz\"."
+   },
+   "llave": {
+    "ser": {
+     "es": "«Ser»: quién eres, de dónde eres, de qué es algo, qué día es. Ejemplo: «Hoy es jueves».",
+     "en": "\"Ser\": who you are, where you are from, what something is made of, what day it is. Example: \"Hoy es jueves\"."
+    },
+    "estar": {
+     "es": "«Estar»: cómo estás, dónde estás, un resultado. Ejemplo: «La puerta está abierta».",
+     "en": "\"Estar\": how you are, where you are, a result. Example: \"La puerta está abierta\"."
+    }
+   }
+  },
+  "repasar": [
+   "ser-estar"
+  ],
+  "modos": [
+   {
+    "id": "afirmativo",
+    "titulo": {
+     "es": "Afirmativo: soy, eres, es… estoy, estás, está…",
+     "en": "Affirmative: soy, eres, es... estoy, estás, está..."
+    },
+    "granma": {
+     "es": "Primero quién o qué, luego «ser» o «estar», y al final lo que quieres decir. Pregúntate: ¿es lo que es, o cómo y dónde está?",
+     "en": "First who or what, then \"ser\" or \"estar\", and finally what you want to say. Ask yourself: is it what something is, or how and where it is?"
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "ser / estar",
+       "en": "ser / estar"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "af-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ella está contenta.",
+       "en": "She is happy."
+      },
+      "literal": {
+       "deEn": "Ella es/está feliz.",
+       "deEs": "She is(estar) happy."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Is» sirve para «ser» y para «estar». Aquí es «está»: cómo se siente ahora.",
+       "en": "\"Is\" covers both ser and estar. Here it is \"está\": how she feels right now."
+      }
+     },
+     {
+      "id": "af-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo soy estudiante.",
+       "en": "I am a student."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy un estudiante.",
+       "deEs": "I am(ser) student."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a student."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Yo"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "soy"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "estudiante."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Lo que eres es «ser»: «soy». En inglés se queda en «am» y lleva «a» antes del oficio.",
+       "en": "What you are is \"ser\": \"soy\". English keeps \"am\" and adds \"a\" before the job."
+      }
+     },
+     {
+      "id": "af-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Ellos están en casa.",
+       "en": "They are at home."
+      },
+      "literal": {
+       "deEn": "Ellos son/están en casa.",
+       "deEs": "They are(estar) in home."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ellos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Dónde está alguien va con «estar»: «están en casa».",
+       "en": "Where someone is goes with \"estar\": \"están en casa\"."
+      }
+     },
+     {
+      "id": "af-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros somos amigos.",
+       "en": "We are friends."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos amigos.",
+       "deEs": "We are(ser) friends."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "friends."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "somos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "amigos."
+        }
+       ]
+      }
+     },
+     {
+      "id": "af-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los niños están en el jardín.",
+       "en": "The kids are in the garden."
+      },
+      "literal": {
+       "deEn": "Los niños son/están en el jardín.",
+       "deEs": "The kids are(estar) in the garden."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in the garden."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en el jardín."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Con varias personas o cosas, «are». En español, «están» porque dice dónde.",
+       "en": "With several people or things, \"are\". In Spanish, \"están\" because it says where."
+      }
+     },
+     {
+      "id": "af-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mis papás son muy amables.",
+       "en": "My parents are very kind."
+      },
+      "literal": {
+       "deEn": "Mis papás son/están muy amables.",
+       "deEs": "My parents are(ser) very kind."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My parents"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "very kind."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mis papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "son"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "muy amables."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cómo es una persona casi siempre: «son». Cómo están hoy sería «están».",
+       "en": "What a person is like most of the time: \"son\". How they are today would be \"están\"."
+      }
+     },
+     {
+      "id": "af-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi abuela es muy cariñosa.",
+       "en": "My grandmother is very loving."
+      },
+      "literal": {
+       "deEn": "Mi abuela es/está muy cariñosa.",
+       "deEs": "My grandmother is(ser) very loving."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My grandmother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "very loving."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi abuela"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "muy cariñosa."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cómo es una persona de carácter: «es».",
+       "en": "What a person is like by nature: \"es\"."
+      }
+     },
+     {
+      "id": "af-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "La fiesta es en mi casa.",
+       "en": "The party is at my house."
+      },
+      "literal": {
+       "deEn": "La fiesta es/está en mi casa.",
+       "deEs": "The party is(ser) in my house."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at my house."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La fiesta"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en mi casa."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Un evento «es» en un lugar; una persona o cosa «está» en un lugar.",
+       "en": "An event \"es\" at a place; a person or thing \"está\" at a place."
+      }
+     },
+     {
+      "id": "af-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella está a punto de salir.",
+       "en": "She is about to leave."
+      },
+      "literal": {
+       "deEn": "Ella es/está acerca de a salir.",
+       "deEs": "She is(estar) at point of to leave."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "about to leave."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a punto de salir."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Be about to» dice que algo va a pasar en un momentito.",
+       "en": "\"Be about to\" says something will happen in just a moment."
+      }
+     },
+     {
+      "id": "af-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La reunión es el viernes a las diez.",
+       "en": "The meeting is on Friday at ten."
+      },
+      "literal": {
+       "deEn": "La reunión es/está en viernes a diez.",
+       "deEs": "The meeting is(ser) the Friday at the ten."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The meeting"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "on Friday at ten."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La reunión"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "el viernes a las diez."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cuándo ocurre un evento: en español se usa «es».",
+       "en": "When an event takes place: in Spanish you use \"es\"."
+      }
+     },
+     {
+      "id": "af-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ellos están de buen humor hoy.",
+       "en": "They are in a good mood today."
+      },
+      "literal": {
+       "deEn": "Ellos son/están en un buen humor hoy.",
+       "deEs": "They are(estar) of good mood today."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "They"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in a good mood today."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ellos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de buen humor hoy."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Estar de buen humor» es el ánimo de hoy: siempre va con «estar».",
+       "en": "\"Estar de buen humor\" is today's mood: it always goes with \"estar\"."
+      }
+     },
+     {
+      "id": "af-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "El puente es de piedra.",
+       "en": "The bridge is made of stone."
+      },
+      "literal": {
+       "deEn": "El puente es/está hecho de piedra.",
+       "deEs": "The bridge is(ser) of stone."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The bridge"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "made of stone."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "El puente"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de piedra."
+        }
+       ]
+      },
+      "nota": {
+       "es": "El material va con «ser de»: «es de piedra».",
+       "en": "The material goes with \"ser de\": \"es de piedra\"."
+      }
+     }
+    ]
+   },
+   {
+    "id": "negativo",
+    "titulo": {
+     "es": "Negativo: pon «no» antes del verbo",
+     "en": "Negative: put \"no\" before the verb"
+    },
+    "granma": {
+     "es": "En español es facilito: el «no» va antes de «ser» o «estar». Nada de «isn't» ni formas cortas.",
+     "en": "In Spanish it is easy: \"no\" goes before \"ser\" or \"estar\". No \"isn't\" and no short forms."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "negacion",
+      "t": {
+       "es": "no",
+       "en": "no"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "ser / estar",
+       "en": "ser / estar"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "ne-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Él no está cansado.",
+       "en": "He is not tired."
+      },
+      "literal": {
+       "deEn": "Él es/está no cansado.",
+       "deEs": "He not is(estar) tired."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Él"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cansado."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés «not» va después del verbo; en español «no» va antes.",
+       "en": "In English \"not\" goes after the verb; in Spanish \"no\" goes before."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tired."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros no estamos listos.",
+       "en": "We are not ready."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos no listos.",
+       "deEs": "We not are(estar) ready."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estamos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "listos."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo no estoy en el trabajo.",
+       "en": "I am not at work."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy no en el trabajo.",
+       "deEs": "I not am(estar) in the work."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at work."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Yo"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estoy"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en el trabajo."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Con «I» no hay «amn't»: se dice «I'm not».",
+       "en": "With \"I\" there is no \"amn't\": you say \"I'm not\"."
+      }
+     },
+     {
+      "id": "ne-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "La sopa no está fría.",
+       "en": "The soup is not cold."
+      },
+      "literal": {
+       "deEn": "La sopa es/está no fría.",
+       "deEs": "The soup not is(estar) cold."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los estudiantes no están en clase hoy.",
+       "en": "The students are not in class today."
+      },
+      "literal": {
+       "deEn": "Los estudiantes son/están no en clase hoy.",
+       "deEs": "The students not are(estar) in class today."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The students"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in class today."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los estudiantes"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en clase hoy."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The students"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in class today."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi hermano no es médico.",
+       "en": "My brother is not a doctor."
+      },
+      "literal": {
+       "deEn": "Mi hermano es/está no un doctor.",
+       "deEs": "My brother not is(ser) doctor."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My brother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a doctor."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi hermano"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "médico."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés el oficio lleva «a»: «a doctor». En español no lleva artículo.",
+       "en": "In English a job takes \"a\": \"a doctor\". In Spanish there is no article."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My brother"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a doctor."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los tacos todavía no están listos.",
+       "en": "The tacos are not ready yet."
+      },
+      "literal": {
+       "deEn": "Los tacos son/están no listos todavía.",
+       "deEs": "The tacos still not are(estar) ready."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready yet."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los tacos"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "todavía no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "listos."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Not ready yet»: el «yet» se queda al final. En español, «todavía no» va junto, antes del verbo.",
+       "en": "\"Not ready yet\": \"yet\" stays at the end. In Spanish, \"todavía no\" goes together, before the verb."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready yet."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Nosotros no somos de la Ciudad de México.",
+       "en": "We are not from Mexico City."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos no de Ciudad de México.",
+       "deEs": "We not are(ser) from the City of Mexico."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Mexico City."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "somos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de la Ciudad de México."
+        }
+       ]
+      },
+      "nota": {
+       "es": "De dónde eres: «ser de».",
+       "en": "Where you are from: \"ser de\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Mexico City."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella no está nada molesta.",
+       "en": "She is not at all upset."
+      },
+      "literal": {
+       "deEn": "Ella es/está no para nada molesta.",
+       "deEs": "She not is(estar) nothing upset."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at all upset."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "nada molesta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "«Not at all» y «nada» refuerzan el «no».",
+       "en": "\"Not at all\" and \"nada\" make the \"no\" stronger."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at all upset."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Estos tamales no están en venta.",
+       "en": "These tamales are not for sale."
+      },
+      "literal": {
+       "deEn": "Estos tamales son/están no para venta.",
+       "deEs": "These tamales not are(estar) on sale."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "These tamales"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "for sale."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Estos tamales"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en venta."
+        }
+       ]
+      },
+      "nota": {
+       "es": "En inglés, «for sale»; en español, «en venta» con «estar».",
+       "en": "In English, \"for sale\"; in Spanish, \"en venta\" with \"estar\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "These tamales"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "for sale."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Las llaves no están perdidas.",
+       "en": "The keys are not lost."
+      },
+      "literal": {
+       "deEn": "Las llaves son/están no perdidas.",
+       "deEs": "The keys not are(estar) lost."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The keys"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lost."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Las llaves"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "perdidas."
+        }
+       ]
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The keys"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "aren't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lost."
+        }
+       ]
+      }
+     },
+     {
+      "id": "ne-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La fiesta no es esta noche.",
+       "en": "The party is not tonight."
+      },
+      "literal": {
+       "deEn": "La fiesta es/está no esta noche.",
+       "deEs": "The party not is(ser) this night."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "not"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tonight."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La fiesta"
+        },
+        {
+         "id": "n",
+         "rol": "negacion",
+         "t": "no"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "esta noche."
+        }
+       ]
+      },
+      "nota": {
+       "es": "Cuándo es un evento: «es».",
+       "en": "When an event is: \"es\"."
+      },
+      "contraida": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "vn",
+         "rol": "verbo",
+         "t": "isn't"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tonight."
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "pregunta",
+    "titulo": {
+     "es": "Pregunta: la voz sube y van los signos ¿?",
+     "en": "Question: the voice rises and the ¿? marks appear"
+    },
+    "granma": {
+     "es": "En español la frase casi no cambia: se abre con «¿», se cierra con «?» y la voz sube al final. Con «por qué» la palabra de pregunta va junto al verbo.",
+     "en": "In Spanish the sentence hardly changes: it opens with \"¿\", closes with \"?\" and the voice rises at the end. With \"por qué\" the question word goes next to the verb."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "¿Sujeto",
+       "en": "¿Subject"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "ser / estar",
+       "en": "ser / estar"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento?",
+       "en": "Complement?"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "pr-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Tú estás bien.",
+       "en": "You are okay."
+      },
+      "literal": {
+       "deEn": "¿Eres/estás tú bien?",
+       "deEs": "You are(estar) well?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "You"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "okay."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tú"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estás"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "bien."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "you"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "okay?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tú"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "estás"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "bien?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "En inglés «are» salta al inicio. En español la frase se queda igual y la voz sube.",
+       "en": "In English \"are\" jumps to the front. In Spanish the sentence stays the same and the voice rises."
+      }
+     },
+     {
+      "id": "pr-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "La sopa está caliente.",
+       "en": "The soup is hot."
+      },
+      "literal": {
+       "deEn": "¿Es/está la sopa caliente?",
+       "deEs": "The soup is(estar) hot?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hot."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "caliente."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the soup"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hot?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "caliente?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "Los niños están aquí.",
+       "en": "The kids are here."
+      },
+      "literal": {
+       "deEn": "¿Son/están los niños aquí?",
+       "deEs": "The kids are(estar) here?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the kids"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Él es tu hermano.",
+       "en": "He is your brother."
+      },
+      "literal": {
+       "deEn": "¿Es/está él tu hermano?",
+       "deEs": "He is(ser) your brother?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "He"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your brother."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Él"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tu hermano."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "he"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "your brother?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Él"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tu hermano?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Tus papás están en casa.",
+       "en": "Your parents are at home."
+      },
+      "literal": {
+       "deEn": "¿Son/están tus papás en casa?",
+       "deEs": "Your parents are(estar) in home?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your parents"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tus papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your parents"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at home?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tus papás"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en casa?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Tu maestra es de España.",
+       "en": "Your teacher is from Spain."
+      },
+      "literal": {
+       "deEn": "¿Es/está tu maestra de España?",
+       "deEs": "Your teacher is(ser) from Spain?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your teacher"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Spain."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tu maestra"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de España."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your teacher"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Spain?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Tu maestra"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de España?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "La cena está lista.",
+       "en": "The dinner is ready."
+      },
+      "literal": {
+       "deEn": "¿Es/está la cena lista?",
+       "deEs": "The dinner is(estar) ready?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The dinner"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La cena"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lista."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the dinner"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "ready?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿La cena"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "lista?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      }
+     },
+     {
+      "id": "pr-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Los tacos están buenos.",
+       "en": "The tacos are good."
+      },
+      "literal": {
+       "deEn": "¿Son/están los tacos buenos?",
+       "deEs": "The tacos are(estar) good?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "good."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "buenos."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the tacos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "good?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Los tacos"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "buenos?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "«Estar bueno» habla del sabor; «ser bueno» habla de cómo es algo o alguien.",
+       "en": "\"Estar bueno\" is about taste; \"ser bueno\" is about what something or someone is like."
+      }
+     },
+     {
+      "id": "pr-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La sopa está fría.",
+       "en": "The soup is cold."
+      },
+      "literal": {
+       "deEn": "¿Por qué es/está la sopa fría?",
+       "deEs": "Why is(estar) the soup cold?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the soup"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "cold?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué está"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "la sopa"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "fría?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      },
+      "nota": {
+       "es": "Con «why» la palabra de pregunta va junto al verbo y salta con él.",
+       "en": "With \"why\" the question word travels together with the verb and jumps with it."
+      }
+     },
+     {
+      "id": "pr-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Tu hermano está aquí.",
+       "en": "Your brother is here."
+      },
+      "literal": {
+       "deEn": "¿Por qué es/está tu hermano aquí?",
+       "deEs": "Why is(estar) here your brother?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Your brother"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Tu hermano"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why is"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "your brother"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "here?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "aquí"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "tu hermano?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      }
+     },
+     {
+      "id": "pr-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ella está contenta.",
+       "en": "She is happy."
+      },
+      "literal": {
+       "deEn": "¿No es/está ella feliz?",
+       "deEs": "She not is(estar) happy?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "She"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Isn't"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "she"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "happy?"
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "¿Ella"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "no está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "contenta?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "En español la pregunta se dice con la misma frase y la voz sube al final (↗).",
+       "en": "A yes/no question in English starts with the verb and the voice rises at the end (↗)."
+      },
+      "nota": {
+       "es": "Con «isn't» al inicio suena a «¿verdad que sí?»: ya lo pensabas.",
+       "en": "With \"isn't\" first it sounds like \"right?\": you already thought so."
+      }
+     },
+     {
+      "id": "pr-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Los niños están tan callados.",
+       "en": "The kids are so quiet."
+      },
+      "literal": {
+       "deEn": "¿Por qué son/están los niños tan callados?",
+       "deEs": "Why are(estar) so quiet the kids?"
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The kids"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "so quiet."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Los niños"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tan callados."
+        }
+       ]
+      },
+      "pregunta": {
+       "en": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "Why are"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "the kids"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "so quiet?"
+        }
+       ],
+       "es": [
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "¿Por qué están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "tan callados"
+        },
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "los niños?"
+        }
+       ]
+      },
+      "entonacion": {
+       "es": "Las preguntas con «por qué» suelen bajar la voz al final (↘).",
+       "en": "Why-questions usually fall at the end (↘)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "ser-o-estar",
+    "titulo": {
+     "es": "¿Ser o estar? Tú eliges",
+     "en": "Ser or estar? You choose"
+    },
+    "granma": {
+     "es": "Completa el hueco con la palabra que te suene mejor. Si te equivocas no pasa nada: te cuento el truco con cariño y la intentas de nuevo.",
+     "en": "Fill the gap with the word that sounds best to you. If you miss, no worries: I will share the trick kindly and you try again."
+    },
+    "formula": [
+     {
+      "rol": "sujeto",
+      "t": {
+       "es": "Sujeto",
+       "en": "Subject"
+      }
+     },
+     {
+      "rol": "verbo",
+      "t": {
+       "es": "¿ser o estar?",
+       "en": "ser or estar?"
+      }
+     },
+     {
+      "rol": "complemento",
+      "t": {
+       "es": "Complemento",
+       "en": "Complement"
+      }
+     }
+    ],
+    "ejemplos": [
+     {
+      "id": "so-b-01",
+      "nivel": "basic",
+      "frase": {
+       "es": "Mi mamá ___ en la cocina.",
+       "en": "My mom ___ in the kitchen."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "está",
+      "por": {
+       "es": "Dónde está alguien se dice con «estar»: «está en la cocina».",
+       "en": "Where someone is uses \"estar\": \"está en la cocina\"."
+      },
+      "completa": {
+       "es": "Mi mamá está en la cocina.",
+       "en": "My mom is in the kitchen."
+      },
+      "literal": {
+       "deEn": "Mi mamá es/está en la cocina.",
+       "deEs": "My mom is(estar) in the kitchen."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My mom"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "in the kitchen."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi mamá"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en la cocina."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-b-02",
+      "nivel": "basic",
+      "frase": {
+       "es": "Yo ___ estudiante.",
+       "en": "I ___ a student."
+      },
+      "opciones": [
+       "soy",
+       "estoy"
+      ],
+      "ok": "soy",
+      "por": {
+       "es": "Lo que eres (tu oficio, tu identidad) va con «ser»: «soy estudiante».",
+       "en": "What you are (your job, your identity) uses \"ser\": \"soy estudiante\"."
+      },
+      "completa": {
+       "es": "Yo soy estudiante.",
+       "en": "I am a student."
+      },
+      "literal": {
+       "deEn": "Yo soy/estoy un estudiante.",
+       "deEs": "I am(ser) student."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "I"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "am"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "a student."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Yo"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "soy"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "estudiante."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-b-03",
+      "nivel": "basic",
+      "frase": {
+       "es": "La sopa ___ caliente.",
+       "en": "The soup ___ hot."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "está",
+      "por": {
+       "es": "Cómo está algo ahora, y puede cambiar, va con «estar»: «está caliente».",
+       "en": "How something is right now, and can change, uses \"estar\": \"está caliente\"."
+      },
+      "completa": {
+       "es": "La sopa está caliente.",
+       "en": "The soup is hot."
+      },
+      "literal": {
+       "deEn": "La sopa es/está caliente.",
+       "deEs": "The soup is(estar) hot."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The soup"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hot."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La sopa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "caliente."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-b-04",
+      "nivel": "basic",
+      "frase": {
+       "es": "Nosotros ___ hermanos.",
+       "en": "We ___ siblings."
+      },
+      "opciones": [
+       "somos",
+       "estamos"
+      ],
+      "ok": "somos",
+      "por": {
+       "es": "Quiénes somos para otra persona (hermanos, amigos) va con «ser».",
+       "en": "Who we are to someone else (siblings, friends) uses \"ser\"."
+      },
+      "completa": {
+       "es": "Nosotros somos hermanos.",
+       "en": "We are siblings."
+      },
+      "literal": {
+       "deEn": "Nosotros somos/estamos hermanos.",
+       "deEs": "We are(ser) siblings."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "We"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "siblings."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Nosotros"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "somos"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "hermanos."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-i-01",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "La fiesta ___ en mi casa.",
+       "en": "The party ___ at my house."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "es",
+      "por": {
+       "es": "Un evento «es» en un lugar: «la fiesta es en mi casa». Una persona o cosa «está» en un lugar.",
+       "en": "An event \"es\" at a place: \"la fiesta es en mi casa\". A person or thing \"está\" at a place."
+      },
+      "completa": {
+       "es": "La fiesta es en mi casa.",
+       "en": "The party is at my house."
+      },
+      "literal": {
+       "deEn": "La fiesta es/está en mi casa.",
+       "deEs": "The party is(ser) in my house."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The party"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "at my house."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La fiesta"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en mi casa."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-i-02",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi abuelo ___ muy contento hoy.",
+       "en": "My grandfather ___ very happy today."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "está",
+      "por": {
+       "es": "Cómo se siente hoy va con «estar»: «está contento».",
+       "en": "How someone feels today uses \"estar\": \"está contento\"."
+      },
+      "completa": {
+       "es": "Mi abuelo está muy contento hoy.",
+       "en": "My grandfather is very happy today."
+      },
+      "literal": {
+       "deEn": "Mi abuelo es/está muy contento hoy.",
+       "deEs": "My grandfather is(estar) very happy today."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My grandfather"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "very happy today."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi abuelo"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "muy contento hoy."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-i-03",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Las llaves ___ en la mesa.",
+       "en": "The keys ___ on the table."
+      },
+      "opciones": [
+       "son",
+       "están"
+      ],
+      "ok": "están",
+      "por": {
+       "es": "Dónde están las cosas: «estar».",
+       "en": "Where things are: \"estar\"."
+      },
+      "completa": {
+       "es": "Las llaves están en la mesa.",
+       "en": "The keys are on the table."
+      },
+      "literal": {
+       "deEn": "Las llaves son/están en la mesa.",
+       "deEs": "The keys are(estar) on the table."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The keys"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "are"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "on the table."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Las llaves"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "están"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "en la mesa."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-i-04",
+      "nivel": "intermediate",
+      "frase": {
+       "es": "Mi amiga ___ de Guadalajara.",
+       "en": "My friend ___ from Guadalajara."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "es",
+      "por": {
+       "es": "De dónde es alguien: «ser de».",
+       "en": "Where someone is from: \"ser de\"."
+      },
+      "completa": {
+       "es": "Mi amiga es de Guadalajara.",
+       "en": "My friend is from Guadalajara."
+      },
+      "literal": {
+       "deEn": "Mi amiga es/está de Guadalajara.",
+       "deEs": "My friend is(ser) from Guadalajara."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "My friend"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "from Guadalajara."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Mi amiga"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de Guadalajara."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-a-01",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Ese libro ___ de mi abuela.",
+       "en": "That book ___ my grandmother's."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "es",
+      "por": {
+       "es": "De quién es algo: «ser de».",
+       "en": "Whose something is: \"ser de\"."
+      },
+      "completa": {
+       "es": "Ese libro es de mi abuela.",
+       "en": "That book is my grandmother's."
+      },
+      "literal": {
+       "deEn": "Ese libro es/está de mi abuela.",
+       "deEs": "That book is(ser) of my grandmother."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "That book"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "my grandmother's."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Ese libro"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de mi abuela."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-a-02",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La ventana ___ abierta.",
+       "en": "The window ___ open."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "está",
+      "por": {
+       "es": "Alguien la abrió: es el resultado de una acción, y eso va con «estar».",
+       "en": "Someone opened it: it is the result of an action, and that uses \"estar\"."
+      },
+      "completa": {
+       "es": "La ventana está abierta.",
+       "en": "The window is open."
+      },
+      "literal": {
+       "deEn": "La ventana es/está abierta.",
+       "deEs": "The window is(estar) open."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The window"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "open."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La ventana"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "está"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "abierta."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-a-03",
+      "nivel": "advanced",
+      "frase": {
+       "es": "La mesa ___ de madera.",
+       "en": "The table ___ made of wood."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "es",
+      "por": {
+       "es": "De qué material está hecha una cosa: «ser de».",
+       "en": "What material something is made of: \"ser de\"."
+      },
+      "completa": {
+       "es": "La mesa es de madera.",
+       "en": "The table is made of wood."
+      },
+      "literal": {
+       "deEn": "La mesa es/está de madera.",
+       "deEs": "The table is(ser) of wood."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "The table"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "made of wood."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "La mesa"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "de madera."
+        }
+       ]
+      }
+     },
+     {
+      "id": "so-a-04",
+      "nivel": "advanced",
+      "frase": {
+       "es": "Hoy ___ jueves.",
+       "en": "Today ___ Thursday."
+      },
+      "opciones": [
+       "es",
+       "está"
+      ],
+      "ok": "es",
+      "por": {
+       "es": "Los días y las fechas van con «ser»: «hoy es jueves».",
+       "en": "Days and dates use \"ser\": \"hoy es jueves\"."
+      },
+      "completa": {
+       "es": "Hoy es jueves.",
+       "en": "Today is Thursday."
+      },
+      "literal": {
+       "deEn": "Hoy es/está jueves.",
+       "deEs": "Today is(ser) Thursday."
+      },
+      "bloques": {
+       "en": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Today"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "is"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "Thursday."
+        }
+       ],
+       "es": [
+        {
+         "id": "s",
+         "rol": "sujeto",
+         "t": "Hoy"
+        },
+        {
+         "id": "v",
+         "rol": "verbo",
+         "t": "es"
+        },
+        {
+         "id": "c",
+         "rol": "complemento",
+         "t": "jueves."
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -14,6 +14,11 @@ import { leerVolumenes, ponerVolumen, sfx } from '../audio.js';
 import { CREDITOS } from '../musica.js';
 import { olvidar as olvidarJuntos } from '../juntos.js';
 import { GRUPOS, REGISTRO, NOTAS } from '../creditos.js';
+import { avanceMaestra, normalizarPerfil } from '../maestra.js';
+import { chipsNivel, cambiarNivel } from './maestra-ui.js';
+
+const PENA_TXT = { high: ['Me da mucha pena', 'I feel very shy'], medium: ['Un poquito de pena', 'A little shy'], low: ['Casi nada de pena', 'Hardly shy at all'] };
+const ESTILO_TXT = { visual: ['Con colores y dibujos', 'With colors and pictures'], auditory: ['Escuchando', 'By listening'], kinesthetic: ['Tocando y armando', 'By touching and building'] };
 
 export async function montar(main) {
   const S = estado(), listaIns = INSIGNIAS;
@@ -43,6 +48,11 @@ export async function montar(main) {
       <p class="muted mt">${u('La voz de Granma y el Abuelo se apaga con 🗣. Usa las voces instaladas en tu dispositivo (es-MX y en-US).', 'Turn the voice of Granma and Grandpa off with 🗣. It uses the voices installed on your device (es-MX and en-US).')}</p>
       <p class="muted">${u('Idioma que aprendes', 'Language you are learning')}: <strong>${S.perfil.aprende === 'es' ? 'Español' : 'English'}</strong> · ${u('Interés', 'Interest')}: <strong>${esc(S.perfil.interes)}</strong></p>
       <button class="btn sec" data-borrar style="margin-top:6px">${u('Borrar mi progreso', 'Delete my progress')}</button></div>
+    <h2 class="mt2">🎓 ${u('Granma maestra: tu forma de aprender', 'Granma the teacher: how you learn')}</h2>
+    <div class="tarjeta">${(() => { const M = avanceMaestra(S), p = normalizarPerfil(M.perfil); return M.perfil?.hecha
+      ? `<ul class="ma-perfil"><li>${u(...PENA_TXT[p.shynessLevel])}</li><li>${u(...ESTILO_TXT[p.learningStyle])}</li></ul><p class="muted chico">${u('Tu nivel', 'Your level')}:</p>${chipsNivel(p.proficiencyLevel)}<p class="mt"><a class="btn sec" href="#/maestra/conozcamonos?cambiar">${u('Repetir la encuesta', 'Do the survey again')}</a></p>`
+      : `<p>${u('Granma puede preparar las lecciones a tu modo: con más calma, colores, audio o tocando piezas.', 'Granma can set up the lessons your way: calmer, with colors, audio or by touching pieces.')}</p><p class="muted chico">${u('Tu nivel por ahora', 'Your level for now')}:</p>${chipsNivel(p.proficiencyLevel)}<p class="mt"><a class="btn" href="#/maestra/conozcamonos">${u('Hacer la encuesta de Granma', 'Take Granma\'s survey')}</a></p>`; })()}
+      <p class="muted chico mt">${u('Se guarda solo en este teléfono.', 'It is saved only on this phone.')}</p></div>
     <h2 class="mt2">🎤 ${u('Practicar mi voz', 'Speaking practice')}</h2>
     <div class="tarjeta"><p>${u('Ahora', 'Now')}: <strong>${S.ajustes.oido === 'reco' ? u('mi teléfono me escucha', 'my phone listens') : S.ajustes.oido === 'local' ? u('me escucha Granma, aquí en mi teléfono', 'Granma listens, here on my phone') : u('todavía no eliges', 'not chosen yet')}</strong></p>
       <div class="fila">${puedeReconocer() ? `<button class="btn sec" data-oido="reco" aria-pressed="${S.ajustes.oido === 'reco'}">🎧 ${u('Que me escuche', 'Let it listen')}</button>` : ''}<button class="btn sec" data-oido="local" aria-pressed="${S.ajustes.oido === 'local'}">🔒 ${u('Granma, en mi teléfono', 'Granma, on my phone')}</button><button class="btn sec" data-probar-micro>${u('Probar mi micrófono', 'Test my microphone')}</button></div>
@@ -75,6 +85,7 @@ export async function montar(main) {
     const b = e.target.closest('button'); if (!b) return;
     if (b.hasAttribute('data-sonido')) { sonido.alternar(); montar(main); }
     else if (b.hasAttribute('data-voz')) { alternarVoz(); montar(main); }
+    else if (b.dataset.nivel) { cambiarNivel(avanceMaestra(S), b.dataset.nivel); montar(main); }
     else if (b.dataset.oido) { S.ajustes.oido = b.dataset.oido; guardar(); montar(main); }
     else if (b.hasAttribute('data-probar-micro')) {
       const out = main.querySelector('#micro-out'), instalada = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;

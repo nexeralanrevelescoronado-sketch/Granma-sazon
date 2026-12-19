@@ -87,7 +87,7 @@ test('modo perezoso con grabación: varias palabras van una por una con su pausa
   const v = leer('js/voz.js');
   assert.match(v, /const porPalabras = lenta && palabrasLentas\(texto\)\.length >= 2;/, 'se decide por palabras antes de buscar la grabación');
   assert.match(v, /const ruta = !porPalabras && [^\n]*rutaGrabada\(texto, idioma, quien\)/, 'con varias palabras en modo lento no se busca la grabación');
-  assert.match(v, /return cerrar\(await decirSintetica\(texto, idioma, quien, lenta\)\)/, 'sigue la voz del dispositivo, palabra por palabra');
+  assert.match(v, /return cerrar\(await decirSintetica\(texto, idioma, quien, lenta(, ritmo)?\)\)/, 'sigue la voz del dispositivo, palabra por palabra');
 });
 
 test('las voces no se cruzan: ninguna frase está grabada con las dos voces y cada una apunta a su propia carpeta', () => {

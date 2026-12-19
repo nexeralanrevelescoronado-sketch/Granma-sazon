@@ -16,10 +16,12 @@ const aleatorio = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) 
 
 /** Lo que viaja a la cuenta: todo el avance menos lo que es solo de este teléfono (avisos, cuenta), el nombre de la constancia y, del camino
  *  por México, lo que le gusta a la persona para viajar (`intereses`), el viaje que armó con eso (`viaje`), quién viaja (`viajero`) y dónde dejó el carro y
- *  la moto (`vehiculos`): eso nunca sale del teléfono. */
+ *  la moto (`vehiculos`), y el perfil de aprendizaje de Granma maestra (`maestra.perfil`): eso nunca sale del teléfono. */
 export function paraLaCuenta(S = estado()) {
   const c = JSON.parse(JSON.stringify(S)); delete c.cuenta; if (c.ajustes) { delete c.ajustes.avisos; delete c.ajustes.recordatorio; } if (c.perfil) delete c.perfil.nombre;
   if (c.camino && typeof c.camino === 'object') { delete c.camino.intereses; delete c.camino.viaje; delete c.camino.viajero; delete c.camino.vehiculos; }
+  // Cómo aprende la persona con Granma maestra (pena, estilo y nivel) tampoco sale del teléfono; las misiones hechas (solo marcas y fechas) sí viajan.
+  if (c.maestra && typeof c.maestra === 'object') { delete c.maestra.perfil; if (c.maestra.practica && typeof c.maestra.practica === 'object') delete c.maestra.practica.nivel; }
   return c;
 }
 const peso = (p) => (p?.xp || 0) + Object.values(p?.caps || {}).filter((x) => x?.hecho).length * 100;

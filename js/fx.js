@@ -10,4 +10,5 @@ export { confeti } from '../assets/animaciones/confeti.js';
 export function animar(el, clase) { if (!el || reducirMovimiento()) return; el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase); }
 export function vibrar(ms = 30) { try { navigator.vibrate?.(ms); } catch { /* no disponible */ } }
 /** Botones 🔊: dice el texto con la voz del personaje (por defecto Granma; los consejos, el Abuelo). */
-export function hablar(texto, idioma, quien = 'granma') { decir(texto, idioma, quien); return true; }
+/** `opciones` (opcional) pasa tal cual a decir(): { ritmo: 0.75 } para despacio, { lenta } para el perezoso. */
+export function hablar(texto, idioma, quien = 'granma', opciones) { decir(texto, idioma, quien, opciones); return true; }

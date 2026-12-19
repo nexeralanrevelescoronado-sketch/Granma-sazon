@@ -29,7 +29,7 @@ export function giroDeArrastre(dx, ancho = 70) {
 }
 
 const TECLAS = {
-  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'], nitro: ['KeyN', 'ShiftLeft', 'ShiftRight'], truco: ['KeyT'], claxon: ['KeyH'], objeto: ['KeyE'],
+  acel: ['ArrowUp', 'KeyW'], freno: ['ArrowDown', 'KeyS'], izq: ['ArrowLeft', 'KeyA'], der: ['ArrowRight', 'KeyD'], mano: ['Space'], nitro: ['KeyN', 'ShiftLeft', 'ShiftRight'], truco: ['KeyT'], claxon: ['KeyH'], objeto: ['KeyE'], trotar: ['ShiftLeft', 'ShiftRight'], bajar: ['KeyF'],
 };
 
 /**
@@ -38,10 +38,10 @@ const TECLAS = {
  * vale aquí (solo en las carreras: pista cerrada); se aprieta con su botón, con N o Shift, o con el botón R1 del control. `truco` (botón, T o R3:
  * los trucos de la moto) y `claxon` (botón, H o L3) se leen como pedales; `extras` son otros contenedores con botones `data-pedal` (el claxon
  * vive arriba, con los botones de la cámara). Devuelve { leer(dt) → entrada, soltar(), destruir() }. `alCamara` se llama con «C» o con el
- * botón Y/triángulo del control. `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
+ * botón Y/triángulo del control. `aPie()` (opcional) dice si la persona va caminando (SPEC-manejo-a-pie). `girada()` dice si el juego está girado 90° con CSS (entonces «a los lados» es a lo largo de la pantalla).
  * `inclinar` (opcional) es el lector del sensor: `{ leer(dt) → giro −1..1 }`.
  */
-export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMarcha, nitro: conNitro = false, extras = [] } = {}) {
+export function crearControles({ zona, pedales, alCamara, alAccion, aPie: estaAPie, girada, inclinar, alMarcha, nitro: conNitro = false, extras = [] } = {}) {
   const estaGirada = () => (typeof girada === 'function' ? !!girada() : false);
   const eje = (e) => ejeHorizontal(e.clientX, e.clientY, zona.getBoundingClientRect(), estaGirada());
   const abajo = new Set();
@@ -56,6 +56,7 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
   oir(window, 'keydown', (e) => {
     if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.code === 'KeyC' && !e.repeat) { if (typeof alCamara === 'function') alCamara(); return; }
+    if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey && !e.altKey) { if (!e.repeat && typeof alAccion === 'function') alAccion(); e.preventDefault(); return; } // F: bajar o subir (A pie, SPEC-manejo-a-pie)
     if (esTecla(e)) { abajo.add(e.code); e.preventDefault(); if (e.code === 'KeyE' && !e.repeat) objetoToque = true; }
   });
   oir(window, 'keyup', (e) => { abajo.delete(e.code); });
@@ -122,8 +123,9 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
   }
 
   const t = (k) => TECLAS[k].some((c) => abajo.has(c));
-  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false, nitro: false, truco: false, claxon: false, objeto: false };
-  function leer(dt) {
+  const entrada = { acel: 0, freno: 0, giro: 0, mano: false, derrape: false, nitro: false, truco: false, claxon: false, objeto: false, trotar: false };
+  /** `aPie`: va caminando (SPEC-manejo-a-pie): el acelerador es caminar, el freno es ir hacia atrás, Shift es trotar; no valen P, nitro, truco ni objeto. */
+  function leer(dt, aPie = typeof estaAPie === 'function' && !!estaAPie()) {
     const obj = (t('izq') ? 1 : 0) - (t('der') ? 1 : 0);
     giroTeclas = suavizarGiro(giroTeclas, obj, dt);
     const m = mando();
@@ -136,7 +138,9 @@ export function crearControles({ zona, pedales, alCamara, girada, inclinar, alMa
     entrada.claxon = t('claxon') || pedal.claxon.size > 0 || !!(m && m.claxon);
     entrada.objeto = objetoToque || t('objeto') || pedal.objeto.size > 0 || !!(m && m.objeto);
     objetoToque = false; // carreras de fiesta: usar lo de la caja (E, 🪅 o la cruceta arriba)
-    if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
+    entrada.trotar = !!aPie && t('trotar');
+    if (aPie) { entrada.mano = false; entrada.derrape = false; entrada.nitro = false; entrada.truco = false; entrada.objeto = false; entrada.claxon = false; } // a pie solo se camina
+    else if (marcha === 'P') { // estacionado: el carro no se mueve; si piden gas, se avisa una vez que falta la D
       if (entrada.acel > 0 && !pidioAndar) { pidioAndar = true; if (typeof alMarcha === 'function') alMarcha('P', 'andar'); } else if (entrada.acel === 0) pidioAndar = false;
       entrada.acel = 0; entrada.freno = 0; entrada.derrape = false; entrada.nitro = false; entrada.truco = false; entrada.objeto = false; entrada.mano = true; // el claxon sí suena estacionado
     }

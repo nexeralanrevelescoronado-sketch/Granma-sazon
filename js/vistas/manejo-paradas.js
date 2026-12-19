@@ -119,7 +119,7 @@ export function montarParadas({ mj, escena, paradas, cliente = () => null, monta
 
   function posicion() {
     if (montado()) { const s = escena.siguiendo(); if (s && Number.isFinite(s.x)) return { x: s.x, z: s.z, v: Number(s.v) || 0 }; }
-    return escena.estado();
+    return escena.posicion ? escena.posicion() : escena.estado(); // a pie, ella; si no, el vehículo
   }
 
   // ---- el botón para bajarse

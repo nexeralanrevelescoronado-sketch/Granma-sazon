@@ -1237,3 +1237,25 @@ html[data-oculta] .mj *{animation-play-state:paused!important}
 @keyframes mj-pin-agita-d{0%{transform:rotate(0)}35%{transform:rotate(24deg)}70%,100%{transform:rotate(0)}}
 @keyframes mj-pin-festeja{0%{transform:translateY(0)}18%{transform:translateY(-5cqh);animation-timing-function:cubic-bezier(.55,0,.8,.6)}36%{transform:translateY(0)}54%{transform:translateY(-5cqh);animation-timing-function:cubic-bezier(.55,0,.8,.6)}72%,100%{transform:translateY(0)}}
 @keyframes mj-pin-grita{0%{opacity:0;transform:translateY(6px)}8%{opacity:1;transform:translateY(0)}78%{opacity:1}100%{opacity:0}}
+
+/* ------------------------------------------------------------------ a pie: bajar, trotar y subir (SPEC-manejo-a-pie) */
+/* abajo a la IZQUIERDA, arriba de «Desliza aquí para girar»: no choca con los botones del centro (Entregar, Bajarse a comer) ni con los pedales */
+.mj-apie{position:absolute;left:max(16px,env(safe-area-inset-left));bottom:calc(max(24px,env(safe-area-inset-bottom)) + 46px);display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.mj-apie>.mj-btn{pointer-events:auto;min-height:48px;min-width:96px;padding:0 18px;font-size:1rem}
+.mj-apie>.mj-btn[hidden]{display:none}
+.mj-apie>.mj-btn:active{transform:scale(.97)}
+.mj-apie>.mj-btn[aria-pressed="true"]{background:var(--verde-ink,#256F69);color:#fff;border-color:#1B5450}
+/* en el teclado no hay pista del volante: los botones bajan */
+@media (hover:hover) and (pointer:fine){ .mj-apie{bottom:calc(max(24px,env(safe-area-inset-bottom)) + 38px)} }
+/* a pie no valen la marcha, el derrape, los trucos ni el claxon, y los textos de abajo cambian */
+.mj[data-apie="1"] .mj-marcha,.mj[data-apie="1"] .mj-derrape,.mj[data-apie="1"] .mj-truco,.mj[data-apie="1"] .mj-claxon{display:none}
+.mj-btn:disabled{opacity:.4;pointer-events:none}
+.mj-teclas-pie{display:none!important}
+@media (hover:hover) and (pointer:fine){ .mj[data-apie="1"] .mj-teclas:not(.mj-teclas-pie){display:none} .mj[data-apie="1"] .mj-teclas-pie{display:block!important} }
+.mj[data-parada="1"] .mj-apie,.mj[data-car-hoja="1"] .mj-apie,.mj[data-pasajero="1"] .mj-apie{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){
+  /* el botón contextual entra una vez: opacidad y 6 px, en 200 ms */
+  .mj-apie>.mj-btn:not([hidden]){animation:mj-apie-entra 200ms var(--mj-ease)}
+  .mj-apie>.mj-btn{transition:transform 160ms var(--mj-ease)}
+  @keyframes mj-apie-entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}

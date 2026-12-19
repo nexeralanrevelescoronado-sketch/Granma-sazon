@@ -102,7 +102,7 @@ export function montarMinimapa({ mj, escena, datos, reducir, color = '#C8102E', 
   }
 
   function dibujar() {
-    const e = escena.estado && escena.estado();
+    const e = escena.posicion ? escena.posicion() : escena.estado && escena.estado(); // a pie, la flecha es ella
     if (!e || !Number.isFinite(e.x) || !Number.isFinite(e.z) || !medir()) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const centro = plano.entero ? plano.centro : e;

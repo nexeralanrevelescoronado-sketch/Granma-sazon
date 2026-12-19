@@ -308,6 +308,10 @@ export async function montar(main, { args = [] } = {}) {
     <p class="mj-aviso" role="status" aria-live="polite" data-aviso hidden></p>
     <p class="mj-letrero" aria-live="polite" data-letrero hidden></p>
     <div class="mj-pista" data-pista aria-hidden="true">${u('Desliza aquí para girar', 'Slide here to steer')}</div>
+    <div class="mj-apie" data-apie-caja>
+      <button type="button" class="mj-btn mj-primario mj-apie-btn" data-apie="bajar" hidden></button>
+      <button type="button" class="mj-btn mj-sec mj-apie-btn" data-apie="trotar" aria-pressed="false" hidden>🏃 ${u('Trotar', 'Jog')}</button>
+    </div>
     <div class="mj-pedales" data-pedales>
       ${carrera ? `<button type="button" class="mj-pedal mj-nitro" data-pedal="nitro" data-listo="1" aria-label="${u('Nitro: mantenlo apretado para ir más rápido', 'Nitro: hold it to go faster')}"><span aria-hidden="true">🔥</span>Nitro<span class="mj-nitro-tanque" aria-hidden="true"><i data-nitro-barra></i></span></button>` : ''}
       ${mundo.objetos ? `<button type="button" class="mj-pedal mj-objeto" data-pedal="objeto" data-hay="0" aria-label="${u('Premio: pasa debajo de una piñatita 🪅 y tócalo para usarlo', 'Prize: drive under a 🪅 piñata and tap it to use it')}"><span data-objeto-emoji aria-hidden="true">🪅</span></button>` : ''}
@@ -321,6 +325,7 @@ export async function montar(main, { args = [] } = {}) {
       <button type="button" class="mj-pedal mj-acel" data-pedal="acel" aria-label="${u('Acelerar', 'Accelerate')}">${u('Acelerar', 'Gas')}</button>
     </div>
     <p class="mj-teclas" aria-hidden="true">${agua ? u('Flechas o WASD · C: cámara', 'Arrows or WASD · C: camera') : u('Flechas o WASD · Espacio: freno de mano · C: cámara · H: claxon', 'Arrows or WASD · Space: handbrake · C: camera · H: horn')}<span data-tecla-truco hidden>${u(' · T: truco', ' · T: trick')}</span>${carrera ? u(' · N o Shift: nitro', ' · N or Shift: nitro') : ''}${mundo.objetos ? u(' · E: usar objeto', ' · E: use item') : ''}</p>
+    <p class="mj-teclas mj-teclas-pie" aria-hidden="true">${u('Flechas o WASD · Shift: trotar · F: subir', 'Arrows or WASD · Shift: jog · F: get in')}</p>
     <div class="mj-inicio" data-inicio role="dialog" aria-modal="false" aria-labelledby="mj-ini-t">
       <h2 id="mj-ini-t">${envivo ? u('Carrera en vivo', 'Live race') : sala ? u('Manejar con amigos', 'Drive with friends') : carrera ? esc(u(carrera.datos.nombre.es, carrera.datos.nombre.en)) : viaje ? `${esc(nom(viaje.o))} → ${esc(nom(viaje.d))}` : paseo ? u(`Bienvenida a ${esc(nom(paseo))}`, `Welcome to ${esc(nom(paseo))}`) : mar ? u('¡Al mar!', 'Out to sea!') : u('¡A manejar!', 'Let’s drive!')}</h2>
       ${!paseo && !sala && !envivo ? `<div class="mj-modo" role="radiogroup" aria-label="${u('Dónde manejar', 'Where to drive')}">
@@ -479,7 +484,8 @@ export async function montar(main, { args = [] } = {}) {
       limpiezas.push(() => ro.disconnect());
     } }
   let tipo = carrera && !sala ? carrera.veh : agua ? vehDeAgua(pref.vehiculoMar) : pref.vehiculo === 'moto' ? 'moto' : 'deportivo';
-  const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), mundo, semilla: 7, alCuadro: pintar, alEventos: avisar });
+  // a pie (SPEC-manejo-a-pie): ella puede bajarse en todos los lugares de tierra, nunca en una carrera ni en el mar; lo contextual lo dice `condicionAPie`
+  const escena = montarManejo($('.mj-escena'), { tipo, reducir: reducirMovimiento(), mundo, semilla: 7, alCuadro: pintar, alEventos: avisar, aPie: !carrera && !agua, condicionAPie: () => puedeBajarAhora() });
   if (!escena) {
     limpiar();
     const p = document.createElement('section');
@@ -494,7 +500,7 @@ export async function montar(main, { args = [] } = {}) {
   // el teléfono como volante (se inclina a los lados): la lectura del sensor se queda en el teléfono
   const inclinar = crearInclinar({ girada: () => horizontal.girada() });
   limpiezas.push(() => inclinar.destruir());
-  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, girada: () => horizontal.girada(), inclinar, nitro: !!carrera, extras: [$('.mj-der')],
+  const controles = crearControles({ zona: $('.mj-escena'), pedales: $('[data-pedales]'), alCamara: cambiarCamara, alAccion: () => accionApie(), aPie: () => escena.aPie(), girada: () => horizontal.girada(), inclinar, nitro: !!carrera, extras: [$('.mj-der')],
     alMarcha: (m, como) => { if (como === 'andar') hablar(u('Pon la D para avanzar', 'Shift to D to drive'), 'marcha'); else if (m === 'P') hablar(u('Estacionado. Pon la D para avanzar', 'Parked. Shift to D to drive'), 'marcha'); } });
   /** Derrapar sirve en el deportivo y en la moto (las lanchas no derrapan): en los demás el botón se ve apagado. El botón Truco solo sale con la moto. */
   function pintarDerrape() {
@@ -511,10 +517,55 @@ export async function montar(main, { args = [] } = {}) {
   let jugando = false, montado = false, enParada = false, enCaravana = false, enMandado = false, enRecorrido = false, enBuceo = false, enIsla = false; // montado: va de pasajera (aventón); enParada: bajó a comer o a mirar. enCaravana: eligiendo a dónde va la caravana. enMandado: con la hoja de mandados abierta. enBuceo: bajó a buscar tesoros al mar. enIsla: se bajó a la isla a juntar lo del aguachile (o está en la cocina de Granma cocinándolo). En todos, no maneja
   escena.fijarEntrada((dt) => (jugando && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido && !enBuceo && !enIsla ? controles.leer(dt) : { acel: 0, freno: 0, giro: 0, mano: true }));
 
+  // ---------------------------------------------------------------- a pie: bajar, caminar o trotar y subir (SPEC-manejo-a-pie)
+  const llevaPasajeras = () => { const cl = (vivo && vivo.cliente) || (sala && sala.cliente); if (!cl) return false; try { const yo = cl.info().yo; return cl.viajes().some((q) => q.con === yo); } catch { return false; } };
+  /** Lo contextual para bajarse: nada de carreras, aventón, hojas abiertas ni recorridos; con ella sentada en SU vehículo y nadie de pasajera. */
+  function puedeBajarAhora() {
+    return jugando && !carrera && !agua && !montado && !enParada && !enCaravana && !enMandado && !enRecorrido && !enBuceo && !enIsla && !mj.dataset.parada && !llevaPasajeras();
+  }
+  let avisoApie = false;
+  function accionApie() { // tecla F o el botón: bajar si va manejando, subir si va a pie
+    if (!jugando || enParada || enCaravana || enMandado || enRecorrido || enBuceo || enIsla || montado) return;
+    const f = escena.faseAPie();
+    if (f === 'pie') escena.subir();
+    else if (f === 'vehiculo' && escena.bajar()) {
+      controles.soltar(); controles.ponerMarcha('D');
+      if (!avisoApie) { avisoApie = true; hablar(`👵 ${u('Estira las piernas, mijo. Cuando quieras, te subes otra vez.', 'Stretch your legs, mijo. Whenever you like, hop back in.')}`, 'apie'); }
+    }
+  }
+  const btnBajar = $('[data-apie="bajar"]'), btnTrotar = $('[data-apie="trotar"]'), elTeclasPie = $('.mj-teclas-pie');
+  let ultApie = '';
+  const acelBtn = $('[data-pedal="acel"]'), frenoBtn = $('[data-pedal="freno"]');
+  const textoOrig = { acel: acelBtn.textContent, frenoT: frenoBtn.textContent, acelA: acelBtn.getAttribute('aria-label'), frenoA: frenoBtn.getAttribute('aria-label') };
+  /** Botones «Bajar»/«Subir»/«Trotar» y los textos de los pedales según la fase. Solo toca el DOM cuando cambia algo. */
+  function pintarApie(info) {
+    const fase = info.fase || 'vehiculo';
+    const verBajar = fase === 'vehiculo' && !!info.puedeBajar, verSubir = fase === 'pie' && !!info.puedeSubir && jugando, trotaOk = fase === 'pie';
+    const clave = `${fase}|${verBajar ? 1 : 0}|${verSubir ? 1 : 0}|${tipo}`;
+    if (clave === ultApie) return;
+    ultApie = clave;
+    mj.dataset.apie = fase === 'vehiculo' ? '0' : '1';
+    const subeTxt = tipo === 'moto' ? `🏍️ ${u('Subir', 'Get on')}` : `🚗 ${u('Subir', 'Get in')}`;
+    const hay = verBajar || verSubir;
+    if (hay) { btnBajar.textContent = verSubir ? subeTxt : `🚶 ${u('Bajar', 'Get out')}`; btnBajar.setAttribute('aria-label', verSubir ? (tipo === 'moto' ? u('Subir a la moto (F)', 'Get on the bike (F)') : u('Subir al carro (F)', 'Get in the car (F)')) : u('Bajar del vehículo (F)', 'Get out of the vehicle (F)')); }
+    if (btnBajar.hidden === hay) btnBajar.hidden = !hay;
+    if (btnTrotar.hidden === trotaOk) btnTrotar.hidden = !trotaOk;
+    if (!trotaOk) { btnTrotar.setAttribute('aria-pressed', 'false'); escena.fijarTrote(false); }
+    const pie = fase !== 'vehiculo';
+    acelBtn.textContent = pie ? u('Caminar', 'Walk') : textoOrig.acel; frenoBtn.textContent = pie ? u('Atrás', 'Back') : textoOrig.frenoT;
+    acelBtn.setAttribute('aria-label', pie ? u('Caminar', 'Walk') : textoOrig.acelA); frenoBtn.setAttribute('aria-label', pie ? u('Ir hacia atrás', 'Walk backwards') : textoOrig.frenoA);
+    for (const b of mj.querySelectorAll('[data-accion="camara"], [data-accion="vehiculo"]')) b.disabled = pie; // a pie no se cambia de cámara ni de vehículo
+    if (elTeclasPie) elTeclasPie.dataset.visible = pie ? '1' : '0';
+    if (fase === 'pie' && ultFasePie !== 'pie') hablar(u('Bajaste. Sube cuando estés junto al vehículo.', 'You got out. Get back in when you’re next to the vehicle.'), 'apie-lector');
+    ultFasePie = fase;
+  }
+  let ultFasePie = 'vehiculo';
+
   // ---------------------------------------------------------------- tablero (solo se toca el DOM cuando cambia algo)
   const elKmh = $('[data-kmh]'), elLim = $('[data-limite]'), elPts = $('[data-puntos]'), elCam = $('[data-cam]'), elVeh = $('[data-veh]'), elVel = $('.mj-vel'), pista = $('[data-pista]');
   let ultKmh = -1, ultLim = -1, ultPts = -1, ultExceso = null, pistaFuera = false;
   function pintar(info) {
+    pintarApie(info);
     if (info.kmh !== ultKmh) { ultKmh = info.kmh; elKmh.textContent = String(info.kmh); }
     if (info.limite !== ultLim) { ultLim = info.limite; elLim.textContent = String(info.limite); }
     if (info.puntos !== ultPts) { ultPts = info.puntos; elPts.textContent = String(info.puntos); }
@@ -828,6 +879,10 @@ export async function montar(main, { args = [] } = {}) {
   mj.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
+    if (b.dataset.apie) {
+      if (b.dataset.apie === 'trotar') { const si = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(si)); escena.fijarTrote(si); } else accionApie();
+      return;
+    }
     if (b.dataset.elige) { ponerVehiculo(b.dataset.elige); return; }
     if (b.dataset.hora) { horaElegida = horaOk(b.dataset.hora); pref.hora = horaElegida; guardar(); ponerTiempo(); return; }
     if (b.dataset.clima) { climaElegido = climaOk(b.dataset.clima); pref.clima = climaElegido; guardar(); ponerTiempo(); return; }
@@ -1134,7 +1189,7 @@ export async function montar(main, { args = [] } = {}) {
   function ponerAventon(cliente) {
     quitarAventon();
     if (carrera || !cliente) return;
-    aventon = montarAventon({ mj, escena, cliente, burbuja: (t) => { if (capa) capa.burbuja(t); }, alMontar: (si) => { montado = !!si; if (si) controles.soltar(); } });
+    aventon = montarAventon({ mj, escena, cliente, ocupada: () => escena.faseAPie() !== 'vehiculo', burbuja: (t) => { if (capa) capa.burbuja(t); }, alMontar: (si) => { montado = !!si; if (si) controles.soltar(); } });
   }
   function quitarAventon() { if (aventon) { aventon.destruir(); aventon = null; } montado = false; quitarVoz(); quitarCaravana(); }
   limpiezas.push(quitarAventon);

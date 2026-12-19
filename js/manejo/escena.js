@@ -59,6 +59,7 @@ import { ctxDe, desbloquear, sonidoActivo } from '../audio.js';
 const fin = (x, d = 0) => (Number.isFinite(x) ? x : d);
 const ahora = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 const COLORES_FOCO = { rojo: [1, 0.12, 0.08], amarillo: [1, 0.78, 0.1], verde: [0.15, 1, 0.45] };
+const LADO_RUINAS = 110; // m: en la zona arqueológica se puede caminar hasta las pirámides (la más lejana termina a ~105 m del camino)
 const DECALES = new Set(['calles', 'carretera', 'pista']); // el piso pintado: se dibuja como calcomanía sobre el suelo
 const VEHICULOS_COLOR = { deportivo: '#C8102E', moto: '#1D5FBF', lancha: '#E0842A', motoagua: '#D7263D' };
 const tipoOk = (t) => (VEHICULOS[t] ? t : 'deportivo');
@@ -350,7 +351,13 @@ export function montarManejo(contenedor, op = {}) {
   const banquetas = Array.isArray(ciudad.banquetas) ? ciudad.banquetas : [];
   const altoPie = (x, z) => { for (let i = 0; i < banquetas.length; i++) { const b = banquetas[i]; if (x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1) return ALTO_BANQUETA; } return 0; };
   const huella = []; // círculos del vehículo estacionado (a-pie.js: huellaVehiculo)
-  const entornoPie = { cajas: cajasCuadro, circulos: huella, limites: ciudad.limites, agua: aguaPie, altoEn: banquetas.length ? altoPie : null };
+  // en carretera, un tope suave para no alejarse caminando del camino (a-pie.js: LADO_MAX); junto a las pirámides hay más espacio, y si
+  // se bajó lejos del camino, el tope se recorre hasta donde dejó el vehículo
+  const ruinasS0 = ciudad.ruinas && ciudad.ruinas.estacionamiento ? ciudad.ruinas.estacionamiento.s0 - 150 : Infinity;
+  const caminoPie = ciudad.tipo === 'carretera' && typeof ciudad.proyectar === 'function'
+    ? { proyectar: ciudad.proyectar, ladoVeh: 0, max(s) { return Math.max(s >= ruinasS0 ? LADO_RUINAS : aPie.LADO_MAX, this.ladoVeh + 8); } }
+    : null;
+  const entornoPie = { cajas: cajasCuadro, circulos: huella, limites: ciudad.limites, agua: aguaPie, altoEn: banquetas.length ? altoPie : null, camino: caminoPie };
   const cam = crearCamaraManejo();
   const camVer = crearCamaraManejo(); // la de «solo ver»: siempre en tercera persona, detrás de quien va corriendo
   let seguirFn = null, seguido = null, focoX = 0, focoZ = 0, propio = true;
@@ -364,7 +371,7 @@ export function montarManejo(contenedor, op = {}) {
   let viajera = crearViajera({ reducir, quien: op.quien });
   figuras[viajera.quien] = { viajera, ids: null };
   let idsViaj = null;
-  const mViaj = Array.from({ length: 9 }, () => new Float32Array(16)), oViaj = mViaj.map(() => ({ id: -1, programa: 'solido', modelo: null, alfa: 1 }));
+  const mViaj = Array.from({ length: 10 }, () => new Float32Array(16)), oViaj = mViaj.map(() => ({ id: -1, programa: 'solido', modelo: null, alfa: 1 }));
   const mAnc = new Float32Array(16), mAnc2 = new Float32Array(16), mGiroAnc = new Float32Array(16), mSombraPie = new Float32Array(16);
   const optPose = { modo: 'pie', sube: 1, trota: false, giro: 0 };
   const cuerpo = aPie.crearCuerpoPie(), entPie = { acel: 0, freno: 0, giro: 0, trotar: false }, jTransito = { x: 0, z: 0, y: 0, rumbo: 0, v: 0 }, jRevisar = { x: 0, z: 0, v: 0 };
@@ -576,12 +583,16 @@ export function montarManejo(contenedor, op = {}) {
     ponerEscudo(mVeh, veh, fin(e.escudo), mEscudoP);
     if (aPie.dibujaConductora(tipo)) armarConductora();
   }
-  /** Dibuja las 9 partes de la excursionista con la pose ya pedida (`p`) sobre la matriz `ancla`; `alfa` < 1 para el fundido. */
+  /** Dibuja las partes de la excursionista (9 y el casco, que solo va en la moto) con la pose ya pedida (`p`) sobre la matriz `ancla`; `alfa` < 1 para el fundido. */
+  let cascoVisto = false;
   function ponerViajera(ancla, p, alfa) {
     if (!idsViaj) return;
+    const k = p.length - 1; if (p[k] && p[k].id === 'casco') cascoVisto = p[k].visible !== false;
     for (let i = 0; i < p.length && i < idsViaj.length; i++) {
+      if (p[i].visible === false) continue; // el casco, fuera de la moto
       m4.multiplicar(ancla, p[i].modelo, mViaj[i]);
-      const o = oViaj[i]; o.id = idsViaj[i]; o.modelo = mViaj[i]; o.alfa = alfa;
+      const a = p[i].alfa !== undefined && p[i].alfa < 0.98 ? Math.min(alfa, p[i].alfa) : alfa;
+      const o = oViaj[i]; o.id = idsViaj[i]; o.modelo = mViaj[i]; o.alfa = a;
       objetos.push(o);
     }
   }
@@ -599,7 +610,7 @@ export function montarManejo(contenedor, op = {}) {
     if (fase === 'pie') {
       aPie.matrizAPie(cuerpo, mAnc);
       optPose.modo = 'pie'; optPose.sube = 1; optPose.trota = cuerpo.trota; optPose.giro = 0;
-      ponerViajera(mAnc, viajera.pose(T, Math.min(1, Math.abs(fin(cuerpo.v)) / aPie.V_TROTA), optPose), 1);
+      ponerViajera(mAnc, viajera.pose(T, Math.min(1, Math.abs(fin(cuerpo.vVista, fin(cuerpo.v))) / aPie.V_TROTA), optPose), 1); // en el tope del camino, el paso es lo que avanza
       m4.componer({ t: [cuerpo.x, fin(cuerpo.y) + 0.03, cuerpo.z], e: [0.5, 1, 0.5] }, mSombraPie);
       objetos.push({ id: idSombra, programa: 'sombra', modelo: mSombraPie });
       return;
@@ -863,7 +874,7 @@ export function montarManejo(contenedor, op = {}) {
     info.nitro = fin(e.nitro); info.nitroActivo = !!e.nitroActivo; info.ultimoTruco = e.ultimoTruco || null; info.caballito = fin(e.caballito); info.claxon = !!ent.claxon;
     if (fiesta) { info.objeto = fiesta.inventario(0) || null; info.escudo = fin(e.escudo); info.mareo = fin(e.mareo); info.turbo = fin(e.turbo); }
     info.x = e.x; info.z = e.z; info.rumbo = e.rumbo;
-    info.fase = cuerpo.fase; info.aPie = andando; info.trota = andando && cuerpo.trota;
+    info.fase = cuerpo.fase; info.aPie = andando; info.trota = andando && cuerpo.trota; info.enTope = andando && !!cuerpo.enTope;
     info.puedeBajar = calcularPuedeBajar(); info.puedeSubir = andando && aPie.puedeSubir(cuerpo, e, tipo);
     info.avance = typeof arbitro.avance === 'function' ? arbitro.avance(e.x, e.z) : null;
     info.carrera = typeof arbitro.estado === 'function' ? arbitro.estado() : null;
@@ -968,11 +979,14 @@ export function montarManejo(contenedor, op = {}) {
     },
     /** Quién maneja ahora: 'el' o 'ella'. */
     figura: () => viajera.quien,
+    /** Solo lectura (para QA): si en el último cuadro se dibujó el casco de la moto. */
+    casco: () => cascoVisto,
     /** Bajarse (solo con el vehículo casi parado y si la vista lo permite). true si empezó el gesto. */
     bajar() {
       if (destruido || cuerpo.fase !== 'vehiculo' || !calcularPuedeBajar()) return false;
       aPie.iniciarBajada(cuerpo, e, tipo, resBajar);
       aPie.huellaVehiculo(e, VEHICULOS[tipo], huella);
+      if (caminoPie) { const q = ciudad.proyectar(e.x, e.z); caminoPie.ladoVeh = q && Number.isFinite(q.lado) ? Math.abs(q.lado) : 0; }
       subirViajera(); trotaBtn = false;
       if (reducir) cam.listo = false;
       return true;

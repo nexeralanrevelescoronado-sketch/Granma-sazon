@@ -1766,3 +1766,21 @@ eligió sale la que va con el trato del perfil. Mientras se juega, Granma trata 
 `docs/specs/SPEC-excursionista-ella.md`; pruebas en `test/excursionista-ella.test.mjs` y `npm run qa:excursionista`.
 
 **Privacidad:** nada nuevo al servidor ni a la cuenta (`figura` se queda en el teléfono).
+
+## Manejar a pie: lo que faltaba (dic 2026)
+
+**Pedido del dueño:** «en la moto no trae casco; estando a pie todavía se le ofrece "Bajarse a comer"; la caravana lee la posición del vehículo, no
+la de ella; en la carretera puede alejarse caminando mucho del camino; no lo he probado en un teléfono de verdad».
+
+**Qué se hizo**
+- **Casco** integral para cada figura (él rojo, ella blanco con franja coral; el de ella guarda la cola de caballo, que sale por debajo). Solo en la moto: se
+  lo pone a media subida y se lo quita a media bajada (fundido y de 0,92 a 1; con «reducir movimiento», de golpe). Décima parte de la viajera, también en el Camino.
+- **Paradas a pie:** «Comer aquí» / «Mirar desde aquí» en lugar de «Bajarse a comer» / «Bajarse a mirar» (de pasajera, en un aventón, sigue «Bajarse»).
+- **Caravana:** la flecha, los metros, el orden y la llegada usan la posición de ella cuando camina. La sala sigue compartiendo el vehículo (sin datos nuevos).
+- **Tope del camino** en carretera: resistencia que crece de 30 a 42 m del centro y ahí se detiene; de regreso, normal. 110 m en la zona arqueológica (las
+  pirámides) y nunca la jala si bajó lejos. La figura camina al paso que de veras avanza. Granma: «Hasta aquí nomás, mijo: el camino queda para allá.»
+- **Teléfono:** `npm run qa:manejo-telefono` (iPhone SE, iPhone 13, Pixel 7, Galaxy A55, con toque y CPU ×4) y la lista `docs/PRUEBA-EN-TELEFONO.md` para el dueño.
+
+**Privacidad:** nada nuevo al servidor ni a la cuenta; `VERSION_LEGAL` no cambia.
+
+**Cómo probar:** `npm run build`, `npm test`, `npm run qa:manejo-pendientes` (390 y 1280) y `npm run qa:manejo-telefono`.

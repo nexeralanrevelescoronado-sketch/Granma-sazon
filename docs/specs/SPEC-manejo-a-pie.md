@@ -5,6 +5,9 @@ Contrato de la función. Código: `js/manejo/a-pie.js` (puro, sin DOM), integrad
 ## Qué hace
 
 - La excursionista de la Barranca (`js/barranca/personaje.js`, 1.72 m) es siempre quien maneja en Manejar: se ve sentada en el deportivo y en la moto (sustituye al piloto genérico con casco). En el mar (lancha, moto acuática) no cambia nada.
+- **Casco en la moto** (dic 2026): integral, con visera oscura y franja; él rojo con franja crema, ella blanco perla con franja coral (el de ella se abomba atrás y la cola de caballo sale por debajo de la orilla). Se lo pone a media subida y se lo quita a media bajada (crece de 0,92 a 1 con un fundido; con «reducir movimiento», de golpe). Es la décima parte de la viajera (`casco`, < 900 triángulos), también en el Camino.
+- **En las paradas a pie** el botón dice «🌮 Comer aquí» / «🏞️ Mirar desde aquí» (ya no hay de qué bajarse); de pasajera (aventón) sigue «Bajarse…».
+- **En carretera** no se aleja caminando: a 30 m del centro del camino empieza a costar (cada paso hacia afuera rinde menos, como una liga) y a 42 m ya no avanza; a lo largo y de regreso camina normal. En la zona arqueológica el tope llega a 110 m (para ir a las pirámides) y si bajó lejos del camino el tope se recorre hasta donde dejó el vehículo. Granma lo dice: «Hasta aquí nomás, mijo: el camino queda para allá.» (una vez cada 25 s como mucho).
 - Con el vehículo casi detenido sale **«🚶 Bajar»** (tecla F). Se baja por el lado izquierdo (o el derecho si no hay lugar) y camina (~1,5 m/s) o trota (~3,6 m/s, botón «🏃 Trotar» con `aria-pressed`, o Shift) con el mismo control que al manejar. Choca con lo sólido, no entra al mar y la cámara es de tercera persona más baja y cercana.
 - Aplica en los mundos de tierra: ciudad, pueblo, sierra, desierto, malecón y zona arqueológica.
 - **Mandados a pie:** se entregan al llegar a la parada, con el mismo radio que en vehículo.
@@ -15,16 +18,17 @@ Contrato de la función. Código: `js/manejo/a-pie.js` (puro, sin DOM), integrad
 
 ## Constantes (`a-pie.js`)
 
-`ESTATURA_M=1.72`, `RADIO=0.3`, `V_CAMINA=1.5`, `V_TROTA=3.6`, `V_ATRAS=0.8`, `GIRO_PIE=2.4`, `ACEL_PIE=24`, `V_BAJAR=1.5` (velocidad máxima del vehículo para poder bajar, m/s), `DIST_SUBIR=2.2`, `DUR_GESTO=0.6`, `DUR_FUNDIDO=0.2`, `HOLGURA=0.1`.
+`ESTATURA_M=1.72`, `RADIO=0.3`, `V_CAMINA=1.5`, `V_TROTA=3.6`, `V_ATRAS=0.8`, `GIRO_PIE=2.4`, `ACEL_PIE=24`, `V_BAJAR=1.5` (velocidad máxima del vehículo para poder bajar, m/s), `DIST_SUBIR=2.2`, `DUR_GESTO=0.6`, `DUR_FUNDIDO=0.2`, `HOLGURA=0.1`, `LADO_MAX=42` y `LADO_TRAMO=12` (tope del camino en carretera; `LADO_RUINAS=110` en `escena.js`).
 
 ## Contratos
 
-- `paso(cuerpo, entrada, dt, entorno)`: avanza en subpasos de 0,15 m como máximo; círculo contra cajas, círculos y límites; resbala sin rebotar; el agua se revisa por eje.
+- `paso(cuerpo, entrada, dt, entorno)`: avanza en subpasos de 0,15 m como máximo; círculo contra cajas, círculos y límites; resbala sin rebotar; el agua se revisa por eje. Con `entorno.camino = { proyectar, max(s) }` aplica el tope suave (k = √((máx − lado)/12)) y deja `cuerpo.enTope` y `cuerpo.vVista` (lo que de veras avanzó: el paso de la figura).
 - `puedeBajar(estado, tipo, entorno, ctx, out)` y `puedeSubir(cuerpo, estado, tipo)`.
 - `iniciarBajada`, `iniciarSubida`, `avanzarGesto`, `anclaAsiento`, `matrizAPie`, `alfasFundido`.
 - `jugadorTransito` y `jugadorRevisar`: a pie el tránsito la ve como peatona; en la revisión de peatones la velocidad se limita a 2,5 m/s y no suma ni resta puntos.
 - API de `escena`: `bajar`, `subir`, `aPie`, `faseAPie` (`'vehiculo' | 'bajando' | 'pie' | 'subiendo'`), `fijarTrote`, `posicion`, `puedeBajar`, `puedeSubir`, `cuerpo`. `cambiarCamara` no hace nada a pie. `reiniciar`, `teletransportar` y `cambiarVehiculo` la devuelven al vehículo.
-- `posicion()` da dónde está ella; mandados, paradas y minimapa la usan.
+- `posicion()` da dónde está ella; mandados, paradas, minimapa y **caravana** (flecha, metros, orden y llegada) la usan. A las demás personas la sala les sigue mandando el vehículo.
+- `casco()` (solo lectura, para QA): si en el último cuadro se dibujó el casco. En `info`: `enTope`.
 
 ## En línea y privacidad
 
@@ -40,12 +44,12 @@ Solo `transform` y `opacity`. Los botones responden en 300 ms o menos (entrada d
 
 ## Pruebas
 
-`test/manejo-a-pie.test.mjs` (22: incluye el tránsito frente al vehículo estacionado y los candados de F, aventón y «Subir»): constantes, caminar y trotar, colisiones (edificio, poste de 0,2 m, límites, mar, resbalón), reglas de bajar y subir, gesto y continuidad con la pose, escalas, huella del vehículo, mandado a pie, contrato del puente (falla con el `crearPuente` anterior de 3 parámetros), tránsito y peatones, cámara, API y botones, «reducir movimiento» y las 9 partes de la viajera.
+`test/manejo-a-pie.test.mjs` (22: incluye el tránsito frente al vehículo estacionado y los candados de F, aventón y «Subir»): constantes, caminar y trotar, colisiones (edificio, poste de 0,2 m, límites, mar, resbalón), reglas de bajar y subir, gesto y continuidad con la pose, escalas, huella del vehículo, mandado a pie, contrato del puente (falla con el `crearPuente` anterior de 3 parámetros), tránsito y peatones, cámara, API y botones, «reducir movimiento», las 9 partes de la viajera más el casco, y el tope del camino (suave, nunca pasa de 42 m, de regreso sin resistencia, sin jalón si bajó lejos; zona arqueológica). El casco: `test/camino-viajera.test.mjs`; «Comer aquí»: `test/manejo-paradas.test.mjs`; caravana a pie: `test/manejo-caravana.test.mjs`. En navegador: `npm run qa:manejo-pendientes` (390 y 1280) y `npm run qa:manejo-telefono` (4 perfiles de teléfono).
 
 ## Pendiente o dudoso
 
 - Asiento de la moto (y 0,88, z 0,4, e 0,84) sin afinar al milímetro.
-- Sin casco ligero en la moto.
-- «Bajarse a comer» en las paradas puede ofrecerse estando ya a pie.
-- La caravana sigue leyendo la posición del vehículo.
-- En carretera los límites son una caja enorme: se puede caminar lejos del camino.
+- En la caravana, las **demás** personas siguen viendo (y midiendo) el vehículo estacionado: la sala comparte el vehículo, no a ella (cambiarlo sería mandar un dato nuevo).
+- **Teléfono real:** se probó en perfiles de iPhone SE, iPhone 13, Pixel 7 y Galaxy A55 con toque y CPU frenada 4× (`npm run qa:manejo-telefono`); falta que el dueño lo pruebe en su teléfono (inclinación, calor y batería, GPU de verdad). Lista para probar en `docs/PRUEBA-EN-TELEFONO.md`.
+
+Resuelto en dic 2026: casco en la moto, «Comer aquí» a pie, la caravana con la posición de ella y el tope del camino en carretera (`npm run qa:manejo-pendientes`).

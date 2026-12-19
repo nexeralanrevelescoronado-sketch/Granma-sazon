@@ -278,3 +278,16 @@ test('las claves de todas las paradas de todos los lugares caben en lo que acept
   assert.ok(ids.length > 0);
   for (const id of ids) assert.match(id, /^[a-z0-9:_-]{1,40}$/, id);
 });
+
+test('a pie, la caravana sigue a quien camina (no al vehículo estacionado): flecha, metros y llegada', async () => {
+  const { readFileSync } = await import('node:fs');
+  const v = readFileSync(new URL('../js/vistas/manejo-caravana.js', import.meta.url), 'utf8');
+  assert.match(v, /const aqui = \(\) => \(escena\.posicion \? escena\.posicion\(\) : escena\.estado\(\)\)/);
+  assert.doesNotMatch(v, /propio: escena\.estado\(\)/, 'el orden de la caravana tampoco usa el vehículo');
+  assert.doesNotMatch(v.replace(/const aqui = [^\n]+/, ''), /escena\.estado\(\)/, 'nada en la caravana lee el vehículo directo');
+  // con la posición de ella, lo de la caravana se calcula desde donde camina
+  const { posiciones, distancia } = await import('../js/manejo/caravana.js');
+  const ella = { x: 100, z: 0, rumbo: 0 }, destino = { x: 110, z: 0 };
+  const posDe = posiciones({ yo: 1, propio: ella, autos: [{ n: 1, x: 0, z: 0 }], viajes: [] });
+  assert.equal(distancia(posDe(1), destino), 10);
+});

@@ -815,12 +815,12 @@ export async function montarEscena(contenedor, { mundo, camino = null, monito, v
       optPose.modo = tm; optPose.sube = sube;
       sombraMono = false; kAnillo = kM * clamp(ev.v.largo * 0.55 / 0.52, 1, 3.5);
       const pose = mono.pose(tPose, vel, optPose);
-      if (alfaPers > 0.02) for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mPers, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null, alfaPers < 0.999 ? alfaPers : undefined); }
+      if (alfaPers > 0.02) for (let i = 0; i < pose.length && i < idsMono.length; i++) { if (pose[i].visible === false) continue; const a = pose[i].alfa !== undefined && pose[i].alfa < 0.98 ? Math.min(alfaPers, pose[i].alfa) : alfaPers; m4.multiplicar(mPers, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null, a < 0.999 ? a : undefined); }
     } else {
       optPose.modo = 'pie'; optPose.sube = 1;
       const pose = mono.pose(tPose, vel, optPose);
       matPose(mMono, jx, yS, jz, -rumboS, -0.26 * asoma, kM);
-      for (let i = 0; i < pose.length && i < idsMono.length; i++) { m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
+      for (let i = 0; i < pose.length && i < idsMono.length; i++) { if (pose[i].visible === false) continue; m4.multiplicar(mMono, pose[i].modelo, bufMono[i]); ob(idsMono[ordenPose[i]], 'solido', bufMono[i], null); }
     }
     ob(idAnillo, 'solido', matEsc(mAnillo, jx, yS + 0.03, jz, kAnillo, 1, kAnillo), null, 0.92, true);
     if (sombraMono) ob(idSombra, 'sombra', matEsc(mSombraMono, jx, yS + 0.025, jz, 0.46 * kM, 1, 0.46 * kM), null);

@@ -44,6 +44,8 @@
     "qa:manejo-mandados": "node scripts/qa-manejo-mandados.mjs",
     "qa:manejo-a-pie": "node scripts/qa-manejo-a-pie.mjs",
     "qa:excursionista": "node scripts/qa-excursionista-ella.mjs",
+    "qa:manejo-pendientes": "node scripts/qa-manejo-pendientes.mjs",
+    "qa:manejo-telefono": "node scripts/qa-manejo-telefono.mjs",
     "qa:manejo-minimapa": "node scripts/qa-manejo-minimapa.mjs",
     "qa:manejo-buceo": "node scripts/qa-manejo-buceo.mjs",
     "qa:manejo-isla": "node scripts/qa-manejo-isla.mjs",
